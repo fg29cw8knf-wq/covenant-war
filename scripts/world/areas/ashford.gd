@@ -609,8 +609,10 @@ static func _tilly() -> Array:
 					# (1 November, Gary: a thought, not speech: in brackets and
 					# italics; "You don't know. Anyone in Ashford..." read as
 					# "you don't know anyone in Ashford")
-					{"who": "player", "say": "[i](You don't know why. Anyone in Ashford can wake a common Spark, but the magic in this valley has always leaned towards you, without you ever asking.)[/i]"},
-					{"who": "player", "say": "[i](A quiet, frightening habit, and one you learned to hide a long time ago.)[/i]"},
+					# (28 November, Gary's "8": the hero's thoughts are "I", as
+					# at the mirror; it was "You don't know why...")
+					{"who": "player", "say": "[i](I don't know why. Anyone in Ashford can wake a common Spark, but the magic in this valley has always leaned towards me. I've never asked it to.)[/i]"},
+					{"who": "player", "say": "[i](A quiet, frightening habit, and one I learned to hide a long time ago.)[/i]"},
 					{"standing": {"tilly": 1}, "why": "You woke her Lantern Moth."},
 					# (the game's own note says "Tilly will remember that"; the gods
 					# aren't mentioned here any more: they mean nothing to the

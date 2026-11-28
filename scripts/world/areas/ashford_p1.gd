@@ -1319,9 +1319,17 @@ const NAMED := [
 ## The reflection hub (v7): both questions can be asked; stepping away moves on.
 const REFLECTION := [
 	{"ask": ["Why do I hide this mark under my collar?", "How long have I lived under Bram's roof?"], "leave": "Step away from the glass.", "then": [
+		# (28 November, Gary's "8": "we can't have player as only one or he
+		# would of known he was always unique which doesn't really work". It
+		# was "Because you are unbound. The gods hold no mortgage on your
+		# soul..." and "...a person who owes nothing is a rarity... and a
+		# threat to Aurex Morne's bank.": the hero explaining the world to
+		# himself, and knowing what only the Herald tells him at dawn. Now he
+		# knows only that Bram makes him hide it and never says why. His
+		# thoughts are "I" throughout, as the name in the frost was.)
 		[
-			{"who": "player", "say": "[i]Because you are unbound. The gods hold no mortgage on your soul, and Ironvault has no receipt for your birth.[/i]"},
-			{"who": "player", "say": "[i]In a world where every king and kingdom is pledged to a patron, a person who owes nothing is a rarity... and a threat to Aurex Morne's bank.[/i]"},
+			{"who": "player", "say": "[i]Because Bram's told me to, every morning since I could do up my own collar. \"Folk ask questions about marks,\" he says.[/i]"},
+			{"who": "player", "say": "[i]He's never once told me what the answer is. I stopped asking about the time I stopped growing.[/i]"},
 		],
 		# (12 November, Gary: "The mirror's crater answer should add something
 		# new, since the player has just lived it." It used to tell the crater
@@ -1329,9 +1337,9 @@ const REFLECTION := [
 		# carrying a baby tucked inside his heavy coat." Now it's what he's been
 		# told, and what Bram won't say: the player knows what else was there.)
 		[
-			{"who": "player", "say": "[i]Twenty years. Bram tells it in one breath: he found you in the snow, out in the Shardlands, and carried you home inside his coat.[/i]"},
+			{"who": "player", "say": "[i]Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat.[/i]"},
 			{"who": "player", "say": "[i]Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving.[/i]"},
-			{"who": "player", "say": "[i]He bought this inn with unexplained gold, gave you a bed, and taught you to keep your head down.[/i]"},
+			{"who": "player", "say": "[i]He bought this inn with gold he's never explained, gave me a bed, and taught me to keep my head down.[/i]"},
 		],
 	]},
 ]
@@ -1508,7 +1516,9 @@ static func _attic(w: World) -> void:
 		vp.disable_3d = false
 		m.queue_free()
 		PerfLog.at("ashford morning: the attic")   # (the memory named its own parts: the attic's again)
-		await Cine.caption(w, "Ashford", "The last night of the Age.", 2.4)
+		# (28 November, Gary's "9 fix all that": it was "The last night of the
+		# Age." over a morning; the night is still to come)
+		await Cine.caption(w, "Ashford", "The last day of the Age.", 2.4)
 		if SealMark.held(w.get_tree()) != null:
 			# (15 November: the memory left the child's mark up on the black,
 			# and the title's theme playing. The theme goes out here; the
@@ -1518,7 +1528,7 @@ static func _attic(w: World) -> void:
 		elif not w.music.is_empty():
 			Music.play(w.music, 4.0, true)
 	else:
-		await Cine.caption(w, "Ashford", "The last night of the Age.", 2.4)
+		await Cine.caption(w, "Ashford", "The last day of the Age.", 2.4)
 	var memory := MEMORY and _memory_wanted(w)
 	# the dream they're about to tell Bram about: the night sky from the
 	# bed, Morrowen's words over it, and the white light that takes it; cut

@@ -97,7 +97,10 @@ const NOT_THIS := {"who": "bram", "say": "Not this one."}
 ## black before DEBT_DUE: it answers her opening, "paying interest on a life
 ## they never asked for").
 const OUT_DEBT := {"who": "morrowen", "say": "He walked out of the Shardlands with the child in his coat, and the child's death in his own name."}
-const DEBT_INTEREST := {"who": "morrowen", "say": "But a death that is moved is never paid in full. It gathers interest."}
+## (28 November, Gary's "9 fix all that": it was "But a death that is moved
+## is never paid in full.", and the next line says "borrowed": one word for
+## it now, both lines. It had no recording.)
+const DEBT_INTEREST := {"who": "morrowen", "say": "But a borrowed death is never paid in full. It gathers interest."}
 ## (25 November, Gary, of DEBT_DUE: "Every debt in my book came due - is that
 ## possible?" As it stood, no: her first line says every soul in her book
 ## starts with a debt, so every debt falling due is everyone dying at once.
@@ -1391,7 +1394,7 @@ func _rim_pack(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 ## it wants is shown. Stood on the rim looking down at him, it puts out its
 ## long arm, the hand open, at the child in his coat (Hunter.reach_for; seen
 ## from beside it on the rim, close against the sky: from his side the arm
-## comes straight at the camera). The mark over the child's heart answers it: its light spills out round him
+## comes straight at the camera). The mark on the child's neck answers it: its light spills out round him
 ## through his coat and across the glass, motes of it lifting off towards
 ## the open hand, and the child cries out (DEMAND_HOLD). Then he turns the
 ## child away from it, his right shoulder to the hunter, his back bent and
@@ -7575,15 +7578,17 @@ func _build_crater_shards() -> void:
 		_ice_solid(mi.transform, parts)
 
 
-## The child: a bundle of grey wool, a small face, and over the heart the
-## ash-grey mark, glowing faintly (SealMark's painting).
+## The child: a bundle of grey wool, a small face, and on the right side of
+## its neck the ash-grey mark, glowing faintly through the wool (SealMark's
+## painting). (28 November, Gary's "1 fix that": it was over the heart; the
+## grown hero's is on the right side of his neck, and it's the same mark.)
 func _make_baby() -> Node3D:
 	var root := Node3D.new()
 	root.name = "Child"
 	if ResourceLoader.exists(BABY_MODEL):
 		# Gary's model (4 November, Tripo3D, slimmed and laid along z by
 		# tools/slim_glb.py: head to -z, face up), about 0.5 m long, with the
-		# mark painted on the blanket over the heart as on the drawn one
+		# mark laid on the blanket at the side of the neck (28 November; over the heart until then)
 		var m := (load(BABY_MODEL) as PackedScene).instantiate() as Node3D
 		root.add_child(m)
 		var aabb := DuelField3D._merged_aabb(m)
@@ -7617,9 +7622,9 @@ func _make_baby() -> Node3D:
 			mq.size = Vector2(MARK_ON, MARK_ON)
 			mark.mesh = mq
 			mark.rotation_degrees = Vector3(-90, 0, 0)
-			mark.position = Vector3(0.0, aabb.size.y * k * 0.5 + 0.004, MARK_Z)
+			mark.position = Vector3(MARK_X, aabb.size.y * k * 0.5 + 0.004, MARK_Z)
 		else:
-			mark.mesh = _mark_patch(m, root, Vector2(0.0, MARK_Z), MARK_ON, aabb.size.y * k * 0.5)
+			mark.mesh = _mark_patch(m, root, Vector2(MARK_X, MARK_Z), MARK_ON, aabb.size.y * k * 0.5)
 		root.add_child(mark)
 		var glow := OmniLight3D.new()
 		glow.light_color = Color(0.85, 0.85, 0.9)
@@ -7677,7 +7682,7 @@ func _make_baby() -> Node3D:
 	root.add_child(face)
 	var mark := MeshInstance3D.new()
 	var mq := QuadMesh.new()
-	mq.size = Vector2(0.06, 0.06)
+	mq.size = Vector2(MARK_ON, MARK_ON)
 	mark.mesh = mq
 	var mm := StandardMaterial3D.new()
 	mm.albedo_texture = SealMark.texture()
@@ -7690,7 +7695,7 @@ func _make_baby() -> Node3D:
 	mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mark.material_override = mm
 	mark.rotation_degrees = Vector3(-90, 0, 0)
-	mark.position = Vector3(0.0, 0.112, -0.09)
+	mark.position = Vector3(MARK_X, 0.1, -0.12)   # (the drawn face is further up: its neck)
 	root.add_child(mark)
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(0.85, 0.85, 0.9)
@@ -7713,10 +7718,15 @@ func _make_baby() -> Node3D:
 	return root
 
 
-## The mark on the child's blanket: how big (m), where along the bundle (its
-## own frame: towards the head), and how far over the wool it's laid.
-const MARK_ON := 0.06
-const MARK_Z := -0.09
+## The mark on the child's blanket: how big (m), where on the bundle (its
+## own frame: x across, -x the child's right as it lies face up, head to -z),
+## and how far over the wool it's laid. (28 November: on the right side of
+## the neck, just under the jaw, where the wool lies flat to within a
+## centimetre; it was 6 cm across at (0, -0.09), seeking the flattest place
+## down to the heart. A baby's neck is narrow: 3.6 cm.)
+const MARK_ON := 0.036
+const MARK_X := -0.042
+const MARK_Z := -0.07
 const MARK_LIFT := 0.0022
 static var flat_mark := false
 ## How far over the wool the mark's highest and lowest points lie (m; the
@@ -7733,7 +7743,9 @@ static var mark_gap := Vector2.ZERO
 const MARK_GRID := 12
 ## How far from where it's asked for the flattest place is looked for (m),
 ## and where the mark was laid (x and z in the bundle's frame; the tests').
-const MARK_SEEK := 0.08
+## (28 November: a centimetre each way now, so it stays on the neck; it was
+## 8 cm, and went down to the heart)
+const MARK_SEEK := 0.01
 static var mark_at := Vector2.ZERO
 
 static func _mark_patch(m: Node3D, root: Node3D, at: Vector2, size: float, flat_y: float) -> Mesh:
@@ -7758,10 +7770,10 @@ static func _mark_patch(m: Node3D, root: Node3D, at: Vector2, size: float, flat_
 				var p := xf * v
 				if absf(p.x - at.x) < reach and absf(p.z - at.y) < reach and p.y > 0.0:
 					near.append(p)
-	# the flattest place for it within MARK_SEEK of `at` (a little way towards
-	# the head, further towards the feet): where it was asked for, over the
-	# heart, the hood's edge crosses under it on Gary's bundle, a fold 1.5 cm
-	# deep, and a mark laid across that was bent in two. The wool's height is
+	# the flattest place for it within MARK_SEEK of `at`: where it was first
+	# asked for, over the heart, the hood's edge crossed under it on Gary's
+	# bundle, a fold 1.5 cm deep, and a mark laid across that was bent in two
+	# (on the neck now, 28 November, where the wool under the jaw is flat). The wool's height is
 	# read off in centimetre squares, and each place is judged by how far its
 	# highest square stands over its lowest, a place nearer `at` preferred.
 	var sq := 0.01
@@ -7773,8 +7785,9 @@ static func _mark_patch(m: Node3D, root: Node3D, at: Vector2, size: float, flat_
 	var best := at
 	var best_cost := INF
 	var span := ceili(half / sq)
-	for cz in range(-3, 8):
-		for cx in range(-3, 4):
+	var seek := roundi(MARK_SEEK / sq)
+	for cz in range(-seek, seek + 1):
+		for cx in range(-seek, seek + 1):
 			var c := at + Vector2(cx, cz) * sq
 			var lo_y := INF
 			var hi_y := -INF
@@ -7869,7 +7882,7 @@ static func _mark_patch(m: Node3D, root: Node3D, at: Vector2, size: float, flat_
 ## The snow that's settled on the child while it lay there (12 November,
 ## Gary's yes to "Bram brushes the snow off the baby's blanket before lifting
 ## him"): a few flat drifts on the blanket's top, over the body and legs (the
-## face and the mark over the heart left clear), each resting on the blanket
+## face and the mark on the neck left clear), each resting on the blanket
 ## where it is (tops: points on its top in the bundle's frame). Brushed off by
 ## his hand before he lifts it (_brush_snow).
 ## (a seeded scatter of small lumps, sunk a little into the wool so they read

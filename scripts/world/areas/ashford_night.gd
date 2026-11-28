@@ -244,10 +244,12 @@ static func awakening(w: World) -> void:
 	match feel:
 		0:
 			Game.set_flag("temper_angry")
+			Game.set_flag("temper_now", "angry")   # (the latest, for the ridge: Thornwood._ridge_vow)
 			Cine.drift(w, (ph + bh2) * 0.5 + side * 1.6 + Vector3(0, 0.1, 0), (ph + bh2) * 0.5 + side * 1.45 + Vector3(0, 0.12, 0), bh2, bh2 + Vector3(0, -0.05, 0), 5.0, 38.0)
 			await Cine.say(w, "bram", "Every day of them. Be as angry as you like. Just be angry and listening.")
 		1:
 			Game.set_flag("temper_afraid")
+			Game.set_flag("temper_now", "afraid")   # (the latest, for the ridge: Thornwood._ridge_vow)
 			# he comes across and takes your wrist, the way he did when you
 			# were small and had a fever
 			var by := w.player.global_position + Vector3(-0.45, 0, 0.6)
@@ -267,6 +269,7 @@ static func awakening(w: World) -> void:
 			await Cine.say(w, "bram", "Nothing I'll let finish you. Breathe.")
 		_:
 			Game.set_flag("temper_resolved")
+			Game.set_flag("temper_now", "resolved")   # (the latest, for the ridge: Thornwood._ridge_vow)
 			Cine.drift(w, (ph + bh2) * 0.5 + side * 1.6 + Vector3(0, 0.1, 0), (ph + bh2) * 0.5 + side * 1.45 + Vector3(0, 0.12, 0), bh2, bh2 + Vector3(0, -0.05, 0), 5.0, 38.0)
 			await Cine.say(w, "bram", "Twenty years I've waited to hear you say something like that. I'd hoped it'd be about the inn.")
 	if bf is Figure3D:
@@ -1200,7 +1203,9 @@ static func reckoning(w: World) -> void:
 	(r.mouth as Node3D).visible = true
 	for m in r.marks:
 		_mark_glow(w, m, 0.5)
-	await Cine.say(w, "bram", "Through the tunnel, now. I dug it the year we came to Ashford. Don't let Tam's hand go to waste!")
+	# (28 November, Gary's "9 fix all that": "go to waste!" lost its "!",
+	# which wasn't like him; he says it low and hard)
+	await Cine.say(w, "bram", "Through the tunnel, now. I dug it the year we came to Ashford. Don't let Tam's hand go to waste.")
 	await Cine.fade(w, 1.0, 0.6)
 	InnRooms.outside(v)
 	_all_seen(w)
@@ -2046,7 +2051,13 @@ static func look_back(w: World) -> void:
 		down_at.y = v.height(down_at.x, down_at.z)
 		Cine.shot(w, over + Vector3(0, 0.3, 0), VILLAGE_LOOK, 38.0)
 		A.call("_limp", w, "corin", down_at, 8.0)
-		await Cine.wait(w, 4.5)
+		await Cine.wait(w, 1.6)
+		# (28 November, Gary's "11 do that") and down the hill, at the edge
+		# of the dark, the hooded figure from the snow: there without a sound,
+		# its empty hood turned up the hill at him. Nobody sees it; the player
+		# knows it, the hero doesn't. Then a gust, and it's ash on the wind.
+		await _collector_glimpse(w, start, to_v)
+		await Cine.wait(w, 1.2)
 	if is_instance_valid(crying):
 		crying.queue_free()
 	A.call("_free_tracker", sh)
@@ -2054,6 +2065,62 @@ static func look_back(w: World) -> void:
 	if is_instance_valid(hill):
 		hill.queue_free()
 	_release_village(w)
+
+
+## Where the hooded figure stands at the look back, from where the hero came
+## out of the tunnel (m): down the hill towards the village, and off to the
+## side away from Corin's way down, so it's in the last shot's picture, a
+## shape against the village's lights. How long it stands (s) before the
+## gust, and how long it takes to go.
+const COLLECTOR_DOWN := 10.5
+const COLLECTOR_SIDE := 5.6
+const COLLECTOR_STANDS := 2.6
+const COLLECTOR_GOES := 2.2
+static var collector_seen := false   # (the tests')
+static var collector_at := Vector3.ZERO
+
+static func _collector_glimpse(w: World, start: Vector3, to_v: Vector3) -> void:
+	var v := village(w)
+	var side := to_v.cross(Vector3.UP).normalized()
+	var at := start + to_v * COLLECTOR_DOWN + side * COLLECTOR_SIDE
+	at.y = v.height(at.x, at.z)
+	collector_at = at
+	var h := WhiteSky.Hunter.new()
+	h.name = "Collector"
+	h.set_meta("p1_prop", true)
+	v.add_child(h)
+	h.global_position = at
+	h.unburn()
+	h.lower_cards()
+	h.drop_arm(0.01)
+	var up_hill := start - at
+	up_hill.y = 0.0
+	h.look_at_dir(up_hill)
+	h._set_fade(1.0)
+	h.wind(0.35)
+	h.hem_ash(true)
+	# a cold light just finding it, as on the rim
+	var cold := OmniLight3D.new()
+	cold.light_color = Color(0.72, 0.8, 1.0)
+	cold.light_energy = 0.55
+	cold.omni_range = 4.5
+	cold.position = Vector3(0.0, 2.0, 1.6)
+	h.add_child(cold)
+	collector_seen = true
+	await Cine.wait(w, COLLECTOR_STANDS)
+	# a gust up the hill, and it comes apart into ash
+	if Sfx.has_file("storm_wind"):
+		var snd := Sfx.new()
+		w.add_child(snd)
+		snd.play("storm_wind", 1.15, -14.0)
+		w.get_tree().create_timer(5.0, false).timeout.connect(snd.queue_free)
+	h.hem_ash(false)
+	h.burn_away(COLLECTOR_GOES * 0.85, Color(0.62, 0.68, 0.85), true)
+	var tw := w.create_tween()
+	tw.tween_property(cold, "light_energy", 0.0, COLLECTOR_GOES)
+	await Cine.wait(w, COLLECTOR_GOES)
+	if is_instance_valid(h):
+		h.queue_free()
 
 
 ## Their palms resting on the bed beside their hips, sat on it (12

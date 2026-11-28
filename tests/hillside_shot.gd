@@ -191,6 +191,67 @@ func _ready() -> void:
 				problems.append("%s starts inside something solid (moved %.2f m by the walk's blocks)" % [who[0], moved])
 		print("HILLSIDE: %d bushes on the ground; %d things solid to the walk, none walked into; the two start clear of them" % [n_bush, solid.size()])
 	# --- photographed ---------------------------------------------------------
+	if "collector" in args:
+		# (28 November) the hooded figure's glimpse at the look back
+		# (AshfordNight._collector_glimpse), from the film's last shot, over
+		# his shoulder as Corin goes down: standing, its hood turned up the
+		# hill, its cold light on it; then half burned away in the gust.
+		v.set_daylight(0.0)
+		AshfordNight.hill_light(hill, 0.0)
+		for who in [[start, Color(0.75, 0.75, 0.8), 1.75]]:
+			var body := MeshInstance3D.new()
+			var cm := CapsuleMesh.new()
+			cm.radius = 0.22
+			cm.height = float(who[2])
+			body.mesh = cm
+			var bm := StandardMaterial3D.new()
+			bm.albedo_color = who[1]
+			body.material_override = bm
+			add_child(body)
+			body.global_position = (who[0] as Vector3) + Vector3(0, float(who[2]) * 0.5, 0)
+		var at := start + to_v * AshfordNight.COLLECTOR_DOWN + side.normalized() * AshfordNight.COLLECTOR_SIDE
+		at.y = v.height(at.x, at.z)
+		var h := WhiteSky.Hunter.new()
+		v.add_child(h)
+		h.global_position = at
+		h.unburn()
+		h.lower_cards()
+		h.drop_arm(0.01)
+		var up_hill := start - at
+		up_hill.y = 0.0
+		h.look_at_dir(up_hill)
+		h._set_fade(1.0)
+		h.wind(0.35)
+		h.hem_ash(true)
+		var cold := OmniLight3D.new()
+		cold.light_color = Color(0.72, 0.8, 1.0)
+		cold.light_energy = 0.55
+		cold.omni_range = 4.5
+		cold.position = Vector3(0.0, 2.0, 1.6)
+		h.add_child(cold)
+		var over := start - to_v * 1.4 + Vector3(0, 1.75, 0) + side * 0.45 + Vector3(0, 0.3, 0)
+		print("HILLSIDE: the hooded figure %.1f m down the hill from him, %.1f m to the side; ground %.2f" % [AshfordNight.COLLECTOR_DOWN, AshfordNight.COLLECTOR_SIDE, at.y])
+		cam.fov = 38.0
+		cam.global_position = over
+		cam.look_at(AshfordNight.VILLAGE_LOOK)
+		await _frames(20)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(out.path_join("collector_1_stands.png"))
+		# closer, the same line, to see it
+		cam.fov = 14.0
+		cam.look_at(at + Vector3(0, 1.2, 0))
+		await _frames(6)
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(out.path_join("collector_2_close.png"))
+		cam.fov = 38.0
+		cam.look_at(AshfordNight.VILLAGE_LOOK)
+		h.hem_ash(false)
+		h.burn_away(AshfordNight.COLLECTOR_GOES * 0.85, Color(0.62, 0.68, 0.85), true)
+		await _frames(int(AshfordNight.COLLECTOR_GOES * 0.45 * 30))
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(out.path_join("collector_3_burning.png"))
+		get_tree().quit()
+		return
 	if "daymouth" in args:
 		# (a quick look: the mouth by day, with and without the path)
 		v.set_daylight(1.0)

@@ -152,7 +152,12 @@ const PEOPLE := [
 	]},
 	{"id": "tam", "look": "farmer", "place": "Ashford", "met": "met_tam | ash_tam", "lines": [
 		["", "Tam Hayes. Ashford's miller. Couldn't read, and didn't want his wife to know."],
-		["pro_part=cellar,tunnel | pro_tunnel_done | arrived_thornwood", "Tam Hayes. Miller of Ashford. Challenged the debt for you. A terrible card player, Krell said. She was wrong."],
+		# (28 November, Gary's "10 do that": a borrowed death gathers
+		# interest, and those near the boy pay it; Tam is the first, and
+		# nothing said so. The look back stays silent: it's said here, in
+		# Morrowen's hand, after it. It was "...Challenged the debt for you.
+		# A terrible card player, Krell said. She was wrong.")
+		["pro_part=cellar,tunnel | pro_tunnel_done | arrived_thornwood", "Tam Hayes. Miller of Ashford. A terrible card player, Krell said. She was wrong. Seventy crowns borrowed. Paid in full."],
 	]},
 	{"id": "nell", "look": "elder", "place": "Ashford", "met": "met_nell | ash_nell", "lines": [
 		["", "Old Nell. Tam's wife, and the first through the Crooked Lantern's door."],

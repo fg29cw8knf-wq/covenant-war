@@ -827,6 +827,7 @@ static func _road(w: World) -> void:
 	Cine.shot(w, w.player.global_position + Vector3(-1.4, 1.6, -1.8), Cine.head(w, "dask"), 34.0)
 	# v7: his fate (remembered: he warns you off Krell's ambush, or leads it)
 	var k := await Cine.choose(w, ["Let him keep his hound.", "Take everything and send him home."])
+	var why := -1   # (what the hero said to his "...Why?", if he let him keep it)
 	var dpos := Cine.body(w, "dask").global_position
 	Game.shift_standing("dask", 1 if k == 0 else -1, "You let him keep his hound." if k == 0 else "You took everything and sent him home.")
 	if k == 0:
@@ -848,6 +849,13 @@ static func _road(w: World) -> void:
 		await Cine.wait(w, 1.8)
 		await Cine.say(w, "dask", "...Why?")
 		await Cine.wait(w, 0.6)
+		# (28 November, Gary's "7 do that": his "...Why?" had no answer. The
+		# hero gives one, his first choice that's all his own, and Bram
+		# answers it as Dask goes.)
+		why = await Cine.choose(w, ["Corin's mam has a note too.", "Tam would have."])
+		Game.set_flag("dask_why", "corin" if why == 0 else "tam")
+		_front_shot(w, "dask", w.player.global_position, 34.0)
+		await Cine.wait(w, 1.3)   # he looks at you a long moment; then down at the card
 		# he takes it (between the shots: it's in his hand as the wide one
 		# opens), and backs into the trees without another word
 		Cine.shot(w, r + Vector3(-1.2, 1.6, -4.0), dask_at + Vector3(2.0, 1.2, 2.0), 38.0)
@@ -891,9 +899,225 @@ static func _road(w: World) -> void:
 	Cine.despawn(w, "dhound")
 	if is_instance_valid(box):
 		box.queue_free()
+	match why:
+		0:
+			await Cine.say(w, "bram", "Ironvault holds a note on half the mothers in Veyl, Sprout. You can't let them all off.")
+			await Cine.wait(w, 1.0)
+			await Cine.say(w, "bram", "...Doesn't make you wrong.")
+			await Cine.wait(w, 0.8)
+		1:
+			await Cine.say(w, "bram", "He would.")
+			await Cine.wait(w, 1.0)
+			await Cine.say(w, "bram", "He'd have sent him off with a loaf as well.")
+			await Cine.wait(w, 0.8)
 	await Cine.say(w, "bram", "Morne.", 2.0)
 	await Cine.wait(w, 1.0)
 	await Cine.fade(w, 1.0, 1.2)
+	if is_instance_valid(hound_prints):
+		hound_prints.queue_free()
+
+
+## (28 November, Gary's "6 do that": Dask came straight after the shelter,
+## and Gary had wanted more build-up before him.) On the road, before Dask:
+## Bram stops at a hound's prints in the mud, crossing out of the trees and
+## casting up and down the road; he kneels to them, a hound bays a long way
+## off, and his warning is the rule Dask's duel will have (Run to Ground:
+## the hound hits harder every round). Then on up the road.
+const HOUND_TRACK := [Vector3(-4.6, 0, -7.4), Vector3(-2.2, 0, -6.1), Vector3(-0.6, 0, -5.0),
+	Vector3(0.9, 0, -5.4), Vector3(1.6, 0, -4.4), Vector3(0.4, 0, -3.5), Vector3(1.3, 0, -1.8),
+	Vector3(2.2, 0, 0.6), Vector3(3.0, 0, 3.0)]
+static var hound_prints: Node3D   # (the tests')
+
+static func _hound_sign(w: World, r: Vector3) -> void:
+	var v := village(w)
+	var pts: Array = []
+	for o in HOUND_TRACK:
+		var q: Vector3 = r + o
+		q.y = v.height(q.x, q.z)
+		pts.append(q)
+	hound_prints = _paw_prints(w, pts)
+	# they come up the road; Bram, ahead, stops short of the prints
+	var stop := r + Vector3(-0.2, 0, -6.2)
+	Cine.walk(w, "player", r + Vector3(-0.9, 0, -7.5), 1.1)
+	await Cine.walk(w, "bram", stop, 1.1)
+	var pm: Vector3 = (pts[2] as Vector3).lerp(pts[3] as Vector3, 0.4)
+	Cine.look(w, "bram", pm)
+	await Cine.say(w, "bram", "Hold up.", 1.2)
+	var bf = Cine.fig(w, "bram")
+	if bf is Figure3D:
+		(bf as Figure3D).kneel(0.9, 0.7)
+	# low, in front of him, the prints between: his face over them
+	var bp: Vector3 = Cine.body(w, "bram").global_position
+	Cine.shot(w, pm + Vector3(1.1, 0.55, 1.5), pm.lerp(bp, 0.45) + Vector3(0, 0.45, 0), 34.0)
+	await Cine.wait(w, 1.1)
+	# down on the prints, from the far side of them: three or four in the
+	# picture, his knee beyond them
+	var pp: Vector3 = pts[2]
+	var p3: Vector3 = pts[3]
+	var mid := pp.lerp(p3, 0.5)
+	var away := mid - bp
+	away.y = 0.0
+	away = away.normalized()
+	var look := mid - away * 0.12
+	Cine.shot(w, mid + away * 0.6 + Vector3(0, 0.85, 0), look, 40.0)
+	Cine.drift_tween(w, mid + away * 0.6 + Vector3(0, 0.85, 0), mid + away * 0.5 + Vector3(0, 0.78, 0), look, look - away * 0.05, 4.5, 38.0)
+	await Cine.say(w, "bram", "One hound. Young, by the size of it.")
+	await Cine.say(w, "bram", "It's been up and down this road since first light. Someone's let it off the lead to find us.")
+	Cine.shot(w, pm + Vector3(1.1, 0.55, 1.5), pm.lerp(bp, 0.45) + Vector3(0, 0.45, 0), 34.0)
+	await Cine.wait(w, 0.5)
+	# a long way off, up the road, it gives tongue
+	if Sfx.has_file("cry_hound"):
+		var s := Sfx.new()
+		w.add_child(s)
+		s.play("cry_hound", 0.82, -15.0)
+		w.get_tree().create_timer(6.0, false).timeout.connect(s.queue_free)
+	Cine.look(w, "bram", r + Vector3(3.0, 1.0, 12.0))
+	Cine.look(w, "player", r + Vector3(3.0, 1.0, 12.0))
+	await Cine.wait(w, 1.8)
+	if bf is Figure3D:
+		(bf as Figure3D).rise(0.8)
+	await Cine.wait(w, 0.6)
+	Cine.look(w, "bram", w.player.global_position)
+	Cine.over_shoulder(w, "player", "bram", 1.0, 32.0)
+	await Cine.say(w, "bram", "Keep walking. Don't run. A hound that's chasing gets braver with every step.")
+	Cine.look(w, "bram", r + Vector3(0, 1.0, 10.0))
+	Cine.look(w, "player", r + Vector3(0, 1.0, 10.0))
+
+
+## A hound's prints along `pts` (on the ground): a print every PAW_STEP,
+## left and right of the line by turns, toes along the way it went, each a
+## dark wet impression in the mud (_paw_texture: the pad, four toes and a
+## claw nick ahead of each, its edges soft), lit by the scene as the ground
+## is. (A multiply shader drew them as black squares on the phone link's
+## renderer: a picture with see-through edges works on all three.)
+const PAW_STEP := 0.34
+const PAW_SIZE := 0.15
+static var _paw_tex: ImageTexture
+
+static func _paw_texture() -> ImageTexture:
+	if _paw_tex != null:
+		return _paw_tex
+	const N := 96
+	var img := Image.create(N, N, false, Image.FORMAT_RGBA8)
+	var blobs := [[Vector2(0.0, -0.32), Vector2(0.42, 0.34), 1.0],
+		[Vector2(-0.5, 0.18), Vector2(0.17, 0.21), 1.0], [Vector2(-0.18, 0.5), Vector2(0.17, 0.22), 1.0],
+		[Vector2(0.18, 0.5), Vector2(0.17, 0.22), 1.0], [Vector2(0.5, 0.18), Vector2(0.17, 0.21), 1.0],
+		[Vector2(-0.6, 0.48), Vector2(0.06, 0.08), 0.7], [Vector2(-0.22, 0.84), Vector2(0.06, 0.08), 0.7],
+		[Vector2(0.22, 0.84), Vector2(0.06, 0.08), 0.7], [Vector2(0.6, 0.48), Vector2(0.06, 0.08), 0.7]]
+	for y in N:
+		for x in N:
+			# the toes' end at the foot of the picture: v 1, the quad's +z end,
+			# which is laid along the way the hound went
+			var q := Vector2((x + 0.5) / N * 2.0 - 1.0, (y + 0.5) / N * 2.0 - 1.0)
+			var m := 0.0
+			var rim := 0.0
+			for b in blobs:
+				var d := ((q - (b[0] as Vector2)) / (b[1] as Vector2)).length()
+				m = maxf(m, float(b[2]) * (1.0 - smoothstep(0.7, 1.0, d)))
+				# the mud pushed up round each pad's edge, catching the light
+				rim = maxf(rim, float(b[2]) * smoothstep(0.9, 1.05, d) * (1.0 - smoothstep(1.05, 1.25, d)))
+			# wet earth pressed down: dark in the pads, a faint lip round them
+			var c := Color(0.035, 0.025, 0.02).lerp(Color(0.44, 0.37, 0.28), clampf(rim - m, 0.0, 1.0))
+			img.set_pixel(x, y, Color(c.r, c.g, c.b, clampf(m * 0.94 + rim * 0.34, 0.0, 1.0)))
+	img.generate_mipmaps()
+	_paw_tex = ImageTexture.create_from_image(img)
+	return _paw_tex
+
+static func _paw_prints(w: World, pts: Array) -> Node3D:
+	var v := village(w)
+	var root := Node3D.new()
+	root.name = "HoundPrints"
+	v.add_child(root)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = _paw_texture()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 0.55   # (wet)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var q := QuadMesh.new()
+	q.size = Vector2(PAW_SIZE, PAW_SIZE * 1.08)
+	q.orientation = PlaneMesh.FACE_Y
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1128
+	var left := true
+	for i in range(pts.size() - 1):
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[i + 1]
+		var d := b - a
+		d.y = 0.0
+		var n := maxi(1, int(d.length() / PAW_STEP))
+		var fwd := d.normalized()
+		var side := fwd.cross(Vector3.UP)
+		for k in n:
+			var at := a + d * (float(k) / n) + side * (0.07 if left else -0.07)
+			left = not left
+			# (on the ground as it's drawn, its triangles, not the smooth
+			# height they're made from: laid on that, a print was under the
+			# drawn ground wherever it dips between its corners)
+			at.y = v.ground_y(at.x, at.z)
+			# the ground's slope there
+			var e := 0.15
+			var nrm := Vector3(v.ground_y(at.x - e, at.z) - v.ground_y(at.x + e, at.z), 2.0 * e, v.ground_y(at.x, at.z - e) - v.ground_y(at.x, at.z + e)).normalized()
+			var f2 := (fwd.rotated(Vector3.UP, rng.randf_range(-0.18, 0.18)))
+			f2 = (f2 - nrm * f2.dot(nrm)).normalized()
+			var sd := nrm.cross(f2).normalized()
+			var mi := MeshInstance3D.new()
+			mi.mesh = q
+			mi.material_override = mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.global_transform = Transform3D(Basis(sd, nrm, f2) * Basis().scaled(Vector3.ONE * rng.randf_range(0.92, 1.06)), at + nrm * 0.015)
+			root.add_child(mi)
+	return root
+
+
+## (28 November, Gary's "5 do that": the Prologue ended with no goal for the
+## hero: he'd followed Bram all the way, and it closed on "There she is.
+## Solhaven.") On the ridge, the hero looks back the way they came and says
+## what he wants now, by how he's taken it (the latest of the attic's and
+## the shelter's answers, `temper_now`); and Bram's promise from the old
+## riverbank (v3), which no longer plays: it sets up the return to Ashford.
+const VOWS := {
+	"angry": "Krell's going to answer for Tam. Her, and whoever sent her.",
+	"afraid": "I just want to be somewhere she can't follow. And then I want to go home.",
+	"resolved": "I want to know what this mark is. All of it. Then I'm going back for them.",
+}
+static var vow_said := ""   # (the tests')
+
+static func temper_now() -> String:
+	var t := String(Game.flag("temper_now", ""))
+	if VOWS.has(t):
+		return t
+	# (a save from before 28 November keeps only which were ever chosen)
+	for k in ["resolved", "angry", "afraid"]:
+		if Game.flag("temper_" + k):
+			return k
+	return "resolved"
+
+static func _ridge_vow(w: World, sol: Vector3) -> void:
+	var pp: Vector3 = w.player.global_position
+	var ahead := sol - pp
+	ahead.y = 0.0
+	ahead = ahead.normalized()
+	var home := pp - ahead * 40.0 + Vector3(0, 1.5, 0)   # back the way they came
+	Cine.look(w, "player", home)
+	await Cine.wait(w, 0.7)
+	_front_shot(w, "player", home, 30.0)
+	await Cine.wait(w, 1.4)
+	var t := temper_now()
+	vow_said = String(VOWS[t])
+	await Cine.say(w, "player", vow_said)
+	Cine.look(w, "bram", w.player.global_position)
+	await Cine.wait(w, 0.5)
+	Cine.over_shoulder(w, "player", "bram", -1.0, 30.0)
+	await Cine.wait(w, 0.9)
+	await Cine.say(w, "bram", "We'll come back, Sprout. I swear it on the Lantern.")
+	await Cine.wait(w, 0.6)
+	# and both of them back to the city
+	Cine.look(w, "bram", sol)
+	Cine.look(w, "player", sol)
+	var rg := pp.lerp(Cine.body(w, "bram").global_position, 0.5)
+	Cine.shot(w, rg - ahead * 6.0 + Vector3(0.6, 2.0, 0), sol + Vector3(0, 14.0, 0), 34.0)
+	await Cine.wait(w, 2.4)
 
 
 ## A three-quarter shot of someone's face as they look toward a point (for a
@@ -914,6 +1138,8 @@ static func _road_meeting(w: World, r: Vector3, dask_at: Vector3, dask_cam: Vect
 	v.fireflies.amount_ratio = 0.0
 	Cine.shot(w, r + Vector3(1.8, 1.4, 4.0), r + Vector3(0, 1.4, -8.0), 40.0)
 	Cine.fade(w, 0.0, 1.6)
+	await _hound_sign(w, r)
+	Cine.shot(w, r + Vector3(1.8, 1.4, 4.0), r + Vector3(0, 1.4, -8.0), 40.0)
 	Cine.walk(w, "bram", r + Vector3(0.3, 0, -1.0), 1.2)
 	await Cine.walk(w, "player", r + Vector3(-0.5, 0, -2.4), 1.2)
 	# further down the road, a young man steps out from the treeline: Dask,
@@ -1082,6 +1308,14 @@ static func _ridge(w: World) -> void:
 		var r := await StoryFilm.play(w, "ridge")
 		if r.get("played", true):
 			Music.play(["solhaven_dawn", "menu_theme"], 1.0, true)
+			# (28 November) the hero's vow, in the game, after Gary's film
+			Cine.overlay(w).black(true)
+			Cine.place(w, "bram", rg + Vector3(0.8, 0, 0.6), sol)
+			Cine.place(w, "player", rg + Vector3(-0.6, 0, 0.3), sol)
+			Cine.shot(w, rg + Vector3(0.6, 2.3, -5.0), sol + Vector3(0, 16.0, 0), 26.0)
+			await Cine.fade(w, 0.0, 1.2)
+			await _ridge_vow(w, sol)
+			await Cine.fade(w, 1.0, 1.8)
 			await Cine.caption(w, "Chapter 1", "The Sun's Court", 2.4)
 			return
 	Music.play(["solhaven_dawn", "menu_theme"], 2.0, true)
@@ -1104,6 +1338,7 @@ static func _ridge(w: World) -> void:
 	var bh := Cine.head(w, "bram")
 	Cine.shot(w, bh + Vector3(1.1, -0.05, 1.3), bh + Vector3(0, -0.08, 0), 28.0)
 	await Cine.wait(w, 2.2)
+	await _ridge_vow(w, sol)
 	await Cine.fade(w, 1.0, 1.8)
 	await Cine.caption(w, "Chapter 1", "The Sun's Court", 2.4)
 

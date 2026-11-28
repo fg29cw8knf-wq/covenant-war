@@ -7,7 +7,8 @@ four deck boxes, the seven story notes he sent ("give the player more time with
 Ashford", "Corin's betrayal must be heartbreaking", Bram's continuity, why Bram
 is still in Ashford when Krell comes, holding back the Last Seal, Bram's lesson
 woven with his past, the player's own feelings, the mirror without amnesia) and
-the moment after Tam's death. The game is built from this file._
+the moment after Tam's death. The game is built from this file. Kept up to
+date with every change since; the last, 28 November (at the end)._
 
 **How to read it.** Everything not marked is Gary's v6, word for word.
 **(new)** marks a line or scene Claude wrote for v7. **(changed)** marks a v6 line
@@ -71,8 +72,10 @@ it's gone.)_
 
 _(The light is a crater, its bowl fused to black glass, white shards thrown out
 round its rim. A baby is crying. Bram goes down into it. At the bottom, in the
-glow, a child wrapped in grey wool, and over its heart an ash-grey mark like a
-broken seal.)_
+glow, a child wrapped in grey wool, and on the right side of its neck an
+ash-grey mark like a broken seal **(changed, 28 November, Gary's "1 fix that":
+it was over its heart; the grown hero's is on the right side of his neck, and
+it's the same mark)**.)_
 
 [GAME] **(Press E, or click, to pick up the child.)** / **(Tap the screen to pick
 up the child.)** / **(Press A to pick up the child.)**
@@ -100,7 +103,7 @@ black against it. The flash dies and it's still there, a shape in the dark with 
 cold light just finding it (changed 18 November, Gary: "the hooded figure appears
 then disappears then reappears again": it used to go with the flash and form
 again). Then the gust round it, and it comes to the edge. It puts out a
-long arm, the hand open, at the child in his coat. The mark over the child's heart
+long arm, the hand open, at the child in his coat. The mark on the child's neck
 answers: its light spills out round Bram through his coat, motes of it lifting
 off towards the open hand, and the child cries out. Bram turns the child away
 from it, his back bent and both arms round it; the light is shut in.)_
@@ -252,12 +255,10 @@ back up the light, and the white comes down out of it.)_
 [GAME] Each of the three waits for the player; nothing else moves the duel on, and
 nothing the player can do loses it. Every move of the duel is written out and
 played by the real rules (the game's `WhiteSkyDuel.PLAY_TURNS`). Each move's
-payoff is filmed by the game; Gary's own shot of each plays over it once he has
-made it (`white_sky_move_1`, `_2`, `_3`: docs/script/films_plan.md). **(15
-November: his shots of the first two moves are of the Unspent Hour, so they play
-only when the Hour is the one called; with the Weft Serpent the game's own
-filming is what's seen.)** His whole film of the duel plays later, on the
-Thornwood road (P5).
+payoff is filmed by the game. **(18 November, Gary: the three short films of
+his own for the three taps are not to be made; the game still plays one if a
+file named `white_sky_move_1`, `_2` or `_3` is ever put in.)** His whole film of
+the duel plays later, in the Thornwood shelter (P5), once he has made it.
 
 ### The walk out (new, 15 November)
 
@@ -329,8 +330,10 @@ _(The picture closes to black about him, and the mark is all that's left,
 glowing: the last picture of the memory. A breath of quiet.)_
 
 **[NARRATOR – MORROWEN] (V.O., new 19 November, afternoon; it answers her
-opening, "paying interest on a life they never asked for"):** "But a death
-that is moved is never paid in full. It gathers interest."
+opening, "paying interest on a life they never asked for"; changed 28
+November, Gary's "9 fix all that": it was "But a death that is moved...", and
+her next line says "borrowed"):** "But a borrowed death is never paid in full.
+It gathers interest."
 
 _(A breath.)_
 
@@ -355,7 +358,9 @@ _(The attic.)_
 
 ## Prologue P1 · The Attic (morning)
 
-_(Black.)_ **[CAPTION]** Ashford / The last night of the Age.
+_(Black.)_ **[CAPTION]** Ashford / The last day of the Age. **(changed, 28
+November, Gary's "9 fix all that": it was "The last night of the Age.", over a
+morning.)**
 
 _(changed, 15 November; Gary: "4 yes": "The last picture of the memory is the
 child's mark glowing. The first picture of the attic is the same mark on the
@@ -396,18 +401,26 @@ and confirms it; it is saved as `{name}` for every line and plate from here on.
 **[INNER VOICE] (changed):** "{name}. Same as every winter. Bram still calls me Sprout."
 
 **Q1:** "Why do I hide this mark under my collar?"
-**[INNER VOICE]:** "Because you are unbound. The gods hold no mortgage on your
-soul, and Ironvault has no receipt for your birth. In a world where every king
-and kingdom is pledged to a patron, a person who owes nothing is a rarity... and
-a threat to Aurex Morne's bank."
+**[INNER VOICE] (changed, 28 November, Gary's "8": "we can't have player as
+only one or he would of known he was always unique which doesn't really
+work"):** "Because Bram's told me to, every morning since I could do up my own
+collar. "Folk ask questions about marks," he says." / "He's never once told me
+what the answer is. I stopped asking about the time I stopped growing."
+_(v6 had: "Because you are unbound. The gods hold no mortgage on your soul, and
+Ironvault has no receipt for your birth. In a world where every king and
+kingdom is pledged to a patron, a person who owes nothing is a rarity... and a
+threat to Aurex Morne's bank." The hero explaining the world to himself, and
+knowing what only the Herald tells him at dawn. Every thought of his is "I"
+now, as the name in the frost was.)_
 
 **Q2:** "How long have I lived under Bram's roof?"
 **[INNER VOICE] (changed, 12 November, Gary: "The mirror's crater answer should
-add something new, since the player has just lived it"):** "Twenty years. Bram
-tells it in one breath: he found you in the snow, out in the Shardlands, and
-carried you home inside his coat. Ask what he was doing out there, or what else
-was there that night, and he finds a barrel that needs moving. He bought this inn
-with unexplained gold, gave you a bed, and taught you to keep your head down."
+add something new, since the player has just lived it"; in "I", 28
+November):** "Twenty years. Bram tells it in one breath: he found me in the
+snow, out in the Shardlands, and carried me home inside his coat. Ask what he
+was doing out there, or what else was there that night, and he finds a barrel
+that needs moving. He bought this inn with gold he's never explained, gave me a
+bed, and taught me to keep my head down."
 _(v6 had: "Twenty years. Ever since an old man walked out of a crater in the
 Shardlands carrying a baby tucked inside his heavy coat." The last sentence is
 v6's, unchanged.)_
@@ -633,10 +646,11 @@ _(The protagonist kneels and gently touches the edge of the card. Instantly, the
 grey crystal surface flares with warm amber light. A spectral Lantern Moth
 flutters up from the card, circling Tilly's head.)_
 **[TILLY]:** "It flew! Why does it only fly for you?"
-**[INNER VOICE]** _(a thought, in brackets and italics; 1 November)_: "(You don't
-know why. Anyone in Ashford can wake a common Spark, but the magic in this valley
-has always leaned towards you, without you ever asking.)" / "(A quiet, frightening
-habit, and one you learned to hide a long time ago.)"
+**[INNER VOICE]** _(a thought, in brackets and italics; 1 November; in "I", 28
+November)_: "(I don't know why. Anyone in Ashford can wake a common Spark, but
+the magic in this valley has always leaned towards me. I've never asked it
+to.)" / "(A quiet, frightening habit, and one I learned to hide a long time
+ago.)"
 [GAME] "Tilly will remember that." (What people think of you is kept in the menu,
 under Standing.)
 
@@ -1087,7 +1101,7 @@ hidden tunnel behind the ale casks.)_
 go out there, you won't save him. You'll give Krell exactly what she came for, and
 his sacrifice will mean nothing. He's buying us time. We honour that by using it.
 Through the tunnel, now. I dug it the year we came to Ashford. Don't let Tam's
-hand go to waste!"
+hand go to waste." _(its "!" taken off, 28 November: it isn't like him)_
 
 [GAME] **[OBJECTIVE]** Follow Bram through the tunnel. (A short walk in the dark,
 on foot; no light but the faint glow of Bram's Ward marks as he passes them.)
@@ -1149,6 +1163,13 @@ dare sell it."
 
 _(He goes back down through the thorns, toward the lights, and doesn't look round.)_
 
+_(new, 28 November, Gary's "11 do that": down the hill, off to the side of
+Corin's way, at the edge of the dark: the hooded figure from the snow, there
+without a sound, a cold light just finding it, its empty hood turned up the
+hill at him. Nobody sees it. The player knows it from the snow; the hero
+doesn't. A soft gust up the hill, and it comes apart into ash on the wind. Still
+no music and no words.)_
+
 _[LORE RULE: Corin later returns bound to Ironvault, his mind altered. He seeks the
 white Last Seal card and lays traps for the protagonist. How Ironvault changed him
 remains a future reveal; his loyalty here is sincere. The soldiers use restraint
@@ -1196,16 +1217,24 @@ What am I? And that white card - what has it done to me?"
 _(Bram lowers his food. He lets the questions hang in the dark.)_
 
 **[BRAM]:** "I don't know what happened to Tam after we went below. I won't pretend
-otherwise. And yes, I prepared a way out. I hoped it would never be needed. As for
+otherwise."
+**[BRAM] (new, 28 November, Gary's "4 do that": Bram never grieved Tam; the
+line is the old v3 campfire's):** _(a beat)_ "Tam ground my flour from the day I
+opened the inn. Never once weighed it in his own favour."
+**[BRAM]:** "And yes, I prepared a way out. I hoped it would never be needed. As for
 the rest... you deserve answers, Sprout. You do. But answers won't stop Krell's
 hounds when they find our trail."
 
 **What do you say? (new: the player's own feeling)**
 "You could have stopped her." _(angry)_ → **[BRAM]:** "Maybe. And then she'd have
-known exactly what I am, and you'd be in a cage tonight instead of a cellar." _(beat)_
+known exactly what I am, and you'd be in a cage tonight instead of in here." _(beat)_
 "I chose. Hate me for it if you need to. Just eat while you do."
-"I keep seeing him fall." _(afraid)_ → **[BRAM]:** "You will. For a long while." _(beat)_
-"It gets quieter. It never goes."
+"I keep hearing that bell." _(afraid)_ → **[BRAM]:** "I heard it too." _(beat)_
+"You'll hear it for a long while." _(beat)_ "It gets quieter. It never goes."
+**(changed, 28 November, Gary's "4 do that": the hero was in the tunnel when Tam
+fell, so it was never "I keep seeing him fall."; what he had was the chapel bell
+and Nell, from the hill. "instead of a cellar" was "instead of in here": they're
+in the shelter.)**
 "Then teach me how to beat her." _(resolved)_ → **[BRAM]:** "That I can do. That's
 the one thing I'm sure I can do."
 
@@ -1273,8 +1302,9 @@ _(The table becomes a practice duelling field.)_
 **[BRAM]:** "Corin taught you to swing. Tonight you learn to wait. Draw, and watch
 your Essence: it comes back with every turn, and what you spend carelessly isn't
 there when you need to defend yourself."
-[TUTORIAL] The turn's parts (Dawn, the draw, the Main, the Clash, the last breath,
-Dusk) shown on the band; a Totem's stance: Strike, Guard or Rest.
+[TUTORIAL] A Totem's stance: Strike, Guard or Rest. _(The turn's six parts are
+gone, 27 October, Gary: the turn is one whole turn again, as it used to be.
+Nothing teaches them; the Duel Lab can still turn them on.)_
 
 **Round 2 – Blocks and the chart (changed)**
 **[BRAM]:** "An enemy can block. A Guard turns half of every blow aside; a Guardian
@@ -1330,10 +1360,16 @@ system, not fixed by this screenplay.]
 _(Bram closes the deck-boxes. The protagonist opens their mouth, but he raises a
 tired hand.)_
 
-**[PROTAGONIST]:** "And the other things? Who you really are... and where I came from?"
-**[BRAM]:** "We'll get to your questions. I promise. But not tonight. You've eaten,
-and now you've learned enough to make it through a fight without me. That's enough
-for one day. Get some sleep. At first light, we move."
+**[PROTAGONIST] (changed, 28 November, Gary's "3 do that": Bram had put him off
+four times, and this was the fourth; it was "...and where I came from?" and
+Bram's "We'll get to your questions. I promise. But not tonight."):** "And the
+other things? Who you really are, and where I..."
+_(Close on Bram over the table: his head down, his hands not steady.)_
+**[STAGE]:** _Bram's hands aren't steady. He hasn't slept since the festival._
+**[PROTAGONIST]:** "...Not tonight, then."
+**[BRAM]:** _(He looks up. A long beat.)_ "Not tonight." _(beat)_ "Thank you,
+Sprout." _(beat)_ "You've learned enough to make it through a fight without me.
+Get some sleep. At first light, we move."
 
 _(The protagonist settles beneath a folded wool blanket. Bram stays awake by the
 door, watching the darkness between the Ward marks. Outside, the Thornwood is silent.)_
@@ -1352,6 +1388,18 @@ understands the old Covenant - and of getting lost in a crowd before Ironvault
 catches up."
 
 **[OBJECTIVE]** Leave the shelter and follow Bram through the Thornwood.
+
+### The hound's prints (new, 28 November, Gary's "6 do that": more build-up before Dask)
+
+_(Up the road, Bram ahead, he stops short. A hound's prints cross the mud out of
+the trees, cast up and down the road, and go on up it.)_
+**[BRAM]:** "Hold up." _(He kneels to them.)_ "One hound. Young, by the size of
+it." / "It's been up and down this road since first light. Someone's let it off
+the lead to find us."
+_(A long way off up the road, a hound gives tongue. They both look.)_
+**[BRAM]** _(getting up):_ "Keep walking. Don't run. A hound that's chasing gets
+braver with every step." _(It's Dask's rule, Run to Ground, before the player
+meets it.)_
 
 _(Further down the road, a young man steps out from the treeline. Dask, Krell's
 tracker, holds a heavy crossbow and is flanked by a snarling hound. He looks
@@ -1374,6 +1422,16 @@ crystallises, and the reward screen explained once.
 
 **Option 1:** Let him keep his hound. _(Dask remembers this mercy. He will warn you
 off Krell's ambush in Interlude A.)_
+**[DASK]:** "...Why?"
+**Choice (new, 28 November, Gary's "7 do that": his "Why?" had no answer; the
+hero's first choice that's all his own):** "Corin's mam has a note too." / "Tam
+would have." _(remembered: `dask_why`)_
+_(Dask looks at him a long moment, takes the card, and backs into the trees.)_
+**[BRAM] (Corin's mam):** "Ironvault holds a note on half the mothers in Veyl,
+Sprout. You can't let them all off." _(beat)_ "...Doesn't make you wrong."
+**[BRAM] (Tam):** "He would." _(beat)_ "He'd have sent him off with a loaf as
+well."
+_(Then, either way, looking after Dask: **[BRAM]:** "Morne.")_
 **Option 2:** Take everything and send him home. _(Dask is humiliated. He will lead
 Krell's ambush against you in Interlude A.)_
 [GAME] Either way his deck is yours by the Covenant (with or without the hound),
@@ -1381,19 +1439,40 @@ and Standing remembers it.
 
 _(The protagonist and Bram leave Dask behind and crest the final ridge of the
 Thornwood. Below them, bathed in the blinding light of Solmaris, lies Solhaven -
-the Sun's Court. The end of the Prologue.)_
+the Sun's Court.)_
+
+**[BRAM]:** "Go through Dask's cards when we stop. Swap in what's nastier than
+what you've got. That's most of duelling." / _(to the city)_ "There she is.
+Solhaven." _(He doesn't sound pleased.)_
+
+### The vow (new, 28 November, Gary's "5 do that": the Prologue ended with no goal for the hero)
+
+_(The hero looks back the way they came. He says what he wants now, by how he
+has taken it: the latest of his answers in the attic and the shelter,
+`temper_now`.)_
+**[PROTAGONIST] (angry):** "Krell's going to answer for Tam. Her, and whoever
+sent her."
+**[PROTAGONIST] (afraid):** "I just want to be somewhere she can't follow. And
+then I want to go home."
+**[PROTAGONIST] (resolved):** "I want to know what this mark is. All of it. Then
+I'm going back for them."
+**[BRAM]** _(turning to him; the line is the old v3 riverbank's, which no longer
+plays):_ "We'll come back, Sprout. I swear it on the Lantern."
+_(Both of them to the city again. The end of the Prologue.)_
 
 ---
 
 ## Writers' notes (new; for Gary and Claude only, never shown in the game)
 
-**Bram's former master (Gary, 4 November).** The god Bram served for many years,
-up to the night of the White Sky, is a god of **fate and destiny**, one not yet in
-the game (none of the thirteen is: Oriel is dreams and foresight, Aster the
-stars). Still to create: name, look, element, cards and Summon. Bram's deck in
-the filmed duel is meant to be that god's; until it exists he plays a champion's
-Earth and Metal and calls down Grondmaw. His "visions from an old master" are
-this god's. The lore rule stands: who it is comes out much later.
+**Bram's former master (Gary, 4 November; named 6 November).** The god Bram
+served for many years, up to the night of the White Sky, is **Kaethis, the Hand
+Before**, the god of fate and destiny (Astral, shared with Aster; outside every
+bloc, with no Seat). Gary said yes to Kaethis on 6 November. Bram's cards in the
+snow are Kaethis's top tier, and his Summon is **Orlanthe, the Last Page**. The
+faceless hunter is Kaethis's too, kept secret until Interlude A or Part 3. His
+"visions from an old master" are Kaethis's. The lore rule stands: who it is
+comes out much later. (Until 6 November this note said the god didn't exist yet
+and that Bram called down Grondmaw.)
 
 **What the two halves of the Last Seal are (proposed, for Gary's yes).** The
 Covenant is a loan: the gods borrowed Veyl from whatever was here first, and the
@@ -1469,7 +1548,9 @@ While building v7 the game needed a few short lines the script doesn't have. The
 
 **New recordings needed:** herald_21 ("The Age is turned...") and herald_22 ("The Covenant updates..."); nell_crying.ogg for the look back; Morrowen's attic line ("Every soul in my book starts with a debt...") came as morrowen_attic on 25 October (Gary's old_woman_debt_book_reading.wav, mastered into assets/audio/vo/morrowen_attic.ogg): recorded.
 
-**Bram's lesson, reworded (Gary, 25 October):** "There's more to duelling than one afternoon's worth. Today, just the basics. The rest comes as the cards do." (it was "one night's worth. Tonight"); a new line before the roll, "Every duel has its stakes. Some are played for cards, some for coin, and some for a good deal worse. This one's a friendly: nothing to win or lose but your pride."; the knockout line ends "and today they don't"; and the turn's steps are four short lines in place of one: "See the little band under his plate? That's one turn, in six steps, left to right. The lit one is where you are now." / "The first two happen on their own: DAWN wakes anything that wakes at the start of a turn, then DRAW gives you a card." / "MAIN is yours: call Totems, set Wards, cast Rites. Then the CLASH: your Totems strike. MAIN II is a last chance for a Rite or a Shift if you've Essence left, and DUSK ends the turn." / "That's why a button goes dark sometimes. It isn't broken. It's just not the step of the turn for it."
+**Bram's lesson, reworded (Gary, 25 October; the four lines about the turn's
+steps stopped playing on 27 October, when Gary had the turn's phases taken out:
+they're kept for the Duel Lab's switch only):** "There's more to duelling than one afternoon's worth. Today, just the basics. The rest comes as the cards do." (it was "one night's worth. Tonight"); a new line before the roll, "Every duel has its stakes. Some are played for cards, some for coin, and some for a good deal worse. This one's a friendly: nothing to win or lose but your pride."; the knockout line ends "and today they don't"; and the turn's steps are four short lines in place of one: "See the little band under his plate? That's one turn, in six steps, left to right. The lit one is where you are now." / "The first two happen on their own: DAWN wakes anything that wakes at the start of a turn, then DRAW gives you a card." / "MAIN is yours: call Totems, set Wards, cast Rites. Then the CLASH: your Totems strike. MAIN II is a last chance for a Rite or a Shift if you've Essence left, and DUSK ends the turn." / "That's why a button goes dark sometimes. It isn't broken. It's just not the step of the turn for it."
 
 ---
 
@@ -1616,3 +1697,45 @@ interest; and when the hooded figure comes for him, the player plays Bram's
 last duel. Here: Morrowen's line before the Last Page, her line over him with
 the child, and a new line on the black ("But a death that is moved is never
 paid in full. It gathers interest.") before the last one.
+
+## Changes, 28 November 2026 (Gary's answers to the Prologue review)
+
+Gary's answers, by number: "1 fix that 2 give me what you do instead to make it
+better 3 do that 4 do that 5 do that 6 do that 7 do that 8. I like that guy we
+can't have player as only one or he would of known he was always unique which
+doesn't really work 9 fix all that 10 do that 11 do that 12 do that".
+
+- **1. The child's mark** is on the right side of its neck, under the jaw, where
+  the grown hero's is (it was over the heart).
+- **2. Bram's waking speech** ("I'm not who you think I am...") is not changed
+  yet: Claude sent Gary a new version to approve first.
+- **3. The last "not tonight"** after Bram's lesson is the hero's own now: he
+  starts to ask, sees Bram's hands, and says "...Not tonight, then."
+- **4. The shelter:** "I keep hearing that bell." in place of "I keep seeing him
+  fall.", with Bram's "I heard it too."; Bram's line for Tam ("Tam ground my
+  flour..."); "instead of in here" in place of "instead of a cellar".
+- **5. The vow on the ridge**, by the hero's latest feeling, and Bram's "We'll
+  come back, Sprout. I swear it on the Lantern."
+- **6. The hound's prints** on the road before Dask, and Bram's warning that is
+  Dask's rule.
+- **7. The hero answers Dask's "...Why?"** and Bram answers that.
+- **8. The mirror** no longer has the hero knowing he's unbound or one of a
+  kind; his thoughts are "I" throughout (the mirror and Tilly's moth).
+- **9.** The attic's caption is "The last day of the Age."; Bram's "go to waste"
+  lost its "!"; Morrowen's "a death that is moved" is "a borrowed death".
+- **10. Tam's page in Morrowen's Ledger**, after the Reckoning: "Tam Hayes.
+  Miller of Ashford. A terrible card player, Krell said. She was wrong. Seventy
+  crowns borrowed. Paid in full."
+- **11. The hooded figure** is glimpsed at the look back, down the hill, as
+  Corin goes, and goes to ash in a gust.
+- **12. This file:** the turn's six parts out of Bram's lesson, the writers'
+  note on Bram's god (Kaethis, Orlanthe), Gary's three move films not to be
+  made, and everything above.
+
+**New lines with no recording:** Bram's "Tam ground my flour...", "I heard it
+too.", "You'll hear it for a long while.", "Not tonight.", "Thank you,
+Sprout.", "You've learned enough...", "Hold up.", "One hound...", "It's been up
+and down this road...", "Keep walking...", both of his answers to the hero's
+"Why?", and "We'll come back, Sprout..."; Morrowen's "But a borrowed death...".
+All are on `docs/script/vo_lines.md`.
+

@@ -439,23 +439,38 @@ static func night(w: World) -> void:
 	Cine.shot(w, tm + Vector3(-0.4, 0.65, 1.4), (r.bram_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
 	await Cine.wait(w, 1.4)
 	await Cine.say(w, "bram", "I don't know what happened to Tam after we went below. I won't pretend otherwise.")
+	# (28 November, Gary's "4 do that": Bram never grieved Tam. The line is
+	# the old campfire's, v3, which no longer plays; he still doesn't claim
+	# to know how Tam died)
+	await Cine.wait(w, 0.9)
+	await Cine.say(w, "bram", "Tam ground my flour from the day I opened the inn. Never once weighed it in his own favour.")
+	await Cine.wait(w, 1.0)
 	await Cine.say(w, "bram", "And yes, I prepared a way out. I hoped it would never be needed.")
 	await Cine.say(w, "bram", "As for the rest... you deserve answers, Sprout. You do. But answers won't stop Krell's hounds when they find our trail.")
 	# what the player says (v7: their own feeling, remembered)
-	var feel := await Cine.choose(w, ["You could have stopped her.", "I keep seeing him fall.", "Then teach me how to beat her."])
+	# (28 November, Gary's "4 do that": the hero was in the tunnel when Tam
+	# fell, so "I keep seeing him fall." couldn't be; what he had was the
+	# chapel bell and Nell crying, from the hill. And they're in the
+	# shelter, not the cellar: "instead of a cellar" was "instead of here".)
+	var feel := await Cine.choose(w, ["You could have stopped her.", "I keep hearing that bell.", "Then teach me how to beat her."])
 	match feel:
 		0:
 			Game.set_flag("temper_angry")
-			await Cine.say(w, "bram", "Maybe. And then she'd have known exactly what I am, and you'd be in a cage tonight instead of a cellar.")
+			Game.set_flag("temper_now", "angry")
+			await Cine.say(w, "bram", "Maybe. And then she'd have known exactly what I am, and you'd be in a cage tonight instead of in here.")
 			await Cine.wait(w, 0.7)
 			await Cine.say(w, "bram", "I chose. Hate me for it if you need to. Just eat while you do.")
 		1:
 			Game.set_flag("temper_afraid")
-			await Cine.say(w, "bram", "You will. For a long while.")
+			Game.set_flag("temper_now", "afraid")
+			await Cine.say(w, "bram", "I heard it too.")
+			await Cine.wait(w, 0.9)
+			await Cine.say(w, "bram", "You'll hear it for a long while.")
 			await Cine.wait(w, 0.7)
 			await Cine.say(w, "bram", "It gets quieter. It never goes.")
 		_:
 			Game.set_flag("temper_resolved")
+			Game.set_flag("temper_now", "resolved")
 			await Cine.say(w, "bram", "That I can do. That's the one thing I'm sure I can do.")
 	Cine.shot(w, tm + Vector3(0.5, 0.65, -1.4), (r.player_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
 	await Cine.say(w, "player", "Then tell me what I need to know. Just that much.")
@@ -611,10 +626,37 @@ static func lesson(w: World, r: Dictionary, boxes: Array) -> void:
 static func after_lesson(w: World, r: Dictionary) -> void:
 	var tm: Vector3 = r.table.mid
 	Cine.shot(w, tm + Vector3(0.5, 0.65, -1.4), (r.player_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
-	await Cine.say(w, "player", "And the other things? Who you really are... and where I came from?")
-	Cine.shot(w, tm + Vector3(-0.4, 0.65, 1.4), (r.bram_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
-	await Cine.say(w, "bram", "We'll get to your questions. I promise. But not tonight.")
-	await Cine.say(w, "bram", "You've eaten, and now you've learned enough to make it through a fight without me. That's enough for one day. Get some sleep. At first light, we move.")
+	# (28 November, Gary's "3 do that": Bram had put him off four times, and
+	# the fourth was this: "We'll get to your questions. I promise. But not
+	# tonight." Now the hero starts to ask, sees how worn out Bram is, and
+	# puts it off himself.)
+	await Cine.say(w, "player", "And the other things? Who you really are, and where I...")
+	# close on Bram over the table: his hands aren't steady, his head is down
+	var bs: Vector3 = r.bram_seat
+	# (from the table's edge on the hero's side: his hands on the table and his
+	# bowed head in the one picture, closing in a little)
+	Cine.shot(w, tm + Vector3(-0.3, 0.85, 0.8), bs + Vector3(0, 0.92, 0), 38.0)
+	Cine.drift_tween(w, tm + Vector3(-0.3, 0.85, 0.8), tm + Vector3(-0.25, 0.86, 0.66), bs + Vector3(0, 0.92, 0), bs + Vector3(0, 0.95, 0), 4.0, 35.0)
+	var bf0 = Cine.fig(w, "bram")
+	if bf0 is Figure3D:
+		# his eyes down on the table in front of him
+		(bf0 as Figure3D).eyes_on(tm.lerp(bs, 0.35) + Vector3(0, -0.02, 0))
+	var A = _area(w)
+	A.call("_tremble", w, "bram", 3.8, 0.006)
+	await Cine.say(w, "", "[i]Bram's hands aren't steady. He hasn't slept since the festival.[/i]")
+	Cine.shot(w, tm + Vector3(0.5, 0.65, -1.4), (r.player_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
+	await Cine.wait(w, 0.6)
+	await Cine.say(w, "player", "...Not tonight, then.")
+	Cine.shot(w, tm + Vector3(-0.4, 0.65, 1.4), bs + Vector3(0, 1.05, 0), 36.0)
+	if bf0 is Figure3D:
+		(bf0 as Figure3D).eyes_on(null)   # he looks up at him
+	Cine.look(w, "bram", w.player.global_position + Vector3(0, 1.3, 0))
+	await Cine.wait(w, 1.1)
+	await Cine.say(w, "bram", "Not tonight.")
+	await Cine.wait(w, 0.8)
+	await Cine.say(w, "bram", "Thank you, Sprout.")
+	await Cine.wait(w, 0.6)
+	await Cine.say(w, "bram", "You've learned enough to make it through a fight without me. Get some sleep. At first light, we move.")
 	await Cine.fade(w, 1.0, 1.0)
 	var pf = w.player_doll
 	var bf = Cine.fig(w, "bram")

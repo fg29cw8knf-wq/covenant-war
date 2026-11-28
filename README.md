@@ -3381,6 +3381,83 @@ yes 6 yes 7 no 8 yes" (7, frost left on Bram's sleeve, is his no).
   and both hands to her mouth; then down a little onto her heels with her
   hands together under her chin while she watches it go round her head.
 
+### Gary's answers to the Prologue review (28 November)
+
+Claude reviewed the whole Prologue (the script and the game) and offered
+twelve changes; Gary: "1 fix that 2 give me what you do instead to make it
+better 3 do that 4 do that 5 do that 6 do that 7 do that 8. I like that guy
+we can't have player as only one or he would of known he was always unique
+which doesn't really work 9 fix all that 10 do that 11 do that 12 do that".
+Every line is in `docs/script/v7_prologue.md` (its "Changes, 28 November").
+
+- **1. The child's mark on its neck** (`WhiteSky._make_baby`): on the right
+  side of its neck under the jaw (`MARK_X`, `MARK_Z`: -0.042, -0.07 in the
+  bundle's frame, -x the child's right), 3.6 cm across (`MARK_ON`; it was 6
+  cm over the heart), still laid on the wool (`_mark_patch`), which may only
+  move it a centimetre now to find flat wool (`MARK_SEEK` 0.01; it was 8 cm,
+  and went down to the heart). The grown hero's is on the right of his neck.
+- **2. Bram's waking speech** isn't changed: a new version went to Gary to
+  approve first.
+- **3. The hero puts it off himself** (`ThornwoodShelter.after_lesson`): he
+  starts to ask, the picture goes close on Bram (head down, his hands not
+  steady: Thornwood `_tremble`), a line in italics says he hasn't slept since
+  the festival, and the hero says "...Not tonight, then."; Bram: "Not
+  tonight." / "Thank you, Sprout." It was Bram's fourth "not yet".
+- **4. The shelter** (`ThornwoodShelter.night`): "I keep hearing that bell."
+  for "I keep seeing him fall." (he was in the tunnel when Tam fell), Bram's
+  "I heard it too."; Bram's line for Tam from the old campfire ("Tam ground my
+  flour..."); "instead of in here" for "instead of a cellar".
+- **5. The vow on the ridge** (`Thornwood._ridge_vow`, after "There she is.
+  Solhaven." and, if Gary's ridge film plays, after it, in the game): the hero
+  looks back the way they came and says what he wants by `temper_now` (new:
+  the latest of the attic's and the shelter's answers; a save from before
+  takes resolved, then angry, then afraid, whichever was chosen), and Bram:
+  "We'll come back, Sprout. I swear it on the Lantern." (the old riverbank's).
+- **6. The hound's prints** (`Thornwood._hound_sign`, in `_road_meeting`
+  before Dask): Bram stops at a hound's prints (`_paw_prints`: a print every
+  34 cm left and right of `HOUND_TRACK`, pads and claws pressed into the mud
+  by a multiply shader, `PAW`), kneels, a hound gives tongue a long way off
+  (`cry_hound`, -15 dB), and his "A hound that's chasing gets braver with
+  every step." is Dask's rule before the player meets it.
+- **7. Dask's "...Why?"** gets an answer, "Corin's mam has a note too." or
+  "Tam would have." (`dask_why`), and Bram answers it before his "Morne.".
+- **8. The mirror** (`AshfordP1.REFLECTION`): the hero no longer knows he's
+  unbound ("we can't have player as only one"); "Because Bram's told me to..."
+  and "He's never once told me what the answer is...". His thoughts are "I"
+  (the mirror, and Tilly's moth in `Ashford`).
+- **9.** "The last day of the Age." over the attic; "go to waste." without its
+  "!"; Morrowen's "But a borrowed death is never paid in full."
+- **10. Tam's page in Morrowen's Ledger** (`LedgerEntries.PEOPLE`) after the
+  Reckoning ends "Seventy crowns borrowed. Paid in full."
+- **11. The hooded figure at the look back** (`AshfordNight._collector_glimpse`):
+  the White Sky's hunter (`WhiteSky.Hunter`), down the hill off to the side
+  of Corin's way (`COLLECTOR_DOWN`, `COLLECTOR_SIDE`), its hood turned up the
+  hill, a cold light just on it, for `COLLECTOR_STANDS`; then a soft gust and
+  it burns away cold, as on the walk out. Nobody looks at it.
+- **12.** `docs/script/v7_prologue.md` brought up to date (the turn's six
+  parts out of Bram's lesson, Kaethis and Orlanthe in the writers' notes,
+  Gary's three move films not to be made), and the voice sheet remade
+  (`tools/vo_sheet.py`).
+
+**Checked:** `load_all`: 0 failed. `white_sky_test` whole, headless: PASS.
+`white_sky_look ... mark` drawn: the mark laid at (-0.052, -0.070) of the
+bundle, 2.2 to 5.2 mm over the wool, beside the jaw on the child's right.
+`white_sky_sounds_test`, `voice_lines_test`: ok. `film_test` headless, with
+`storyboard`: the look back (the gust heard), the shelter (`choice=1`: the
+bell, "I heard it too.", Tam's line, "...Not tonight, then."), the road
+(`choice=0` and `choice=1`: the prints, the hound, the answer to "Why?" and
+Bram's to it; and sent home) and the ridge (the vow by `temper_now`'s
+fallback); drawn (`keys`, the phone link's renderer) at each new line.
+`hillside_shot -- collector` (new): the hooded figure from the last shot of
+the look back, standing and burning. The prints were first a multiply
+shader, which the phone link's renderer drew as black squares, and laid on
+the smooth height, under the drawn ground where it dips: now a picture with
+see-through edges on `ground_y`. Bram's close shot was reframed twice to have
+his bowed head and hands in it (`eyes_on`, down at the table).
+`p1_v7_test stop=street` and `story_rules_test` fail as they did before
+these changes (the first still waits for the attic the old way, before the
+snow; the second, three duel-target rules): not touched here.
+
 ### Young Bram's Smart Mesh body (27 November)
 
 Gary's `younger_bram.glb`, "heres the younger bram made with smartmesh and
