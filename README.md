@@ -3404,8 +3404,10 @@ player has just picked it), 0020, 0021 (the line now reads as he said it,
 a re-take replaces it. **0017 and 0018 are not in**: his takes are the
 mirror before the review ("It's because I'm unbound...", "In a world where
 every king and kingdom..."), and the review's answer 8 took the hero's
-knowing he's unbound out. Asked which he wants; until then they wait for
-a tap. His untouched takes are in `assets/audio/source/vo/<id>.mp3`.
+knowing he's unbound out. Gary chose the review's (19:52: "that is better"): the two lines stay as
+they are in `AshfordP1.REFLECTION`, and he records them as 0017 and 0018
+(Still to Make has them written for ElevenLabs); until then they wait for a
+tap. His untouched takes are in `assets/audio/source/vo/<id>.mp3`.
 
 **Cast sounds**: `cast_astral`, `cast_radiant`, `cast_spirit`,
 `cast_umbral` (`tools/sfx_master.py`), every element now has its own. His are
