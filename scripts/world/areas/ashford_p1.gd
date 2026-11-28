@@ -1339,7 +1339,8 @@ const REFLECTION := [
 		[
 			{"who": "player", "say": "[i]Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat.[/i]"},
 			{"who": "player", "say": "[i]Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving.[/i]"},
-			{"who": "player", "say": "[i]He bought this inn with gold he's never explained, gave me a bed, and taught me to keep my head down.[/i]"},
+			# (28 November, Gary's recording, 0021: "unexplained gold")
+			{"who": "player", "say": "[i]He bought this inn with unexplained gold, gave me a bed, and taught me to keep my head down.[/i]"},
 		],
 	]},
 ]

@@ -1412,7 +1412,7 @@ func _deliver_staged(att: DuelTotem) -> void:
 	else:
 		field.lunge(att.owner, att.slot, b3, 0.3 / speed, 0.45 / speed, 0.14)
 		var el := att.element()
-		sfx.play("cast_mystic" if el == "spirit" or el == "mystic" else "cast_" + el)
+		sfx.play("cast_" + el)  # (28 November: Spirit has its own, Gary's cast_spirit)
 		if matters and first and free:
 			_cross_slow()
 		await field.strike_travel(st, a3, b3, speed / (STAGE_FLIGHT_K if first else 1.0), float(_strike.get("k", 1.0)))
@@ -4405,7 +4405,7 @@ func _deliver(att: DuelTotem, to: Vector2) -> void:
 		back.tween_property(v, "offset", Vector2.ZERO, 0.32 / speed).set_delay(0.08 / speed).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		return
 	var el := att.element()
-	sfx.play("cast_mystic" if el == "spirit" or el == "mystic" else "cast_" + el)
+	sfx.play("cast_" + el)  # (28 November: Spirit has its own, Gary's cast_spirit)
 	match el:
 		"storm":
 			DuelFX.flash(fx_layer, from, col, 140.0, 0.3 / speed)
@@ -4455,7 +4455,7 @@ func _deliver3(att: DuelTotem, to: Vector2) -> void:
 		# long enough across the Circle to be followed
 		field.lunge(att.owner, att.slot, b3, 0.34, 0.5, 0.14)
 		var el2 := att.element()
-		sfx.play("cast_mystic" if el2 == "spirit" or el2 == "mystic" else "cast_" + el2)
+		sfx.play("cast_" + el2)
 		await field.strike_travel(st, a3, b3, 1.0 / FILM_FLIGHT_K, float(_strike.get("k", 1.0)))
 		return
 	if _strike.get("melee", false):
@@ -4474,7 +4474,7 @@ func _deliver3(att: DuelTotem, to: Vector2) -> void:
 		back.tween_property(v, "offset", Vector2.ZERO, 0.32 / speed).set_delay(0.08 / speed).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		return
 	var el := att.element()
-	sfx.play("cast_mystic" if el == "spirit" or el == "mystic" else "cast_" + el)
+	sfx.play("cast_" + el)  # (28 November: Spirit has its own, Gary's cast_spirit)
 	await field.strike_travel(st, a3, b3, speed, float(_strike.get("k", 1.0)))
 
 

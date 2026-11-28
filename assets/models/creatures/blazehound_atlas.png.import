@@ -3,21 +3,23 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sdo6lhe73m4q"
-path="res://.godot/imported/blazehound_atlas.png-2eae03d48698f13890c8a9306b442153.ctex"
+path.bptc="res://.godot/imported/blazehound_atlas.png-2eae03d48698f13890c8a9306b442153.bptc.ctex"
+path.astc="res://.godot/imported/blazehound_atlas.png-2eae03d48698f13890c8a9306b442153.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/creatures/blazehound_atlas.png"
-dest_files=["res://.godot/imported/blazehound_atlas.png-2eae03d48698f13890c8a9306b442153.ctex"]
+dest_files=["res://.godot/imported/blazehound_atlas.png-2eae03d48698f13890c8a9306b442153.bptc.ctex", "res://.godot/imported/blazehound_atlas.png-2eae03d48698f13890c8a9306b442153.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
-compress/lossy_quality=0.75
+compress/mode=2
+compress/high_quality=true
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

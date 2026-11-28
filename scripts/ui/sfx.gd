@@ -24,7 +24,8 @@ const FALLBACK := {
 	"cast_fire": "", "cast_storm": "", "cast_tide": "", "cast_verdant": "", "cast_earth": "",
 	"cast_metal": "", "cast_psychic": "", "cast_venom": "", "cast_mystic": "",
 	"cast_frost": "", "cast_wind": "",
-	# (12 November: the elements with no cast of their own borrowed a test beep)
+	# (12 November: the elements with no cast of their own borrowed a test beep;
+	# 28 November: Gary's own four are in, so these only stand in if one's lost)
 	"cast_astral": "cast_mystic", "cast_radiant": "cast_mystic", "cast_spirit": "cast_mystic", "cast_umbral": "cast_psychic",
 	"hit_light": "hit", "hit_heavy": "hit", "hit_weak": "hit", "shield_block": "select", "life_hit": "hit",
 	"miss": "", "status_burn": "select", "status_poison": "select", "status_stun": "select",

@@ -1,27 +1,27 @@
 no,area,speaker,id,words,file,scene,note
 0001,ashford,morrowen,morrowen_attic,"Every soul in my book starts with a debt. Most spend a lifetime paying interest on a life they never asked for, trying to balance an account that was written before they were born.",assets/audio/vo/morrowen_attic.ogg,,recorded already: morrowen_attic
-0002,ashford,bram,f6dabd70,"Hush now, little one. I've got you.",assets/audio/vo/ashford/bram/f6dabd70.ogg,,
+0002,ashford,bram,f6dabd70,"Hush now, little one. I've got you.",assets/audio/vo/ashford/bram/f6dabd70.ogg,,recorded already
 0003,ashford,bram,cb5440f1,Not this one.,assets/audio/vo/ashford/bram/cb5440f1.ogg,,recorded already
-0004,ashford,morrowen,93fb5096,"He walked out of the Shardlands with the child in his coat, and the child's death in his own name.",assets/audio/vo/ashford/morrowen/93fb5096.ogg,,
-0005,ashford,morrowen,59cbbd59,But a borrowed death is never paid in full. It gathers interest.,assets/audio/vo/ashford/morrowen/59cbbd59.ogg,,
-0006,ashford,morrowen,b2e3e083,"Twenty years later, the Age came to its end... and every borrowed death came due.",assets/audio/vo/ashford/morrowen/b2e3e083.ogg,,
-0007,ashford,morrowen,e03ce2d4,The child's death was already written in my book. The Last Page could save him... but only by writing another name in its place.,assets/audio/vo/ashford/morrowen/e03ce2d4.ogg,,
+0004,ashford,morrowen,93fb5096,"He walked out of the Shardlands with the child in his coat, and the child's death in his own name.",assets/audio/vo/ashford/morrowen/93fb5096.ogg,,recorded already
+0005,ashford,morrowen,59cbbd59,But a borrowed death is never paid in full. It gathers interest.,assets/audio/vo/ashford/morrowen/59cbbd59.ogg,,recorded already
+0006,ashford,morrowen,b2e3e083,"Twenty years later, the Age came to its end... and every borrowed death came due.",assets/audio/vo/ashford/morrowen/b2e3e083.ogg,,recorded already
+0007,ashford,morrowen,e03ce2d4,The child's death was already written in my book. The Last Page could save him... but only by writing another name in its place.,assets/audio/vo/ashford/morrowen/e03ce2d4.ogg,,recorded already
 0008,ashford,bram,f11e5498,"Come on then, Sprout.",assets/audio/vo/ashford/bram/f11e5498.ogg,,recorded already
-0009,ashford,bram,63aa6e27,Buy me some time. That's all I need.,assets/audio/vo/ashford/bram/63aa6e27.ogg,,
+0009,ashford,bram,63aa6e27,Buy me some time. That's all I need.,assets/audio/vo/ashford/bram/63aa6e27.ogg,,recorded already
 0010,ashford,bram,e12f55e3,Get back from him.,assets/audio/vo/ashford/bram/e12f55e3.ogg,,recorded already
 0011,ashford,bram,e021abca,"Write it in my name, then.",assets/audio/vo/ashford/bram/e021abca.ogg,,recorded already
 0012,ashford,bram,40c7b305,Hold them off. Just a little longer.,assets/audio/vo/ashford/bram/40c7b305.ogg,,recorded already
 0013,ashford,bram,c9b22f07,Not yet. Not yet.,assets/audio/vo/ashford/bram/c9b22f07.ogg,,recorded already
-0014,ashford,bram,f5cba33f,"Shh, little one. I've got you.",assets/audio/vo/ashford/bram/f5cba33f.ogg,,
+0014,ashford,bram,f5cba33f,"Shh, little one. I've got you.",assets/audio/vo/ashford/bram/f5cba33f.ogg,,recorded already
 0015,ashford,bram,a625aa10,You'll not have him.,assets/audio/vo/ashford/bram/a625aa10.ogg,,recorded already
-0016,ashford,narrator,3ce37a3b,[i]{name}. Same as every winter. Bram still calls me Sprout.[/i],assets/audio/vo/ashford/narrator/3ce37a3b.ogg,"Bram and the player, walking",{name} is the player's name
+0016,ashford,narrator,3ce37a3b,[i]{name}. Same as every winter. Bram still calls me Sprout.[/i],assets/audio/vo/ashford/narrator/3ce37a3b.ogg,"Bram and the player, walking",{name} is the player's name; recorded already
 0017,ashford,narrator,66006f7e,"[i]Because Bram's told me to, every morning since I could do up my own collar. ""Folk ask questions about marks,"" he says.[/i]",assets/audio/vo/ashford/narrator/66006f7e.ogg,"Bram and the player, walking",
 0018,ashford,narrator,7aef8e13,[i]He's never once told me what the answer is. I stopped asking about the time I stopped growing.[/i],assets/audio/vo/ashford/narrator/7aef8e13.ogg,"Bram and the player, walking",
-0019,ashford,narrator,4f722975,"[i]Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat.[/i]",assets/audio/vo/ashford/narrator/4f722975.ogg,"Bram and the player, walking",
-0020,ashford,narrator,438f5f9a,"[i]Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving.[/i]",assets/audio/vo/ashford/narrator/438f5f9a.ogg,"Bram and the player, walking",
-0021,ashford,narrator,a4242794,"[i]He bought this inn with gold he's never explained, gave me a bed, and taught me to keep my head down.[/i]",assets/audio/vo/ashford/narrator/a4242794.ogg,"Bram and the player, walking",
-0022,ashford,bram,caad70cf,"You coming down, Sprout? The draft blew out the pilot lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass.",assets/audio/vo/ashford/bram/caad70cf.ogg,"Bram and the player, walking",
-0023,ashford,bram,e30ac8a9,"You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today.",assets/audio/vo/ashford/bram/e30ac8a9.ogg,"Bram and the player, walking",
+0019,ashford,narrator,4f722975,"[i]Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat.[/i]",assets/audio/vo/ashford/narrator/4f722975.ogg,"Bram and the player, walking",recorded already
+0020,ashford,narrator,438f5f9a,"[i]Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving.[/i]",assets/audio/vo/ashford/narrator/438f5f9a.ogg,"Bram and the player, walking",recorded already
+0021,ashford,narrator,eabe2aea,"[i]He bought this inn with unexplained gold, gave me a bed, and taught me to keep my head down.[/i]",assets/audio/vo/ashford/narrator/eabe2aea.ogg,"Bram and the player, walking",recorded already
+0022,ashford,bram,caad70cf,"You coming down, Sprout? The draft blew out the pilot lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass.",assets/audio/vo/ashford/bram/caad70cf.ogg,"Bram and the player, walking",recorded already
+0023,ashford,bram,e30ac8a9,"You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today.",assets/audio/vo/ashford/bram/e30ac8a9.ogg,"Bram and the player, walking",recorded already
 0024,ashford,bram,08f62a89,Eat something first. I'm not having you walking down to the green on an empty stomach.,assets/audio/vo/ashford/bram/08f62a89.ogg,"Bram and the player, walking",
 0025,ashford,bram,b53b3199,They're always early when a note falls due. Caldus Morne doesn't let his clerks sleep when there's interest compounding in the valley.,assets/audio/vo/ashford/bram/b53b3199.ogg,"Bram and the player, walking",
 0026,ashford,bram,ab1da911,They've cleared every roof in Ashford except this one.,assets/audio/vo/ashford/bram/ab1da911.ogg,"Bram and the player, walking",

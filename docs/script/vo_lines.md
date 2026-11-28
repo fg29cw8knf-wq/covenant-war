@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 641 lines, 22 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-11-28 (d1f1b0c); run it again after the words change.
+Every line the game speaks, in the order it's played: 641 lines, 35 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-11-28 (d0b21c5); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves: say "you", or leave that line out. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -12,19 +12,19 @@ Every line the game speaks, in the order it's played: 641 lines, 22 of them reco
 | No. | Who | Line | Id |
 |---|---|---|---|
 | 0001 | Morrowen | Every soul in my book starts with a debt. Most spend a lifetime paying interest on a life they never asked for, trying to balance an account that was written before they were born. *(recorded already: morrowen_attic)* *(said in 2 places: one recording)* | `morrowen_attic` |
-| 0002 | Bram | Hush now, little one. I've got you. | `f6dabd70` |
+| 0002 | Bram | Hush now, little one. I've got you. *(recorded already)* | `f6dabd70` |
 | 0003 | Bram | Not this one. *(recorded already)* | `cb5440f1` |
-| 0004 | Morrowen | He walked out of the Shardlands with the child in his coat, and the child's death in his own name. | `93fb5096` |
-| 0005 | Morrowen | But a borrowed death is never paid in full. It gathers interest. | `59cbbd59` |
-| 0006 | Morrowen | Twenty years later, the Age came to its end... and every borrowed death came due. | `b2e3e083` |
-| 0007 | Morrowen | The child's death was already written in my book. The Last Page could save him... but only by writing another name in its place. | `e03ce2d4` |
+| 0004 | Morrowen | He walked out of the Shardlands with the child in his coat, and the child's death in his own name. *(recorded already)* | `93fb5096` |
+| 0005 | Morrowen | But a borrowed death is never paid in full. It gathers interest. *(recorded already)* | `59cbbd59` |
+| 0006 | Morrowen | Twenty years later, the Age came to its end... and every borrowed death came due. *(recorded already)* | `b2e3e083` |
+| 0007 | Morrowen | The child's death was already written in my book. The Last Page could save him... but only by writing another name in its place. *(recorded already)* | `e03ce2d4` |
 | 0008 | Bram | Come on then, Sprout. *(recorded already)* | `f11e5498` |
-| 0009 | Bram | Buy me some time. That's all I need. | `63aa6e27` |
+| 0009 | Bram | Buy me some time. That's all I need. *(recorded already)* | `63aa6e27` |
 | 0010 | Bram | Get back from him. *(recorded already)* | `e12f55e3` |
 | 0011 | Bram | Write it in my name, then. *(recorded already)* | `e021abca` |
 | 0012 | Bram | Hold them off. Just a little longer. *(recorded already)* | `40c7b305` |
 | 0013 | Bram | Not yet. Not yet. *(recorded already)* | `c9b22f07` |
-| 0014 | Bram | Shh, little one. I've got you. | `f5cba33f` |
+| 0014 | Bram | Shh, little one. I've got you. *(recorded already)* | `f5cba33f` |
 | 0015 | Bram | You'll not have him. *(recorded already)* | `a625aa10` |
 
 ## Ashford: the last morning (the opening)
@@ -33,14 +33,14 @@ Every line the game speaks, in the order it's played: 641 lines, 22 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0016 | Narrator | {name}. Same as every winter. Bram still calls me Sprout. *({name} is the player's name)* | `3ce37a3b` |
+| 0016 | Narrator | {name}. Same as every winter. Bram still calls me Sprout. *({name} is the player's name; recorded already)* | `3ce37a3b` |
 | 0017 | Narrator | Because Bram's told me to, every morning since I could do up my own collar. "Folk ask questions about marks," he says. | `66006f7e` |
 | 0018 | Narrator | He's never once told me what the answer is. I stopped asking about the time I stopped growing. | `7aef8e13` |
-| 0019 | Narrator | Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat. | `4f722975` |
-| 0020 | Narrator | Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving. | `438f5f9a` |
-| 0021 | Narrator | He bought this inn with gold he's never explained, gave me a bed, and taught me to keep my head down. | `a4242794` |
-| 0022 | Bram | You coming down, Sprout? The draft blew out the pilot lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass. | `caad70cf` |
-| 0023 | Bram | You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today. | `e30ac8a9` |
+| 0019 | Narrator | Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat. *(recorded already)* | `4f722975` |
+| 0020 | Narrator | Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving. *(recorded already)* | `438f5f9a` |
+| 0021 | Narrator | He bought this inn with unexplained gold, gave me a bed, and taught me to keep my head down. *(recorded already)* | `eabe2aea` |
+| 0022 | Bram | You coming down, Sprout? The draft blew out the pilot lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass. *(recorded already)* | `caad70cf` |
+| 0023 | Bram | You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today. *(recorded already)* | `e30ac8a9` |
 | 0024 | Bram | Eat something first. I'm not having you walking down to the green on an empty stomach. | `08f62a89` |
 | 0025 | Bram | They're always early when a note falls due. Caldus Morne doesn't let his clerks sleep when there's interest compounding in the valley. | `b53b3199` |
 | 0026 | Bram | They've cleared every roof in Ashford except this one. | `ab1da911` |

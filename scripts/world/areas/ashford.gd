@@ -1218,6 +1218,10 @@ const CARD_BOX_MODEL := "res://assets/models/ashford/card_box.glb"
 ## lid, brass at its corners and a clasp, the old sigil worked into the lid.
 ## Width, height and depth (m), held upright, lid up.
 const CARD_BOX_SIZE := Vector3(0.16, 0.11, 0.095)
+## Whether Gary's model has its cards in it already (28 November: his new box
+## has a row of them standing on edge behind a scroll roller), so no drawn
+## deck is laid in it (his first box, 27 October, was empty inside).
+const CARD_BOX_OWN_CARDS := true
 ## Where it's held: in front of the chest, in the figure's own frame (a
 ## cut-out's, and the fallback; a 3D figure holds it at its own
 ## Figure3D.hold_point(), within its arms' reach: _box_hold).
@@ -1469,7 +1473,10 @@ static func _card_box() -> Node3D:
 		# along the back edge ("Hinged_Oak_Lid", its origin on the hinge, -105
 		# degrees about its X to open, as he made it to match). Sized by its
 		# width to the drawn one's, its middle on the origin; the lid is named
-		# "Lid" for open_box_lid, and the Spark deck lies inside
+		# "Lid" for open_box_lid, and the Spark deck lies inside. (28 November:
+		# his second, Brams_card_box, laid out the same way by
+		# tools/card_box_lid.py as "Hinged_Lid": wood and brass, a jewel inside
+		# the lid, a row of stones on its front, its own cards inside.)
 		var inst: Node3D = (load(CARD_BOX_MODEL) as PackedScene).instantiate()
 		n.add_child(inst)
 		var box := AABB()
@@ -1486,6 +1493,7 @@ static func _card_box() -> Node3D:
 		var glid := inst.find_child("*Lid*", true, false) as Node3D
 		if glid != null:
 			glid.name = "Lid"
+		if glid != null and not CARD_BOX_OWN_CARDS:
 			# the deck in it, under the lid: card backs up, the Spark deck's blue
 			var backs := StandardMaterial3D.new()
 			backs.albedo_color = Color(0.12, 0.16, 0.34)

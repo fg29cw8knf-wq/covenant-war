@@ -2,19 +2,12 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpxv8vc84ubcf"
-path="res://.godot/imported/card_box_worn_oak_card_box_colour_1024.png-47ce8781fa2fb24572194f1d5789aff4.ctex"
-metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "5c9b8e1cfa22f624efa53fafe167a509"
-}
+uid="uid://cd4bb5klg5ask"
+valid=false
 
 [deps]
 
 source_file="res://assets/models/ashford/card_box_worn_oak_card_box_colour_1024.png"
-dest_files=["res://.godot/imported/card_box_worn_oak_card_box_colour_1024.png-47ce8781fa2fb24572194f1d5789aff4.ctex"]
 
 [params]
 

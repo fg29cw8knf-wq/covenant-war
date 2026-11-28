@@ -3381,6 +3381,72 @@ yes 6 yes 7 no 8 yes" (7, frost left on Bram's sleeve, is his no).
   and both hands to her mouth; then down a little onto her heels with her
   hands together under her chin while she watches it go round her head.
 
+### Gary's files of the evening: voices, cast sounds, Bram's box, the hunter's Blazehound and Veilfox (28 November)
+
+Gary: "here are some of the files you needed", with his changed words for
+0017, 0019 and 0021 ("I", not "you"). From his folders: Player voices
+(0016 to 0021), brams voices (0022, 0023), brams new audios (0002, 0009,
+0014), Morroweens voices (0004 to 0007); and as uploads `Brams_card_box.glb`,
+`Updated_Blazehound_model.glb`, `Veilfox_Modelglb.glb` and
+`cast_sound_effects.zip`. The two card paintings he attached are the ones
+already in the game.
+
+**Voices** (`tools/vo_master.py --lines`, each take checked word by word
+against the sheet by a transcription first): Bram's 0002, 0009, 0014, 0022,
+0023; Morrowen's 0004, 0006, 0007; the hero's 0016, 0019 (his take starts by
+saying the question, "How long have I lived under Bram's roof?": cut, as the
+player has just picked it), 0020, 0021 (the line now reads as he said it,
+"with unexplained gold", in `AshfordP1.REFLECTION` and the script).
+**0005** was recorded before the review changed "a death that is moved" to
+"a borrowed death": it's in as a splice of his own takes, "But a" (0005) +
+"borrowed death" (0006) + "is never paid in full. It gathers interest."
+(0005), cut at the stops before the b and after the th with 40 ms between;
+a re-take replaces it. **0017 and 0018 are not in**: his takes are the
+mirror before the review ("It's because I'm unbound...", "In a world where
+every king and kingdom..."), and the review's answer 8 took the hero's
+knowing he's unbound out. Asked which he wants; until then they wait for
+a tap. His untouched takes are in `assets/audio/source/vo/<id>.mp3`.
+
+**Cast sounds**: `cast_astral`, `cast_radiant`, `cast_spirit`,
+`cast_umbral` (`tools/sfx_master.py`), every element now has its own. His are
+3.5 s swells; a cast plays as the blow leaves and lands in about 0.6 s, so
+each is its first 1.2 s, faded over the last 0.5 (the Sounds tab asked for about 0.7 s; his swell peaks at 0.5 to 0.8) (the whole takes in
+`assets/audio/source/sfx/`). Spirit borrowed Mystic's in
+`DuelScreen` (`"cast_mystic" if el == "spirit"`): it plays its own now.
+
+**Bram's card box** (`tools/card_box_lid.py`, `tools/card_box_maps.py`):
+Tripo made it open, as one mesh, with the two ends of a scroll roller
+standing out of its sides as knobbed handles. Laid out as his first box
+was: the body, and the lid on a node of its own (`Hinged_Lid`, its origin
+on the hinge along the back rim, 0.336 up) turned 92.6 degrees shut, so
+`open_box_lid`'s -105 opens it (he made it leaning back 2.6 past upright).
+Shut, the lid's frame comes down on the walls' tops (cross-sections at four
+places across it); the jewel under it and the roller inside sit lower, hidden
+shut. The handles' ends are off: the hands take the box by its sides,
+where they stood. 16 cm wide as before, 10 cm tall shut (the first was
+6.3) and 13 cm deep. Its own cards stand inside on edge, so no drawn deck is
+laid in it (`Ashford.CARD_BOX_OWN_CARDS`). Normal and roughness maps from its
+paint (`derive_maps.py`); its brass is metal and its stones glossy
+(`card_box_maps.py`: the blue of `card_box_mr.png`); `card_box` is in
+`LevelKit.MAPPED` and `IRON`. The crescent on the lid's top edge, shut, is
+the clasp at the front.
+
+**The Blazehound and the Veilfox** (Smart Mesh with Tripo's maps, and his
+own clips this time: 63 and 48): `glb_rename_clips.py` (kept: idle, run,
+`flame_lunge` / `third_eye_cast` as attack, `hit_react` as hit, defeat,
+spawn, victory, `fire_shield` / `veil_shield` as guard, rest; the rest
+dropped), `glb_bake_turn.py`, `glb_flatten_rig.py` (without it they measure
+standing on their noses, as the 8 November Totems did), `glb_weld.py`,
+`split_creature.py` (the Blazehound with `--glow`: 23% of it, its mane, tail
+and the cracks), and the new `tools/glb_compact.py` (13.8 and 10.5 MB to
+4.8 and 3.4: what the renames and the weld left behind). **The Blazehound's
+pose:** all four of his pictures for it were mid-lunge, so Tripo rigged it
+leaping, and its clips move round that pose: it idles, runs and wins with
+its legs spread fore and aft (its idle stirs only the tail, 4 degrees).
+It's in, looking as its card does; a remake from a standing picture (as
+the Veilfox's front picture was) is on Still to Make. The Veilfox stands and
+moves well.
+
 ### The hooded figure remade, and the voice sheet made whole (28 November, evening)
 
 **The shard hunter.** Gary's `ShardHunter_Animated.glb` ("here is the

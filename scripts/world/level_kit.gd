@@ -145,13 +145,14 @@ static var maps := true            # false: the models as they come, flat
 const MAPS_DIR := "res://assets/models/ashford/"
 const MAPPED := ["inn", "cottage_a", "cottage_b", "cottage_c", "well", "stall", "great_lantern",
 	"merchant_cart_a", "oak_a", "oak_b", "stone_wall", "fence", "mill_tower", "watermill",
-	"waterwheel", "shelter_shelves", "barrel", "hay_cart", "crate", "sacks"]
+	"waterwheel", "shelter_shelves", "barrel", "hay_cart", "crate", "sacks", "card_box"]
 ## The few of them Solhaven sets out (its carts, crates and sacks): the rest
 ## aren't loaded there for nothing.
 const MAPPED_SOLHAVEN := ["hay_cart", "crate", "sacks", "barrel", "merchant_cart_a"]
 ## Those whose dark grey swatches are iron (a barrel's hoops, a cart's tyres,
-## the crate's corners): the map's blue makes them metal.
-const IRON := ["barrel", "hay_cart", "crate"]
+## the crate's corners): the map's blue makes them metal. (Bram's card box,
+## 28 November: its brass, by tools/card_box_maps.py.)
+const IRON := ["barrel", "hay_cart", "crate", "card_box"]
 ## How strongly the normal maps shape the light: the paint already has the
 ## light and dark of the detail in it, so a touch more, never plastic.
 const MAP_NORMAL := 0.6

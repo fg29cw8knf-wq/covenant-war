@@ -419,8 +419,9 @@ add something new, since the player has just lived it"; in "I", 28
 November):** "Twenty years. Bram tells it in one breath: he found me in the
 snow, out in the Shardlands, and carried me home inside his coat. Ask what he
 was doing out there, or what else was there that night, and he finds a barrel
-that needs moving. He bought this inn with gold he's never explained, gave me a
-bed, and taught me to keep my head down."
+that needs moving. He bought this inn with unexplained gold, gave me a bed,
+and taught me to keep my head down." _(The last sentence in Gary's words, as
+he recorded it, 28 November.)_
 _(v6 had: "Twenty years. Ever since an old man walked out of a crater in the
 Shardlands carrying a baby tucked inside his heavy coat." The last sentence is
 v6's, unchanged.)_
