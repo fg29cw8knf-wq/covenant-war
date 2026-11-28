@@ -3381,6 +3381,26 @@ yes 6 yes 7 no 8 yes" (7, frost left on Bram's sleeve, is his no).
   and both hands to her mouth; then down a little onto her heels with her
   hands together under her chin while she watches it go round her head.
 
+### Three more yeses: the Veilfox's veils glow, the Warg's file smaller, the box's sides (28 November, night)
+
+Gary: "1 yes 2 yes 3 yes".
+
+- **1. The Veilfox's four veils glow, as on its card**: `tools/add_glow.py`
+  has a `veil` mode (pale lilac to violet, hue 278 to 318, faintly coloured
+  and bright), its glow a deeper violet than the paint so it doesn't go
+  white; 23% of it shines, `emissiveFactor` 0.5. `DuelField3D.FLARE` 1.8
+  (it breathes at rest and blazes as it casts), `GLOW_TINT` and
+  `FLARE_SPARKS` lilac. `RIM_GLOW` keeps it for the cards that stand in on
+  its model.
+- **2. The Infernal Warg's file** through `tools/glb_compact.py`: 11.1 MB to
+  4.1 MB, its eight clips and four maps the same.
+- **3. The marks on the box's sides** where the roller's knobs stood:
+  `tools/card_box_sides.py` covers each with wood from 13 cm further along
+  the same panel (found by where each texel sits on the model, wood only,
+  feathered), and the texels just outside the faces along a seam take the
+  nearest covered colour so the seam doesn't draw a dotted line. A faint
+  line of grain is left where the left one was, side-on and close only.
+
 ### Gary's files of the evening: voices, cast sounds, Bram's box, the hunter's Blazehound and Veilfox (28 November)
 
 Gary: "here are some of the files you needed", with his changed words for

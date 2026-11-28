@@ -15,6 +15,10 @@ modes (any of them together; a pixel takes the brightest):
   gold           gold flecks and trim
   light:<pct>    the brightest <pct>% of the creature, in its own colours
                  (threads catching the light, sand sparkling in the glass)
+  veil           pale lilac and violet veils (28 November, the Veilfox's four
+                 tails: hue 278 to 318, faintly coloured, bright), in a
+                 deeper violet than they're painted, so they glow violet
+                 rather than going white
 """
 import json, os, struct, sys
 import numpy as np
@@ -51,6 +55,10 @@ for mode in modes:
     elif mode == "gold":
         k = ramp(sat, 0.3, 0.45) * ramp(val, 0.5, 0.7) * ((hue > 20) & (hue < 60))
         em = np.maximum(em, rgb * k[..., None])
+    elif mode == "veil":
+        k = ramp(sat, 0.1, 0.2) * ramp(val, 0.7, 0.85) * ((hue > 278) & (hue < 318))
+        deep = np.stack([rgb[..., 0] * 0.8, rgb[..., 1] * 0.55, rgb[..., 2]], -1)
+        em = np.maximum(em, deep * k[..., None])
     elif mode.startswith("light:"):
         pct = float(mode.split(":")[1])
         cut = np.percentile(val[painted], 100.0 - pct)

@@ -1334,7 +1334,10 @@ void fragment() {
 ## and breathes a little at rest (12 November, Gary: the Glyph Warden "barely
 ## moves", a stone slab, so its purple and gold markings glow and blaze up
 ## on Rune Strike and Binding Glyph).
-const FLARE := {"glyph_warden": 2.0, "scrivener": 2.0, "loomwarden": 2.6, "unspent_hour": 2.0, "weft_serpent": 2.2}
+const FLARE := {"glyph_warden": 2.0, "scrivener": 2.0, "loomwarden": 2.6, "unspent_hour": 2.0, "weft_serpent": 2.2,
+	# (28 November, Gary's yes: the Veilfox's four veils glow, as on its card;
+	# tools/add_glow.py veil)
+	"veilfox": 1.8}
 ## The colour the glow is lit in, for the ones whose glow map is pale (the
 ## Glyph Warden's is its own violet and gold): the Scrivener's quill and ink
 ## blue, the Loomwarden's threads gold, the Unspent Hour's sand violet, the
@@ -1376,14 +1379,15 @@ static func model_key(card_id: String) -> String:
 
 
 const GLOW_TINT := {"scrivener": Color(0.5, 0.72, 1.0), "loomwarden": Color(1.0, 0.76, 0.32),
-	"unspent_hour": Color(0.78, 0.6, 1.0), "weft_serpent": Color(0.55, 0.78, 1.0)}
+	"unspent_hour": Color(0.78, 0.6, 1.0), "weft_serpent": Color(0.55, 0.78, 1.0), "veilfox": Color(0.84, 0.56, 1.0)}
 ## (12 November, Gary: yes to the glow on Bram's god's other creatures too:
 ## tools/add_glow.py gave the Scrivener its quill and ink, the Loomwarden its
 ## gold and the threads catching the light, the Unspent Hour the sand
 ## sparkling in its glass, the Weft Serpent its brightest threads.) The
 ## sparks each throws up as it strikes, in its own light:
 const FLARE_SPARKS := {"glyph_warden": Color(0.62, 0.45, 1.0), "scrivener": Color(0.6, 0.78, 1.0),
-	"loomwarden": Color(0.95, 0.88, 0.62), "unspent_hour": Color(0.82, 0.76, 1.0), "weft_serpent": Color(0.72, 0.84, 1.0)}
+	"loomwarden": Color(0.95, 0.88, 0.62), "unspent_hour": Color(0.82, 0.76, 1.0), "weft_serpent": Color(0.72, 0.84, 1.0),
+	"veilfox": Color(0.92, 0.72, 1.0)}
 ## Those that stand in a ring of their own glyphs (the Warden's markings are
 ## on its front only).
 const GLYPH_RINGS := ["glyph_warden"]
