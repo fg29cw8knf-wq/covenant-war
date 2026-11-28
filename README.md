@@ -3389,6 +3389,9 @@ Gary: "1 yes 2 yes".
   `"blazehound": 1.5` (its glow map, the mane, tail and cracks from
   `split_creature.py --glow`, breathes at rest and blazes on its lunge) and
   ember-orange `FLARE_SPARKS`. No `GLOW_TINT`: its glow is its own fire.
+  Then (Gary, "1 and 2 yes") the Infernal Warg (1.6, white-hot sparks) and
+  the Cinderpup (1.3) the same way, from their own glow maps, so the fire
+  line and the hunter's pair match.
 - **Every model's file checked for leftover data** (`tools/glb_compact.py
   --dry` on all of `assets/models`): only three had any, and are repacked:
   Cinderpup 3.5 to 2.2 MB, Bram 5.1 to 4.1, the River Hound 2.3 to 1.8.
