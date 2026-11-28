@@ -1105,7 +1105,14 @@ static func _ridge_vow(w: World, sol: Vector3) -> void:
 	await Cine.wait(w, 1.4)
 	var t := temper_now()
 	vow_said = String(VOWS[t])
-	await Cine.say(w, "player", vow_said)
+	# (each said as written, so the voice sheet lists all three: tools/vo_sheet.py)
+	match t:
+		"angry":
+			await Cine.say(w, "player", "Krell's going to answer for Tam. Her, and whoever sent her.")
+		"afraid":
+			await Cine.say(w, "player", "I just want to be somewhere she can't follow. And then I want to go home.")
+		_:
+			await Cine.say(w, "player", "I want to know what this mark is. All of it. Then I'm going back for them.")
 	Cine.look(w, "bram", w.player.global_position)
 	await Cine.wait(w, 0.5)
 	Cine.over_shoulder(w, "player", "bram", -1.0, 30.0)

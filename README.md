@@ -3381,6 +3381,41 @@ yes 6 yes 7 no 8 yes" (7, frost left on Bram's sleeve, is his no).
   and both hands to her mouth; then down a little onto her heels with her
   hands together under her chin while she watches it go round her head.
 
+### The hooded figure remade, and the voice sheet made whole (28 November, evening)
+
+**The shard hunter.** Gary's `ShardHunter_Animated.glb` ("here is the
+updated shard hunter to go in the game"): Tripo Smart Mesh, 77,433
+triangles, a Mixamo rig of Tripo's own (65 joints), a colour, a
+roughness-metal and a normal picture, and 79 moves of his own. Built as the
+people are now:
+
+    tools/rig_person.sh shard_hunter ShardHunter_Animated.glb --name "Shard Hunter" --height 2.29
+
+so it keeps the game's own 30 clips (the hunter uses its idle and walk; its
+arm for the reach is posed by the game), and his 79 are left out. It
+stands hunched, its hood further forward than the first one's; the cloak is
+darker and its hem shorter. Its fingers stay as modelled
+(`Figure3D.FROZEN`, `Hunter._ready`: `tests/hand_freeze_peek.gd` showed
+them as good with the clips' finger moves as without, so nothing gained by
+letting them move). The inside of its hood was looked at closely (it reads
+grey against a pale background in a plain light): measured, its paint is
+already near black (about 34 of 255) and it renders 25 to 30 of 255, so it
+was left as Gary made it. Looked at in the White Sky (`white_sky_look ...
+flash demand`: on the rim in the lightning, the arm put out for the child,
+the cards raised) and at the look back (`hillside_shot -- collector`).
+
+**The voice sheet** (`tools/vo_sheet.py`) didn't read `ashford_night.gd` or
+`thornwood_shelter.gd`, which stage v7's waking, that day, the Reckoning, the
+look back and the whole of Bram's shelter: 82 lines the game says weren't
+on it. It reads both now, in their place in the story, and leaves out what
+the game no longer plays (`NOT_PLAYED`: thornwood.gd's v3 riverbank,
+campfire and second morning, whose lines were on Still to Make as the
+shelter's). The hero's three vows on the ridge are each written out in
+`_ridge_vow` so they're listed. 641 lines now; every number from the
+waking on moved, and Still to Make's Voices jobs were renumbered to match
+(and its two jobs whose words changed today, Morrowen's 0005 and the
+mirror's 0017 to 0021, unticked).
+
 ### Gary's answers to the Prologue review (28 November)
 
 Claude reviewed the whole Prologue (the script and the game) and offered

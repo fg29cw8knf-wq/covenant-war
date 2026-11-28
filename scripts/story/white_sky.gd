@@ -10213,7 +10213,8 @@ class Hunter:
 	var _skel: Skeleton3D
 	var _aims: Array = []
 	## How high the cards fan: by the hood of the drawn hunter (2.76 m) or
-	## of Gary's (2.29 m, tools/rig_villager.sh shard_hunter).
+	## of Gary's (2.29 m; 28 November his Smart Mesh remake, tools/rig_person.sh
+	## shard_hunter, the game's 30 clips carried across).
 	var _card_top := 2.6
 
 	func _ready() -> void:

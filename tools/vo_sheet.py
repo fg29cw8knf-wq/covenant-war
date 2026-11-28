@@ -55,12 +55,23 @@ SOURCES = [
 	("ashford", "scripts/world/areas/ashford_p1.gd", "Ashford: the last morning (the opening)"),
 	("ashford", "scripts/world/areas/ashford.gd", "Ashford: the village, the Lantern Night, the dawn"),
 	("ashford", "scripts/story/story_film.gd", "Ashford: the midnight and dawn films"),
-	("thornwood", "scripts/world/areas/thornwood.gd", "Thornwood: the river, the camp, the road, the ridge"),
+	# (28 November: these two stage the v7 night, and Bram's shelter, and weren't
+	# read: 82 lines the game says were missing from the sheet)
+	("ashford", "scripts/world/areas/ashford_night.gd", "Ashford: the waking, the dawn, that day, the Reckoning, the tunnel, the look back"),
+	("thornwood", "scripts/world/thornwood_shelter.gd", "Thornwood: Bram's shelter, his lesson, the morning"),
+	("thornwood", "scripts/world/areas/thornwood.gd", "Thornwood: the road, the ridge"),
 	("solhaven", "scripts/world/solhaven/films.gd", "Solhaven: the films"),
 	("solhaven", "scripts/world/areas/solhaven.gd", "Solhaven: the Sun Square"),
 	("solhaven", "scripts/world/areas/solhaven/solhaven_side.gd", "Solhaven: the side stories"),
 ]
 
+# scenes still in a file that the game no longer plays (v3's, replaced by v7's):
+# their lines aren't listed, so nobody records them (28 November: the old
+# riverbank, campfire and second morning in thornwood.gd; v7 plays
+# thornwood_shelter.gd's)
+NOT_PLAYED = {
+	"scripts/world/areas/thornwood.gd": {"_river", "_camp", "_camp_duel", "_camp_night", "_morning"},
+}
 # the people, as the sheet names them (an id not here is shown capitalised)
 NAMES = {
 	"clerk": "Morne's clerk",
@@ -328,6 +339,8 @@ def gather():
 	rows, seen = [], {}
 	for area, path, what in SOURCES:
 		for fn, who, words, lid, note in lines_of(path, path.endswith("story_film.gd") or path.endswith("white_sky.gd")):
+			if fn in NOT_PLAYED.get(path, ()):
+				continue
 			speaker = speaker_of(who)
 			key = (speaker, lid or words)
 			if key in seen:
