@@ -69,9 +69,9 @@ SOURCES = [
 # their lines aren't listed, so nobody records them (28 November: the old
 # riverbank, campfire and second morning in thornwood.gd; v7 plays
 # thornwood_shelter.gd's)
-NOT_PLAYED = {
-	"scripts/world/areas/thornwood.gd": {"_river", "_camp", "_camp_duel", "_camp_night", "_morning"},
-}
+# (the same evening, Gary's yes: those scenes were taken out of the code, and
+# ashford.gd's v3 burning, back gardens and cellar with them; none left)
+NOT_PLAYED = {}
 # the people, as the sheet names them (an id not here is shown capitalised)
 NAMES = {
 	"clerk": "Morne's clerk",

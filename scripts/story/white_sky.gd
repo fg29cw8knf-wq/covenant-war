@@ -1434,6 +1434,11 @@ func _the_demand(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	_shot(p0, arm_at, 30.0)
 	_drift(p0, p1, arm_at, arm_at, DEMAND_REACH + 1.0)
 	await _wait(0.35)
+	# (28 November: Gary said yes to "summon" here, but it puts both arms
+	# over the head, and its robe, skinned to its arms, pulls its hood out
+	# of shape; "shard_cast", its other move with an arm put out at what it
+	# wants, is the one that keeps the hood whole: tests' white_sky_look demand)
+	_hunter.act("shard_cast", 0.4)
 	_hunter.reach_for(chest, DEMAND_REACH)
 	await _wait(DEMAND_REACH + 0.25)
 	if _skipping:
@@ -1657,6 +1662,7 @@ func _to_the_duel(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	_drift(g0, g1, mid, mid, 6.5)
 	# its cards
 	_hunter.drop_arm(0.7)
+	_hunter.act("intimidate", 0.35)
 	_hunter.raise_cards()
 	await _wait(1.2)
 	if _skipping:
@@ -3401,6 +3407,7 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 		Music.duck(PAGE_HUSH_MAX, 7.0)
 		_hushed_for_page = true
 		if is_instance_valid(_hunter):
+			_hunter.act("intimidate", 0.35)
 			_hunter.raise_cards()
 		# (and in the quiet the ice round the Circle can be heard ringing)
 		get_tree().create_timer(1.1, false).timeout.connect(func() -> void:
@@ -10234,9 +10241,10 @@ class Hunter:
 				ap.get_animation("walk").loop_mode = Animation.LOOP_LINEAR
 			# (11 November, Gary: the hunter "before brams battle has deformed
 			# right hand": his clips curl his long fingers and the skin
-			# doesn't follow, Figure3D.FROZEN; kept as modelled)
+			# doesn't follow, Figure3D.FROZEN; kept as modelled. 28 November,
+			# Gary's yes: the Smart Mesh remake's rig fits its hands, and its
+			# fingers move with its moves now)
 			_skel = m.find_child("Skeleton3D", true, false) as Skeleton3D
-			Figure3D.keep_fingers(_skel)
 			# (18 November, Gary's yes: its "cloak moving in the wind on the
 			# rim". The wind has its robe as it has Bram's coat: wind())
 			# (and its robe's weave: the normal map made for it this
@@ -10438,6 +10446,24 @@ class Hunter:
 		for aim in _aims:
 			(aim as WhiteSky.Aim).at = at
 			create_tween().tween_property(aim, "amount", float((aim as Node).get_meta("most")), secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	## One of its moves, once, then its idle again (28 November, Gary's yes to
+	## his own moves for it: "intimidate" as it raises its cards, and
+	## "shard_cast" as it reaches for the child, both borrowed from his file by
+	## tools/rig_character.py --borrow). An arm put out (reach_for) stays out
+	## over it.
+	func act(clip: String, blend := 0.35) -> void:
+		if _ap == null or not _ap.has_animation(clip):
+			return
+		var anim := _ap.get_animation(clip)
+		anim.loop_mode = Animation.LOOP_NONE
+		_ap.play(clip, blend)
+		acted.append(clip)
+		get_tree().create_timer(maxf(0.1, anim.length - blend), false).timeout.connect(func() -> void:
+			if is_instance_valid(_ap) and _ap.current_animation == clip:
+				_ap.play("idle", blend))
+	## (the tests: the moves it's made)
+	var acted: Array = []
 
 	## And let fall again.
 	func drop_arm(secs: float) -> void:

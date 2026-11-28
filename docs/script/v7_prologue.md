@@ -867,10 +867,18 @@ face haggard, gripping a damp cloth.)_
 
 _(He leans forward, his voice dropping into a heavy, unfamiliar severity.)_
 
-**[BRAM]:** "Listen to me carefully. I wanted to break this to you slowly, but the
+**[BRAM] (changed, 28 November, Gary's yes to the review's item 2):** "Listen to
+me. I meant to tell you this a bit at a time, a winter at a time. Last night
+spent all the winters at once." _(He goes to the window; his back to the room.)_
+"Twenty years I've told you I found you in the snow. That's true. It just isn't
+all of it." / "The collar. The cellar. Keep your head down. None of that was
+manners, Sprout. It was so nobody would ever come looking for you."
+_(v6 had: "Listen to me carefully. I wanted to break this to you slowly, but the
 turning of the Age just tore up that timeline. I'm not who you think I am, and
 you aren't who you think you are. Everything I've done has been to protect you.
-To protect what you are... and what you're going to become."
+To protect what you are... and what you're going to become." The one stock
+speech in the Prologue, and "timeline" a modern word; the new one ties to the
+mirror's "he found me in the snow".)_
 
 **How do you take it? (new: the player's own feeling; remembered, and later
 conversations answer to it)**
@@ -885,10 +893,12 @@ hoped it'd be about the inn."
 
 ### Interactive dialogue hub: The Betrayal
 
-**Q1:** "Protect me from what? Bram, you aren't making any sense."
+**Q1 (changed, 28 November, to answer his new words; it was "Protect me from
+what?" and "What do you mean you aren't who I think you are?"):** "Looking for
+me? Who?"
 **[PROTAGONIST]:** _(You stare at him, the ringing in your ears slowly fading as
-you try to piece his disjointed words together.)_ "Protect me from what? What do
-you mean you aren't who I think you are? Bram, you're not making any sense. And
+you try to piece his disjointed words together.)_ "Looking for me? Who? Bram,
+you're not making any sense. And
 last night... the sky tore open. I remember the cart, and then that light... what
 happened to me out there? What was that card?"
 
@@ -1739,4 +1749,19 @@ Sprout.", "You've learned enough...", "Hold up.", "One hound...", "It's been up
 and down this road...", "Keep walking...", both of his answers to the hero's
 "Why?", and "We'll come back, Sprout..."; Morrowen's "But a borrowed death...".
 All are on `docs/script/vo_lines.md`.
+
+## Changes, 28 November 2026, evening (Gary: "brams new speech yes 1 yes 2 yes 3 yes 4 yes")
+
+- **Bram's speech as the hero wakes** (P3, above): the new words.
+- **The hooded figure's moves (1):** two of the moves Gary made for it are in.
+  It plays "intimidate" as it raises its cards (on the rim, and across the
+  Circle before the Last Page), and "shard_cast" as it puts its arm out for
+  the child. Gary said yes to "summon" for the reach, but "summon" lifts both
+  arms over its head, and its robe, which moves with its arms, pulled the
+  hood out of shape. "shard_cast" reaches forward and keeps the hood whole.
+- **Its fingers (2)** move with its moves now.
+- **Old scenes out of the code (3, 4):** the v3 riverbank, campfire and second
+  morning (thornwood.gd), and the v3 burning of the inn, the back gardens and
+  the cellar (ashford.gd). None of them had played since v7, and their lines
+  are off the voice sheet (22 of them, Krell's v3 speech among them).
 

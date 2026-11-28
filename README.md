@@ -3469,6 +3469,46 @@ It's in, looking as its card does; a remake from a standing picture (as
 the Veilfox's front picture was) is on Still to Make. The Veilfox stands and
 moves well.
 
+### Bram's new speech, the hunter's own moves, old scenes out (28 November, late)
+
+Gary: "brams new speech yes 1 yes 2 yes 3 yes 4 yes".
+
+- **Bram's speech as the hero wakes** (`AshfordNight`, the attic at dawn): "Listen
+  to me. I meant to tell you this a bit at a time, a winter at a time. Last
+  night spent all the winters at once." / "Twenty years I've told you I found
+  you in the snow. That's true. It just isn't all of it." / "The collar. The
+  cellar. Keep your head down. None of that was manners, Sprout. It was so
+  nobody would ever come looking for you."; the hero's answer starts "Looking
+  for me? Who?".
+- **1. The hunter's own moves.** Two of the 79 in Gary's file, brought onto
+  the game's model by `rig_character.py --borrow <his file, turn baked>:intimidate,shard_cast`
+  (the other 30 from the model as it was; the pictures kept as rig_person.sh
+  left them). `WhiteSky.Hunter.act(clip)` plays one once and goes back to its
+  idle: "intimidate" with `raise_cards()` (the lead into the duel, and the
+  hush before the Last Page), "shard_cast" with the reach for the child (its
+  arm, `reach_for`, stays aimed over it). Gary's yes was to "summon" for the
+  reach, but "summon" (and "banish") lift both arms over the head and the
+  robe, skinned to the arms, pulls the hood out of shape (seen close in
+  `white_sky_look demand`); "shard_cast" keeps it whole.
+- **2. Its fingers move**: off `Figure3D.FROZEN` (now empty) and no
+  `keep_fingers` in `Hunter._ready`.
+- **3 and 4. Old scenes out.** thornwood.gd's `_river`, `_camp`, `_camp_duel`,
+  `_camp_night`, `_morning` and their helpers (`_corin_holds_tilly`, `_skim`,
+  `_camp_sack`, `_log_spot`, `_boxes_on_log`, `_choose_deck`, `_boxes_to_sack`,
+  `_hold_box`, `_drop_box`, `_cards_on_log`, `DECK_LINES`); ashford.gd's v3
+  `_burning`, `_gardens`, `_cellar` and theirs (`_yaw_of`, `_char_mill`,
+  `_cut_later`, `_turn_page`, `_cap_in_hands`, `_drop_cap`, `_throw_torch`,
+  `_woodpile`, `_sack`, `_tunnel_timbers`, `GARDENS`, `BACK_DOOR`). Found by
+  following every call from what's played (a script, kept in the handover);
+  `Ashford.OLD_PARTS` already sent their old saves to v7's scenes. 1,100 lines
+  gone; `vo_sheet.py`'s `NOT_PLAYED` is empty again. The sheet: 619 lines.
+
+**Checked:** `load_all`: 0 failed. `film_test` headless for the awakening, the
+Reckoning, the look back, the shelter, the road and the ridge: no errors, the
+new speech heard. `white_sky_test`: PASS. `held_child_probe -- <dir> carry knee
+hand arms`: PASS. `voice_lines_test`: ok. `white_sky_look demand` drawn, the
+hood whole through the reach. Still to Make's Voices jobs renumbered again.
+
 ### The hooded figure remade, and the voice sheet made whole (28 November, evening)
 
 **The shard hunter.** Gary's `ShardHunter_Animated.glb` ("here is the

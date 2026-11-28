@@ -660,7 +660,9 @@ const FROZEN := {
 	# (27 November: Bram in his coat is off it. His Smart Mesh body's rig is
 	# Tripo's own, its finger joints along the fingers, and the hands curl
 	# and open with the clips cleanly: tests/hand_freeze_peek.gd)
-	"shard_hunter": ["*fingers"]}
+	# (28 November: the hunter is off it too, Gary's yes; its Smart Mesh
+	# remake's hands bend cleanly with its moves)
+	}
 
 
 ## How a hand modelled closed opens when a flat hand is asked for

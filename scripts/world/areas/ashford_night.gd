@@ -208,7 +208,15 @@ static func awakening(w: World) -> void:
 	Cine.drift(w, mid + side * 2.0 + Vector3(0, 1.2, 0), mid + side * 1.75 + Vector3(0.0, 1.15, 0) - into * 0.1, mid + Vector3(0, 0.85, 0), mid + Vector3(0, 0.88, 0), 7.0, 40.0)
 	if bf is Figure3D:
 		(bf as Figure3D).act("talk", 0.6)
-	await Cine.say(w, "bram", "Listen to me carefully. I wanted to break this to you slowly, but the turning of the Age just tore up that timeline.")
+	# (28 November, Gary's yes to Bram's new speech: it was "Listen to me
+	# carefully. I wanted to break this to you slowly, but the turning of the
+	# Age just tore up that timeline.", "I'm not who you think I am, and you
+	# aren't who you think you are." and "Everything I've done has been to
+	# protect you. To protect what you are... and what you're going to
+	# become.": the one stock speech in the Prologue, and "timeline" a word of
+	# ours. Now in his own plain terms, and tied to the mirror's "he found me
+	# in the snow".)
+	await Cine.say(w, "bram", "Listen to me. I meant to tell you this a bit at a time, a winter at a time. Last night spent all the winters at once.")
 	# he gets up off the stool (it scrapes back) and goes to the window
 	if bf is Figure3D:
 		(bf as Figure3D).detach(cloth)
@@ -222,7 +230,7 @@ static func awakening(w: World) -> void:
 	Cine.look(w, "bram", win)
 	# his back to the room, the grey light on him
 	Cine.drift(w, root.to_global(Vector3(-1.05, 1.6, 0.85)), root.to_global(Vector3(-1.25, 1.62, 0.6)), bram_win + Vector3(0, 1.55, 0), bram_win + Vector3(0, 1.5, 0), 6.5, 36.0)
-	await Cine.say(w, "bram", "I'm not who you think I am, and you aren't who you think you are.")
+	await Cine.say(w, "bram", "Twenty years I've told you I found you in the snow. That's true. It just isn't all of it.")
 	# the player swings their legs out and sits on the bed's edge
 	if pf is Figure3D:
 		var fig := pf as Figure3D
@@ -232,7 +240,7 @@ static func awakening(w: World) -> void:
 		await Cine.wait(w, 0.4)
 		fig.look_toward(bram_win, w.cam)
 		_hands_on_bed(w, fig, fy + HANDS_ON_EDGE, HANDS_BACK)
-	await Cine.say(w, "bram", "Everything I've done has been to protect you. To protect what you are... and what you're going to become.")
+	await Cine.say(w, "bram", "The collar. The cellar. Keep your head down. None of that was manners, Sprout. It was so nobody would ever come looking for you.")
 	# how the player takes it (v7, Gary's note: the protagonist's own feeling):
 	# close on them, sat on the bed's edge, from the hatch side
 	var ph := Cine.head(w, "player")
@@ -285,7 +293,7 @@ static func awakening(w: World) -> void:
 	var across := to_me.cross(Vector3.UP)
 	var over := bp + to_me * 0.35 + across * 0.75 + Vector3(0, 1.55, 0)
 	Cine.drift(w, over, over + to_me * 0.15, ph + Vector3(0, -0.05, 0), ph, 7.0, 36.0)
-	await Cine.say(w, "player", "Protect me from what? What do you mean you aren't who I think you are? Bram, you're not making any sense.")
+	await Cine.say(w, "player", "Looking for me? Who? Bram, you're not making any sense.")
 	await Cine.say(w, "player", "And last night... the sky tore open. I remember the cart, and then that light... what happened to me out there? What was that card?")
 	# Bram, from behind the player's shoulder, the window's grey light on him
 	bh2 = Cine.head(w, "bram")
