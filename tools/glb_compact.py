@@ -5,13 +5,26 @@ split_creature.py at 13.8 and 10.5 MB, two thirds of it the dropped clips' and t
 unwelded arrays left as dead weight; 4.8 and 3.4 MB after this). Nothing on screen
 changes. Run it last, on the file in assets/.
 
-    python3 tools/glb_compact.py in.glb out.glb
+    python3 tools/glb_compact.py in.glb out.glb [--dry]
 """
 import json, struct, sys
 src, dst = sys.argv[1], sys.argv[2]
 b = open(src, "rb").read()
 cl, = struct.unpack("<I", b[12:16]); j = json.loads(b[20:20+cl])
 off = 20+cl; bl, = struct.unpack("<I", b[off:off+4]); binc = b[off+8:off+8+bl]
+# (a file whose data is reached any other way is left as it is: sparse
+# accessors, compressed meshes)
+def _views_elsewhere(o, top=True):
+    if isinstance(o, dict):
+        return any((k == "bufferView" and not top) or _views_elsewhere(v, False) for k, v in o.items()
+                   if not (top and k in ("accessors", "images", "bufferViews", "buffers")))
+    if isinstance(o, list):
+        return any(_views_elsewhere(v, False) for v in o)
+    return False
+if any("sparse" in a for a in j.get("accessors", [])) or _views_elsewhere(j) or len(j.get("buffers", [])) != 1:
+    print("%s: left as it is (its data is reached other than by accessors and pictures)" % src)
+    sys.exit(0)
+dry = "--dry" in sys.argv
 used = set(a["bufferView"] for a in j.get("accessors", []) if "bufferView" in a)
 used |= set(im["bufferView"] for im in j.get("images", []) if "bufferView" in im)
 # accessors nothing points at go too
@@ -51,6 +64,9 @@ for im in j.get("images", []):
     if "bufferView" in im: im["bufferView"] = vmap[im["bufferView"]]
 j["bufferViews"] = views; j["buffers"] = [{"byteLength": len(blob)}]
 js = json.dumps(j, separators=(",",":")).encode(); js += b" " * (-len(js) % 4); blob += b"\0" * (-len(blob) % 4)
+if dry:
+    print("%s: %d KB -> %d KB" % (src, len(b) // 1024, (28 + len(js) + len(blob)) // 1024))
+    sys.exit(0)
 with open(dst, "wb") as f:
     f.write(struct.pack("<III", 0x46546C67, 2, 12+8+len(js)+8+len(blob)))
     f.write(struct.pack("<II", len(js), 0x4E4F534A)); f.write(js)

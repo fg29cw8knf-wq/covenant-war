@@ -3381,6 +3381,23 @@ yes 6 yes 7 no 8 yes" (7, frost left on Bram's sleeve, is his no).
   and both hands to her mouth; then down a little onto her heels with her
   hands together under her chin while she watches it go round her head.
 
+### Two more: the Blazehound's fire flares, and the models' files repacked (28 November, late)
+
+Gary: "1 yes 2 yes".
+
+- **The Blazehound's fire flares as it strikes**: `DuelField3D.FLARE`
+  `"blazehound": 1.5` (its glow map, the mane, tail and cracks from
+  `split_creature.py --glow`, breathes at rest and blazes on its lunge) and
+  ember-orange `FLARE_SPARKS`. No `GLOW_TINT`: its glow is its own fire.
+- **Every model's file checked for leftover data** (`tools/glb_compact.py
+  --dry` on all of `assets/models`): only three had any, and are repacked:
+  Cinderpup 3.5 to 2.2 MB, Bram 5.1 to 4.1, the River Hound 2.3 to 1.8.
+  Each checked against the old file mesh by mesh, clip by clip and picture
+  by picture (the same bytes). The Kaethis creatures, which Claude had
+  guessed carried the same leftovers, didn't. `glb_compact.py` now leaves
+  alone a file whose data is reached any other way (sparse accessors,
+  compressed meshes).
+
 ### Three more yeses: the Veilfox's veils glow, the Warg's file smaller, the box's sides (28 November, night)
 
 Gary: "1 yes 2 yes 3 yes".

@@ -1337,7 +1337,10 @@ void fragment() {
 const FLARE := {"glyph_warden": 2.0, "scrivener": 2.0, "loomwarden": 2.6, "unspent_hour": 2.0, "weft_serpent": 2.2,
 	# (28 November, Gary's yes: the Veilfox's four veils glow, as on its card;
 	# tools/add_glow.py veil)
-	"veilfox": 1.8}
+	"veilfox": 1.8,
+	# (28 November, night, Gary's yes: the Blazehound's mane, tail and cracks,
+	# its glow map from split_creature.py --glow, flare as it lunges)
+	"blazehound": 1.5}
 ## The colour the glow is lit in, for the ones whose glow map is pale (the
 ## Glyph Warden's is its own violet and gold): the Scrivener's quill and ink
 ## blue, the Loomwarden's threads gold, the Unspent Hour's sand violet, the
@@ -1387,7 +1390,7 @@ const GLOW_TINT := {"scrivener": Color(0.5, 0.72, 1.0), "loomwarden": Color(1.0,
 ## sparks each throws up as it strikes, in its own light:
 const FLARE_SPARKS := {"glyph_warden": Color(0.62, 0.45, 1.0), "scrivener": Color(0.6, 0.78, 1.0),
 	"loomwarden": Color(0.95, 0.88, 0.62), "unspent_hour": Color(0.82, 0.76, 1.0), "weft_serpent": Color(0.72, 0.84, 1.0),
-	"veilfox": Color(0.92, 0.72, 1.0)}
+	"veilfox": Color(0.92, 0.72, 1.0), "blazehound": Color(1.0, 0.58, 0.18)}
 ## Those that stand in a ring of their own glyphs (the Warden's markings are
 ## on its front only).
 const GLYPH_RINGS := ["glyph_warden"]
