@@ -1585,16 +1585,21 @@ func glyph_leap(a: Vector3, b: Vector3, col: Color, dur := 0.9) -> float:
 
 ## Its markings blaze up over a strike `secs` long and settle again; the
 ## glyphs on the ground throw up a few violet sparks with it.
-## The fire creatures whose flare is heard too (29 November, Gary's yes to "a
-## short fire whoosh under the flare when a fire creature strikes"): the
-## burst of flame (fire_flare: tools/make_fire_flare.py's stand-in until Gary
-## makes his own) at a pitch by size, the Cinderpup's highest, under the blow.
-const FIRE_FLARE := {"blazehound": 1.0, "infernal_warg": 0.84, "cinderpup": 1.16}
-const FIRE_FLARE_DB := -4.0
+## The Totems whose flare is heard too: [its sound, its pitch]. (29 November,
+## Gary's yes to "a short fire whoosh under the flare when a fire creature
+## strikes": the burst of flame, fire_flare, tools/make_fire_flare.py's
+## stand-in until Gary makes his own, pitched by size, the Cinderpup's
+## highest; then his yes to "a soft shimmer sound when the Veilfox's veils
+## flare as it casts": veil_shimmer, tools/make_veil_shimmer.py's.) Each a
+## little under the blow (FLARE_SOUND_DB).
+const FLARE_SOUND := {"blazehound": ["fire_flare", 1.0], "infernal_warg": ["fire_flare", 0.84],
+	"cinderpup": ["fire_flare", 1.16], "veilfox": ["veil_shimmer", 1.0]}
+const FLARE_SOUND_DB := {"fire_flare": -4.0, "veil_shimmer": -5.0}
 
 func _flare(s: Slot, secs: float) -> void:
-	if FIRE_FLARE.has(s.card_id):
-		Sfx.shared().play("fire_flare", float(FIRE_FLARE[s.card_id]) * randf_range(0.97, 1.03), FIRE_FLARE_DB)
+	if FLARE_SOUND.has(s.card_id):
+		var snd: String = FLARE_SOUND[s.card_id][0]
+		Sfx.shared().play(snd, float(FLARE_SOUND[s.card_id][1]) * randf_range(0.97, 1.03), float(FLARE_SOUND_DB.get(snd, -4.0)))
 	rise(foot_world(s.side, s.index) + Vector3(0, 0.05, 0), FLARE_SPARKS.get(s.card_id, rim_col(s.card_id) if has_rim(s.card_id) else GLYPH_VIOLET), 26, 0.9, 1.6)
 	if s.glow_tw != null and s.glow_tw.is_valid():
 		s.glow_tw.kill()

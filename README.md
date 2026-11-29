@@ -3381,13 +3381,24 @@ yes 6 yes 7 no 8 yes" (7, frost left on Bram's sleeve, is his no).
   and both hands to her mouth; then down a little onto her heels with her
   hands together under her chin while she watches it go round her head.
 
+### The Veilfox's veils are heard (29 November)
+
+Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it
+casts"). `veil_shimmer` in `DuelField3D.FLARE_SOUND`, -5 dB, over its
+psychic cast: a stand-in by the new `tools/make_veil_shimmer.py` (a breath
+of high air drawn in, glassy glints rising one after another, E6 to E7, a
+little out of tune and trembling, left and right in turn, a soft low hum
+under them; 1.1 s, two takes), levelled by `sfx_master.py`. The Sounds tab
+has the prompt for Gary's own. `FIRE_FLARE` became `FLARE_SOUND` (a sound
+and a pitch for each).
+
 ### The fire creatures' flare is heard (29 November)
 
 Gary: "2 yes" (to "a short fire whoosh under the flare when a fire creature
 strikes"). `DuelField3D._flare` plays `fire_flare` for the cards in
-`FIRE_FLARE` (the Blazehound at 1.0, the Infernal Warg lower at 0.84, the
-Cinderpup higher at 1.16, each moved a little every time), `FIRE_FLARE_DB`
--4 under the blow, through `Sfx.shared()`. The sound is a stand-in made by
+`FLARE_SOUND` (the Blazehound at 1.0, the Infernal Warg lower at 0.84, the
+Cinderpup higher at 1.16, each moved a little every time), -4 dB under the
+blow (`FLARE_SOUND_DB`), through `Sfx.shared()`. The sound is a stand-in made by
 the new `tools/make_fire_flare.py` (a soft ignition thump, a rush of flame
 climbing to 1.8 kHz and falling away, a low roar, embers crackling off; two
 takes) and levelled by `sfx_master.py`; the Sounds tab of Still to Make has
