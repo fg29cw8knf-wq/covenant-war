@@ -36,7 +36,8 @@ extends RefCounted
 ## held while its power gathers); release: how far into `clip` the power
 ## leaves it; again: the quicker throw at each target after the first, and
 ## again_release its moment; at: how far up it the power comes from; how:
-## what it throws (reach).
+## what it throws (reach); close_out, close_below: its own close-up, if the
+## usual framing on its head doesn't suit its shape (summon_closeup).
 const BLOWS := {
 	"pyraxis": {"lift": 0.9, "clip": "blow", "release": 0.5, "again": "blow_again", "again_release": 0.4, "at": 0.55, "how": "sunfall"},
 	"thalassa": {"lift": 0.5, "clip": "blow", "release": 0.5, "again": "blow_again", "again_release": 0.4, "at": 0.5, "how": "tide"},
@@ -113,7 +114,7 @@ static func cast(f: DuelField3D, id: String, el: String, aims: Array, mine: bool
 	if close and f.summon_kept():
 		# (29 November, Gary's yes: in close on it as its power gathers, then
 		# the cut out wide as it throws)
-		f.summon_closeup(minf(CLOSE_IN / spd, gather * 0.6))
+		f.summon_closeup(minf(CLOSE_IN / spd, gather * 0.6), float(b.get("close_out", -1.0)), float(b.get("close_below", -1.0)))
 	match String(b.how):
 		"sunfall":
 			f.flames(Vector3(from.x, 0.0, from.z), col)

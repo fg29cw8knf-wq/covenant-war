@@ -1724,6 +1724,11 @@ func summon_descend(id: String, col: Color, speed: float = 1.0, on_land: Callabl
 	cam_shake(16.0)
 	cam_punch(0.06)
 	summon_now = {"id": id, "holder": holder, "god": god, "anim": anim, "k": k, "h": want_h, "lamp": lamp, "col": col}
+	var sks := god.find_children("*", "Skeleton3D", true, false)
+	if not sks.is_empty():
+		var sk: Skeleton3D = sks[0]
+		summon_now["skel"] = sk
+		summon_now["head"] = maxi(sk.find_bone("Head"), sk.find_bone("mixamorig:Head"))
 	# the roar (kept for its blow: its victory, the attack is the blow's)
 	var hold := 1.4 / speed
 	if anim != null:
@@ -1834,8 +1839,11 @@ func summon_frame(points: Array, dur: float, cut := false) -> void:
 
 ## (29 November, Gary's yes) In close on the standing Summon as its power
 ## gathers: its head and shoulders, from in front of it and round a little
-## towards your side, a touch below its eyes, so it looms.
-func summon_closeup(dur: float) -> void:
+## towards your side, a touch below its eyes, so it looms. Framed on its own
+## head (its Head bone, where it has one; Gary's next yes: each to its own
+## shape, Somnyx sat low with a guess at where heads are), `out` its heights
+## off and looking `below` of its height under the head (-1: the defaults).
+func summon_closeup(dur: float, out := -1.0, below := -1.0) -> void:
 	if not summon_kept():
 		return
 	var holder: Node3D = summon_now.holder
@@ -1844,21 +1852,35 @@ func summon_closeup(dur: float) -> void:
 	var home := Vector3(_home_pos.x - holder.position.x, 0, _home_pos.z - holder.position.z).normalized()
 	var d := (fwd * (1.0 - SUMMON_CLOSE_ROUND) + home * SUMMON_CLOSE_ROUND).normalized()
 	var h := float(summon_now.h)
-	var look := holder.position + Vector3(0, h * SUMMON_CLOSE_LOOK, 0)
-	var pos := look + d * (h * SUMMON_CLOSE_OUT) - Vector3(0, h * SUMMON_CLOSE_LOW, 0)
+	var look := summon_head() - Vector3(0, h * (below if below >= 0.0 else SUMMON_CLOSE_BELOW), 0)
+	var pos := look + d * (h * (out if out > 0.0 else SUMMON_CLOSE_OUT)) - Vector3(0, h * SUMMON_CLOSE_LOW, 0)
 	pos.y = maxf(pos.y, SUMMON_CLOSE_FLOOR)
 	_cam_to(pos, look, dur)
 
 
+## Where the standing Summon's head is now: its Head bone, or a guess.
+func summon_head() -> Vector3:
+	if not summon_kept():
+		return Vector3(0, 3.6, -0.8)
+	var holder: Node3D = summon_now.holder
+	var sk = summon_now.get("skel")
+	var bi := int(summon_now.get("head", -1))
+	if sk is Skeleton3D and is_instance_valid(sk) and bi >= 0 and holder.get_parent() is Node3D:
+		var g: Vector3 = (sk as Skeleton3D).global_transform * (sk as Skeleton3D).get_bone_global_pose(bi).origin
+		return (holder.get_parent() as Node3D).to_local(g)
+	return summon_point(SUMMON_HEAD_GUESS, 0.0)
+
+
 const SUMMON_CLOSE_ROUND := 0.4   # how far round from straight in front, towards your side (0 to 1)
-const SUMMON_CLOSE_LOOK := 0.88   # what it looks at, up the Summon (its height 1)
-const SUMMON_CLOSE_OUT := 2.0     # how far off (its height 1)
-const SUMMON_CLOSE_LOW := 0.06    # how far below that the camera is (its height 1)
+const SUMMON_CLOSE_BELOW := 0.14  # what it looks at: this far below its head (its height 1)...
+const SUMMON_CLOSE_OUT := 1.7     # ...from this far off (its height 1)...
+const SUMMON_CLOSE_LOW := 0.04    # ...this far below that (its height 1)
 const SUMMON_CLOSE_FLOOR := 2.4   # never lower than this (m): over every Totem's head
+const SUMMON_HEAD_GUESS := 0.85   # where its head is, up it, if it has no Head bone
 
 
 const SUMMON_FRAME_ROOM := 1.35   # how much room round them in the shot (1: their whole sphere)
-const SUMMON_FRAME_DROP := 0.6    # m the shot looks below their middle (the hand of cards covers the bottom)
+const SUMMON_FRAME_DROP := 0.3    # m the shot looks below their middle (the bars and the HUD along the top; the hand is away)
 
 
 ## And away, back up the beam: the standing Summon, or a kept one.

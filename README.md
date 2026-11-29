@@ -3605,6 +3605,29 @@ headless; `shortclip` uses Orlanthe's short film).
    colour a third darker so a flash doesn't wash it out), with a puff of dust
    where each lands. They were pale boxes.
 
+**29 November, the next three yeses ("1 yes 2 yes 3 yes"):**
+
+1. **Your hand out of the way.** While a Summon comes down and throws its
+   blow, your hand of cards slides down below the screen's edge
+   (`DuelScreen._hand_aside`, `HAND_ASIDE`, laid out by `_layout_hand`), so
+   it hides neither the Summon nor your row; it comes back up as the Summon
+   goes (`_summon_done`). Not in the Night of the White Sky (its Orlanthe is
+   the film's).
+2. **Each close-up to its own shape.** The close-up is framed on the
+   Summon's own head (its `Head` bone, `DuelField3D.summon_head`; Orlanthe's
+   is `mixamorig:Head`): looking a little below it (`SUMMON_CLOSE_BELOW`) from
+   `SUMMON_CLOSE_OUT` of its height off. Somnyx sat low and part behind the
+   cards when it was a guess at where heads are. A Summon can have its own
+   `close_out` and `close_below` in `SummonBlow.BLOWS` if it needs them. With
+   the hand away, the wide shots look less far below their middle
+   (`SUMMON_FRAME_DROP` 0.3).
+3. **A knockout slows time.** A Summon's blow that knocks a Totem out slows
+   time right down as it lands (`SUMMON_KO_SLOW` 0.2 for `SUMMON_KO_MS`, then
+   back up to speed over `SUMMON_KO_RAMP_MS`), the colour draining, in place
+   of the blink a big blow gets. Only with the cinematic touches on, as with
+   the other slow motions (`_may_slow`). The test's `ko` checks it, and the
+   test now checks the hand went down and came back too.
+
 ### Bram's new speech, the hunter's own moves, old scenes out (28 November, late)
 
 Gary: "brams new speech yes 1 yes 2 yes 3 yes 4 yes".

@@ -8,7 +8,10 @@ extends Node
 ## bars down and the hint back.
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --audio-driver Dummy --rendering-driver opengl3 \
 ##       --rendering-method gl_compatibility --resolution 1280x720 --fixed-fps 30 --path . \
-##       res://tests/summon_blow_shot.tscn -- <out_dir> [ids,comma,separated] [me|rival|both] [every_s] [from_s] [noshots] [shortclip] [cams]
+##       res://tests/summon_blow_shot.tscn -- <out_dir> [ids,comma,separated] [me|rival|both] [every_s] [from_s] [noshots] [shortclip] [cams] [ko]
+## (ko: those it strikes have 5 Health left, so its blow knocks them out:
+## checks time slowed as it landed. 29 November: also checks your hand of
+## cards went down out of the way during the blow and came back.)
 ## (from_s: the stills start this far in, past its film; default 3)
 ## Prints PASS or FAIL lines, and "SUMMON <id> <side> <secs>" for each.
 
@@ -19,6 +22,19 @@ var screen: DuelScreen
 var problems: Array = []
 var shots := true
 var from := 3.0
+var ko := false
+var until := 999.0   # (until=<s>: no stills after this far in)
+var sampling := false
+var slowest := 1.0
+var hand_lowest := 0.0
+
+
+func _process(_d: float) -> void:
+	if not sampling or screen == null:
+		return
+	slowest = minf(slowest, Engine.time_scale)
+	for hv in screen.hand_views:
+		hand_lowest = maxf(hand_lowest, hv.position.y)
 
 
 func _ready() -> void:
@@ -33,6 +49,10 @@ func _ready() -> void:
 	var every := float(args[3]) if args.size() > 3 else 0.35
 	from = float(args[4]) if args.size() > 4 and args[4].is_valid_float() else 3.0
 	shots = not args.has("noshots")
+	ko = args.has("ko")
+	for a in args:
+		if a.begins_with("until="):
+			until = float(a.trim_prefix("until="))
 	if args.has("shortclip"):
 		Game.settings[SummonVideo.SETTING] = "short"   # (Orlanthe's 10 s film decodes slowly here)
 	get_window().size = Vector2i(1280, 720)
@@ -76,6 +96,8 @@ func _row_ids() -> Array:
 
 
 func _fill(row: Array) -> void:
+	for side in 2:
+		(screen.game.players[side] as DuelPlayer).life = 405   # (what spills over never ends the duel between them)
 	for k in 6:
 		var side := 0 if k < 3 else 1
 		var slot := k % 3
@@ -92,6 +114,12 @@ func _one(id: String, pi: int, every: float) -> void:
 	var foes: Array = game.players[1 - pi].totems()
 	var target = foes[1] if foes.size() > 1 else (foes[0] if not foes.is_empty() else null)
 	var all: bool = String(card.def.move.get("target", "foe_totem")) == "all_foes"
+	if ko:
+		for f in (foes if all else [target]):
+			(f as DuelTotem).damage += (f as DuelTotem).hp_left() - 5
+	slowest = 1.0
+	hand_lowest = 0.0
+	sampling = true
 	var st := {"done": false, "hits": 0, "kept_at_hits": [], "reached": [], "t0": Time.get_ticks_msec()}
 	var on_beat := func(method: String, a: Array) -> void:
 		if OS.get_cmdline_user_args().has("beats"):
@@ -114,10 +142,15 @@ func _one(id: String, pi: int, every: float) -> void:
 		secs += every
 		if OS.get_cmdline_user_args().has("cams"):
 			print("CAM %.1f %s -> %s fov %.1f kept %s" % [secs, screen.field.cam_pos, screen.field.cam_look, screen.field.cam_fov, screen.field.summon_kept()])
-		if shots and secs >= from:
+		if shots and secs >= from and secs <= until:
 			await _shot("%s_%s_%02d" % [id, side_tag, n])
 		n += 1
 	game.beat.disconnect(on_beat)
+	sampling = false
+	if ko and DuelField3D.has_summon_model(id) and slowest > DuelScreen.SUMMON_KO_SLOW + 0.05:
+		problems.append("%s %s: time didn't slow as its blow knocked them out (slowest %.2f)" % [id, side_tag, slowest])
+	if pi == 0 and screen.hand_views.size() > 0 and hand_lowest < DuelScreen.HAND_Y + DuelScreen.HAND_ASIDE * 0.8:
+		problems.append("%s %s: your hand didn't go down out of the way (lowest %.0f)" % [id, side_tag, hand_lowest])
 	print("SUMMON %s %s %.1f s (stills %d)" % [id, side_tag, secs, n])
 	if not st.done:
 		problems.append("%s %s: the Summon never finished" % [id, side_tag])
@@ -134,6 +167,11 @@ func _one(id: String, pi: int, every: float) -> void:
 		problems.append("%s %s: still on the field afterwards" % [id, side_tag])
 	if not screen._summon_blow.is_empty():
 		problems.append("%s %s: the screen still thinks its blow is on" % [id, side_tag])
+	await get_tree().create_timer(0.6).timeout
+	for hv in screen.hand_views:
+		if hv.position.y > DuelScreen.HAND_Y + 120.0:
+			problems.append("%s %s: your hand didn't come back up (a card at %.0f)" % [id, side_tag, hv.position.y])
+			break
 	if screen._letterbox != null and screen._letterbox.amount > 0.5:
 		await get_tree().create_timer(0.6).timeout
 		if screen._letterbox.amount > 0.5:

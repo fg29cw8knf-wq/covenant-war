@@ -990,6 +990,9 @@ const HIT_STOP_DAMAGE := 50      # a blow this big stops time (so does one on a 
 const KO_SLOW := 0.4             # the knockout's burst in slow motion (Engine.time_scale)...
 const KO_SLOW_MS := 400          # ...for this long, real time...
 const KO_SLOW_RAMP_MS := 250     # ...then back up to speed over this
+const SUMMON_KO_SLOW := 0.2      # a Summon's blow that knocks a Totem out: time slowed as it lands (Engine.time_scale)...
+const SUMMON_KO_MS := 600        # ...for this long, real time...
+const SUMMON_KO_RAMP_MS := 350   # ...then back up to speed over this
 const CRY_AFTER_CALL := 0.22     # a called Totem's voice comes this long after its card lands (12 November)
 const CRY_AFTER_LANDING := 0.18  # ...a Summon's this long after its landing's boom
 const CRY_AFTER_CHARGE := 0.1    # ...an attacker's this long into its wind-up
@@ -1705,6 +1708,12 @@ func _plate_line(side: int) -> String:
 	return "Unsworn" if side < ai_flags.size() and not ai_flags[side] else ""
 
 
+## (29 November, Gary's yes) Your hand of cards down out of the way, below
+## the screen's edge, while a Summon throws its blow (fx_summon, _summon_done).
+var _hand_aside := false
+const HAND_ASIDE := 330.0    # how far down it slides (design pixels)
+const HAND_ASIDE_SECS := 0.4
+
 func _layout_hand() -> void:
 	var p: DuelPlayer = game.players[me]
 	var keep := {}
@@ -1742,11 +1751,17 @@ func _layout_hand() -> void:
 			rot = 0.0
 			sc = 1.1
 			hv.z_index = 40
+		var secs := 0.24
+		if _hand_aside:
+			target.y += HAND_ASIDE + absf(off) * 6.0   # (the ends of the fan a little further, so none peeps up)
+			secs = HAND_ASIDE_SECS
+		elif hv.position.y > HAND_Y + HAND_ASIDE * 0.5:
+			secs = HAND_ASIDE_SECS   # (coming back up)
 		if hv.position.distance_to(target) > 2 or absf(hv.rotation - rot) > 0.01 or absf(hv.scale.x - sc) > 0.01:
 			var tw := hv.create_tween().set_parallel(true)
-			tw.tween_property(hv, "position", target, 0.24 / speed).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-			tw.tween_property(hv, "rotation", rot, 0.24 / speed).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-			tw.tween_property(hv, "scale", Vector2(sc, sc), 0.24 / speed).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			tw.tween_property(hv, "position", target, secs / speed).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			tw.tween_property(hv, "rotation", rot, secs / speed).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			tw.tween_property(hv, "scale", Vector2(sc, sc), secs / speed).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		hv.attrs = p.attributes()
 		hv.cost_shown = _card_cost(hv.card)
 		hv.grace = game.grace_of(me, hv.card.id)
@@ -4701,10 +4716,18 @@ func fx_totem_hit(t: DuelTotem, amount: int, info: Dictionary) -> void:
 			field.crit_ring(_foot3(t))   # (13 November, Gary's yes: gold across the floor)
 	if big:
 		_buzz(Haptics.BLOW)
-	if big and _may_slow():
+	# (29 November, Gary's yes) a Summon's blow that knocks it out: time
+	# slows right down as it lands, for a moment, in place of the blink
+	var summon_ko: bool = not _summon_blow.is_empty() and t.is_knocked_out()
+	if summon_ko and field != null:
+		field.impact_glow(1.0)
+	if (big or summon_ko) and _may_slow():
 		await get_tree().process_frame
 		await get_tree().process_frame
-		await _slow_time(HIT_STOP_SCALE, HIT_STOP_MS, HIT_STOP_RAMP_MS)
+		if summon_ko:
+			await _slow_time(SUMMON_KO_SLOW, SUMMON_KO_MS, SUMMON_KO_RAMP_MS)
+		else:
+			await _slow_time(HIT_STOP_SCALE, HIT_STOP_MS, HIT_STOP_RAMP_MS)
 	v.flash = 1.0
 	v.flash_color = HIT_FLASH_COL if _cine() else Color(1, 0.3, 0.25)
 	if weak and att != null and att.owner == me and t.owner != me:
@@ -5316,6 +5339,12 @@ func fx_summon(pi: int, card: DuelCard, blow := false) -> void:
 	_summon_blow = {}
 	_hide_detail()
 	_strike = {}
+	# (28 November: it stays for its own blow, unless a film keeps it
+	# standing for one of its own; 29 November, Gary's yes: your hand of cards
+	# slides down out of the way meanwhile, so nothing hides it or your row)
+	var stays := _filmed() and bool(spec.get("film_summon_stays", false))
+	var keep := blow and field != null and not stays and SummonBlow.has_blow(card.id)
+	_hand_aside = keep
 	_layout_hand()
 	if pi == rival and spec.get("crowd_on", {}).has("rival_summons"):
 		# the crowd knows it from his banners before he can name it
@@ -5379,10 +5408,6 @@ func fx_summon(pi: int, card: DuelCard, blow := false) -> void:
 				# out, stones thrown, the picture punched, the edges in its colour
 				DuelStrikeFX.landing(field, Vector3(0, 0, -0.8), col)
 				_blow_lands(Vector3(0, 1.0, -0.8), col, true, WASH_BIG)
-	# (28 November: it stays for its own blow, unless a film keeps it
-	# standing for one of its own)
-	var stays := _filmed() and bool(spec.get("film_summon_stays", false))
-	var keep := blow and field != null and not stays and SummonBlow.has_blow(card.id)
 	if field != null and DuelField3D.has_summon_model(card.id):
 		# the Demigod itself comes down onto the field
 		var hint_was := hint.visible
@@ -5402,9 +5427,13 @@ func fx_summon(pi: int, card: DuelCard, blow := false) -> void:
 	await _summon_done(pi)
 
 
-## The Summon gone: the bars down, and the lesson the first time.
+## The Summon gone: the bars down, your hand back up, and the lesson the
+## first time.
 func _summon_done(pi: int) -> void:
 	_bars(false)
+	if _hand_aside:
+		_hand_aside = false
+		_layout_hand()
 	if tutor != null and pi == rival:
 		await tutor.lesson("summon", "That was a Summon. One great blow, then it's gone, and it cost a fortune in Essence. Nobody can do that often.", "Summons")
 
