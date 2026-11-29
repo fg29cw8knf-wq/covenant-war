@@ -3483,13 +3483,20 @@ a humped back". All eleven are in:
   `sky_top`, `sky_low`).
 - **9. The card into his pocket** (`WhiteSky._pocket_card`, `pocket_take`):
   he took it from the small hand and brought it down onto the top of the
-  bundle, in under the blanket by the child's head. Now his hand comes
-  across the top of his chest to his right (`POCKET_OUT`), the card turning
-  to hang along his fingers, his palm to his chest, in under his lapel to
-  the inside pocket (`POCKET_IN`), the card sliding down out of sight into
-  the coat (a soft sound of cloth), a pat on the coat over it, and his hand
-  back to his side; the camera's eyes go with his hand (`_pocket_look`).
-  `card_pocketed` for the tests.
+  bundle, in under the blanket by the child's head. Now his hand comes to
+  the top of his chest, just under his collar on his right of the coat's
+  opening (`POCKET_OUT`), the card turning to hang along his fingers, his
+  palm to his chest, in at the opening and down to the inside pocket
+  (`POCKET_IN`), the card sliding out of sight into the coat (a soft sound
+  of cloth), a pat on the coat over it, and his hand back to his side; the
+  camera stays over his left shoulder, its eyes going with his hand
+  (`_pocket_look`). From there the card goes from the small hand to the
+  front of his coat at his collar and is gone, his arm up to his chest; his
+  hand going in is in front of him (`held_child_probe ... hand`'s front
+  stills show it). Tried and not kept: lower, over his ribs; a camera
+  brought round to his right to see his hand go in (it showed his face);
+  one higher over his shoulder (his head still in the way). `card_pocketed`
+  for the tests.
 - **10. The mark on his neck as he wakes** (`SealMark.AT`, `ROT`): it was
   tuned on Player A's old model; his Smart Mesh body's Neck bone is 7 cm
   lower, at its root, so the same place from it was up on his jaw under the

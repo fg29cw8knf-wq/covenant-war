@@ -5949,23 +5949,25 @@ func _take_card() -> void:
 ## the baby's head he should put it in his pocket".) He brought it down onto
 ## the top of the bundle and slid it in under the blanket's edge there, by
 ## the child's head. Now it goes into his coat: from where he took it his hand
-## comes across the top of his chest to his right (POCKET_OUT, his own frame
-## from his feet), the card turned to hang along his fingers, his palm to his
-## chest (POCKET_PALM, POCKET_FINGERS); in under the lapel to the inside
-## pocket over his heart's other side (POCKET_IN), the card sliding down out
-## of sight inside the coat (_take_in); a moment's pat there (his hand
-## pressed flat on the coat over it); then his hand back to his side. The
-## camera stays over his shoulder and its eyes go with his hand (_pocket_look).
+## comes to the top of his chest, just under his collar on his right of the
+## coat's opening (POCKET_OUT, his own frame from his feet), the card turned
+## to hang along his fingers, his palm to his chest (POCKET_PALM,
+## POCKET_FINGERS); in at the opening and down to the inside pocket
+## (POCKET_IN), the card sliding down out of sight inside the coat
+## (_take_in); a moment's pat there (his hand pressed flat on the coat over
+## it); then his hand back to his side. The camera stays over his left
+## shoulder and its eyes go with his hand (_pocket_look).
 ## `pocket_take` false: into the blanket, as it was (the tests' before).
 static var pocket_take := true
-## The camera while he does it (HAND_CAM's way: x to his left, y up, z
-## behind): out to his right and ahead of him, his right side and his hand
-## going in at his chest in the picture, the side of his face with it (Gary,
-## 15 November: "it will be clear who he is anyway"). (From level with his
-## shoulder his upper arm hid his hand.)
-const POCKET_CAM := Vector3(-0.85, 1.52, -0.62)
-const POCKET_OUT := Vector3(-0.1, 1.42, 0.24)
-const POCKET_IN := Vector3(-0.085, 1.3, 0.1)
+## (Just under his collar, on his right of the coat's opening: seen from over
+## his left shoulder, where the camera is, the card goes from the small hand
+## to the front of his coat at his collar and is gone, his arm up to his
+## chest; his hand in at the coat is in front of him, and the camera keeps
+## behind him. Tried lower, over his ribs; and a camera brought round to his
+## right to see his hand go in, which showed his face; and one higher over
+## his shoulder, which still had his head in the way.)
+const POCKET_OUT := Vector3(-0.045, 1.5, 0.2)
+const POCKET_IN := Vector3(-0.06, 1.41, 0.11)
 const POCKET_PALM := Vector3(0.0, 0.05, -1.0)
 const POCKET_FINGERS := Vector3(0.3, -0.95, 0.05)
 const POCKET_ELBOW := Vector3(-0.46, 1.16, 0.12)
@@ -9595,13 +9597,6 @@ func _process(delta: float) -> void:
 			# (24 November: higher and further over him while he takes the
 			# card, TAKE_CAM, so the top of his chest is seen past his shoulder)
 			var hc := HAND_CAM if old_take else HAND_CAM.lerp(TAKE_CAM, smoothstep(0.0, 1.0, _take_cam))
-			if _pocket_look > 0.0:
-				# (29 November) round to his right as the card goes into his
-				# coat, so his hand going in under the lapel is seen (from
-				# behind his left shoulder his body hid it): over the top of
-				# him, a little higher and further back half way round
-				var pk := smoothstep(0.0, 1.0, _pocket_look)
-				hc = hc.lerp(POCKET_CAM, pk) + Vector3(0.0, 0.2, 0.15) * sin(pk * PI)
 			_cam_want = _cam_want.lerp(p - f * hc.z - r * hc.x + Vector3(0, hc.y, 0), hk)
 			_look_want = _look_want.lerp(_hand_point(), hk)
 			_cam.fov = lerpf(_cam.fov, HAND_LENS, hk)
