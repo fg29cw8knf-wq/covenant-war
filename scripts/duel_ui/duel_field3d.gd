@@ -1637,9 +1637,15 @@ static func has_summon_model(id: String) -> bool:
 ## (15 November: `stay`, a film's: it doesn't go back up the beam; it's left
 ## standing where it landed, summon_standing, part way through its roar, for
 ## the blow to land with it there. The Night of the White Sky's Last Page.)
+## (28 November, Gary: "i want when you do a summon in the battle as well as
+## playing the movie that the summoned deity actually does something")
+## `keep`: it lands, roars, and stays standing on the field for its own blow
+## (SummonBlow): summon_now holds what the blow needs of it, and summon_away
+## takes it back up the beam once the blow has landed.
 var summon_standing: Node3D
+var summon_now := {}
 
-func summon_descend(id: String, col: Color, speed: float = 1.0, on_land: Callable = Callable(), stay := false) -> void:
+func summon_descend(id: String, col: Color, speed: float = 1.0, on_land: Callable = Callable(), stay := false, keep := false) -> void:
 	var scene: PackedScene = _model_scene("res://assets/models/summons/%s.glb" % id)
 	if scene == null:
 		return
@@ -1653,7 +1659,7 @@ func summon_descend(id: String, col: Color, speed: float = 1.0, on_land: Callabl
 	holder.add_child(god)
 	var aabb := _merged_aabb(god)
 	var h := maxf(0.01, aabb.size.y)
-	var want_h := 4.8
+	var want_h := SUMMON_H
 	var k := want_h / h
 	if aabb.size.x * k > 9.0:
 		k = 9.0 / aabb.size.x
@@ -1703,27 +1709,134 @@ func summon_descend(id: String, col: Color, speed: float = 1.0, on_land: Callabl
 		on_land.call()
 	cam_shake(16.0)
 	cam_punch(0.06)
-	# the roar
+	summon_now = {"id": id, "holder": holder, "god": god, "anim": anim, "k": k, "h": want_h, "lamp": lamp, "col": col}
+	# the roar (kept for its blow: its victory, the attack is the blow's)
 	var hold := 1.4 / speed
 	if anim != null:
-		var atk := _clip_in(anim, "attack")
+		var atk := _clip_in(anim, "victory" if keep else "attack")
+		if atk == "":
+			atk = _clip_in(anim, "attack")
 		if atk != "":
 			anim.speed_scale = 1.0 * speed
 			anim.play(atk, 0.1)
 			hold = anim.get_animation(atk).length / speed + 0.3 / speed
 	if stay:
 		summon_standing = holder
+		summon_now = {}
 		await get_tree().create_timer(hold * 0.5).timeout
 		return
+	if keep:
+		await get_tree().create_timer(minf(hold, SUMMON_ROAR_KEPT / speed)).timeout
+		summon_clip("idle", 1.0, 0.4)
+		return
 	await get_tree().create_timer(hold).timeout
-	# and away, back up the beam
+	await summon_away(speed)
+
+
+const SUMMON_H := 4.8   # how tall a Summon stands (m)
+## How long a kept Summon roars on landing before its blow (s, at Normal).
+const SUMMON_ROAR_KEPT := 1.3
+
+## Is a Summon standing on the field for its blow?
+func summon_kept() -> bool:
+	return not summon_now.is_empty() and is_instance_valid(summon_now.get("holder"))
+
+
+## A point on the standing Summon: `up` of the way up it, `fwd` m out in
+## front of it the way it faces.
+func summon_point(up: float = 0.55, fwd: float = 0.6) -> Vector3:
+	if not summon_kept():
+		return Vector3(0, 2.4, -0.8)
+	var holder: Node3D = summon_now.holder
+	var yaw := holder.rotation.y + 0.12
+	return holder.position + Vector3(0, float(summon_now.h) * up, 0) + Vector3(sin(yaw), 0, cos(yaw)) * fwd
+
+
+## Where it stands, on the floor beneath it.
+func summon_feet() -> Vector3:
+	if not summon_kept():
+		return Vector3(0, 0, -0.8)
+	var p: Vector3 = (summon_now.holder as Node3D).position
+	return Vector3(p.x, 0.0, p.z)
+
+
+## Plays one of its clips (its nearest name: _clip_in); the clip's length
+## at that speed, 0 if it has none.
+func summon_clip(want: String, speed: float = 1.0, blend: float = 0.15) -> float:
+	if not summon_kept() or summon_now.anim == null:
+		return 0.0
+	var anim: AnimationPlayer = summon_now.anim
+	var nm := _clip_in(anim, want)
+	if nm == "":
+		return 0.0
+	anim.speed_scale = speed
+	anim.play(nm, blend)
+	return anim.get_animation(nm).length / maxf(0.05, speed)
+
+
+## Turns it to face `p` over `dur`.
+func summon_face(p: Vector3, dur: float) -> void:
+	if not summon_kept():
+		return
+	var holder: Node3D = summon_now.holder
+	var d := Vector3(p.x - holder.position.x, 0, p.z - holder.position.z)
+	if d.length() < 0.1:
+		return
+	var cur := holder.rotation.y
+	var yaw := cur + wrapf(atan2(d.x, d.z) - 0.12 - cur, -PI, PI)   # (the model turned 0.12 in its holder)
+	create_tween().tween_property(holder, "rotation:y", yaw, dur).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+
+
+## Moves it to stand over `p` (its x and z), `lift` m up off the floor.
+func summon_move(p: Vector3, lift: float, dur: float) -> void:
+	if not summon_kept():
+		return
+	var holder: Node3D = summon_now.holder
+	create_tween().tween_property(holder, "position", Vector3(p.x, lift, p.z), dur).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+
+
+## The shot that holds everything in `points` (the Summon where it will stand,
+## top and bottom, and its blow's targets): from the home view's side, as
+## far back as it takes.
+func summon_frame(points: Array, dur: float) -> void:
+	var lo := Vector3(INF, INF, INF)
+	var hi := -lo
+	var all := points.duplicate()
+	for p: Vector3 in all:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	if all.is_empty():
+		return
+	var c := (lo + hi) * 0.5
+	var dir := (_home_pos - _home_look).normalized()
+	var r := (hi - lo).length() * 0.5
+	var dist := maxf(r / tan(deg_to_rad(_home_fov * 0.5)) * SUMMON_FRAME_ROOM, _home_pos.distance_to(_home_look) * 0.85)
+	var look := c - Vector3(0, SUMMON_FRAME_DROP, 0)
+	_cam_to(look + dir * dist, look, dur)
+
+
+const SUMMON_FRAME_ROOM := 1.35   # how much room round them in the shot (1: their whole sphere)
+const SUMMON_FRAME_DROP := 0.6    # m the shot looks below their middle (the hand of cards covers the bottom)
+
+
+## And away, back up the beam: the standing Summon, or a kept one.
+func summon_away(speed: float = 1.0) -> void:
+	if not summon_kept():
+		summon_now = {}
+		return
+	var holder: Node3D = summon_now.holder
+	var god: Node3D = summon_now.god
+	var lamp: OmniLight3D = summon_now.lamp
+	var col: Color = summon_now.col
+	summon_now = {}
+	var at := Vector3(holder.position.x, 0.0, holder.position.z)
 	var lift := 0.9 / speed
 	pillar(at, col, 14.0, 2.4, lift + 0.3)
 	flash_light(at + Vector3(0, 3, 0), col, 10.0, lift, 14.0)
 	cam_home(lift)
 	var tw2 := create_tween().set_parallel(true)
-	tw2.tween_property(holder, "position:y", 11.0, lift).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
-	tw2.tween_property(god, "scale", Vector3(k * 0.4, k * 0.4, k * 0.4), lift).set_ease(Tween.EASE_IN)
+	tw2.tween_property(holder, "position:y", holder.position.y + 11.0, lift).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
+	tw2.tween_property(god, "scale", god.scale * 0.4, lift).set_ease(Tween.EASE_IN)
 	tw2.tween_property(lamp, "light_energy", 0.0, lift)
 	await tw2.finished
 	holder.queue_free()

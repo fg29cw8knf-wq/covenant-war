@@ -5306,7 +5306,14 @@ func _recall(t: DuelTotem, v: DuelViews.TotemView) -> void:
 		field.cam_home(0.6 / speed)
 
 
-func fx_summon(pi: int, card: DuelCard) -> void:
+## (28 November) `blow`: the game has the Demigod throw its own blow on the
+## field after it lands (DuelGame._summon_strike, SummonBlow): it stays
+## standing, the bars stay up, and fx_summon_cast / _reach / _after / _away
+## play it. Without it (the stills tests), it roars and goes, as before.
+var _summon_blow := {}
+
+func fx_summon(pi: int, card: DuelCard, blow := false) -> void:
+	_summon_blow = {}
 	_hide_detail()
 	_strike = {}
 	_layout_hand()
@@ -5372,6 +5379,10 @@ func fx_summon(pi: int, card: DuelCard) -> void:
 				# out, stones thrown, the picture punched, the edges in its colour
 				DuelStrikeFX.landing(field, Vector3(0, 0, -0.8), col)
 				_blow_lands(Vector3(0, 1.0, -0.8), col, true, WASH_BIG)
+	# (28 November: it stays for its own blow, unless a film keeps it
+	# standing for one of its own)
+	var stays := _filmed() and bool(spec.get("film_summon_stays", false))
+	var keep := blow and field != null and not stays and SummonBlow.has_blow(card.id)
 	if field != null and DuelField3D.has_summon_model(card.id):
 		# the Demigod itself comes down onto the field
 		var hint_was := hint.visible
@@ -5380,13 +5391,85 @@ func fx_summon(pi: int, card: DuelCard) -> void:
 		# standing for the blow, spec.film_summon_speed, film_summon_stays)
 		var filmed := _filmed()
 		var down_speed := float(spec.get("film_summon_speed", minf(speed, 2.0))) if filmed else minf(speed, 2.0)
-		await field.summon_descend(card.id, col, down_speed, landing, filmed and bool(spec.get("film_summon_stays", false)))
+		await field.summon_descend(card.id, col, down_speed, landing, stays, keep)
 		hint.visible = hint_was
 	else:
 		landing.call()
+	if keep:
+		_summon_blow = {"pi": pi, "id": card.id, "el": card.element(), "hint": hint.visible}
+		hint.visible = false
+		return
+	await _summon_done(pi)
+
+
+## The Summon gone: the bars down, and the lesson the first time.
+func _summon_done(pi: int) -> void:
 	_bars(false)
 	if tutor != null and pi == rival:
 		await tutor.lesson("summon", "That was a Summon. One great blow, then it's gone, and it cost a fortune in Essence. Nobody can do that often.", "Summons")
+
+
+## (28 November) The Summon's blow, readied: up or aside, turned on its
+## targets, its power gathered; returns as the power leaves it.
+func fx_summon_cast(_pi: int, _card: DuelCard, aims: Array) -> void:
+	if _summon_blow.is_empty():
+		return
+	var pi: int = _summon_blow.pi
+	var pts: Array = []
+	for t in aims:
+		if t is DuelTotem:
+			pts.append(_body3(t))
+	if pts.is_empty():
+		pts.append(field.plate_world(1 - pi) + Vector3(0, 1.0, 0))
+	sfx.play("cast_" + String(_summon_blow.el))
+	await SummonBlow.cast(field, String(_summon_blow.id), String(_summon_blow.el), pts, pi == me, minf(speed, 2.0))
+	_cry(String(_summon_blow.id), "attack")
+
+
+## Its blow on one of them, until it lands there (the damage comes next).
+func fx_summon_reach(_pi: int, _card: DuelCard, t: DuelTotem, i: int) -> void:
+	if _summon_blow.is_empty() or t == null:
+		return
+	if i > 0:
+		sfx.play("cast_" + String(_summon_blow.el), randf_range(0.95, 1.08), -3.0)
+	await SummonBlow.reach(field, String(_summon_blow.id), String(_summon_blow.el), _body3(t), _foot3(t), i, minf(speed, 2.0))
+
+
+## What it does to the rest after its blow (`target`: the one it struck, if
+## only one): the shock or the seals on the others, the rain or the light on
+## its own side.
+func fx_summon_after(_pi: int, _card: DuelCard, target) -> void:
+	if _summon_blow.is_empty():
+		return
+	var pi: int = _summon_blow.pi
+	var others: Array = []
+	if target is DuelTotem:
+		for t in game.players[1 - pi].totems():
+			if t != target:
+				others.append(_foot3(t))
+	var allies: Array = []
+	for t in game.players[pi].totems():
+		allies.append(_foot3(t))
+	var hold := SummonBlow.after(field, String(_summon_blow.id), String(_summon_blow.el), others, allies, field.plate_world(pi), minf(speed, 2.0))
+	if hold > 0.0:
+		await pause(hold)
+
+
+## And it goes back up its column of light.
+func fx_summon_away(_pi: int, _card: DuelCard) -> void:
+	if _summon_blow.is_empty():
+		return
+	var pi: int = _summon_blow.pi
+	var hint_was: bool = _summon_blow.hint
+	_summon_blow = {}
+	await pause(0.25)
+	if field.summon_kept():
+		await field.summon_away(minf(speed, 2.0))
+	else:
+		field.cam_home(0.8 / minf(speed, 2.0))
+		await pause(0.5)
+	hint.visible = hint_was
+	await _summon_done(pi)
 
 
 ## Is Bram the one across the Circle (the practice round at the campfire)?

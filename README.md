@@ -3489,6 +3489,61 @@ It's in, looking as its card does; a remake from a standing picture (as
 the Veilfox's front picture was) is on Still to Make. The Veilfox stands and
 moves well.
 
+### The Summon does its own blow on the field (28 November, night)
+
+Gary: "i want when you do a summon in the battle as well as playing the movie
+that the summoned deity actually does something". Until now a Summon came
+down after its film, roared, went straight back up its beam, and only then
+did the damage land on its targets, as if from nowhere. Now it stays and does
+the blow itself (`scripts/duel_ui/summon_blow.gd`, `SummonBlow`):
+
+- It lands in the middle of the Circle as before (its roar is now its
+  victory clip), then **crosses to the side of the Circle**, off the end of
+  the rows between them (`SummonBlow.STAND`), rising if it flies and striding
+  if it doesn't, so it hides none of the Totems and is seen side-on rather
+  than from behind. It turns on its targets; the camera pulls back to hold
+  it and them (`DuelField3D.summon_frame`).
+- Its power gathers in front of it (a charge of its colour), it throws its
+  move, and the blow goes **at each target in turn**, each landing as that
+  Totem's damage does:
+  - **Pyraxis, Sunfall**: a ball of fire from its breast onto each Totem
+    across, flames where it lands (then their Burn).
+  - **Thalassa, Tidal Embrace**: a jet of the sea and a wave breaking over each
+    of them; then the camera turns to her own side and rain falls on it (the
+    healing).
+  - **Somnyx, Endless Dream**: rings of sleep drifting onto each of them under a
+    mist of dream (then their Sleep).
+  - **Grondmaw, Worldbreaker**: fists down onto the ground, a fissure of stone
+    spikes running to its target and rocks bursting up under it; the shock
+    rolls on under the rest (their Stun).
+  - **Orlanthe, Final Entry**: her seal gathering (`seal_charge`, `seal_cast`), a
+    beam of light onto the target and a seal closing over it; smaller seals
+    on the rest (their Doom).
+  - **Dawnmane, Dawn's Roar** has no 3D model yet (it's on Still to Make), so
+    its light stays where it came down and roars rings of sunlight onto each
+    of them, then light comes down on its own side (the Blessing). Once its
+    model is in it does the blow in person like the rest.
+- Only then does it go back up its column of light, and the bars come down.
+
+How: `DuelGame._summon_strike` asks the screen for each part
+(`fx_summon(pi, card, true)` keeps it standing, then `fx_summon_cast`,
+`fx_summon_reach` before each target's damage, `fx_summon_after` before the
+statuses on the rest and the heals, and `fx_summon_away`); the rules are
+unchanged, and a duel with no screen (the simulations) skips them all. The
+field keeps the standing Summon in `summon_now` (`summon_descend`'s `keep`,
+`summon_move`, `summon_face`, `summon_clip`, `summon_point`, `summon_away`).
+The Night of the White Sky still keeps Orlanthe standing for its own staged
+blow (`film_summon_stays`), unchanged; the old stills tests (`duel_shot`
+summon, `duel_cine_shot` summon) call `fx_summon` alone and get the old
+descend-and-go. A Summon takes about 6 to 7 seconds after its film at Normal
+(it was about 4).
+
+Test: `tests/summon_blow_shot.tscn` plays each Summon through the rules with
+both rows full, yours and the rival's, and checks it was standing on the
+field as each blow landed, that its blow came at every Totem it struck, and
+that it, the bars and the hint were all back afterwards (`noshots` runs it
+headless; `shortclip` uses Orlanthe's short film).
+
 ### Bram's new speech, the hunter's own moves, old scenes out (28 November, late)
 
 Gary: "brams new speech yes 1 yes 2 yes 3 yes 4 yes".

@@ -2709,24 +2709,36 @@ func _act_summon(pi: int, card: DuelCard, target) -> void:
 
 
 ## A Summon's descent and its one great blow.
+## (28 November, Gary: "as well as playing the movie that the summoned deity
+## actually does something": it stays on the field and throws the blow
+## itself, at each of them in turn, each landing as its damage does; then it
+## goes. The screen's fx_summon_cast / _reach / _after / _away, SummonBlow.)
 func _summon_strike(pi: int, card: DuelCard, target) -> void:
 	var mv: Dictionary = card.def.move
-	await _fx("fx_summon", [pi, card])
+	await _fx("fx_summon", [pi, card, true])
 	var base := int(mv.get("damage", 0))
 	var effects: Array = mv.get("effects", [])
 	var pierce := effects.any(func(e): return e.op == "pierce")
 	var dealt := 0
-	if mv.get("target", "foe_totem") == "all_foes":
+	var all: bool = mv.get("target", "foe_totem") == "all_foes"
+	await _fx("fx_summon_cast", [pi, card, opponent(pi).totems() if all else ([target] if target is DuelTotem else [])])
+	if all:
+		var i := 0
 		for f in opponent(pi).totems():
+			await _fx("fx_summon_reach", [pi, card, f, i])
+			i += 1
 			if base > 0:
 				dealt += await _damage_totem(f, _scaled(base, f, card.element()), {"spill": true, "pierce": pierce, "element": card.element()})
 			for e in effects:
 				if e.op == "status":
 					await _apply_status(f, e.status, null, pi)
 		effects = effects.filter(func(e): return e.op != "status")
+		await _fx("fx_summon_after", [pi, card, null])
 	elif target is DuelTotem:
+		await _fx("fx_summon_reach", [pi, card, target, 0])
 		if base > 0:
 			dealt = await _damage_totem(target, _scaled(base, target, card.element()), {"spill": true, "pierce": pierce, "element": card.element()})
+		await _fx("fx_summon_after", [pi, card, target])
 		if effects.any(func(e): return e.op == "stun_others"):
 			for f in opponent(pi).totems():
 				if f != target:
@@ -2737,6 +2749,7 @@ func _summon_strike(pi: int, card: DuelCard, target) -> void:
 				if f != target:
 					await _apply_status(f, "doomed", null, pi)
 	await _apply_effects(pi, null, target, effects, dealt)
+	await _fx("fx_summon_away", [pi, card])
 
 
 # ------------------------------------------------------------------ gifts ---
