@@ -5422,7 +5422,7 @@ func fx_summon_cast(_pi: int, _card: DuelCard, aims: Array) -> void:
 	if pts.is_empty():
 		pts.append(field.plate_world(1 - pi) + Vector3(0, 1.0, 0))
 	sfx.play("cast_" + String(_summon_blow.el))
-	await SummonBlow.cast(field, String(_summon_blow.id), String(_summon_blow.el), pts, pi == me, minf(speed, 2.0))
+	await SummonBlow.cast(field, String(_summon_blow.id), String(_summon_blow.el), pts, pi == me, minf(speed, 2.0), DuelRules.cinematic)
 	_cry(String(_summon_blow.id), "attack")
 
 

@@ -1812,7 +1812,7 @@ func summon_move(p: Vector3, lift: float, dur: float) -> void:
 ## The shot that holds everything in `points` (the Summon where it will stand,
 ## top and bottom, and its blow's targets): from the home view's side, as
 ## far back as it takes.
-func summon_frame(points: Array, dur: float) -> void:
+func summon_frame(points: Array, dur: float, cut := false) -> void:
 	var lo := Vector3(INF, INF, INF)
 	var hi := -lo
 	var all := points.duplicate()
@@ -1826,7 +1826,35 @@ func summon_frame(points: Array, dur: float) -> void:
 	var r := (hi - lo).length() * 0.5
 	var dist := maxf(r / tan(deg_to_rad(_home_fov * 0.5)) * SUMMON_FRAME_ROOM, _home_pos.distance_to(_home_look) * 0.85)
 	var look := c - Vector3(0, SUMMON_FRAME_DROP, 0)
-	_cam_to(look + dir * dist, look, dur)
+	if cut:
+		cam_shot(look + dir * dist, look, 0.0, -1.0, true)
+	else:
+		_cam_to(look + dir * dist, look, dur)
+
+
+## (29 November, Gary's yes) In close on the standing Summon as its power
+## gathers: its head and shoulders, from in front of it and round a little
+## towards your side, a touch below its eyes, so it looms.
+func summon_closeup(dur: float) -> void:
+	if not summon_kept():
+		return
+	var holder: Node3D = summon_now.holder
+	var yaw := holder.rotation.y + 0.12
+	var fwd := Vector3(sin(yaw), 0, cos(yaw))
+	var home := Vector3(_home_pos.x - holder.position.x, 0, _home_pos.z - holder.position.z).normalized()
+	var d := (fwd * (1.0 - SUMMON_CLOSE_ROUND) + home * SUMMON_CLOSE_ROUND).normalized()
+	var h := float(summon_now.h)
+	var look := holder.position + Vector3(0, h * SUMMON_CLOSE_LOOK, 0)
+	var pos := look + d * (h * SUMMON_CLOSE_OUT) - Vector3(0, h * SUMMON_CLOSE_LOW, 0)
+	pos.y = maxf(pos.y, SUMMON_CLOSE_FLOOR)
+	_cam_to(pos, look, dur)
+
+
+const SUMMON_CLOSE_ROUND := 0.4   # how far round from straight in front, towards your side (0 to 1)
+const SUMMON_CLOSE_LOOK := 0.88   # what it looks at, up the Summon (its height 1)
+const SUMMON_CLOSE_OUT := 2.0     # how far off (its height 1)
+const SUMMON_CLOSE_LOW := 0.06    # how far below that the camera is (its height 1)
+const SUMMON_CLOSE_FLOOR := 2.4   # never lower than this (m): over every Totem's head
 
 
 const SUMMON_FRAME_ROOM := 1.35   # how much room round them in the shot (1: their whole sphere)

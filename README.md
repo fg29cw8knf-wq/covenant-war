@@ -3569,6 +3569,42 @@ field as each blow landed, that its blow came at every Totem it struck, and
 that it, the bars and the hint were all back afterwards (`noshots` runs it
 headless; `shortclip` uses Orlanthe's short film).
 
+**29 November, Gary's four yeses ("1 yes 2 yes 3 yes 4 yes"):**
+
+1. **Bigger moves.** Pyraxis, Thalassa, Somnyx and Grondmaw have a clip of
+   their own for the blow, `blow` (1.9 s: a big wind-up, the power thrown at
+   0.95 s), and the first three a quicker `blow_again` (0.9 s, thrown at
+   0.36 s) for each target after the first, made by
+   `tools/creature_clips.py --kind golem|phoenix|sea_goddess|moth` (the
+   `summon_blow` clip set: their other clips are untouched). Grondmaw raises
+   both fists over its head, arching back, and brings them down on the
+   ground in front of it, bent into the blow (the shock, the rocks and the
+   landing's ring go off where its fists come down, `SummonBlow.fists_down`,
+   and its fissure starts there). Pyraxis rises on wings raised high,
+   rearing, then a downbeat throws it forward, neck out, beak open.
+   Thalassa lifts her arms and the whirlpool she cradles over her head, then
+   thrusts them out before her; the whirlpool goes with the throw and
+   gathers again in her arms. Somnyx opens wings and arms wide and floats up,
+   then sweeps her wings forward round the throw. The power gathers through
+   the wind-up and leaves at its moment. Orlanthe keeps her `seal_charge` and
+   `seal_cast`.
+2. **The close-up.** As its power gathers the camera pushes in on it, head
+   and shoulders from in front and round a little towards your side, a
+   touch below its eyes so it looms (`DuelField3D.summon_closeup`), then cuts
+   out wide as it throws (`summon_frame`'s `cut`). Only with the duel's
+   cinematic touches on (`DuelRules.cinematic`).
+3. **Sounds.** Each Summon's blow plays `cry_<id>_attack` as it's thrown,
+   when there is one (`Sfx.cry_of` looks for it first; until then its own
+   cry stands in). Prompts for the six are on Still to Make (Chapter 1, Ser
+   Aldric's list), for ElevenLabs Sound Effects; they go in `assets/sfx/`.
+4. **The rocks.** Every thrown stone in a duel (`DuelStrikeFX.rocks`: a
+   Summon's slam and landing, an earth blow's impact) is a chipped,
+   flat-faced lump now (`rock_mesh`: five icosahedra with their corners
+   pushed in and out and squashed a little, darker underneath) in a grained
+   stone (`rock_material`: a noise picture laid on from all three sides, the
+   colour a third darker so a flash doesn't wash it out), with a puff of dust
+   where each lands. They were pale boxes.
+
 ### Bram's new speech, the hunter's own moves, old scenes out (28 November, late)
 
 Gary: "brams new speech yes 1 yes 2 yes 3 yes 4 yes".

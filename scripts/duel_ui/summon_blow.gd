@@ -30,15 +30,18 @@ extends RefCounted
 ## keeps Orlanthe standing for its own blow, film_summon_stays.)
 
 ## Each Summon's blow. lift: m it rises off the floor for it (0: it stays on
-## its feet); clip: the move it throws it with, after `charge` (a clip held
-## while its power gathers, if it has one); release: how far into `clip` the
-## power leaves it; at: how far up it the power comes from; how: what it
-## throws (reach).
+## its feet); clip: the move it throws it with: its own `blow` (29 November,
+## Gary's yes to bigger moves: the wind-up and the throw in one, made by
+## tools/creature_clips.py), or Orlanthe's seal_cast after `charge` (a clip
+## held while its power gathers); release: how far into `clip` the power
+## leaves it; again: the quicker throw at each target after the first, and
+## again_release its moment; at: how far up it the power comes from; how:
+## what it throws (reach).
 const BLOWS := {
-	"pyraxis": {"lift": 0.9, "clip": "attack", "release": 0.42, "at": 0.55, "how": "sunfall"},
-	"thalassa": {"lift": 0.5, "clip": "attack", "release": 0.42, "at": 0.5, "how": "tide"},
-	"somnara": {"lift": 0.8, "clip": "attack", "release": 0.42, "at": 0.55, "how": "dream"},
-	"grondmaw": {"lift": 0.0, "clip": "attack", "release": 0.45, "at": 0.4, "how": "quake", "walk": "run"},
+	"pyraxis": {"lift": 0.9, "clip": "blow", "release": 0.5, "again": "blow_again", "again_release": 0.4, "at": 0.55, "how": "sunfall"},
+	"thalassa": {"lift": 0.5, "clip": "blow", "release": 0.5, "again": "blow_again", "again_release": 0.4, "at": 0.5, "how": "tide"},
+	"somnara": {"lift": 0.8, "clip": "blow", "release": 0.5, "again": "blow_again", "again_release": 0.4, "at": 0.55, "how": "dream"},
+	"grondmaw": {"lift": 0.0, "clip": "blow", "release": 0.5, "at": 0.4, "how": "quake", "walk": "run"},
 	"orlanthe": {"lift": 0.5, "clip": "seal_cast", "charge": "seal_charge", "release": 0.45, "at": 0.55, "how": "entry"},
 	"dawnmane": {"lift": 0.0, "clip": "", "release": 0.0, "at": 0.5, "how": "roar"},
 }
@@ -47,7 +50,8 @@ const DEFAULT := {"lift": 1.0, "clip": "attack", "release": 0.42, "at": 0.55, "h
 const STAND := Vector3(5.5, 0.0, -1.2)   # where it crosses to for its blow: off the end of the rows, between them, nearer the far row (yours: turned on them it's seen side-on)
 const STAND_RIVAL := Vector3(5.5, 0.0, 0.2)   # (the rival's: nearer your row, turned on it, a little towards you)
 const CROSS_SECS := 0.9       # crossing there (rising, or striding) and turning, at Normal
-const CHARGE_SECS := 0.75     # its power gathering
+const CHARGE_SECS := 0.75     # its power gathering (Orlanthe's, and Dawnmane's light; the rest gather in their own wind-up)
+const CLOSE_IN := 0.45        # the camera's push in close on it as it gathers (s, at Normal)
 const STONE := Color(0.55, 0.47, 0.38)
 const DAWN_AT := Vector3(0, 2.4, -0.8)   # where Dawnmane's light roars from (it has no model)
 
@@ -65,14 +69,16 @@ static func has_blow(id: String) -> bool:
 ## Gets it ready: up, or aside; turned on them; the camera on it all; its
 ## power gathered. Returns at the moment the power leaves it. `aims`: the
 ## middles of its targets (the far side's plate, if none); `mine`: you
-## called it.
-static func cast(f: DuelField3D, id: String, el: String, aims: Array, mine: bool, spd: float) -> void:
+## called it; `close`: the camera in close on it as it gathers (the duel's
+## cinematic touches on).
+static func cast(f: DuelField3D, id: String, el: String, aims: Array, mine: bool, spd: float, close := true) -> void:
 	var b := of(id)
 	var col := DuelFX.light(el)
 	var centre := Vector3.ZERO
 	for p: Vector3 in aims:
 		centre += p
 	centre /= maxf(1.0, aims.size())
+	var wide: Array = []
 	if f.summon_kept():
 		var stand := STAND if mine else STAND_RIVAL
 		var walk := String(b.get("walk", ""))
@@ -84,46 +90,73 @@ static func cast(f: DuelField3D, id: String, el: String, aims: Array, mine: bool
 			f.summon_face(centre, CROSS_SECS * 0.45 / spd))   # (...then round on them)
 		if float(b.lift) > 0.0:
 			f.rise(stand, col, int(30 * DuelField3D.fx_scale()), CROSS_SECS / spd + 0.4, 2.0)
-		f.summon_frame(aims + [stand, stand + Vector3(0, float(b.lift) + DuelField3D.SUMMON_H, 0)], (CROSS_SECS + 0.2) / spd)
+		wide = aims + [stand, stand + Vector3(0, float(b.lift) + DuelField3D.SUMMON_H, 0)]
+		f.summon_frame(wide, (CROSS_SECS + 0.2) / spd)
 		await f.get_tree().create_timer(CROSS_SECS / spd).timeout
 		f.summon_clip("idle", 1.0, 0.25)
 	else:
 		f.summon_frame(aims + [DAWN_AT, Vector3(DAWN_AT.x, 0, DAWN_AT.z)], 0.6 / spd)
-	# its power gathering
+	# its power gathering: in its own wind-up (its `blow`, the throw at its
+	# release), or Orlanthe's seal held while it gathers and then cast
 	var from := power_at(f, id)
 	var st := {"col": col, "hot": col.lightened(0.55)}
-	var ch := DuelStrikeFX.charge(f, st, from, from - Vector3(0, from.y, 0), CHARGE_SECS / spd)
-	if String(b.get("charge", "")) != "":
-		f.summon_clip(String(b.charge), spd, 0.2)
+	var gather := CHARGE_SECS / spd
+	var len := 0.0
+	var held := String(b.get("charge", ""))
+	if f.summon_kept() and held == "" and String(b.clip) != "":
+		len = f.summon_clip(String(b.clip), spd, 0.15)
+		if len > 0.0:
+			gather = len * float(b.release)
+	var ch := DuelStrikeFX.charge(f, st, from, from - Vector3(0, from.y, 0), gather)
+	if held != "":
+		f.summon_clip(held, spd, 0.2)
+	if close and f.summon_kept():
+		# (29 November, Gary's yes: in close on it as its power gathers, then
+		# the cut out wide as it throws)
+		f.summon_closeup(minf(CLOSE_IN / spd, gather * 0.6))
 	match String(b.how):
 		"sunfall":
 			f.flames(Vector3(from.x, 0.0, from.z), col)
 		"tide":
-			f.swirl(f.summon_feet(), col, CHARGE_SECS / spd + 0.4, 1.4)
+			f.swirl(f.summon_feet(), col, gather + 0.4, 1.4)
 		"dream":
-			f.cloud(f.summon_feet(), col, CHARGE_SECS / spd + 0.6)
+			f.cloud(f.summon_feet(), col, gather + 0.6)
 		"entry":
-			DuelStrikeFX.cast_sigil(f, from + Vector3(0, -from.y + 0.05, 0), col, 4.0, CHARGE_SECS / spd + 0.3)
+			DuelStrikeFX.cast_sigil(f, from + Vector3(0, -from.y + 0.05, 0), col, 4.0, gather + 0.3)
 		"roar":
-			f.pillar(Vector3(DAWN_AT.x, 0, DAWN_AT.z), col, 12.0, 2.6, CHARGE_SECS / spd + 0.3)
-			f.flash_light(DAWN_AT, col, 8.0, CHARGE_SECS / spd + 0.3, 12.0)
-	await f.get_tree().create_timer(CHARGE_SECS / spd * 0.7).timeout
-	# and the move that throws it
-	var len := f.summon_clip(String(b.clip), spd, 0.15) if String(b.clip) != "" else 0.0
+			f.pillar(Vector3(DAWN_AT.x, 0, DAWN_AT.z), col, 12.0, 2.6, gather + 0.3)
+			f.flash_light(DAWN_AT, col, 8.0, gather + 0.3, 12.0)
 	if len > 0.0:
-		await f.get_tree().create_timer(len * float(b.release)).timeout
+		await f.get_tree().create_timer(gather).timeout
 	else:
-		await f.get_tree().create_timer(CHARGE_SECS / spd * 0.3).timeout
+		await f.get_tree().create_timer(CHARGE_SECS / spd * 0.7).timeout
+		# and the move that throws it
+		var len2 := f.summon_clip(String(b.clip), spd, 0.15) if String(b.clip) != "" else 0.0
+		if len2 > 0.0:
+			await f.get_tree().create_timer(len2 * float(b.release)).timeout
+		else:
+			await f.get_tree().create_timer(CHARGE_SECS / spd * 0.3).timeout
 	if ch != null and is_instance_valid(ch):
 		ch.end()
-	f.flash_light(from, col, 9.0, 0.5 / spd, 10.0)
+	if close and f.summon_kept():
+		f.summon_frame(wide, 0.0, true)
+	f.flash_light(power_at(f, id), col, 9.0, 0.5 / spd, 10.0)
 	f.impact_glow(1.0)
 	if String(b.how) == "quake":
 		# (its fists come down on the ground)
-		var feet := f.summon_feet()
-		f.floor_wave(feet, STONE, 6.0, 0.6 / spd)
-		DuelStrikeFX.rocks(f, feet, STONE, 6, 0.9)
-		f.cam_shake(18.0)
+		var fists := fists_down(f)
+		f.floor_wave(fists, STONE, 6.0, 0.6 / spd)
+		DuelStrikeFX.rocks(f, fists, STONE, 7, 1.0)
+		DuelStrikeFX.landing(f, fists, STONE)
+		f.cam_shake(20.0)
+
+## Where Grondmaw's fists come down: on the floor in front of it.
+static func fists_down(f: DuelField3D) -> Vector3:
+	var p := f.summon_point(0.0, FISTS_OUT)
+	return Vector3(p.x, 0.0, p.z)
+
+
+const FISTS_OUT := 2.0   # m in front of it
 
 
 ## Where its power comes from now: up at its breast (or its hands), out in
@@ -141,9 +174,13 @@ static func reach(f: DuelField3D, id: String, el: String, body: Vector3, foot: V
 	var col := DuelFX.light(el)
 	var hot := col.lightened(0.55)
 	var from := power_at(f, id)
-	if i > 0 and f.summon_kept() and String(b.clip) != "" and String(b.how) != "quake":
-		# (a beat of its wings or its arms with each throw after the first)
-		f.summon_clip(String(b.clip), spd * 1.6, 0.1)
+	if i > 0 and f.summon_kept() and String(b.get("again", "")) != "":
+		# (its quicker throw at each after the first: a beat of its wings or
+		# a thrust of its arms, the blow away at its moment)
+		var l2 := f.summon_clip(String(b.again), spd, 0.1)
+		if l2 > 0.0:
+			await f.get_tree().create_timer(l2 * float(b.get("again_release", 0.4))).timeout
+			from = power_at(f, id)
 	match String(b.how):
 		"sunfall":
 			await DuelStrikeFX.missile(f, "fireball", from, body, col, hot, 1.7, spd * 0.8)
@@ -156,7 +193,7 @@ static func reach(f: DuelField3D, id: String, el: String, body: Vector3, foot: V
 			f.cloud(foot, col, 1.4)
 			await DuelStrikeFX.missile(f, "mind_rings", from, body, col, hot, 1.6, spd * 0.7)
 		"quake":
-			await DuelStrikeFX.fissure(f, f.summon_feet(), foot, col, STONE, 1.5, spd)
+			await DuelStrikeFX.fissure(f, fists_down(f), foot, col, STONE, 1.5, spd)
 			f.rockfall(foot, STONE)
 			f.cam_shake(14.0)
 		"entry":

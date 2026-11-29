@@ -1013,14 +1013,90 @@ static func impact(f: DuelField3D, st: Dictionary, body: Vector3, big: bool, k: 
 
 
 ## Stones (or chips) thrown out of a point, tumbling and falling, then gone.
+## (29 November, Gary's yes: "the rocks thrown up ... look like plain pale
+## blocks") Each stone a chipped, flat-faced lump (one of ROCK_SHAPES
+## icosahedra with its corners pushed in and out, squashed a little, darker
+## underneath) in a grained stone (rock_material: a noise picture laid on it
+## from all three sides), and a puff of its dust where it lands.
+const ROCK_SHAPES := 5
+const ROCK_DARKER := 0.3
+static var _rock_meshes: Array = []
+static var _rock_grain: Texture2D
+
+
+static func rock_mesh(i: int) -> Mesh:
+	if _rock_meshes.is_empty():
+		for k in ROCK_SHAPES:
+			_rock_meshes.append(_make_rock(7919 * (k + 1)))
+	return _rock_meshes[posmod(i, _rock_meshes.size())]
+
+
+static func _make_rock(seed_n: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_n
+	var t := (1.0 + sqrt(5.0)) * 0.5
+	var corners := [Vector3(-1, t, 0), Vector3(1, t, 0), Vector3(-1, -t, 0), Vector3(1, -t, 0), Vector3(0, -1, t), Vector3(0, 1, t),
+		Vector3(0, -1, -t), Vector3(0, 1, -t), Vector3(t, 0, -1), Vector3(t, 0, 1), Vector3(-t, 0, -1), Vector3(-t, 0, 1)]
+	var faces := [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+		[3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]
+	var squash := Vector3(rng.randf_range(0.85, 1.2), rng.randf_range(0.55, 0.85), rng.randf_range(0.8, 1.15))
+	var p: Array = []
+	for c: Vector3 in corners:
+		p.append(c.normalized() * rng.randf_range(0.7, 1.12) * squash * 0.5)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for fc in faces:
+		var a: Vector3 = p[fc[0]]
+		var b: Vector3 = p[fc[1]]
+		var c: Vector3 = p[fc[2]]
+		var n := (b - a).cross(c - a).normalized()
+		if n.dot(a + b + c) < 0.0:
+			n = -n
+		var tri := [a, c, b] if n.dot((c - a).cross(b - a)) > 0.0 else [a, b, c]   # (Godot's front faces wind clockwise)
+		var shade := rng.randf_range(0.82, 1.0)
+		for v: Vector3 in tri:
+			st.set_normal(n)
+			var k := shade * lerpf(0.55, 1.0, clampf(v.y * 1.6 + 0.5, 0.0, 1.0))
+			st.set_color(Color(k, k, k))
+			st.add_vertex(v)
+	return st.commit()
+
+
+## A grained stone of colour `stone`.
+static func rock_material(stone: Color) -> StandardMaterial3D:
+	if _rock_grain == null:
+		var nz := FastNoiseLite.new()
+		nz.seed = 4111
+		nz.frequency = 0.09
+		nz.fractal_octaves = 3
+		var img := nz.get_seamless_image(64, 64)
+		img.convert(Image.FORMAT_RGB8)
+		for y in 64:
+			for x in 64:
+				var v := img.get_pixel(x, y).r
+				var g := lerpf(0.62, 1.08, v)
+				img.set_pixel(x, y, Color(g, g * 0.98, g * 0.95))
+		img.generate_mipmaps()
+		_rock_grain = ImageTexture.create_from_image(img)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = stone.darkened(ROCK_DARKER)   # (a flash at the blow would wash a lighter stone out)
+	m.albedo_texture = _rock_grain
+	m.vertex_color_use_as_albedo = true
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3(2.2, 2.2, 2.2)
+	m.roughness = 0.97
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+
 static func rocks(f: DuelField3D, at: Vector3, stone: Color, n: int, k: float) -> void:
-	var mat := solid_mat(stone, 0.95, 0.0, 0.0)
+	var mat := rock_material(stone)
+	var dust := Color(stone.lightened(0.25), 0.55)
 	for i in n:
 		var m := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		var sz := randf_range(0.12, 0.26) * k
-		bm.size = Vector3(sz, sz * 0.8, sz * 0.9)
-		m.mesh = bm
+		var sz := randf_range(0.2, 0.4) * k
+		m.mesh = rock_mesh(randi())
+		m.scale = Vector3.ONE * sz
 		m.material_override = mat
 		m.position = at
 		m.rotation = Vector3(randf() * TAU, randf() * TAU, 0)
@@ -1034,6 +1110,10 @@ static func rocks(f: DuelField3D, at: Vector3, stone: Color, n: int, k: float) -
 			if is_instance_valid(m):
 				m.position = at.lerp(top, t).lerp(top.lerp(land, t), t), 0.0, 1.0, dur)
 		tw.tween_property(m, "rotation", m.rotation + Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6)), dur)
+		tw.chain().tween_callback(func() -> void:
+			if is_instance_valid(f):
+				emit(f, land + Vector3(0, 0.05, 0), {"amount": 5, "life": 0.5, "speed": 0.9, "spread": 70.0, "gravity": Vector3(0, -2.0, 0),
+					"tex": "glow", "blend": "mix", "size": 0.3 * k, "cols": [dust, Color(dust, 0.0)], "grow": "grow"}))
 		tw.chain().tween_interval(0.35)
 		tw.chain().tween_property(m, "scale", Vector3.ONE * 0.01, 0.35).set_ease(Tween.EASE_IN)
 		tw.chain().tween_callback(m.queue_free)

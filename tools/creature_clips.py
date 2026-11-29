@@ -61,6 +61,13 @@ KINDS = {
         "hind_z": -0.24,   # the hind feet, for rearing about
         "plant": True,
     },
+    # The four Demigod Summons' blows (summon_blow_clips): only `blow` and
+    # `blow_again` are made; their other clips stay as they came.
+    #   python3 tools/creature_clips.py assets/models/summons/grondmaw.glb assets/models/summons/grondmaw.glb --kind golem
+    "golem": {"clips": "summon_blow", "style": "slam", "again": False, "fx_at": (0, 1.6, 0.4)},
+    "phoenix": {"clips": "summon_blow", "style": "wings", "fx_at": (0, -1.3, 0.6)},
+    "sea_goddess": {"clips": "summon_blow", "style": "push", "fx_at": (0, -1.6, 1.4)},
+    "moth": {"clips": "summon_blow", "style": "veil", "fx_at": (0, -1.2, 1.0)},
 }
 
 
@@ -396,7 +403,94 @@ def hound_clips(k):
     }
 
 
-CLIPS = {"turtle": turtle_clips, "hound": hound_clips}
+def summon_blow_clips(k):
+    """(28 November, Gary's yes to "a bigger attack movement for each deity")
+    A Demigod Summon's own blow on the field (SummonBlow): `blow`, 1.9 s, its
+    power gathered in a big wind-up and thrown at 0.95 s (half way: its
+    release), and `blow_again`, 0.9 s, a quicker throw at 0.36 s, for each
+    target after the first. Its other clips are left as they are. The four
+    Demigods came with plain named bones (Root, Body, Neck, Head, Arm_L,
+    Hand_L, Wing_L...; L on its -X side here), facing +Z, in metres of the
+    model (8 to 9 m tall; the field draws it 4.8). `style`:
+      slam   Grondmaw: both fists up over its head, its body arching back,
+             then down onto the ground in front of it, bent into the blow
+      wings  Pyraxis: rises on wings raised high, rearing, its breast to
+             the sky, then a downbeat that throws it forward, neck out,
+             beak open
+      push   Thalassa: her arms up and the whirlpool she cradles lifted over
+             her head, then thrust out before her; it goes with the throw
+             and gathers again in her arms
+      veil   Somnyx: wings and arms opened wide, floating up, then wings
+             swept forward round the throw like a cloak
+    `g` (gathering), `s` (the strike) and `p` (the glow, AttackFX: grown
+    where the power gathers, gone in a flash at the release) follow keyed
+    curves; in slam and push the arms stay up (g) while the strike swings
+    them down (s) from there."""
+    style = k["style"]
+    held = style in ("slam", "push")
+    if held:
+        BLOW = {"g": [(0, 0), (0.75, 1), (1.3, 1), (1.9, 0)], "s": [(0, 0), (0.8, 0), (0.95, 1), (1.3, 1), (1.9, 0)]}
+        AGAIN = {"g": [(0, 0), (0.28, 0.7), (0.55, 0.7), (0.9, 0)], "s": [(0, 0), (0.26, 0), (0.36, 1), (0.55, 1), (0.9, 0)]}
+    else:
+        BLOW = {"g": [(0, 0), (0.75, 1), (0.85, 1), (0.97, 0.2), (1.9, 0)], "s": [(0, 0), (0.82, 0), (0.97, 1), (1.25, 0.85), (1.9, 0)]}
+        AGAIN = {"g": [(0, 0), (0.24, 0.7), (0.3, 0.7), (0.38, 0.1), (0.9, 0)], "s": [(0, 0), (0.28, 0), (0.38, 1), (0.5, 0.8), (0.9, 0)]}
+    BLOW["p"] = [(0, 0), (0.3, 0), (0.85, 1), (0.93, 1.3), (0.98, 0)]
+    AGAIN["p"] = [(0, 0), (0.08, 0), (0.3, 0.8), (0.35, 1.0), (0.39, 0)]
+    # (push: the whirlpool's size, swelling as it's lifted, gone with the
+    # throw, and gathering again in her arms)
+    BLOW["c"] = [(0, 1), (0.75, 1.5), (0.95, 1.6), (1.0, 0), (1.5, 0), (1.9, 1)]
+    AGAIN["c"] = [(0, 1), (0.28, 1.3), (0.36, 1.3), (0.4, 0), (0.65, 0), (0.9, 1)]
+    fx_at = k.get("fx_at", (0, 0, 0))   # where its glow gathers, from the AttackFX bone's rest (m)
+
+    def pose(g, s, p, c):
+        o = {}
+        if style == "slam":
+            for arm, hand, sd in (("Arm_L", "Hand_L", -1), ("Arm_R", "Hand_R", 1)):
+                o[arm] = {"rot": [(Z, sd * 118 * g), (X, -12 * g * (1 - s)), (X, 108 * s)]}
+                o[hand] = {"rot": [(X, 22 * s), (Z, sd * 10 * g)]}
+            o["Body"] = {"rot": [(X, -13 * g * (1 - s) + 27 * s)]}
+            o["Head"] = {"rot": [(X, -16 * g * (1 - s) + 14 * s)]}
+        elif style == "wings":
+            for wing, sd in (("Wing_L", -1), ("Wing_R", 1)):
+                o[wing] = {"rot": [(Z, sd * (48 * g - 58 * s)), (Y, -sd * 32 * s)]}
+            o["Body"] = {"rot": [(X, -22 * g + 24 * s)]}
+            o["Neck"] = {"rot": [(X, -14 * g + 22 * s)]}
+            o["Head"] = {"rot": [(X, -10 * g + 16 * s)]}
+            o["Jaw"] = {"rot": [(X, 4 * g + 26 * s)]}
+            o["Tail_1"] = {"rot": [(X, 14 * g - 10 * s)]}
+            o["Root"] = {"move": (0, 0.55 * g + 0.15 * s, -0.25 * g + 0.65 * s)}
+        elif style == "push":
+            for arm, hand, sd in (("Arm_L", "Hand_L", -1), ("Arm_R", "Hand_R", 1)):
+                o[arm] = {"rot": [(Z, sd * 120 * g), (X, -40 * g), (X, 80 * s), (Z, sd * 20 * s)]}
+                o[hand] = {"rot": [(X, -25 * s)]}
+            o["Body"] = {"rot": [(X, -11 * g * (1 - s) + 13 * s)]}
+            o["Head"] = {"rot": [(X, -14 * g * (1 - s) + 8 * s)]}
+            o["Wave_Cradle"] = {"move": (0, 2.6 * g * (1 - s) - 0.6 * s, -1.4 * g * (1 - s) + 3.2 * s), "scale": c}
+        elif style == "veil":
+            for wing, sd in (("Wing_L", -1), ("Wing_R", 1)):
+                o[wing] = {"rot": [(Z, sd * 34 * g), (Y, sd * 26 * g), (Y, -sd * 48 * s), (Z, -sd * 12 * s)]}
+            for arm, sd in (("Arm_L", -1), ("Arm_R", 1)):
+                o[arm] = {"rot": [(Z, sd * 72 * g), (Y, -sd * 70 * s), (X, -20 * s)]}
+            o["Body"] = {"rot": [(X, -9 * g + 11 * s)]}
+            o["Head"] = {"rot": [(X, -15 * g + 10 * s)]}
+            for ant in ("Antenna_L", "Antenna_R"):
+                o[ant] = {"rot": [(X, -22 * g + 24 * s)]}
+            o["Root"] = {"move": (0, 0.45 * g + 0.2 * s, 0.35 * s)}
+        o["AttackFX"] = {"move": (fx_at[0] * p, fx_at[1] * min(p, 1.0), fx_at[2] * min(p, 1.0)), "scale": max(0.0, p) * 1.25}
+        return o
+
+    def clip(c):
+        def f(t):
+            return pose(keys(t, c["g"]), keys(t, c["s"]), keys(t, c["p"]), keys(t, c["c"]))
+        return f
+
+    out = {"blow": (1.9, False, clip(BLOW))}
+    if k.get("again", True):
+        out["blow_again"] = (0.9, False, clip(AGAIN))
+    return out
+
+
+CLIPS = {"turtle": turtle_clips, "hound": hound_clips, "summon_blow": summon_blow_clips}
 
 
 def ground_lifts(j, binc, rig, tracks, n):
