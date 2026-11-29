@@ -3381,6 +3381,20 @@ yes 6 yes 7 no 8 yes" (7, frost left on Bram's sleeve, is his no).
   and both hands to her mouth; then down a little onto her heels with her
   hands together under her chin while she watches it go round her head.
 
+### The fire creatures' flare is heard (29 November)
+
+Gary: "2 yes" (to "a short fire whoosh under the flare when a fire creature
+strikes"). `DuelField3D._flare` plays `fire_flare` for the cards in
+`FIRE_FLARE` (the Blazehound at 1.0, the Infernal Warg lower at 0.84, the
+Cinderpup higher at 1.16, each moved a little every time), `FIRE_FLARE_DB`
+-4 under the blow, through `Sfx.shared()`. The sound is a stand-in made by
+the new `tools/make_fire_flare.py` (a soft ignition thump, a rush of flame
+climbing to 1.8 kHz and falling away, a low roar, embers crackling off; two
+takes) and levelled by `sfx_master.py`; the Sounds tab of Still to Make has
+the prompt for Gary to make his own and save it under the same name.
+Checked: a strike by each on the field (`totem_peek ... strike` with the
+sound list on): one `fire_flare` each at its pitch, none for the Veilfox.
+
 ### Two more: the Blazehound's fire flares, and the models' files repacked (28 November, late)
 
 Gary: "1 yes 2 yes".

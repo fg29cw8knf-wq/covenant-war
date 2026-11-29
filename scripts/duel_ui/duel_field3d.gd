@@ -1585,7 +1585,16 @@ func glyph_leap(a: Vector3, b: Vector3, col: Color, dur := 0.9) -> float:
 
 ## Its markings blaze up over a strike `secs` long and settle again; the
 ## glyphs on the ground throw up a few violet sparks with it.
+## The fire creatures whose flare is heard too (29 November, Gary's yes to "a
+## short fire whoosh under the flare when a fire creature strikes"): the
+## burst of flame (fire_flare: tools/make_fire_flare.py's stand-in until Gary
+## makes his own) at a pitch by size, the Cinderpup's highest, under the blow.
+const FIRE_FLARE := {"blazehound": 1.0, "infernal_warg": 0.84, "cinderpup": 1.16}
+const FIRE_FLARE_DB := -4.0
+
 func _flare(s: Slot, secs: float) -> void:
+	if FIRE_FLARE.has(s.card_id):
+		Sfx.shared().play("fire_flare", float(FIRE_FLARE[s.card_id]) * randf_range(0.97, 1.03), FIRE_FLARE_DB)
 	rise(foot_world(s.side, s.index) + Vector3(0, 0.05, 0), FLARE_SPARKS.get(s.card_id, rim_col(s.card_id) if has_rim(s.card_id) else GLYPH_VIOLET), 26, 0.9, 1.6)
 	if s.glow_tw != null and s.glow_tw.is_valid():
 		s.glow_tw.kill()
