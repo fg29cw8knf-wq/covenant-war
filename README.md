@@ -3518,6 +3518,54 @@ a humped back". All eleven are in:
 
 Checked: see the handover (`docs/handover/2026-11-29.md`).
 
+**29 November, the next yeses ("1 and 2 add to todo list 3 yes 4 yes 5 yes"):**
+
+- **1 and 2, on the to-do list** (Still to Make, "Before the..." at the
+  top): the hooded figure remade from a picture of it in a T-pose, its
+  sleeves their own cloth, so its arms can reach out without tearing (the
+  fix above is a patch on a model made with its arms down); and the baby's
+  bundle remade as one closed piece (the lining above hides the open
+  sheets). The prompts for both are there.
+- **3. Orlanthe's seal has its own sound** (`_orlanthe_casts`,
+  `assets/sfx/orlanthe_seal.ogg`): until Gary makes one, Magic Spell - Whir,
+  and Boom by CVLTIV8R (Freesound 847621, CC0), fitted by
+  `tools/fit_hunter_sounds.py` (`SOURCES_hunter.md`) so its boom is
+  `SEAL_BOOM_AT` (1.0 s) in; started that long before the seal leaves her
+  hands (`FIN_CHARGE` + 45% of her `seal_cast` clip), so the whir is her
+  gathering it and the boom its release. Without the file, the old
+  `cast_astral` pair as before. Its prompt is on the Sounds tab.
+  `seal_heard` for the tests.
+- **4. The pack's eyes along the ridge in the duel's opening** (`_ridge_eyes`,
+  from `_duel` when the crane opens it): 6/8/10 pairs (by `Gfx.level()`) on
+  the crests behind the hunter, 15.5 to 20 m out over 62 degrees, opening
+  from the middle outwards between 0.7 and 2.6 s into the crane's 3.2, with
+  two low growls; they stay open with the rest of the pack's (`_eyes`).
+  `ridge_eyes` for the tests.
+- **5. Drifts at the crystals' feet and snow off their points**
+  (`_drifts_and_spindrift`, from `_build_spires` and `_ice_round_duel`):
+  every crystal has snow heaped against its foot, piled on its windward
+  side and drawn out in a tail on its lee (`ShardSet.WIND`; the shape is
+  `_drift_of`, `_drift_out`, `_drift_bump`), one mesh for each set, lying on
+  the ground as it lies (`height`, `duel_height`), a little under it at the
+  edges so it rises out of it; a great crystal's a bank up to 1.1 m, a small
+  one's a lip up to 0.3. It's in the snow's own shader: `ShardSet.GROUND`
+  has a `fresh` varying (1 - the vertex colour's alpha, so none on anything
+  without vertex colours) that makes the drifts smooth, bright, wind-packed
+  snow without the field's ripples; they cast their own shade at Smooth and
+  up. On the walk Bram walks up over a drift as he crosses one, his prints
+  too (`_walk_ground`). The duel's crystals are seen from 26 to 50 m off and
+  no one walks among them: theirs are `DUEL_DRIFT_K` (1.6) times as big.
+  Off the points of the 3/6/10 great crystals nearest the crater, and as
+  many nearest the duel's centre, a plume of soft wisps streaming off on
+  the wind and opening out (`_spindrift_at`; no turbulence: it curled each
+  plume into a puff by the point), thinned (not slowed) as each storm is
+  hushed (`_storm_to` the walk's `_spindrift`, `_duel_storm_to` the duel's
+  `_duel_spindrift`). `drifts` for the tests; `tests/white_sky_look.tscn --
+  <dir> drift` looks at one close to.
+
+`tests/white_sky_test.gd` now checks all three (eyes, drifts and plumes,
+the seal heard).
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

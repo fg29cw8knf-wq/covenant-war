@@ -596,6 +596,17 @@ func _third_pass(skipped: bool) -> bool:
 				m.pack_wiped, str(m.cards_burned), str(m.hunter_burned), str(m.page_departed), str(m.finale_done)])
 		for id in _pack_left:
 			fails.append("one of the pack (%s) still stood as Orlanthe went back up" % id)
+		# (29 November, Gary's yeses) the pack's eyes along the ridge in the
+		# duel's opening shot, the drifts at the crystals' feet with the snow
+		# off their points, and Orlanthe's seal heard as its own sound
+		print("white_sky_test: the duel's opening: %d pairs of eyes along the ridge; %d crystals with drifts at their feet, %d blowing snow off their points; Orlanthe's own seal heard %s" % [
+			m.ridge_eyes, m.drifts, m._spindrift.size() + m._duel_spindrift.size(), str(m.seal_heard)])
+		if m.ridge_eyes < 1:
+			fails.append("no eyes opened along the ridge in the duel's opening")
+		if m.drifts < 1 or m._spindrift.is_empty() or m._duel_spindrift.is_empty():
+			fails.append("the crystals have no drifts (%d) or no snow off their points (%d on the walk, %d in the duel)" % [m.drifts, m._spindrift.size(), m._duel_spindrift.size()])
+		if Sfx.has_file("orlanthe_seal") and not m.seal_heard:
+			fails.append("Orlanthe's seal didn't play its own sound")
 		# (18 November) Gary's own sounds for it, where he has made them: his
 		# light_wave as the light rolls out, his hunter_burn as the hunter
 		# goes, and his end music from the blow

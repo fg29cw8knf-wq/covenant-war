@@ -28,6 +28,10 @@ extends Node
 ## the frames they keep; five to seven minutes each. "hand" (not one of
 ## "all"): "out" as far as the hand going back down with its card.
 ##
+## "drift" (29 November; not one of "all"): the great crystal nearest the
+## crater, the drift at its foot from across the wind and from its lee, and
+## the snow streaming off its point, close and from further off.
+##
 ## `flat` (18 November): without the set's baked light (BakedLight), to set
 ## beside the same still with it.
 ##
@@ -127,7 +131,7 @@ func _tear() -> void:
 
 
 func _run() -> void:
-	var names: Array = Array(OS.get_cmdline_user_args()).slice(1).filter(func(a): return ALL.has(String(a)) or String(a) == "hand" or String(a) == "mark")
+	var names: Array = Array(OS.get_cmdline_user_args()).slice(1).filter(func(a): return ALL.has(String(a)) or String(a) == "hand" or String(a) == "mark" or String(a) == "drift")
 	if names.is_empty():
 		names = ALL.duplicate()
 	await get_tree().process_frame
@@ -216,6 +220,28 @@ func _run() -> void:
 		_stand(-6.0, -9.0)
 		_at(Vector3(-16.0, 4.5, 6.0), c + Vector3(0, 6.0, 0), 58.0)
 		await _shot("wide", 12)
+	if names.has("drift"):
+		# (29 November, Gary's yes to snow piled at the crystals' feet and
+		# blowing off their points) the great crystal nearest the crater,
+		# its drift from across the wind and from its lee, and its plume
+		var sd: Array = m._spindrift
+		if not sd.is_empty():
+			var tip: Vector3 = (sd[0] as Node3D).global_position
+			var foot := Vector3(tip.x, WhiteSky.height(tip.x, tip.z), tip.z)
+			var w := Vector3(ShardSet.WIND.x, 0.0, ShardSet.WIND.z).normalized()
+			var acr := w.cross(Vector3.UP)
+			_stand(foot.x + acr.x * 9.0, foot.z + acr.z * 9.0)
+			_at(foot + acr * 11.0 - w * 3.0 + Vector3(0, 1.8, 0), foot + w * 2.0 + Vector3(0, 0.6, 0), 50.0)
+			await _shot("drift_across", 20)
+			_at(foot + w * 14.0 + acr * 3.0 + Vector3(0, 2.4, 0), foot + Vector3(0, 0.8, 0), 50.0)
+			await _shot("drift_lee", 12)
+			var hgt2 := tip.y - foot.y
+			_at(foot + acr * (hgt2 * 1.3) + Vector3(0, hgt2 * 0.45, 0), foot + w * (hgt2 * 0.25) + Vector3(0, hgt2 * 0.75, 0), 55.0)
+			await _shot("drift_plume", 12)
+			_at(foot + acr * (hgt2 * 2.6) - w * (hgt2 * 0.6) + Vector3(0, hgt2 * 0.5, 0), foot + w * (hgt2 * 0.5) + Vector3(0, hgt2 * 0.8, 0), 55.0)
+			await _shot("drift_plume_far", 12)
+			var sp := sd[0] as GPUParticles3D
+			print("white_sky_look: plume at %s, speed %.2f, amount %.2f, %d wisps, %.1f s" % [str(tip.snappedf(0.1)), sp.speed_scale, sp.amount_ratio, sp.amount, sp.lifetime])
 	if names.has("back"):
 		# looking back the way he came, along the light: the drifts lit square on
 		_stand(0.0, -12.0)

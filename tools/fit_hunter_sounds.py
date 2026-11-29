@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The hooded figure's own sounds (29 November, Gary: "When the hooded
 creature appears for the first time I don't like the sound effect change it
-to something better").
+to something better"), and Orlanthe's seal in Bram's duel (the same day,
+his yes to "Give Orlanthe's seal its own sound": this one until he makes
+his own, its prompt on the Sounds tab of Still to Make).
 
 Three real recordings from Freesound, each public domain under Creative
 Commons Zero (CC0): free to use in a game that's sold, with no credit owed.
@@ -15,6 +17,9 @@ high-quality previews (192 kbps MP3).
                     (the glimpse), and seen on the rim in the lightning
     hunter_thunder  a close lightning strike, its crack and roll: the bolt
                     behind it on the rim (the ice cracking was there before)
+    orlanthe_seal   a magical whir rising into a boom: Orlanthe's seal
+                    gathering in her hands and cast on the pack
+                    (WhiteSky._orlanthe_casts; its boom SEAL_BOOM_AT 1.0 s in)
 
     python3 -I tools/fit_hunter_sounds.py <folder they were downloaded to>
     python3 -I tools/fit_hunter_sounds.py <folder> --out /tmp/fitted
@@ -50,6 +55,10 @@ HUNTER = {
     # its roll for six seconds.
     "hunter_thunder": ("840628", "https://freesound.org/s/840628/", "Closeup Thunder Strike 01",
         "loganzsound", 0.54, 7.6, {"loud": 0.26, "in": 0.01, "out": 2.6}),
+    # Orlanthe's seal: a whir rising out of nothing for a second, then a
+    # boom with a long bright ring; cut so the boom is 1.0 s in.
+    "orlanthe_seal": ("847621", "https://freesound.org/s/847621/", "Magic Spell - Whir, and Boom",
+        "CVLTIV8R", 0.1, 4.9, {"loud": 0.24, "in": 0.1, "out": 1.6}),
 }
 
 
@@ -64,7 +73,7 @@ def main():
         sys.exit(__doc__)
     src = args[0]
     os.makedirs(out_dir, exist_ok=True)
-    notes = ["# The hooded figure's recorded sounds", "",
+    notes = ["# The hooded figure's recorded sounds, and Orlanthe's seal", "",
         "Written by `tools/fit_hunter_sounds.py` (29 November 2026). Each is one",
         "recording from Freesound, public domain under Creative Commons Zero (CC0):",
         "free to use in a game that's sold, with no credit owed. Claude found and",
@@ -76,6 +85,7 @@ def main():
         "hunter_whisper": "it forming in the snow on the walk (`WhiteSky._glimpse`), and going in the gust",
         "hunter_reveal": "it whole on the walk, and seen on the rim in the lightning (`_rim_flash`)",
         "hunter_thunder": "the bolt behind it on the rim (for `ice_crack` and `thunder_far` there)",
+        "orlanthe_seal": "Orlanthe's seal gathering and cast on the pack in Bram's duel (`_orlanthe_casts`)",
     }
     for name, (num, page, title, author, start, end, how) in HUNTER.items():
         found = sorted(f for f in glob.glob(os.path.join(src, "*%s*" % num)) if os.path.isfile(f))

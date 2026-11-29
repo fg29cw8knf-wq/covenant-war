@@ -959,9 +959,15 @@ uniform float grain = 0.3;
 uniform float glow_through = 1.0;
 varying vec3 wp;
 varying vec3 wn0;
+// (29 November) how much of a fresh drift this is: the drifts at the
+// crystals' feet (WhiteSky._drifts_and_spindrift) carry it in their vertex
+// colour's alpha (1 - it); everything else has none (white), so none. A
+// drift is smooth, wind-packed and bright, without the field's ripples.
+varying float fresh;
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn0 = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	fresh = clamp(1.0 - COLOR.a, 0.0, 1.0);
 }
 float hgt(vec2 p, vec2 a) {
 	return texture(drift, p * 0.023).r * 0.55 + texture(drift, vec2(a.x * 0.011, a.y * 0.052)).b * 0.42;
@@ -993,19 +999,20 @@ void fragment() {
 	// in and out over the field as real ones do (sastrugi), lying in the
 	// troughs of the drifts more than on their crests
 	float rph = a.x * 14.0 + texture(drift, p * 0.06).r * 12.0;
-	float rk = ripple * smoothstep(0.35, 0.75, texture(drift, p * 0.031 + vec2(0.37, 0.11)).g) * (1.0 - smoothstep(0.55, 0.95, h0)) * (1.0 - inner);
+	float rk = ripple * smoothstep(0.35, 0.75, texture(drift, p * 0.031 + vec2(0.37, 0.11)).g) * (1.0 - smoothstep(0.55, 0.95, h0)) * (1.0 - inner) * (1.0 - fresh);
 	float rs = cos(rph) * 0.5 + 0.5;
 	vec2 rgrad = wind * (-sin(rph)) * 0.22 * rk;
 	// (and smoother down the crater's walls: lit low across by the child's
 	// light, the drifts' grain stood out on them as a blotched crust)
 	float bowl = crater_r > 0.0 ? 1.0 - smoothstep(crater_r * 0.9, crater_r * 1.7, d) : 0.0;
-	vec3 n = normalize(wn0 + vec3(-hx * relief - fx * 0.18 * grain - rgrad.x, 0.0, -hz * relief - fz * 0.18 * grain - rgrad.y) * (1.0 - sd * 0.6) * (1.0 - inner * 0.85) * (1.0 - bowl * 0.7));
+	vec3 n = normalize(wn0 + vec3(-hx * relief - fx * 0.18 * grain - rgrad.x, 0.0, -hz * relief - fz * 0.18 * grain - rgrad.y) * (1.0 - sd * 0.6) * (1.0 - inner * 0.85) * (1.0 - bowl * 0.7) * (1.0 - fresh * 0.75));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float crest = smoothstep(0.3, 0.7, h0 / 1.05);
 	vec3 snow = mix(vec3(0.6, 0.67, 0.83), vec3(0.92, 0.94, 0.985), crest * 0.75 + fine * 0.25 * grain + 0.25 * (1.0 - grain) * 0.5);
 	// (the ridges' lee a touch bluer: packed snow in its own shade)
 	snow *= mix(vec3(1.0), vec3(0.9, 0.94, 1.0), (1.0 - rs) * rk * 0.6);
 	snow = mix(snow, vec3(0.96, 0.97, 1.0), sd * 0.55) * tone;
+	snow = mix(snow, vec3(0.97, 0.98, 1.0) * tone, fresh * 0.6);
 	// the light through the snow where it's lit from behind it: a cold glow
 	// in the crests and the wind's edges, as snow is a little clear
 	BACKLIGHT = vec3(0.28, 0.4, 0.62) * glow_through * (0.35 + 0.65 * crest) * (1.0 - inner);

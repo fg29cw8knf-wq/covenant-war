@@ -938,7 +938,14 @@ func _wind_to(db: float, secs: float) -> void:
 func _storm_to(blown: float, fall: float, secs: float) -> void:
 	_walk_storm = blown
 	var tw := create_tween().set_parallel(true)
-	for pair in [[_blown, blown], [_mist, blown], [_snow, fall], [_near_snow, fall]]:
+	var pairs: Array = [[_blown, blown], [_mist, blown], [_snow, fall], [_near_snow, fall]]
+	# (29 November) the snow off the crystals' points hushes with the wind:
+	# fewer wisps, not slower ones (slowed, they hung by the point as a puff)
+	for sd in _spindrift:
+		if sd != null and is_instance_valid(sd):
+			tw.tween_property(sd, "amount_ratio", clampf(blown, 0.0, 1.0), secs)
+			tw.tween_property(sd, "speed_scale", clampf(0.6 + 0.4 * blown, 0.6, 1.0), secs)
+	for pair in pairs:
 		var p := pair[0] as GPUParticles3D
 		if p == null or not is_instance_valid(p):
 			continue
@@ -1889,6 +1896,7 @@ func _ice_round_duel(f: DuelField3D) -> void:
 	# (29 November: more of them, the Shardlands as thick with ice round the
 	# Circle as on the walk in; 14, 20, 28 until then)
 	var n: int = [20, 30, 42][clampi(quality, 0, 2)]
+	var feet: Array = []
 	for i in n:
 		var big: bool = i % 3 == 0
 		var ang := r.randf() * TAU
@@ -1911,6 +1919,9 @@ func _ice_round_duel(f: DuelField3D) -> void:
 		mi.rotation = Vector3(r.randf_range(-0.2, 0.2), r.randf() * TAU, r.randf_range(-0.2, 0.2))
 		f.world.add_child(mi)
 		_duel_ice.append(mi)
+		feet.append([p, rad, hgt, big, mi.transform])
+	if _duel_ground != null:
+		_drifts_and_spindrift(f.world, feet, _duel_ground, func(x: float, z: float) -> float: return duel_height(x, z), Vector3.ZERO, false, DUEL_DRIFT_K)
 
 # --- the duel's set, and its drama (14 November) --------------------------------
 ## Gary (14 November): "how could we make the battle more dramatic". Two
@@ -2101,6 +2112,48 @@ func _pack_eyes(f: DuelField3D, n: int) -> void:
 		_eyes.append(_eye_pair(f.world, p, -p, _rng.randf_range(0.0, 1.4)))
 
 
+## The rest of the pack's eyes opening along the dunes behind the hunter as
+## the duel's first shot comes down (29 November, Gary's yes to "Have the
+## pack's eyes open along the ridge during the new opening shot"): RIDGE_EYES
+## pairs (by Gfx.level()) on the crests RIDGE_DIST out behind it, across
+## RIDGE_ARC degrees, opening one after another from the middle outwards
+## between RIDGE_FROM and RIDGE_TO s into the shot, big enough to be seen
+## from up there (RIM_EYES_SIZE, narrowed), a low growl among them. They
+## join the pack's others (_eyes): the light puts them out at the end.
+const RIDGE_EYES := [6, 8, 10]
+const RIDGE_DIST := [15.5, 20.0]
+const RIDGE_ARC := 62.0
+const RIDGE_FROM := 0.7
+const RIDGE_TO := 2.6
+var ridge_eyes := 0
+
+func _ridge_eyes(f: DuelField3D) -> void:
+	if f == null or not is_instance_valid(f) or f.world == null:
+		return
+	var n: int = RIDGE_EYES[clampi(quality, 0, 2)]
+	for i in n:
+		# from the middle out, left and right in turn
+		var k := (float((i + 1) / 2) / float(maxi(1, n / 2))) * (1.0 if i % 2 == 0 else -1.0)
+		var ang := deg_to_rad(k * RIDGE_ARC + _rng.randf_range(-4.0, 4.0))
+		var dist := _rng.randf_range(float(RIDGE_DIST[0]), float(RIDGE_DIST[1]))
+		var p := Vector3(sin(ang) * dist, 0.0, -cos(ang) * dist - 1.5)
+		# (on the crest round it, not in a hollow: the highest of the snow near)
+		var top := duel_height(p.x, p.z)
+		for j in 6:
+			var a := TAU * j / 6.0
+			top = maxf(top, duel_height(p.x + cos(a) * 1.2, p.z + sin(a) * 1.2))
+		p.y = top + _rng.randf_range(0.45, 0.7)
+		var delay := lerpf(RIDGE_FROM, RIDGE_TO, absf(k)) + _rng.randf_range(0.0, 0.15)
+		_eyes.append(_eye_pair(f.world, p, -p, delay, RIM_EYES_SIZE, RIM_EYES_SQUINT))
+		ridge_eyes += 1
+	get_tree().create_timer(RIDGE_FROM + 0.35, false).timeout.connect(func() -> void:
+		if not _skipping:
+			_snd("cry_hound", _rng.randf_range(0.5, 0.6), -15.0))
+	get_tree().create_timer(RIDGE_TO - 0.3, false).timeout.connect(func() -> void:
+		if not _skipping:
+			_snd("cry_hound", _rng.randf_range(0.46, 0.55), -17.0))
+
+
 ## One pair of eyes in the dark at `p` in `parent`, turned to look along
 ## `toward`: pale, `size` across each, opening after `delay` s and blinking
 ## now and then. (The duel's pack, and the pack on the crater's rim.)
@@ -2249,6 +2302,11 @@ func _duel_storm_to(k: float, secs: float) -> void:
 			continue
 		tw.tween_property(p, "amount_ratio", clampf(0.3 + 0.7 * k, 0.0, 1.0), secs)
 		tw.tween_property(p, "speed_scale", clampf(k, 0.08, 1.6), secs)
+	# (29 November: the snow off the crystals' points, thinned, not slowed)
+	for sd in _duel_spindrift:
+		if sd != null and is_instance_valid(sd):
+			tw.tween_property(sd, "amount_ratio", clampf(k, 0.0, 1.0), secs)
+			tw.tween_property(sd, "speed_scale", clampf(0.6 + 0.4 * k, 0.6, 1.4), secs)
 	if _duel_ground != null:
 		var from := _blow_k
 		_blow_k = clampf(k, 0.1, 1.4)
@@ -2753,6 +2811,12 @@ const FIN_CAST_SECS := 2.2
 ## (the tests read them: her moves, and how many hounds her seal reached)
 var orlanthe_moves: Array = []
 var orlanthe_sealed := 0
+## Her seal's sound (29 November, `orlanthe_seal`: a recording Claude found,
+## CC0, until Gary makes his own; tools/fit_hunter_sounds.py): how far into
+## it its boom is (s), and how loud against the duel.
+const SEAL_BOOM_AT := 1.0
+const SEAL_DB := 0.0
+var seal_heard := false
 
 func _orlanthe_casts(f: DuelField3D) -> void:
 	var god := f.summon_standing
@@ -2792,16 +2856,29 @@ func _orlanthe_casts(f: DuelField3D) -> void:
 	DuelStrikeFX.cast_sigil(f, feet + Vector3(0, 0.05, 0), PAGE_PAPER, 4.2, FIN_CHARGE + 0.5)
 	var ch := DuelStrikeFX.charge(f, {"col": PAGE_LIGHT, "hot": PAGE_PAPER}, hands.call(), feet, FIN_CHARGE)
 	f.flash_light(hands.call(), PAGE_PAPER, 4.0, FIN_CHARGE, 8.0)
-	_snd("cast_astral", 0.85, -2.0)
+	var release := 0.25
+	if anim != null and anim.has_animation("seal_cast"):
+		release = anim.get_animation("seal_cast").length * 0.45
+	# (29 November, Gary's yes to "Give Orlanthe's seal its own sound"): her
+	# seal's sound, its whir rising as it gathers and its boom as she casts,
+	# started so the boom lands on the cast (SEAL_BOOM_AT into the file);
+	# without the file, the astral cast as before
+	var own_seal := Sfx.has_file("orlanthe_seal")
+	if own_seal:
+		var lead := maxf(0.0, FIN_CHARGE + release - SEAL_BOOM_AT)
+		get_tree().create_timer(lead, false).timeout.connect(func() -> void:
+			if not _skipping:
+				_snd("orlanthe_seal", 1.0, SEAL_DB)
+				seal_heard = true)
+	else:
+		_snd("cast_astral", 0.85, -2.0)
 	await _wait(FIN_CHARGE)
 	if _skipping:
 		return
 	# and cast
-	var release := 0.25
 	if anim != null and anim.has_animation("seal_cast"):
 		anim.play("seal_cast", 0.15)
 		orlanthe_moves.append("seal_cast")
-		release = anim.get_animation("seal_cast").length * 0.45
 	await _wait(release)
 	if ch != null and is_instance_valid(ch):
 		ch.end()
@@ -2810,7 +2887,8 @@ func _orlanthe_casts(f: DuelField3D) -> void:
 	var from: Vector3 = hands.call()
 	f.flash_light(from, PAGE_PAPER, 9.0, 0.5, 12.0)
 	f.impact_glow(1.0)
-	_snd("cast_astral", 1.0, 0.0)
+	if not own_seal:
+		_snd("cast_astral", 1.0, 0.0)
 	Haptics.kind(Haptics.HEAVY)
 	var n := 0
 	for p: Vector3 in aims:
@@ -3219,6 +3297,7 @@ func _duel() -> void:
 	if f != null and duel_open:
 		f.cam_shot(DUEL_OPEN_FROM[0], DUEL_OPEN_FROM[1], 0.0, float(DUEL_OPEN_FROM[2]), true)
 		f.cam_shot(SHOTS[0][0], SHOTS[0][1], DUEL_OPEN_SECS, float(SHOTS[0][2]))
+		_ridge_eyes(f)
 	var fade := create_tween()
 	fade.tween_interval(WHITE_HOLD)
 	if _black.modulate.a > 0.5:
@@ -5454,7 +5533,7 @@ func _auto_step(delta: float) -> void:
 		var nf := _off_ice(_flat, want)
 		_brush_ice(want, nf, delta)
 		_flat = Vector3(nf.x, 0.0, nf.z)
-		_bram.position = Vector3(_flat.x, height(_flat.x, _flat.z), _flat.z)
+		_bram.position = Vector3(_flat.x, _walk_ground(_flat.x, _flat.z), _flat.z)
 		if _bram is PaperDoll and speed > 0.05:
 			(_bram as PaperDoll).face(_vel.normalized(), _cam)
 	_set_walking(_bram, speed > 0.12)
@@ -7283,8 +7362,9 @@ func _on_footfall(side: String, _surface: String) -> void:
 	if Vector2(foot.x - CRATER.x, foot.z - CRATER.z).length() < CRATER_R * 0.8:
 		return
 	var e := 0.25
-	var nrm := Vector3(height(foot.x - e, foot.z) - height(foot.x + e, foot.z), 2.0 * e, height(foot.x, foot.z - e) - height(foot.x, foot.z + e)).normalized()
-	_prints.step(Vector3(foot.x, height(foot.x, foot.z), foot.z), nrm, fig.facing())
+	# (on the drifts at the crystals' feet too, where he crosses one: _walk_ground)
+	var nrm := Vector3(_walk_ground(foot.x - e, foot.z) - _walk_ground(foot.x + e, foot.z), 2.0 * e, _walk_ground(foot.x, foot.z - e) - _walk_ground(foot.x, foot.z + e)).normalized()
+	_prints.step(Vector3(foot.x, _walk_ground(foot.x, foot.z), foot.z), nrm, fig.facing())
 
 
 func _build_ground() -> void:
@@ -7320,6 +7400,7 @@ func _build_spires() -> void:
 	var ice := ice_material(quality, false)
 	var r := RandomNumberGenerator.new()
 	r.seed = 77
+	var feet: Array = []   # (29 November: for the drifts at their feet and the snow off their points)
 	var n: int = [40, 64, 90][clampi(quality, 0, 2)]
 	for i in n:
 		var ang := r.randf() * TAU
@@ -7345,6 +7426,7 @@ func _build_spires() -> void:
 		_set.add_child(mi)
 		_spires.append([p.x, p.z, rad * 1.5 + 0.45])
 		_ice_solid(mi.transform, parts)
+		feet.append([p, rad, hgt, big, mi.transform])
 		# a few small shards about its foot
 		if not big and r.randf() < 0.5:
 			for k in 3:
@@ -7362,6 +7444,211 @@ func _build_spires() -> void:
 				si.rotation = Vector3(r.randf_range(-0.5, 0.5), r.randf() * TAU, r.randf_range(-0.5, 0.5))
 				_set.add_child(si)
 				_ice_solid(si.transform, bits)
+	_drifts_and_spindrift(_set, feet, _ground_mat, func(x: float, z: float) -> float: return height(x, z), CRATER, true)
+
+
+## Snow drifted against the feet of the crystals, and snow blowing off the
+## points of the great ones (29 November, Gary's yes to "Add snow piled
+## against the feet of the big ice crystals and snow blowing off their
+## tips"). Each drift is heaped against the crystal's windward side and
+## runs out in a tail on its lee (the wind, ShardSet.WIND), lying on the
+## snow as it lies (`hf`), in the snow's own shader (`mat`), all of them one
+## mesh; a little under the snow at its edges, so it rises out of it. Off
+## the points of the SPINDRIFT biggest near `centre` (by Gfx.level()), a
+## thin plume of snow torn off on the wind, sized to the crystal, as hushed
+## as the storm is (_storm_to). `feet`: [foot, radius, height, big, its
+## transform] each.
+const SPINDRIFT := [3, 6, 10]
+const DRIFT_RINGS := 9
+const DRIFT_SEGS := 22
+var _spindrift: Array = []        # the walk's (hushed with its storm, _storm_to)
+var _duel_spindrift: Array = []   # the duel's (with the duel's, _duel_storm_to)
+## The duel's drifts are bigger than the walk's: its crystals are seen from
+## far off (26 to 50 m), and no one walks among them.
+const DUEL_DRIFT_K := 1.6
+
+func _drifts_and_spindrift(parent: Node3D, feet: Array, mat: Material, hf: Callable, centre: Vector3, walked := false, size_k := 1.0) -> void:
+	if feet.is_empty():
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var base := 0
+	for ft in feet:
+		var dd := _drift_of(ft, size_k)
+		if walked:
+			_walk_drifts.append(dd)
+		var p: Vector3 = ft[0]
+		var hh: float = dd[3]
+		for ri in DRIFT_RINGS + 1:
+			var u := float(ri) / float(DRIFT_RINGS)
+			for si in DRIFT_SEGS:
+				var a := TAU * float(si) / float(DRIFT_SEGS)
+				var d := Vector2(cos(a), sin(a)) * _drift_out(dd, a) * u
+				var bump := _drift_bump(dd, d, u)
+				var x := p.x + d.x
+				var z := p.z + d.y
+				var y := float(hf.call(x, z)) + bump - 0.035
+				# (how fresh: smooth and bright where it's heaped, the field's
+				# own crust at its edges; ShardSet.GROUND's `fresh`)
+				var fr := clampf(bump / maxf(0.05, hh * 0.4), 0.0, 1.0)
+				st.set_color(Color(1.0, 1.0, 1.0, 1.0 - fr))
+				st.add_vertex(Vector3(x, y, z))
+		for ri in DRIFT_RINGS:
+			for si in DRIFT_SEGS:
+				var a0 := base + ri * DRIFT_SEGS + si
+				var a1 := base + ri * DRIFT_SEGS + (si + 1) % DRIFT_SEGS
+				var b0 := a0 + DRIFT_SEGS
+				var b1 := a1 + DRIFT_SEGS
+				st.add_index(a0)
+				st.add_index(b0)
+				st.add_index(a1)
+				st.add_index(a1)
+				st.add_index(b0)
+				st.add_index(b1)
+		base += (DRIFT_RINGS + 1) * DRIFT_SEGS
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = "Drifts"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	# (their own shade on their lee, where the light lies low across the
+	# snow: what shows a bank from far off)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if quality >= 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.extra_cull_margin = 1.0
+	parent.add_child(mi)
+	drifts += feet.size()
+	# the snow off the points of the great ones nearest
+	var greats: Array = feet.filter(func(f2) -> bool: return bool(f2[3]))
+	greats.sort_custom(func(a2, b2) -> bool: return (a2[0] as Vector3).distance_to(centre) < (b2[0] as Vector3).distance_to(centre))
+	for k in mini(int(SPINDRIFT[clampi(quality, 0, 2)]), greats.size()):
+		var g = greats[k]
+		var xf: Transform3D = g[4]
+		var tip := xf * Vector3(0.0, float(g[2]) * 0.96, 0.0)
+		(_spindrift if walked else _duel_spindrift).append(_spindrift_at(parent, tip, float(g[2])))
+
+
+func _spindrift_at(parent: Node3D, tip: Vector3, hgt: float) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.name = "Spindrift"
+	p.amount = int([36, 56, 80][clampi(quality, 0, 2)])
+	p.lifetime = 3.0
+	p.preprocess = 3.0
+	p.visibility_aabb = AABB(Vector3(-hgt, -hgt, -hgt), Vector3(hgt, hgt, hgt) * 2.0)
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = 0.15 + hgt * 0.01
+	var wd := Vector3(ShardSet.WIND.x, 0.0, ShardSet.WIND.z).normalized()
+	pm.direction = (wd + Vector3(0.0, 0.15, 0.0)).normalized()
+	pm.spread = 10.0
+	pm.initial_velocity_min = 3.0
+	pm.initial_velocity_max = 6.0
+	pm.gravity = Vector3(0.0, -0.5, 0.0)
+	pm.damping_min = 0.3
+	pm.damping_max = 0.6
+	# (no turbulence: it turns each wisp's way to the noise's, and the
+	# plume curled up into a puff by the point instead of streaming off it)
+	pm.angle_min = 0.0
+	pm.angle_max = 360.0
+	pm.scale_min = 0.8
+	pm.scale_max = 1.4
+	var cr := Curve.new()
+	cr.add_point(Vector2(0.0, 0.0))
+	cr.add_point(Vector2(0.12, 1.0))
+	cr.add_point(Vector2(0.6, 0.7))
+	cr.add_point(Vector2(1.0, 0.0))
+	var ct := CurveTexture.new()
+	ct.curve = cr
+	pm.alpha_curve = ct
+	# (each wisp spreading as it goes, so the plume opens out into a veil
+	# down the wind rather than flying off as a clump of flakes)
+	var sc := Curve.new()
+	sc.add_point(Vector2(0.0, 0.25))
+	sc.add_point(Vector2(0.3, 0.8))
+	sc.add_point(Vector2(1.0, 1.8))
+	var sct := CurveTexture.new()
+	sct.curve = sc
+	pm.scale_curve = sct
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * (0.6 + hgt * 0.06)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.billboard_keep_scale = true
+	m.vertex_color_use_as_albedo = true
+	m.albedo_texture = ShardSet.soft_tex()
+	m.albedo_color = Color(0.86, 0.9, 1.0, 0.16)
+	m.disable_receive_shadows = true
+	q.material = m
+	p.draw_pass_1 = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.position = tip
+	parent.add_child(p)
+	p.emitting = true
+	return p
+
+
+## How many crystals have a drift at their feet (the tests read it).
+var drifts := 0
+## The walk's drifts (_drift_of each), for his footing on them (_walk_ground).
+var _walk_drifts: Array = []
+
+
+## A crystal's drift: [x, z, radius, how high it heaps (m), how far it runs
+## into the wind and on its lee, its wobble]. A great crystal's is a
+## knee-deep bank, a small one's a lip of snow round it.
+static func _drift_of(ft: Array, k := 1.0) -> Array:
+	var p: Vector3 = ft[0]
+	var rad := float(ft[1])
+	var big: bool = ft[3]
+	var hh := (clampf(rad * 0.75, 0.2, 1.1) if big else clampf(rad * 0.6, 0.06, 0.3)) * k
+	var reach := (rad * (3.0 if big else 2.4) + 0.35) * sqrt(k)
+	var tail := reach * (2.1 if big else 1.4)
+	return [p.x, p.z, rad * sqrt(k), hh, reach, tail, fmod(absf(p.x * 0.37 + p.z * 0.71), 6.28)]
+
+
+static func _drift_wind() -> Vector2:
+	return Vector2(ShardSet.WIND.x, ShardSet.WIND.z).normalized()
+
+
+## How far a drift runs out along `a` (radians about its foot): further on
+## its lee, downwind, than into the wind.
+static func _drift_out(dd: Array, a: float) -> float:
+	var down := Vector2(cos(a), sin(a)).dot(_drift_wind())
+	return lerpf(float(dd[4]), float(dd[5]), clampf(down, 0.0, 1.0)) * (0.92 + 0.16 * sin(a * 3.0 + float(dd[6])))
+
+
+## How high the drift stands over the snow at `d` from its foot, `u` of the
+## way out to its edge: heaped against its foot all round, piled up on the
+## windward side and drawn out in a tail behind.
+static func _drift_bump(dd: Array, d: Vector2, u: float) -> float:
+	var w := _drift_wind()
+	var rad := float(dd[2])
+	var tail := float(dd[5])
+	var along := d.dot(w)
+	var across := d.dot(Vector2(-w.y, w.x))
+	var heap := exp(-pow(d.length() / maxf(0.05, rad * 1.2 + 0.3), 2.0))
+	var lee := exp(-pow(across / maxf(0.05, rad * 1.1 + 0.25), 2.0)) * (exp(-maxf(along, 0.0) / maxf(0.1, tail * 0.45)) if along > 0.0 else exp(-pow(along / maxf(0.05, rad * 1.1 + 0.3), 2.0)))
+	return float(dd[3]) * maxf(heap * 0.75, lee) * (1.0 - u * u)
+
+
+## The snow under his feet on the walk: the ground (height) and the drifts at
+## the crystals' feet over it, so he walks up over a drift as he crosses it,
+## not through it.
+func _walk_ground(x: float, z: float) -> float:
+	var y := height(x, z)
+	var top := 0.0
+	for dd in _walk_drifts:
+		var d := Vector2(x - float(dd[0]), z - float(dd[1]))
+		var far := float(dd[5]) * 1.1
+		if d.length_squared() >= far * far:
+			continue
+		var a := atan2(d.y, d.x)
+		var u := d.length() / maxf(0.01, _drift_out(dd, a))
+		if u < 1.0:
+			top = maxf(top, _drift_bump(dd, d, u) - 0.035)
+	return y + top
 
 
 ## The lowest the snow lies within `r` of `p` (a crystal's foot is set to
@@ -9730,7 +10017,7 @@ func _roam_step(delta: float) -> void:
 			_vel = Vector3.ZERO
 			_move_target = Vector3.INF
 		_flat = Vector3(nf.x, 0.0, nf.z)
-		_bram.position = Vector3(_flat.x, height(_flat.x, _flat.z), _flat.z)
+		_bram.position = Vector3(_flat.x, _walk_ground(_flat.x, _flat.z), _flat.z)
 		if _bram is PaperDoll and speed > 0.05:
 			(_bram as PaperDoll).face(_vel.normalized(), _cam)
 	_set_walking(_bram, speed > 0.12)
