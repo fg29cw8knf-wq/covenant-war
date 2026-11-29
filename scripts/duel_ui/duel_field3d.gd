@@ -1849,19 +1849,99 @@ func summon_frame(points: Array, dur: float, cut := false) -> void:
 ## head (its Head bone, where it has one; Gary's next yes: each to its own
 ## shape, Somnyx sat low with a guess at where heads are), `out` its heights
 ## off and looking `below` of its height under the head (-1: the defaults).
-func summon_closeup(dur: float, out := -1.0, below := -1.0) -> void:
+func summon_closeup(dur: float, out := -1.0, below := -1.0, low := -1.0) -> void:
 	if not summon_kept():
 		return
 	var holder: Node3D = summon_now.holder
 	var yaw := holder.rotation.y + 0.12
 	var fwd := Vector3(sin(yaw), 0, cos(yaw))
 	var home := Vector3(_home_pos.x - holder.position.x, 0, _home_pos.z - holder.position.z).normalized()
-	var d := (fwd * (1.0 - SUMMON_CLOSE_ROUND) + home * SUMMON_CLOSE_ROUND).normalized()
 	var h := float(summon_now.h)
-	var look := summon_head() - Vector3(0, h * (below if below >= 0.0 else SUMMON_CLOSE_BELOW), 0)
-	var pos := look + d * (h * (out if out > 0.0 else SUMMON_CLOSE_OUT)) - Vector3(0, h * SUMMON_CLOSE_LOW, 0)
-	pos.y = maxf(pos.y, SUMMON_CLOSE_FLOOR)
-	_cam_to(pos, look, dur)
+	var head := summon_head()
+	var under := below if below >= 0.0 else SUMMON_CLOSE_BELOW
+	# (29 November, Gary's yes: clear of the Totems. Round from its front
+	# towards your side by the first of SUMMON_CLOSE_ROUNDS, low enough that it
+	# looms; or, if a Totem would stand in the shot from there, the next way
+	# round, then the same from nearer or higher up (SUMMON_CLOSE_WAYS), the
+	# first with none, the fewest if none is clear. Never
+	# further round than towards its side: its face, not its back)
+	var best_pos := Vector3.ZERO
+	var best := INF
+	var look := head
+	var best_look := head
+	for way: Vector2 in SUMMON_CLOSE_WAYS:
+		var rise := way.x
+		# (nearer, it looks at the head itself, with room over it for the
+		# wind-up's rearing and raised arms; at its furthest, a little below)
+		var k := clampf((way.y - SUMMON_CLOSE_NEAR) / (1.0 - SUMMON_CLOSE_NEAR), 0.0, 1.0)
+		look = head - Vector3(0, h * lerpf(-SUMMON_CLOSE_OVER, under, k), 0)
+		for r: float in SUMMON_CLOSE_ROUNDS:
+			var d := (fwd * (1.0 - r) + home * r).normalized()
+			var pos := look + d * (h * (out if out > 0.0 else SUMMON_CLOSE_OUT) * way.y) - Vector3(0, h * ((low if low >= 0.0 else SUMMON_CLOSE_LOW) - rise), 0)
+			pos.y = maxf(pos.y, SUMMON_CLOSE_FLOOR)
+			var n := in_shot(pos, look)
+			if n < best - 0.001:
+				best = n
+				best_pos = pos
+				best_look = look
+			if n <= 0.0:
+				break
+		if best <= 0.0:
+			break
+	_cam_to(best_pos, best_look, dur)
+
+
+## How much of the Totems stands in the shot from `pos` looking at `look`,
+## between the camera and there (in frame at the home lens, between the black
+## bars the Summon has up, with a little room): 0 for none, and for each one in it, up to 1 a Totem just inside
+## an edge to 2 one well in.
+func in_shot(pos: Vector3, look: Vector3) -> float:
+	var ahead := (look - pos)
+	var reach := ahead.length()
+	if reach < 0.01:
+		return 0.0
+	ahead /= reach
+	var right := ahead.cross(Vector3.UP).normalized()
+	var up := right.cross(ahead)
+	var tv := tan(deg_to_rad(_home_fov * 0.5)) * (1.0 - 2.0 * DuelScreen.LETTERBOX)   # (what shows between a film's black bars)
+	var th := tan(deg_to_rad(_home_fov * 0.5)) * SHOT_ASPECT
+	var n := 0.0
+	for side in slots:
+		for i in slots[side]:
+			var sl = slots[side][i]
+			if sl == null or String(sl.card_id) == "":
+				continue
+			# (as a column from its feet to a little over its height, for
+			# ears, horns and flames: the most of it in the shot)
+			var ch := maxf(0.4, float(sl.creature_h))
+			var r := ch * SHOT_ROOM
+			var most := 0.0
+			for up_k: float in SHOT_UP:
+				var v := foot_world(int(side), int(i)) + Vector3(0, ch * up_k, 0) - pos
+				var along := v.dot(ahead)
+				if along <= 0.05 or along > reach * 0.92:
+					continue
+				var kx := (along * th + r - absf(v.dot(right))) / r
+				var ky := (along * tv + r - absf(v.dot(up))) / r
+				if kx > 0.0 and ky > 0.0:
+					most = maxf(most, clampf(minf(kx, ky), 0.0, 2.0))
+			n += most
+	return n
+
+
+const SHOT_ASPECT := 16.0 / 9.0   # the widest a screen is, for what's in a shot
+const SHOT_ROOM := 0.3   # how much of its height round each point up a Totem counts as it...
+const SHOT_UP := [0.25, 0.65, 1.1]   # ...the points, up it (its height 1; over it, for ears, horns and flames)
+## The ways round from in front of it (0) towards your side (1) the close-up
+## tries, in order (in_shot).
+const SUMMON_CLOSE_ROUNDS := [0.4, 0.2, 0.6, 0.0, -0.25, -0.5]   # (below 0: round the other way, away from your side)
+## ...and from how much higher (its height 1) and how much nearer (1: as
+## far as SUMMON_CLOSE_OUT), in order: nearer first (a Totem in front of it
+## is then behind the camera), then higher (a Totem below the shot).
+const SUMMON_CLOSE_NEAR := 0.6    # the nearest of SUMMON_CLOSE_WAYS...
+const SUMMON_CLOSE_OVER := 0.05   # ...where it looks this far over its head (its height 1)
+const SUMMON_CLOSE_WAYS := [Vector2(0.0, 1.0), Vector2(0.0, 0.78), Vector2(0.0, 0.6), Vector2(0.15, 0.78), Vector2(0.15, 0.6),
+	Vector2(0.3, 0.78), Vector2(0.3, 0.6), Vector2(0.5, 0.6)]
 
 
 ## Where the standing Summon's head is now: its Head bone, or a guess.
@@ -1877,7 +1957,6 @@ func summon_head() -> Vector3:
 	return summon_point(SUMMON_HEAD_GUESS, 0.0)
 
 
-const SUMMON_CLOSE_ROUND := 0.4   # how far round from straight in front, towards your side (0 to 1)
 const SUMMON_CLOSE_BELOW := 0.14  # what it looks at: this far below its head (its height 1)...
 const SUMMON_CLOSE_OUT := 1.7     # ...from this far off (its height 1)...
 const SUMMON_CLOSE_LOW := 0.04    # ...this far below that (its height 1)

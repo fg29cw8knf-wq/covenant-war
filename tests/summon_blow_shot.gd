@@ -9,6 +9,9 @@ extends Node
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --audio-driver Dummy --rendering-driver opengl3 \
 ##       --rendering-method gl_compatibility --resolution 1280x720 --fixed-fps 30 --path . \
 ##       res://tests/summon_blow_shot.tscn -- <out_dir> [ids,comma,separated] [me|rival|both] [every_s] [from_s] [noshots] [shortclip] [cams] [ko]
+## (hurry: each Summon played twice, tapped as it throws: the first time,
+## never seen, the tap must do nothing; the second it must hurry it along,
+## and leave the clock at normal speed after.)
 ## (ko: those it strikes have 5 Health left, so its blow knocks them out:
 ## checks time slowed as it landed. 29 November: also checks your hand of
 ## cards went down out of the way during the blow and came back.)
@@ -26,6 +29,8 @@ var ko := false
 var until := 999.0   # (until=<s>: no stills after this far in)
 var sampling := false
 var slowest := 1.0
+var fastest := 1.0
+var hurry := false
 var hand_lowest := 0.0
 
 
@@ -33,6 +38,7 @@ func _process(_d: float) -> void:
 	if not sampling or screen == null:
 		return
 	slowest = minf(slowest, Engine.time_scale)
+	fastest = maxf(fastest, Engine.time_scale)
 	for hv in screen.hand_views:
 		hand_lowest = maxf(hand_lowest, hv.position.y)
 
@@ -50,6 +56,7 @@ func _ready() -> void:
 	from = float(args[4]) if args.size() > 4 and args[4].is_valid_float() else 3.0
 	shots = not args.has("noshots")
 	ko = args.has("ko")
+	hurry = args.has("hurry")
 	for a in args:
 		if a.begins_with("until="):
 			until = float(a.trim_prefix("until="))
@@ -72,7 +79,14 @@ func _ready() -> void:
 		for side in sides:
 			_fill(row)
 			await get_tree().create_timer(0.6).timeout
-			await _one(String(id), int(side), every)
+			if hurry:
+				(Game.v2.get("summon_blow_seen", {}) as Dictionary).erase(String(id))
+				await _one(String(id), int(side), every, true)
+				_fill(row)
+				await get_tree().create_timer(0.6).timeout
+				await _one(String(id), int(side), every, true)
+			else:
+				await _one(String(id), int(side), every)
 	if problems.is_empty():
 		print("PASS summon blows: ", ids, " sides ", sides)
 	else:
@@ -108,7 +122,7 @@ func _fill(row: Array) -> void:
 		screen.views[side][slot].set_totem(t)
 
 
-func _one(id: String, pi: int, every: float) -> void:
+func _one(id: String, pi: int, every: float, tap := false) -> void:
 	var game: DuelGame = screen.game
 	var card := DuelCard.new(990, id, pi)
 	var foes: Array = game.players[1 - pi].totems()
@@ -118,8 +132,10 @@ func _one(id: String, pi: int, every: float) -> void:
 		for f in (foes if all else [target]):
 			(f as DuelTotem).damage += (f as DuelTotem).hp_left() - 5
 	slowest = 1.0
+	fastest = 1.0
 	hand_lowest = 0.0
 	sampling = true
+	var seen_before := DuelScreen.blow_seen(id)
 	var st := {"done": false, "hits": 0, "kept_at_hits": [], "reached": [], "t0": Time.get_ticks_msec()}
 	var on_beat := func(method: String, a: Array) -> void:
 		if OS.get_cmdline_user_args().has("beats"):
@@ -129,6 +145,12 @@ func _one(id: String, pi: int, every: float) -> void:
 			(st.kept_at_hits as Array).append(screen.field.summon_kept())
 		elif method == "fx_summon_reach":
 			(st.reached as Array).append(a[2])
+		elif method == "fx_summon_cast" and tap:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = true
+			ev.position = Vector2(640, 360)
+			screen._input(ev)
 	game.beat.connect(on_beat)
 	var runner := func() -> void:
 		await game._summon_strike(pi, card, target)
@@ -147,6 +169,15 @@ func _one(id: String, pi: int, every: float) -> void:
 		n += 1
 	game.beat.disconnect(on_beat)
 	sampling = false
+	if tap:
+		if not seen_before and fastest > 1.01:
+			problems.append("%s %s: a tap hurried it along the first time it was seen" % [id, side_tag])
+		if seen_before and fastest < DuelScreen.SUMMON_HURRY - 0.01:
+			problems.append("%s %s: a tap didn't hurry it along, seen before (fastest %.2f)" % [id, side_tag, fastest])
+		if not DuelScreen.blow_seen(id):
+			problems.append("%s %s: its blow wasn't marked seen" % [id, side_tag])
+	if absf(Engine.time_scale - 1.0) > 0.01:
+		problems.append("%s %s: the clock was left at %.2f" % [id, side_tag, Engine.time_scale])
 	if ko and DuelField3D.has_summon_model(id) and slowest > DuelScreen.SUMMON_KO_SLOW + 0.05:
 		problems.append("%s %s: time didn't slow as its blow knocked them out (slowest %.2f)" % [id, side_tag, slowest])
 	if pi == 0 and screen.hand_views.size() > 0 and hand_lowest < DuelScreen.HAND_Y + DuelScreen.HAND_ASIDE * 0.8:

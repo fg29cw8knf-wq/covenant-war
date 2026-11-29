@@ -465,7 +465,9 @@ def summon_blow_clips(k):
                 o[hand] = {"rot": [(X, -25 * s)]}
             o["Body"] = {"rot": [(X, -11 * g * (1 - s) + 13 * s)]}
             o["Head"] = {"rot": [(X, -14 * g * (1 - s) + 8 * s)]}
-            o["Wave_Cradle"] = {"move": (0, 2.6 * g * (1 - s) - 0.6 * s, -1.4 * g * (1 - s) + 3.2 * s), "scale": c}
+            # (29 November: lifted well clear over her head, so the close-up
+            # sees her face under it; it was at her head and hid it)
+            o["Wave_Cradle"] = {"move": (0, 3.8 * g * (1 - s) - 0.6 * s, -1.6 * g * (1 - s) + 3.2 * s), "scale": c}
         elif style == "veil":
             for wing, sd in (("Wing_L", -1), ("Wing_R", 1)):
                 o[wing] = {"rot": [(Z, sd * 34 * g), (Y, sd * 26 * g), (Y, -sd * 48 * s), (Z, -sd * 12 * s)]}

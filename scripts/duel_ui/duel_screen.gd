@@ -1462,7 +1462,7 @@ func _cine() -> bool:
 ## slowing it (the finishing blow, another freeze).
 func _may_slow() -> bool:
 	return DuelRules.cinematic and speed <= 4.0 and not _time_busy and not _finished_slow \
-		and mode != "over" and Engine.time_scale > 0.99 and is_inside_tree() and not _filmed()
+		and mode != "over" and Engine.time_scale > 0.99 and is_inside_tree() and not _filmed() and not _summon_hurried
 
 
 ## Waits `ms` of real time (frames keep coming however slow the clock is).
@@ -2002,6 +2002,11 @@ func _unhandled_input(e: InputEvent) -> void:
 ## clicks for themselves, so it's caught here, before they see it. So is the
 ## zoom (the cards and Totems would keep the wheel too).
 func _input(e: InputEvent) -> void:
+	if _summon_hurry_ok and not _summon_hurried and ((e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) \
+			or (e is InputEventScreenTouch and e.pressed)):
+		_summon_hurry()
+		get_viewport().set_input_as_handled()
+		return
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
 		_unhandled_input(e)
 	if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and badge_tap(e.position):
@@ -5408,6 +5413,10 @@ func fx_summon(pi: int, card: DuelCard, blow := false) -> void:
 				# out, stones thrown, the picture punched, the edges in its colour
 				DuelStrikeFX.landing(field, Vector3(0, 0, -0.8), col)
 				_blow_lands(Vector3(0, 1.0, -0.8), col, true, WASH_BIG)
+	if keep and blow_seen(card.id):
+		_summon_hurry_ok = true
+		if _letterbox != null:
+			_letterbox.note = HURRY_NOTE
 	if field != null and DuelField3D.has_summon_model(card.id):
 		# the Demigod itself comes down onto the field
 		var hint_was := hint.visible
@@ -5427,9 +5436,45 @@ func fx_summon(pi: int, card: DuelCard, blow := false) -> void:
 	await _summon_done(pi)
 
 
+## (29 November, Gary's yes) A Summon you've seen do its blow before (in
+## this save) can be hurried along with a tap once its film is done: it
+## all runs SUMMON_HURRY times as fast to its end (no slow motion meanwhile),
+## "(Tap to hurry it along)" in the lower bar until then.
+var _summon_hurry_ok := false
+var _summon_hurried := false
+const SUMMON_HURRY := 3.0
+const HURRY_NOTE := "(Tap to hurry it along)"
+
+
+## Has this Summon's blow been seen in this save? (Game.v2.summon_blow_seen)
+static func blow_seen(id: String) -> bool:
+	return bool((Game.v2.get("summon_blow_seen", {}) as Dictionary).get(id, false))
+
+
+static func mark_blow_seen(id: String) -> void:
+	if not Game.v2.has("summon_blow_seen"):
+		Game.v2["summon_blow_seen"] = {}
+	Game.v2["summon_blow_seen"][id] = true
+
+
+func _summon_hurry() -> void:
+	_summon_hurried = true
+	_time_gen += 1   # (any slow motion under way lets the clock go)
+	Engine.time_scale = SUMMON_HURRY
+	if _letterbox != null:
+		_letterbox.note = ""
+	sfx.play("card_flip", 1.3, -8.0)
+
+
 ## The Summon gone: the bars down, your hand back up, and the lesson the
 ## first time.
 func _summon_done(pi: int) -> void:
+	_summon_hurry_ok = false
+	if _summon_hurried:
+		_summon_hurried = false
+		Engine.time_scale = 1.0
+	if _letterbox != null:
+		_letterbox.note = ""
 	_bars(false)
 	if _hand_aside:
 		_hand_aside = false
@@ -5489,6 +5534,7 @@ func fx_summon_away(_pi: int, _card: DuelCard) -> void:
 	if _summon_blow.is_empty():
 		return
 	var pi: int = _summon_blow.pi
+	mark_blow_seen(String(_summon_blow.id))
 	var hint_was: bool = _summon_blow.hint
 	_summon_blow = {}
 	await pause(0.25)
@@ -6537,6 +6583,11 @@ class Letterbox:
 			amount = v
 			queue_redraw()
 	var _tw: Tween
+	## (29 November) a line in the lower bar, in brackets: "(Tap to hurry it along)"
+	var note := "":
+		set(v):
+			note = v
+			queue_redraw()
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -6554,6 +6605,9 @@ class Letterbox:
 		var h := size.y * DuelScreen.LETTERBOX * amount
 		draw_rect(Rect2(0, 0, size.x, h), Color.BLACK)
 		draw_rect(Rect2(0, size.y - h, size.x, h), Color.BLACK)
+		if note != "" and amount > 0.5:
+			CardFace.text(self, CardFace.font("body"), Vector2(0, size.y - h * 0.5 + 10), note, 26,
+				Color(1, 1, 1, 0.55 * (amount - 0.5) * 2.0), HORIZONTAL_ALIGNMENT_CENTER, size.x)
 
 
 class Vignette:

@@ -3758,6 +3758,31 @@ headless; `shortclip` uses Orlanthe's short film).
    the other slow motions (`_may_slow`). The test's `ko` checks it, and the
    test now checks the hand went down and came back too.
 
+**29 November, afternoon ("yes to all 3"):**
+
+1. **The close-up clear of the Totems.** `DuelField3D.summon_closeup` tries
+   the ways round from in front of the Summon (towards your side first, the
+   other way after, never round to its back: `SUMMON_CLOSE_ROUNDS`), then the
+   same from nearer and from higher (`SUMMON_CLOSE_WAYS`), and takes the
+   first with no Totem standing in the shot, the least if none is clear
+   (`in_shot`: each Totem a column from its feet to a little over its height,
+   for ears, horns and flames, `SHOT_UP`; counted between the camera and the
+   Summon, in frame at the home lens between the black bars). Grondmaw's had
+   the ears of one of the far row in its corner. Most now come from nearer,
+   about 5 to 6.5 m: tighter on the head and shoulders.
+2. **Thalassa's face under the whirlpool.** Her `blow` lifts the whirlpool
+   well clear over her head (it was at her head and hid her face), and her
+   close-up's camera sits lower, looking up (`close_low` in
+   `SummonBlow.BLOWS`).
+3. **A tap hurries it along.** Once a Summon's blow has been seen in this save
+   (`Game.v2.summon_blow_seen`, marked as it goes, `DuelScreen.blow_seen`), a
+   tap after its film (the film's own tap skips the film) runs the rest at
+   `SUMMON_HURRY` (3) times the speed to the end, no slow motion meanwhile;
+   "(Tap to hurry it along)" shows in the lower black bar until then
+   (`Letterbox.note`). The clock is back to normal as it goes. The test's
+   `hurry` plays each Summon twice and taps both times: the first must do
+   nothing, the second must hurry it, and the clock must be left at normal.
+
 ### Bram's new speech, the hunter's own moves, old scenes out (28 November, late)
 
 Gary: "brams new speech yes 1 yes 2 yes 3 yes 4 yes".

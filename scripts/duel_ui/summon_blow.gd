@@ -36,11 +36,13 @@ extends RefCounted
 ## held while its power gathers); release: how far into `clip` the power
 ## leaves it; again: the quicker throw at each target after the first, and
 ## again_release its moment; at: how far up it the power comes from; how:
-## what it throws (reach); close_out, close_below: its own close-up, if the
-## usual framing on its head doesn't suit its shape (summon_closeup).
+## what it throws (reach); close_out, close_below, close_low: its own
+## close-up, if the usual framing on its head doesn't suit its shape
+## (summon_closeup; Thalassa's camera sits lower, to see her face under the
+## whirlpool she lifts).
 const BLOWS := {
 	"pyraxis": {"lift": 0.9, "clip": "blow", "release": 0.5, "again": "blow_again", "again_release": 0.4, "at": 0.55, "how": "sunfall"},
-	"thalassa": {"lift": 0.5, "clip": "blow", "release": 0.5, "again": "blow_again", "again_release": 0.4, "at": 0.5, "how": "tide"},
+	"thalassa": {"lift": 0.5, "clip": "blow", "release": 0.5, "again": "blow_again", "again_release": 0.4, "at": 0.5, "how": "tide", "close_low": 0.16},
 	"somnara": {"lift": 0.8, "clip": "blow", "release": 0.5, "again": "blow_again", "again_release": 0.4, "at": 0.55, "how": "dream"},
 	"grondmaw": {"lift": 0.0, "clip": "blow", "release": 0.5, "at": 0.4, "how": "quake", "walk": "run"},
 	"orlanthe": {"lift": 0.5, "clip": "seal_cast", "charge": "seal_charge", "release": 0.45, "at": 0.55, "how": "entry"},
@@ -114,7 +116,7 @@ static func cast(f: DuelField3D, id: String, el: String, aims: Array, mine: bool
 	if close and f.summon_kept():
 		# (29 November, Gary's yes: in close on it as its power gathers, then
 		# the cut out wide as it throws)
-		f.summon_closeup(minf(CLOSE_IN / spd, gather * 0.6), float(b.get("close_out", -1.0)), float(b.get("close_below", -1.0)))
+		f.summon_closeup(minf(CLOSE_IN / spd, gather * 0.6), float(b.get("close_out", -1.0)), float(b.get("close_below", -1.0)), float(b.get("close_low", -1.0)))
 	match String(b.how):
 		"sunfall":
 			f.flames(Vector3(from.x, 0.0, from.z), col)
