@@ -3381,6 +3381,136 @@ yes 6 yes 7 no 8 yes" (7, frost left on Bram's sleeve, is his no).
   and both hands to her mouth; then down a little onto her heels with her
   hands together under her chin while she watches it go round her head.
 
+### Gary's eleven notes of 29 November (the opening film, the hooded figure, Bram's duel, the child, the Shardlands, the card, the mark, Player A)
+
+Gary, playing the Prologue through: "Play the opening movie when you load
+the game as an intro which can be skipped then goes to the title screen";
+"When the hooded creature appears for the first time I don't like the sound
+effect change it to something better"; "When hooded figure reaches out his
+hands they are all distorted in fact everytime we see the hooded figure its
+model looks broken with holes in it"; "Middle card in the duel is up in the
+air. Can you put it standing on the ground"; "Battle doesn't look very good
+at the beginning. Make it look better"; "Baby in grams hands looks all weird
+with lines going through it"; "When the summon appears in brams battle it
+doesn't actually do anything?"; "Can we make the shard lands look more real
+of better graphics"; "When Bram takes the card from sprout he pushes it into
+the baby's head he should put it in his pocket"; "When we see the player
+wake in bed the mark is on his cheek not his neck"; "Player a seems to have
+a humped back". All eleven are in:
+
+- **1. The opening film on every launch** (`main.gd`): after the notice, every
+  time, skippable as before (hold Skip, or Esc), then the title. It was the
+  first launch only (12 November). `-- --no-opening` still leaves it out.
+  `tests/first_launch_test.tscn [-- again]` expects the film both times.
+- **2. The hooded figure's sound** (`WhiteSky._glimpse`, `_rim_flash`): it came
+  in silent on the walk and went with the ice's high ring; on the rim it was
+  the ice's crack and the far thunder. Now three real recordings, CC0, found
+  on Freesound (`tools/fit_hunter_sounds.py`, `assets/sfx/SOURCES_hunter.md`):
+  `hunter_whisper` (a spectral whisper on the wind) as it forms in the snow,
+  `hunter_reveal` (a dark rush into a deep, hollow hit) as it's whole
+  (`GLIMPSE_HIT_AT` 1.05 s, its hit 0.34 s into the file), the whisper again
+  lower as it goes in the gust (and that gust's ice ring left out,
+  `_gust_quiet`); on the rim a close lightning strike, crack and roll
+  (`hunter_thunder`), with the same dark hit under it as it's seen. The old
+  two still play if the file is ever missing.
+- **3. The hooded figure's model** (`WhiteSky.Hunter`, `ShardSet.weather`,
+  `tools/sleeve_weights.py`, `tests/hunter_peek.tscn`): its robe, hood and
+  tatters are open sheets of cloth one face thick (9,549 open edges; Bram
+  has 46), and drawn one side only, every sheet seen from behind was a hole.
+  The cloak's wind shader is drawn both sides now (`_weather_sh_cloak`,
+  `cull_disabled`). It's always drawn whole (`HUNTER_LOD_BIAS`: the import's
+  simpler versions of it, used far off, tore its cloth apart). Its hands:
+  its fingers are kept as modelled again (`Figure3D.keep_fingers`; its moves'
+  finger curls balled each Smart Mesh hand into a lump), and the 36 loose
+  scraps of robe that Tripo had tied to its hands and arms (they hung in the
+  air beside the arm as it reached for the child) are put back on the robe
+  (`sleeve_weights.py --fix`: a whole scrap given to the body bones it was
+  already partly on, so nothing in it stretches). Tried and not kept:
+  taking the hands' share off the robe round them, or keeping the arm's
+  share to a sleeve's width (both tore the cuff into a funnel, or pinned
+  the fingertips to the hips). The arm itself still comes out gaunt and
+  bare from the robe as it reaches: its sleeve is part of the robe in the
+  model.
+- **4. The middle card up in the air** (`assets/models/creatures/infernal_warg.glb`):
+  the Infernal Warg, the pack's middle Totem, stood 1.4 m over its card.
+  Its file had Tripo's turned nodes over the skeleton (node_0 and Armature,
+  a quarter turn each), so `DuelField3D._merged_aabb` measured it on its
+  side and lifted it by half its length. `tools/glb_flatten_rig.py` (the
+  8 November fix for the same fault) folds them in; it stands on its card.
+  Every other creature and Summon checked (`tests/totem_peek.tscn ... where`
+  prints each model's place against its slot): only the Cinderpup and the
+  Shellguard have such nodes, and both stand on the floor.
+- **5. The start of Bram's duel** (`WhiteSky._duel`, `_dress_duel`,
+  `_ice_round_duel`, `DuelField3D.SPECTRAL`): an establishing shot first,
+  high and far back over him (`DUEL_OPEN_FROM`), the Circle igniting below,
+  the pack across it, the hunter beyond, and the camera comes down out of
+  the storm to the first wide over `DUEL_OPEN_SECS` 3.2 s (the director's
+  first cut waits for it). Graded: darker snow under the Circle with more of
+  its crust and glitter (`DUEL_SNOW_TONE` 0.6, `_RELIEF` 0.42, `_SPARKLE`
+  1.0), less haze (`DUEL_FOG` 0.019), less flat ambient (0.26), more
+  contrast and colour (1.2, 1.04), and the brightest light kept from burning
+  white (`DUEL_WHITE` 2.1). The pack's pale light: a core of cold smoke, the
+  light at its edges and running through it in threads of Sigil light, so
+  each hound has a shape (it was near white through and through, and
+  burned to flat white blobs on the snow). More ice round the Circle (20,
+  30, 42 crystals by `Gfx.level()`; 14, 20, 28).
+- **6. Lines through the child** (`WhiteSky._make_baby`): Tripo made the
+  bundle as patches of cloth edge to edge with hairline gaps (11,619 open
+  edges in 30,000 triangles), and through every gap the dark behind showed:
+  black cracks all over the blanket. A copy of it a shade smaller
+  (`BABY_LINING` 0.975) now sits just inside it, so a gap shows the same
+  wool, and both are drawn both sides (`fill_cracks`).
+- **7. The Summon in Bram's duel does something** (`WhiteSky._orlanthe_casts`):
+  before the light rolls out, Orlanthe turns on the pack and rises half a
+  metre off the snow, her seal gathering (her own `seal_charge`, a glyph of
+  light flaring under her, the light drawn into her hands, `FIN_CHARGE`
+  0.8 s), and casts it (`seal_cast`): at its moment a beam of her light to
+  each hound still standing, one after another (`FIN_BEAM_EVERY`), and a
+  seal closing over each; then she settles and the wave goes out from her
+  and breaks them, as before. The wide over the Circle is held for it
+  (`FIN_CAST_SECS`). The tests read `orlanthe_moves` and `orlanthe_sealed`.
+- **8. The Shardlands more real** (`ShardSet.GROUND`, `WhiteSky.ICE`): the
+  snow has wind ripples on its crust now (sastrugi: fine ridges across the
+  wind, wandering, lying in the troughs of the drifts, their lee a touch
+  bluer; `ripple`), less of the fine grain that made it read as a speckled
+  carpet (`grain` 0.3), its glints fewer and sharper, the light coming
+  through its crests where it's lit from behind (`BACKLIGHT`,
+  `glow_through`), and the crater's walls smoother (the child's light lay
+  low across them and the grain stood out as a blotched crust). The ice: no
+  facet is a perfect plane (a slow ripple in each face, as ice grows, and a
+  finer one, `surface_k`), and its faces mirror the sky, the zenith above
+  and the haze at the horizon, brightest at a grazing look (`sky_ref`,
+  `sky_top`, `sky_low`).
+- **9. The card into his pocket** (`WhiteSky._pocket_card`, `pocket_take`):
+  he took it from the small hand and brought it down onto the top of the
+  bundle, in under the blanket by the child's head. Now his hand comes
+  across the top of his chest to his right (`POCKET_OUT`), the card turning
+  to hang along his fingers, his palm to his chest, in under his lapel to
+  the inside pocket (`POCKET_IN`), the card sliding down out of sight into
+  the coat (a soft sound of cloth), a pat on the coat over it, and his hand
+  back to his side; the camera's eyes go with his hand (`_pocket_look`).
+  `card_pocketed` for the tests.
+- **10. The mark on his neck as he wakes** (`SealMark.AT`, `ROT`): it was
+  tuned on Player A's old model; his Smart Mesh body's Neck bone is 7 cm
+  lower, at its root, so the same place from it was up on his jaw under the
+  ear. Now half way down the side of his neck, between the jaw and the
+  collar, turned out to his right and a little forward
+  (`tests/mark_neck_look.tscn -- <dir> a`; the waking close-up aims at it,
+  `SealMark.close_shot`).
+- **11. Player A's humped back** (`Figure3D.POSTURE`): his Smart Mesh body
+  kept the 1 November turns made for the AssetFurnace body. The game's idle,
+  carried across to the new rig, rolls his upper back 17 degrees forward
+  (Spine2), his shoulders 25 (the shoulder blades swing out behind him), and
+  leans the lower back 5 and 7 back: belly out and a hump between his
+  shoulders, the walk the same. Measured off the clips against his rest
+  pose; now the upper back is drawn up nearly straight (Spine2 -13), the
+  lower back over his hips (Spine 3, Spine1 4), the shoulders rolled back 16
+  with the arms turned forward by as much at the shoulder so they hang where
+  they did, and the face kept level (Neck -2, Head 8):
+  `tests/stance_peek.gd -- <dir> player_a`.
+
+Checked: see the handover (`docs/handover/2026-11-29.md`).
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

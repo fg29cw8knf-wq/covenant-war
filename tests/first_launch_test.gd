@@ -8,8 +8,9 @@ extends Node
 ##   first launch (seen_opening false): the notice, then the movie BEFORE any
 ##     title, then the title; New Game goes to the snow (WhiteSky) with no
 ##     movie after it;
-##   "again" (seen_opening true): the notice, then the title, no movie at
-##     all; New Game goes to the snow.
+##   "again" (seen_opening true): since 29 November (Gary: "Play the opening
+##     movie when you load the game as an intro which can be skipped"), the
+##     same as the first launch: the notice, the movie, the title, the snow.
 ##   godot --headless --path . res://tests/first_launch_test.tscn [-- again]
 ## Ends "FIRST LAUNCH: ok" or the problems.
 
@@ -86,12 +87,12 @@ class Watcher:
 
 	func _finish() -> void:
 		_done = true
-		var want: Array = ["notice", "title", "New Game pressed", "the snow"] if again else ["notice", "movie", "title", "New Game pressed", "the snow"]
+		var want: Array = ["notice", "movie", "title", "New Game pressed", "the snow"]
 		if seen != want:
 			problems.append("came up as %s, not %s" % [seen, want])
 		if _movie_after_new:
 			problems.append("the movie played after New Game")
-		if not again and not bool(Game.settings.get("seen_opening", false)):
+		if not bool(Game.settings.get("seen_opening", false)):
 			problems.append("the movie wasn't marked as seen")
 		print("FIRST LAUNCH%s: %s" % [" (again)" if again else "", "ok" if problems.is_empty() else "%d problems: %s" % [problems.size(), "; ".join(problems)]])
 		get_tree().quit(0 if problems.is_empty() else 1)

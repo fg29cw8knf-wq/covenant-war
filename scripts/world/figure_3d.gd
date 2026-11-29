@@ -628,8 +628,21 @@ func play_rooted(clip: String, mirror := false, speed := 1.0, extra := Callable(
 ## into the flare of his coat at the hip, so it went in through the wool.
 ## Both now hang 16 degrees out standing, 15 and 21 walking, and come a
 ## little forward.)
-const POSTURE := {"player_a": {"Spine2": Vector3(-2, 0, 0), "Neck": Vector3(-7, 0, 0), "Head": Vector3(6, 0, 0),
-	"LeftShoulder": Vector3(0, 6, 5), "RightShoulder": Vector3(0, -6, -5)},
+## (29 November, Gary: "Player a seems to have a humped back". His Smart Mesh
+## body of 26 November kept the 1 November turns, made for the AssetFurnace
+## body, and nothing was looked at again: the game's idle, carried across to
+## the new rig, rolls his upper back 17 degrees forward (Spine2), his
+## shoulders 25 (his shoulder blades swung out behind him) and leans the
+## lower back 5 and 7 back, so he stood belly out with a hump between his
+## shoulders, the walk the same (13 and 24). Measured off the clips against
+## his rest pose; now his upper back is drawn up nearly straight, the lower
+## back over his hips, the shoulders rolled back 16 (and the arms turned
+## forward by as much at the shoulder, so they hang where they did), the
+## face kept level: tests/stance_peek.gd -- <dir> player_a.)
+## (Until 29 November: Spine2 -2, Neck -7, Head 6, the shoulders (0, +-6, +-5).)
+const POSTURE := {"player_a": {"Spine": Vector3(3, 0, 0), "Spine1": Vector3(4, 0, 0), "Spine2": Vector3(-13, 0, 0),
+	"Neck": Vector3(-2, 0, 0), "Head": Vector3(8, 0, 0),
+	"LeftShoulder": Vector3(-16, 0, 0), "RightShoulder": Vector3(-16, 0, 0), "LeftArm": Vector3(16, 0, 0), "RightArm": Vector3(16, 0, 0)},
 	"bram_coat": {"Spine": Vector3(6, 0, 0), "Spine1": Vector3(2, 0, 0), "Neck": Vector3(-8, 0, 0), "Head": Vector3(10, 0, 0),
 		"LeftArm": Vector3(-10, 0, -12), "RightArm": Vector3(-12, 0, -4)}}
 

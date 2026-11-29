@@ -853,6 +853,17 @@ const GLIMPSE_HUSH := 1.6
 const GLIMPSE_EYES := 0.5
 const GLIMPSE_FORM := 1.8
 const GLIMPSE_HOLD := 3.0
+## Its sounds on the walk (29 November): the whisper as it forms (dB), and
+## when the dark hit is started (s after the gust: the recording's hit is
+## 0.34 s in, so it lands as the fade's all but whole) and how loud.
+const GLIMPSE_WHISPER_DB := -4.0
+const GLIMPSE_HIT_AT := 1.05
+const GLIMPSE_HIT_DB := -2.0
+## The rim's (29 November): the strike's crack and roll for the ice's crack
+## and the far thunder, and the dark hit under it as the shape is seen.
+const RIM_THUNDER_DB := -1.0
+const RIM_HIT_DB := -3.0
+var _gust_quiet := false
 ## How loud the wind is at its height, and in a hush (dB).
 const WIND_DB := -14.0
 const WIND_HUSH_DB := -32.0
@@ -883,12 +894,26 @@ func _glimpse() -> void:
 	_hunter.look_at_dir(_bram.position - _hunter.position)
 	_hunter.visible = true
 	_hunter.fade_to(1.0, GLIMPSE_FORM)
+	# (29 November, Gary: "When the hooded creature appears for the first
+	# time I don't like the sound effect change it to something better".
+	# It came in silent, and went in the gust with the ice's high ring.) Now
+	# its own: a whisper on the breeze as it forms, and as it's all but whole
+	# a dark rush that lands as a deep hit (tools/fit_hunter_sounds.py, real
+	# recordings, CC0).
+	_snd("hunter_whisper", 1.0, GLIMPSE_WHISPER_DB)
+	get_tree().create_timer(GLIMPSE_HIT_AT, false).timeout.connect(func() -> void:
+		if not _skipping and not _done:
+			_snd("hunter_reveal", 1.0, GLIMPSE_HIT_DB))
 	await _wait(GLIMPSE_FORM + GLIMPSE_HOLD)
 	# the storm back with a gust over it, and it's gone
 	if is_instance_valid(_hunter):
 		_wind_to(WIND_DB, 0.7)
 		_storm_to(1.0, 1.0, 0.7)
 		_gust(_hunter.position)
+		# (its whisper again, lower, carried off in the gust; the gust that
+		# follows on him has no ring of ice this once: _gust_quiet)
+		_snd("hunter_whisper", 0.82, GLIMPSE_WHISPER_DB - 3.0)
+		_gust_quiet = true
 		if _bram is Figure3D:
 			(_bram as Figure3D).eyes_on(null)
 		create_tween().tween_property(self, "_glimpse_look", 0.0, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -1286,10 +1311,18 @@ func _rim_flash(form: Vector3) -> void:
 	tw.tween_method(_rim_light, 0.9, 0.7, 0.22)
 	tw.tween_method(_rim_light, 0.7, 0.0, 0.4)
 	_wash(Color(0.8, 0.84, 1.0), 0.22, 0.5)
-	_snd("ice_crack", _rng.randf_range(0.9, 1.1), -3.0)
-	get_tree().create_timer(0.5, false).timeout.connect(func() -> void:
-		if not _skipping and not _done:
-			_snd("thunder_far", _rng.randf_range(0.9, 1.05), -2.0))
+	# (29 November: a real strike's crack and roll, and the hooded figure's
+	# dark hit under it as it's seen; it was the ice's crack, then the far
+	# thunder half a second on. Either stand-in still plays if its file is
+	# ever missing.)
+	if Sfx.has_file("hunter_thunder"):
+		_snd("hunter_thunder", 1.0, RIM_THUNDER_DB)
+	else:
+		_snd("ice_crack", _rng.randf_range(0.9, 1.1), -3.0)
+		get_tree().create_timer(0.5, false).timeout.connect(func() -> void:
+			if not _skipping and not _done:
+				_snd("thunder_far", _rng.randf_range(0.9, 1.05), -2.0))
+	_snd("hunter_reveal", 0.94, RIM_HIT_DB)
 	await _wait(RIM_FLASH_SECS)
 	# (18 November, Gary: "the hooded figure appears then disappears then
 	# reappears again". It went with the light here, the rim stood empty
@@ -1853,7 +1886,9 @@ func _ice_round_duel(f: DuelField3D) -> void:
 	var ice := ice_material(quality, false)
 	var r := RandomNumberGenerator.new()
 	r.seed = 31
-	var n: int = [14, 20, 28][clampi(quality, 0, 2)]
+	# (29 November: more of them, the Shardlands as thick with ice round the
+	# Circle as on the walk in; 14, 20, 28 until then)
+	var n: int = [20, 30, 42][clampi(quality, 0, 2)]
 	for i in n:
 		var big: bool = i % 3 == 0
 		var ang := r.randf() * TAU
@@ -1918,6 +1953,16 @@ func _ice_round_duel(f: DuelField3D) -> void:
 ## pale hounds stand out on it; at 33 degrees it was one bright sheet they
 ## were lost against)
 const DUEL_KEY_ROT := Vector3(-19.0, 166.0, 0.0)
+## The duel's look (29 November; until then tone 0.8, sparkle 0.7, relief
+## 0.32, fog 0.024, ambient 0.32, contrast 1.13, saturation 0.94, white 1.7).
+const DUEL_SNOW_TONE := 0.6
+const DUEL_SNOW_SPARKLE := 1.0
+const DUEL_SNOW_RELIEF := 0.42
+const DUEL_FOG := 0.019
+const DUEL_AMBIENT := 0.26
+const DUEL_CONTRAST := 1.2
+const DUEL_SATURATION := 1.04
+const DUEL_WHITE := 2.1
 const DUEL_FILL_ROT := Vector3(-18.0, -22.0, 0.0)
 ## The tear across the duel's sky, behind the hunter (its two ends).
 const DUEL_TEAR := [Vector3(-0.72, 0.3, -0.62), Vector3(0.66, 0.2, -0.72)]
@@ -1955,9 +2000,13 @@ func _dress_duel(f: DuelField3D) -> void:
 		return
 	# the snow: the Circle's own floor and the field beyond it, one surface
 	_duel_ground = ShardSet.ground_material(Vector3.ZERO, 0.0)
-	_duel_ground.set_shader_parameter("sparkle", 0.7)
-	_duel_ground.set_shader_parameter("tone", 0.8)
-	_duel_ground.set_shader_parameter("relief", 0.32)   # (the light lies low across it: more, and it reads as water)
+	# (29 November, Gary: "Battle doesn't look very good at the beginning":
+	# the snow under the Circle was a pale lavender sheet that the pale pack
+	# stood lost against, the picture milky with haze. Darker snow, more of
+	# its crust and glitter, so the pack and the Circle's light stand out)
+	_duel_ground.set_shader_parameter("sparkle", DUEL_SNOW_SPARKLE)
+	_duel_ground.set_shader_parameter("tone", DUEL_SNOW_TONE)
+	_duel_ground.set_shader_parameter("relief", DUEL_SNOW_RELIEF)   # (the light lies low across it: much more, and it reads as water)
 	f._mat.material_override = _duel_ground
 	for c in f.world.get_children():
 		if c is MeshInstance3D and c != f._mat and (c as MeshInstance3D).mesh is PlaneMesh and absf((c as Node3D).position.y + 0.03) < 0.001:
@@ -1971,9 +2020,14 @@ func _dress_duel(f: DuelField3D) -> void:
 	# the night's air, the sky open
 	ShardSet.night(f._env, quality)
 	f._env.fog_light_color = ShardSet.HAZE_TORN
-	f._env.fog_density = 0.024
-	f._env.ambient_light_color = Color(0.32, 0.38, 0.56)
-	f._env.ambient_light_energy = 0.32
+	f._env.fog_density = DUEL_FOG
+	f._env.ambient_light_color = Color(0.3, 0.37, 0.58)
+	f._env.ambient_light_energy = DUEL_AMBIENT
+	# (and graded: a little more contrast and colour, the brightest of the
+	# pack's light kept from burning to flat white)
+	f._env.adjustment_contrast = DUEL_CONTRAST
+	f._env.adjustment_saturation = DUEL_SATURATION
+	f._env.tonemap_white = DUEL_WHITE
 	f._env.glow_intensity = 0.55
 	f.flash_k = 0.4   # (the duel's own flashes, made for a dark floor, on white snow)
 	if quality >= 2:
@@ -2625,8 +2679,17 @@ func _finale(f: DuelField3D) -> void:
 	if not wide.is_empty():
 		_home_on(wide)
 		f.cam_shot(wide[0], wide[1], 0.0, float(wide[2]), true)
-		f.cam_shot((wide[0] as Vector3).lerp(wide[1], 0.08), wide[1], FIN_PACK_SECS + 0.4, float(wide[2]) - 2.0)
+		f.cam_shot((wide[0] as Vector3).lerp(wide[1], 0.08), wide[1], FIN_PACK_SECS + FIN_CAST_SECS + 0.4, float(wide[2]) - 2.0)
 	_film_bars(true, 0.3, BAR_CLIMAX)
+	# (29 November, Gary: "When the summon appears in brams battle it doesn't
+	# actually do anything?") She does it herself now: up off the snow, a
+	# glyph of light gathering in her hands, and her seal cast at every
+	# hound still standing, a beam to each and a seal closing over it; the
+	# wall of light rolls out from her as she casts.
+	await _orlanthe_casts(f)
+	if _skipping or f != _dir_f or not is_instance_valid(f):
+		finale_done = true
+		return
 	var at := Vector3(0.0, 0.15, -0.8)
 	f.floor_wave(at, PAGE_LIGHT, 26.0, 26.0 / FIN_WAVE_SPEED)
 	f.floor_wave(at, PAGE_PAPER, 18.0, 18.0 / FIN_WAVE_SPEED * 1.15)
@@ -2671,6 +2734,104 @@ func _finale(f: DuelField3D) -> void:
 	_page_departs(f)
 	await _wait(FIN_LAST * 0.55)
 	finale_done = true
+
+
+## Orlanthe's own move at the end of Bram's duel (29 November, Gary: "When the
+## summon appears in brams battle it doesn't actually do anything?"): she
+## turns on the pack and rises a little off the snow (FIN_CAST_LIFT), her
+## seal gathering (her own `seal_charge`, a glyph of light flaring on the
+## snow under her and the light drawn into her hands, FIN_CHARGE), then
+## casts it (`seal_cast`): at its moment a beam of her light goes from her
+## hands to each hound still standing, one after another (FIN_BEAM_EVERY),
+## and a seal closes over each; the wave of light and the breaking follow
+## (_finale). Without her model (the tests' drawn stand-in) it's only a beat.
+## Returns as the seals land (FIN_CAST_SECS in all, about).
+const FIN_CAST_LIFT := 0.5
+const FIN_CHARGE := 0.8
+const FIN_BEAM_EVERY := 0.09
+const FIN_CAST_SECS := 2.2
+## (the tests read them: her moves, and how many hounds her seal reached)
+var orlanthe_moves: Array = []
+var orlanthe_sealed := 0
+
+func _orlanthe_casts(f: DuelField3D) -> void:
+	var god := f.summon_standing
+	if god == null or not is_instance_valid(god):
+		await _wait(0.3)
+		return
+	var anim := DuelField3D._find_anim(god)
+	var feet := Vector3(god.position.x, 0.0, god.position.z)
+	var aims: Array = []
+	for i in f.slots[1].size():
+		var s = f.slots[1][i]
+		if s == null or String(s.card_id) == "" or s.model == null or not is_instance_valid(s.model) or not s.model.visible:
+			continue
+		aims.append(f.body_world(1, i))
+	var centre := feet + Vector3(0, 0, -4.0)
+	if not aims.is_empty():
+		centre = Vector3.ZERO
+		for p: Vector3 in aims:
+			centre += p
+		centre /= float(aims.size())
+	# round on them, and up off the snow
+	var d := Vector3(centre.x - feet.x, 0.0, centre.z - feet.z)
+	var tw := create_tween().set_parallel(true)
+	if d.length() > 0.1:
+		var yaw := god.rotation.y + wrapf(atan2(d.x, d.z) - 0.12 - god.rotation.y, -PI, PI)
+		tw.tween_property(god, "rotation:y", yaw, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(god, "position:y", FIN_CAST_LIFT, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	f.rise(feet, PAGE_LIGHT, int(30 * DuelField3D.fx_scale()), 1.0, 2.0)
+	var hands := func() -> Vector3:
+		var yaw2 := god.rotation.y + 0.12
+		return god.position + Vector3(0, DuelField3D.SUMMON_H * 0.55, 0) + Vector3(sin(yaw2), 0, cos(yaw2)) * 0.9
+	# her seal gathering
+	if anim != null and anim.has_animation("seal_charge"):
+		anim.speed_scale = 1.0
+		anim.play("seal_charge", 0.25)
+		orlanthe_moves.append("seal_charge")
+	DuelStrikeFX.cast_sigil(f, feet + Vector3(0, 0.05, 0), PAGE_PAPER, 4.2, FIN_CHARGE + 0.5)
+	var ch := DuelStrikeFX.charge(f, {"col": PAGE_LIGHT, "hot": PAGE_PAPER}, hands.call(), feet, FIN_CHARGE)
+	f.flash_light(hands.call(), PAGE_PAPER, 4.0, FIN_CHARGE, 8.0)
+	_snd("cast_astral", 0.85, -2.0)
+	await _wait(FIN_CHARGE)
+	if _skipping:
+		return
+	# and cast
+	var release := 0.25
+	if anim != null and anim.has_animation("seal_cast"):
+		anim.play("seal_cast", 0.15)
+		orlanthe_moves.append("seal_cast")
+		release = anim.get_animation("seal_cast").length * 0.45
+	await _wait(release)
+	if ch != null and is_instance_valid(ch):
+		ch.end()
+	if _skipping:
+		return
+	var from: Vector3 = hands.call()
+	f.flash_light(from, PAGE_PAPER, 9.0, 0.5, 12.0)
+	f.impact_glow(1.0)
+	_snd("cast_astral", 1.0, 0.0)
+	Haptics.kind(Haptics.HEAVY)
+	var n := 0
+	for p: Vector3 in aims:
+		var lag := FIN_BEAM_EVERY * n
+		n += 1
+		get_tree().create_timer(lag, false).timeout.connect(func() -> void:
+			if _skipping or not is_instance_valid(f):
+				return
+			DuelStrikeFX.beam(f, from, p, PAGE_LIGHT, PAGE_PAPER, 1.6, 1.0)
+			get_tree().create_timer(0.25, false).timeout.connect(func() -> void:
+				if not _skipping and is_instance_valid(f):
+					DuelStrikeFX.rune_seal(f, p, PAGE_LIGHT)
+					orlanthe_sealed += 1))
+	await _wait(maxf(0.0, FIN_CAST_SECS - FIN_CHARGE - release - 0.6) + FIN_BEAM_EVERY * n)
+	# (down to her feet again as the light rolls out)
+	if is_instance_valid(god):
+		create_tween().tween_property(god, "position:y", 0.0, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if anim != null and anim.has_animation("idle"):
+			get_tree().create_timer(0.4, false).timeout.connect(func() -> void:
+				if is_instance_valid(anim):
+					anim.play("idle", 0.4))
 
 
 ## Every one of the hunter's Totems still standing breaks as the wall of light
@@ -2970,6 +3131,12 @@ const FILM := "white_sky_duel"
 ## Warg behind it and the ring on the hound lay across the Unspent Hour's
 ## wing.
 const PLAY_SHOT := [Vector3(1.2, 8.4, 14.2), Vector3(0.0, 0.4, 0.4), 40.0]
+## The duel's establishing shot (29 November): where the camera starts, high
+## and far back over his back, and how long it takes down to SHOTS[0].
+## `duel_open` false: straight onto SHOTS[0], as before (the tests' before).
+const DUEL_OPEN_FROM := [Vector3(4.2, 12.5, 22.0), Vector3(0.0, 0.2, -3.0), 40.0]
+const DUEL_OPEN_SECS := 3.2
+static var duel_open := true
 ## The move of his being waited for ("": none), and how long the duel has
 ## stood waiting for the player in all (not counted against FILM_MAX).
 var _asking := ""
@@ -3042,6 +3209,16 @@ func _duel() -> void:
 	_screen.go()
 	_wind_to(WIND_DB, 1.2)   # (the storm's back round the Circle after the hush on the rim)
 	_duel_storm_to(1.0, 0.1)
+	# (29 November, Gary: "Battle doesn't look very good at the beginning.
+	# Make it look better") It opened flat on the director's first wide, out
+	# of the white. Now an establishing shot: high and far back over him, the
+	# whole Circle lit below, the pack across it and the hunter beyond, the
+	# crystals round it; and the camera comes down out of the storm to the
+	# first wide behind him as the Circle ignites (DUEL_OPEN_SECS; the
+	# director's first cut waits for it).
+	if f != null and duel_open:
+		f.cam_shot(DUEL_OPEN_FROM[0], DUEL_OPEN_FROM[1], 0.0, float(DUEL_OPEN_FROM[2]), true)
+		f.cam_shot(SHOTS[0][0], SHOTS[0][1], DUEL_OPEN_SECS, float(SHOTS[0][2]))
 	var fade := create_tween()
 	fade.tween_interval(WHITE_HOLD)
 	if _black.modulate.a > 0.5:
@@ -3053,7 +3230,7 @@ func _duel() -> void:
 	var start := _t
 	_asked_secs = 0.0
 	_cut_at = _t
-	_free_at = _t + 1.6
+	_free_at = _t + (DUEL_OPEN_SECS if duel_open else 1.6)
 	_wide_i = 0
 	while not _skipping and not st.over and _t - start - _asked_secs < FILM_MAX:
 		if f != null:
@@ -5721,6 +5898,9 @@ func _take_card() -> void:
 	await _wait(0.2)
 	_take_follow = false
 	create_tween().tween_property(self, "_tiny_rise", 0.0, 0.95).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if pocket_take:
+		await _pocket_card(fig, t)
+		return
 	# down onto the top of the bundle with it, turning it flat under his palm
 	var inv := _baby.basis.orthonormalized().inverse()
 	var up_at := t.position
@@ -5763,6 +5943,82 @@ func _take_card() -> void:
 	await _wait(TUCK_OVER_BACK * 0.5)
 	_take_done(fig, t)
 	await _wait(TUCK_OVER_BACK)
+
+
+## (29 November, Gary: "When Bram takes the card from sprout he pushes it into
+## the baby's head he should put it in his pocket".) He brought it down onto
+## the top of the bundle and slid it in under the blanket's edge there, by
+## the child's head. Now it goes into his coat: from where he took it his hand
+## comes across the top of his chest to his right (POCKET_OUT, his own frame
+## from his feet), the card turned to hang along his fingers, his palm to his
+## chest (POCKET_PALM, POCKET_FINGERS); in under the lapel to the inside
+## pocket over his heart's other side (POCKET_IN), the card sliding down out
+## of sight inside the coat (_take_in); a moment's pat there (his hand
+## pressed flat on the coat over it); then his hand back to his side. The
+## camera stays over his shoulder and its eyes go with his hand (_pocket_look).
+## `pocket_take` false: into the blanket, as it was (the tests' before).
+static var pocket_take := true
+## The camera while he does it (HAND_CAM's way: x to his left, y up, z
+## behind): out to his right and ahead of him, his right side and his hand
+## going in at his chest in the picture, the side of his face with it (Gary,
+## 15 November: "it will be clear who he is anyway"). (From level with his
+## shoulder his upper arm hid his hand.)
+const POCKET_CAM := Vector3(-0.85, 1.52, -0.62)
+const POCKET_OUT := Vector3(-0.1, 1.42, 0.24)
+const POCKET_IN := Vector3(-0.085, 1.3, 0.1)
+const POCKET_PALM := Vector3(0.0, 0.05, -1.0)
+const POCKET_FINGERS := Vector3(0.3, -0.95, 0.05)
+const POCKET_ELBOW := Vector3(-0.46, 1.16, 0.12)
+const POCKET_ACROSS := 0.8
+const POCKET_SLIDE := 0.55
+const POCKET_PAT := 0.45
+var _pocket_look := 0.0
+var card_pocketed := false
+
+
+func _pocket_card(fig: Figure3D, t: Node3D) -> void:
+	var own := func(v: Vector3) -> Vector3:
+		return fig.global_basis.orthonormalized() * Basis(Vector3.UP, fig._yaw) * v
+	var st := fig.stature()
+	var from := t.global_position
+	# across to the mouth of the pocket, the card turning to hang along his fingers
+	create_tween().tween_property(self, "_pocket_look", 1.0, POCKET_ACROSS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	create_tween().tween_property(self, "_take_k", 1.0, POCKET_ACROSS).from(0.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	fig.palm("right", (own.call(POCKET_PALM) as Vector3).normalized(), POCKET_ACROSS, 0.15, false, (own.call(POCKET_FINGERS) as Vector3).normalized())
+	fig.elbow("right", POCKET_ELBOW * st, POCKET_ACROSS)
+	var across := create_tween()
+	across.tween_method(func(u: float) -> void:
+		if is_instance_valid(t) and is_instance_valid(fig):
+			# (a little out from him on the way, clear of the bundle's top)
+			t.global_position = from.lerp(fig.to_world(POCKET_OUT * Vector3(1, st, 1)), u) + (own.call(Vector3(0.0, 0.0, 0.05)) as Vector3) * sin(u * PI), 0.0, 1.0, POCKET_ACROSS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _wait(POCKET_ACROSS)
+	if _skipping or not is_instance_valid(t):
+		_take_done(fig, t)
+		return
+	# in under the lapel and down: the card slides out of sight into the coat
+	var mouth := POCKET_OUT * Vector3(1, st, 1)
+	var inside := POCKET_IN * Vector3(1, st, 1)
+	var slide := create_tween()
+	slide.tween_method(func(u: float) -> void:
+		if is_instance_valid(t) and is_instance_valid(fig):
+			t.global_position = fig.to_world(mouth.lerp(inside, u)), 0.0, 1.0, POCKET_SLIDE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	create_tween().tween_property(self, "_take_in", 1.0, POCKET_SLIDE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_snd("box_open", 1.35, -14.0)   # (the cloth of the coat as it goes in)
+	await _wait(POCKET_SLIDE)
+	card_tucked = true
+	card_pocketed = true
+	if is_instance_valid(_mote):
+		_mote.queue_free()
+	_mote = null
+	# a pat on the coat over it, his hand flat
+	fig.palm("right", (own.call(POCKET_PALM) as Vector3).normalized(), POCKET_PAT * 0.5, 0.6, false, (own.call(Vector3(0.45, -0.88, 0.1)) as Vector3).normalized())
+	await _wait(POCKET_PAT)
+	# the picture back to the walk as his hand comes away, down to his side
+	create_tween().tween_property(self, "_hand_k", 0.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	create_tween().tween_property(self, "_pocket_look", 0.0, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_take_done(fig, t)
+	await _wait(TUCK_OVER_BACK)
+	_take_in = 0.0
 
 
 ## His hand given back to his side, the card gone into the blanket (or put
@@ -5831,8 +6087,12 @@ func _on_take() -> void:
 	var xf := palm * rel
 	if _take_in > 0.0:
 		var ik := smoothstep(0.0, 1.0, _take_in)
-		xf.origin += palm.basis.y * 0.045 * ik + palm.basis.z * 0.03 * ik
-		xf.basis = xf.basis.scaled(Vector3.ONE * lerpf(1.0, 0.82, ik))
+		if pocket_take:
+			# (into his coat: in past the cloth and on down along his fingers)
+			xf.origin += palm.basis.y * 0.035 * ik + palm.basis.z * 0.09 * ik
+		else:
+			xf.origin += palm.basis.y * 0.045 * ik + palm.basis.z * 0.03 * ik
+			xf.basis = xf.basis.scaled(Vector3.ONE * lerpf(1.0, 0.82, ik))
 	_mote.global_transform = xf
 
 
@@ -5845,6 +6105,10 @@ func _hand_point() -> Vector3:
 			var fig := _bram as Figure3D
 			var own := fig.global_basis.orthonormalized() * Basis(Vector3.UP, fig._yaw)
 			p = p.lerp(_baby.global_position + own * TUCK_OVER_AT, smoothstep(0.0, 1.0, _tuck_look))
+		if _pocket_look > 0.0:
+			# (across to his coat with his hand, 29 November)
+			var fig2 := _bram as Figure3D
+			p = p.lerp(fig2.to_world((POCKET_OUT + POCKET_IN) * 0.5 * Vector3(1, fig2.stature(), 1)), smoothstep(0.0, 1.0, _pocket_look))
 		return p
 	return _bram.position + Vector3(0, 1.7, 0)
 
@@ -7602,6 +7866,29 @@ func _make_baby() -> Node3D:
 		var k := 0.5 / maxf(0.01, maxf(aabb.size.z, maxf(aabb.size.x, aabb.size.y)))
 		m.scale = Vector3.ONE * k
 		m.position = -aabb.get_center() * k
+		# (29 November, Gary: "Baby in grams hands looks all weird with lines
+		# going through it". Tripo made the bundle as patches of cloth laid
+		# edge to edge with hairline gaps between them, 11,619 open edges in
+		# 30,000 triangles, and through every gap the dark behind it showed:
+		# black cracks all over the blanket. A second copy of it a shade
+		# smaller sits just inside it, so through a gap is the same wool, an
+		# instant further in; and every face is drawn both sides.)
+		if fill_cracks:
+			var inner := (load(BABY_MODEL) as PackedScene).instantiate() as Node3D
+			inner.name = "Lining"
+			root.add_child(inner)
+			inner.scale = Vector3.ONE * k * BABY_LINING
+			inner.position = -aabb.get_center() * k * BABY_LINING
+			for g in inner.find_children("*", "GeometryInstance3D", true, false):
+				(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for mesh_i in m.find_children("*", "MeshInstance3D", true, false) + inner.find_children("*", "MeshInstance3D", true, false):
+				var mi_b := mesh_i as MeshInstance3D
+				for si in mi_b.mesh.get_surface_count():
+					var mat := mi_b.get_active_material(si)
+					if mat is BaseMaterial3D:
+						var two := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+						two.cull_mode = BaseMaterial3D.CULL_DISABLED
+						mi_b.set_surface_override_material(si, two)
 		var mark := MeshInstance3D.new()
 		mark.name = "Mark"
 		var mm := StandardMaterial3D.new()
@@ -7724,6 +8011,12 @@ func _make_baby() -> Node3D:
 	_lay_snow(root, tops)
 	return root
 
+
+## The bundle's lining (29 November, _make_baby): a copy of it this much of
+## its size, just inside it, so its hairline gaps show wool. `fill_cracks`
+## false: as it was (the tests' before).
+const BABY_LINING := 0.975
+static var fill_cracks := true
 
 ## The mark on the child's blanket: how big (m), where on the bundle (its
 ## own frame: x across, -x the child's right as it lies face up, head to -z),
@@ -9126,7 +9419,10 @@ func _gust_step(delta: float) -> void:
 		gusts += 1
 		want = 1.0
 		_wind_to(WIND_DB + 5.0, GUST_RISE)
-		_snd("ice_ring", _rng.randf_range(0.82, 1.2), -8.0)
+		if _gust_quiet:
+			_gust_quiet = false
+		else:
+			_snd("ice_ring", _rng.randf_range(0.82, 1.2), -8.0)
 		_gust(_bram.position + _heading() * 1.5)
 		if _lean == null and _bram is Figure3D:
 			_lean = _bend(_bram as Figure3D, "Lean", GUST_LEAN)
@@ -9299,6 +9595,13 @@ func _process(delta: float) -> void:
 			# (24 November: higher and further over him while he takes the
 			# card, TAKE_CAM, so the top of his chest is seen past his shoulder)
 			var hc := HAND_CAM if old_take else HAND_CAM.lerp(TAKE_CAM, smoothstep(0.0, 1.0, _take_cam))
+			if _pocket_look > 0.0:
+				# (29 November) round to his right as the card goes into his
+				# coat, so his hand going in under the lapel is seen (from
+				# behind his left shoulder his body hid it): over the top of
+				# him, a little higher and further back half way round
+				var pk := smoothstep(0.0, 1.0, _pocket_look)
+				hc = hc.lerp(POCKET_CAM, pk) + Vector3(0.0, 0.2, 0.15) * sin(pk * PI)
 			_cam_want = _cam_want.lerp(p - f * hc.z - r * hc.x + Vector3(0, hc.y, 0), hk)
 			_look_want = _look_want.lerp(_hand_point(), hk)
 			_cam.fov = lerpf(_cam.fov, HAND_LENS, hk)
@@ -9837,6 +10140,10 @@ uniform vec3 rim_col : source_color = vec3(0.45, 0.7, 1.0);
 uniform float inner_k = 1.0;
 uniform float frost_k = 1.0;
 uniform float sky_k = 0.0;
+uniform float surface_k = 1.0;
+uniform float sky_ref = 1.0;
+uniform vec3 sky_top : source_color = vec3(0.02, 0.035, 0.08);
+uniform vec3 sky_low : source_color = vec3(0.16, 0.2, 0.34);
 varying vec3 wp;
 varying vec3 lp;
 float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -9847,7 +10154,17 @@ float n3(vec3 p) {
 }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; lp = VERTEX; }
 void fragment() {
-	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	// (29 November, Gary: "make the shard lands look more real"): no facet is
+	// a perfect plane. A slow ripple in each face, as ice grows (and a finer
+	// one), turns its light and its mirror a little across it; and the face
+	// mirrors the sky (sky_ref), its zenith above and its haze at the
+	// horizon, brightest at a grazing look.
+	vec3 nw0 = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 bump = vec3(n3(lp * 6.0 + seed) - 0.5, n3(lp * 6.0 + seed + 17.0) - 0.5, n3(lp * 6.0 + seed + 31.0) - 0.5) * 0.16
+		+ vec3(n3(lp * 23.0 + seed) - 0.5, n3(lp * 23.0 + seed + 5.0) - 0.5, n3(lp * 23.0 + seed + 9.0) - 0.5) * 0.05;
+	bump -= nw0 * dot(bump, nw0);
+	vec3 nw = normalize(nw0 + bump * surface_k);
+	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 	vec3 vw = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float fres = pow(1.0 - ndv, 3.0);
@@ -9889,6 +10206,10 @@ void fragment() {
 	SPECULAR = mix(0.9, 0.3, frost);
 	vec3 em = inside * inner_k * glow * (0.55 + 0.45 * ndv);
 	em += rim_col * fres * 0.9;
+	// the sky in its faces
+	vec3 rv = reflect(-vw, nw);
+	vec3 sky_c = mix(sky_low, sky_top, smoothstep(-0.05, 0.6, rv.y));
+	em += sky_c * sky_ref * (0.25 + 0.75 * fres) * (1.0 - frost);
 	em += vein * e * (0.35 + 0.65 * tip) * 0.9;
 	em += vein * tip * tip * 0.35 * glow;
 	// (14 November) the sky's colours in it once the tear is open (sky_k): its
@@ -10206,6 +10527,9 @@ class Hunter:
 	extends Node3D
 
 	const MODEL := "res://assets/models/characters/shard_hunter.glb"
+	## (29 November) how far its detail holds before the import's simpler
+	## versions of it take over: never, in any shot it's in.
+	const HUNTER_LOD_BIAS := 100.0
 	var _cloth: ShaderMaterial
 	var _cards: Array = []
 	var _yaw := 0.0
@@ -10245,6 +10569,12 @@ class Hunter:
 			# Gary's yes: the Smart Mesh remake's rig fits its hands, and its
 			# fingers move with its moves now)
 			_skel = m.find_child("Skeleton3D", true, false) as Skeleton3D
+			# (29 November, Gary: "When hooded figure reaches out his hands
+			# they are all distorted". Its Smart Mesh hand has three bones'
+			# worth of skin on two finger joints, so its moves' finger curls
+			# balled each hand into a lump. Its long fingers are kept as
+			# modelled again, the hands moving whole from the wrist.)
+			Figure3D.keep_fingers(_skel)
 			# (18 November, Gary's yes: its "cloak moving in the wind on the
 			# rim". The wind has its robe as it has Bram's coat: wind())
 			# (and its robe's weave: the normal map made for it this
@@ -10255,6 +10585,12 @@ class Hunter:
 				_wind_mat.set_shader_parameter("wind_k", 0.0)
 			for g in m.find_children("*", "GeometryInstance3D", true, false):
 				_geometry.append(g)
+				# (29 November, Gary: "everytime we see the hooded figure its
+				# model looks broken with holes in it". Seen from the bowl or
+				# down the hill it was drawn from the import's simpler
+				# stand-ins of itself, and its open cloth of 9,549 edges came
+				# apart in them. Always its whole self now: one figure.)
+				(g as GeometryInstance3D).lod_bias = HUNTER_LOD_BIAS
 			_card_top = 2.2
 			_hand = Node3D.new()
 			_hand.position = Vector3(0.45, 1.3, 0.35)

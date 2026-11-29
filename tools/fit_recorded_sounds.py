@@ -312,7 +312,9 @@ def main():
         "free to use in a game that's sold, with no credit owed. Gary downloaded them.",
         "Each file here is one recording, trimmed, levelled and saved as mono 16-bit",
         "WAV; nothing is mixed in. Every other sound in this folder was made by the",
-        "tools in `tools/` (make_cries.py, make_steps.py and the rest) or is Gary's own.", "",
+        "tools in `tools/` (make_cries.py, make_steps.py and the rest) or is Gary's own,",
+        "but the hooded figure's three (`hunter_whisper`, `hunter_reveal`, `hunter_thunder`):",
+        "those are in `SOURCES_hunter.md` (`tools/fit_hunter_sounds.py`).", "",
         "| File | Pack | Recording | Notes |", "| --- | --- | --- | --- |"]
     for name, (pack, takes, level, longest, speed) in FIT.items():
         for i, take in enumerate(takes):

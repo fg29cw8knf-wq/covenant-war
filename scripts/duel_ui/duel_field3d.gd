@@ -1011,9 +1011,15 @@ void fragment() {
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.2);
 	float flow = n3(wp * 2.2 + vec3(0.0, TIME * 0.9 + t_off, TIME * 0.3));
 	flow = flow * 0.6 + n3(wp * 5.0 - vec3(TIME * 0.6, 0.0, 0.0)) * 0.4;
-	vec3 smoke = mix(vec3(0.55, 0.6, 0.72), vec3(0.92, 0.95, 1.0), flow);
-	ALBEDO = smoke * (0.75 + fres * 1.6);
-	ALPHA = clamp(0.84 + fres * 0.16 - (1.0 - flow) * 0.12, 0.0, 0.98);
+	// (29 November, Gary: the start of Bram's battle "doesn't look very good":
+	// pale through and through, the pack burned to flat white blobs against
+	// the snow. Now a core of cold smoke, the light at its edges and running
+	// through it in threads of Sigil light, so each hound has a shape.)
+	vec3 smoke = mix(vec3(0.3, 0.36, 0.5), vec3(0.62, 0.7, 0.86), flow);
+	float thread = pow(1.0 - abs(2.0 * n3(wp * 3.1 + vec3(TIME * 0.5 + t_off, -TIME * 0.7, 0.0)) - 1.0), 14.0);
+	vec3 sigil = vec3(0.78, 0.9, 1.0);
+	ALBEDO = smoke * (0.7 + fres * 0.5) + sigil * (fres * 1.25 + thread * 0.85);
+	ALPHA = clamp(0.8 + fres * 0.18 - (1.0 - flow) * 0.12, 0.0, 0.98);
 }
 """
 

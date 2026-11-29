@@ -568,6 +568,13 @@ void fragment() {
 
 static var _weather_meshes := {}
 static var _weather_sh: Shader
+## The cloak's own (29 November, Gary: the hooded figure's "model looks
+## broken with holes in it"): its robe, hood and tatters are open sheets of
+## cloth, one face thick (9,549 open edges where Bram has 46), and drawn one
+## side only every sheet seen from behind was a hole: the inside of the
+## hood and the robe's hem, the backs of its tatters as the wind turned them.
+## Drawn both sides (the side seen from behind lit as its own side).
+static var _weather_sh_cloak: Shader
 
 
 ## `cloak` (18 November, Gary's yes: the hooded figure's "cloak moving in
@@ -625,8 +632,11 @@ static func weather(model: Node3D, cloak := false) -> ShaderMaterial:
 	if _weather_sh == null:
 		_weather_sh = Shader.new()
 		_weather_sh.code = WEATHER
+	if cloak and _weather_sh_cloak == null:
+		_weather_sh_cloak = Shader.new()
+		_weather_sh_cloak.code = WEATHER.replace("render_mode specular_schlick_ggx;", "render_mode specular_schlick_ggx, cull_disabled;")
 	var m := ShaderMaterial.new()
-	m.shader = _weather_sh
+	m.shader = _weather_sh_cloak if cloak else _weather_sh
 	m.set_shader_parameter("albedo_tex", alb)
 	m.set_shader_parameter("mr_tex", mr)
 	m.set_shader_parameter("metallic_k", metal)
@@ -940,6 +950,13 @@ uniform float blow = 1.0;
 uniform float sparkle = 0.35;
 uniform float relief = 0.5;
 uniform float tone = 1.0;
+// (29 November, Gary: "Can we make the shard lands look more real or better
+// graphics"): wind ripples on the crust (ripple), less of the fine grain in
+// the light (grain, 1.0 until then), and the light coming through the snow's
+// crests where it's lit from behind (glow_through)
+uniform float ripple = 1.0;
+uniform float grain = 0.3;
+uniform float glow_through = 1.0;
 varying vec3 wp;
 varying vec3 wn0;
 void vertex() {
@@ -972,11 +989,26 @@ void fragment() {
 		d = length(p - crater.xz);
 		inner = smoothstep(crater_r * 0.98, crater_r * 0.55, d + (fine - 0.5) * 1.6);
 	}
-	vec3 n = normalize(wn0 + vec3(-hx * relief - fx * 0.18, 0.0, -hz * relief - fz * 0.18) * (1.0 - sd * 0.6) * (1.0 - inner * 0.85));
+	// wind ripples: fine parallel ridges across the wind, wandering, fading
+	// in and out over the field as real ones do (sastrugi), lying in the
+	// troughs of the drifts more than on their crests
+	float rph = a.x * 14.0 + texture(drift, p * 0.06).r * 12.0;
+	float rk = ripple * smoothstep(0.35, 0.75, texture(drift, p * 0.031 + vec2(0.37, 0.11)).g) * (1.0 - smoothstep(0.55, 0.95, h0)) * (1.0 - inner);
+	float rs = cos(rph) * 0.5 + 0.5;
+	vec2 rgrad = wind * (-sin(rph)) * 0.22 * rk;
+	// (and smoother down the crater's walls: lit low across by the child's
+	// light, the drifts' grain stood out on them as a blotched crust)
+	float bowl = crater_r > 0.0 ? 1.0 - smoothstep(crater_r * 0.9, crater_r * 1.7, d) : 0.0;
+	vec3 n = normalize(wn0 + vec3(-hx * relief - fx * 0.18 * grain - rgrad.x, 0.0, -hz * relief - fz * 0.18 * grain - rgrad.y) * (1.0 - sd * 0.6) * (1.0 - inner * 0.85) * (1.0 - bowl * 0.7));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float crest = smoothstep(0.3, 0.7, h0 / 1.05);
-	vec3 snow = mix(vec3(0.6, 0.67, 0.83), vec3(0.92, 0.94, 0.985), crest * 0.75 + fine * 0.25);
+	vec3 snow = mix(vec3(0.6, 0.67, 0.83), vec3(0.92, 0.94, 0.985), crest * 0.75 + fine * 0.25 * grain + 0.25 * (1.0 - grain) * 0.5);
+	// (the ridges' lee a touch bluer: packed snow in its own shade)
+	snow *= mix(vec3(1.0), vec3(0.9, 0.94, 1.0), (1.0 - rs) * rk * 0.6);
 	snow = mix(snow, vec3(0.96, 0.97, 1.0), sd * 0.55) * tone;
+	// the light through the snow where it's lit from behind it: a cold glow
+	// in the crests and the wind's edges, as snow is a little clear
+	BACKLIGHT = vec3(0.28, 0.4, 0.62) * glow_through * (0.35 + 0.65 * crest) * (1.0 - inner);
 	// (dark: lit from a metre or two off by the child's own light, anything
 	// paler went grey-white and the bowl was a white dish)
 	vec3 glass = mix(vec3(0.02, 0.025, 0.04), vec3(0.09, 0.11, 0.16), fine * 0.45);
@@ -989,7 +1021,9 @@ void fragment() {
 	float spk = texture(drift, p * 0.33).a;
 	vec3 vw = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	float tw = fract(spk * 43.0 + dot(vw, vec3(7.1, 3.3, 5.7)) * 2.5);
-	vec3 em = vec3(0.7, 0.82, 1.0) * spk * smoothstep(0.62, 1.0, tw) * sparkle * (1.0 - inner) * (1.0 - sd);
+	// (29 November: fewer and sharper, points of light rather than a speckle
+	// over the whole slope; spk * smoothstep(0.62, 1, tw) until then)
+	vec3 em = vec3(0.7, 0.82, 1.0) * pow(spk, 2.6) * smoothstep(0.78, 1.0, tw) * sparkle * 2.2 * (1.0 - inner) * (1.0 - sd);
 	// the light at the bottom of the bowl: a pool of it under the child (it
 	// lay bright three metres out, and every close shot in the bowl had a
 	// white floor behind it)

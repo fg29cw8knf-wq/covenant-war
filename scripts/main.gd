@@ -28,12 +28,13 @@ func _ready() -> void:
 		add_child(notice)
 		LaunchLog.mark("notice")
 		await notice.finished
-		# (12 November, Gary: "The opening movie moves to before the title
-		# screen on first launch, skippable. New Game then goes straight to
-		# the snow.") The first time the game is opened on this device the
-		# film plays here, once, before the title; after that it's the
-		# title's Watch the Opening. `-- --no-opening` leaves it out.
-		if not bool(Game.settings.get("seen_opening", false)) and not "--no-opening" in args:
+		# (29 November, Gary: "Play the opening movie when you load the game
+		# as an intro which can be skipped then goes to the title screen".
+		# It was the first launch only, from 12 November.) Every time the
+		# game is opened the film plays here, before the title; holding Skip
+		# (or Esc) goes straight to the title, and the title's Watch the
+		# Opening still plays it again. `-- --no-opening` leaves it out.
+		if not "--no-opening" in args:
 			LaunchLog.mark("opening movie")
 			await play_opening()
 	show_title()

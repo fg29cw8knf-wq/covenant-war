@@ -23,8 +23,15 @@ const ART := "res://assets/art/fx/seal_mark.png"
 ## tests/mark_neck_look.gd shows each).
 ## (Until 15 November: (0.055, -0.075, 0.075), turned (-0.35, 0, 0): down on
 ## the collarbone, under his collar.)
-const AT := Vector3(-0.07, 0.077, 0.058)
-const ROT := Vector3(0.0, -0.87, 0.0)
+## (29 November, Gary: "When we see the player wake in bed the mark is on his
+## cheek not his neck". Tuned on Player A's old model; his Smart Mesh body of
+## 26 November has its Neck bone 7 cm lower down the neck, at its root, so
+## the same place from it was up on his jaw under the ear. Now half way down
+## the side of his neck, between the jaw and the collar, turned out to his
+## right and a little forward: tests/mark_neck_look.tscn -- <dir> a.)
+## (Until 29 November: (-0.07, 0.077, 0.058), turned (0, -0.87, 0).)
+const AT := Vector3(-0.064, 0.044, 0.056)
+const ROT := Vector3(0.0, -0.95, 0.0)
 ## Each look's own place and turn for it, where Player A's doesn't sit on
 ## that look's neck (the skin found round each one's Neck bone: Player C's
 ## neck is slimmer, Player D's shorter and thicker under his beard).

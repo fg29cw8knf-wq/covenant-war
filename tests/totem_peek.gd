@@ -7,6 +7,12 @@ extends Node
 ## strike (12 November): your middle Totem plays its attack clip, a still
 ## every fifth of a second through it (the Glyph Warden's markings flare);
 ## strike_theirs: theirs, which faces the camera.
+## where (29 November, Gary: "Middle card in the duel is up in the air"):
+## prints where each model stands against its slot (its origin, the middle
+## of what's drawn of it, its lowest and highest points: a model whose file
+## has turned nodes over its skeleton is lifted by half its length, the
+## Infernal Warg's 1.4 m until tools/glb_flatten_rig.py); `parts` lists
+## each of its meshes too.
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -40,6 +46,22 @@ func _ready() -> void:
 	await get_tree().create_timer(2.5).timeout
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(out + "/peek_field.png")
+	if "where" in a and ds.field != null:
+		# (29 November) where each model stands against its slot: its own
+		# origin, the middle of what's drawn of it, and its lowest point
+		for side in 2:
+			for i in 3:
+				var sl = ds.field.slots[side][i]
+				if sl == null or sl.model == null:
+					continue
+				var mdl: Node3D = sl.model
+				var box := DuelField3D._merged_aabb(mdl)
+				var gb: AABB = mdl.global_transform * box
+				print("WHERE side %d slot %d %s: slot %s model %s drawn middle %s lowest %.3f highest %.3f" % [side, i, sl.card_id,
+					str(ds.field.foot_world(side, i)), str(mdl.global_position), str(gb.get_center()), gb.position.y, gb.end.y])
+				if "parts" in a:
+					for mi in mdl.find_children("*", "MeshInstance3D", true, false):
+						print("    part ", (mi as Node).get_path(), " aabb ", (mi as MeshInstance3D).get_aabb(), " at ", (mi as Node3D).global_position, " scale ", (mi as Node3D).global_transform.basis.get_scale())
 	# closer: the camera leans in on their side, then on yours
 	if ds.field != null:
 		for side in [1, 0]:
