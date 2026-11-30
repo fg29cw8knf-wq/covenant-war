@@ -607,6 +607,21 @@ func _third_pass(skipped: bool) -> bool:
 			fails.append("the crystals have no drifts (%d) or no snow off their points (%d on the walk, %d in the duel)" % [m.drifts, m._spindrift.size(), m._duel_spindrift.size()])
 		if Sfx.has_file("orlanthe_seal") and not m.seal_heard:
 			fails.append("Orlanthe's seal didn't play its own sound")
+		# (30 November, Gary's yeses) the ridge behind the hunter, the pack's
+		# tracks down off it, and the snow off the crystals' points lit by the
+		# torn sky
+		var crest := WhiteSky.ridge_point(0.0)
+		print("white_sky_test: the ridge stands %.1f m behind the hunter, %d pawprints down off it, %d plumes lit by the sky" % [crest.y, m.pack_prints, WhiteSky._plume_mats.size()])
+		if crest.y < 2.0:
+			fails.append("no ridge behind the hunter (%.2f m)" % crest.y)
+		if m.pack_prints < 60:
+			fails.append("too few of the pack's prints (%d)" % m.pack_prints)
+		var lit := 0
+		for pl in WhiteSky._plume_mats:
+			if (pl[0] as StandardMaterial3D).albedo_color.r > 1.0 or (pl[0] as StandardMaterial3D).albedo_color.b > 1.0:
+				lit += 1
+		if WhiteSky._ice_sky > 0.9 and lit == 0:
+			fails.append("the snow off the crystals' points isn't lit by the open sky")
 		# (18 November) Gary's own sounds for it, where he has made them: his
 		# light_wave as the light rolls out, his hunter_burn as the hunter
 		# goes, and his end music from the blow

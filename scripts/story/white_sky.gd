@@ -1889,6 +1889,14 @@ var _players: Array = []
 ## The Shardlands' ice round the duel too (6 November: the filmed duel stood
 ## on open snow): crystal clusters in a ring well outside the Circle and its
 ## cameras, big ones far off in the haze, a few smaller near.
+## The great crystals nearer the Circle (30 November): where each stands,
+## how tall, and its lean (about x and z, radians).
+const NEAR_ICE := [
+	[Vector3(-12.5, 0.0, -12.0), 15.5, 0.06, 0.1],
+	[Vector3(15.0, 0.0, -9.0), 13.0, -0.05, -0.12],
+	[Vector3(9.5, 0.0, -17.5), 17.0, 0.04, -0.05],
+]
+
 func _ice_round_duel(f: DuelField3D) -> void:
 	var ice := ice_material(quality, false)
 	var r := RandomNumberGenerator.new()
@@ -1920,6 +1928,30 @@ func _ice_round_duel(f: DuelField3D) -> void:
 		f.world.add_child(mi)
 		_duel_ice.append(mi)
 		feet.append([p, rad, hgt, big, mi.transform])
+	# (30 November, Gary's yes to "Bring a few big crystals nearer the
+	# duel's Circle, so the opening shot shows the drifts and blowing snow")
+	# three great crystals nearer in, on the ridge's slope behind the pack's
+	# flanks (NEAR_ICE): in the opening shot's picture, and framing the
+	# hunter in the low shots, clear of every shot's view of the Circle
+	for ni in NEAR_ICE:
+		var p: Vector3 = ni[0]
+		var hgt: float = ni[1]
+		var rad := hgt * 0.085
+		var mi := MeshInstance3D.new()
+		mi.mesh = _crystal_mesh(r, hgt, rad, 3)
+		mi.material_override = ice
+		mi.set_instance_shader_parameter("seed", r.randf() * 10.0)
+		mi.set_instance_shader_parameter("glow", r.randf_range(0.9, 1.1))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var lo := duel_height(p.x, p.z)
+		for k in 8:
+			var a := TAU * k / 8.0
+			lo = minf(lo, duel_height(p.x + cos(a) * rad * 2.5, p.z + sin(a) * rad * 2.5))
+		mi.position = p + Vector3(0, lo - 0.08, 0)
+		mi.rotation = Vector3(float(ni[2]), r.randf() * TAU, float(ni[3]))
+		f.world.add_child(mi)
+		_duel_ice.append(mi)
+		feet.append([p, rad, hgt, true, mi.transform])
 	if _duel_ground != null:
 		_drifts_and_spindrift(f.world, feet, _duel_ground, func(x: float, z: float) -> float: return duel_height(x, z), Vector3.ZERO, false, DUEL_DRIFT_K)
 
@@ -2003,7 +2035,60 @@ static func duel_height(x: float, z: float) -> float:
 	var h := out * (0.5 * sin(x * 0.083 + 0.9 + 0.7 * sin(z * 0.05)) * cos(z * 0.071 - 1.1)
 		+ 0.3 * sin((x * 0.28 - z * 0.96) * 0.17 + 2.0) + 0.2 * sin(x * 0.21 + 1.3) * cos(z * 0.17 - 0.4))
 	var hills := smoothstep(64.0, 190.0, d)
-	return h + hills * hills * (20.0 + 7.0 * sin(x * 0.031 + 1.7) * cos(z * 0.027 + 0.6))
+	return h + duel_ridge(x, z) + hills * hills * (20.0 + 7.0 * sin(x * 0.031 + 1.7) * cos(z * 0.027 + 0.6))
+
+
+## The ridge behind the hunter (30 November, Gary's yes to "Raise a real
+## ridge in the snow behind the hunter, so the eyes open along a skyline"):
+## a long bank of snow curving round the back of the Circle, its crest
+## RIDGE_R (give or take) out from the middle of the pack's side
+## (RIDGE_FROM_C), RIDGE_H high (give or take: lower and higher along it),
+## rising gently out of the snow over RIDGE_FRONT on the Circle's side and
+## falling away more steeply behind (RIDGE_BACK) to a little above the snow
+## beyond; fading out round the sides of the Circle. From every shot of the
+## duel, which all look the hunter's way, it's the skyline behind the pack;
+## the pack's eyes open along its crest (_ridge_eyes) and their tracks come
+## down off it (_pack_tracks).
+const RIDGE_FROM_C := Vector2(0.0, -1.5)
+const RIDGE_R := 23.0
+const RIDGE_H := 3.4
+const RIDGE_FRONT := 11.0
+const RIDGE_BACK := 6.0
+
+static func duel_ridge(x: float, z: float) -> float:
+	var d := Vector2(x - RIDGE_FROM_C.x, z - RIDGE_FROM_C.y)
+	var ang := atan2(d.x, -d.y)   # (0 straight out behind the hunter)
+	var side := 1.0 - smoothstep(1.15, 1.75, absf(ang))
+	if side <= 0.0:
+		return 0.0
+	var r := d.length()
+	var crest := ridge_crest(ang)
+	var prof := 0.0
+	if r < crest:
+		var t := clampf(1.0 - (crest - r) / RIDGE_FRONT, 0.0, 1.0)
+		prof = t * t * (3.0 - 2.0 * t)
+	else:
+		var t2 := clampf((r - crest) / RIDGE_BACK, 0.0, 1.0)
+		prof = 1.0 - 0.7 * t2 * t2 * (3.0 - 2.0 * t2)
+	return side * ridge_top(ang) * prof
+
+
+## How far out its crest is at `ang` (radians from straight behind the
+## hunter, round the pack's side), and how high it stands there.
+static func ridge_crest(ang: float) -> float:
+	return RIDGE_R + 1.8 * sin(ang * 2.3 + 0.7) + 0.8 * sin(ang * 5.1 + 2.0)
+
+
+static func ridge_top(ang: float) -> float:
+	return RIDGE_H + 1.0 * sin(ang * 3.1 + 1.9) + 0.4 * sin(ang * 7.3)
+
+
+## The point on the ridge's crest at `ang` (on the duel's snow as it lies).
+static func ridge_point(ang: float) -> Vector3:
+	var r := ridge_crest(ang)
+	var x := RIDGE_FROM_C.x + sin(ang) * r
+	var z := RIDGE_FROM_C.y - cos(ang) * r
+	return Vector3(x, duel_height(x, z), z)
 
 
 func _dress_duel(f: DuelField3D) -> void:
@@ -2026,6 +2111,11 @@ func _dress_duel(f: DuelField3D) -> void:
 	g.mesh = ShardSet.ground_mesh(Vector3.ZERO, 190.0, 150 if quality >= 1 else 96, 0.8, duel_height)
 	g.material_override = _duel_ground
 	g.position.y = -0.03
+	# (30 November: the snow throws no shade of its own. The duel's light is
+	# low behind the pack, and the ridge behind it (duel_ridge) laid its
+	# whole face towards the Circle in a black pool of its own shadow; its
+	# face is shaded by how it turns from the light instead)
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	g.extra_cull_margin = 2.0
 	f.world.add_child(g)
 	# the night's air, the sky open
@@ -2093,7 +2183,158 @@ func _dress_duel(f: DuelField3D) -> void:
 		f._punch_mat.set_shader_parameter("strength", 0.0)
 		f.material = f._punch_mat
 	_ice_round_duel(f)
+	_pack_tracks(f)
 	_pack_eyes(f, EYES_FIRST)
+
+
+## The pack's tracks (30 November, Gary's yes to "Pawprints in the snow
+## leading from the ridge to where each of the pack stands"): from the
+## ridge's crest behind the hunter (duel_ridge), a line of prints down the
+## slope and across the snow to each of the pack's three places on the
+## Circle, coming in at a trot (a hound's prints one before the other,
+## a little to either side), wandering a little, round the hunter where it
+## stands, and stopping short of where each one stands. Each print a dent
+## in the snow (_paw_texture: the pad and four toes, in shadow), lying on it
+## as it lies; one MultiMesh for all of them. `pack_prints` for the tests.
+const PAW_SIZE := 0.26
+const PAW_STEP := 0.42
+var pack_prints := 0
+
+func _pack_tracks(f: DuelField3D) -> void:
+	if f == null or not is_instance_valid(f) or f.world == null or not f.slots.has(1):
+		return
+	var r := RandomNumberGenerator.new()
+	r.seed = 53
+	var xs: Array = []   # [transform]
+	var starts := [-0.42, 0.12, 0.5]
+	var n := 0
+	for i in f.slots[1]:
+		var sl = f.slots[1][i]
+		if sl == null:
+			continue
+		var to: Vector3 = (sl as Node3D).position
+		var ang: float = starts[n % starts.size()] + r.randf_range(-0.06, 0.06)
+		n += 1
+		var from := ridge_point(ang) + Vector3(sin(ang), 0.0, -cos(ang)) * 1.2
+		# (a curve down off the ridge: bowed out to one side, and round the
+		# hunter rather than through it)
+		var mid := (from + to) * 0.5
+		var across := Vector3(-(to.z - from.z), 0.0, to.x - from.x).normalized()
+		var bow := r.randf_range(1.5, 3.0) * (1.0 if r.randf() < 0.5 else -1.0)
+		var ctrl := mid + across * bow
+		var hunter := Vector3(HUNTER_AT.x, 0.0, HUNTER_AT.z)
+		for _k in 6:
+			var worst := 99.0
+			var at := Vector3.ZERO
+			for j in 21:
+				var t := float(j) / 20.0
+				var q := from.lerp(ctrl, t).lerp(ctrl.lerp(to, t), t)
+				var dq := Vector2(q.x - hunter.x, q.z - hunter.z).length()
+				if dq < worst:
+					worst = dq
+					at = q
+			if worst > 2.2:
+				break
+			var away := Vector3(at.x - hunter.x, 0.0, at.z - hunter.z)
+			if away.length() < 0.01:
+				away = across
+			ctrl += away.normalized() * 1.6
+		# along it a step at a time, by length
+		var pts: PackedVector3Array = []
+		for j in 201:
+			var t := float(j) / 200.0
+			pts.append(from.lerp(ctrl, t).lerp(ctrl.lerp(to, t), t))
+		var run := 0.0
+		var left := true
+		var next := 0.0
+		for j in range(1, pts.size()):
+			var a: Vector3 = pts[j - 1]
+			var b: Vector3 = pts[j]
+			var seg := Vector2(b.x - a.x, b.z - a.z).length()
+			run += seg
+			if run < next:
+				continue
+			# (stopping short of where it stands)
+			if Vector2(to.x - b.x, to.z - b.z).length() < 0.75:
+				break
+			var dir := Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
+			var side := Vector3(-dir.z, 0.0, dir.x)
+			var c := b + side * (0.07 if left else -0.07) * r.randf_range(0.7, 1.3) + dir * r.randf_range(-0.04, 0.04)
+			left = not left
+			next = run + PAW_STEP * r.randf_range(0.88, 1.12)
+			var y := _duel_snow_at(c.x, c.z)
+			var e := 0.25
+			var nrm := Vector3(_duel_snow_at(c.x - e, c.z) - _duel_snow_at(c.x + e, c.z), 2.0 * e, _duel_snow_at(c.x, c.z - e) - _duel_snow_at(c.x, c.z + e)).normalized()
+			var fwd := (dir - nrm * dir.dot(nrm)).normalized()
+			var rt := fwd.cross(nrm).normalized()
+			var sz := PAW_SIZE * r.randf_range(0.9, 1.08)
+			var bs := Basis(rt * sz, nrm, -fwd * sz) * Basis(Vector3.UP, r.randf_range(-0.12, 0.12))
+			xs.append(Transform3D(bs, Vector3(c.x, y + 0.012, c.z)))
+	if xs.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var pm := PlaneMesh.new()
+	pm.size = Vector2.ONE
+	mm.mesh = pm
+	mm.instance_count = xs.size()
+	for i in xs.size():
+		mm.set_instance_transform(i, xs[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "PackTracks"
+	mmi.multimesh = mm
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = _paw_texture()
+	m.albedo_color = Color(0.17, 0.21, 0.4, 0.85)
+	m.roughness = 1.0
+	m.metallic_specular = 0.0
+	m.disable_receive_shadows = false
+	mmi.material_override = m
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	f.world.add_child(mmi)
+	pack_prints = xs.size()
+
+
+## The snow's top in the duel at (x, z): the Circle's floor (DuelField3D.MAT
+## square, at 0) or the field round it (duel_height, its mesh 3 cm down).
+static func _duel_snow_at(x: float, z: float) -> float:
+	var half := DuelField3D.MAT * 0.5
+	if absf(x) < half and absf(z) < half:
+		return 0.0
+	return duel_height(x, z) - 0.03
+
+
+## A hound's print in snow, for _pack_tracks: the heel pad and four toes
+## ahead of it (the top of the picture is the way it went), each a soft
+## dent, in a little wider dimple of trodden snow.
+static var _paw_tex: ImageTexture
+
+static func _paw_texture() -> ImageTexture:
+	if _paw_tex != null:
+		return _paw_tex
+	var sz := 64
+	var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	# [centre x, centre y, radius x, radius y, depth]: the heel pad, the toes
+	var blobs := [[32.0, 40.0, 11.0, 9.0, 1.0], [21.0, 24.0, 5.2, 6.4, 0.9], [28.5, 16.0, 5.0, 6.4, 0.95],
+		[35.5, 16.0, 5.0, 6.4, 0.95], [43.0, 24.0, 5.2, 6.4, 0.9]]
+	for y in sz:
+		for x in sz:
+			var a := 0.0
+			for bl in blobs:
+				var dx := (float(x) + 0.5 - float(bl[0])) / float(bl[2])
+				var dy := (float(y) + 0.5 - float(bl[1])) / float(bl[3])
+				var d := sqrt(dx * dx + dy * dy)
+				a = maxf(a, float(bl[4]) * (1.0 - smoothstep(0.65, 1.15, d)))
+			# (the trodden dimple the whole foot made)
+			var ox := (float(x) + 0.5 - 32.0) / 22.0
+			var oy := (float(y) + 0.5 - 30.0) / 26.0
+			var dimple := 0.28 * (1.0 - smoothstep(0.6, 1.0, sqrt(ox * ox + oy * oy)))
+			a = maxf(a, dimple)
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	img.generate_mipmaps()
+	_paw_tex = ImageTexture.create_from_image(img)
+	return _paw_tex
 
 
 ## The rest of the hunter's pack, out in the dark behind it: `n` more pairs
@@ -2115,13 +2356,13 @@ func _pack_eyes(f: DuelField3D, n: int) -> void:
 ## The rest of the pack's eyes opening along the dunes behind the hunter as
 ## the duel's first shot comes down (29 November, Gary's yes to "Have the
 ## pack's eyes open along the ridge during the new opening shot"): RIDGE_EYES
-## pairs (by Gfx.level()) on the crests RIDGE_DIST out behind it, across
+## pairs (by Gfx.level()) on the crest of the ridge behind it (duel_ridge,
+## 30 November; on the dunes 15.5 to 20 m out until then), across
 ## RIDGE_ARC degrees, opening one after another from the middle outwards
 ## between RIDGE_FROM and RIDGE_TO s into the shot, big enough to be seen
 ## from up there (RIM_EYES_SIZE, narrowed), a low growl among them. They
 ## join the pack's others (_eyes): the light puts them out at the end.
 const RIDGE_EYES := [6, 8, 10]
-const RIDGE_DIST := [15.5, 20.0]
 const RIDGE_ARC := 62.0
 const RIDGE_FROM := 0.7
 const RIDGE_TO := 2.6
@@ -2135,14 +2376,12 @@ func _ridge_eyes(f: DuelField3D) -> void:
 		# from the middle out, left and right in turn
 		var k := (float((i + 1) / 2) / float(maxi(1, n / 2))) * (1.0 if i % 2 == 0 else -1.0)
 		var ang := deg_to_rad(k * RIDGE_ARC + _rng.randf_range(-4.0, 4.0))
-		var dist := _rng.randf_range(float(RIDGE_DIST[0]), float(RIDGE_DIST[1]))
-		var p := Vector3(sin(ang) * dist, 0.0, -cos(ang) * dist - 1.5)
-		# (on the crest round it, not in a hollow: the highest of the snow near)
-		var top := duel_height(p.x, p.z)
-		for j in 6:
-			var a := TAU * j / 6.0
-			top = maxf(top, duel_height(p.x + cos(a) * 1.2, p.z + sin(a) * 1.2))
-		p.y = top + _rng.randf_range(0.45, 0.7)
+		# (30 November: on the ridge's crest itself, duel_ridge, against the
+		# sky behind it; a little back off the edge, as a wary animal looks)
+		var p := ridge_point(ang)
+		var back := Vector3(sin(ang), 0.0, -cos(ang)) * _rng.randf_range(0.2, 0.9)
+		p += back
+		p.y = maxf(p.y, duel_height(p.x, p.z)) + _rng.randf_range(0.45, 0.6)
 		var delay := lerpf(RIDGE_FROM, RIDGE_TO, absf(k)) + _rng.randf_range(0.0, 0.15)
 		_eyes.append(_eye_pair(f.world, p, -p, delay, RIM_EYES_SIZE, RIM_EYES_SQUINT))
 		ridge_eyes += 1
@@ -7401,6 +7640,7 @@ func _build_spires() -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 77
 	var feet: Array = []   # (29 November: for the drifts at their feet and the snow off their points)
+	_plume_mats.clear()   # (a Night of the White Sky's own, not a last one's)
 	var n: int = [40, 64, 90][clampi(quality, 0, 2)]
 	for i in n:
 		var ang := r.randf() * TAU
@@ -7465,7 +7705,7 @@ var _spindrift: Array = []        # the walk's (hushed with its storm, _storm_to
 var _duel_spindrift: Array = []   # the duel's (with the duel's, _duel_storm_to)
 ## The duel's drifts are bigger than the walk's: its crystals are seen from
 ## far off (26 to 50 m), and no one walks among them.
-const DUEL_DRIFT_K := 1.6
+const DUEL_DRIFT_K := 1.25
 
 func _drifts_and_spindrift(parent: Node3D, feet: Array, mat: Material, hf: Callable, centre: Vector3, walked := false, size_k := 1.0) -> void:
 	if feet.is_empty():
@@ -7513,7 +7753,9 @@ func _drifts_and_spindrift(parent: Node3D, feet: Array, mat: Material, hf: Calla
 	mi.material_override = mat
 	# (their own shade on their lee, where the light lies low across the
 	# snow: what shows a bank from far off)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if quality >= 1 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# (30 November: not the duel's: its light is low behind the pack, towards
+	# the camera, and their shade lay towards every shot as dark pools)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if quality >= 1 and walked else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 1.0
 	parent.add_child(mi)
 	drifts += feet.size()
@@ -7530,7 +7772,7 @@ func _drifts_and_spindrift(parent: Node3D, feet: Array, mat: Material, hf: Calla
 func _spindrift_at(parent: Node3D, tip: Vector3, hgt: float) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
 	p.name = "Spindrift"
-	p.amount = int([36, 56, 80][clampi(quality, 0, 2)])
+	p.amount = int([44, 68, 96][clampi(quality, 0, 2)])
 	p.lifetime = 3.0
 	p.preprocess = 3.0
 	p.visibility_aabb = AABB(Vector3(-hgt, -hgt, -hgt), Vector3(hgt, hgt, hgt) * 2.0)
@@ -7570,7 +7812,7 @@ func _spindrift_at(parent: Node3D, tip: Vector3, hgt: float) -> GPUParticles3D:
 	pm.scale_curve = sct
 	p.process_material = pm
 	var q := QuadMesh.new()
-	q.size = Vector2.ONE * (0.6 + hgt * 0.06)
+	q.size = Vector2.ONE * (0.8 + hgt * 0.075)
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -7578,8 +7820,11 @@ func _spindrift_at(parent: Node3D, tip: Vector3, hgt: float) -> GPUParticles3D:
 	m.billboard_keep_scale = true
 	m.vertex_color_use_as_albedo = true
 	m.albedo_texture = ShardSet.soft_tex()
-	m.albedo_color = Color(0.86, 0.9, 1.0, 0.16)
 	m.disable_receive_shadows = true
+	# (30 November) lit by the torn sky once it's open (ice_sky): each plume
+	# its own of the sky's colours, as each of the ice's facets is
+	_plume_mats.append([m, PLUME_TINTS[_plume_mats.size() % PLUME_TINTS.size()]])
+	_plume_lit(m, PLUME_TINTS[(_plume_mats.size() - 1) % PLUME_TINTS.size()], _ice_sky)
 	q.material = m
 	p.draw_pass_1 = q
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -7587,6 +7832,25 @@ func _spindrift_at(parent: Node3D, tip: Vector3, hgt: float) -> GPUParticles3D:
 	parent.add_child(p)
 	p.emitting = true
 	return p
+
+
+## The snow off the crystals' points lit by the torn sky (30 November,
+## Gary's yes to "Let the blowing snow catch the light when the sky tears
+## open, so it glows over the crystals"): night-pale until the tear, then,
+## as the sky opens (ice_sky, with the ice), each plume takes one of the
+## sky's colours (its violet, teal or gold, as the ice's facets do: ICE),
+## washed with its light, and glows (PLUME_GLOW: over the picture's glow
+## threshold at the heart of each wisp) and thickens a little.
+const PLUME_NIGHT := Color(0.86, 0.9, 1.0, 0.16)
+const PLUME_TINTS := [Color(0.15, 0.85, 0.95), Color(0.55, 0.25, 1.0), Color(0.15, 0.85, 0.95), Color(1.0, 0.75, 0.3)]
+const PLUME_GLOW := 1.3
+const PLUME_TORN_A := 0.13
+static var _plume_mats: Array = []   # [material, its tint]
+
+static func _plume_lit(m: StandardMaterial3D, tint: Color, k: float) -> void:
+	var c := Color(1, 1, 1).lerp(tint, 0.45) * PLUME_GLOW
+	var lit := Color(c.r, c.g, c.b, PLUME_TORN_A)
+	m.albedo_color = PLUME_NIGHT.lerp(lit, clampf(k, 0.0, 1.0))
 
 
 ## How many crystals have a drift at their feet (the tests read it).
@@ -7694,6 +7958,8 @@ static func ice_sky(k: float) -> void:
 	_ice_sky = k
 	for key in _ice_mats:
 		(_ice_mats[key] as ShaderMaterial).set_shader_parameter("sky_k", k)
+	for pl in _plume_mats:
+		_plume_lit(pl[0], pl[1], k)   # (30 November: the snow off their points with them)
 
 
 ## A cluster of ice crystals, its foot at the origin, `hgt` tall: a prism of

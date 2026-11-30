@@ -968,6 +968,9 @@ void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn0 = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	fresh = clamp(1.0 - COLOR.a, 0.0, 1.0);
+	// (30 November) a drift's light goes softly round it, as deep snow's
+	// does, not dark on the side away from the light like a rock
+	wn0 = normalize(mix(wn0, vec3(0.0, 1.0, 0.0), fresh * 0.45));
 }
 float hgt(vec2 p, vec2 a) {
 	return texture(drift, p * 0.023).r * 0.55 + texture(drift, vec2(a.x * 0.011, a.y * 0.052)).b * 0.42;

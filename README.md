@@ -3566,6 +3566,43 @@ Checked: see the handover (`docs/handover/2026-11-29.md`).
 `tests/white_sky_test.gd` now checks all three (eyes, drifts and plumes,
 the seal heard).
 
+**30 November, the next yeses ("1-4 yes"):**
+
+- **1. A ridge behind the hunter** (`duel_ridge`, part of `duel_height`): a
+  long bank of snow curving round the back of the Circle, its crest about
+  `RIDGE_R` (23 m) out from the middle of the pack's side and about
+  `RIDGE_H` (3.4 m) high, lower and higher along it (`ridge_crest`,
+  `ridge_top`), rising over `RIDGE_FRONT` (11 m) on the Circle's side and
+  falling away behind, fading out round the sides. Every shot of the duel
+  looks the hunter's way, so it's the skyline behind the pack. The pack's
+  eyes in the opening now open along its crest (`ridge_point`). The duel's
+  snow casts no shadow of its own now: the duel's light is low behind the
+  pack, and the ridge laid its whole face in a black pool of its own shade.
+- **2. Three great crystals nearer the Circle** (`NEAR_ICE`, in
+  `_ice_round_duel`): 13 to 17 m tall, on the ridge's slope behind the
+  pack's flanks, in the opening shot's picture and framing the hunter in the
+  low shots, with their drifts and plumes. The duel's drifts are now
+  `DUEL_DRIFT_K` 1.25 times the walk's and cast no shade (theirs lay towards
+  every shot as dark pools); the snow shader turns a drift's light softly
+  round it (`fresh` leans its normal up), so its far side isn't dark like a
+  rock.
+- **3. The pack's tracks** (`_pack_tracks`, from `_dress_duel`): a line of
+  pawprints from the ridge's crest down to each of the pack's three places,
+  a hound's trot (one before the other, a little to either side, `PAW_STEP`
+  apart), bowed, round the hunter, stopping short of where each stands; each
+  print a dent in the snow (`_paw_texture`: heel pad, four toes, the trodden
+  dimple), on the Circle's floor or the snow round it (`_duel_snow_at`), one
+  MultiMesh. `pack_prints` for the tests.
+- **4. The blowing snow lit by the torn sky** (`_plume_mats`, `_plume_lit`,
+  from `ice_sky`): night-pale until the tear, then each plume takes one of
+  the sky's colours (`PLUME_TINTS`: teal, violet, teal, gold, as the ice's
+  facets do), washed with its light and just over the glow threshold
+  (`PLUME_GLOW`), on the walk as the sky opens and in the duel from the
+  start. The wisps are bigger and more of them, so the lit plume is a veil,
+  not a string of beads.
+
+`tests/white_sky_test.gd` checks the ridge, the prints and the lit plumes.
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it
