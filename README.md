@@ -3381,6 +3381,32 @@ yes 6 yes 7 no 8 yes" (7, frost left on Bram's sleeve, is his no).
   and both hands to her mouth; then down a little onto her heels with her
   hands together under her chin while she watches it go round her head.
 
+### The Dreamfox's glow, and its own move for each of its moves (30 November)
+
+Gary: "1 yes 2 no 3 yes" (the Dreamfox a fainter version of the Veilfox's
+glow; the baby's eyes left open; a bite for Psy Nip and its sleep spell for
+Hypnotic Gaze).
+
+- **1. Its glow**: `tools/add_glow.py ... veil --factor 0.3` (the Veilfox's
+  is 0.5): the lilac tips and edges of its two tails, 10% of it, nothing on
+  its body or face. `DuelField3D.FLARE` 1.0 (the Veilfox 1.8): it breathes
+  faintly at rest and lights up as it strikes, with pale pink-lilac
+  `FLARE_SPARKS`. No lit outline (no `GLOW_TINT`, the Veilfox has one) and no
+  flare sound, so it stays the fainter of the two.
+- **3. A clip for each move** (`DuelField3D.MOVE_CLIPS`, `move_clip`;
+  `play_clip`'s new `own`; `DuelScreen._clip` and `fx_attack` pass the move's
+  name): Psy Nip plays its own `bite` (it draws its head back, then snaps it
+  forward 5 cm at half a second), Hypnotic Gaze its `sleep_spell` (its tails
+  rise and curl over its back and hold, 2.5 s). Both kept from his 76 in
+  the model (now eleven clips); anything else, and any card standing in on
+  its model, plays `attack` as before. An attack's flare goes with either.
+  `totem_peek ... strike move:<i>` films a move's own clip.
+
+Checked: the glow map laid on the model (tails only); `totem_peek
+strike_theirs move:0` and `move:1` (the bite and the spell on the field,
+facing the camera, the tips flaring); each move finds its clip in the model;
+`white_sky_test` headless (PASS), `phase_c_test` (PASS).
+
 ### Gary's files of 30 November: the Dreamfox remade, the child's bundle remade, Morrowen's 0005
 
 Gary: "here are some of the files needed": `Dreamfox_new_model.glb`,

@@ -1344,6 +1344,10 @@ const FLARE := {"glyph_warden": 2.0, "scrivener": 2.0, "loomwarden": 2.6, "unspe
 	# (28 November, Gary's yes: the Veilfox's four veils glow, as on its card;
 	# tools/add_glow.py veil)
 	"veilfox": 1.8,
+	# (30 November, Gary's yes: the Dreamfox, the Veilfox's young form, a
+	# fainter glow on the lilac tips of its two tails: add_glow.py veil at
+	# 0.3 where the Veilfox's is 0.5, and no lit outline)
+	"dreamfox": 1.0,
 	# (28 November, night, Gary's yes: the Blazehound's mane, tail and cracks,
 	# its glow map from split_creature.py --glow, flare as it lunges; then the
 	# Infernal Warg's white-hot mane and tail and the Cinderpup's flames, so the
@@ -1398,7 +1402,7 @@ const GLOW_TINT := {"scrivener": Color(0.5, 0.72, 1.0), "loomwarden": Color(1.0,
 ## sparks each throws up as it strikes, in its own light:
 const FLARE_SPARKS := {"glyph_warden": Color(0.62, 0.45, 1.0), "scrivener": Color(0.6, 0.78, 1.0),
 	"loomwarden": Color(0.95, 0.88, 0.62), "unspent_hour": Color(0.82, 0.76, 1.0), "weft_serpent": Color(0.72, 0.84, 1.0),
-	"veilfox": Color(0.92, 0.72, 1.0), "blazehound": Color(1.0, 0.58, 0.18),
+	"veilfox": Color(0.92, 0.72, 1.0), "dreamfox": Color(0.97, 0.78, 1.0), "blazehound": Color(1.0, 0.58, 0.18),
 	"infernal_warg": Color(1.0, 0.82, 0.52), "cinderpup": Color(1.0, 0.62, 0.22)}
 ## Those that stand in a ring of their own glyphs (the Warden's markings are
 ## on its front only).
@@ -1991,15 +1995,31 @@ func summon_away(speed: float = 1.0) -> void:
 	holder.queue_free()
 
 
+## A move with a clip of its own on its Totem's model, by card and move name
+## (30 November, Gary's yes: the Dreamfox made every move with the same
+## spring; now it nips with its bite for Psy Nip, the head drawn back and
+## snapped forward, and holds its sleep spell for Hypnotic Gaze, its tails
+## raised and swaying, both from his own clips). The rest play `attack`.
+const MOVE_CLIPS := {"dreamfox": {"Psy Nip": "bite", "Hypnotic Gaze": "sleep_spell"}}
+
+
+static func move_clip(card_id: String, move_name: String) -> String:
+	return String((MOVE_CLIPS.get(card_id, {}) as Dictionary).get(move_name, ""))
+
+
 ## Plays a clip on a slot's model (no-op without a model). Returns the clip's
-## length in seconds, or 0.
-func play_clip(side: int, slot: int, want: String, speed_scale: float = 1.0) -> float:
+## length in seconds, or 0. `own`: a clip of the model's own to play instead
+## when it has it (MOVE_CLIPS), as the `want` it stands for (an attack's
+## flare goes with it).
+func play_clip(side: int, slot: int, want: String, speed_scale: float = 1.0, own: String = "") -> float:
 	var s: Slot = slots[side][slot]
 	if s.anim == null:
 		if want == "attack" and glow_of(s.card_id) > 0.0 and s.model != null:
 			_flare(s, 1.0)   # (the Lantern Moth has no rig to strike with: it still lights up)
 		return 0.0
 	var nm := _clip_name(s, want)
+	if own != "" and s.anim.has_animation(own):
+		nm = own
 	if nm == "":
 		if want == "attack" and glow_of(s.card_id) > 0.0 and s.model != null:
 			_flare(s, 1.0)   # (no clip to strike with: it still lights up)

@@ -6,7 +6,8 @@ extends Node
 ##       res://tests/totem_peek.tscn -- <out_dir> <your ids, comma-separated> <their ids> [arena] [strike]
 ## strike (12 November): your middle Totem plays its attack clip, a still
 ## every fifth of a second through it (the Glyph Warden's markings flare);
-## strike_theirs: theirs, which faces the camera.
+## strike_theirs: theirs, which faces the camera. move:<i> (30 November):
+## its move i's own clip, when DuelField3D.MOVE_CLIPS gives it one.
 ## where (29 November, Gary: "Middle card in the duel is up in the air"):
 ## prints where each model stands against its slot (its origin, the middle
 ## of what's drawn of it, its lowest and highest points: a model whose file
@@ -80,11 +81,24 @@ func _ready() -> void:
 		var toward := Vector3(0, 0, 1) if side == 1 else Vector3(0, 0, -1)
 		ds.field.cam_shot(foot + toward * 3.2 + Vector3(0.6, h + 0.9, 0), foot + Vector3(0, h * 0.5, 0), 0.0, 55.0, true)
 		await get_tree().create_timer(1.2).timeout
-		var secs := ds.field.play_clip(side, 1, "attack")
+		# (30 November) `move:<i>`: its move i's own clip when it has one
+		# (DuelField3D.MOVE_CLIPS: the Dreamfox's bite and sleep spell)
+		var own := ""
+		var tag := ""
+		for arg in a:
+			if String(arg).begins_with("move:"):
+				var mi := int(String(arg).substr(5))
+				var cid: String = ds.field.slots[side][1].card_id
+				var mvs: Array = DuelCards.CARDS.get(cid, {}).get("moves", [])
+				if mi < mvs.size():
+					own = DuelField3D.move_clip(cid, String(mvs[mi].get("name", "")))
+					tag = "m%d_" % mi
+					print("TOTEM PEEK: %s's move %d, %s: clip %s" % [cid, mi, String(mvs[mi].get("name", "")), own if own != "" else "attack"])
+		var secs := ds.field.play_clip(side, 1, "attack", 1.0, own)
 		var n := 0
 		while n * 0.2 <= secs + 0.6:
 			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png(out + "/peek_strike_%02d.png" % n)
+			get_viewport().get_texture().get_image().save_png(out + "/peek_strike_%s%02d.png" % [tag, n])
 			await get_tree().create_timer(0.2).timeout
 			n += 1
 	print("TOTEM PEEK: saved")

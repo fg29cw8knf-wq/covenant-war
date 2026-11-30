@@ -3027,10 +3027,10 @@ func _foot3(t: DuelTotem) -> Vector3:
 
 
 ## Plays a model clip on a Totem's slot (nothing happens for cut-outs).
-func _clip(t: DuelTotem, want: String, speed_scale: float = 1.0) -> float:
+func _clip(t: DuelTotem, want: String, speed_scale: float = 1.0, own: String = "") -> float:
 	if field == null or t == null:
 		return 0.0
-	return field.play_clip(t.owner, t.slot, want, speed_scale)
+	return field.play_clip(t.owner, t.slot, want, speed_scale, own)
 
 
 ## Where Life damage numbers pop: just right of the Life plate.
@@ -4246,7 +4246,8 @@ func fx_attack(t: DuelTotem, i: int, target) -> void:
 		"all": t.move_target(i) == "all_foes"}
 	sfx.play("attack_charge")
 	_cry(t, "attack", CRY_AFTER_CHARGE)
-	_strike["clip_len"] = _clip(t, "attack", speed)
+	# (30 November: a move with a clip of its own plays that, DuelField3D.MOVE_CLIPS)
+	_strike["clip_len"] = _clip(t, "attack", speed, DuelField3D.move_clip(t.id(), String(mv.get("name", ""))))
 	var hostile: bool = (target is DuelTotem and target.owner != t.owner) or (target is String and target == DuelGame.LIFE) or bool(_strike.all)
 	if field != null:
 		var aim: Vector3 = _body3(target) if target is DuelTotem else (field.life_world(1 - t.owner) if (target is String and target == DuelGame.LIFE) else _body3(t))
