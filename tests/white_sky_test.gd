@@ -622,6 +622,24 @@ func _third_pass(skipped: bool) -> bool:
 				lit += 1
 		if WhiteSky._ice_sky > 0.9 and lit == 0:
 			fails.append("the snow off the crystals' points isn't lit by the open sky")
+		# (30 November, Gary's yeses) the hound on the ridge, the ridge's eyes
+		# put out in turn by the Last Page's light, the look up at the lit
+		# snow at the calling, Bram's own tracks into the Circle
+		print("white_sky_test: %d hounds along the ridge; %d of its eyes put out in turn; %d looks up at the lit snow; %d of Bram's prints into the Circle" % [m.prowls, m.ridge_out, m.plume_looks, m.bram_prints])
+		if m.prowls < 1:
+			fails.append("no hound came along the ridge")
+		if m.ridge_out < m.ridge_eyes:
+			fails.append("only %d of the ridge's %d eyes were put out in turn" % [m.ridge_out, m.ridge_eyes])
+		if m.page_called and m.plume_looks < 1:
+			fails.append("the calling didn't look up at the lit snow")
+		if not m.plume_seen.is_empty():
+			print("white_sky_test: the look up %s: the plume at %s in its picture, the light at %s" % [str(m.plume_seen[2]), str(m.plume_seen[0]), str(m.plume_seen[1])])
+			for v in m.plume_seen.slice(0, 2):
+				var sv: Vector3 = v
+				if sv.z <= 0.0 or absf(sv.x) > 1.7 or absf(sv.y) > 0.95:
+					fails.append("the look up at the lit snow lost the plume or the light (%s)" % str(sv))
+		if m.bram_prints < 20:
+			fails.append("too few of Bram's prints into the Circle (%d)" % m.bram_prints)
 		# (18 November) Gary's own sounds for it, where he has made them: his
 		# light_wave as the light rolls out, his hunter_burn as the hunter
 		# goes, and his end music from the blow

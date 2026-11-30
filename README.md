@@ -3603,6 +3603,39 @@ the seal heard).
 
 `tests/white_sky_test.gd` checks the ridge, the prints and the lit plumes.
 
+**30 November, later ("1-4 yes" again):**
+
+- **1. A hound along the ridge now and then** (`_prowl`, from `_duel`):
+  `PROWL_FIRST` (9 s) into the duel, then every `PROWL_EVERY` (24 to 36 s),
+  a hound comes up over the crest from behind, walks a stretch of it
+  (`PROWL_ARC`, at `PROWL_SPEED`) and goes back down behind
+  (`_ridge_walk_at`): the River Hound's own walk (`PROWL_MODEL`), as dark as
+  the night (`PROWL_COL`), `PROWL_TALL` high, against the torn sky. Its walk
+  plays only while it's up there (`_prowler_walks`), and it's freed when the
+  duel's end is done with it (`_prowler_gone`: left playing, it left things
+  behind at exit). Not once the end has begun; if it's up there then, it
+  stops and stands, and the Last Page's light takes it to smoke.
+- **2. The ridge's eyes go out one after another** (`_put_out_eyes`): when
+  the Last Page's light reaches the crest, its eyes (`_ridge_eyes`, tagged
+  `ridge_ang`) go out in turn from the middle outwards (`RIDGE_OUT_STEP`
+  apart), each opening wide against the light for a blink first, three of
+  them whimpering far off. `ridge_out` for the tests.
+- **3. The look up at the lit snow at the calling** (`_call_the_page`): as
+  the page's light goes up and the sky answers, the plumes off the great
+  crystals flare in the sky's colours (`_plume_flare`, `PLUME_FLARE`, through
+  `_plume_boost`), and the camera's look up the light swings to take in the
+  nearest plume with it (`_plume_up`: the light and the plume both in the
+  picture, the lens widened to hold them). `plume_looks`, `plume_seen` for
+  the tests.
+- **4. Bram's own tracks into the Circle** (`_bram_tracks`, from
+  `_dress_duel`): one line of his boot prints (the walk's `ShardSet.PRINT`,
+  deeper here) from far back behind him (`BRAM_TRACK_FROM`, out of every
+  shot) in a long easy curve to a step behind where he stands, at a tired
+  man's stride (`BRAM_STRIDE`). `bram_prints` for the tests.
+
+`tests/white_sky_test.gd` checks all four (the look up's plume and light
+both in its picture).
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

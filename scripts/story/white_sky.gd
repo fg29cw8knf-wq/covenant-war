@@ -2184,6 +2184,7 @@ func _dress_duel(f: DuelField3D) -> void:
 		f.material = f._punch_mat
 	_ice_round_duel(f)
 	_pack_tracks(f)
+	_bram_tracks(f)
 	_pack_eyes(f, EYES_FIRST)
 
 
@@ -2296,6 +2297,76 @@ func _pack_tracks(f: DuelField3D) -> void:
 	pack_prints = xs.size()
 
 
+## Bram's own tracks into the Circle (30 November, Gary's yes to "Bram's
+## own footprints lead into the Circle behind him, from the way he came"):
+## one line of his boot prints (ShardSet.PRINT, the walk's own) from far
+## back behind him (BRAM_TRACK_FROM, out of every shot's picture) in a long
+## easy curve to a step behind where he stands: a tired man's stride
+## (BRAM_STRIDE), his feet a little apart. `bram_prints` for the tests.
+const BRAM_TRACK_FROM := Vector3(4.0, 0.0, 36.0)
+const BRAM_STRIDE := 0.68
+var bram_prints := 0
+
+func _bram_tracks(f: DuelField3D) -> void:
+	if f == null or not is_instance_valid(f) or f.world == null:
+		return
+	var r := RandomNumberGenerator.new()
+	r.seed = 61
+	var to := BRAM_AT + Vector3(0.04, 0.0, 0.5)
+	var from := BRAM_TRACK_FROM
+	var ctrl := (from + to) * 0.5 + Vector3(-2.6, 0.0, 0.0)
+	var pts: PackedVector3Array = []
+	for j in 241:
+		var t := float(j) / 240.0
+		pts.append(from.lerp(ctrl, t).lerp(ctrl.lerp(to, t), t))
+	var xs: Array = []
+	var run := 0.0
+	var next := 0.0
+	var left := true
+	for j in range(1, pts.size()):
+		var a: Vector3 = pts[j - 1]
+		var b: Vector3 = pts[j]
+		run += Vector2(b.x - a.x, b.z - a.z).length()
+		if run < next:
+			continue
+		var dir := Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
+		var side := Vector3(-dir.z, 0.0, dir.x)
+		var c := b + side * (0.13 if left else -0.13) + dir * r.randf_range(-0.03, 0.03)
+		left = not left
+		next = run + BRAM_STRIDE * r.randf_range(0.93, 1.07)
+		var y := _duel_snow_at(c.x, c.z)
+		var e := 0.25
+		var up := Vector3(_duel_snow_at(c.x - e, c.z) - _duel_snow_at(c.x + e, c.z), 2.0 * e, _duel_snow_at(c.x, c.z - e) - _duel_snow_at(c.x, c.z + e)).normalized()
+		var fwd := (dir - up * dir.dot(up)).normalized().rotated(up, r.randf_range(-0.1, 0.1) + (0.08 if left else -0.08))
+		var sd := up.cross(fwd).normalized()
+		xs.append(Transform3D(Basis(sd, up, fwd), Vector3(c.x, y, c.z) + up * 0.025))
+	if xs.is_empty():
+		return
+	var q := QuadMesh.new()
+	q.size = ShardSet.Prints.SIZE
+	q.orientation = PlaneMesh.FACE_Y
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = q
+	mm.instance_count = xs.size()
+	for i in xs.size():
+		mm.set_instance_transform(i, xs[i])
+	var sh := Shader.new()
+	# (deeper than the walk's: the duel's snow is darker, and they're seen
+	# from further off)
+	sh.code = ShardSet.PRINT.replace("* 0.72;", "* 0.95;").replace("vec3(0.42, 0.5, 0.7)", "vec3(0.3, 0.37, 0.6)")
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("life", 1.0e9)   # (they stay: no fading as the walk's do)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "BramTracks"
+	mmi.multimesh = mm
+	mmi.material_override = m
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	f.world.add_child(mmi)
+	bram_prints = xs.size()
+
+
 ## The snow's top in the duel at (x, z): the Circle's floor (DuelField3D.MAT
 ## square, at 0) or the field round it (duel_height, its mesh 3 cm down).
 static func _duel_snow_at(x: float, z: float) -> float:
@@ -2335,6 +2406,149 @@ static func _paw_texture() -> ImageTexture:
 	img.generate_mipmaps()
 	_paw_tex = ImageTexture.create_from_image(img)
 	return _paw_tex
+
+
+## A hound of the pack padding along the ridge (30 November, Gary's yes to
+## "Now and then during the duel, a hound's dark shape pads along the ridge
+## against the sky"): PROWL_FIRST s into the duel, then every PROWL_EVERY
+## (give or take), one comes up over the crest from behind, walks along it
+## for a stretch (PROWL_ARC radians of it, at PROWL_SPEED) and goes back
+## down behind it, a shape as dark as the night against the torn sky behind
+## (the River Hound's own walk: PROWL_MODEL). Not once the end has begun
+## (_finale); the Last Page's light takes it if it's up there then
+## (_put_out_eyes). `prowls` for the tests.
+const PROWL_MODEL := "res://assets/models/creatures/river_hound.glb"
+const PROWL_FIRST := 9.0
+const PROWL_EVERY := [24.0, 36.0]
+const PROWL_ARC := [0.55, 0.85]
+const PROWL_SPEED := 1.15
+const PROWL_TALL := 1.3
+const PROWL_COL := Color(0.02, 0.025, 0.045)
+var prowls := 0
+var _prowler: Node3D
+
+func _make_prowler(f: DuelField3D) -> Node3D:
+	if not ResourceLoader.exists(PROWL_MODEL):
+		return null
+	var ps := load(PROWL_MODEL) as PackedScene
+	if ps == null:
+		return null
+	var inst := ps.instantiate() as Node3D
+	if inst == null:
+		return null
+	var dark := StandardMaterial3D.new()
+	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark.albedo_color = PROWL_COL
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).material_override = dark
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var holder := Node3D.new()
+	holder.name = "RidgeHound"
+	holder.add_child(inst)
+	var bb := DuelField3D._merged_aabb(inst)
+	if bb.size.y > 0.01:
+		var k := PROWL_TALL / bb.size.y
+		inst.scale = Vector3.ONE * k
+		inst.position = Vector3(-(bb.position.x + bb.size.x * 0.5) * k, -bb.position.y * k, -(bb.position.z + bb.size.z * 0.5) * k)
+	holder.visible = false
+	f.world.add_child(holder)
+	for ap in inst.find_children("*", "AnimationPlayer", true, false):
+		var an := ap as AnimationPlayer
+		if an.has_animation("walk"):
+			an.get_animation("walk").loop_mode = Animation.LOOP_LINEAR
+			_prowl_anim = an
+		break
+	return holder
+
+
+## The hound's walk on while it's up there, off while it's not; and gone
+## for good when the duel's end has done with it.
+var _prowl_anim: AnimationPlayer
+
+func _prowler_walks(on: bool) -> void:
+	if _prowl_anim == null or not is_instance_valid(_prowl_anim):
+		return
+	if on:
+		_prowl_anim.play("walk")
+	else:
+		_prowl_anim.stop()
+
+
+func _prowler_gone() -> void:
+	_prowler_walks(false)
+	if _prowler != null and is_instance_valid(_prowler):
+		_prowler.queue_free()
+	_prowler = null
+	_prowl_anim = null
+
+
+func _prowl(f: DuelField3D) -> void:
+	if f == null or not is_instance_valid(f) or f.world == null:
+		return
+	_prowler = _make_prowler(f)
+	if _prowler == null:
+		return
+	var wait := PROWL_FIRST
+	var from_left := _rng.randf() < 0.5
+	while true:
+		# (a frame at a time, not one long timer: it lets go as soon as the
+		# duel's end begins, and leaves nothing waiting once the night's over)
+		var waited := 0.0
+		while waited < wait:
+			await get_tree().process_frame
+			if _skipping or _finale_on or f != _dir_f or not is_instance_valid(f) or not is_instance_valid(_prowler):
+				_prowler_gone()
+				return
+			waited += get_process_delta_time()
+		var arc := _rng.randf_range(float(PROWL_ARC[0]), float(PROWL_ARC[1]))
+		var mid := _rng.randf_range(-0.55, 0.55)
+		var a0 := clampf(mid - arc * 0.5, -1.05, 1.05)
+		var a1 := clampf(mid + arc * 0.5, -1.05, 1.05)
+		if not from_left:
+			var sw := a0
+			a0 = a1
+			a1 = sw
+		from_left = not from_left
+		prowls += 1
+		var secs := absf(a1 - a0) * RIDGE_R / PROWL_SPEED
+		_prowler.visible = true
+		_prowler_walks(true)
+		var t := 0.0
+		var last := _ridge_walk_at(a0, 0.0)
+		while t < secs:
+			if _skipping or not is_instance_valid(f) or not is_instance_valid(_prowler) or not _prowler.visible:
+				if not _finale_on:
+					_prowler_gone()
+				return
+			if _finale_on:
+				break   # (it stands where it is: the light will take it)
+			t += get_process_delta_time()
+			var u := clampf(t / secs, 0.0, 1.0)
+			var at := _ridge_walk_at(lerpf(a0, a1, u), u)
+			var way := at - last
+			way.y = 0.0
+			if way.length() > 0.0005:
+				_prowler.rotation.y = lerp_angle(_prowler.rotation.y, atan2(way.x, way.z), 0.2)
+			_prowler.position = at
+			last = at
+			await get_tree().process_frame
+		if _finale_on:
+			_prowler_walks(false)   # (it stops and stands, looking down at the Circle, as the end begins)
+			return
+		_prowler.visible = false
+		_prowler_walks(false)
+		wait = _rng.randf_range(float(PROWL_EVERY[0]), float(PROWL_EVERY[1]))
+
+
+## Where the hound on the ridge is at `ang` along it, `u` of the way along:
+## up over the crest from behind at the start, along it, and back down
+## behind it at the end.
+func _ridge_walk_at(ang: float, u: float) -> Vector3:
+	var behind := 2.6 * (1.0 - smoothstep(0.0, 0.16, u)) + 2.6 * smoothstep(0.84, 1.0, u)
+	var r := ridge_crest(ang) + behind
+	var x := RIDGE_FROM_C.x + sin(ang) * r
+	var z := RIDGE_FROM_C.y - cos(ang) * r
+	return Vector3(x, duel_height(x, z) - 0.03, z)
 
 
 ## The rest of the hunter's pack, out in the dark behind it: `n` more pairs
@@ -2383,7 +2597,9 @@ func _ridge_eyes(f: DuelField3D) -> void:
 		p += back
 		p.y = maxf(p.y, duel_height(p.x, p.z)) + _rng.randf_range(0.45, 0.6)
 		var delay := lerpf(RIDGE_FROM, RIDGE_TO, absf(k)) + _rng.randf_range(0.0, 0.15)
-		_eyes.append(_eye_pair(f.world, p, -p, delay, RIM_EYES_SIZE, RIM_EYES_SQUINT))
+		var pair := _eye_pair(f.world, p, -p, delay, RIM_EYES_SIZE, RIM_EYES_SQUINT)
+		pair.set_meta("ridge_ang", ang)   # (30 November: put out along the crest in turn, _put_out_eyes)
+		_eyes.append(pair)
 		ridge_eyes += 1
 	get_tree().create_timer(RIDGE_FROM + 0.35, false).timeout.connect(func() -> void:
 		if not _skipping:
@@ -3196,20 +3412,59 @@ func _wipe_one(f: DuelField3D, i: int) -> void:
 
 ## The pack's eyes out in the dark beyond the Circle shut as the light
 ## reaches them, each with a wisp of smoke where it was.
+##
+## (30 November, Gary's yes to "When the Last Page's light sweeps out, the
+## eyes on the ridge go out one after another") The ridge's (_ridge_eyes)
+## go out in turn along its crest, from the middle outwards both ways
+## (RIDGE_OUT_STEP apart), the light running along it: each opens wide
+## against it for a blink first, and a few whimper, far off. And the hound
+## on the ridge, if it's there (_prowl), goes to smoke with them.
+const RIDGE_OUT_STEP := 0.16
+var ridge_out := 0
+
 func _put_out_eyes(at: Vector3) -> void:
 	var f := _dir_f
+	var crest_at := 99.0
+	for e in _eyes:
+		if is_instance_valid(e) and (e as Node3D).has_meta("ridge_ang"):
+			var q := (e as Node3D).position
+			crest_at = minf(crest_at, 0.1 + Vector2(q.x - at.x, q.z - at.z).length() / FIN_WAVE_SPEED)
+	var cried := 0
 	for e in _eyes:
 		if not is_instance_valid(e):
 			continue
 		var p := (e as Node3D).position
 		var delay := 0.1 + Vector2(p.x - at.x, p.z - at.z).length() / FIN_WAVE_SPEED
 		var tw := create_tween()
-		tw.tween_interval(delay)
-		tw.tween_property(e, "scale:y", 0.01, 0.12)
+		if (e as Node3D).has_meta("ridge_ang"):
+			var a := absf(float((e as Node3D).get_meta("ridge_ang")))
+			delay = crest_at + a / deg_to_rad(RIDGE_ARC + 4.0) * RIDGE_OUT_STEP * float(RIDGE_EYES[clampi(quality, 0, 2)]) * 0.5
+			tw.tween_interval(delay)
+			var sc: Vector3 = (e as Node3D).scale
+			tw.tween_property(e, "scale", Vector3(sc.x * 1.6, maxf(sc.y, 0.6) * 1.7, sc.z * 1.6), 0.07)
+			tw.tween_property(e, "scale:y", 0.01, 0.1)
+			if cried < 3 and a > 0.25:
+				cried += 1
+				get_tree().create_timer(delay, false).timeout.connect(func() -> void:
+					if not _skipping:
+						_snd("hound_whine", _rng.randf_range(1.15, 1.35), -16.0))
+			tw.tween_callback(func() -> void: ridge_out += 1)
+		else:
+			tw.tween_interval(delay)
+			tw.tween_property(e, "scale:y", 0.01, 0.12)
 		tw.tween_callback(func() -> void:
 			if f != null and is_instance_valid(f) and is_instance_valid(e):
 				f.burst((e as Node3D).position, Color(0.8, 0.84, 0.95), int(8 * DuelField3D.fx_scale()), 1.4, 0.8, 0.12, 1.0)
 				(e as Node3D).visible = false)
+	if _prowler != null and is_instance_valid(_prowler) and _prowler.visible:
+		var pp := _prowler.position
+		var pd := 0.1 + Vector2(pp.x - at.x, pp.z - at.z).length() / FIN_WAVE_SPEED
+		get_tree().create_timer(pd, false).timeout.connect(func() -> void:
+			if f != null and is_instance_valid(f) and is_instance_valid(_prowler) and _prowler.visible:
+				f.burst(_prowler.position + Vector3(0, 0.6, 0), Color(0.8, 0.84, 0.95), int(26 * DuelField3D.fx_scale()), 2.2, 1.2, 0.14, 1.0)
+			_prowler_gone())
+	elif _prowler != null:
+		_prowler_gone()
 
 
 ## The hunter as the light reaches it: its cards torn out of its hand and
@@ -3537,6 +3792,8 @@ func _duel() -> void:
 		f.cam_shot(DUEL_OPEN_FROM[0], DUEL_OPEN_FROM[1], 0.0, float(DUEL_OPEN_FROM[2]), true)
 		f.cam_shot(SHOTS[0][0], SHOTS[0][1], DUEL_OPEN_SECS, float(SHOTS[0][2]))
 		_ridge_eyes(f)
+	if f != null:
+		_prowl(f)   # (30 November: a hound along the ridge now and then)
 	var fade := create_tween()
 	fade.tween_interval(WHITE_HOLD)
 	if _black.modulate.a > 0.5:
@@ -3770,6 +4027,18 @@ func _call_the_page(start: Array, head: Vector3) -> void:
 	_snd("rite_cast", 0.9, -1.0)
 	Haptics.kind(Haptics.BLOW)
 	var up := [back[0] + Vector3(0.0, -0.1, 0.5), over + Vector3(0.0, 9.0, -3.0), 50.0]
+	# (30 November, Gary's yes to "When Orlanthe is called, the camera looks
+	# up at the glowing snow streaming off the crystals") the sky's answer
+	# runs through the snow blowing off the great crystals' points: it flares
+	# in the sky's colours (_plume_flare), and the camera's eyes, going up
+	# the light, take in the nearest of them with it (_plume_up)
+	_plume_flare(PLUME_FLARE, LAST_PAGE_FIRST)
+	var lit := _plume_up(up[0], over + Vector3(0.0, 9.0, -3.0))
+	if not lit.is_empty():
+		up = [up[0], lit[0], lit[1]]
+		plume_looks += 1
+		# (where the plume and the light are in its picture: the tests read it)
+		plume_seen = [f.seen_from(up[0], up[1], float(up[2]), lit[2]), f.seen_from(up[0], up[1], float(up[2]), over + Vector3(0.0, 4.0, -1.0)), up]
 	if not _face_seen(up[0], up[1], float(up[2])) and not _in_the_way(up[0]):
 		f.cam_shot(up[0], up[1], LAST_PAGE_FIRST - 1.7, float(up[2]))
 	await _wait(LAST_PAGE_FIRST - 1.7)
@@ -7641,6 +7910,7 @@ func _build_spires() -> void:
 	r.seed = 77
 	var feet: Array = []   # (29 November: for the drifts at their feet and the snow off their points)
 	_plume_mats.clear()   # (a Night of the White Sky's own, not a last one's)
+	_plume_boost = 1.0
 	var n: int = [40, 64, 90][clampi(quality, 0, 2)]
 	for i in n:
 		var ang := r.randf() * TAU
@@ -7848,9 +8118,53 @@ const PLUME_TORN_A := 0.13
 static var _plume_mats: Array = []   # [material, its tint]
 
 static func _plume_lit(m: StandardMaterial3D, tint: Color, k: float) -> void:
-	var c := Color(1, 1, 1).lerp(tint, 0.45) * PLUME_GLOW
-	var lit := Color(c.r, c.g, c.b, PLUME_TORN_A)
+	var c := Color(1, 1, 1).lerp(tint, 0.45) * PLUME_GLOW * _plume_boost
+	var lit := Color(c.r, c.g, c.b, PLUME_TORN_A * minf(_plume_boost, 1.6))
 	m.albedo_color = PLUME_NIGHT.lerp(lit, clampf(k, 0.0, 1.0))
+
+
+## The plumes flaring with the sky's answer to the Last Page's calling
+## (30 November): up to `peak` times as bright for a moment, settling back
+## over `secs`.
+const PLUME_FLARE := 2.2
+static var _plume_boost := 1.0
+var plume_looks := 0
+var plume_seen: Array = []
+
+func _plume_flare(peak: float, secs: float) -> void:
+	var tw := create_tween()
+	tw.tween_method(_set_plume_boost, 1.0, peak, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_method(_set_plume_boost, peak, 1.0, maxf(0.5, secs - 0.5)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _set_plume_boost(v: float) -> void:
+	_plume_boost = v
+	for pl in _plume_mats:
+		_plume_lit(pl[0], pl[1], _ice_sky)
+
+
+## Where the camera at `pos`, looking up the light at `light`, looks so as to
+## take in the nearest great crystal's plume with it: [what it looks at, its
+## lens], or [] if none would fit (too far round from the light).
+func _plume_up(pos: Vector3, light: Vector3) -> Array:
+	var to_l := (light - pos).normalized()
+	var best: Vector3 = Vector3.INF
+	var best_a := 0.75   # (radians: further round than this and it's not with the light)
+	for sd in _duel_spindrift:
+		if not is_instance_valid(sd):
+			continue
+		var tip: Vector3 = (sd as Node3D).position
+		# (the plume's own middle, a few metres down the wind from the point)
+		var mid := tip + Vector3(ShardSet.WIND.x, 0.0, ShardSet.WIND.z).normalized() * 3.0
+		var a := to_l.angle_to((mid - pos).normalized())
+		if a < best_a:
+			best_a = a
+			best = mid
+	if best == Vector3.INF:
+		return []
+	var look := pos + (to_l + (best - pos).normalized()).normalized() * 10.0
+	var lens := clampf(rad_to_deg(best_a) * 1.25 + 26.0, 50.0, 70.0)
+	return [look, lens, best]
 
 
 ## How many crystals have a drift at their feet (the tests read it).
