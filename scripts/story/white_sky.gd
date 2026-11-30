@@ -8729,10 +8729,18 @@ func _make_baby() -> Node3D:
 		# Gary's model (4 November, Tripo3D, slimmed and laid along z by
 		# tools/slim_glb.py: head to -z, face up), about 0.5 m long, with the
 		# mark laid on the blanket at the side of the neck (28 November; over the heart until then)
+		# (30 November: his remake, Smart Mesh, one closed bundle of cream
+		# wool tied with a leather cord, a knitted cap; slim_glb.py --keep)
 		var m := (load(BABY_MODEL) as PackedScene).instantiate() as Node3D
 		root.add_child(m)
 		var aabb := DuelField3D._merged_aabb(m)
-		var k := 0.5 / maxf(0.01, maxf(aabb.size.z, maxf(aabb.size.x, aabb.size.y)))
+		# (30 November: no thicker than BABY_GIRTH across, as well as no
+		# longer than half a metre. Gary's new bundle is plumper for its
+		# length than the first, 0.29 by 0.28 m at half a metre long, and in
+		# Bram's hands and arm it went 3 to 5 cm into his coat; at the first
+		# one's girth it's 0.42 m long, still a newborn's)
+		var k := minf(0.5 / maxf(0.01, maxf(aabb.size.z, maxf(aabb.size.x, aabb.size.y))),
+			BABY_GIRTH / maxf(0.01, maxf(aabb.size.x, aabb.size.y)))
 		m.scale = Vector3.ONE * k
 		m.position = -aabb.get_center() * k
 		# (29 November, Gary: "Baby in grams hands looks all weird with lines
@@ -8884,8 +8892,14 @@ func _make_baby() -> Node3D:
 ## The bundle's lining (29 November, _make_baby): a copy of it this much of
 ## its size, just inside it, so its hairline gaps show wool. `fill_cracks`
 ## false: as it was (the tests' before).
+## (30 November: off. Gary's new bundle is one closed piece, and stills of
+## it with the lining and without are the same; it would only draw the child
+## twice. Kept for a model with open seams.)
 const BABY_LINING := 0.975
-static var fill_cracks := true
+## The most the child's bundle may be across (m): the first bundle's girth,
+## which Bram's hands and arms are set to hold (_make_baby).
+const BABY_GIRTH := 0.243
+static var fill_cracks := false
 
 ## The mark on the child's blanket: how big (m), where on the bundle (its
 ## own frame: x across, -x the child's right as it lies face up, head to -z),
@@ -8893,9 +8907,13 @@ static var fill_cracks := true
 ## the neck, just under the jaw, where the wool lies flat to within a
 ## centimetre; it was 6 cm across at (0, -0.09), seeking the flattest place
 ## down to the heart. A baby's neck is narrow: 3.6 cm.)
+## (30 November, Gary's new bundle, one closed piece, sized by BABY_GIRTH:
+## its chin is 9.5 cm from the middle, so at -0.07 the mark lay on the wool
+## under the chin, on the chest; moved up to the side of the neck under the
+## jaw, where the blanket's rolled edge comes round.)
 const MARK_ON := 0.036
-const MARK_X := -0.042
-const MARK_Z := -0.07
+const MARK_X := -0.039
+const MARK_Z := -0.084
 const MARK_LIFT := 0.0022
 static var flat_mark := false
 ## How far over the wool the mark's highest and lowest points lie (m; the
@@ -9060,6 +9078,7 @@ static func _mark_patch(m: Node3D, root: Node3D, at: Vector2, size: float, flat_
 const SNOW_LUMPS := 12
 const SNOW_FROM := -0.01
 const SNOW_TO := 0.21
+const SNOW_BUMP := 0.008
 
 func _lay_snow(root: Node3D, tops: PackedVector3Array) -> void:
 	var cover := Node3D.new()
@@ -9080,11 +9099,20 @@ func _lay_snow(root: Node3D, tops: PackedVector3Array) -> void:
 		var x := rng.randf_range(-0.045, 0.045)
 		var r := rng.randf_range(0.02, 0.034)
 		# the highest point of the blanket under it
-		var y := -INF
+		# (30 November: Gary's new bundle has a leather cord tied in a bow
+		# round its middle, standing up to 4 cm off the wool, and lumps laid
+		# on its highest point sat on the bow's loops in the air. Snow doesn't
+		# lie on a cord: where a few points stand well over the rest under
+		# the lump, SNOW_BUMP over the ones a fifth of the way down, it's left)
+		var under := PackedFloat32Array()
 		for t in tops:
-			if Vector2(t.x - x, t.z - z).length() < r * 0.8:
-				y = maxf(y, t.y)
-		if y == -INF:
+			if t.y > 0.0 and Vector2(t.x - x, t.z - z).length() < r * 0.8:
+				under.append(t.y)   # (its upper half: tops has the underside too)
+		if under.is_empty():
+			continue
+		under.sort()
+		var y := under[under.size() - 1]
+		if y - under[int((under.size() - 1) * 0.8)] > SNOW_BUMP:
 			continue
 		var mi := MeshInstance3D.new()
 		mi.mesh = lump

@@ -76,6 +76,9 @@ func _ready() -> void:
 		Gfx.Guard.step = 3
 		Gfx.Guard._apply_all()
 	WhiteSky.flat_mark = "flatmark" in OS.get_cmdline_user_args()
+	# (30 November) `lining`: the child's bundle with the copy inside it
+	# (WhiteSky.fill_cracks, off since Gary's closed bundle)
+	WhiteSky.fill_cracks = "lining" in OS.get_cmdline_user_args()
 	m = WhiteSky.new()
 	m.prep_early = false
 	add_child(m)

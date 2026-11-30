@@ -4,7 +4,7 @@ extends Node
 ## checking a new model Gary has made before it goes on the field (8 November:
 ## the Scrivener, Loomwarden, the Unspent Hour, the Weft Serpent, Kaethis).
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolution 1280x720 \
-##       res://tests/creature_peek.tscn -- <out_dir> <path under assets/models, e.g. creatures/scrivener> [clip,clip,...]
+##       res://tests/creature_peek.tscn -- <out_dir> <path under assets/models, e.g. creatures/scrivener> [clip,clip,...] [frames]
 ## (tests/model_peek.tscn is the older look at a character, by its res path.)
 ## Writes <id>_front.png, <id>_quarter.png, <id>_back.png and <id>_<clip>.png
 ## (each clip at 40% of its length, from the front). Also prints the clip list
@@ -88,15 +88,25 @@ func _ready() -> void:
 	if anim != null:
 		cam.position = views["quarter"]
 		cam.look_at(Vector3(c.x, c.y, c.z))
+		# (30 November, the Dreamfox's 76 clips: a fourth argument, a number,
+		# takes that many stills across each clip, <id>_<clip>_<k>.png, from
+		# its start to its end; and a clip asked for by its own name is found
+		# even when it's none of the duel's)
+		var frames := int(a[3]) if a.size() > 3 else 0
 		for want in clips:
 			var real := DuelField3D._clip_in(anim, want)
+			if real == "" and anim.has_animation(want):
+				real = want
 			if real == "":
 				continue
-			anim.play(real)
-			anim.seek(anim.get_animation(real).length * 0.4, true)
-			anim.pause()
-			await _settle()
-			get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [out, id, want])
+			var at: Array = [0.4] if frames <= 0 else range(frames).map(func(k): return float(k) / maxf(1.0, frames - 1.0))
+			for k in at.size():
+				anim.play(real)
+				anim.seek(minf(anim.get_animation(real).length * float(at[k]), anim.get_animation(real).length - 0.001), true)
+				anim.pause()
+				await _settle()
+				var nm := want if frames <= 0 else "%s_%d" % [want, k]
+				get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [out, id, nm])
 	print("CREATURE PEEK: saved")
 	get_tree().quit()
 

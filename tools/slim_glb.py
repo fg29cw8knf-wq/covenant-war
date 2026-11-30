@@ -10,11 +10,17 @@ settings (tools/rig_character.write_tex_import), and the model turned if asked
 Tripo's baby bundle (4 November) came as 1.95 million triangles and an 8192
 picture, 67 MB; it went in at 30,000 triangles and 2048, under 3 MB.
   python3 tools/slim_glb.py in.glb assets/models/ashford/<stem>.glb --tris 30000 --size 2048 [--rot x:-90]
+
+--keep (30 November, the baby's bundle remade as Smart Mesh, one closed piece
+of 55,409 triangles): the mesh as Tripo made it, not decimated (a Smart Mesh
+is already the size it was asked for, and its tidy faces are the point of
+it); no pymeshlab needed. And a normal map in the file that its material
+doesn't point at (Tripo's exports put the picture in but leave it off the
+material) is put on the material, so the wool has its folds in the light.
 """
 import argparse, io, json, struct, sys, os
 import numpy as np
 from PIL import Image
-import pymeshlab
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rig_character import write_tex_import  # noqa: E402
 
@@ -23,6 +29,7 @@ ap.add_argument("src"); ap.add_argument("out")
 ap.add_argument("--tris", type=int, default=24000)
 ap.add_argument("--size", type=int, default=2048)
 ap.add_argument("--rot", default="", help="axis:degrees, e.g. x:-90 (applied to positions and normals)")
+ap.add_argument("--keep", action="store_true", help="keep the mesh as made (no decimation)")
 a = ap.parse_args()
 
 b = open(a.src, "rb").read()
@@ -41,18 +48,23 @@ prim = j["meshes"][0]["primitives"][0]
 P = acc(prim["attributes"]["POSITION"]); UV = acc(prim["attributes"]["TEXCOORD_0"]); F = acc(prim["indices"]).reshape(-1, 3)
 print("in:", len(P), "verts", len(F), "tris")
 
-# decimate with UVs as wedge texcoords (pymeshlab keeps seams)
-m = pymeshlab.Mesh(vertex_matrix=P.astype(np.float64), face_matrix=F.astype(np.int32),
-                   v_tex_coords_matrix=UV.astype(np.float64))
-ms = pymeshlab.MeshSet(); ms.add_mesh(m, "prop")
-ms.apply_filter("compute_texcoord_transfer_vertex_to_wedge")
-ms.apply_filter("meshing_decimation_quadric_edge_collapse_with_texture", targetfacenum=a.tris,
-                qualitythr=1.0, extratcoordw=1.0, preserveboundary=False, optimalplacement=True, preservenormal=True, planarquadric=True)
-ms.apply_filter("compute_texcoord_transfer_wedge_to_vertex")
-ms.apply_filter("compute_normal_per_vertex")
-mm = ms.current_mesh()
-P2 = mm.vertex_matrix().astype(np.float32); F2 = mm.face_matrix().astype(np.uint32)
-UV2 = mm.vertex_tex_coord_matrix().astype(np.float32); N2 = mm.vertex_normal_matrix().astype(np.float32)
+if a.keep:
+    P2, F2, UV2 = P.copy(), F.copy(), UV.copy()
+    N2 = acc(prim["attributes"]["NORMAL"]).copy()
+else:
+    import pymeshlab
+    # decimate with UVs as wedge texcoords (pymeshlab keeps seams)
+    m = pymeshlab.Mesh(vertex_matrix=P.astype(np.float64), face_matrix=F.astype(np.int32),
+                       v_tex_coords_matrix=UV.astype(np.float64))
+    ms = pymeshlab.MeshSet(); ms.add_mesh(m, "prop")
+    ms.apply_filter("compute_texcoord_transfer_vertex_to_wedge")
+    ms.apply_filter("meshing_decimation_quadric_edge_collapse_with_texture", targetfacenum=a.tris,
+                    qualitythr=1.0, extratcoordw=1.0, preserveboundary=False, optimalplacement=True, preservenormal=True, planarquadric=True)
+    ms.apply_filter("compute_texcoord_transfer_wedge_to_vertex")
+    ms.apply_filter("compute_normal_per_vertex")
+    mm = ms.current_mesh()
+    P2 = mm.vertex_matrix().astype(np.float32); F2 = mm.face_matrix().astype(np.uint32)
+    UV2 = mm.vertex_tex_coord_matrix().astype(np.float32); N2 = mm.vertex_normal_matrix().astype(np.float32)
 print("out:", len(P2), "verts", len(F2), "tris")
 
 if a.rot:
@@ -99,6 +111,10 @@ def remap(slot):
     if slot and "index" in slot:
         slot["index"] = oldtex[slot["index"]]["source"]
 remap(mat.get("pbrMetallicRoughness", {}).get("baseColorTexture")); remap(mat.get("pbrMetallicRoughness", {}).get("metallicRoughnessTexture")); remap(mat.get("normalTexture"))
+# (30 November) the normal map Tripo left off the material, put on it
+if a.keep and "normalTexture" not in mat and any(k == "normal" for k, _ in imgs):
+    mat["normalTexture"] = {"index": [k for k, _ in imgs].index("normal")}
+    print(" normal map put on the material")
 g = {"asset": {"version": "2.0", "generator": "Tripo, slimmed by tools/slim_glb.py"},
      "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": stem, "mesh": 0}],
      "meshes": [{"name": stem, "primitives": [{"attributes": {"POSITION": ip, "NORMAL": inn, "TEXCOORD_0": iuv}, "indices": iidx, "material": 0}]}],

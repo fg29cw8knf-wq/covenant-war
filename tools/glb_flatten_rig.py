@@ -131,9 +131,76 @@ def main(src, dst):
                          aw * qz + ax * qy - ay * qx + az * qw,
                          aw * qw - ax * qx - ay * qy - az * qz], axis=1)
 
+    # (30 November, the Dreamfox: its clips, made through ChatGPT, key
+    # tripo::Root, a plain node above the skeleton, as well as the joints:
+    # the rotation and the drop of a pounce, a cast, a fall. Squared off with
+    # the rest of the nodes above, its keys still turned it as if it stood
+    # under the old Armature, and the fox lay on its side in every such clip.)
+    # A node above with keys of its own is given keys that do now what they
+    # did then, about the squared-off frame: A X(t) X0^-1 A^-1, where A is
+    # the turn above it and X0 its rest. Read before anything is written, as
+    # its moves at a translation key need its turn at that time.
+    above_keys = []
+    seen_out = set()
+    for anim in j.get("animations", []):
+        by_node = {}
+        for ch in anim["channels"]:
+            nd = ch["target"].get("node")
+            smp = anim["samplers"][ch["sampler"]]
+            if nd in above and ch["target"]["path"] in ("translation", "rotation") and smp["output"] not in seen_out:
+                seen_out.add(smp["output"])
+                by_node.setdefault(nd, {})[ch["target"]["path"]] = smp
+        for nd, paths in by_node.items():
+            A = chain(nd)
+            ta, ra, sa = trs_of(A)
+            assert max(sa) - min(sa) < 1e-4, "%s: the turn above %s scales unevenly" % (src, nodes[nd].get("name"))
+            Ra = A[:3, :3] / sa[0]
+            X0 = local(nodes[nd])
+            R0 = X0[:3, :3]
+            T0 = X0[:3, 3]
+            rot = None
+            if "rotation" in paths:
+                ti = np.array(view(paths["rotation"]["input"])[2]).ravel()
+                rot = (ti, view(paths["rotation"]["output"]))
+            def rot_at(t):
+                if rot is None:
+                    return R0
+                ti, (_, _, q) = rot
+                k = int(np.clip(np.searchsorted(ti, t) - 1, 0, len(ti) - 1))
+                if k + 1 < len(ti) and ti[k + 1] > ti[k]:
+                    f = (t - ti[k]) / (ti[k + 1] - ti[k])
+                    a, b2 = q[k], q[k + 1] * (1 if np.dot(q[k], q[k + 1]) >= 0 else -1)
+                    qq = a * (1 - f) + b2 * f
+                    qq /= np.linalg.norm(qq)
+                else:
+                    qq = q[k]
+                return qmat(qq)
+            new = {}
+            if rot is not None:
+                _, (a_r, at_r, q) = rot
+                out = []
+                for qq in q:
+                    Rn = Ra @ qmat(qq) @ R0.T @ Ra.T
+                    out.append(trs_of(np.block([[Rn, np.zeros((3, 1))], [np.zeros((1, 3)), np.ones((1, 1))]]))[1])
+                new["rotation"] = (at_r, np.array(out))
+            if "translation" in paths:
+                tt = np.array(view(paths["translation"]["input"])[2]).ravel()
+                a_t, at_t, p = view(paths["translation"]["output"])
+                out = []
+                for t, pp in zip(tt, p):
+                    dR = rot_at(t) @ R0.T
+                    dt = pp - dR @ T0
+                    out.append(np.array(ta) - Ra @ dR @ Ra.T @ np.array(ta) + sa[0] * Ra @ dt)
+                new["translation"] = (at_t, np.array(out))
+            above_keys.append(new)
+
     # the clips of a folded node turn with it
     done = set()
     nkeys = 0
+    for new in above_keys:
+        for path, (at, arr) in new.items():
+            write(at, arr)
+            nkeys += len(arr)
     for anim in j.get("animations", []):
         for ch in anim["channels"]:
             tgt = ch["target"]

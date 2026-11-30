@@ -3381,6 +3381,82 @@ yes 6 yes 7 no 8 yes" (7, frost left on Bram's sleeve, is his no).
   and both hands to her mouth; then down a little onto her heels with her
   hands together under her chin while she watches it go round her head.
 
+### Gary's files of 30 November: the Dreamfox remade, the child's bundle remade, Morrowen's 0005
+
+Gary: "here are some of the files needed": `Dreamfox_new_model.glb`,
+`Baby_Model.glb` and `0005.mp3`, with the four pictures he made the Dreamfox
+from (front, both sides, back) and `Dreamfox_card.png`.
+
+- **The Dreamfox** (`assets/models/creatures/dreamfox.glb`, Still to Make's
+  "Remakes as Smart Mesh with PBR"): Tripo Smart Mesh, 35,548 triangles, a
+  4096 colour picture with its roughness-metal and normal maps, an 82-bone
+  four-legged rig and 76 clips of his own (through ChatGPT). Nine kept
+  (`glb_rename_clips.py`): idle; `dream_pounce` as attack (it rears onto its
+  hind legs and springs 14 cm forward, then lands back); `hit_react` as
+  hit; defeat; spawn; victory; run; `dream_shield` as guard (its tails curl
+  round it); rest (it lies down). Then `glb_bake_turn.py`,
+  `glb_flatten_rig.py`, `plant_clips.py --fix` (new), `glb_weld.py` (75,100
+  vertices to 37,912), `split_creature.py`, `glb_compact.py`: 29 MB to
+  2.8 MB beside its maps. Its atlas `.import` set to VRAM at high quality, as
+  every 4096 one is (it was the old 2048 picture's lossy one). No glow yet
+  (offered: a fainter one than the Veilfox's).
+- **`glb_flatten_rig.py`: keys on a node above the skeleton.** The fox's
+  clips key `tripo::Root`, a plain node over its skeleton (the joints start
+  at `Spine_0`), for the rise of a pounce, the drop of a fall, the turn of
+  its spawn. Squared off with the nodes above, those keys still turned it as
+  under the old Armature (a quarter turn about X), and in every such clip
+  the fox lay on its side. A node above with keys of its own now gets keys
+  that do what they did, about the squared-off frame (A X(t) X0^-1 A^-1, A
+  the turn above it, X0 its rest; its moves read with its turn at that time).
+- **`tools/plant_clips.py` (new)**: how far below the floor each clip puts the
+  skin (glTF's own skinning, 30 frames a second and every key), and with
+  `--fix` the creature lifted by that much on `tripo::Root`, frame by frame.
+  `creature_clips.py`'s `plant` for the clips that come with a model. The
+  Dreamfox's run went 2.1 cm under, its hit 0.1; both lifted.
+- **Its card**: Gary's new painting, `assets/art/cards/dreamfox.jpg`, 1254
+  square as painted (the fox close, two tails, bubbles over the floating
+  isles: it was a smaller fox far off). Its battlefield cut-out
+  (`creatures/dreamfox.webp`, seen on the flat field only) is kept: rembg
+  couldn't cut the new painting's wispy tails out of its clouds (isnet
+  ghosted them, u2net took a waterfall with them).
+- **The child's bundle** (`assets/models/ashford/baby_bundle.glb`): his
+  remake, one closed piece (438 open edges, round the cap and the cord's
+  ends, against 11,619), cream wool tied with a brown leather cord in a bow,
+  a knitted cap, the face's eyes open and pale grey. `slim_glb.py --keep
+  --size 4096 --rot x:-90`: new `--keep`, the Smart Mesh as made (55,409
+  triangles, no decimation, no pymeshlab), and the normal map Tripo leaves
+  off the material put on it. In `WhiteSky._make_baby`:
+  - **Sized by `BABY_GIRTH`** (0.243 m, the first bundle's) as well as half
+    a metre long: it's plumper for its length, and at 0.5 m it went 3 to
+    5 cm into Bram's coat held, tucked and on his knee
+    (`held_child_probe` FAIL); 0.42 m long now.
+  - **The lining off** (`fill_cracks` false): stills with it and without are
+    the same on a closed bundle; `white_sky_look ... lining` puts it back.
+  - **The mark moved up** (`MARK_X` -0.039, `MARK_Z` -0.084; laid at
+    (-0.029, -0.074)): at -0.07 it lay on the chest of this bundle, whose
+    chin is 9.5 cm from the middle; now beside the jaw on the child's right,
+    where the blanket's edge comes round.
+  - **No snow on the cord** (`SNOW_BUMP`): a lump laid on the highest point
+    under it sat on the bow's loops in the air; where a few points stand
+    0.8 cm over the rest under it, there's none.
+- **Morrowen's 0005**, his re-take in the new words (transcribed: "But a
+  borrowed death is never paid in full. It gathers interest."): through
+  `vo_master.master_one` (the sheet marks it recorded, so `--lines` leaves
+  it), 5.6 s, -16.5 LUFS; the splice of his two old takes is gone. His take
+  untouched in `assets/audio/source/vo/59cbbd59.mp3`.
+- Tests: `creature_peek.tscn ... [clips] [frames]` (a number takes that many
+  stills across each clip, and a clip asked for by its own name is found);
+  `white_sky_look ... lining`.
+
+Checked: `creature_peek` (every clip, four to eight stills each: upright and
+on the floor in all of them), `totem_peek ... where strike_theirs` (stands on
+its card, rears and springs), `held_child_probe` carry knee arms (PASS) and
+hand (PASS; run after the other three in one go, the card once came 16.2 cm
+from his palm against 16, 13.1 alone), the drawn knee (PASS),
+`white_sky_look mark bowl lining`, `white_sky_test` headless (PASS, the
+seal and every sound as before), `phase_c_test` (PASS), `voice_lines_test`
+(ok), and the card sheet.
+
 ### Gary's eleven notes of 29 November (the opening film, the hooded figure, Bram's duel, the child, the Shardlands, the card, the mark, Player A)
 
 Gary, playing the Prologue through: "Play the opening movie when you load
