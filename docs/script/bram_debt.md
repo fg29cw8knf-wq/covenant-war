@@ -57,16 +57,26 @@ on. Only the Prologue's lines are in the game so far.
   is now fully paid, or some of it's still owed, is a question for the end of
   the game.
 
-## How a borrowed death gathers interest (proposed 30 November, for Gary's yes)
+## How a borrowed death gathers interest (decided 30 November)
 
 Gary, 30 November: "For lore need to work out how a borrowed death adds
 interest exactly is it someone would has to pay in servitude to a god from
-the other side or something?" This is Claude's answer, built on his idea of
-servitude. Nothing here is in the game or the scripts until he says yes.
+the other side or something?" Claude proposed a rule built on that (years of
+life, then service under a hood for Kaethis, with Bram the next hooded
+figure). Gary's answer, the same afternoon:
+
+> "yes to lore rule but not as hooded figure just in servatude to a
+> particular god after your earthly life - which bram has already done for
+> his current god - will later turn out he was given life for his servitude
+> but will lose it again now 20 years later"
+
+So this is the rule, for every script from here on. Nothing in the game's
+lines has to change for it (see "What's already said" below).
 
 **The rule in one line:** a borrowed death is paid back in years, one for
 every year the saved life runs: years of life first, and whatever is still
-owed at death is served on the other side.
+owed when you die is served after your earthly life, in servitude to a
+particular god.
 
 - **What's borrowed.** The child's death had a date. The Last Page didn't
   cancel it: it put Bram's name against it and moved the date to the end of
@@ -75,47 +85,52 @@ owed at death is served on the other side.
 - **How it's counted.** One year for each year he lives. Twenty by Lantern
   Night. It's counted in Morrowen's book against Bram's name, because his is
   the name on the page.
-- **How it's taken while Bram lives.** In years of life. His own first (he
-  ages hard and will die before his time), and when his aren't enough, from
-  the lives nearest the boy. For twenty years that's small: Ashford never
-  quite prospers. On the last night of the Age everything borrowed falls due
-  at once, and it's whole lives: Tam, the inn, the village.
-- **How it's taken once he's dead.** In service. A dead man has no years of
-  life left to give, so what he still owes he serves on the other side: a
-  year of service for a year owed, for Kaethis, fetching in other borrowed
-  deaths. That's what the hooded hunters are. The hood is empty because
-  their face and their name went into the book with their death, and they've
-  no voice of their own for the same reason.
-- **Why it's never paid in full.** A hunter serves a year and a year comes
-  off. But while the life it borrowed for is still being lived, a year goes
-  on as well. The account can't close. A hunter has one way out: to end the
-  life it once saved. So every hunter is sent, in the end, after the one it
-  gave its own death for. That is what Morrowen means by "a borrowed death is
-  never paid in full".
+- **How it's taken in life.** In years of life. His own first, and when his
+  aren't enough, from the lives nearest the boy. For twenty years that's
+  small: Ashford never quite prospers. On the last night of the Age
+  everything borrowed falls due at once, and it's whole lives: Tam, the inn,
+  the village.
+- **How it's taken after.** In service: what's still owed at death is served
+  after your earthly life, to a particular god. **Not under a hood.** Nobody
+  becomes a hooded figure by owing, and Bram will not become one.
 
-**Which god.** Kaethis writes the dates (the Hand Before), Morrowen keeps
-the book, and the hunters serve Kaethis. That is what the writers' notes
-already have (the hooded figure is Kaethis's, kept secret until Interlude A
-or Part 3). So the god Bram walked out on that night is the one he ends up
-serving again.
+**Bram has been through this once already (a later reveal).** His years with
+Kaethis, as one of the Written, were servitude after an earthly life: he had
+lived and died before. He was given life for that servitude. On the night of
+the White Sky he walked out on Kaethis with the child and wrote the child's
+death in his own name; now, twenty years later, with the Age ending and
+every borrowed death falling due, he loses that life again. The player
+learns none of this until late: "will later turn out" is Gary's. (That he had
+lived and died before is how Claude reads "servitude ... after your earthly
+life - which bram has already done": if Gary meant otherwise, this is the
+paragraph to change.)
 
-**What it gives the story.**
+**What it gives the story** (Claude's reading of it, for the scripts to come).
 
-- The hooded figure in the Prologue was once somebody who did what Bram did.
-  It isn't cruel. It's trying to get free.
-- Bram's last duel pays the death. It doesn't clear the years. So the next
-  thing under a hood, sent after the hero, is Bram.
-- The end of the game: the hero is the one soul with no account ("the gods
-  hold no mortgage on my soul"), and with the Last Seal he can strike a line
-  out of the book. Freeing Bram becomes something he can do, or fail to do,
-  at the throne. It answers "whether the debt is now fully paid" above.
-- It's already in the game's mouth: Morrowen, opening Interlude A, "I have
-  written down a great many hunters. Every one of them was paying something
-  off."
+- Bram is a man on his second life, and it was a god's to give. It can be
+  why he knew what the Last Page would cost him when he played it, and why
+  he never talks about Kaethis.
+- What the hooded figure comes to collect, twenty years on, isn't an
+  ordinary death. It's the life he was given.
+- His last duel (decided 19 November) stands as it is.
 
-**For Gary to say:** yes or no to the rule; whether Bram becomes the next
-hooded figure; and who was under the hood in the Prologue (nobody we ever
-learn, or somebody out of Bram's past).
+**What's already said in the game, and still true.** Morrowen's "Most spend a
+lifetime paying interest on a life they never asked for", "a death that is
+moved is never paid in full. It gathers interest." and "every borrowed death
+came due"; her opening of Interlude A, "I have written down a great many
+hunters. Every one of them was paying something off."; Wren's "that's when
+Kaethis sends someone down for what fell". Bram's forty years (Pyrrhane's
+Trial "forty years ago", "I named this deck forty years before it did") fall
+inside his years of service. The hooded figure is still Kaethis's collector
+(the writers' notes in v7), and "The child is owed." is a collector's line.
+
+**Out, with Gary's "not as hooded figure"** (it was Claude's proposal, never in
+the game): that the hooded hunters are the dead serving out their years; that
+the empty hood is a face and a name gone into the book; that every hunter is
+sent after the one it gave its death for; that Bram is the next thing under a
+hood; and the ending built on it (the hero striking Bram's line out of the
+book at the throne). An ending in which the hero frees Bram from his
+servitude could be written, but nobody has asked for one.
 
 ## The hooded figure's one line (decided 30 November: "1 the child is owed")
 
@@ -162,4 +177,12 @@ is owed.`
 - **When Bram dies.** Claude's suggestion: the end of Part 2, just before the
   throne is fought for, so players have had two parts with him. At the end of
   Part 1 it's more of a shock, but players haven't known him long.
-- **Whether the hooded figure has a name or a face** when it comes back.
+- **Whether the hooded figure has a name or a face** when it comes back, and
+  what it is, now that it isn't one of the dead serving out a debt.
+- **When Kaethis gave him his life** (30 November): at the start, so that he
+  could serve as one of the Written, or at the end, as what the service
+  earned. And how his first life ended.
+- **Where the reveal comes**, and who tells it: Bram himself in his last
+  scenes, Morrowen's Ledger, or Kaethis.
+- **Whether he serves again** once he's lost it, and which god: the rule says
+  what's still owed is served after, to a particular god.

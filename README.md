@@ -3752,8 +3752,12 @@ a would has to pay in servitude to a god from the other side or something?"
 
 Five are built. Of the two story questions, the hooded figure's line was
 answered with three wordings and he chose one that afternoon ("1 the child
-is owed"): built too, below. How a borrowed death gathers interest is
-written up as a proposal for his yes (`docs/script/bram_debt.md`).
+is owed"): built too, below. How a borrowed death gathers interest was
+written up as a proposal, and he decided it that afternoon, with changes:
+years of life first, then servitude to a particular god after your earthly
+life, not under a hood; Bram has served so once already, for Kaethis, was
+given life for it, and loses it again twenty years on (a later reveal). It's
+all in `docs/script/bram_debt.md`; no line in the game changed for it.
 
 - **The sound on the rim** (`_far_howl`, was `_far_whine`). In the hush after
   the child is tucked into his coat, before the lightning shows the hooded

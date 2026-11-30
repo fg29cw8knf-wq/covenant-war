@@ -1527,7 +1527,10 @@ snow are Kaethis's top tier, and his Summon is **Orlanthe, the Last Page**. The
 faceless hunter is Kaethis's too, kept secret until Interlude A or Part 3. His
 "visions from an old master" are Kaethis's. The lore rule stands: who it is
 comes out much later. (Until 6 November this note said the god didn't exist yet
-and that Bram called down Grondmaw.)
+and that Bram called down Grondmaw.) **30 November, Gary:** those years with
+Kaethis were servitude after an earthly life, and he was given life for them;
+twenty years after the White Sky he loses it again. A later reveal too:
+nothing in the Prologue says so (`docs/script/bram_debt.md`).
 
 **What the two halves of the Last Seal are (proposed, for Gary's yes).** The
 Covenant is a loan: the gods borrowed Veyl from whatever was here first, and the
@@ -1830,5 +1833,8 @@ All are on `docs/script/vo_lines.md`.
   "You'll not have him." Recorded by Gary the same afternoon (0620 on the
   sheet: added at the end, so no earlier number moved): "The child... is
   owed.", 2.55 s, with a pause after "child".
-- **Not in the script yet, waiting for Gary's yes** (`docs/script/bram_debt.md`):
-  how a borrowed death gathers interest.
+- **How a borrowed death gathers interest: decided** that afternoon
+  (`docs/script/bram_debt.md`): years of life first, then servitude to a
+  particular god after your earthly life, and not under a hood. Bram has
+  served so once already, for Kaethis, and was given life for it: a later
+  reveal. No line of the Prologue changes for it.
