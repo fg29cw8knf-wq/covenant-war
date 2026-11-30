@@ -3755,7 +3755,9 @@ answered with three wordings and he chose one that afternoon ("1 the child
 is owed"): built too, below. How a borrowed death gathers interest was
 written up as a proposal, and he decided it that afternoon, with changes:
 years of life first, then servitude to a particular god after your earthly
-life, not under a hood; Bram has served so once already, for Kaethis, was
+life; the hooded figure is one who owes a debt and is working for a god (he
+kept that from the proposal), and Bram doesn't become one; Bram has served
+once already, for Kaethis, was
 given life for it, and loses it again twenty years on (a later reveal). He
 then gave the rule for all the dead (essence drawn back into the whole;
 debts served to a god; the strong or in good standing keep themselves and

@@ -1839,6 +1839,7 @@ All are on `docs/script/vo_lines.md`.
   owed.", 2.55 s, with a pause after "child".
 - **How a borrowed death gathers interest: decided** that afternoon
   (`docs/script/bram_debt.md`): years of life first, then servitude to a
-  particular god after your earthly life, and not under a hood. Bram has
-  served so once already, for Kaethis, and was given life for it: a later
+  particular god after your earthly life. The hooded figure is one who owes
+  a debt and is working for a god (Gary); Bram doesn't become one. Bram has
+  served once already, for Kaethis, and was given life for it: a later
   reveal. No line of the Prologue changes for it.

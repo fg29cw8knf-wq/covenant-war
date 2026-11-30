@@ -135,8 +135,15 @@ particular god.
   everything borrowed falls due at once, and it's whole lives: Tam, the inn,
   the village.
 - **How it's taken after.** In service: what's still owed at death is served
-  after your earthly life, to a particular god. **Not under a hood.** Nobody
-  becomes a hooded figure by owing, and Bram will not become one.
+  after your earthly life, to a particular god.
+- **The hooded figure is one who owes a debt and is working for a god.**
+  Gary put this back later the same day, when he saw it listed as dropped:
+  "well keep the hooded figure is one who owes a debt and is working for a
+  god". So service can be under a hood, and the Prologue's hunter is
+  somebody paying. It isn't what happens to everyone who owes: Bram's
+  service was as one of the Written, and Bram does not become a hooded
+  figure (his "not as hooded figure", which Claude reads as still standing
+  for Bram).
 
 **Bram has been through this once already (a later reveal).** His years with
 Kaethis, as one of the Written, were servitude after an earthly life: he had
@@ -156,6 +163,9 @@ paragraph to change.)
   he never talks about Kaethis.
 - What the hooded figure comes to collect, twenty years on, isn't an
   ordinary death. It's the life he was given.
+- The hooded figure owes too. The thing on the rim and the man with the
+  child in his coat are in the same position, and only one of them has
+  walked away from it. "The child is owed." is said by one who owes.
 - His last duel (decided 19 November) stands as it is.
 
 **What's already said in the game, and still true.** Morrowen's "Most spend a
@@ -167,14 +177,20 @@ Kaethis sends someone down for what fell". Bram's forty years (Pyrrhane's
 Trial "forty years ago", "I named this deck forty years before it did") fall
 inside his years of service. The hooded figure is still Kaethis's collector
 (the writers' notes in v7), and "The child is owed." is a collector's line.
+With the hooded figure one who owes, Morrowen's "Every one of them was paying
+something off" can be read as plainly true of it.
 
-**Out, with Gary's "not as hooded figure"** (it was Claude's proposal, never in
-the game): that the hooded hunters are the dead serving out their years; that
-the empty hood is a face and a name gone into the book; that every hunter is
-sent after the one it gave its death for; that Bram is the next thing under a
-hood; and the ending built on it (the hero striking Bram's line out of the
-book at the throne). An ending in which the hero frees Bram from his
-servitude could be written, but nobody has asked for one.
+**What became of the rest of Claude's proposal** (none of it was ever in the
+game). **Kept by Gary:** the hooded figure is one who owes a debt and is
+working for a god (above). **Still out**, with his "not as hooded figure",
+unless he says otherwise: that Bram is the next thing under a hood, and the
+ending built on it (the hero striking Bram's line out of the book at the
+throne). **Neither kept nor refused**, so not to be written as fact: that
+the empty hood is a face and a name gone into the book; that a hunter's
+account can never close while the life it borrowed for is lived; that every
+hunter is sent in the end after the one it gave its own death for. An ending
+in which the hero frees Bram from his servitude could be written, but nobody
+has asked for one.
 
 ## The hooded figure's one line (decided 30 November: "1 the child is owed")
 
@@ -221,8 +237,9 @@ is owed.`
 - **When Bram dies.** Claude's suggestion: the end of Part 2, just before the
   throne is fought for, so players have had two parts with him. At the end of
   Part 1 it's more of a shock, but players haven't known him long.
-- **Whether the hooded figure has a name or a face** when it comes back, and
-  what it is, now that it isn't one of the dead serving out a debt.
+- **Whether the hooded figure has a name or a face** when it comes back; what
+  it owes; and whether it was anyone to Bram. (It serves Kaethis, by the
+  writers' notes in v7.)
 - **When Kaethis gave him his life** (30 November): at the start, so that he
   could serve as one of the Written, or at the end, as what the service
   earned. And how his first life ended.
