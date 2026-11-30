@@ -155,6 +155,28 @@ const BEAT_LINES := {
 	"knee": {"who": "bram", "say": "Shh, little one. I've got you."},
 	"rise": {"who": "bram", "say": "You'll not have him."},
 }
+## The hooded figure's one line (30 November, Gary: "Maybe we could have the
+## shadow hunter announce something like the child will be mine just before
+## Bram says his line and then uses the summon"; of three wordings he chose
+## "1 the child is owed"). It has been silent all night (on the rim it
+## reaches for the child without a word): it speaks once, here, when the Last
+## Page has been tapped and before Bram comes up off his knee, and never
+## again in the memory. "You'll not have him." answers it, and "Write it in
+## my name, then." pays what it says is owed. Said by _hunter_claims, over
+## the film's own shot of it; shown with no name over it (it has none). Its
+## recording is Gary's to make (speaker `hunter` on the sheet); until then
+## the words stand CLAIM_MIN s.
+## (Two plain strings, not a line as the others here are written: the voice
+## sheet numbers every such line in the order it finds them, and one more
+## here would push every number after it up by one, under Gary's to-do list
+## and his saved takes, which go by number. tools/vo_sheet.py lists this one
+## at the end instead: LATE.)
+const CLAIM_WHO := "hunter"
+const CLAIM_SAY := "The child is owed."
+const CLAIM_MIN := 2.6
+const CLAIM_CARDS_DOWN := 0.6
+## (the tests: it was said)
+var claimed := false
 const CAPTION := ["The Shardlands", "Twenty years ago."]
 ## The falling Sigils' colours (the village's, Ashford.SIGIL_COLS).
 const SIGIL_COLS := [Color(1.0, 0.25, 0.12), Color(1.0, 0.55, 0.12), Color(1.0, 0.85, 0.35), Color(0.35, 0.7, 1.0),
@@ -1128,15 +1150,23 @@ func _kneel_spot(kd: Vector3) -> Vector3:
 ## coming down and the snow all but hangs in the air (_storm_to), the
 ## crater's light sinks (_crater_k) and the music dips; cut wide and low
 ## behind him, small at the bottom of the bowl with the empty rim above him,
-## the camera creeping in (RIM_HUSH). Then a sound up there in the dark: a
-## hound's whine, far off and low (RIM_SOUND). His head comes up from the
+## the camera creeping in (RIM_HUSH). Then a sound up there in the dark: one
+## wolf's howl, far off across the ice (RIM_SOUND; 30 November, _far_howl:
+## it was a hound's whine, slowed). His head comes up from the
 ## child to the rim. Snow lifts off the lip in a gust and the shape of
 ## something stands in it, half there (RIM_FORM_HALF), then whole
 ## (RIM_FORM), and walks to the edge on its long legs (RIM_STEP) and stops,
 ## looking down at him. "Not this one." The cards rise. His face is never
 ## seen: every shot here is from behind him.
 const RIM_HUSH := 3.4
-const RIM_SOUND := 1.3
+## (30 November: 2.6, was 1.3: the howl has risen and is heard for what it
+## is, and his head is up, before the lightning; it dies away under the
+## thunder)
+const RIM_SOUND := 2.6
+## When his head comes up to it (s after it starts), and how loud it is in
+## the hush (dB: far off).
+const RIM_HEAD_UP := 0.9
+const RIM_HOWL_DB := -4.0
 const RIM_FORM_HALF := 1.6
 const RIM_FORM := 1.3
 const RIM_STEP := 1.2
@@ -1186,11 +1216,11 @@ func _the_hunter() -> void:
 	if _skipping:
 		return
 	# a sound up there in the dark; his head comes up to the rim
-	_far_whine()
-	await _wait(0.5)
+	_far_howl()
+	await _wait(RIM_HEAD_UP)
 	if _bram is Figure3D:
 		(_bram as Figure3D).eyes_on(rim_look + Vector3(0, 0.9, 0))
-	await _wait(RIM_SOUND - 0.5)
+	await _wait(RIM_SOUND - RIM_HEAD_UP)
 	if _skipping:
 		return
 	# (14 November) lightning out beyond the rim: for the length of the flash
@@ -1786,21 +1816,24 @@ func _late_caption() -> void:
 	await _ov.caption(LATER[0], LATER[1], 3.3)
 
 
-## A hound's whine far off in the dark: the hunter's pack, before anything
-## is seen (quiet, low and slow, as heard from down in the bowl).
-func _far_whine() -> void:
-	var path := "res://assets/sfx/hound_whine.wav"
-	if not ResourceLoader.exists(path):
+## A howl far off in the dark: the hunter's pack, before anything is seen.
+##
+## (30 November, Gary: "The sound after Bram picks up the baby as shard hunter
+## appears is weird change it for something better". It was his hound_whine,
+## a hurt hound's whimper, slowed to 0.72 of itself and played quietly in the
+## hush: slowed, it was neither a hound nor anything else. Now one wolf's
+## howl, a real one recorded across a frozen valley with its own echo off the
+## ice (`hunter_howl`: tools/fit_hunter_sounds.py, CC0), at its own pitch:
+## it rises out of the stillness, his head comes up, and the lightning breaks
+## over it RIM_SOUND later. Heard: `howl_heard`, for the tests. Without the
+## file, nothing: the hush holds until the lightning.)
+var howl_heard := false
+
+func _far_howl() -> void:
+	if not Sfx.has_file("hunter_howl"):
 		return
-	# (a plain player: the memory's picture is drawn in its own viewport,
-	# which has no listener of its own for a sound placed in it)
-	var a := AudioStreamPlayer.new()
-	a.stream = load(path)
-	a.volume_db = -17.0
-	a.pitch_scale = 0.72
-	add_child(a)
-	a.play()
-	a.finished.connect(a.queue_free)
+	_snd("hunter_howl", 1.0, RIM_HOWL_DB)
+	howl_heard = true
 
 
 # --- 5. the duel, filmed ----------------------------------------------------------
@@ -2009,18 +2042,21 @@ const DUEL_WHITE := 2.1
 const DUEL_FILL_ROT := Vector3(-18.0, -22.0, 0.0)
 ## The tear across the duel's sky, behind the hunter (its two ends).
 const DUEL_TEAR := [Vector3(-0.72, 0.3, -0.62), Vector3(0.66, 0.2, -0.72)]
-## How far the hunter comes forward each time one of Bram's Totems falls (m),
-## and the eyes that open in the dark: at first, and at each fall.
+## How far the hunter comes forward each time one of Bram's Totems falls (m).
+## (30 November, Gary: "The white eyes dotted around during the battle look
+## weird. Remove them": the pack's eyes in the dark round the Circle, 4 at
+## first and 6 more at each fall, and the 6 to 10 pairs along the ridge, are
+## all gone from the duel. The pack is still out there in what's left: its
+## tracks down off the ridge, the hound that walks its crest, the howl
+## before the hunter is seen. The eyes on the crater's rim before the duel,
+## _rim_pack, are as they were.)
 const DUEL_KEY := 1.7
 const HUNTER_STEP := 0.85
-const EYES_FIRST := 4
-const EYES_MORE := 6
 var _duel_storm := {}
 var _duel_sky: ShaderMaterial
 var _duel_ground: ShaderMaterial
 var _duel_range: ShaderMaterial
 var _duel_ice: Array = []
-var _eyes: Array = []
 var _hunter_at := HUNTER_AT
 var _slowed := false
 var _storm_k := 1.0
@@ -2047,8 +2083,9 @@ static func duel_height(x: float, z: float) -> float:
 ## falling away more steeply behind (RIDGE_BACK) to a little above the snow
 ## beyond; fading out round the sides of the Circle. From every shot of the
 ## duel, which all look the hunter's way, it's the skyline behind the pack;
-## the pack's eyes open along its crest (_ridge_eyes) and their tracks come
-## down off it (_pack_tracks).
+## their tracks come down off it (_pack_tracks) and a hound walks its crest
+## now and then (_prowl). (The eyes that opened along it are gone: 30
+## November, above.)
 const RIDGE_FROM_C := Vector2(0.0, -1.5)
 const RIDGE_R := 23.0
 const RIDGE_H := 3.4
@@ -2185,7 +2222,6 @@ func _dress_duel(f: DuelField3D) -> void:
 	_ice_round_duel(f)
 	_pack_tracks(f)
 	_bram_tracks(f)
-	_pack_eyes(f, EYES_FIRST)
 
 
 ## The pack's tracks (30 November, Gary's yes to "Pawprints in the snow
@@ -2416,7 +2452,7 @@ static func _paw_texture() -> ImageTexture:
 ## down behind it, a shape as dark as the night against the torn sky behind
 ## (the River Hound's own walk: PROWL_MODEL). Not once the end has begun
 ## (_finale); the Last Page's light takes it if it's up there then
-## (_put_out_eyes). `prowls` for the tests.
+## (_light_takes_prowler). `prowls` for the tests.
 const PROWL_MODEL := "res://assets/models/creatures/river_hound.glb"
 const PROWL_FIRST := 9.0
 const PROWL_EVERY := [24.0, 36.0]
@@ -2551,67 +2587,10 @@ func _ridge_walk_at(ang: float, u: float) -> Vector3:
 	return Vector3(x, duel_height(x, z) - 0.03, z)
 
 
-## The rest of the hunter's pack, out in the dark behind it: `n` more pairs
-## of eyes opening, pale, low to the snow, each blinking now and then; the
-## later ones nearer.
-func _pack_eyes(f: DuelField3D, n: int) -> void:
-	if f == null or not is_instance_valid(f) or f.world == null:
-		return
-	for i in n:
-		var near := clampf(float(_eyes.size()) / 16.0, 0.0, 1.0)
-		var ang := deg_to_rad(_rng.randf_range(-80.0, 80.0))
-		var dist := _rng.randf_range(lerpf(13.0, 9.5, near), lerpf(21.0, 14.0, near))
-		var p := Vector3(sin(ang) * dist, 0.0, -cos(ang) * dist - 1.5)
-		p.y = duel_height(p.x, p.z) + _rng.randf_range(0.5, 0.8)
-		# (side by side as seen from the Circle)
-		_eyes.append(_eye_pair(f.world, p, -p, _rng.randf_range(0.0, 1.4)))
-
-
-## The rest of the pack's eyes opening along the dunes behind the hunter as
-## the duel's first shot comes down (29 November, Gary's yes to "Have the
-## pack's eyes open along the ridge during the new opening shot"): RIDGE_EYES
-## pairs (by Gfx.level()) on the crest of the ridge behind it (duel_ridge,
-## 30 November; on the dunes 15.5 to 20 m out until then), across
-## RIDGE_ARC degrees, opening one after another from the middle outwards
-## between RIDGE_FROM and RIDGE_TO s into the shot, big enough to be seen
-## from up there (RIM_EYES_SIZE, narrowed), a low growl among them. They
-## join the pack's others (_eyes): the light puts them out at the end.
-const RIDGE_EYES := [6, 8, 10]
-const RIDGE_ARC := 62.0
-const RIDGE_FROM := 0.7
-const RIDGE_TO := 2.6
-var ridge_eyes := 0
-
-func _ridge_eyes(f: DuelField3D) -> void:
-	if f == null or not is_instance_valid(f) or f.world == null:
-		return
-	var n: int = RIDGE_EYES[clampi(quality, 0, 2)]
-	for i in n:
-		# from the middle out, left and right in turn
-		var k := (float((i + 1) / 2) / float(maxi(1, n / 2))) * (1.0 if i % 2 == 0 else -1.0)
-		var ang := deg_to_rad(k * RIDGE_ARC + _rng.randf_range(-4.0, 4.0))
-		# (30 November: on the ridge's crest itself, duel_ridge, against the
-		# sky behind it; a little back off the edge, as a wary animal looks)
-		var p := ridge_point(ang)
-		var back := Vector3(sin(ang), 0.0, -cos(ang)) * _rng.randf_range(0.2, 0.9)
-		p += back
-		p.y = maxf(p.y, duel_height(p.x, p.z)) + _rng.randf_range(0.45, 0.6)
-		var delay := lerpf(RIDGE_FROM, RIDGE_TO, absf(k)) + _rng.randf_range(0.0, 0.15)
-		var pair := _eye_pair(f.world, p, -p, delay, RIM_EYES_SIZE, RIM_EYES_SQUINT)
-		pair.set_meta("ridge_ang", ang)   # (30 November: put out along the crest in turn, _put_out_eyes)
-		_eyes.append(pair)
-		ridge_eyes += 1
-	get_tree().create_timer(RIDGE_FROM + 0.35, false).timeout.connect(func() -> void:
-		if not _skipping:
-			_snd("cry_hound", _rng.randf_range(0.5, 0.6), -15.0))
-	get_tree().create_timer(RIDGE_TO - 0.3, false).timeout.connect(func() -> void:
-		if not _skipping:
-			_snd("cry_hound", _rng.randf_range(0.46, 0.55), -17.0))
-
-
 ## One pair of eyes in the dark at `p` in `parent`, turned to look along
 ## `toward`: pale, `size` across each, opening after `delay` s and blinking
-## now and then. (The duel's pack, and the pack on the crater's rim.)
+## now and then. (The pack on the crater's rim, _rim_pack; the duel's own,
+## in the dark round the Circle and along its ridge, went on 30 November.)
 var _eye_mat: StandardMaterial3D
 
 func _eye_pair(parent: Node3D, p: Vector3, toward: Vector3, delay: float, size := 0.13, open := 1.0) -> Node3D:
@@ -2637,6 +2616,7 @@ func _eye_pair(parent: Node3D, p: Vector3, toward: Vector3, delay: float, size :
 		e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		pair.add_child(e)
 	pair.scale = Vector3(1.0, 0.01, 1.0)
+	pair.add_to_group("pack_eyes")   # (the tests: none of them in the duel)
 	parent.add_child(pair)
 	var tw := pair.create_tween()
 	if delay > 0.0:
@@ -2798,7 +2778,6 @@ func _bram_loses_one() -> void:
 		ct.tween_interval(1.5 if not down else 5.5)
 		ct.tween_property(_cry, "volume_db", -40.0, 1.2)
 		ct.tween_callback(_cry.stop)
-	_pack_eyes(f, EYES_MORE)
 	if down:
 		_to_knee()   # (the hunter's pace nearer is taken in its shot)
 	elif is_instance_valid(_hunter):
@@ -3114,8 +3093,9 @@ func _last_page_lands() -> void:
 ##      flank, and a wall of Orlanthe's light rolls out across the snow from
 ##      its feet (FIN_WAVE_SPEED). Each of the hunter's Totems still standing
 ##      turns to glass and bursts as it passes (the game's own breaking,
-##      DuelField3D.crystal_death); the pack's eyes out in the dark beyond
-##      the Circle go out as it reaches them; the ice beyond flares.
+##      DuelField3D.crystal_death); the ice beyond flares. (The pack's
+##      eyes in the dark beyond the Circle went out with it until 30
+##      November: there are none in the duel now.)
 ##   3. The hunter: a cut to it, close, on a long lens, as the light reaches
 ##      it. Its fan of white cards is torn out of its hand and burns; it puts
 ##      an arm up against the light and is driven back a step; and it burns
@@ -3132,6 +3112,12 @@ const FIN_HOLD := 0.75
 const FIN_WAVE_SPEED := 11.0
 const FIN_PACK_SECS := 1.9
 const FIN_HUNTER_SECS := 3.1
+## Its arm thrown up against the light as it's driven back: not since 30
+## November (Gary: "Shadow hunters form looks weird before he disappears":
+## the arm went straight up over its hood, thin and bare, its fist in the
+## air, and stayed up as it burned). Its whole body recoils instead
+## (Hunter.recoil) and its robe is blown out behind it by the light.
+const FIN_ARM_UP := false
 const FIN_BURN := 1.9
 const FIN_LAST := 1.25
 ## Gary's two sounds for it (18 November), against the duel's other effects (dB).
@@ -3141,7 +3127,23 @@ const HUNTER_BURN_DB := -1.0
 ## the picture, the pack across the middle, the hunter beyond: from behind
 ## Bram, Orlanthe stood in front of the pack's middle), and the others tried
 ## if that one would show his face or stand in something.
+## (30 November: the first two are new, and come first. The old first one
+## looked on from behind Bram's line, at Orlanthe's back, the dark side of
+## her filling the middle of the picture with her seal and the pack hidden
+## behind her. These stand out on the Circle's flank level with the gap
+## between her and the pack, low, looking across it: she's in profile at one
+## edge, turned on the pack, the pack across the middle and the hunter at
+## the far edge, so her beams cross the picture to them and the wall of
+## light rolls across it. Bram is out past the edge of the picture behind
+## the camera's shoulder: _face_seen is asked, as for every shot.)
+## The wide from over the hunter's hood (30 November): [from where the
+## hunter stands, looking at, lens]. High and a little behind it.
+const FIN_OVER := [Vector3(0.4, 6.2, -3.9), Vector3(0.0, 2.2, -1.5), 50.0]
+## (the tests: that shot was the one used)
+var wide_over := false
 const FIN_WIDE := [
+	[Vector3(8.6, 1.5, -2.2), Vector3(-0.6, 2.9, -5.4), 46.0],
+	[Vector3(-8.6, 1.5, -2.2), Vector3(0.6, 2.9, -5.4), 46.0],
 	[Vector3(9.4, 4.6, 4.6), Vector3(-1.3, 0.9, -4.6), 40.0],
 	[Vector3(-7.6, 3.6, 2.2), Vector3(1.0, 0.9, -4.4), 46.0],
 	[Vector3(3.0, 7.5, 12.0), Vector3(0.0, 0.6, -4.2), 44.0],
@@ -3167,6 +3169,14 @@ var end_music := false
 const END_MUSIC_IN := 0.6
 
 
+func _start_end_music() -> void:
+	if end_music or _skipping or _done or not _finale_on:
+		return
+	if Music.stinger("white_sky_end", false):
+		Music.stop(END_MUSIC_IN)
+		end_music = true
+
+
 func _finale(f: DuelField3D) -> void:
 	if _finale_on or _skipping:
 		return
@@ -3176,30 +3186,56 @@ func _finale(f: DuelField3D) -> void:
 	# the white): it takes over from the climax looping under the duel, which
 	# goes out under its first swell. Without the file the climax runs on to
 	# the white and stops dead there, as before.
-	if Music.stinger("white_sky_end", false):
-		Music.stop(END_MUSIC_IN)
-		end_music = true
+	# (30 November: her seal takes FIN_CAST_SECS now, 2.2 s until then, and
+	# his piece is cut to the light taking the pack 2.95 s into it: so it
+	# starts that much later, END_MUSIC_AFTER, the climax looping on under her
+	# seal's gathering until then)
+	if END_MUSIC_AFTER <= 0.0:
+		_start_end_music()
+	else:
+		get_tree().create_timer(END_MUSIC_AFTER, false).timeout.connect(_start_end_music)
 	await _wait(FIN_HOLD)
 	if _skipping or f != _dir_f or not is_instance_valid(f):
 		finale_done = true
 		return
 	# 2. the pack wiped out
 	var wide: Array = []
-	for c in FIN_WIDE:
-		if not _face_seen(c[0], c[1], float(c[2])) and not _in_the_way(c[0]):
-			wide = c
-			break
-	if not wide.is_empty():
-		_home_on(wide)
-		f.cam_shot(wide[0], wide[1], 0.0, float(wide[2]), true)
-		f.cam_shot((wide[0] as Vector3).lerp(wide[1], 0.08), wide[1], FIN_PACK_SECS + FIN_CAST_SECS + 0.4, float(wide[2]) - 2.0)
+	# (30 November) from over the hunter's hood, down the middle of the
+	# Circle: its hood and its cards at the foot of the picture, the pack
+	# across the middle and Orlanthe beyond, facing the camera, her seal
+	# behind her, casting straight at it. Bram is wholly behind her from
+	# there (_behind_page: or it isn't used).
+	var over: Array = [Vector3(_hunter_at.x + FIN_OVER[0].x, FIN_OVER[0].y, _hunter_at.z + FIN_OVER[0].z), FIN_OVER[1], FIN_OVER[2]]
+	if _behind_page(f, over[0]) and _behind_page(f, (over[0] as Vector3).lerp(over[1], 0.08)):
+		wide = over
+		wide_over = true
+	if wide.is_empty():
+		# (else from a flank: the one she's turned towards, so it's her face
+		# and the gold of her, if both may be used; then the old ones)
+		var towards := 0.0
+		var page0 := f.summon_standing
+		if page0 != null and is_instance_valid(page0):
+			for i in f.slots[1].size():
+				var sl = f.slots[1][i]
+				if sl != null and String(sl.card_id) != "" and sl.model != null and is_instance_valid(sl.model) and sl.model.visible:
+					towards += f.foot_world(1, i).x - page0.position.x
+		var order: Array = [0, 1, 2, 3, 4] if towards >= 0.0 else [1, 0, 2, 3, 4]
+		for ci: int in order:
+			if ci >= FIN_WIDE.size():
+				continue
+			var c: Array = FIN_WIDE[ci]
+			if not _face_seen(c[0], c[1], float(c[2])) and not _in_the_way(c[0]):
+				wide = c
+				break
 	_film_bars(true, 0.3, BAR_CLIMAX)
 	# (29 November, Gary: "When the summon appears in brams battle it doesn't
 	# actually do anything?") She does it herself now: up off the snow, a
 	# glyph of light gathering in her hands, and her seal cast at every
 	# hound still standing, a beam to each and a seal closing over it; the
 	# wall of light rolls out from her as she casts.
-	await _orlanthe_casts(f)
+	# (30 November, Gary: "I want it still more dramatic": close on her as it
+	# gathers, the wide over the Circle only as she lets it go: _orlanthe_casts)
+	await _orlanthe_casts(f, wide)
 	if _skipping or f != _dir_f or not is_instance_valid(f):
 		finale_done = true
 		return
@@ -3217,12 +3253,18 @@ func _finale(f: DuelField3D) -> void:
 		_snd("cast_wind", 0.6, -1.0)
 	Haptics.kind(Haptics.HEAVY)
 	_wipe_pack(f, at)
-	_put_out_eyes(at)
+	_light_takes_prowler(at)
 	await _wait(FIN_PACK_SECS)
 	if _skipping or f != _dir_f or not is_instance_valid(f):
 		finale_done = true
 		return
-	# 3. the hunter
+	# 3. the hunter (and behind the picture, her work done, Orlanthe turns
+	# back to the man who called her)
+	var page := f.summon_standing
+	if page != null and is_instance_valid(page):
+		var to_bram := Vector3(BRAM_AT.x - page.position.x, 0.0, BRAM_AT.z - page.position.z)
+		var yaw_b := page.rotation.y + wrapf(atan2(to_bram.x, to_bram.z) - 0.12 - page.rotation.y, -PI, PI)
+		create_tween().tween_property(page, "rotation:y", yaw_b, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.6)
 	if is_instance_valid(_hunter) and _hunter.visible:
 		var hp := _hunter.position
 		var c := [hp + FIN_ON_HUNTER[0], hp + FIN_ON_HUNTER[1] * HUNTER_SCALE, FIN_ON_HUNTER[2]]
@@ -3237,6 +3279,8 @@ func _finale(f: DuelField3D) -> void:
 		finale_done = true
 		return
 	# 4. the Circle empty, and Orlanthe goes back up its light
+	# (30 November: she has turned back to him by now, so it's her face and
+	# the gold of her that are seen as she goes, where it was her back)
 	if not _face_seen(FIN_END[0], FIN_END[1], float(FIN_END[2])):
 		_home_on(FIN_END)
 		f.cam_shot(FIN_END[0], FIN_END[1], 0.0, float(FIN_END[2]), true)
@@ -3251,31 +3295,258 @@ func _finale(f: DuelField3D) -> void:
 
 ## Orlanthe's own move at the end of Bram's duel (29 November, Gary: "When the
 ## summon appears in brams battle it doesn't actually do anything?"): she
-## turns on the pack and rises a little off the snow (FIN_CAST_LIFT), her
-## seal gathering (her own `seal_charge`, a glyph of light flaring on the
-## snow under her and the light drawn into her hands, FIN_CHARGE), then
-## casts it (`seal_cast`): at its moment a beam of her light goes from her
-## hands to each hound still standing, one after another (FIN_BEAM_EVERY),
-## and a seal closes over each; the wave of light and the breaking follow
-## (_finale). Without her model (the tests' drawn stand-in) it's only a beat.
-## Returns as the seals land (FIN_CAST_SECS in all, about).
-const FIN_CAST_LIFT := 0.5
-const FIN_CHARGE := 0.8
-const FIN_BEAM_EVERY := 0.09
-const FIN_CAST_SECS := 2.2
-## (the tests read them: her moves, and how many hounds her seal reached)
+## turns on the pack and rises off the snow, her seal gathering, then casts
+## it: a beam of her light to each hound still standing and a seal closing
+## over each; the wave of light and the breaking follow (_finale). Without
+## her model (the tests' drawn stand-in) it's only a beat.
+##
+## (30 November, Gary: "Can we do something about the summon animation I
+## want it still more dramatic". Until then all of it was played in 2.2 s in
+## the wide over the Circle from the pack's flank, where she's a small
+## figure at the edge of the picture: a glyph under her, a glow in her
+## hands, three thin beams.) Now, in three parts, FIN_CAST_SECS in all:
+##
+##   The hush (FIN_HUSH). Cut in close on her from straight in front, level
+##   with her heart, from just over the hunter's hood (SEAL_AXIS; Bram is
+##   wholly behind her from there, _behind_page, or _seal_close's low shot
+##   from the pack's row is used). She turns on the hunter and rises
+##   FIN_CAST_LIFT off the snow. The night
+##   holds its breath for her: the wind drops, the snow all but hangs, the
+##   light of the torn sky dims and her own comes up; and every page in the
+##   air over the Circle is drawn in behind her into a great turning wheel
+##   (PageSwirl.wheel).
+##
+##   The seal written (FIN_CHARGE). Her seal writes itself in the air behind
+##   her, a ring of runes as tall as she is, turning, and a second, small,
+##   between her hands, turning the other way; the glyph on the snow under
+##   her spreads to the width of the Circle; light comes down out of the
+##   sky behind her, through the middle of her seal; lightning walks in
+##   across the Shardlands, each strike sooner than the last; the camera
+##   moves in on her and the picture begins to shake.
+##
+##   The cast. Everything stops for a blink (a freeze); the picture cuts to
+##   the wide over the Circle; the small seal is thrown at the pack and
+##   bursts over it, the great one opens out and is gone, a ring of light
+##   stands out from her hands across the Circle, the wheel of pages is flung
+##   after it, a beam to each hound and a seal closing over each, the sky
+##   torn wider and three bolts down. Then the wall of light (_finale).
+##
+## Returns as the seals land.
+const FIN_CAST_LIFT := 1.1
+const FIN_HUSH := 0.9
+const FIN_CHARGE := 1.9
+const FIN_BEAM_EVERY := 0.11
+const FIN_CAST_SECS := 4.3
+## How much later than the blow Gary's end music starts (the seal's 2.2 s
+## that his piece was cut to, against FIN_CAST_SECS now).
+const END_MUSIC_AFTER := FIN_CAST_SECS - 2.2
+## Her great seal, across (m), the small one between her hands, and the
+## wheel of pages behind her.
+const SEAL_GREAT := 7.4
+const SEAL_SMALL := 1.7
+## The close shot of her seal, from straight in front of her (see
+## _orlanthe_casts): [m in front of her, the camera's height, the height
+## looked at, the lens], as it starts and as she casts.
+const SEAL_AXIS := [[3.8, 3.6, 4.3, 52.0], [3.1, 3.9, 4.6, 48.0]]
+const SEAL_WHEEL := 3.3
+## How far the sky's light and the air's sink while her seal gathers (of
+## themselves), and how bright her own lamp burns (it stands at 2.6).
+const SEAL_DIM := 0.5
+const SEAL_LAMP := 7.5
+## (the tests read them: her moves, how many hounds her seal reached, and
+## that it was filmed close on her and the pages were drawn into her wheel)
 var orlanthe_moves: Array = []
 var orlanthe_sealed := 0
+var seal_close := false
+var seal_axis := false
+var seal_wheel := false
+var seal_bolts := 0
 ## Her seal's sound (29 November, `orlanthe_seal`: a recording Claude found,
 ## CC0, until Gary makes his own; tools/fit_hunter_sounds.py): how far into
 ## it its boom is (s), and how loud against the duel.
 const SEAL_BOOM_AT := 1.0
-const SEAL_DB := 0.0
+const SEAL_DB := 1.0
 var seal_heard := false
 
-func _orlanthe_casts(f: DuelField3D) -> void:
+
+## A shot close under Orlanthe: [camera, looking at, lens]. From low on the
+## snow in front of her (the way she faces, `facing`) and off to one side,
+## looking steeply up past her hands to her face: the first of a few places
+## round her front with no Totem standing in it or on it, and Bram's face
+## nowhere in the picture (empty if there's none). `lift`: how far off the
+## snow she stands or will stand. Facing Bram, as she lands, it's from his
+## side of her, looking away from him; turned on the pack, for her seal,
+## it's from the pack's side, steep enough that Bram, beyond her, is under
+## the bottom of the picture.
+func _orlanthe_close(f: DuelField3D, god: Node3D, facing: Vector3, lift := 0.0) -> Array:
+	var side := facing.cross(Vector3.UP).normalized()
+	var feet := Vector3(god.position.x, 0.0, god.position.z)
+	var h := DuelField3D.SUMMON_H
+	var look := feet + Vector3(0, h * 0.74 + lift, 0)
+	var best: Array = []
+	var best_n := INF
+	for way in [[1.0, 3.1, 0.55], [-1.0, 3.1, 0.55], [1.0, 2.5, 0.5], [-1.0, 2.5, 0.5], [1.0, 3.8, 0.7], [-1.0, 3.8, 0.7], [0.35, 3.4, 0.5], [-0.35, 3.4, 0.5]]:
+		var pos: Vector3 = feet + facing * float(way[1]) + side * (2.3 * float(way[0]))
+		pos.y = maxf(float(way[2]), duel_height(pos.x, pos.z) + 0.4)
+		if _face_seen(pos, look, 52.0) or _in_the_way(pos):
+			continue
+		# (not standing in a Totem, of either row)
+		var near := INF
+		for row in [0, 1]:
+			if not f.slots.has(row):
+				continue
+			for i in f.slots[row].size():
+				var sl = f.slots[row][i]
+				if sl != null and String(sl.card_id) != "" and sl.model != null and is_instance_valid(sl.model) and sl.model.visible:
+					var ft := f.foot_world(row, i)
+					near = minf(near, Vector2(ft.x - pos.x, ft.z - pos.z).length())
+		if near < 1.5:
+			continue
+		var n := f.in_shot(pos, look)
+		if n < best_n - 0.001:
+			best_n = n
+			best = [pos, look, 52.0]
+		if n <= 0.0:
+			break
+	return best
+
+
+## The shot close under Orlanthe as her seal gathers, from the pack's side:
+## [camera, looking at, lens]. Low on the snow where one of the pack has
+## already fallen (its place in their row is empty), or failing that in a gap
+## between two of them, a pace behind their row: looking steeply up past her
+## hands to her hood, the great seal behind her, steep enough that Bram,
+## beyond her, is under the bottom of the picture (_face_seen is asked). Not
+## within SEAL_CLEAR of a hound still standing (the first try stood under
+## the Warg, and its white flank was half the picture); of those left, the
+## one with least of a Totem in it. Empty if there's none.
+const SEAL_CLEAR := 2.0
+
+func _seal_close(f: DuelField3D, god: Node3D) -> Array:
+	var feet := Vector3(god.position.x, 0.0, god.position.z)
+	var look := feet + Vector3(0, DuelField3D.SUMMON_H * 0.74 + FIN_CAST_LIFT + 0.35, 0)
+	var standing: Array = []
+	var spots: Array = []
+	for i in f.slots[1].size():
+		var sl = f.slots[1][i]
+		var ft := f.foot_world(1, i)
+		if sl != null and String(sl.card_id) != "" and sl.model != null and is_instance_valid(sl.model) and sl.model.visible and not bool(sl.dying):
+			standing.append(ft)
+		elif absf(ft.x - feet.x) > 1.5:
+			spots.append(Vector3(ft.x, 0.5, ft.z - 0.3))   # (where one fell)
+	var rz: float = DuelField3D.RIVAL_Z
+	for gx: float in [1.55, -1.55, 4.6, -4.6]:
+		spots.append(Vector3(gx, 0.5, rz - (1.2 if absf(gx) < 3.0 else 0.2)))
+	var best: Array = []
+	var best_n := INF
+	for sp: Vector3 in spots:
+		var pos := sp
+		pos.y = maxf(pos.y, duel_height(pos.x, pos.z) + 0.4)
+		if _face_seen(pos, look, 52.0) or _in_the_way(pos):
+			continue
+		var near := INF
+		for ft: Vector3 in standing:
+			near = minf(near, Vector2(ft.x - pos.x, ft.z - pos.z).length())
+		if near < SEAL_CLEAR:
+			continue
+		var n := f.in_shot(pos, look)
+		if n < best_n - 0.001:
+			best_n = n
+			best = [pos, look, 52.0]
+		if n <= 0.0:
+			break
+	return best
+
+
+## Is Bram wholly behind Orlanthe as seen from `pos`? The straight lines from
+## there to his head and to his feet both pass through the middle of her
+## (within PAGE_HIDES of her axis, between her hem and her shoulders, lifted
+## or standing). A shot from the far side of the Circle may look his way
+## only like this: his face is never seen.
+const PAGE_HIDES := 0.9
+
+func _behind_page(f: DuelField3D, pos: Vector3) -> bool:
+	var god := f.summon_standing
+	if god == null or not is_instance_valid(god) or not god.visible:
+		return false
+	var c := Vector2(god.position.x, god.position.z)
+	var a := Vector2(pos.x, pos.z)
+	for target: Vector3 in [_bram_head(), Vector3(BRAM_AT.x, 0.2, BRAM_AT.z), _bram_head() + Vector3(0.4, -0.3, 0), _bram_head() + Vector3(-0.4, -0.3, 0)]:
+		var ab := Vector2(target.x, target.z) - a
+		if ab.length_squared() < 0.01:
+			return false
+		var t := clampf((c - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		var p := pos.lerp(target, t)
+		if Vector2(p.x, p.z).distance_to(c) > PAGE_HIDES or p.y < FIN_CAST_LIFT + 0.5 or p.y > DuelField3D.SUMMON_H - 0.7:
+			return false
+	return true
+
+
+## Orlanthe has landed (30 November, Gary: "I want it still more dramatic":
+## she came down the light and stood there in the shot from behind Bram, a
+## figure in the middle distance). As her feet touch the snow the picture
+## cuts in close and low under her, from his side of her, looking up: she
+## stands over the whole picture against the torn sky, her hand raised, and
+## the camera creeps in on her until her blow lands. A ring of light out
+## across the snow from her feet, the snow thrown up off it, and the sky
+## answers her with a bolt. `page_landed`, `landed_close` for the tests.
+var page_landed := false
+var landed_close := false
+
+func _page_landed(f: DuelField3D) -> void:
+	var god := f.summon_standing
+	if page_landed or god == null or not is_instance_valid(god) or _skipping:
+		return
+	page_landed = true
+	var yaw := god.rotation.y + 0.12
+	var facing := Vector3(sin(yaw), 0.0, cos(yaw))
+	var feet := Vector3(god.position.x, 0.0, god.position.z)
+	var c := _orlanthe_close(f, god, facing)
+	if not c.is_empty():
+		landed_close = true
+		_home_on(c)
+		f.cam_shot(c[0], c[1], 0.0, float(c[2]), true)
+		f.cam_shot((c[0] as Vector3).lerp(c[1], 0.12), (c[1] as Vector3) + Vector3(0, 0.2, 0), 2.4, float(c[2]) - 3.0)
+		_cut_at = _t
+	_seal_ring(f, feet + Vector3(0, 0.2, 0), Vector3.UP, PAGE_PAPER, 0.6, 12.0, 0.9)
+	_seal_ring(f, feet + Vector3(0, 0.12, 0), Vector3.UP, PAGE_LIGHT, 0.3, 7.0, 0.6)
+	var snow := DuelStrikeFX.emit(f, feet + Vector3(0, 0.15, 0), {"amount": int(110 * DuelField3D.fx_scale()), "life": 1.1, "speed": [3.5, 8.0],
+		"dir": Vector3(1, 0.25, 0), "spread": 180.0, "gravity": Vector3(0, -3.2, 0), "damp": [1.0, 2.2], "tex": "glow", "blend": "mix",
+		"size": 0.34, "grow": "grow", "shape": "sphere", "radius": 1.3, "cols": [Color(0.92, 0.95, 1.0, 0.7), Color(0.85, 0.9, 1.0, 0.0)]})
+	if snow != null:
+		snow.flatness = 0.8
+	_sky_flare(0.9, 1)
+	Haptics.kind(Haptics.HEAVY)
+
+
+## A thin ring of light thrown out from `at`, square on to `axis`, from `r0`
+## to `r1` m across its middle over `secs`, fading as it goes. (As
+## DuelStrikeFX._ring_pulse, whose ring is made a metre across and scaled
+## up: at this size its line was a white tube a metre thick. This one's line
+## is SEAL_LINE thick at its widest.)
+const SEAL_LINE := 0.09
+
+func _seal_ring(f: DuelField3D, at: Vector3, axis: Vector3, col: Color, r0: float, r1: float, secs: float) -> void:
+	var r := DuelStrikeFX.ring_mesh(col, 1.0, SEAL_LINE / maxf(r1, 0.1))
+	f._fx_parent().add_child(r)
+	r.position = at
+	if axis.length() > 0.01 and absf(axis.normalized().y) < 0.98:
+		r.look_at(at + axis, Vector3.UP)
+		r.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	r.scale = Vector3.ONE * r0
+	var mat := r.material_override as StandardMaterial3D
+	var tw := r.create_tween().set_parallel(true)
+	tw.tween_property(r, "scale", Vector3.ONE * r1, secs).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(mat, "albedo_color:a", 0.0, secs).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(r.queue_free)
+
+
+func _orlanthe_casts(f: DuelField3D, wide: Array = []) -> void:
 	var god := f.summon_standing
 	if god == null or not is_instance_valid(god):
+		if not wide.is_empty():
+			_home_on(wide)
+			f.cam_shot(wide[0], wide[1], 0.0, float(wide[2]), true)
 		await _wait(0.3)
 		return
 	var anim := DuelField3D._find_anim(god)
@@ -3292,28 +3563,137 @@ func _orlanthe_casts(f: DuelField3D) -> void:
 		for p: Vector3 in aims:
 			centre += p
 		centre /= float(aims.size())
-	# round on them, and up off the snow
-	var d := Vector3(centre.x - feet.x, 0.0, centre.z - feet.z)
+	# --- the hush: round on them, up off the snow, close under her
+	# (30 November: she turns on the hunter, straight down the middle of the
+	# Circle, with its pack between them, not on the middle of what's left of
+	# the pack: with two hounds left on one side she stood half turned away
+	# from both the close shot and the wide)
+	var d := Vector3(_hunter_at.x - feet.x, 0.0, _hunter_at.z - feet.z)
+	var facing := d.normalized() if d.length() > 0.1 else Vector3.FORWARD
 	var tw := create_tween().set_parallel(true)
 	if d.length() > 0.1:
 		var yaw := god.rotation.y + wrapf(atan2(d.x, d.z) - 0.12 - god.rotation.y, -PI, PI)
 		tw.tween_property(god, "rotation:y", yaw, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(god, "position:y", FIN_CAST_LIFT, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	f.rise(feet, PAGE_LIGHT, int(30 * DuelField3D.fx_scale()), 1.0, 2.0)
+	tw.tween_property(god, "position:y", FIN_CAST_LIFT, FIN_HUSH + 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	f.rise(feet, PAGE_LIGHT, int(40 * DuelField3D.fx_scale()), 1.4, 2.4)
+	# Close on her from straight in front, level with her heart: from just
+	# over the hunter's hood, down the middle of the Circle (SEAL_AXIS: how
+	# far in front of her, how high, the height looked at, the lens; at the
+	# start and at the cast). Her empty hood, the book held to her, her hand
+	# raised, the great seal standing behind her like a halo. It looks Bram's
+	# way: used only while he's wholly behind her (_behind_page), as the wide
+	# from over the hunter is. (The first try, low on the snow in the pack's
+	# row, looked up at her so steeply that her hood was hidden behind her
+	# own chest: a mound of pages with a fist on top. _seal_close is what's
+	# left of it, for when this can't be used.)
+	var side := facing.cross(Vector3.UP).normalized()
+	var a0: Array = SEAL_AXIS[0]
+	var a1: Array = SEAL_AXIS[1]
+	var c0 := feet + facing * float(a0[0]) + side * 0.25 + Vector3(0, float(a0[1]), 0)
+	var c1 := feet + facing * float(a1[0]) + side * 0.2 + Vector3(0, float(a1[1]), 0)
+	var close: Array = []
+	if _behind_page(f, c0) and _behind_page(f, c1) and not _in_the_way(c0) and not _in_the_way(c1):
+		close = [c0, feet + Vector3(0, float(a0[2]), 0), float(a0[3])]
+		seal_axis = true
+	if not close.is_empty():
+		seal_close = true
+		_home_on(close)
+		f.cam_shot(close[0], close[1], 0.0, float(close[2]), true)
+		# (and in on her through all of it, to the cast)
+		f.cam_shot(c1, feet + Vector3(0, float(a1[2]), 0), FIN_HUSH + FIN_CHARGE + 0.3, float(a1[3]))
+	else:
+		close = _seal_close(f, god)
+	if not close.is_empty() and not seal_axis:
+		seal_close = true
+		_home_on(close)
+		f.cam_shot(close[0], close[1], 0.0, float(close[2]), true)
+		# (and climbing in on her through all of it, to the cast)
+		var up_in: Vector3 = (close[0] as Vector3).lerp(close[1], 0.2) + Vector3(0, 0.35, 0)
+		f.cam_shot(up_in, (close[1] as Vector3) + Vector3(0, 0.25, 0), FIN_HUSH + FIN_CHARGE + 0.3, float(close[2]) - 5.0)
+	elif close.is_empty() and not wide.is_empty():
+		_home_on(wide)
+		f.cam_shot(wide[0], wide[1], 0.0, float(wide[2]), true)
+	_cut_at = _t
+	# the night holds its breath: the wind and the snow, the sky's light
+	_wind_to(WIND_HUSH_DB, FIN_HUSH * 0.7)
+	_duel_storm_to(0.14, FIN_HUSH * 0.7)
+	var sun_was := f.sun.light_energy
+	var amb_was := f._env.ambient_light_energy
+	var dim := create_tween().set_parallel(true)
+	dim.tween_property(f.sun, "light_energy", DUEL_KEY * SEAL_DIM, FIN_HUSH).set_trans(Tween.TRANS_SINE)
+	dim.tween_property(f._env, "ambient_light_energy", DUEL_AMBIENT * SEAL_DIM, FIN_HUSH).set_trans(Tween.TRANS_SINE)
+	var lamp: OmniLight3D = null
+	for c in god.get_children():
+		if c is OmniLight3D:
+			lamp = c
+	var lamp_was := lamp.light_energy if lamp != null else 0.0
+	if lamp != null:
+		create_tween().tween_property(lamp, "light_energy", SEAL_LAMP, FIN_HUSH + FIN_CHARGE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# every page in the air drawn in behind her, into a wheel
+	var back := feet - facing * 1.25 + Vector3(0, DuelField3D.SUMMON_H * 0.6 + FIN_CAST_LIFT, 0)
+	if _page_fall != null and is_instance_valid(_page_fall):
+		_page_fall.wheel(back, facing, SEAL_WHEEL)
+		seal_wheel = true
+		_snd("page_turn", 1.25, 2.0)
+		get_tree().create_timer(0.3, false).timeout.connect(func() -> void:
+			if not _skipping:
+				_snd("page_turn", 1.0, 0.0))
+	Haptics.kind(Haptics.LONG)
 	var hands := func() -> Vector3:
 		var yaw2 := god.rotation.y + 0.12
 		return god.position + Vector3(0, DuelField3D.SUMMON_H * 0.55, 0) + Vector3(sin(yaw2), 0, cos(yaw2)) * 0.9
-	# her seal gathering
 	if anim != null and anim.has_animation("seal_charge"):
-		anim.speed_scale = 1.0
-		anim.play("seal_charge", 0.25)
+		# (her gathering stretched to fill the hush and the writing)
+		anim.speed_scale = clampf(anim.get_animation("seal_charge").length / (FIN_HUSH + FIN_CHARGE), 0.35, 1.0)
+		anim.play("seal_charge", 0.3)
 		orlanthe_moves.append("seal_charge")
-	DuelStrikeFX.cast_sigil(f, feet + Vector3(0, 0.05, 0), PAGE_PAPER, 4.2, FIN_CHARGE + 0.5)
+	await _wait(FIN_HUSH)
+	if _skipping or not is_instance_valid(god):
+		return
+	# --- the seal written
+	var yaw_f := atan2(facing.x, facing.z)
+	var great := DuelStrikeFX.floor_disc(f, Vector3.ZERO, PAGE_PAPER, "rune", SEAL_GREAT)
+	great.position = back - facing * 0.25
+	great.rotation = Vector3(0.0, yaw_f, 0.0)
+	great.scale = Vector3.ONE * 0.12
+	var great_m := great.material_override as StandardMaterial3D
+	great_m.albedo_color.a = 0.0
+	var gt := great.create_tween().set_parallel(true)
+	gt.tween_property(great, "scale", Vector3.ONE, FIN_CHARGE * 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	gt.tween_property(great_m, "albedo_color:a", 0.85, FIN_CHARGE * 0.35)
+	gt.tween_property(great, "rotation:z", 2.4, FIN_CHARGE + 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	var small := DuelStrikeFX.floor_disc(f, Vector3.ZERO, PAGE_LIGHT, "rune", SEAL_SMALL)
+	small.position = hands.call() + facing * 0.55
+	small.rotation = Vector3(0.0, yaw_f, 0.0)
+	small.scale = Vector3.ONE * 0.1
+	var small_m := small.material_override as StandardMaterial3D
+	small_m.albedo_color.a = 0.0
+	var smt := small.create_tween().set_parallel(true)
+	smt.tween_property(small, "scale", Vector3.ONE, FIN_CHARGE * 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	smt.tween_property(small_m, "albedo_color:a", 0.8, FIN_CHARGE * 0.3)
+	smt.tween_property(small, "rotation:z", -5.0, FIN_CHARGE + 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# the glyph on the snow, out to the width of the Circle
+	DuelStrikeFX.cast_sigil(f, feet + Vector3(0, 0.05, 0), PAGE_PAPER, 9.5, FIN_CHARGE + 0.9)
 	var ch := DuelStrikeFX.charge(f, {"col": PAGE_LIGHT, "hot": PAGE_PAPER}, hands.call(), feet, FIN_CHARGE)
-	f.flash_light(hands.call(), PAGE_PAPER, 4.0, FIN_CHARGE, 8.0)
+	# (light drawn down out of the sky behind her, through the middle of
+	# her seal: behind her, so it's round her and not across her hood)
+	f.pillar(feet - facing * 1.25, PAGE_LIGHT, 30.0, 0.9, FIN_CHARGE + 0.2)
+	f.flash_light(hands.call(), PAGE_PAPER, 5.0, FIN_CHARGE, 9.0)
 	var release := 0.25
 	if anim != null and anim.has_animation("seal_cast"):
 		release = anim.get_animation("seal_cast").length * 0.45
+	# lightning walking in behind her, each strike sooner than the last, and
+	# the picture beginning to shake
+	for at_k: float in [0.12, 0.42, 0.64, 0.8, 0.92]:
+		get_tree().create_timer(FIN_CHARGE * at_k, false).timeout.connect(func() -> void:
+			if _skipping or _done or not is_instance_valid(f):
+				return
+			_bolt()
+			seal_bolts += 1
+			f.cam_shake(2.0 + 5.0 * at_k)
+			var fl := create_tween()
+			fl.tween_property(f.sun, "light_energy", DUEL_KEY * (SEAL_DIM + 0.55), 0.05)
+			fl.tween_property(f.sun, "light_energy", DUEL_KEY * SEAL_DIM, 0.22))
 	# (29 November, Gary's yes to "Give Orlanthe's seal its own sound"): her
 	# seal's sound, its whir rising as it gathers and its boom as she casts,
 	# started so the boom lands on the cast (SEAL_BOOM_AT into the file);
@@ -3330,21 +3710,63 @@ func _orlanthe_casts(f: DuelField3D) -> void:
 	await _wait(FIN_CHARGE)
 	if _skipping:
 		return
-	# and cast
+	# --- and cast
 	if anim != null and anim.has_animation("seal_cast"):
+		anim.speed_scale = 1.0
 		anim.play("seal_cast", 0.15)
 		orlanthe_moves.append("seal_cast")
 	await _wait(release)
 	if ch != null and is_instance_valid(ch):
 		ch.end()
-	if _skipping:
+	if _skipping or not is_instance_valid(f):
 		return
 	var from: Vector3 = hands.call()
-	f.flash_light(from, PAGE_PAPER, 9.0, 0.5, 12.0)
-	f.impact_glow(1.0)
+	# everything stops for a blink, and it's the wide over the Circle
+	if not wide.is_empty():
+		_home_on(wide)
+		f.cam_shot(wide[0], wide[1], 0.0, float(wide[2]), true)
+		f.cam_shot((wide[0] as Vector3).lerp(wide[1], 0.08), wide[1], FIN_PACK_SECS + 1.6, float(wide[2]) - 2.0)
+		_cut_at = _t
+	_slow_now(0.08, 0.14, 0.32)
+	_wash(PAGE_PAPER, 0.5, 0.7)
+	f.flash_light(from, PAGE_PAPER, 14.0, 0.6, 18.0)
+	f.flash_sprite(from, PAGE_PAPER, 4.2, 0.4)
+	f.impact_glow(1.2)
+	f.cam_shake(20.0)
+	f.cam_punch(0.07)
+	_sky_flare(1.6, 3)
+	# (the night lets its breath go)
+	create_tween().tween_property(f._env, "ambient_light_energy", amb_was, 0.5)
+	_wind_to(WIND_DB + 3.0, 0.3)
+	_duel_storm_to(1.8, 0.2)
+	if lamp != null:
+		create_tween().tween_property(lamp, "light_energy", maxf(lamp_was, 3.2), 0.8)
 	if not own_seal:
 		_snd("cast_astral", 1.0, 0.0)
+	_snd("summon_boom", 0.85, -3.0)
 	Haptics.kind(Haptics.HEAVY)
+	# the small seal thrown out over the pack, laid flat above it and spread
+	# to cover all of it (seen from the Circle's flank as a great ring of
+	# runes over their heads) before a seal closes on each; the great one
+	# opens out and is gone; rings of light out from her hands, across the
+	# Circle and standing
+	var over_pack := centre + Vector3(0, 2.3, 0)
+	var st := small.create_tween().set_parallel(true)
+	st.tween_property(small, "position", over_pack, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	st.tween_property(small, "rotation:x", -PI * 0.5, 0.3).set_trans(Tween.TRANS_SINE)
+	st.tween_property(small, "scale", Vector3.ONE * 4.2, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	st.tween_property(small_m, "albedo_color:a", 0.0, 0.35).set_delay(0.55)
+	st.chain().tween_callback(small.queue_free)
+	var go := great.create_tween().set_parallel(true)
+	go.tween_property(great, "scale", Vector3.ONE * 1.9, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	go.tween_property(great_m, "albedo_color:a", 0.0, 0.5)
+	go.chain().tween_callback(great.queue_free)
+	_seal_ring(f, from, Vector3.UP, PAGE_PAPER, 0.8, 14.0, 0.75)
+	_seal_ring(f, from, facing, PAGE_PAPER, 0.8, 11.0, 0.7)
+	_seal_ring(f, from + facing * 0.4, facing, PAGE_LIGHT, 0.4, 6.0, 0.5)
+	# the wheel of pages flung after it, over the pack
+	if _page_fall != null and is_instance_valid(_page_fall):
+		_page_fall.blast(back - facing * 2.5)
 	var n := 0
 	for p: Vector3 in aims:
 		var lag := FIN_BEAM_EVERY * n
@@ -3352,12 +3774,17 @@ func _orlanthe_casts(f: DuelField3D) -> void:
 		get_tree().create_timer(lag, false).timeout.connect(func() -> void:
 			if _skipping or not is_instance_valid(f):
 				return
-			DuelStrikeFX.beam(f, from, p, PAGE_LIGHT, PAGE_PAPER, 1.6, 1.0)
+			DuelStrikeFX.beam(f, from, p, PAGE_LIGHT, PAGE_PAPER, 2.6, 1.0)
+			f.cam_shake(9.0)
 			get_tree().create_timer(0.25, false).timeout.connect(func() -> void:
 				if not _skipping and is_instance_valid(f):
 					DuelStrikeFX.rune_seal(f, p, PAGE_LIGHT)
+					f.flash_light(p, PAGE_PAPER, 6.0, 0.4, 6.0)
 					orlanthe_sealed += 1))
-	await _wait(maxf(0.0, FIN_CAST_SECS - FIN_CHARGE - release - 0.6) + FIN_BEAM_EVERY * n)
+	await _wait(maxf(0.35, FIN_CAST_SECS - FIN_HUSH - FIN_CHARGE - release - 0.6) + FIN_BEAM_EVERY * n)
+	# (the sky's own light back as the wall of light rolls out)
+	if is_instance_valid(f):
+		create_tween().tween_property(f.sun, "light_energy", sun_was, 0.6)
 	# (down to her feet again as the light rolls out)
 	if is_instance_valid(god):
 		create_tween().tween_property(god, "position:y", 0.0, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -3410,52 +3837,12 @@ func _wipe_one(f: DuelField3D, i: int) -> void:
 	_snd("cry_hound", _rng.randf_range(0.7, 0.85), -6.0)
 
 
-## The pack's eyes out in the dark beyond the Circle shut as the light
-## reaches them, each with a wisp of smoke where it was.
-##
-## (30 November, Gary's yes to "When the Last Page's light sweeps out, the
-## eyes on the ridge go out one after another") The ridge's (_ridge_eyes)
-## go out in turn along its crest, from the middle outwards both ways
-## (RIDGE_OUT_STEP apart), the light running along it: each opens wide
-## against it for a blink first, and a few whimper, far off. And the hound
-## on the ridge, if it's there (_prowl), goes to smoke with them.
-const RIDGE_OUT_STEP := 0.16
-var ridge_out := 0
-
-func _put_out_eyes(at: Vector3) -> void:
+## The hound on the ridge, if it's up there as the Last Page's light rolls
+## out (_prowl), goes to smoke when the light reaches it. (Until 30 November
+## the pack's eyes, in the dark beyond the Circle and along the ridge, went
+## out with it, one after another: _put_out_eyes. The eyes are gone.)
+func _light_takes_prowler(at: Vector3) -> void:
 	var f := _dir_f
-	var crest_at := 99.0
-	for e in _eyes:
-		if is_instance_valid(e) and (e as Node3D).has_meta("ridge_ang"):
-			var q := (e as Node3D).position
-			crest_at = minf(crest_at, 0.1 + Vector2(q.x - at.x, q.z - at.z).length() / FIN_WAVE_SPEED)
-	var cried := 0
-	for e in _eyes:
-		if not is_instance_valid(e):
-			continue
-		var p := (e as Node3D).position
-		var delay := 0.1 + Vector2(p.x - at.x, p.z - at.z).length() / FIN_WAVE_SPEED
-		var tw := create_tween()
-		if (e as Node3D).has_meta("ridge_ang"):
-			var a := absf(float((e as Node3D).get_meta("ridge_ang")))
-			delay = crest_at + a / deg_to_rad(RIDGE_ARC + 4.0) * RIDGE_OUT_STEP * float(RIDGE_EYES[clampi(quality, 0, 2)]) * 0.5
-			tw.tween_interval(delay)
-			var sc: Vector3 = (e as Node3D).scale
-			tw.tween_property(e, "scale", Vector3(sc.x * 1.6, maxf(sc.y, 0.6) * 1.7, sc.z * 1.6), 0.07)
-			tw.tween_property(e, "scale:y", 0.01, 0.1)
-			if cried < 3 and a > 0.25:
-				cried += 1
-				get_tree().create_timer(delay, false).timeout.connect(func() -> void:
-					if not _skipping:
-						_snd("hound_whine", _rng.randf_range(1.15, 1.35), -16.0))
-			tw.tween_callback(func() -> void: ridge_out += 1)
-		else:
-			tw.tween_interval(delay)
-			tw.tween_property(e, "scale:y", 0.01, 0.12)
-		tw.tween_callback(func() -> void:
-			if f != null and is_instance_valid(f) and is_instance_valid(e):
-				f.burst((e as Node3D).position, Color(0.8, 0.84, 0.95), int(8 * DuelField3D.fx_scale()), 1.4, 0.8, 0.12, 1.0)
-				(e as Node3D).visible = false)
 	if _prowler != null and is_instance_valid(_prowler) and _prowler.visible:
 		var pp := _prowler.position
 		var pd := 0.1 + Vector2(pp.x - at.x, pp.z - at.z).length() / FIN_WAVE_SPEED
@@ -3475,6 +3862,12 @@ func _hunter_burns(f: DuelField3D) -> void:
 	var hp := _hunter.position
 	var hood := hp + Vector3(0, 2.15 * HUNTER_SCALE, 0)
 	var light_from := Vector3(0.0, 2.5, -0.8)
+	# (the smoke it trails is put away as the picture comes to it: close on
+	# the long lens its soft puffs stood in front of it as pale discs)
+	var smoke := _hunter.get_node_or_null("Smoke") as GPUParticles3D
+	if smoke != null:
+		smoke.emitting = false
+		smoke.visible = false
 	f.flash_light(hp + Vector3(0, 1.6, 1.2), PAGE_PAPER, 9.0, 1.2, 9.0)
 	_wash(PAGE_PAPER, 0.3, 0.6)
 	await _wait(0.2)   # (its cards seen whole in its hand first)
@@ -3487,13 +3880,22 @@ func _hunter_burns(f: DuelField3D) -> void:
 	await _wait(0.3)
 	if _skipping or not is_instance_valid(_hunter):
 		return
-	# an arm up against it, and driven back
-	_hunter.reach_for(hood + Vector3(0.0, 0.25, 1.2), 0.35, "Left")
+	# driven back by it: its back bowed away, its hood thrown back and aside,
+	# its robe blown out behind it (an arm thrown up, until 30 November)
+	if FIN_ARM_UP:
+		_hunter.reach_for(hood + Vector3(0.0, 0.25, 1.2), 0.35, "Left")
+	else:
+		_hunter.recoil(1.0, 0.45)
+		_hunter_blast = 1.25
+		_hunter.wind(1.25)
 	var back := hp + Vector3(0.0, 0.0, -0.55)
 	back.y = duel_height(back.x, back.z)
 	create_tween().tween_property(_hunter, "position", back, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	f.cam_shake(6.0)
-	_snd("hound_whine", 0.55, -2.0)
+	# (30 November: his hound_whine was played here at 0.55 of its speed, loud,
+	# as the hooded figure's own cry: the same slowed whimper he called weird
+	# on the rim, from a thing with no voice. It goes without a sound of its
+	# own now, under the fire's: hunter_burn follows.)
 	await _wait(0.35)
 	if _skipping or not is_instance_valid(_hunter):
 		return
@@ -3791,7 +4193,6 @@ func _duel() -> void:
 	if f != null and duel_open:
 		f.cam_shot(DUEL_OPEN_FROM[0], DUEL_OPEN_FROM[1], 0.0, float(DUEL_OPEN_FROM[2]), true)
 		f.cam_shot(SHOTS[0][0], SHOTS[0][1], DUEL_OPEN_SECS, float(SHOTS[0][2]))
-		_ridge_eyes(f)
 	if f != null:
 		_prowl(f)   # (30 November: a hound along the ridge now and then)
 	var fade := create_tween()
@@ -3838,6 +4239,9 @@ func _duel() -> void:
 			_climax = true
 			_page_arrives()
 			_climax_shot()
+		# (30 November) as Orlanthe's feet touch the snow: close under her
+		if f != null and _climax and not page_landed and f.summon_standing != null and is_instance_valid(f.summon_standing):
+			_page_landed(f)
 		if f != null and not _climax and _asking == "" and _t - _cut_at > IDLE_WIDE and not clip_on:
 			_wide_shot()
 		# (15 November, evening) after the blow, the end of the duel plays out
@@ -3939,8 +4343,56 @@ var _page_swirl: PageSwirl
 var _page_fall: PageSwirl
 var _page_beam: MeshInstance3D
 
+## The storm back at once, harder than before, as the page turns (the hush
+## before the Last Page is over).
+func _storm_back() -> void:
+	if not _hushed_for_page:
+		return
+	_hushed_for_page = false
+	_wind_to(WIND_DB + 3.0, 0.4)
+	_duel_storm_to(1.35, 0.4)
+	Music.duck(0.6, 7.0)   # (the music back up: a dip that ends now)
+
+
+## The hooded figure speaks, once (CLAIM_SAY). The picture cuts across the
+## Circle to it, over its pack on the long lens (the film's own shot of it,
+## _on_hunter), its cards raised, and creeps in; the hush before the Last
+## Page holds; it lowers its cards from in front of its hood
+## (Hunter.part_cards); its words come up with no name over them, and its
+## voice with them when Gary has recorded it. Then its cards go back up,
+## the storm comes back and Bram answers (_before_summon_clip).
+func _hunter_claims() -> void:
+	var f := _dir_f
+	if f == null or not is_instance_valid(f) or _skipping or not is_instance_valid(_hunter) or not _hunter.visible:
+		return
+	claimed = true
+	# (its raised fan stands right across its hood from here, and it would
+	# speak from behind its cards: it lowers them as the picture reaches it,
+	# its empty hood clear against the storm, and raises them again after)
+	_hunter.part_cards(1.0, CLAIM_CARDS_DOWN)
+	var c := _pick([_on_hunter(19.0, 0.35), _on_hunter(19.0)])
+	if not c.is_empty():
+		_take(c, 0.0, CLAIM_MIN + 0.6)
+		f.cam_shot((c[0] as Vector3).lerp(c[1], 0.1), c[1], CLAIM_MIN + 1.2, float(c[2]) - 2.0)
+	await _wait(CLAIM_CARDS_DOWN)
+	if not _skipping:
+		var host: Node = w if w != null else self
+		var text := CLAIM_SAY
+		var secs := VoiceLines.play(host, CLAIM_WHO, text)
+		await _ov.say("", text, secs if secs > 0.0 else CLAIM_MIN, true)
+		if secs > 0.0:
+			VoiceLines.stop(host)
+	if is_instance_valid(_hunter):
+		_hunter.part_cards(0.0, 0.01 if _skipping else 0.9)
+
+
 func _before_summon_clip() -> void:
 	_clip_wanted = SummonVideo.pick(WhiteSkyDuel.SUMMON) != ""
+	# (30 November) the hooded figure's word first, in the hush; then the
+	# storm comes back and he answers it as he comes up off his knee
+	await _hunter_claims()
+	_storm_back()
+	_move_line(WhiteSkyDuel.PLAY_GATES[-1])   # (not waited)
 	var start := _over_bram(Vector3(0.0, 3.0, -6.0), 40.0, 1.6, 0.7, 0.15)
 	if not _face_seen(start[0], start[1], float(start[2])):
 		_take(start, 0.0, LAST_PAGE_FIRST + 0.5 + RISE_WORD)
@@ -4263,12 +4715,10 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 		_hint_home()
 		return ""
 	_film_bars(true, 0.4)
-	if _hushed_for_page:
-		# the storm back at once, harder than before, as the page turns
-		_hushed_for_page = false
-		_wind_to(WIND_DB + 3.0, 0.4)
-		_duel_storm_to(1.35, 0.4)
-		Music.duck(0.6, 7.0)   # (the music back up: a dip that ends now)
+	# (30 November: at the Last Page the hush holds a little longer, for the
+	# hooded figure's word: _before_summon_clip lets the storm back after it)
+	if _hushed_for_page and gate != WhiteSkyDuel.PLAY_GATES[-1]:
+		_storm_back()
 	_move_sound(gate, action)
 	_play_hand(card)
 	_drop_ring()
@@ -4277,9 +4727,11 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 	if gate == WhiteSkyDuel.PLAY_GATES[-1] or call_picked == "" or call_picked == String(WhiteSkyDuel.PLAY_CHOICE[0]):
 		_move_film(gate)
 	_hint_home()
-	_move_line(gate)   # (not waited on)
 	if gate == WhiteSkyDuel.PLAY_GATES[-1]:
+		# (his two lines there come after the hooded figure's: _before_summon_clip)
 		await _before_summon_clip()
+	else:
+		_move_line(gate)   # (not waited on)
 	# (and back at once: the move is made the moment this returns)
 	return picked
 
@@ -4576,7 +5028,8 @@ const BAR_CLIMAX := 0.025
 ## (15 November, evening: the end of the duel plays out after it, _finale;
 ## FINALE_MAX the longest it may take before the white comes anyway.)
 const CLIMAX_HOLD := 1.0
-const FINALE_MAX := 9.0
+## (30 November: longer by what her seal's staging grew by.)
+const FINALE_MAX := 9.0 + (FIN_CAST_SECS - 2.2)
 
 var _dir_f: DuelField3D = null
 var _cut_at := 0.0        # when the last cut came
@@ -5925,6 +6378,8 @@ func _hunter_watches(at: Vector3) -> void:
 	_hunter.scale = Vector3.ONE   # (as it stood on the rim before the duel)
 	_hunter.lower_cards()
 	_hunter.drop_arm(0.01)
+	_hunter.recoil(0.0, 0.01)   # (upright again: it was bowed back by the light as it burned)
+	_hunter_blast = 0.0
 	_hunter.look_at_dir(_bram.position - at)
 	_hunter._set_fade(1.0)
 	_hunter.visible = true
@@ -10349,6 +10804,9 @@ func _gust_step(delta: float) -> void:
 ## to its most (SNOW_ON_MAX), and stays.
 const COAT_WIND := 0.42
 const HUNTER_WIND := 0.85
+## (30 November) the least the wind in its robe is while the Last Page's
+## light is on it at the end of the duel (_hunter_burns): blown out behind it.
+var _hunter_blast := 0.0
 const SNOW_ON_SECS := 50.0
 const SNOW_ON_MAX := 0.85
 var _weather: ShaderMaterial
@@ -10371,7 +10829,7 @@ func _weather_step(delta: float) -> void:
 	# HUNTER_WIND while it's stood up on the rim, in the open, where the
 	# walk's own storm is all but still for the hush)
 	if is_instance_valid(_hunter) and _hunter.visible:
-		_hunter.wind(maxf(_coat_wind, HUNTER_WIND if _dir_f == null else 0.0))
+		_hunter.wind(maxf(maxf(_coat_wind, HUNTER_WIND if _dir_f == null else 0.0), _hunter_blast))
 	if _roam and _snow_on < SNOW_ON_MAX:
 		_snow_on = minf(SNOW_ON_MAX, _snow_on + delta * SNOW_ON_MAX / SNOW_ON_SECS)
 		_weather.set_shader_parameter("snow_k", _snow_on)
@@ -11317,6 +11775,30 @@ class PageSwirl:
 			bit[4] = _rng.randf_range(0.55, 1.15)    # down, m/s
 			bit[5] = _rng.randf_range(-0.25, 0.25)
 
+	## (30 November) Drawn in out of the air into a great wheel of pages,
+	## turning: a ring `r` across its middle about `at`, standing up, square
+	## on to `facing` (Orlanthe's halo as her seal is written). Each page
+	## comes to its place on the ring over WHEEL_IN s and goes round with it.
+	const WHEEL_IN := 0.8
+	var _wheel_at := Vector3.ZERO
+	var _wheel_x := Vector3.RIGHT
+	var _wheel_r := 2.6
+	var _wheel_k := 0.0
+	var _wheel_from: Array = []
+
+	func wheel(at: Vector3, facing: Vector3, r: float) -> void:
+		mode = "wheel"
+		_wheel_at = at
+		facing.y = 0.0
+		facing = facing.normalized() if facing.length() > 0.01 else Vector3.FORWARD
+		_wheel_x = facing.cross(Vector3.UP).normalized()
+		_wheel_r = r
+		_wheel_k = 0.0
+		_wheel_from.clear()
+		for bit in _bits:
+			_wheel_from.append((bit[0] as MeshInstance3D).position)
+			bit[5] = _rng.randf_range(0.82, 1.18)   # (how far out on the ring it rides)
+
 	func blast(from: Vector3) -> void:
 		mode = "blast"
 		for bit in _bits:
@@ -11346,7 +11828,17 @@ class PageSwirl:
 					bit[7] = (bit[7] as Vector3) * (1.0 - 0.25 * delta) + Vector3(0, -0.8, 0) * delta
 			var page: MeshInstance3D = bit[0]
 			page.rotation += (bit[6] as Vector3) * delta
-		if mode != "blast":
+		if mode == "wheel":
+			_wheel_k = minf(1.0, _wheel_k + delta / WHEEL_IN)
+			var ease_k := _wheel_k * _wheel_k * (3.0 - 2.0 * _wheel_k)
+			for i in _bits.size():
+				var bit: Array = _bits[i]
+				# (round faster as it closes up: 1.1 turning to 2.6 rad/s)
+				bit[1] = float(bit[1]) + lerpf(1.1, 2.6, ease_k) * delta
+				var a := float(bit[1])
+				var on_ring := _wheel_at + (_wheel_x * cos(a) + Vector3.UP * sin(a)) * (_wheel_r * float(bit[5]))
+				(bit[0] as MeshInstance3D).position = (_wheel_from[i] as Vector3).lerp(on_ring, ease_k)
+		elif mode != "blast":
 			_place()
 
 	func _place() -> void:
@@ -11691,6 +12183,36 @@ class Hunter:
 	## (the tests: the moves it's made)
 	var acted: Array = []
 
+	## Driven back by a light in front of it (30 November, Gary: "Shadow
+	## hunters form looks weird before he disappears": it threw one arm
+	## straight up over its hood, a bare thin arm with its fist in the air,
+	## like a hand put up, and held it there as it burned). Now its whole
+	## body takes it: its back bowed away from the light, its hood turned
+	## aside from it and ducked, over `secs`, by `k` of RECOIL (its
+	## spine and neck turned over whatever clip it's playing; its arms and its
+	## robe go with its body, nothing reaches). Its hood turns to its right,
+	## which is towards the end of the duel's camera (WhiteSky.FIN_ON_HUNTER),
+	## so the dark of the empty hood is seen as it goes. Held until
+	## recoil(0, ...).
+	const RECOIL := {"Spine": Vector3(-9, 0, 0), "Spine1": Vector3(-7, -5, 0), "Spine2": Vector3(-5, -8, 0),
+		"Neck": Vector3(-1, -10, 0), "Head": Vector3(5, -14, 3)}
+	var _recoil: WhiteSky.Stoop
+
+	func recoil(k: float, secs: float) -> void:
+		if _skel == null:
+			return
+		if _recoil == null or not is_instance_valid(_recoil):
+			_recoil = WhiteSky.Stoop.new()
+			_recoil.name = "Recoil"
+			for bone: String in RECOIL:
+				var i := _skel.find_bone(bone)
+				if i >= 0:
+					var e: Vector3 = RECOIL[bone]
+					_recoil.turns.append([i, Quaternion.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)))])
+			_skel.add_child(_recoil)
+			_skel.move_child(_recoil, 0)
+		create_tween().tween_property(_recoil, "amount", k, maxf(0.01, secs)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
 	## And let fall again.
 	func drop_arm(secs: float) -> void:
 		for aim in _aims:
@@ -11714,6 +12236,22 @@ class Hunter:
 			tw.tween_property(c, "position", Vector3(sin(a) * 0.9, _card_top + absf(a) * -0.3, 0.7), 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 			tw.parallel().tween_property(c, "rotation", Vector3(0, a, -a * 0.6), 1.1)
 			_cards.append(c)
+
+	## (30 November: its one line) its fan of cards sunk from in front of its
+	## hood to its waist and opened wider (k 1), or back up where raise_cards
+	## leaves them (k 0). Filmed from Bram's side the raised fan stands right
+	## across its hood: it would speak from behind its cards.
+	const CARDS_SINK := 1.35
+	const CARDS_WIDE := 1.3
+	func part_cards(k: float, secs: float) -> void:
+		for i in _cards.size():
+			var c := _cards[i] as Node3D
+			if not is_instance_valid(c):
+				continue
+			var a := (float(i) - 2.0) * 0.32
+			var up := Vector3(sin(a) * 0.9, _card_top + absf(a) * -0.3, 0.7)
+			var down := Vector3(sin(a) * CARDS_WIDE, _card_top - CARDS_SINK + absf(a) * -0.15, 0.8)
+			c.create_tween().tween_property(c, "position", up.lerp(down, k), maxf(0.01, secs)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 	func lower_cards() -> void:
 		for c in _cards:
@@ -11798,12 +12336,46 @@ class Hunter:
 	## as it comes apart in the gust on the walk out, so it isn't the duel's
 	## burn again).
 	var _cold_sparks := false
+	## How bright the burning line is (ShardSet.cloak_code's burn_glow: its
+	## light, times this; the picture's glow makes a soft thread of it, where
+	## at twice this it was a white lump).
+	const BURN_GLOW := 3.0
 
 	func burn_away(secs: float, col: Color, cold := false) -> void:
 		_cold_sparks = cold
 		var y0 := global_position.y - 0.05
 		var y1 := global_position.y + (_card_top + 0.25) * global_transform.basis.get_scale().y
-		if _burn_mats.is_empty():
+		# (30 November, Gary: "Shadow hunters form looks weird before he
+		# disappears") Gary's model burns in the cloth it wears now
+		# (ShardSet.cloak_code): its robe goes on streaming, with its own
+		# weave and sheen, and the burning is a thin ragged line of light
+		# climbing it with the cloth charred above and nothing below. Hot (the
+		# Last Page's light): from the hem up, the hood last. Cold (the gust
+		# on the walk out): from its trailing tatters forward and up, as the
+		# wind would take it, the hood last again.
+		var worn := _wind_mat != null and _wind_mat.shader != null and _wind_mat.shader.code.contains("burn_wpos")
+		if worn:
+			var up := Vector3.UP
+			var o := Vector3(global_position.x, y0, global_position.z)
+			var span := y1 - y0
+			if cold:
+				var fwd := global_basis.z
+				fwd.y = 0.0
+				fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.BACK
+				up = (Vector3.UP * 0.82 + fwd * 0.57).normalized()
+				o = Vector3(global_position.x, y0, global_position.z) - fwd * 1.5
+				span = (Vector3(global_position.x, y1, global_position.z) + fwd * 0.45 - o).dot(up)
+			_wind_mat.set_shader_parameter("burn_o", o)
+			_wind_mat.set_shader_parameter("burn_axis", up)
+			_wind_mat.set_shader_parameter("burn_len", span)
+			_wind_mat.set_shader_parameter("burn_col", col)
+			_wind_mat.set_shader_parameter("ember_col", Color(0.5, 0.7, 1.0) if cold else Color(1.0, 0.45, 0.14))
+			_wind_mat.set_shader_parameter("burn_glow", BURN_GLOW * (0.8 if cold else 1.0))
+			_wind_mat.set_shader_parameter("burn", 0.0)
+			for g in _geometry:
+				if is_instance_valid(g):
+					(g as GeometryInstance3D).transparency = 0.0
+		if not worn and _burn_mats.is_empty():
 			for g in _geometry:
 				var mi := g as MeshInstance3D
 				if mi == null or not is_instance_valid(mi) or mi.mesh == null:
@@ -11854,6 +12426,8 @@ class Hunter:
 		var tw := create_tween()
 		tw.tween_method(func(k: float) -> void:
 			burning = k
+			if worn:
+				_wind_mat.set_shader_parameter("burn", k)
 			for m in _burn_mats:
 				(m as ShaderMaterial).set_shader_parameter("burn", k)
 			if _cloth != null:
@@ -11863,7 +12437,7 @@ class Hunter:
 			for p in [_ash, _ember_p]:
 				if is_instance_valid(p):
 					(p as GPUParticles3D).position.y = at_y
-			if sm != null and k > 0.45:
+			if sm != null and k > 0.1:
 				sm.emitting = false, 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await tw.finished
 		for p in [_ash, _ember_p]:
@@ -11879,6 +12453,11 @@ class Hunter:
 	## burn_away can be done again after it.
 	func unburn() -> void:
 		burning = 0.0
+		if _wind_mat != null:
+			_wind_mat.set_shader_parameter("burn", 0.0)
+		var smoke := get_node_or_null("Smoke") as GPUParticles3D
+		if smoke != null:
+			smoke.visible = true
 		for e in _was_mats:
 			var mi := e[0] as MeshInstance3D
 			if mi != null and is_instance_valid(mi):

@@ -157,6 +157,10 @@ func _ready() -> void:
 	# keys: draw only the stills' frames (much faster); body: the body check
 	# (tests/body_check.gd), its stills in <dir>/body
 	_keys = args.has("keys")
+	_summon_only = args.has("summon")
+	for a in args:
+		if String(a).begins_with("fast="):
+			_fast = maxf(1.0, float(String(a).substr(5)))
 	if _keys:
 		DrawHold.start_keys()
 	if args.has("body"):
@@ -280,6 +284,19 @@ func _clock() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	# ("fast=<n>" with "summon": the duel up to the Last Page played n times
+	# as fast, by the game's own clock, and at its own pace from there; a
+	# slow motion of the duel's own is left to run)
+	if _fast > 1.0 and is_instance_valid(m) and not m._slowed:
+		var want := 1.0 if (m.rose or m.page_called) else _fast
+		if Engine.time_scale > 0.99 and not is_equal_approx(Engine.time_scale, want):
+			Engine.time_scale = want
+	# ("summon": the Summon's own video is tapped away a second in; it's
+	# Gary's film, not the game's, and headless it runs a quarter of an hour)
+	if _summon_only and is_instance_valid(m) and m._summon_clip:
+		_clip_secs += delta
+		if _clip_secs > 1.0:
+			m._skip_summon_clip()
 	_clock()
 	if m == null or m._done:
 		return
@@ -596,13 +613,36 @@ func _third_pass(skipped: bool) -> bool:
 				m.pack_wiped, str(m.cards_burned), str(m.hunter_burned), str(m.page_departed), str(m.finale_done)])
 		for id in _pack_left:
 			fails.append("one of the pack (%s) still stood as Orlanthe went back up" % id)
-		# (29 November, Gary's yeses) the pack's eyes along the ridge in the
-		# duel's opening shot, the drifts at the crystals' feet with the snow
-		# off their points, and Orlanthe's seal heard as its own sound
-		print("white_sky_test: the duel's opening: %d pairs of eyes along the ridge; %d crystals with drifts at their feet, %d blowing snow off their points; Orlanthe's own seal heard %s" % [
-			m.ridge_eyes, m.drifts, m._spindrift.size() + m._duel_spindrift.size(), str(m.seal_heard)])
-		if m.ridge_eyes < 1:
-			fails.append("no eyes opened along the ridge in the duel's opening")
+		# (30 November, Gary: "Can we do something about the summon animation I
+		# want it still more dramatic") she's filmed close under her as she
+		# lands and as her seal gathers; the pages are drawn into a wheel
+		# behind her; lightning walks in as it's written
+		print("white_sky_test: Orlanthe: landed %s, close under her then %s; her seal: close on her %s (from straight in front %s), the pages in a wheel %s, %d bolts as it was written, her moves %s, %d hounds sealed; the cast seen from over the hunter's hood %s" % [
+			str(m.page_landed), str(m.landed_close), str(m.seal_close), str(m.seal_axis), str(m.seal_wheel), m.seal_bolts, str(m.orlanthe_moves), m.orlanthe_sealed, str(m.wide_over)])
+		# (30 November, Gary's "1 the child is owed": the hooded figure's one
+		# line, after the Last Page is tapped and before Bram's two)
+		print("white_sky_test: the hooded figure's line (\"%s\"): said %s" % [WhiteSky.CLAIM_SAY, str(m.claimed)])
+		if m.page_called and not m.claimed:
+			fails.append("the hooded figure's line wasn't said before the Last Page was called")
+		if m.page_stood and not m.page_landed:
+			fails.append("Orlanthe stood on the Circle but her landing wasn't filmed")
+		if m.page_stood and (not m.landed_close or not m.seal_close):
+			fails.append("no shot close under Orlanthe (landing %s, her seal %s)" % [str(m.landed_close), str(m.seal_close)])
+		if m.page_stood and (not m.seal_wheel or m.seal_bolts < 3):
+			fails.append("her seal: the pages in a wheel %s, %d bolts (wanted 5)" % [str(m.seal_wheel), m.seal_bolts])
+		# (29 November, Gary's yeses) the drifts at the crystals' feet with the
+		# snow off their points, and Orlanthe's seal heard as its own sound.
+		# (30 November, Gary: "The white eyes dotted around during the battle
+		# look weird. Remove them": no pair of eyes anywhere in the duel, by
+		# the end of it; the rim's, before the duel, are the memory's own set's)
+		var duel_eyes := 0
+		for e in get_tree().get_nodes_in_group("pack_eyes"):
+			if is_instance_valid(m._set) and not m._set.is_ancestor_of(e):
+				duel_eyes += 1
+		print("white_sky_test: the duel: %d pairs of eyes in it (wanted none); %d crystals with drifts at their feet, %d blowing snow off their points; Orlanthe's own seal heard %s" % [
+			duel_eyes, m.drifts, m._spindrift.size() + m._duel_spindrift.size(), str(m.seal_heard)])
+		if duel_eyes > 0:
+			fails.append("%d pairs of eyes in the duel (Gary: remove them)" % duel_eyes)
 		if m.drifts < 1 or m._spindrift.is_empty() or m._duel_spindrift.is_empty():
 			fails.append("the crystals have no drifts (%d) or no snow off their points (%d on the walk, %d in the duel)" % [m.drifts, m._spindrift.size(), m._duel_spindrift.size()])
 		if Sfx.has_file("orlanthe_seal") and not m.seal_heard:
@@ -622,14 +662,11 @@ func _third_pass(skipped: bool) -> bool:
 				lit += 1
 		if WhiteSky._ice_sky > 0.9 and lit == 0:
 			fails.append("the snow off the crystals' points isn't lit by the open sky")
-		# (30 November, Gary's yeses) the hound on the ridge, the ridge's eyes
-		# put out in turn by the Last Page's light, the look up at the lit
-		# snow at the calling, Bram's own tracks into the Circle
-		print("white_sky_test: %d hounds along the ridge; %d of its eyes put out in turn; %d looks up at the lit snow; %d of Bram's prints into the Circle" % [m.prowls, m.ridge_out, m.plume_looks, m.bram_prints])
+		# (30 November, Gary's yeses) the hound on the ridge, the look up at
+		# the lit snow at the calling, Bram's own tracks into the Circle
+		print("white_sky_test: %d hounds along the ridge; %d looks up at the lit snow; %d of Bram's prints into the Circle" % [m.prowls, m.plume_looks, m.bram_prints])
 		if m.prowls < 1:
 			fails.append("no hound came along the ridge")
-		if m.ridge_out < m.ridge_eyes:
-			fails.append("only %d of the ridge's %d eyes were put out in turn" % [m.ridge_out, m.ridge_eyes])
 		if m.page_called and m.plume_looks < 1:
 			fails.append("the calling didn't look up at the lit snow")
 		if not m.plume_seen.is_empty():
@@ -803,9 +840,14 @@ func _second_pass() -> bool:
 			fails.append("no gust slowed him on the walk")
 		if m._weather == null or _snow_at_rim < 0.15:
 			fails.append("no snow gathered on him (weather %s, %.2f)" % [str(m._weather != null), _snow_at_rim])
-		print("white_sky_test: the rim: lightning %s, %d pairs of eyes" % [str(m.rim_flashed), m.rim_eyes])
+		print("white_sky_test: the rim: the howl before it %s, lightning %s, %d pairs of eyes" % [str(m.howl_heard), str(m.rim_flashed), m.rim_eyes])
 		if not m.rim_flashed or m.rim_eyes != WhiteSky.RIM_EYES * 2:
 			fails.append("the hunter's arrival: lightning %s, %d pairs of eyes (wanted %d)" % [str(m.rim_flashed), m.rim_eyes, WhiteSky.RIM_EYES * 2])
+		# (30 November, Gary: "The sound after Bram picks up the baby as shard
+		# hunter appears is weird": one wolf's howl in the hush, where his
+		# hound_whine was played slowed)
+		if Sfx.has_file("hunter_howl") and not m.howl_heard:
+			fails.append("the howl before the hunter is seen on the rim wasn't played")
 		if _knee_drop < 0.25:
 			fails.append("the child didn't go down on the knee with him (%.2f m)" % _knee_drop)
 		# (that evening's: what comes before "Not this one.", the lead-in, the caption)
@@ -873,9 +915,22 @@ func _still_later(label: String, secs: float) -> void:
 	_still(label)
 
 
+## "summon" (30 November, with "duel keys page"): no still at all until the
+## Last Page is tapped (the hooded figure's line, then Bram up off his
+## knee), then every one, so the
+## calling, the arrival, the blow and the end of the duel can be looked at
+## without drawing the rest (a quarter of an hour on a machine with no GPU,
+## where the whole duel's stills take an hour). "fast=4" with it plays the
+## duel up to there four times as fast.
+var _summon_only := false
+var _clip_secs := 0.0
+var _fast := 1.0
+
 func _still(label: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return   # (nothing's drawn headless: frame_post_draw never comes, and the run would wait on it for ever)
+	if _summon_only and is_instance_valid(m) and (not (m.rose or m.page_called or m.claimed) or m._summon_clip):
+		return
 	if _keys:
 		DrawHold.hold()
 		await get_tree().process_frame

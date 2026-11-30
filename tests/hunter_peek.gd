@@ -80,6 +80,21 @@ func _run() -> void:
 	for k in 30:
 		await get_tree().process_frame
 	var mid := Vector3(0, 1.3, 0)
+	if how == "claim":
+		await _claim_looks(h, e, fm)
+		print("HUNTER PEEK: done in ", out)
+		get_tree().quit()
+		return
+	if how == "poses":
+		await _pose_looks(h, e, sun, fm)
+		print("HUNTER PEEK: done in ", out)
+		get_tree().quit()
+		return
+	if how == "burn" or how == "gust":
+		await _burn_looks(h, e, sun, fm)
+		print("HUNTER PEEK: done in ", out)
+		get_tree().quit()
+		return
 	_view(Vector3(0, 1.6, 4.2), mid)
 	await _shot("1_front")
 	_view(Vector3(2.8, 1.7, 3.0), mid)
@@ -127,3 +142,142 @@ func _run() -> void:
 	await _shot("10_cards")
 	print("HUNTER PEEK: done in ", out)
 	get_tree().quit()
+
+
+## (30 November, Gary: "Shadow hunters form looks weird before he
+## disappears") Its two goings, as the game films them, a still every few
+## tenths of a second: "burn", the end of Bram's duel (WhiteSky._hunter_burns:
+## its cards torn away, an arm up against the light, driven back, burned from
+## the hem up; from WhiteSky.FIN_ON_HUNTER's camera, in the dark with the
+## light on it from in front), and "gust", the walk out (it stands on its
+## rim, seen from behind and above, and comes apart: burn_away, cold).
+func _burn_looks(h: WhiteSky.Hunter, e: Environment, sun: DirectionalLight3D, fm: StandardMaterial3D) -> void:
+	e.background_color = Color(0.02, 0.03, 0.07)
+	e.ambient_light_color = Color(0.3, 0.37, 0.58)
+	e.ambient_light_energy = 0.5
+	e.glow_enabled = true
+	e.glow_intensity = 0.55
+	fm.albedo_color = Color(0.42, 0.46, 0.6)
+	sun.rotation_degrees = Vector3(-24.0, 160.0, 0.0)   # (low, from behind it)
+	sun.light_color = Color(0.76, 0.74, 1.0)
+	sun.light_energy = 1.7
+	var hp := h.position
+	if how == "burn":
+		var face := OmniLight3D.new()   # (the Last Page's light on it, from the Circle)
+		face.light_color = WhiteSky.PAGE_PAPER
+		face.light_energy = 5.0
+		face.omni_range = 9.0
+		face.position = hp + Vector3(0, 1.6, 2.4)
+		add_child(face)
+		h.wind(0.0)
+		h.raise_cards()
+		for k in 16:
+			await get_tree().process_frame
+		var c: Array = WhiteSky.FIN_ON_HUNTER
+		var from: Vector3 = hp + c[0]
+		var look: Vector3 = hp + (c[1] as Vector3) * WhiteSky.HUNTER_SCALE
+		_view(from, look, float(c[2]))
+		await _shot("b0_before")
+		h.burn_cards(Vector3(0.0, 2.5, 6.6))
+		for k in 3:
+			await get_tree().process_frame
+		var hood := hp + Vector3(0, 2.15 * WhiteSky.HUNTER_SCALE, 0)
+		if WhiteSky.FIN_ARM_UP:
+			h.reach_for(hood + Vector3(0.0, 0.25, 1.2), 0.35, "Left")
+		else:
+			h.recoil(1.0, 0.45)
+			h.wind(1.25)
+		create_tween().tween_property(h, "position", hp + Vector3(0, 0, -0.55), 0.5)
+		for k in 4:
+			await get_tree().process_frame
+		await _shot("b1_arm_up")
+		_view(from.lerp(look, 0.06), look, float(c[2]) - 1.5)
+		h.burn_away(WhiteSky.FIN_BURN, WhiteSky.PAGE_PAPER)
+		for i in 12:
+			for k in 2:
+				await get_tree().process_frame
+			await _shot("b%02d_burn_%02d" % [2 + i, int(h.burning * 100.0)])
+	else:
+		h.scale = Vector3.ONE
+		h.wind(0.7)
+		h.hem_ash(true)
+		var cold := OmniLight3D.new()
+		cold.light_color = Color(0.72, 0.8, 1.0)
+		cold.light_energy = 0.4
+		cold.omni_range = 4.5
+		cold.position = Vector3(0.0, 2.0, 1.6)
+		h.add_child(cold)
+		e.background_color = Color(0.2, 0.2, 0.26)   # (first light)
+		for k in 20:
+			await get_tree().process_frame
+		_view(hp + Vector3(1.3, 2.6, -4.4), hp + Vector3(0, 1.0, 14.0), 30.0)
+		await _shot("g0_watching")
+		h.hem_ash(false)
+		h.burn_away(2.2, Color(0.62, 0.68, 0.85), true)
+		for i in 6:
+			for k in 4:
+				await get_tree().process_frame
+			await _shot("g%d_gone_%02d" % [1 + i, int(h.burning * 100.0)])
+
+
+## Ways it might take the light at the end of the duel, each from the
+## finale's camera and from its side: as it stands, its own hit_react,
+## recoil() alone, and the two together.
+## "claim" (30 November): its one line, "The child is owed.", as the duel
+## films it (WhiteSky._hunter_claims: the film's own shot of it from Bram's
+## side, _on_hunter, creeping in): with its fan of cards raised, which stood
+## right across its hood, and then sunk and opened (Hunter.part_cards).
+func _claim_looks(h: WhiteSky.Hunter, e: Environment, fm: StandardMaterial3D) -> void:
+	e.background_color = Color(0.62, 0.66, 0.86)
+	fm.albedo_color = Color(0.7, 0.74, 0.92)
+	h.wind(0.35)
+	h._ap.play("idle", 0.0)
+	h.raise_cards()
+	for k in 40:
+		await get_tree().process_frame
+	var hd := h.position + Vector3(0, 1.75 * WhiteSky.HUNTER_SCALE, 0)
+	var look := hd + Vector3(0, 0.15, 0)
+	for near in [0.35, 0.0]:
+		var from: Vector3 = hd + Vector3(1.5, 1.2, 7.6).lerp(Vector3(1.1, 0.9, 4.6), near)
+		_view(from, look, 19.0)
+		await _shot("claim_up_%d" % int(near * 100.0))
+	h.part_cards(1.0, 0.5)
+	for k in 30:
+		await get_tree().process_frame
+	for near in [0.35, 0.0]:
+		var from2: Vector3 = hd + Vector3(1.5, 1.2, 7.6).lerp(Vector3(1.1, 0.9, 4.6), near)
+		_view(from2, look, 19.0)
+		await _shot("claim_parted_%d" % int(near * 100.0))
+		_view(from2.lerp(look, 0.1), look, 17.0)
+		await _shot("claim_parted_in_%d" % int(near * 100.0))
+	h.part_cards(0.0, 0.5)
+	for k in 30:
+		await get_tree().process_frame
+	_view(hd + Vector3(1.36, 1.1, 6.55), look, 19.0)
+	await _shot("claim_back_up")
+
+
+func _pose_looks(h: WhiteSky.Hunter, e: Environment, sun: DirectionalLight3D, fm: StandardMaterial3D) -> void:
+	e.background_color = Color(0.16, 0.18, 0.26)
+	fm.albedo_color = Color(0.42, 0.46, 0.6)
+	h.wind(0.0)
+	var hp := h.position
+	var c: Array = WhiteSky.FIN_ON_HUNTER
+	var from: Vector3 = hp + c[0]
+	var look: Vector3 = hp + (c[1] as Vector3) * WhiteSky.HUNTER_SCALE
+	var views := [[from, look, float(c[2])], [hp + Vector3(5.0, 1.5, 0.3), hp + Vector3(0, 1.5, 0), 34.0]]
+	var ways := [["stand", "", 0.0], ["hit_react", "hit_react", 0.0], ["recoil", "", 1.0], ["both", "hit_react", 1.0], ["look_up", "look_up", 0.0], ["recoil_wind", "", 1.0]]
+	for w in ways:
+		h._ap.play("idle", 0.0)
+		h.recoil(0.0, 0.0)
+		h.wind(1.2 if String(w[0]) == "recoil_wind" else 0.0)
+		for k in 6:
+			await get_tree().process_frame
+		if String(w[1]) != "":
+			h._ap.play(String(w[1]), 0.1)
+		h.recoil(float(w[2]), 0.3)
+		for k in 16:
+			await get_tree().process_frame
+		for vi in views.size():
+			_view(views[vi][0], views[vi][1], views[vi][2])
+			await _shot("p_%s_%d" % [w[0], vi])

@@ -3738,6 +3738,160 @@ the seal heard).
 `tests/white_sky_test.gd` checks all four (the look up's plume and light
 both in its picture).
 
+### Gary's six notes of 30 November (the howl, no eyes in the duel, the hunter's end and its one line, the Summon)
+
+Gary, 30 November, on the Night of the White Sky: "The sound after Bram picks
+up the baby as shard hunter appears is weird change it for something better /
+The white eyes dotted around during the battle look weird. Remove them / Maybe
+we could have the shadow hunter announce something like the child will be mine
+just before Bram says his line and then uses the summon - how would that work
+for the story / Shadow hunters form looks weird before he dissapears / Can we
+do something about the summon animation I want it still more dramatic / For
+lore need to work out how a borrowed death adds interest exactly is it someone
+a would has to pay in servitude to a god from the other side or something?"
+
+Five are built. Of the two story questions, the hooded figure's line was
+answered with three wordings and he chose one that afternoon ("1 the child
+is owed"): built too, below. How a borrowed death gathers interest is
+written up as a proposal for his yes (`docs/script/bram_debt.md`).
+
+- **The sound on the rim** (`_far_howl`, was `_far_whine`). In the hush after
+  the child is tucked into his coat, before the lightning shows the hooded
+  figure, the game played his `hound_whine` (a hurt hound's whimper) at 0.72
+  of its speed: slowed, it was neither a hound nor anything else. Now one
+  wolf's howl, a real recording (`assets/sfx/hunter_howl.ogg`: Freesound
+  500646, CC0, a solitary wolf across an ice-filled creek in Alaska, its own
+  echo off the ice; fitted by `tools/fit_hunter_sounds.py <folder> --only
+  hunter_howl`, which is new: it fits one sound and leaves the others'
+  bytes alone). At its own pitch, `RIM_HOWL_DB` (-4). `RIM_SOUND` is 2.6 s
+  (was 1.3): the howl rises, his head comes up `RIM_HEAD_UP` (0.9 s) in, and
+  the lightning breaks over it; it dies away under the thunder. Everything
+  else there is as it was: the thunder (`hunter_thunder`) and the dark hit
+  (`hunter_reveal`) as the flash shows it. If it's one of those two he meant,
+  they're the next to change.
+- **No eyes in the duel.** `_pack_eyes` (4 pairs in the dark round the
+  Circle, 6 more at each of Bram's Totems to fall), `_ridge_eyes` (6 to 10
+  pairs along the ridge, 29 November) and `_put_out_eyes` are gone, with the
+  two low growls that came with the ridge's. What's left of the pack out
+  there: its tracks down off the ridge, the hound that walks the crest
+  (`_light_takes_prowler` still turns it to smoke at the end), the howl. The
+  eyes along the crater's rim before the duel (`_rim_pack`, his yes of 14
+  November) are untouched: he said "during the battle". `_eye_pair` puts each
+  pair in the group `pack_eyes`, and the test fails if one is in the duel.
+- **The hooded figure's end** (`_hunter_burns`, `Hunter.burn_away`,
+  `Hunter.recoil`, `ShardSet.cloak_code`). Seen drawn for the first time in
+  stills from the finale's own camera (`tests/hunter_peek.tscn -- <dir> <tag>
+  burn`, and `gust` for the walk out, `poses` for ways it might take the
+  light): it threw its left arm straight up over its hood, bare and thin, its
+  fist in the air, and held it there as it burned; and the burn was a shader
+  of its own swapped in for the cloth it wears, so its robe stopped
+  streaming, lost its weave and went flat grey, and the burning edge was a
+  band of white blots a third of its height that the glow blew out into one
+  lump. Now:
+  - **No arm** (`FIN_ARM_UP` false). `Hunter.recoil(k, secs)`: its spine,
+    neck and head turned over its idle (`RECOIL`), its back bowed away from
+    the light and its hood turned aside to its right, which is towards
+    `FIN_ON_HUNTER`'s camera, so the dark of the empty hood is seen as it
+    goes. Its robe is blown out behind it (`_hunter_blast`, the least the
+    wind in it is from then on) and the smoke it trails is put away under the
+    flash (close on the long lens its soft puffs were pale discs in front of
+    it).
+  - **It burns in the cloth it wears.** The cloak's variant of
+    `ShardSet.WEATHER` (`cloak_code()`) has the burn in it now (`burn`,
+    `burn_o`, `burn_axis`, `burn_len`, `burn_col`, `ember_col`, `burn_glow`):
+    a thin ragged line of light climbing it (0.02 of the way wide, three
+    scales of noise), the cloth charred for a hand's breadth above it with
+    embers in the char, nothing below, and the inside of the robe dark where
+    it shows. Nothing changes as it starts: the wind, the weave and the
+    sheen stay. `Hunter.BURN_GLOW` 3.0 (the old edge was 6.0 over a band
+    three times as wide). Hot, the Last Page's light: from the hem up. Cold,
+    the gust on the walk out: from its trailing tatters forward and up. The
+    hood is last both ways. `WhiteSky.burn_shader` is kept for a model with
+    no wind material; `unburn` puts `burn` back to 0 and the smoke back.
+  - **No slowed whine as it's driven back.** `_hunter_burns` played his
+    `hound_whine` at 0.55 of its speed, loud, as the hooded figure's own
+    cry: the same slowed whimper as on the rim, from a thing with no voice.
+    Gone; his `hunter_burn` follows as before.
+- **The Summon, still more dramatic.** Seen drawn for the first time
+  (`tests/white_sky_test.tscn -- <dir> 0.3 duel keys page summon`: "summon"
+  is new, no still until Bram comes up off his knee, and the Summon's own
+  video tapped away). What it showed: Orlanthe came down and stood in the
+  shot from behind Bram, a figure in the middle distance; and her seal, the
+  29 November addition, was played in `FIN_WIDE`'s first shot, which looked
+  on from behind Bram's line at her back, the dark side of her filling the
+  middle of the picture with her seal's light and the pack hidden behind
+  her. Now:
+  - **Her landing** (`_page_landed`, from `_duel`'s loop as
+    `summon_standing` is set): a cut close and low under her from Bram's
+    side (`_orlanthe_close`), looking up, creeping in until the blow; a ring
+    of light and thrown snow out from her feet, a bolt.
+  - **Her seal** (`_orlanthe_casts(f, wide)`, `FIN_CAST_SECS` 4.3, was
+    2.2), in three parts. The hush (`FIN_HUSH`): close on her from straight
+    in front, level with her heart, from just over the hunter's hood
+    (`SEAL_AXIS`, `seal_axis`: her empty hood, the book held to her, her
+    hand raised, the great seal behind her), as she turns on the hunter and
+    rises `FIN_CAST_LIFT` (1.1 m). She turns on the hunter, straight down
+    the middle of the Circle, not on the middle of what's left of the pack:
+    with two hounds left on one side she stood half turned away from every
+    camera. That shot looks Bram's way, so it's used only while he's wholly
+    behind her (`_behind_page`); failing that, `_seal_close`: low on the
+    snow where a hound has fallen, or a gap in their row (tried first, and
+    no good as the main shot: from down there her hood is hidden behind her
+    own chest, and once it stood under the Warg). The
+    wind and the snow drop, the sky's light and the air's sink to
+    `SEAL_DIM`, her lamp climbs to `SEAL_LAMP`; the pages flung out at the
+    blow are drawn back in behind her into a wheel (`PageSwirl.wheel`,
+    `SEAL_WHEEL`). The seal written (`FIN_CHARGE`): a ring of runes
+    `SEAL_GREAT` across behind her and one `SEAL_SMALL` between her hands,
+    turning opposite ways, the glyph on the snow out to 9.5 m, light down
+    out of the sky behind her through the middle of her seal, five bolts each sooner than the last with the picture
+    shaking more at each (`seal_bolts`). The cast: a freeze (`_slow_now`
+    0.08), the cut to the wide, the small seal thrown out flat over the pack
+    and spread, thin rings of light from her hands (`_seal_ring`: the
+    duel's own `_ring_pulse` scaled to this size is a white tube a metre
+    thick), the wheel flung after it, a thicker beam to each hound and a
+    seal on each.
+  - **The wide** is from over the hunter's hood now (`FIN_OVER`, placed
+    from where the hunter stands: `wide_over`): its hood and cards at the
+    foot of the picture, the pack across the middle, Orlanthe beyond,
+    facing the camera with her seal behind her, casting straight at it, and
+    the wall of light rolling towards it. It looks Bram's way, which no
+    other shot does: it's used only if he's wholly behind her from there
+    (`_behind_page`: the lines to his head, his shoulders and his feet all
+    pass through the middle of her). Failing that, a flank of the Circle
+    (`FIN_WIDE`'s two new first shots: level with the gap between her and
+    the pack, the two sides in profile), the one she's turned towards, so
+    it's the gold of her and not her dark back; then the old ones.
+  - **Gary's end music** (`white_sky_end`) starts `END_MUSIC_AFTER` (2.1 s)
+    after the blow now, so its swell still lands on the light taking the
+    pack; `FINALE_MAX` is longer by the same.
+  - **She turns back to Bram** as the hunter burns, so the last picture
+    (`FIN_END`) has her face and the gold of her as she goes, where it had
+    her back.
+
+- **The hooded figure's one line** (`CLAIM`, `_hunter_claims`, `claimed`):
+  "The child is owed." When the Last Page is tapped the hush holds
+  (`_storm_back` is put off), the picture cuts to the film's own shot of the
+  hunter (`_on_hunter`) and creeps in, it lowers its fan of cards
+  (`Hunter.part_cards`: raised, the fan stood right across its hood from
+  Bram's side, and it spoke from behind its cards; they go back up after),
+  and its words come up with no name over them (it has none), for its
+  recording's length or `CLAIM_MIN` (2.6 s) without one. `tests/hunter_peek`
+  has a `claim` look at it (under a minute). Then the storm comes back, Bram comes up off his knee with
+  "You'll not have him.", and "Write it in my name, then." over the calling,
+  as before (`_before_summon_clip` starts `_move_line` for those two itself
+  now, after the claim). Its recording is Gary's to make: speaker `hunter`,
+  id `6f23cd4a`, **0620** on the sheet. It's written in the script as two
+  plain strings (`CLAIM_WHO`, `CLAIM_SAY`) and listed by `tools/vo_sheet.py`
+  from its new `LATE` list, at the end of the sheet, so that no number
+  before it moved: Gary's to-do list and his saved takes go by number. Any
+  line added from now on should go the same way. On the Sounds test's list
+  of lines waiting for a recording.
+
+`tests/white_sky_test.gd` checks the howl, that no eyes are in the duel, the
+hooded figure's line, the landing's close shot, the seal's close shot, the
+wheel and the bolts.
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

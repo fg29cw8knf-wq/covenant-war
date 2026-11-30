@@ -20,9 +20,19 @@ high-quality previews (192 kbps MP3).
     orlanthe_seal   a magical whir rising into a boom: Orlanthe's seal
                     gathering in her hands and cast on the pack
                     (WhiteSky._orlanthe_casts; its boom SEAL_BOOM_AT 1.0 s in)
+    hunter_howl     (30 November, Gary: "The sound after Bram picks up the
+                    baby as shard hunter appears is weird change it for
+                    something better": it was his hound_whine slowed to 0.72)
+                    one wolf's howl, far off across a frozen valley, in the
+                    hush before the lightning shows the hooded figure on the
+                    rim (WhiteSky._far_howl)
 
     python3 -I tools/fit_hunter_sounds.py <folder they were downloaded to>
     python3 -I tools/fit_hunter_sounds.py <folder> --out /tmp/fitted
+    python3 -I tools/fit_hunter_sounds.py <folder> --only hunter_howl
+
+(--only: fit just that one, from its one download; the others are left as
+they are in assets/sfx, and SOURCES_hunter.md is still written in full.)
 
 Each is one stretch of one recording, treated exactly as
 tools/fit_recorded_sounds.py treats its long ones (fit_long: rumble under
@@ -59,6 +69,13 @@ HUNTER = {
     # boom with a long bright ring; cut so the boom is 1.0 s in.
     "orlanthe_seal": ("847621", "https://freesound.org/s/847621/", "Magic Spell - Whir, and Boom",
         "CVLTIV8R", 0.1, 4.9, {"loud": 0.24, "in": 0.1, "out": 1.6}),
+    # The howl before it's seen on the rim: a solitary wolf recorded across
+    # an ice-filled creek in Alaska (its own long echo off the ice), the
+    # fourth howl of the recording, the clearest: it rises over the first
+    # half second, holds near 390 Hz with its overtones to 1.1 kHz (a phone
+    # gives it), and is faded away under the thunder that follows 2.6 s in.
+    "hunter_howl": ("500646", "https://freesound.org/s/500646/", "Cooper Creek 20160313_014852 solitary wolf howl very clear",
+        "betchkal", 40.35, 45.6, {"loud": 0.14, "in": 0.25, "out": 2.4}),
 }
 
 
@@ -69,12 +86,19 @@ def main():
         i = args.index("--out")
         out_dir = args[i + 1]
         del args[i:i + 2]
+    only = ""
+    if "--only" in args:
+        i = args.index("--only")
+        only = args[i + 1]
+        del args[i:i + 2]
+        if only not in HUNTER:
+            sys.exit("--only: one of %s" % ", ".join(HUNTER))
     if len(args) != 1:
         sys.exit(__doc__)
     src = args[0]
     os.makedirs(out_dir, exist_ok=True)
     notes = ["# The hooded figure's recorded sounds, and Orlanthe's seal", "",
-        "Written by `tools/fit_hunter_sounds.py` (29 November 2026). Each is one",
+        "Written by `tools/fit_hunter_sounds.py` (29 and 30 November 2026). Each is one",
         "recording from Freesound, public domain under Creative Commons Zero (CC0):",
         "free to use in a game that's sold, with no credit owed. Claude found and",
         "downloaded them (Freesound's high-quality previews). Each is one stretch of",
@@ -86,16 +110,19 @@ def main():
         "hunter_reveal": "it whole on the walk, and seen on the rim in the lightning (`_rim_flash`)",
         "hunter_thunder": "the bolt behind it on the rim (for `ice_crack` and `thunder_far` there)",
         "orlanthe_seal": "Orlanthe's seal gathering and cast on the pack in Bram's duel (`_orlanthe_casts`)",
+        "hunter_howl": "far off in the hush before the lightning shows it on the rim (`_far_howl`; Gary's `hound_whine`, slowed, was there)",
     }
     for name, (num, page, title, author, start, end, how) in HUNTER.items():
-        found = sorted(f for f in glob.glob(os.path.join(src, "*%s*" % num)) if os.path.isfile(f))
-        if not found:
-            sys.exit("missing: a file with %s in its name in %s (%s)" % (num, src, page))
-        x, gain = fr.fit_long(fr.decode(found[0]), start, end, how)
-        fname = fr.save_long(out_dir, name, x)
-        print("%-20s Freesound %-7s %.2f s  gain %+5.1f dB  loud %.3f  peak %.2f" % (
-            fname, num, len(x) / fr.SR, 20 * __import__("numpy").log10(gain), fr.loudest(x),
-            float(abs(x).max())))
+        fname = name + ".ogg"
+        if not only or only == name:
+            found = sorted(f for f in glob.glob(os.path.join(src, "*%s*" % num)) if os.path.isfile(f))
+            if not found:
+                sys.exit("missing: a file with %s in its name in %s (%s)" % (num, src, page))
+            x, gain = fr.fit_long(fr.decode(found[0]), start, end, how)
+            fname = fr.save_long(out_dir, name, x)
+            print("%-20s Freesound %-7s %.2f s  gain %+5.1f dB  loud %.3f  peak %.2f" % (
+                fname, num, len(x) / fr.SR, 20 * __import__("numpy").log10(gain), fr.loudest(x),
+                float(abs(x).max())))
         notes.append("| `%s` | [%s](%s), by %s | %.2f to %.2f s | %s |" % (fname, title, page, author, start, end, where[name]))
     if os.path.abspath(out_dir).endswith(os.path.join("assets", "sfx")):
         with open(os.path.join(out_dir, "SOURCES_hunter.md"), "w") as f:

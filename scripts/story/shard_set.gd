@@ -566,6 +566,69 @@ void fragment() {
 }
 """
 
+## A cloak's own WEATHER: both sides of its cloth drawn, and able to burn
+## away (30 November, Gary: "Shadow hunters form looks weird before he
+## disappears". Until then the hooded figure burned in a shader of its own,
+## WhiteSky.burn_shader, swapped in for this one as the burning began: its
+## robe stopped streaming, lost its weave and its sheen, went flat grey, and
+## the burning edge was a band of white blots a third of its height that
+## the glow blew out to one bright lump.) Now the burning is part of the
+## cloth it wears: nothing changes as it starts.
+##   burn       0 whole .. 1 gone
+##   burn_o, burn_axis, burn_len   it burns along burn_axis (a way in the
+##              world) from burn_o, over burn_len m: from the hem up, or
+##              from its trailing tatters forward on the wind
+##   burn_col   the light along the burning edge; ember_col the specks left
+##              glowing in the char behind it
+## Behind the edge (already burned): nothing. At it: a thin ragged line of
+## light, as paper burns. Ahead of it, a hand's breadth: the cloth charred
+## black, a few embers in it. And the inside of the robe, seen through
+## where it has burned away, is dark: there's nothing in it.
+static func cloak_code() -> String:
+	var c := WEATHER.replace("render_mode specular_schlick_ggx;", "render_mode specular_schlick_ggx, cull_disabled;")
+	var at := c.find("float h2(vec2 p)")
+	var v_end := c.find("}\nvoid fragment() {")
+	var f_end := c.rfind("}")
+	if at < 0 or v_end < 0 or f_end < v_end:
+		push_error("ShardSet.cloak_code: WEATHER has changed shape; the cloak can't burn")
+		return c
+	var burn_frag := """	if (burn > 0.0) {
+		float along = clamp(dot(burn_wpos - burn_o, burn_axis) / max(burn_len, 0.01), 0.0, 1.0);
+		float bn = bn3(burn_wpos * 6.0) * 0.5 + bn3(burn_wpos * 17.0) * 0.3 + bn3(burn_wpos * 41.0) * 0.2;
+		float bd = along * 0.8 + bn * 0.2 - (burn * 1.34 - 0.16);
+		if (bd < 0.0) { discard; }
+		float edge = 1.0 - smoothstep(0.0, 0.02, bd);
+		float charred = 1.0 - smoothstep(0.015, 0.2, bd);
+		float ember = step(0.8, bn3(burn_wpos * 64.0)) * charred * charred * (0.6 + 0.4 * sin(TIME * 9.0 + burn_wpos.x * 31.0 + burn_wpos.y * 17.0));
+		ALBEDO = mix(ALBEDO, vec3(0.012, 0.011, 0.012), charred * 0.92);
+		METALLIC *= 1.0 - charred;
+		ROUGHNESS = mix(ROUGHNESS, 0.96, charred);
+		// (its own inside: empty and dark)
+		if (!FRONT_FACING) { ALBEDO *= 0.22; }
+		EMISSION = burn_col * (edge * edge * burn_glow) + ember_col * (ember * burn_glow * 0.45);
+	}
+"""
+	c = c.substr(0, f_end) + burn_frag + c.substr(f_end)
+	c = c.substr(0, v_end) + "\tburn_wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n" + c.substr(v_end)
+	var burn_head := """uniform float burn = 0.0;
+uniform vec3 burn_o = vec3(0.0);
+uniform vec3 burn_axis = vec3(0.0, 1.0, 0.0);
+uniform float burn_len = 2.6;
+uniform float burn_glow = 3.0;
+uniform vec3 burn_col : source_color = vec3(1.0, 0.93, 0.78);
+uniform vec3 ember_col : source_color = vec3(1.0, 0.45, 0.14);
+varying vec3 burn_wpos;
+float bh3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float bn3(vec3 p) {
+	vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	float a = mix(mix(bh3(i), bh3(i + vec3(1, 0, 0)), f.x), mix(bh3(i + vec3(0, 1, 0)), bh3(i + vec3(1, 1, 0)), f.x), f.y);
+	float b = mix(mix(bh3(i + vec3(0, 0, 1)), bh3(i + vec3(1, 0, 1)), f.x), mix(bh3(i + vec3(0, 1, 1)), bh3(i + vec3(1, 1, 1)), f.x), f.y);
+	return mix(a, b, f.z);
+}
+"""
+	return c.substr(0, at) + burn_head + c.substr(at)
+
+
 static var _weather_meshes := {}
 static var _weather_sh: Shader
 ## The cloak's own (29 November, Gary: the hooded figure's "model looks
@@ -634,7 +697,7 @@ static func weather(model: Node3D, cloak := false) -> ShaderMaterial:
 		_weather_sh.code = WEATHER
 	if cloak and _weather_sh_cloak == null:
 		_weather_sh_cloak = Shader.new()
-		_weather_sh_cloak.code = WEATHER.replace("render_mode specular_schlick_ggx;", "render_mode specular_schlick_ggx, cull_disabled;")
+		_weather_sh_cloak.code = cloak_code()
 	var m := ShaderMaterial.new()
 	m.shader = _weather_sh_cloak if cloak else _weather_sh
 	m.set_shader_parameter("albedo_tex", alb)

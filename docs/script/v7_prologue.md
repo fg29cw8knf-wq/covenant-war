@@ -92,11 +92,19 @@ _(The child answers him with a small coo.)_
 _(He opens his coat and tucks the child inside, against his chest, and holds it
 there with one arm. A gust of snow. When it clears, a figure stands on the
 crater's rim above him: taller than a man, a ragged cloak the colour of old ash,
-a hood with nothing in it. No face. No voice.)_
+a hood with nothing in it. No face. No voice **(since 30 November it speaks
+once, in the duel, before the Last Page is called: "The child is owed."; it
+says nothing here, or anywhere else in the memory)**.)_
 
 _(Changed, 14 November. Gary: "need something before bram says not this one
 otherwise whole thing doesn't make much sense and maybe something that leads into
 the battle".)_
+
+_(The night goes still: the wind drops and the snow all but hangs. Then, far
+off across the ice, one wolf howls. Bram's head comes up from the child to the
+rim. **(changed 30 November, Gary: "The sound after Bram picks up the baby as
+shard hunter appears is weird change it for something better": it was a
+hound's whine, slowed.)**)_
 
 _(Lightning out beyond the rim: for the length of the flash it stands up there,
 black against it. The flash dies and it's still there, a shape in the dark with a
@@ -200,10 +208,20 @@ could save him... but only by writing another name in its place."
 **(Tap the glowing card: the Last Page.)** / **(Click the glowing card, or press
 E: the Last Page.)** / **(Press A to play the Last Page.)**
 
-_(He comes up off his knee, the hunter across the Circle with its cards raised.)_
+_(new, 30 November; Gary: "Maybe we could have the shadow hunter announce
+something like the child will be mine just before Bram says his line and then
+uses the summon", and of three wordings, "1 the child is owed".)_
 
-**[BRAM] (new, 15 November; Gary: "18 yes"; to the hunter):** "You'll not have
-him."
+_(The hush holds. The picture cuts across the Circle to the hooded figure, its
+cards raised, and creeps in on it.)_
+
+**[THE HOODED FIGURE] (its one line; low, cold, slow, close to a whisper; no
+name is shown over it):** "The child is owed."
+
+_(The storm comes back. Bram comes up off his knee.)_
+
+**[BRAM] (new, 15 November; Gary: "18 yes"; to the hunter, and now in answer to
+it):** "You'll not have him."
 
 **[BRAM] (new, 12 November; as the page is called):** "Write it in my name, then."
 _(He takes the child's death into his own name: Morrowen has just said what
@@ -211,7 +229,8 @@ the Last Page costs.)_
 
 _(The duel has six lines of his now, none of which holds it up: Not yet. / Buy
 me some time. / Get back from him. / Shh, little one. I've got you. / You'll not have
-him. / Write it in my name, then.)_
+him. / Write it in my name, then. And the hooded figure's one, before the last
+two.)_
 
 _(changed, 15 November; Gary: "can we make the whole summon process look more
 magical and better".)_
@@ -228,29 +247,54 @@ need to see the summons video").)_
 _(The arrival. A great ring of runes lies on the Circle's snow and a column of
 light stands in it from the sky; pages come slowly down all over the Circle.
 Orlanthe, the Last Page, comes down the light, tall, in its robe of pages, one
-hand raised, and stands there.)_
+hand raised. **(changed 30 November, Gary: "Can we do something about the summon
+animation I want it still more dramatic")** As her feet touch the snow the
+picture cuts in close and low under her, from Bram's side, looking up: she
+stands over the whole picture against the torn sky. A ring of light goes out
+across the snow from her feet and the sky answers with a bolt.)_
 
 _(The blow. It lands with Orlanthe standing over the Circle: every page in the air
 is flung out over the pack, the hounds are thrown back, the ice round the Circle
 bursts.)_
 
+_(Her seal (new, 29 November; restaged 30 November). She turns on the hunter
+and rises off the snow, seen close from straight in front, from just over the
+hunter's hood: her empty hood, the book held to her, her hand raised. The night
+holds its breath: the wind drops, the snow hangs, the sky's
+light dims and her own comes up. Every page that was flung out is drawn back in
+behind her into a great turning wheel. Her seal writes itself in the air behind
+her, a ring of runes as tall as she is, and a small one between her hands;
+lightning walks in across the Shardlands behind her, each strike sooner than
+the last. Then everything stops for a blink.)_
+
 _(new, 15 November, evening; Gary: "make the finish of the battle look more
 dramatic and powerful that wipes out the rest of the cards and makes the hooded
 figure disappear".)_
 
-_(Wide over the Circle from the pack's flank. A wall of Orlanthe's light rolls out
-across the snow from its feet. Each of the hunter's hounds still standing turns to
-glass and bursts as it passes; out in the dark beyond the Circle the pack's eyes
-go out, one pair after another.)_
+_(Wide down the middle of the Circle from over the hunter's hood: its hood and
+its cards at the foot of the picture, the pack across the middle, Orlanthe
+beyond, facing us, her seal behind her **(changed 30 November: it was from
+behind Bram's line, looking at her back)**. She casts:
+the small seal is thrown out flat over the pack's heads, a beam of her light
+goes to each hound and a seal closes on each. A wall of her light rolls out
+across the snow from her feet towards us, and each of the hunter's hounds
+still standing turns to glass and bursts as it passes. **(30 November, Gary: "The white eyes
+dotted around during the battle look weird. Remove them": there are no eyes in
+the dark round the duel any more, so none go out here.)**)_
 
 _(Close on the hunter as the light reaches it. Its fan of white cards is torn out
-of its hand and burns. It puts an arm up against the light and is driven back a
-step, and it burns away from the hem up, ash and embers streaming off it on the
-wind, the empty hood last of all. A last flare where the hood was; the ash blows
-away.)_
+of its hand and burns. It's driven back a step, its back bowed away from the
+light, its robe blown out behind it and its empty hood turned aside; and it
+burns away from the hem up, a thin line of fire climbing the cloth as paper
+burns, the robe empty above it, ash and embers streaming off on the wind, the
+hood last of all. A last flare where the hood was; the ash blows away.
+**(changed 30 November, Gary: "Shadow hunters form looks weird before he
+disappears": it threw a bare arm straight up over its hood and held it there,
+and the burning was a band of white blots.)**)_
 
-_(Behind Bram: the Circle empty but for Orlanthe in its column of light. It goes
-back up the light, and the white comes down out of it.)_
+_(Behind Bram: the Circle empty but for Orlanthe in its column of light. She has
+turned back to him (30 November). She goes back up the light, and the white
+comes down out of it.)_
 
 [GAME] Each of the three waits for the player; nothing else moves the duel on, and
 nothing the player can do loses it. Every move of the duel is written out and
@@ -1765,3 +1809,25 @@ All are on `docs/script/vo_lines.md`.
   the cellar (ashford.gd). None of them had played since v7, and their lines
   are off the voice sheet (22 of them, Krell's v3 speech among them).
 
+---
+
+## Changes, 30 November 2026 (Gary's six notes on the Night of the White Sky)
+
+- **The sound before the hooded figure is seen on the rim:** one wolf's howl,
+  far off, in the hush, where a hound's whine was played slowed. The lightning
+  comes 2.6 s after it starts (1.3 before).
+- **No eyes in the duel.** The pack's eyes in the dark round the Circle and
+  along the ridge are gone. The eyes that open along the crater's rim before
+  the duel are as they were.
+- **The hooded figure's end:** no arm thrown up; it recoils with its whole
+  body, and it burns as paper burns.
+- **The Summon:** a shot close under Orlanthe as she lands; her seal restaged
+  in three parts (the hush, the seal written, the cast), close on her from
+  straight in front and then wide from over the hunter's hood; she turns back
+  to Bram before she goes.
+- **The hooded figure's one line** (Gary, that afternoon: "1 the child is
+  owed"): "The child is owed.", after the Last Page is tapped and before
+  "You'll not have him." His to record (0620 on the sheet: added at the end,
+  so no earlier number moved).
+- **Not in the script yet, waiting for Gary's yes** (`docs/script/bram_debt.md`):
+  how a borrowed death gathers interest.

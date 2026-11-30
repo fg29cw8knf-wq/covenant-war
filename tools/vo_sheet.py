@@ -73,7 +73,7 @@ SOURCES = [
 # ashford.gd's v3 burning, back gardens and cellar with them; none left)
 NOT_PLAYED = {}
 # the people, as the sheet names them (an id not here is shown capitalised)
-NAMES = {
+NAMES = {"hunter": "The hooded figure", 
 	"clerk": "Morne's clerk",
 	"narrator": "Narrator", "bram": "Bram", "corin": "Corin", "tilly": "Tilly", "nell": "Old Nell", "tam": "Tam",
 	"ned": "Ned", "hob": "Hob", "herald": "The Pale Herald", "solmaris": "Solmaris", "dask": "Dask",
@@ -335,8 +335,22 @@ def scene_of(fn):
 	return SCENES.get(fn, fn.strip("_").replace("_", " ").capitalize() if fn else "")
 
 
+# Lines added once recording had begun, listed at the end of the sheet so
+# that no number before them moves: Gary's to-do list and his saved takes go
+# by number. Each is said by the game from two plain strings, not from a
+# line as lines_of reads them (or it would be numbered where it stands).
+# (area, speaker, words, where it's said)
+LATE = [
+	("ashford", "hunter", "The child is owed.",
+		"The Night of the White Sky: the hooded figure's one line, before \"You'll not have him.\" (30 November)"),
+]
+LATE_WHERE = "Added later (kept at the end, so no earlier number moves)"
+
+
 def gather():
 	rows, seen = [], {}
+	for area, speaker, words, what in LATE:
+		seen[(speaker, line_id(words))] = None   # (never listed where it's said, even if a script writes it out)
 	for area, path, what in SOURCES:
 		for fn, who, words, lid, note in lines_of(path, path.endswith("story_film.gd") or path.endswith("white_sky.gd")):
 			if fn in NOT_PLAYED.get(path, ()):
@@ -344,7 +358,8 @@ def gather():
 			speaker = speaker_of(who)
 			key = (speaker, lid or words)
 			if key in seen:
-				seen[key]["places"] += 1
+				if seen[key] is not None:
+					seen[key]["places"] += 1
 				continue
 			row = {"area": area, "where": what, "scene": scene_of(fn), "speaker": speaker, "id": lid, "words": words,
 				"note": note, "places": 1, "file": ""}
@@ -364,6 +379,13 @@ def gather():
 					row["note"] = (note + "; " if note else "") + "recorded already"
 			seen[key] = row
 			rows.append(row)
+	for area, speaker, words, what in LATE:
+		lid = line_id(words)
+		row = {"area": area, "where": LATE_WHERE, "scene": what, "speaker": speaker, "id": lid, "words": words,
+			"note": "", "places": 1, "file": "assets/audio/vo/%s/%s/%s.ogg" % (area, speaker, lid)}
+		if any(os.path.exists(os.path.join(ROOT, os.path.splitext(row["file"])[0] + "." + e)) for e in ("ogg", "mp3", "wav")):
+			row["note"] = "recorded already"
+		rows.append(row)
 	for n, r in enumerate(rows, 1):
 		r["no"] = "%04d" % n
 	return rows
