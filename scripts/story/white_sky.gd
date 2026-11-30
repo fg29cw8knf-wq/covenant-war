@@ -171,6 +171,26 @@ const BEAT_LINES := {
 ## here would push every number after it up by one, under Gary's to-do list
 ## and his saved takes, which go by number. tools/vo_sheet.py lists this one
 ## at the end instead: LATE.)
+## (30 November, night: Gary's yes to one line of Morrowen's over the walk
+## in, "He had been sent for what fell that night. He was not the only one
+## sent.") Nothing in the memory said why he was out there, or what the
+## hooded figure was to him: his own decision of that day (Bram sent by
+## Kaethis for the child, the hooded figure working for another god) was in
+## no line. It's said over the glimpse of the figure in the snow, once it
+## has formed (SENT_AFTER s after it begins to), the walk still his under
+## it; the figure stands until she's said it (SENT_STAY_MAX longer than its
+## own hold at most) and goes with the gust on her last words. If he got to
+## the crater without the glimpse (walked there from the first second), it's
+## said over the first sight of the bowl. Two plain strings, as CLAIM's
+## are, for the same reason: tools/vo_sheet.py lists it at the end (LATE),
+## 0621. Without a recording it's up for its reading time.
+const SENT_WHO := "morrowen"
+const SENT_SAY := "He had been sent for what fell that night. He was not the only one sent."
+const SENT_AFTER := 1.9
+const SENT_STAY_MAX := 3.2
+## (the tests: it was said; and while it's being said)
+var sent_said := false
+var _sent_on := false
 const CLAIM_WHO := "hunter"
 const CLAIM_SAY := "The child is owed."
 const CLAIM_MIN := 2.6
@@ -202,8 +222,12 @@ const HOW_MOVE := {
 		"computer": "(Click the glowing card, or press E, to call a Totem.)", "controller": "(Press A to call a Totem.)"},
 	"attack": {"phone": "(Tap the hound to strike it.)", "tablet": "(Tap the hound to strike it.)",
 		"computer": "(Click the hound, or press E, to strike it.)", "controller": "(Press A to strike the hound.)"},
-	"last_page": {"phone": "(Tap the glowing card: the Last Page.)", "tablet": "(Tap the glowing card: the Last Page.)",
-		"computer": "(Click the glowing card, or press E: the Last Page.)", "controller": "(Press A to play the Last Page.)"},
+	# (30 November, night: the Last Page is signed, held down, not tapped: _sign_page)
+	"last_page": {"phone": "(Press and hold the glowing card to sign the Last Page.)", "tablet": "(Press and hold the glowing card to sign the Last Page.)",
+		"computer": "(Hold the mouse button down on the glowing card, or hold E, to sign the Last Page.)", "controller": "(Hold A to sign the Last Page.)"},
+	# (let go of before his name was written)
+	"sign_on": {"phone": "(Keep holding until his name is written.)", "tablet": "(Keep holding until his name is written.)",
+		"computer": "(Keep holding until his name is written.)", "controller": "(Keep holding A until his name is written.)"},
 	# (15 November: the first move is a choice of two)
 	"choose": {"phone": "(Tap either glowing card to call a Totem.)", "tablet": "(Tap either glowing card to call a Totem.)",
 		"computer": "(Click either glowing card to call a Totem.)", "controller": "(Left or right to choose, then A to call a Totem.)"},
@@ -266,7 +290,10 @@ const WALK_SPEED := 1.3
 ## How far from the crater's middle the walk ends (just outside its lip) and
 ## the hunter is glimpsed; how far he can wander from the crater at all.
 const RIM_AT := 8.6
-const GLIMPSE_AT := 19.0
+## (30 November, night: 22.5, was 19: Morrowen's line is said over the
+## glimpse now, and a man who walks on through it shouldn't be at the rim
+## before she's done)
+const GLIMPSE_AT := 22.5
 const ROAM_R := 60.0
 ## How far short of the child he stops to kneel to it (m: it lies across in
 ## front of his knees, clear of the forward foot).
@@ -611,6 +638,22 @@ func _say_over(line: Dictionary) -> void:
 	_line_over = true
 
 
+## Morrowen's line over the walk in (SENT_SAY), once, and not over another
+## line.
+func _say_sent() -> void:
+	if sent_said or _skipping:
+		return
+	sent_said = true
+	_sent_on = true
+	while _ov != null and (_ov.passing or _ov.waiting()) and not _skipping:
+		await get_tree().process_frame
+	var line := {}
+	line["who"] = SENT_WHO
+	line["say"] = SENT_SAY
+	await _say_passing(line)
+	_sent_on = false
+
+
 ## A line said over the walk that neither waits for a tap nor takes one
 ## (CineOverlay.say_over): up for its recording's length, or with none for
 ## its reading time (`brisk`: a shorter one), and gone by itself. A press on
@@ -907,7 +950,7 @@ func _glimpse() -> void:
 	# the hush: the wind falls away, the music dips, the Sigils stop and the
 	# snow thins
 	_wind_to(WIND_HUSH_DB, GLIMPSE_HUSH)
-	Music.duck(GLIMPSE_HUSH + GLIMPSE_FORM + GLIMPSE_HOLD + 0.6, 9.0)
+	Music.duck(GLIMPSE_HUSH + GLIMPSE_FORM + GLIMPSE_HOLD + 0.6 + SENT_STAY_MAX * 0.8, 9.0)
 	_raining = false
 	_storm_to(0.35, 0.45, GLIMPSE_HUSH)
 	await _wait(GLIMPSE_HUSH * 0.55)
@@ -932,7 +975,16 @@ func _glimpse() -> void:
 	get_tree().create_timer(GLIMPSE_HIT_AT, false).timeout.connect(func() -> void:
 		if not _skipping and not _done:
 			_snd("hunter_reveal", 1.0, GLIMPSE_HIT_DB))
+	# (30 November, night) Morrowen, over it standing there: why he's out
+	# here, and that he isn't the only one. It stays until she's said it.
+	get_tree().create_timer(SENT_AFTER, false).timeout.connect(func() -> void:
+		if not _skipping and not _done and _glimpsing:
+			_say_sent())
 	await _wait(GLIMPSE_FORM + GLIMPSE_HOLD)
+	var stay := 0.0
+	while _sent_on and stay < SENT_STAY_MAX and not _skipping:
+		await get_tree().process_frame
+		stay += get_process_delta_time()
 	# the storm back with a gust over it, and it's gone
 	if is_instance_valid(_hunter):
 		_wind_to(WIND_DB, 0.7)
@@ -1026,6 +1078,10 @@ func _crater() -> void:
 	create_tween().tween_property(self, "_shaft_k", 0.0, REVEAL_RISE * 0.6)
 	if _cry != null:
 		_cry.play()
+	# (he came all the way without the glimpse on the way: her line of the
+	# walk in over the first sight of the bowl, _say_sent)
+	if not sent_said:
+		_say_sent()
 	await _wait(maxf(REVEAL_SECS, REVEAL_RISE + 0.5))
 	if _skipping:
 		return
@@ -3193,6 +3249,12 @@ var _finale_on := false
 ## and how quickly the duel's climax goes out under it (s).
 var end_music := false
 const END_MUSIC_IN := 0.6
+## (30 November, night: Gary's yes to a piece of about twelve seconds for the
+## quiet after) his music from the book shutting, through her going and the
+## white, into first light (`white_sky_after`, when he's made it: nothing
+## until then; the tests read that it was begun). white_sky_end has died
+## away a second and more before.
+var after_music := false
 
 
 func _start_end_music() -> void:
@@ -3448,6 +3510,8 @@ func _page_closes(f: DuelField3D) -> void:
 		_snd("book_shut", 1.0, SHUT_DB)
 	else:
 		_snd("summon_boom", 0.6, -4.0)
+	if Music.stinger("white_sky_after", false):
+		after_music = true
 	Haptics.kind(Haptics.HEAVY)
 	f.flash_sprite(book, PAGE_PAPER, 3.0, 0.45)
 	f.flash_light(book, PAGE_PAPER, 11.0, 0.7, 16.0)
@@ -3494,6 +3558,13 @@ func _page_closes(f: DuelField3D) -> void:
 		var from_pos: Vector3 = (FIN_END[0] as Vector3).lerp(FIN_END[1], 0.1)
 		f.cam_shot(from_pos + Vector3(0.0, -0.25, 0.4), Vector3(feet.x * 0.5, 9.5, feet.z), END_RISE + 0.3, float(FIN_END[2]) + 8.0)
 	_page_departs(f, END_RISE)
+	# (30 November, night: one page of her book left behind, his name on it,
+	# coming down out of her light towards him as she goes: _leaf_falls)
+	var eye: Vector3 = (FIN_END[0] as Vector3).lerp(FIN_END[1], 0.1) + Vector3(0.0, -0.25, 0.4)
+	var gaze := (Vector3(feet.x * 0.5, 9.5, feet.z) - eye).normalized()
+	get_tree().create_timer(END_RISE * LEAF_FALL_AT, false).timeout.connect(func() -> void:
+		if not _skipping and not _done and f == _dir_f and is_instance_valid(f):
+			_leaf_falls(f, feet + Vector3(0.5, 9.0, 0.6), eye + gaze * 2.0 + Vector3(-0.1, -0.2, 0.0), END_RISE * (1.0 - LEAF_FALL_AT) + 0.35))
 	await _wait(END_RISE)
 	if _skipping or f != _dir_f or not is_instance_valid(f):
 		return
@@ -4156,6 +4227,40 @@ func _hunter_burns(f: DuelField3D) -> void:
 ## brighter round her, her last pages turning up it after her. Heard:
 ## `page_ascend` (a real recording; the made `ascend` without the file).
 ## What happens where she goes into the tear is _page_closes's.
+## One page of her book, left: it comes down out of her light as she goes,
+## swaying, from `from` to `to` (in front of the camera as it looks up after
+## her) in `secs`, quick at first and slower as it nears, and sinks on in
+## front of the picture as the white comes; his name on it still alight. It's the page that lies in the snow at his feet
+## at first light (_signed_dawn).
+const LEAF_FALL_AT := 0.2   # of her going's length: when it's let fall
+var leaf_fell := false
+
+func _leaf_falls(f: DuelField3D, from: Vector3, to: Vector3, secs: float) -> void:
+	var leaf := NameSign.leaf()
+	leaf.position = from
+	(leaf.material_override as ShaderMaterial).set_shader_parameter("lit", 0.8)
+	f.world.add_child(leaf)
+	leaf_fell = true
+	var side := (to - from).cross(Vector3.UP)
+	side = side.normalized() if side.length() > 0.01 else Vector3.RIGHT
+	var t := 0.0
+	while t < secs + 2.5 and is_instance_valid(leaf) and is_instance_valid(f) and not _skipping:
+		await get_tree().process_frame
+		if not is_instance_valid(leaf):   # (the duel's field went under the white, and it with it)
+			return
+		t += get_process_delta_time()
+		var k := t / maxf(0.1, secs)
+		# (quick while it's far up the light, slower as it nears him; then
+		# sinking on slowly in front of the picture as the white takes it)
+		var e := 1.0 - pow(1.0 - minf(k, 1.0), 2.0)
+		var sway := sin(t * 2.5) * 0.4 * (1.0 - 0.6 * minf(k, 1.0))
+		leaf.position = from.lerp(to, e) + side * sway + Vector3(0, absf(cos(t * 2.5)) * 0.14 - maxf(0.0, t - secs) * 0.35, 0)
+		# (its face down and towards him, so its writing's the right way round from under it)
+		leaf.rotation = Vector3(0.75 + sin(t * 2.5) * 0.32, sin(t * 1.3) * 0.45 - 0.2, cos(t * 2.5) * 0.3)
+	if is_instance_valid(leaf):
+		leaf.queue_free()
+
+
 func _page_departs(f: DuelField3D, secs := 1.6) -> void:
 	var god := f.summon_standing
 	if god == null or not is_instance_valid(god):
@@ -4527,7 +4632,7 @@ func _duel() -> void:
 	_dir_f = null
 	_film_bars(false, 0.0)
 	Music.stop(0.12)
-	if _skipping and end_music:
+	if _skipping and (end_music or after_music):
 		Music.end_stinger(0.2)
 
 
@@ -4937,11 +5042,21 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 			var turn := int(Input.is_action_just_pressed("move_right")) - int(Input.is_action_just_pressed("move_left"))
 			if turn != 0:
 				_choose_card(_hand_sel + turn)
+		# (30 November, night: the Last Page is signed. A press on it, or the
+		# key or the button, begins his name; held to its end, it's played;
+		# let go of, the writing's gone and it waits again: _sign_page)
+		var signing := hold_to_sign and gate == WhiteSkyDuel.PLAY_GATES[-1] and card != null and is_instance_valid(card)
 		if _move_go:
 			if choosing and _move_pick != "":
 				for i in _hand_lit.size():
 					if is_instance_valid(_hand_lit[i]) and String((_hand_lit[i] as PlayCard).id) == _move_pick:
 						_choose_card(i)
+			if signing:
+				# (made without a hand on it, the tests': held down for them)
+				_move_go = false
+				if await _sign_page(card, 2):
+					break
+				continue
 			break
 		if _tapped:
 			_tapped = false
@@ -4953,6 +5068,13 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 					_choose_card(hit)
 					break
 			elif _tap_at == Vector2.INF or _on_move(_tap_at, card):
+				if signing and card != null:
+					if await _sign_page(card, 1 if _tap_at == Vector2.INF else 0):
+						break
+					_tapped = false
+					if not _skipping:
+						_show_hint(HOW_MOVE["sign_on"])
+					continue
 				break
 	_move_go = false
 	var picked := ""
@@ -4994,6 +5116,131 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 		_move_line(gate)   # (not waited on)
 	# (and back at once: the move is made the moment this returns)
 	return picked
+
+
+## The Last Page, signed (30 November, night; Gary's yes to "hold to sign the
+## Last Page instead of tapping it: writing draws across the page while you
+## hold"). "Write it in my name, then." was a tap like the two moves before
+## it. Now the card is pressed and held: it comes up out of his hand to the
+## middle of the picture (clear of the thumb that's on it), and his name is
+## written across the foot of it in light, a quill heard on the page, for as
+## long as it's held (SIGN_SECS for all of it: NameSign, PageSign). Let go of
+## before the end, the writing fades and the card goes back to his hand
+## (SIGN_BACK), and it waits to be held again. Written to its end, the whole
+## name flares, and the move is made as it was. `how`: what's holding it (0
+## a finger or the mouse, 1 the key or the controller's button, 2 nobody:
+## held for the tests). True when it's signed.
+## `hold_to_sign` false is the tap it was.
+static var hold_to_sign := true
+const SIGN_SECS := 1.9
+const SIGN_BACK := 0.45
+const SIGN_LIFT := 0.3
+const SIGN_SCALE := 1.5
+const SIGN_AT := 0.41      # the card's middle while it's written on, down the picture
+const SIGN_FLARE := 0.35   # signed: held this long in its light before it's played
+const QUILL_DB := 4.0
+## (the tests) how often it was begun, how often let go of early, and that
+## it was signed to its end by being held
+var sign_begun := 0
+var sign_let_go := 0
+var signed := false
+var _quill: AudioStreamPlayer
+
+func _sign_page(card: Control, how: int) -> bool:
+	if _skipping or card == null or not is_instance_valid(card):
+		return true
+	sign_begun += 1
+	_hide_hint()
+	if not card.has_meta("hand_pos"):
+		card.set_meta("hand_pos", card.position)
+		card.set_meta("hand_rot", card.rotation)
+	var sig := card.get_node_or_null("Sign") as PageSign
+	if sig == null:
+		sig = PageSign.new()
+		sig.name = "Sign"
+		card.add_child(sig)
+	sig.alpha = 1.0
+	# up out of his hand: its middle SIGN_AT down the picture, half as big again
+	var sz := _root.size
+	var up := Vector2(sz.x * 0.5 - card.size.x * 0.5, sz.y * SIGN_AT - card.size.y + card.size.y * SIGN_SCALE * 0.5)
+	var lift := create_tween().set_parallel(true)
+	lift.tween_property(card, "position", up, SIGN_LIFT).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	lift.tween_property(card, "scale", Vector2.ONE * SIGN_SCALE, SIGN_LIFT).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	lift.tween_property(card, "rotation", 0.0, SIGN_LIFT).set_trans(Tween.TRANS_SINE)
+	_snd("card_lift")
+	var k := sig.k
+	var writing := false
+	var tick := 0.0
+	var done := false
+	while not _skipping and is_instance_valid(card):
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		_asked_secs += dt
+		var holding := how == 2 or _held or Input.is_action_pressed("interact")
+		if holding:
+			k = minf(1.0, k + dt / SIGN_SECS)
+			if not writing:
+				writing = true
+				_quill_on(true, k)
+			tick += dt
+			if tick > 0.3:
+				tick = 0.0
+				Haptics.kind(Haptics.TAP)
+		else:
+			k = maxf(0.0, k - dt / SIGN_BACK)
+			if writing:
+				writing = false
+				_quill_on(false)
+		sig.k = k
+		if k >= 1.0:
+			done = true
+			break
+		if k <= 0.0 and not holding:
+			break
+	_quill_on(false)
+	if _skipping or not is_instance_valid(card):
+		return true
+	if not done:
+		# let go of: back to his hand, to be held again
+		sign_let_go += 1
+		lift.kill()
+		var back := create_tween().set_parallel(true)
+		back.tween_property(card, "position", card.get_meta("hand_pos"), 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		back.tween_property(card, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_SINE)
+		back.tween_property(card, "rotation", float(card.get_meta("hand_rot")), 0.3).set_trans(Tween.TRANS_SINE)
+		return false
+	signed = true
+	sig.flare()
+	Haptics.kind(Haptics.HEAVY)
+	_snd("mark_wake", 1.3, -5.0)
+	await _wait(SIGN_FLARE)
+	return true
+
+
+## The quill on the page, while his name is being written (`from`: how far
+## through it the writing is, so the sound's taken up from there).
+func _quill_on(on: bool, from := 0.0) -> void:
+	if not on:
+		if _quill != null and is_instance_valid(_quill) and _quill.playing:
+			var q := _quill
+			var tw := create_tween()
+			tw.tween_property(q, "volume_db", -60.0, 0.12)
+			tw.tween_callback(q.stop)
+		return
+	if not Sfx.has_file("quill_write"):
+		return
+	if _quill == null or not is_instance_valid(_quill):
+		_quill = AudioStreamPlayer.new()
+		add_child(_quill)
+	var st := Sfx.get_stream("quill_write")
+	if st == null:
+		return
+	_quill.stream = st
+	var level := linear_to_db(maxf(0.001, float(Game.settings.get("sfx", 0.9)) / 0.9))
+	_quill.volume_db = -8.0 + level + QUILL_DB
+	_quill.play(clampf(from, 0.0, 0.9) * maxf(0.0, st.get_length() - 0.3))
+	if Sfx.listen:
+		Sfx.heard.append([Engine.get_process_frames(), "quill_write", 1.0])
 
 
 ## The card of the lit ones under a tap at `pos` (the nearest, where two
@@ -6392,6 +6639,7 @@ func _walk_out() -> void:
 	hunter_gone = true
 	_scorch(rim)
 	_first_light(away)
+	_signed_dawn(away)
 	_prints.clear()
 	_prints.long_lived(600.0)
 	# the walk's camera behind him, looking the way out
@@ -6414,14 +6662,16 @@ func _walk_out() -> void:
 		return
 	var wt := create_tween()
 	wt.tween_property(_white, "modulate:a", 0.0, OUT_WHITE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_signed_begin()
 	# the walk, his
 	var el := 0.0
 	var hinted := false
 	while _crater_dist() < OUT_AT and not _skipping:
 		await get_tree().process_frame
 		el += get_process_delta_time()
-		# (how to walk, if he's standing there; not over a line of his)
-		if not hinted and el > OUT_HINT_AFTER and not _ov.passing and _vel.length() < 0.1:
+		# (how to walk, if he's standing there; not over a line of his, nor
+		# while the picture's still on his hand and the page)
+		if not hinted and el > OUT_HINT_AFTER and not _ov.passing and _vel.length() < 0.1 and _signed_k <= 0.0:
 			hinted = true
 			_show_hint(HOW_WALK)
 		if not hand_caught and not _hand_on and _crater_dist() > HAND_AT and el > OUT_WHITE * 0.7:
@@ -6431,6 +6681,7 @@ func _walk_out() -> void:
 	while (_hand_on or _ov.passing) and not _skipping:
 		await get_tree().process_frame
 	_hide_hint()
+	_signed_end()
 	_roam = false
 	_move_target = Vector3.INF
 	if _skipping:
@@ -6673,6 +6924,171 @@ func _sight_clear(a: Vector3, b: Vector3) -> float:
 ## the stars paling, a low warm light along the horizon `toward` (flat: the
 ## way he walks out), a few last flakes coming down slowly. Set at once (it's
 ## done under the white).
+## What the Last Page left (30 November, night; Gary's yes to "a small dark
+## mark on Bram's hand at first light, where his name was taken; older Bram
+## has it" and "one page left lying in the snow after she goes, still there
+## on the walk out"). Made under the white: the mark on the back of his
+## right hand (NameSign.mark), fresh, a coal's glow in it; and the page that
+## came down as she went (_leaf_falls), lying on the snow by his right foot
+## with his name across its foot, still alight.
+## As the white lifts, the picture is close on the back of his hand, from
+## behind his right side: the mark, its glow dying to the dark thing it is
+## (EMBER_SECS). It's held SIGNED_HANG, comes down to the page at his feet
+## (SIGNED_DOWN), where his name goes dark as it's looked at
+## (LEAF_DARK_SECS), is held there SIGNED_LEAF, and draws back and up to the
+## walk's own picture behind him (SIGNED_OUT). All from behind him, so the
+## last of it is the camera rising to the way out. The walk is his from the
+## first frame all the same, as at the opening: steered, each move is done
+## in SIGNED_HURRY. _signed_k: 2 on his hand .. 1 on the page .. 0 the
+## walk's picture. The page stays where it lies: it's there in the bowl for
+## as long as he's in it.
+const SIGNED_HANG := 2.5
+const SIGNED_DOWN := 1.3
+const SIGNED_LEAF := 1.6
+const SIGNED_OUT := 2.2
+const SIGNED_HURRY := 0.6
+const SIGNED_HAND_LENS := 27.0
+const SIGNED_LEAF_LENS := 36.0
+## The page, from where he stands: to his right and ahead of him (m). A
+## step on from his feet: by his boot it was under the foot of the walk's
+## own picture, and never seen again once the camera had drawn back.
+const LEAF_AT := Vector2(0.62, 1.0)
+const EMBER_SECS := 3.6
+## His right hand hangs with its back to the way he's going, its palm to the
+## camera behind him: for the picture on it his palm is turned in to his leg
+## (SIGNED_PALM, in his own frame: to his left and a little ahead), so the
+## back of it, and the mark, face out to his right and behind; given back to
+## his clip as the picture leaves it. And a small lamp by the camera
+## (SIGNED_LAMP, its light's strength): first light is behind his hand from
+## there, and the mark, once its glow has died, is dark on skin in shade.
+const SIGNED_PALM := Vector3(0.9, -0.1, 0.4)
+const SIGNED_LAMP := 0.75
+var _signed_lamp: OmniLight3D
+const LEAF_DARK_AFTER := 2.6
+const LEAF_DARK_SECS := 3.4
+var _signed_k := 0.0
+var _signed_t := 0.0
+var _signed_go := false
+var _leaf: MeshInstance3D
+var _name_mark: Decal
+## (the tests: the mark's on him; the page lies there)
+var name_marked := false
+var leaf_left := false
+
+func _signed_dawn(away: Vector3) -> void:
+	var rt := away.cross(Vector3.UP)
+	var at := _bottom + rt * LEAF_AT.x + away * LEAF_AT.y
+	var e := 0.12
+	var n := Vector3(height(at.x - e, at.z) - height(at.x + e, at.z), 2.0 * e, height(at.x, at.z - e) - height(at.x, at.z + e)).normalized()
+	# (its head a little off the way he'll go, as a thing lies that fell)
+	var head := (away.rotated(Vector3.UP, 0.4))
+	head = (head - n * head.dot(n)).normalized()
+	if is_instance_valid(_leaf):
+		_leaf.queue_free()
+	_leaf = NameSign.leaf()
+	_leaf.basis = Basis(head.cross(n).normalized(), head, n)
+	_leaf.position = Vector3(at.x, height(at.x, at.z), at.z) + n * 0.014
+	_set.add_child(_leaf)
+	leaf_left = true
+	if _bram is Figure3D and (_name_mark == null or not is_instance_valid(_name_mark)):
+		_name_mark = NameSign.mark(_bram as Figure3D, "right", 1.0)
+	name_marked = _name_mark != null and is_instance_valid(_name_mark)
+	NameSign.set_ember(_name_mark, 1.0)
+	if not is_instance_valid(_signed_lamp):
+		_signed_lamp = OmniLight3D.new()
+		_signed_lamp.light_color = DAWN_COL
+		_signed_lamp.omni_range = 2.4
+		_signed_lamp.shadow_enabled = false
+		_signed_lamp.light_energy = 0.0
+		_set.add_child(_signed_lamp)
+	_signed_k = 2.0
+	_signed_t = 0.0
+	_signed_go = false
+
+
+## The white begins to lift: the mark's glow and the name's light start to
+## die, his eyes are on the page, and the picture's clock starts.
+func _signed_begin() -> void:
+	if _signed_k <= 0.0:
+		return
+	_signed_go = true
+	_signed_t = 0.0
+	# (his palm turned in now, not under the white with the rest: the walk
+	# out gives his hand back to his clip as it begins, and that giving back
+	# took this turn with it a moment later)
+	if _bram is Figure3D:
+		(_bram as Figure3D).palm("right", SIGNED_PALM, 0.05, 0.0, true)
+	if is_instance_valid(_name_mark):
+		var tw := create_tween()
+		tw.tween_interval(0.5)
+		tw.tween_method(func(v: float) -> void: NameSign.set_ember(_name_mark, v), 1.0, 0.0, EMBER_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(_leaf):
+		var lm := _leaf.material_override as ShaderMaterial
+		var lt := create_tween()
+		lt.tween_interval(LEAF_DARK_AFTER)
+		lt.tween_method(func(v: float) -> void:
+			if is_instance_valid(_leaf):
+				lm.set_shader_parameter("glow", v), 1.0, 0.0, LEAF_DARK_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if _bram is Figure3D:
+			(_bram as Figure3D).eyes_on(_leaf.position)
+
+
+## The picture's clock at first light (_signed_dawn): a frame of it.
+func _signed_step(delta: float) -> void:
+	if _skipping or not _out:
+		_signed_end()
+	if not _signed_go or _signed_k <= 0.0:
+		return
+	var was := _signed_k
+	_signed_t += delta
+	var want := 2.0
+	var t := _signed_t - SIGNED_HANG
+	if t > 0.0:
+		want = 2.0 - clampf(t / SIGNED_DOWN, 0.0, 1.0)
+		t -= SIGNED_DOWN + SIGNED_LEAF
+		if t > 0.0:
+			want = 1.0 - clampf(t / SIGNED_OUT, 0.0, 1.0)
+	if _vel.length() > 0.08 or _move_target != Vector3.INF:
+		_signed_k = maxf(0.0, _signed_k - delta / SIGNED_HURRY)
+	_signed_k = minf(_signed_k, want)
+	# (his hand his clip's again as the picture leaves it, and his eyes off
+	# the page as it leaves that)
+	if was >= 2.0 and _signed_k < 2.0 and _bram is Figure3D:
+		(_bram as Figure3D).palm("right", Vector3.ZERO, 0.9)
+	if was >= 1.0 and _signed_k < 1.0 and _bram is Figure3D:
+		(_bram as Figure3D).eyes_on(null)
+	if _signed_k <= 0.0:
+		_signed_end()
+
+
+## The picture at first light over (or cut short): his hand and his eyes his
+## clip's again, the lamp gone.
+func _signed_end() -> void:
+	var was := _signed_k
+	_signed_k = 0.0
+	if is_instance_valid(_signed_lamp):
+		_signed_lamp.queue_free()
+	_signed_lamp = null
+	if _signed_go and is_instance_valid(_bram) and _bram is Figure3D:
+		(_bram as Figure3D).palm("right", Vector3.ZERO, 0.3)
+		if was >= 1.0:
+			(_bram as Figure3D).eyes_on(null)
+	_signed_go = false
+
+
+## Where the picture is at first light: [the camera on his hand, his hand,
+## its lens, the camera on the page, the page, its lens], from where he
+## stands (`p`), the way he's facing (`f`) and his right (`r`).
+func _signed_keys(p: Vector3, f: Vector3, r: Vector3) -> Array:
+	var hand := p + r * 0.32 + Vector3(0, 0.82, 0)
+	if _bram is Figure3D and (_bram as Figure3D)._skel != null:
+		var pf := (_bram as Figure3D).palm_frame("right")
+		hand = pf.origin - pf.basis.y.normalized() * NameSign.MARK_BACK
+	var off := (r * 0.85 - f * 0.45 + Vector3(0, 0.12, 0)).normalized()
+	var leaf := _leaf.position if is_instance_valid(_leaf) else p + r * LEAF_AT.x + f * LEAF_AT.y
+	return [hand + off * 0.5, hand, SIGNED_HAND_LENS, leaf - f * 0.62 + r * 0.3 + Vector3(0, 0.6, 0), leaf, SIGNED_LEAF_LENS]
+
+
 func _first_light(toward: Vector3) -> void:
 	_calm = true
 	_raining = false
@@ -8418,6 +8834,13 @@ func _build_set() -> void:
 		(_bram as Figure3D).step_on = "snow"   # (12 November: his boots in the snow, the first sound the player makes)
 		(_bram as Figure3D).footfall.connect(_on_footfall)
 	_set.add_child(_bram)
+	if _bram is Figure3D and (_bram as Figure3D)._skel != null:
+		# (his mark isn't on him yet: this is the night it's put there,
+		# _signed_dawn. Only where the coat's model is missing and he's
+		# played by himself as he is twenty years on, who wears it.)
+		var worn := (_bram as Figure3D)._skel.get_node_or_null("NameMark")
+		if worn != null:
+			worn.queue_free()
 	if _bram is Figure3D:
 		# (the same evening: his breath in the cold)
 		var cold := Breath.new()
@@ -11263,7 +11686,28 @@ func _process(delta: float) -> void:
 			_cam.fov = lerpf(_cam.fov, OPEN_LENS, e)
 			_cam_v = Vector3.ZERO
 			_look_v = Vector3.ZERO
-	if (_cam_mode == "follow" or _cam_mode == "roam") and not (_cam_mode == "roam" and _open_k > 0.0):
+		if _signed_k > 0.0:
+			# first light: on the mark on his hand, down to the page at his
+			# feet, and out to this picture (_signed_dawn; no springs)
+			_signed_step(delta)
+			if _signed_k > 0.0:
+				var sk := _signed_keys(p, f, r)
+				if _signed_k > 1.0:
+					var e2 := smoothstep(0.0, 1.0, _signed_k - 1.0)
+					_cam_pos = (sk[3] as Vector3).lerp(sk[0], e2)
+					_cam_look = (sk[4] as Vector3).lerp(sk[1], e2)
+					_cam.fov = lerpf(float(sk[5]), float(sk[2]), e2)
+				else:
+					var e1 := smoothstep(0.0, 1.0, _signed_k)
+					_cam_pos = _cam_want.lerp(sk[3], e1)
+					_cam_look = _look_want.lerp(sk[4], e1)
+					_cam.fov = lerpf(_cam.fov, float(sk[5]), e1)
+				_cam_v = Vector3.ZERO
+				_look_v = Vector3.ZERO
+				if is_instance_valid(_signed_lamp):
+					_signed_lamp.position = _cam_pos + Vector3(0, 0.12, 0) + r * 0.15
+					_signed_lamp.light_energy = SIGNED_LAMP * smoothstep(0.0, 0.7, _signed_k)
+	if (_cam_mode == "follow" or _cam_mode == "roam") and not (_cam_mode == "roam" and (_open_k > 0.0 or _signed_k > 0.0)):
 		if _cam_pos == Vector3.ZERO:
 			_cam_pos = _cam_want
 			_cam_look = _look_want
@@ -11354,7 +11798,7 @@ func _roam_step(delta: float) -> void:
 	# headed, not where it is)
 	# (and a gust takes his pace down: _gust_step)
 	# (and the walk out is a tired man's, a child in his coat: OUT_PACE)
-	_vel = _vel.move_toward(dir * WALK_SPEED * (OUT_PACE if _out else 1.0) * (1.0 - (1.0 - GUST_PACE) * _gust_k) * _climb_pace(dir), WALK_ACCEL * delta)
+	_vel = _vel.move_toward(dir * WALK_SPEED * (OUT_PACE if _out else 1.0) * (1.0 - (1.0 - GUST_PACE) * _gust_k) * _climb_pace(dir) * _glimpse_pace(dir), WALK_ACCEL * delta)
 	var speed := _vel.length()
 	if speed > 0.05:
 		_hide_hint()
@@ -11394,6 +11838,25 @@ func _roam_step(delta: float) -> void:
 		(_bram as Figure3D).release(0.3)
 	if _bram is Figure3D:
 		(_bram as Figure3D).pace = speed / _stride_now()
+
+
+## (30 November, night) While the hooded figure stands in the snow on the
+## way in, and Morrowen says her line over it (_glimpse), he doesn't go over
+## the crater's lip: his pace towards the crater eases to nothing over the
+## last GLIMPSE_STAY m before it. Any other way, his own pace; and the
+## moment it's gone, on he goes. (The glimpse is three seconds longer for
+## her line: a man walking on through it was at the lip, and the bowl's
+## scene begun, with the figure still standing and her half way through.)
+const GLIMPSE_STAY := 2.5
+
+func _glimpse_pace(dir: Vector3) -> float:
+	if not _glimpsing or _out:
+		return 1.0
+	var to_c := Vector3(CRATER.x - _flat.x, 0.0, CRATER.z - _flat.z)
+	var d := Vector3(dir.x, 0.0, dir.z)
+	if d.length() < 0.05 or to_c.length() < 0.01 or d.normalized().dot(to_c.normalized()) <= 0.05:
+		return 1.0
+	return smoothstep(0.25, GLIMPSE_STAY, to_c.length() - RIM_AT)
 
 
 ## His pace up a steep bank (30 November, evening: with his feet put on the
@@ -11972,6 +12435,50 @@ class PlayCard:
 			var r := Rect2(Vector2.ZERO, size)
 			draw_rect(r, Color(0.05, 0.06, 0.09))
 			CardFace.draw_art(self, r, id, element, 0.4)
+
+
+## His name being written across the foot of the Last Page's card
+## (WhiteSky._sign_page; NameSign has the stroke): `k` how much of it is
+## written, the pen's point a spark of light where it's writing; flare(),
+## signed: all of it white for a moment.
+class PageSign:
+	extends Control
+	var k := 0.0
+	var alpha := 1.0
+	var _flare := 0.0
+	var _t := 0.0
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	func flare() -> void:
+		k = 1.0
+		_flare = 1.0
+		create_tween().tween_property(self, "_flare", 0.35, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	func _process(delta: float) -> void:
+		_t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		if k <= 0.001 or alpha <= 0.001:
+			return
+		var r := Rect2(size.x * 0.07, size.y * 0.615, size.x * 0.86, size.y * 0.27)
+		# a shade behind where it's written: the painting's snow is pale
+		var shown := minf(1.0, k * 5.0) * alpha
+		for i in 5:
+			var g := size.y * 0.012 * (5 - i)
+			draw_rect(Rect2(size.x * 0.02, r.position.y - g, size.x * 0.96, r.size.y + g * 2.0), Color(0.02, 0.03, 0.08, 0.085 * shown))
+		var lit := clampf(0.8 + 0.2 * sin(_t * 9.0) + _flare, 0.0, 1.6)
+		var pen := NameSign.draw(self, r, k, WhiteSky.PAGE_PAPER, alpha, lit)
+		if _flare > 0.36:
+			# (signed: a wash of its light over the whole card)
+			draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.96, 0.86, 0.5 * (_flare - 0.35) / 0.65 * alpha))
+		if k < 1.0:
+			var u := size.x * 0.012
+			for i in 3:
+				draw_circle(pen, u * (1.0 + i * 1.5), Color(1.0, 0.96, 0.82, (0.55 - i * 0.16) * alpha))
 
 
 ## The ring of light on the hound to strike: two arcs turning about it and a

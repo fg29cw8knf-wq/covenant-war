@@ -323,7 +323,9 @@ func _process(delta: float) -> void:
 	# walk is his (4 November: he walks about freely, no longer held forward)
 	# (14 November: left alone until the opening's wide shot has come down,
 	# unless "hurry")
-	if m._roam and (_hurry or m._open_k <= 0.0):
+	# (30 November, night: nor while the picture at first light is still on
+	# his hand and the page, _signed_dawn)
+	if m._roam and (_hurry or (m._open_k <= 0.0 and m._signed_k <= 0.0)):
 		Input.action_press("move_up")
 	else:
 		Input.action_release("move_up")
@@ -562,6 +564,29 @@ func _watch_third_pass() -> void:
 		_once("fin_hunter_c", 1.5)
 		_once("fin_hunter_d", 2.1)
 		_once("fin_hunter_e", 2.7)
+	# (30 November, night: the Last Page signed, held down: _sign_page)
+	if m.sign_begun > 0:
+		_once("sign_a_begun", 0.5)
+		_once("sign_b_half", 1.1)
+		_once("sign_c_nearly", 1.75)
+	if m.signed:
+		_once("sign_d_signed", 0.1)
+	if m.leaf_fell:
+		_once("fin_leaf_a", 0.7)
+		_once("fin_leaf_b", 1.4)
+		_once("fin_leaf_c", 1.9)
+		_once("fin_leaf_d", 2.4)
+	if m._out and m._signed_go:
+		_once("dawn_a_his_hand", 1.2)
+		_once("dawn_b_his_hand", 2.3)
+		_once("dawn_c_coming_down", WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN * 0.5)
+		_once("dawn_d_the_page", WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN + 0.3)
+		_once("dawn_e_the_page_dark", WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN + WhiteSky.SIGNED_LEAF - 0.1)
+		_once("dawn_f_out", WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN + WhiteSky.SIGNED_LEAF + WhiteSky.SIGNED_OUT * 0.5)
+		_once("dawn_g_walk", WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN + WhiteSky.SIGNED_LEAF + WhiteSky.SIGNED_OUT + 0.4)
+	if m.sent_said:
+		_once("sent_a", 1.0)
+		_once("sent_b", 3.6)
 	# (30 November, evening: the Last Page closes, _page_closes)
 	if m.page_closed:
 		_once("fin_close_a_still", 0.3)
@@ -632,6 +657,22 @@ func _third_pass(skipped: bool) -> bool:
 			fails.append("the Last Page's ending: played %s, %d pages gathered, the book shut %s" % [str(m.page_closed), m.pages_gathered, str(m.book_shut)])
 		if Sfx.has_file("page_ascend") and not m.ascend_heard:
 			fails.append("Orlanthe went up her light without her own sound (page_ascend)")
+		# (30 November, night: Gary's "1 yes 2 yes 3 yes 4 yes 5 yes") the
+		# Last Page signed by being held down; one page left, coming down as
+		# she goes and lying in the snow at first light; the mark on his hand;
+		# his music for the quiet after, if he's made it
+		print("white_sky_test: the Last Page signed: begun %d, let go of %d, signed %s; a page left: fell %s, lies in the snow %s; the mark on his hand %s; his music after %s (white_sky_after there: %s)" % [
+			m.sign_begun, m.sign_let_go, str(m.signed), str(m.leaf_fell), str(m.leaf_left), str(m.name_marked), str(m.after_music), str(Music.has("white_sky_after"))])
+		if WhiteSky.hold_to_sign and (m.sign_begun < 1 or not m.signed):
+			fails.append("the Last Page wasn't signed (begun %d, signed %s)" % [m.sign_begun, str(m.signed)])
+		if not m.leaf_fell:
+			fails.append("no page came down as Orlanthe went")
+		if m.walked_out and not m.leaf_left:
+			fails.append("no page lay in the snow at first light")
+		if m.walked_out and not m.name_marked:
+			fails.append("the mark wasn't on Bram's hand at first light")
+		if Music.has("white_sky_after") and not m.after_music:
+			fails.append("his music for the quiet after (white_sky_after) wasn't begun at the book's shutting")
 		# (30 November, Gary: "Can we do something about the summon animation I
 		# want it still more dramatic") she's filmed close under her as she
 		# lands and as her seal gathers; the pages are drawn into a wheel
@@ -727,6 +768,10 @@ func _third_pass(skipped: bool) -> bool:
 			fails.append("the Last Page: called %s, arrived %s, the pages flung out %s, Orlanthe standing at the blow %s" % [
 				str(m.page_called), str(m.page_arrived), str(m.page_blown), str(m.page_stood)])
 		if not _duel_only:
+			# (30 November, night: Morrowen's line over the walk in, 0621)
+			print("white_sky_test: Morrowen's line over the walk in (\"%s\"): said %s" % [WhiteSky.SENT_SAY, str(m.sent_said)])
+			if not m.sent_said:
+				fails.append("Morrowen's line over the walk in wasn't said")
 			print("white_sky_test: %d flashes of the fight before the caption" % m.flashes)
 			if m.flashes != 3:
 				fails.append("the flashes of the fight: %d, not 3" % m.flashes)
@@ -951,7 +996,8 @@ var _fast := 1.0
 func _still(label: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return   # (nothing's drawn headless: frame_post_draw never comes, and the run would wait on it for ever)
-	if _summon_only and is_instance_valid(m) and (not (m.rose or m.page_called or m.claimed) or m._summon_clip):
+	# (30 November, night: and from the Last Page being asked for and signed)
+	if _summon_only and is_instance_valid(m) and (not (m.rose or m.page_called or m.claimed or m.sign_begun > 0 or m.asking() == String(WhiteSkyDuel.PLAY_GATES[-1])) or m._summon_clip):
 		return
 	if _keys:
 		DrawHold.hold()

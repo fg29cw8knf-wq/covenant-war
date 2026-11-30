@@ -134,7 +134,7 @@ func _tear() -> void:
 
 
 func _run() -> void:
-	var names: Array = Array(OS.get_cmdline_user_args()).slice(1).filter(func(a): return ALL.has(String(a)) or String(a) == "hand" or String(a) == "mark" or String(a) == "drift")
+	var names: Array = Array(OS.get_cmdline_user_args()).slice(1).filter(func(a): return ALL.has(String(a)) or String(a) == "hand" or String(a) == "first" or String(a) == "mark" or String(a) == "drift")
 	if names.is_empty():
 		names = ALL.duplicate()
 	await get_tree().process_frame
@@ -453,6 +453,8 @@ func _run() -> void:
 		await _out_view(c)
 	elif names.has("hand"):
 		await _out_view(c, true)   # (the walk out as far as the small hand has taken its card)
+	elif names.has("first"):
+		await _out_view(c, false, true)   # (first light alone, him left standing: his hand, the page, and out)
 	if names.has("fight"):
 		await _fight_view()
 	print("WHITE SKY LOOK: done in ", out)
@@ -521,7 +523,11 @@ func _fight_view() -> void:
 ## light in the bowl, the climb, the small hand and its light, over the lip,
 ## the hunter watching from its rim and gone, the mark's light round him,
 ## the mark held on black, Morrowen's line under it and the title.
-func _out_view(c: Vector3, hand_only := false) -> void:
+## "first" (30 November, night; not one of "all"): first light as it's seen
+## if he's left standing (_signed_dawn): the mark on his hand, the picture
+## coming down to the page at his feet, his name going dark on it, and out to
+## the walk's own picture; then a few steps on, the page left behind him.
+func _out_view(c: Vector3, hand_only := false, first_only := false) -> void:
 	DrawHold.start_keys()
 	var kd := m._kneel_dir(Vector3.FORWARD)
 	var bottom := m._kneel_spot(kd)
@@ -547,7 +553,8 @@ func _out_view(c: Vector3, hand_only := false) -> void:
 		await m._walk_out()
 		done[0] = true
 	run.call()
-	Input.action_press("move_up")
+	if not first_only:
+		Input.action_press("move_up")
 	_tt = 0.0
 	var got := {}
 	var at := {}
@@ -564,6 +571,32 @@ func _out_view(c: Vector3, hand_only := false) -> void:
 	while not done[0] and _tt < 90.0:
 		await get_tree().process_frame
 		_tt += 0.1
+		if first_only:
+			var st := m._signed_t if m._signed_go else -1.0
+			var all := WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN + WhiteSky.SIGNED_LEAF + WhiteSky.SIGNED_OUT
+			if _tt > 40.0:
+				break
+			if want.call("first_1_white_lifting", st > 0.7):
+				await _key("first_1_white_lifting")
+			if want.call("first_2_his_hand", st > 1.7):
+				await _key("first_2_his_hand")
+			if want.call("first_3_his_hand_dark", st > WhiteSky.SIGNED_HANG - 0.1):
+				await _key("first_3_his_hand_dark")
+			if want.call("first_4_coming_down", st > WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN * 0.55):
+				await _key("first_4_coming_down")
+			if want.call("first_5_the_page", st > WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN + 0.2):
+				await _key("first_5_the_page")
+			if want.call("first_6_the_page_dark", st > WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN + WhiteSky.SIGNED_LEAF - 0.1):
+				await _key("first_6_the_page_dark")
+			if want.call("first_7_drawing_back", st > all - WhiteSky.SIGNED_OUT * 0.55):
+				await _key("first_7_drawing_back")
+			if want.call("first_8_the_walk", got.has("first_7_drawing_back") and m._signed_k <= 0.0, 0.5):
+				await _key("first_8_the_walk")
+				Input.action_press("move_up")
+			if want.call("first_9_walking_on", got.has("first_8_the_walk") and m._crater_dist() > 1.6):
+				await _key("first_9_walking_on")
+				break
+			continue
 		if want.call("out_1_first_light", _tt > 3.4):
 			await _key("out_1_first_light")
 		if want.call("out_2_climbing", _tt > 3.4 and m._crater_dist() > 3.2 and m._hand_k < 0.01):

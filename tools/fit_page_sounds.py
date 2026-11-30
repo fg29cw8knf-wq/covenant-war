@@ -26,6 +26,8 @@ use them"), as Freesound's high-quality previews (192 kbps MP3).
                   more than a stretch of a recording.
     page_ascend   a slow, bright, breathy shimmer rising and dying away: her
                   going up the light into the tear, and on under the white
+    quill_write   a quill on parchment: his name written on the Last Page
+                  while the player holds it down (added the same night)
 
     python3 -I tools/fit_page_sounds.py <folder they were downloaded to>
     python3 -I tools/fit_page_sounds.py <folder> --out /tmp/fitted
@@ -62,6 +64,11 @@ PAGE = {
         0.0, 4.6, {"loud": 0.26, "in": 0.004, "out": 2.0}, (0.7, 0.3)),
     "page_ascend": ("466829", "https://freesound.org/s/466829/", "Ethereal Teleport", "Breviceps",
         2.3, 8.3, {"loud": 0.2, "in": 0.5, "out": 2.2}, None),
+    # (30 November, night: the Last Page is signed, held down: a quill on
+    # parchment while his name is written, WhiteSky._sign_page. A very quiet
+    # recording: this is its busiest two and a half seconds, brought up.)
+    "quill_write": ("507864", "https://freesound.org/s/507864/", "Quill and Parchment", "Nickh69",
+        30.9, 33.4, {"highpass": 300.0, "loud": 0.17, "in": 0.04, "out": 0.2}, None),
 }
 WHERE = {
     "page_gather": "every page in the air drawn back to Orlanthe's book, at the end of Bram's duel (`WhiteSky._page_closes`)",
@@ -69,6 +76,7 @@ WHERE = {
     "book_thud": "her book shutting: the body of it",
     "book_shut": "under the thud: the deep boom of it, and its light going out across the snow",
     "page_ascend": "her going up the light into the tear, and on under the white (the made `ascend` was there)",
+    "quill_write": "his name written on the Last Page while it's held down (`WhiteSky._sign_page`)",
 }
 
 
@@ -90,7 +98,7 @@ def main():
         sys.exit(__doc__)
     src = args[0]
     os.makedirs(out_dir, exist_ok=True)
-    notes = ["# The Last Page's ending: its recorded sounds", "",
+    notes = ["# The Last Page: its recorded sounds", "",
         "Written by `tools/fit_page_sounds.py` (30 November 2026). Each is from one",
         "recording on Freesound, public domain under Creative Commons Zero (CC0): free",
         "to use in a game that's sold, with no credit owed. Claude found and downloaded",

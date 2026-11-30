@@ -4073,6 +4073,88 @@ shut, her going heard in its own sound; stills `fin_close_*` and
 `tests/slope_feet_probe.tscn` his feet (it fails if a foot is more than 4 cm
 under the snow; `oldfeet` shows the before).
 
+### Gary's five yeses of 30 November, night (the Last Page signed, the mark on Bram's hand, Morrowen's line over the walk in, music for the quiet after, one page left in the snow)
+
+Gary, 30 November, 21:34, to the five suggestions for the opening made that
+evening: "1 yes 2 yes 3 yes 4 yes 5 yes". All five are built; two wait on
+him (a recording of the line, and the music).
+
+- **The Last Page is signed, not tapped** (`WhiteSky._sign_page`,
+  `PageSign`, `NameSign`; `hold_to_sign` false is the tap it was). His third
+  move was a tap like the two before it, and "Write it in my name, then."
+  was only said. Now the glowing card is pressed and held: it comes up out
+  of his hand to the middle of the picture, half as big again (clear of the
+  thumb that's holding it), and his name is written across the foot of it in
+  light, "Bram" in a running hand with a line swept back under it, a quill
+  heard on the page (`quill_write`: Nickh69's "Quill and Parchment",
+  Freesound 507864, CC0; `tools/fit_page_sounds.py`), the phone ticking
+  under the thumb. `SIGN_SECS` (1.9 s) writes all of it. Let go of sooner,
+  the writing fades (`SIGN_BACK`), the card goes back to his hand, and the
+  hint says to keep holding. Written to its end, the whole name flares and
+  the move is made as it was. A finger or the mouse (anywhere, once it's
+  begun on the card), E or Enter, or A on a controller, held. The tests'
+  `play_move()` holds it down for them.
+  - **The name** is one stroke through fifty points (`NameSign.NAME`, drawn
+    and looked at before it went in: it reads as "Bram"). `NameSign.draw`
+    writes it as far along its length as asked on anything that draws;
+    `NameSign.leaf` is a page of Orlanthe's book with it on, for the snow.
+- **The mark on his hand** (`NameSign.mark`, `WhiteSky._signed_dawn`,
+  `Figure3D._ready`). A coil struck through, 3.4 cm across, on the back of
+  his right hand, where his name was taken. A `Decal` on a
+  `BoneAttachment3D`, so it lies on the skin's own shape and takes the
+  light the skin takes; turned over in the palm's frame to look at the back
+  of the hand from outside it, and no deeper than the hand, so it isn't on
+  his palm too. (Decals are Forward+'s and Mobile's: the Mac and the iPhone.
+  The phone link's renderer has none.) At first light it's fresh, a coal's
+  glow in it that dies over `EMBER_SECS`; **Bram as he is twenty years on
+  wears it dark wherever he's made** (`_model_name == "bram"`): his sleeves
+  are rolled to the elbow, so it's there for anyone who looks at his hands.
+  The suggestion said "under his cuff": he has no cuff, so it's simply on
+  his hand.
+- **One page left** (`WhiteSky._leaf_falls`, `_signed_dawn`). As Orlanthe
+  goes up her light, one page of her book comes down out of it towards
+  Bram, swaying, his name on it still alight, and on down out of the picture
+  as the white comes. At first light it lies in the snow a step ahead of
+  him, to his right (`LEAF_AT`), laid to the snow's own slope, and stays
+  there for as long as he's in the bowl: he walks past it on his way out.
+- **First light, as it's seen now** (`_signed_k`, `_signed_keys`,
+  `_signed_step`). As the white lifts the picture is close on the back of
+  his hand, from behind his right side (the mark, its glow dying); held
+  `SIGNED_HANG`, it comes down to the page at his feet, where his name goes
+  dark as it's looked at; held there, it draws back and up to the walk's own
+  picture behind him. About seven and a half seconds, all from behind him,
+  so the last of it is the camera rising to the way out. **The walk is his
+  from the first frame**, as at the opening: steered, each move is done in
+  `SIGNED_HURRY` (0.6 s). His eyes are on the page until the picture leaves
+  it. The hint how to walk waits for it. Two things are done for the
+  picture on his hand and undone as it leaves: his palm is turned in to his
+  leg (`SIGNED_PALM`: as his clip has it, the back of his hand is to the way
+  he's going and the camera behind him saw his palm), and a small lamp
+  stands by the camera (`SIGNED_LAMP`: first light is behind his hand from
+  there, and the mark is dark on skin in shade once its glow has died).
+- **Morrowen's line over the walk in** (`SENT_SAY`, `_say_sent`; the voice
+  sheet's 0621, `ced0a123`, listed at the end so no number moves): "He had
+  been sent for what fell that night. He was not the only one sent." Said
+  over the glimpse of the hooded figure in the snow, 1.9 s after it begins
+  to form, the walk still his under it; the figure stands until she's said
+  it (up to `SENT_STAY_MAX` longer) and goes with the gust on her last
+  words. With no recording it's up for its reading time. Two things changed
+  to give it room: the glimpse begins 22.5 m from the crater (was 19), and
+  **while the figure stands he doesn't go over the crater's lip**
+  (`_glimpse_pace`: his pace towards the crater eases to nothing over the
+  last 2.5 m before it; any other way, his own pace). If he got to the
+  crater without the glimpse, it's said over the first sight of the bowl.
+- **Music for the quiet after** (`after_music`): `Music.stinger(
+  "white_sky_after", false)` at the book's shutting. Nothing until Gary has
+  made it (about 12 s; its prompt is on Still to Make): it then plays
+  through her going and the white into first light.
+
+`tests/white_sky_test.gd` checks: the Last Page signed by being held, a page
+came down and lies in the snow, the mark is on his hand, her line was said
+(walked normally and with `hurry`); stills `sign_*`, `fin_leaf_*`, `dawn_*`,
+`sent_*`. `tests/white_sky_look.tscn -- <dir> first` draws first light alone,
+him left standing.
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

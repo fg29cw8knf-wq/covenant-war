@@ -308,6 +308,10 @@ static func model_key(look: String, id := "") -> String:
 	return ""
 
 
+## Where on the back of his hand Bram's mark is: this far on from its middle
+## towards his fingers (m on a grown man: less than nothing, towards his wrist).
+const BRAM_MARK_ALONG := -0.03
+
 func _ready() -> void:
 	add_to_group(GROUP)   # (found by what goes round every figure in a place: Breath)
 	_pivot = Node3D.new()
@@ -381,6 +385,12 @@ func _ready() -> void:
 	_marker.position.y = _marker_y()
 	_marker.visible = false
 	add_child(_marker)
+	# (30 November: the mark where Bram's name was taken on the Night of the
+	# White Sky, on the back of his right hand ever since: NameSign. His
+	# sleeves are rolled to the elbow, so it's there to be seen by anyone who
+	# looks at his hands.)
+	if _model_name == "bram":
+		NameSign.mark(self, "right", 0.0, BRAM_MARK_ALONG)
 
 
 ## Where the marker floats: a hand's breadth over their head.

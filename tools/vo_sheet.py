@@ -343,6 +343,8 @@ def scene_of(fn):
 LATE = [
 	("ashford", "hunter", "The child is owed.",
 		"The Night of the White Sky: the hooded figure's one line, before \"You'll not have him.\" (30 November)"),
+	("ashford", "morrowen", "He had been sent for what fell that night. He was not the only one sent.",
+		"The Night of the White Sky: over the walk in, as the hooded figure is first glimpsed in the snow (30 November, night)"),
 ]
 LATE_WHERE = "Added later (kept at the end, so no earlier number moves)"
 
