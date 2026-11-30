@@ -1524,7 +1524,10 @@ served for many years, up to the night of the White Sky, is **Kaethis, the Hand
 Before**, the god of fate and destiny (Astral, shared with Aster; outside every
 bloc, with no Seat). Gary said yes to Kaethis on 6 November. Bram's cards in the
 snow are Kaethis's top tier, and his Summon is **Orlanthe, the Last Page**. The
-faceless hunter is Kaethis's too, kept secret until Interlude A or Part 3. His
+faceless hunter is **not** Kaethis's (until 30 November this note said it was):
+it works for another god, who is trying to stop the child being able to be a
+champion, where Kaethis is trying to make sure he becomes one (Gary, 30
+November). Which god stays unsaid until much later. His
 "visions from an old master" are Kaethis's. The lore rule stands: who it is
 comes out much later. (Until 6 November this note said the god didn't exist yet
 and that Bram called down Grondmaw.) **30 November, Gary:** those years with
@@ -1533,8 +1536,7 @@ baby and look after him, and gave him life and a clean slate as his payment;
 he then tied himself to another god by putting his name in place of the
 child's, and twenty years after the White Sky he loses that life again. A
 later reveal too: nothing in the Prologue says so
-(`docs/script/bram_debt.md`, which also says why "the faceless hunter is
-Kaethis's too", above, is now in doubt and waiting on Gary). The same file
+(`docs/script/bram_debt.md`). The same file
 has Gary's rule for all the dead, given that day: essence drawn back into
 the whole, debts served to a god, the strong or in good standing keeping
 themselves and progressing, the rest becoming the force that forms the

@@ -772,8 +772,11 @@ W for warning you, in L because your winning means Krell owes him nothing.
 **Kaethis (Gary's to keep or cut).** The pantheon doc suggests Interlude A as
 where the name is first said aloud, by Wren, who's heard it in the Shards. It's
 one line; Bram doesn't answer it, and nothing else in the game says it yet.
-It ties the faceless hunter in the White Sky to Kaethis as Shardlands rumour,
-nothing more. If you'd rather keep the name for Part 3, Wren's line becomes:
+It was written to tie the faceless hunter in the White Sky to Kaethis as
+Shardlands rumour. **Since 30 November the hunter isn't Kaethis's** (Gary: it
+works for another god, who wants the child stopped; Kaethis sent Bram for the
+child). The line stands as written and is truer for it: the someone Kaethis
+sent down for what fell is Bram, which is why he doesn't answer. If you'd rather keep the name for Part 3, Wren's line becomes:
 "The old crews in the Shards won't go out in a white storm. They say something
 walks in it, looking for what fell."
 

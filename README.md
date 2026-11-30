@@ -3765,8 +3765,12 @@ progress; the rest become the force that forms the cards and gives the
 earth its magic), and said how Bram came by his life: a debt to Kaethis from
 a previous life, served; then sent to collect and look after the baby, with
 life and a clean slate as his payment; then tied to another god by his own
-choice, his name for the child's. It's all in `docs/script/bram_debt.md`,
-with two older notes it overturns; no line in the game changed for it.
+choice, his name for the child's. And the hooded figure works for another
+god, who is trying to stop the child being able to be a champion, where
+Kaethis is trying to make sure he becomes one. It's all in
+`docs/script/bram_debt.md`; the older notes it overturns (that Bram defied
+Kaethis that night, that the hunter was Kaethis's) are corrected where they
+stood; no line in the game changed for it.
 
 - **The sound on the rim** (`_far_howl`, was `_far_whine`). In the hush after
   the child is tucked into his coat, before the lightning shows the hooded

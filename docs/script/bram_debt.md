@@ -172,25 +172,40 @@ So, in order:
 
 The player learns none of this until late: "will later turn out" is Gary's.
 
-Two things in it are Claude's reading, to be confirmed by Gary before
-anything is built on them:
+**Two gods and the child (Gary, 17:14).** Asked whose the hooded figure is:
 
-- **"Her" is Kaethis.** The question he was answering named Kaethis. (The
-  notes called Kaethis "it" until now. No line in the game gives Kaethis a
-  pronoun, so "she" costs nothing.)
-- **The other god is not named.** The name went into Morrowen's book, so
-  Morrowen is the likeliest; it isn't decided.
+> "the hooded figure works for another god who is trying to stop the child
+> being able to be a champion where kaethis is trying to make sure he
+> becomes a champion"
+
+- **Kaethis is trying to make sure the child becomes a champion.** That's
+  why she sent Bram to collect him and look after him. ("Her" above is
+  Kaethis: this settles it. The notes called Kaethis "it" until now; no line
+  in the game gives Kaethis a pronoun.)
+- **The hooded figure works for another god**, one trying to stop the child
+  being able to be a champion. It owes that god a debt and is working it
+  off (above).
+- So the duel on the night of the White Sky is two gods' servants over one
+  child, both of them paying something off: one sent to keep him, one sent
+  to collect him.
+
+**Not said yet, and Claude's reading only:** that the god Bram tied himself
+to with the Last Page is that same god (it would make the hooded figure the
+collector of the very debt Bram took on, which is what "the hooded figure is
+its collector", 19 November, already says); and which god it is. Morrowen
+keeps the book the names are in; nothing says she is the god owed.
 
 **What this overturns in the older notes** (none of it is said in the game):
 
 - **That he defied Kaethis that night.** The to-do doc's note on Kaethis (6
-  November) has him read what was written for the child and walk the other
-  way. He was sent. What he did against the order of things was the Last
-  Page: his name for the child's.
-- **That the hooded figure is Kaethis's** (the writers' notes in v7). If
-  Kaethis sent Bram to keep the child, a collector of hers coming for the
-  child doesn't follow. It would serve the god the death was owed to. Not
-  decided: ask Gary.
+  November) had him read what was written for the child and walk the other
+  way. He was sent. What he did by his own choice was the Last Page: his
+  name for the child's. (That note is corrected, 30 November.)
+- **That the hooded figure is Kaethis's** (the writers' notes in v7, and the
+  note under Interlude A that Wren's line "ties the faceless hunter ... to
+  Kaethis as Shardlands rumour"). It works for another god. Wren's line
+  stands as written and is now about Bram: he is the someone Kaethis sent
+  down for what fell. (Both notes are corrected, 30 November.)
 
 What still fits as written: Orlanthe's card ("Bram called it on the night he
 stopped being one": the night his service ended); his "old master I haven't
@@ -219,8 +234,8 @@ came due"; her opening of Interlude A, "I have written down a great many
 hunters. Every one of them was paying something off."; Wren's "that's when
 Kaethis sends someone down for what fell". Bram's forty years (Pyrrhane's
 Trial "forty years ago", "I named this deck forty years before it did") fall
-inside his years of service. The hooded figure is still Kaethis's collector
-(the writers' notes in v7), and "The child is owed." is a collector's line.
+inside his years of service. The hooded figure is a collector, for the god
+who wants the child stopped, and "The child is owed." is a collector's line.
 With the hooded figure one who owes, Morrowen's "Every one of them was paying
 something off" can be read as plainly true of it.
 
@@ -282,12 +297,14 @@ is owed.`
   throne is fought for, so players have had two parts with him. At the end of
   Part 1 it's more of a shock, but players haven't known him long.
 - **Whether the hooded figure has a name or a face** when it comes back; what
-  it owes; and whether it was anyone to Bram. (It serves Kaethis, by the
-  writers' notes in v7.)
-- **Which god he tied himself to** with the Last Page (Morrowen, by her
-  book?), and **whose the hooded figure is**, now that Kaethis sent Bram to
-  keep the child. And, if it's ever wanted, what he owed from his previous
-  life.
+  it owes; and whether it was anyone to Bram. (It serves another god, not
+  Kaethis: Gary, 30 November.)
+- **Which god the hooded figure works for** (the one trying to stop the
+  child being a champion), and **whether that is the god Bram tied himself
+  to** with the Last Page. And, if it's ever wanted, what he owed from his
+  previous life.
+- **Whose champion Kaethis means him to be.** The 6 November note has her
+  belonging to no side and wanting no Throne.
 - **Where the reveal comes**, and who tells it: Bram himself in his last
   scenes, Morrowen's Ledger, or Kaethis.
 - **Whether he serves again** once he's lost it, and which god: the rule says
