@@ -18,7 +18,7 @@ const LINES := [
 const TO_RECORD := [
 	["bram", "Hush now, little one. I've got you."], ["bram", "Shh, little one. I've got you."],
 	["bram", "Buy me some time. That's all I need."],
-	["hunter", "The child is owed."],   # (30 November: the hooded figure's one line, Gary's to record)
+	["hunter", "The child is owed."],   # (30 November: the hooded figure's one line; Gary's recording came in that afternoon)
 	["morrowen", "The child's death was already written in my book. The Last Page could save him... but only by writing another name in its place."],
 	["morrowen", "He walked out of the Shardlands with the child in his coat, and the child's death in his own name."],
 	["morrowen", "But a borrowed death is never paid in full. It gathers interest."],

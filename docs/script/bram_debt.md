@@ -121,8 +121,9 @@ learn, or somebody out of Bram's past).
 
 **Gary chose wording 1, "The child is owed."** It's in the game and in the
 Prologue's script (v7, Bram's duel), said after the Last Page is tapped and
-before "You'll not have him." His recording is still to make (0620 on the
-voice sheet, speaker `hunter`: listed at the end, so no earlier number moved). What follows is the reasoning he chose from.
+before "You'll not have him." His recording of it came in the same afternoon
+(0620 on the voice sheet, speaker `hunter`: listed at the end, so no earlier
+number moved). What follows is the reasoning he chose from.
 
 Gary, 30 November: "Maybe we could have the shadow hunter announce something
 like the child will be mine just before Bram says his line and then uses the

@@ -1827,7 +1827,8 @@ All are on `docs/script/vo_lines.md`.
   to Bram before she goes.
 - **The hooded figure's one line** (Gary, that afternoon: "1 the child is
   owed"): "The child is owed.", after the Last Page is tapped and before
-  "You'll not have him." His to record (0620 on the sheet: added at the end,
-  so no earlier number moved).
+  "You'll not have him." Recorded by Gary the same afternoon (0620 on the
+  sheet: added at the end, so no earlier number moved): "The child... is
+  owed.", 2.55 s, with a pause after "child".
 - **Not in the script yet, waiting for Gary's yes** (`docs/script/bram_debt.md`):
   how a borrowed death gathers interest.

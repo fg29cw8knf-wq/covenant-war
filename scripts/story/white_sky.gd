@@ -164,8 +164,8 @@ const BEAT_LINES := {
 ## again in the memory. "You'll not have him." answers it, and "Write it in
 ## my name, then." pays what it says is owed. Said by _hunter_claims, over
 ## the film's own shot of it; shown with no name over it (it has none). Its
-## recording is Gary's to make (speaker `hunter` on the sheet); until then
-## the words stand CLAIM_MIN s.
+## recording is Gary's (speaker `hunter` on the sheet, 0620; in since the
+## afternoon of 30 November); without one the words stand CLAIM_MIN s.
 ## (Two plain strings, not a line as the others here are written: the voice
 ## sheet numbers every such line in the order it finds them, and one more
 ## here would push every number after it up by one, under Gary's to-do list
@@ -175,6 +175,12 @@ const CLAIM_WHO := "hunter"
 const CLAIM_SAY := "The child is owed."
 const CLAIM_MIN := 2.6
 const CLAIM_CARDS_DOWN := 0.6
+## (30 November, later: Gary's recording of it is in, 2.55 s, "The child...
+## is owed.") the picture rests on its hood this long after its last word,
+## in the hush, before its cards go back up and the storm returns.
+const CLAIM_AFTER := 0.5
+## (the tests: it was heard, its recording's length; 0 while it had none)
+var claim_voice := 0.0
 ## (the tests: it was said)
 var claimed := false
 const CAPTION := ["The Shardlands", "Twenty years ago."]
@@ -4373,15 +4379,18 @@ func _hunter_claims() -> void:
 	var c := _pick([_on_hunter(19.0, 0.35), _on_hunter(19.0)])
 	if not c.is_empty():
 		_take(c, 0.0, CLAIM_MIN + 0.6)
-		f.cam_shot((c[0] as Vector3).lerp(c[1], 0.1), c[1], CLAIM_MIN + 1.2, float(c[2]) - 2.0)
+		f.cam_shot((c[0] as Vector3).lerp(c[1], 0.1), c[1], CLAIM_MIN + CLAIM_AFTER + 1.4, float(c[2]) - 2.0)
 	await _wait(CLAIM_CARDS_DOWN)
 	if not _skipping:
 		var host: Node = w if w != null else self
 		var text := CLAIM_SAY
 		var secs := VoiceLines.play(host, CLAIM_WHO, text)
+		claim_voice = secs
 		await _ov.say("", text, secs if secs > 0.0 else CLAIM_MIN, true)
 		if secs > 0.0:
 			VoiceLines.stop(host)
+			if not _skipping:
+				await _wait(CLAIM_AFTER)
 	if is_instance_valid(_hunter):
 		_hunter.part_cards(0.0, 0.01 if _skipping else 0.9)
 

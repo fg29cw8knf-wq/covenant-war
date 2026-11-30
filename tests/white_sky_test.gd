@@ -621,9 +621,12 @@ func _third_pass(skipped: bool) -> bool:
 			str(m.page_landed), str(m.landed_close), str(m.seal_close), str(m.seal_axis), str(m.seal_wheel), m.seal_bolts, str(m.orlanthe_moves), m.orlanthe_sealed, str(m.wide_over)])
 		# (30 November, Gary's "1 the child is owed": the hooded figure's one
 		# line, after the Last Page is tapped and before Bram's two)
-		print("white_sky_test: the hooded figure's line (\"%s\"): said %s" % [WhiteSky.CLAIM_SAY, str(m.claimed)])
+		print("white_sky_test: the hooded figure's line (\"%s\"): said %s, in its own voice %s (%.2f s)" % [WhiteSky.CLAIM_SAY, str(m.claimed), str(m.claim_voice > 0.0), m.claim_voice])
 		if m.page_called and not m.claimed:
 			fails.append("the hooded figure's line wasn't said before the Last Page was called")
+		# (its recording came in on 30 November: Gary's 0620)
+		if m.claimed and not _skip and m.claim_voice <= 0.0:
+			fails.append("the hooded figure's line was shown but its recording wasn't played")
 		if m.page_stood and not m.page_landed:
 			fails.append("Orlanthe stood on the Circle but her landing wasn't filmed")
 		if m.page_stood and (not m.landed_close or not m.seal_close):

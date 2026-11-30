@@ -3880,13 +3880,23 @@ written up as a proposal for his yes (`docs/script/bram_debt.md`).
   has a `claim` look at it (under a minute). Then the storm comes back, Bram comes up off his knee with
   "You'll not have him.", and "Write it in my name, then." over the calling,
   as before (`_before_summon_clip` starts `_move_line` for those two itself
-  now, after the claim). Its recording is Gary's to make: speaker `hunter`,
+  now, after the claim). **Its recording is in** (Gary's, the same
+  afternoon: `83cc7b20-0620.mp3`, kept as `assets/audio/source/vo/0620.mp3`;
+  2.55 s once trimmed, "The child... is owed." with a pause after "child"):
+  the picture rests on its hood `CLAIM_AFTER` (0.5 s) after its last word
+  before its cards go back up, and the test fails if the line is shown
+  without its voice (`claim_voice`). Bringing it in: his upload's name began
+  with eight hex characters, which `vo_master.py --lines` takes for a line's
+  id and finds no line for, so it was copied to a folder as `0620.mp3`
+  first. Nobody here can hear it: its shape was measured (two bursts of
+  speech with 0.45 s between), and `pocketsphinx` (pip; its small English
+  model comes with it) heard "the child is code", near enough to say the
+  words are the right ones. Speaker `hunter`,
   id `6f23cd4a`, **0620** on the sheet. It's written in the script as two
   plain strings (`CLAIM_WHO`, `CLAIM_SAY`) and listed by `tools/vo_sheet.py`
   from its new `LATE` list, at the end of the sheet, so that no number
   before it moved: Gary's to-do list and his saved takes go by number. Any
-  line added from now on should go the same way. On the Sounds test's list
-  of lines waiting for a recording.
+  line added from now on should go the same way.
 
 `tests/white_sky_test.gd` checks the howl, that no eyes are in the duel, the
 hooded figure's line, the landing's close shot, the seal's close shot, the
