@@ -85,6 +85,11 @@ func _run() -> void:
 		print("HUNTER PEEK: done in ", out)
 		get_tree().quit()
 		return
+	if how == "arms":
+		await _arm_looks(h)
+		print("HUNTER PEEK: done in ", out)
+		get_tree().quit()
+		return
 	if how == "poses":
 		await _pose_looks(h, e, sun, fm)
 		print("HUNTER PEEK: done in ", out)
@@ -281,3 +286,79 @@ func _pose_looks(h: WhiteSky.Hunter, e: Environment, sun: DirectionalLight3D, fm
 		for vi in views.size():
 			_view(views[vi][0], views[vi][1], views[vi][2])
 			await _shot("p_%s_%d" % [w[0], vi])
+
+
+## (30 November, evening, Gary: "Shard hunter arms are still weird and
+## deformed") Its arms, as tools/hunter_arms.py remade them: at rest from
+## four sides and close on a hand; then the reach for the child as the rim
+## films it (WhiteSky._the_demand: from beside it on its left, close, the
+## child down in the bowl 8.6 m off and under it), a still every half second
+## of it, the same from where Bram stands, close on the hand, and its cards
+## raised (its "intimidate").
+func _arm_looks(h: WhiteSky.Hunter) -> void:
+	h.scale = Vector3.ONE
+	var mid := Vector3(0, 1.3, 0)
+	_view(Vector3(0, 1.5, 4.4), mid)
+	await _shot("arms_1_front")
+	_view(Vector3(3.0, 1.6, 3.0), mid)
+	await _shot("arms_2_its_left")
+	_view(Vector3(-3.0, 1.6, 3.0), mid)
+	await _shot("arms_3_its_right")
+	_view(Vector3(4.2, 1.4, 0.3), mid)
+	await _shot("arms_4_side")
+	_view(Vector3(1.7, 1.25, 1.5), Vector3(0.45, 1.15, 0.5), 34.0)
+	await _shot("arms_5_left_hand_close")
+	# the reach, from the rim's own camera
+	var child := Vector3(0.0, -1.9, 8.6)
+	var p0 := Vector3(3.3, 1.95, 1.0)
+	var arm_at := Vector3(0.0, 1.72, 0.45)
+	_view(p0, arm_at, 30.0)
+	if "cast" in OS.get_cmdline_user_args():
+		h.act("shard_cast", 0.4)   # (as it was until 30 November: both arms thrown wide first)
+	else:
+		h.lean_in(1.0, WhiteSky.DEMAND_REACH)
+	h.reach_for(child, WhiteSky.DEMAND_REACH)
+	var el := 0.0
+	var k := 0
+	# (run with --fixed-fps 10 these are a third of a second apart: a still
+	# takes three frames)
+	for want: float in [0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4, 2.7]:
+		while el < want - 0.3:
+			await get_tree().process_frame
+			el += get_process_delta_time()
+		k += 1
+		await _shot("arms_6_reach_%d" % k)
+		el += 0.3
+	_view(Vector3(0.95, -1.65, 11.6), Vector3(0.0, -1.45 + 2.6, 5.6 - 4.0), 40.0)
+	await _shot("arms_7_from_bram")
+	_view(Vector3(0.6, 0.2, 5.2), Vector3(0.0, 1.55, 0.6), 30.0)
+	await _shot("arms_7b_from_below")
+	# close on the hand put out (read inside the skeleton's own pass)
+	var got := [mid]
+	if h._skel != null and h._skel.find_bone("RightHand") >= 0:
+		var sk := h._skel
+		var on_upd := func() -> void:
+			got[0] = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("RightHand")).origin
+		sk.skeleton_updated.connect(on_upd)
+		for q in 3:
+			await get_tree().process_frame
+		sk.skeleton_updated.disconnect(on_upd)
+	var hand: Vector3 = got[0]
+	print("hunter_peek: right hand at ", hand)
+	_view(hand + Vector3(1.1, 0.25, 0.25), hand + Vector3(0, -0.05, 0.05), 30.0)
+	await _shot("arms_8_hand_close")
+	_view(hand + Vector3(-0.9, 0.3, 0.6), hand + Vector3(0, -0.05, 0.0), 30.0)
+	await _shot("arms_8b_hand_other_side")
+	# its cards: the lead into the duel
+	h.drop_arm(0.7)
+	h.act("intimidate", 0.35)
+	h.raise_cards()
+	_view(Vector3(2.4, 1.7, 4.2), Vector3(0, 1.6, 0), 38.0)
+	el = 0.0
+	k = 0
+	for want: float in [0.6, 1.2, 1.9]:
+		while el < want:
+			await get_tree().process_frame
+			el += get_process_delta_time()
+		k += 1
+		await _shot("arms_9_cards_%d" % k)

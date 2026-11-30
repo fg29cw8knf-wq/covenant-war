@@ -29,6 +29,9 @@ const SOUNDS := {
 	"baby_coo": [3, 0.4, 2.0], "child_tune": [1, 5.0, WhiteSky.TUNE_SECS + 1.0], "mark_wake": [1, 1.5, 4.0],
 	"circle_draw": [1, 1.5, 4.0], "ice_ring": [3, 1.5, 4.5], "ice_crack": [2, 0.4, 2.0], "ice_shatter": [1, 1.0, 3.0],
 	"hunter_burn": [1, 1.5, 4.0], "light_wave": [1, 1.0, 3.5],
+	# (30 November, evening: the Last Page's ending, tools/fit_page_sounds.py)
+	"page_gather": [1, 1.0, WhiteSky.END_GATHER + 0.3], "page_flutter": [1, 0.4, 1.2], "book_thud": [1, 0.2, 1.0],
+	"book_shut": [1, 2.0, 6.0], "page_ascend": [1, WhiteSky.END_RISE, 8.0],
 }
 
 
@@ -73,7 +76,7 @@ func _ready() -> void:
 		bad.append("the end music (white_sky_end) isn't there")
 	else:
 		var m: AudioStream = load(Music.path_for("white_sky_end"))
-		var total := WhiteSky.FIN_HOLD + WhiteSky.FIN_PACK_SECS + WhiteSky.FIN_HUNTER_SECS + WhiteSky.FIN_LAST + 1.5
+		var total := WhiteSky.FIN_HOLD + WhiteSky.FIN_CAST_SECS + WhiteSky.FIN_PACK_SECS + WhiteSky.FIN_HUNTER_SECS + WhiteSky.END_SECS + 1.5
 		if show:
 			print("  white_sky_end  %.2f s (the end of the duel, from the blow to the white: %.2f s)" % [m.get_length(), total])
 		if m.get_length() < 4.0 or m.get_length() > total + 1.0:

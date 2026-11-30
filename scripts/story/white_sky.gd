@@ -1164,6 +1164,17 @@ func _kneel_spot(kd: Vector3) -> Vector3:
 ## (RIM_FORM), and walks to the edge on its long legs (RIM_STEP) and stops,
 ## looking down at him. "Not this one." The cards rise. His face is never
 ## seen: every shot here is from behind him.
+## (30 November, evening, Gary: "Lead up to the battle is a little slow when
+## Bram and shard hunter are standing in the snow together. Make that bit a
+## tiny bit faster". STANDOFF: from the hooded figure whole on the rim to the
+## white, about 23.5 s with his line, is about 3.4 s shorter, a seventh.
+## Nothing is cut: each wait is a little shorter. It forms in 2.45 s (2.9),
+## is at the edge 0.4 s before its arm comes out (0.6); its reach 2.0 s and
+## held 1.9 (2.3 and 2.3, 19 November's; 1.8 and 1.5 before that); the
+## pack's eyes one every 0.25 s (0.3) with 0.45 before and 0.65 after (0.6,
+## 0.9); its cards 1.0 s (1.2), his 0.85 (1.0), the Circle drawn in 1.3 s and
+## held 1.8 (1.5, 2.2). The hush and the howl before it's seen, and the
+## lightning, are as they were.)
 const RIM_HUSH := 3.4
 ## (30 November: 2.6, was 1.3: the howl has risen and is heard for what it
 ## is, and his head is up, before the lightning; it dies away under the
@@ -1173,8 +1184,8 @@ const RIM_SOUND := 2.6
 ## the hush (dB: far off).
 const RIM_HEAD_UP := 0.9
 const RIM_HOWL_DB := -4.0
-const RIM_FORM_HALF := 1.6
-const RIM_FORM := 1.3
+const RIM_FORM_HALF := 1.35   # (30 November, evening: was 1.6; see STANDOFF below)
+const RIM_FORM := 1.1          # (was 1.3)
 const RIM_STEP := 1.2
 ## How far back from the lip it takes form, and how far it walks to it (m).
 const RIM_BACK := 1.6
@@ -1266,7 +1277,7 @@ func _the_hunter() -> void:
 	rim.y = height(rim.x, rim.z)
 	_hunter.walk_to(rim, RIM_STEP)
 	_drift(c0, c1, form + Vector3(0, 1.8, 0), rim + Vector3(0, 1.9, 0), RIM_STEP + 4.0)
-	await _wait(RIM_STEP + 0.6)
+	await _wait(RIM_STEP + 0.4)   # (was + 0.6: STANDOFF)
 	_hunter.look_at_dir(_bram.position - _hunter.position)
 	# (14 November, evening) what it has come for, before his answer to it
 	await _the_demand(rim, b, rt)
@@ -1315,7 +1326,7 @@ const RIM_FLASH_SHEET := 1.05
 const RIM_FLASH_SECS := 0.8
 const RIM_FLASH_DARK := 1.4   # (19 November: was 0.9)
 const RIM_EYES := 4
-const RIM_EYES_EVERY := 0.3
+const RIM_EYES_EVERY := 0.25   # (30 November, evening: was 0.3, STANDOFF)
 ## (Their glow's width, m: bigger than an eye, to be seen as eyes from the
 ## bottom of the bowl on a phone; and how far open, of round: narrowed, they
 ## read as eyes, where round and big they were a row of lamps.)
@@ -1447,7 +1458,7 @@ func _rim_pack(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	var look := Vector3(rim.x, height(rim.x, rim.z) + 0.9, rim.z)
 	_shot(e0, look, RIM_EYES_LENS)
 	_drift(e0, e1, look, look + Vector3(0, 0.3, 0), RIM_EYES * RIM_EYES_EVERY * 2.0 + 3.5)
-	await _wait(0.6)
+	await _wait(0.45)
 	var base := atan2(_ad.x, _ad.z)
 	for i in RIM_EYES:
 		for sgn in [-1.0, 1.0]:
@@ -1461,7 +1472,7 @@ func _rim_pack(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 			if rim_eyes % 4 == 2:
 				_snd("cry_hound", _rng.randf_range(0.5, 0.62), -15.0)   # (low in a throat, off in the dark)
 			await _wait(RIM_EYES_EVERY * _rng.randf_range(0.7, 1.3))
-	await _wait(0.9)
+	await _wait(0.65)
 
 
 ## What comes before "Not this one." (14 November, evening; Gary: "need
@@ -1480,8 +1491,9 @@ func _rim_pack(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 ## shoulder and he turns to his left, away from the camera, so his face is
 ## never seen.
 ## (19 November: its reach for the child 2.3 s and held 2.3, were 1.8 and 1.5)
-const DEMAND_REACH := 2.3
-const DEMAND_HOLD := 2.3
+## (30 November, evening: 2.0 and 1.9, STANDOFF)
+const DEMAND_REACH := 2.0
+const DEMAND_HOLD := 1.9
 const DEMAND_TURN := 0.9
 const DEMAND_GLOW := 2.6
 ## How bright the mark's light stands round his outline, seen from behind
@@ -1509,14 +1521,21 @@ func _the_demand(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	var arm_at := hp + Vector3(0, 1.72 * _hunter.scale.y, 0) - _ad * 0.45
 	_shot(p0, arm_at, 30.0)
 	_drift(p0, p1, arm_at, arm_at, DEMAND_REACH + 1.0)
-	await _wait(0.35)
+	await _wait(0.3)
 	# (28 November: Gary said yes to "summon" here, but it puts both arms
 	# over the head, and its robe, skinned to its arms, pulls its hood out
 	# of shape; "shard_cast", its other move with an arm put out at what it
-	# wants, is the one that keeps the hood whole: tests' white_sky_look demand)
-	_hunter.act("shard_cast", 0.4)
+	# wants, was played instead. 30 November, evening: not that either. Seen
+	# a third of a second at a time (tests' hunter_peek arms), shard_cast
+	# brings both hands up to its hood and throws both arms out wide, one
+	# before it and one behind, for most of a second before the one arm
+	# settles: with twigs for arms it went by; with its sleeves it stands
+	# there like a scarecrow. Now it's one slow move: the arm comes up and
+	# out at the child, the hand opening palm up (Hunter.reach_for), and it
+	# leans in after it, its hood down towards him (Hunter.lean_in).)
 	_hunter.reach_for(chest, DEMAND_REACH)
-	await _wait(DEMAND_REACH + 0.25)
+	_hunter.lean_in(1.0, DEMAND_REACH)
+	await _wait(DEMAND_REACH + 0.2)
 	if _skipping:
 		return
 	# behind him again, from the knees up, the hunter over him with its hand
@@ -1574,7 +1593,7 @@ func _the_demand(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	var out := create_tween()
 	out.tween_property(hm, "albedo_color", Color(0, 0, 0), DEMAND_TURN * 0.8)
 	out.tween_callback(halo.queue_free)
-	await _wait(DEMAND_TURN + 0.5)
+	await _wait(DEMAND_TURN + 0.35)
 
 
 ## Struck in the duel with the child in his arms and his right hand free
@@ -1718,8 +1737,8 @@ func _drawn_light(from: Vector3, to: Vector3) -> GPUParticles3D:
 ## shader draws it: ShardSet's "ring"). Then the white.
 const LEAD_CARDS := 4
 const LEAD_RING := 3.9         # the Circle's radius (m)
-const LEAD_RING_SECS := 1.5
-const LEAD_HOLD := 2.2   # (19 November: was 1.5)
+const LEAD_RING_SECS := 1.3   # (30 November, evening: was 1.5, STANDOFF)
+const LEAD_HOLD := 1.8        # (19 November: 2.2, was 1.5; 30 November, evening: 1.8)
 ## The colour of Bram's cards' light (his Totems are of the stars).
 const BRAM_LIGHT := Color(1.0, 0.86, 0.55)
 ## His cards came up and the Circle was drawn (the tests read them).
@@ -1738,9 +1757,10 @@ func _to_the_duel(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	_drift(g0, g1, mid, mid, 6.5)
 	# its cards
 	_hunter.drop_arm(0.7)
+	_hunter.lean_in(0.0, 0.7)
 	_hunter.act("intimidate", 0.35)
 	_hunter.raise_cards()
-	await _wait(1.2)
+	await _wait(1.0)
 	if _skipping:
 		return
 	# his, in answer
@@ -1751,7 +1771,7 @@ func _to_the_duel(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 			create_tween().tween_property(_lean, "amount", 0.0, 0.6).set_trans(Tween.TRANS_SINE)
 	_raise_bram_cards(b, rt, fig)
 	_snd("card_draw", 0.9, 2.0)
-	await _wait(1.0)
+	await _wait(0.85)
 	if _skipping:
 		return
 	# the Circle
@@ -3125,7 +3145,7 @@ const FIN_HUNTER_SECS := 3.1
 ## (Hunter.recoil) and its robe is blown out behind it by the light.
 const FIN_ARM_UP := false
 const FIN_BURN := 1.9
-const FIN_LAST := 1.25
+const FIN_LAST := 1.25   # (how long the end after the hunter was until 30 November: END_SECS now, _page_closes)
 ## Gary's two sounds for it (18 November), against the duel's other effects (dB).
 const LIGHT_WAVE_DB := 0.0
 const HUNTER_BURN_DB := -1.0
@@ -3284,19 +3304,218 @@ func _finale(f: DuelField3D) -> void:
 	if _skipping or f != _dir_f or not is_instance_valid(f):
 		finale_done = true
 		return
-	# 4. the Circle empty, and Orlanthe goes back up its light
-	# (30 November: she has turned back to him by now, so it's her face and
-	# the gold of her that are seen as she goes, where it was her back)
-	if not _face_seen(FIN_END[0], FIN_END[1], float(FIN_END[2])):
+	# 4. the Circle empty: the Last Page closes, and Orlanthe goes back up
+	# her light (30 November, evening: _page_closes; until then she went in a
+	# second and a quarter, FIN_LAST, with one made sound)
+	await _page_closes(f)
+	finale_done = true
+
+
+# --- the Last Page closes (30 November, evening) --------------------------------
+## Gary: "When the summon is finished give it a better ending with better
+## sound effects". The end of the Summon was FIN_LAST, a second and a
+## quarter: a cut to behind Bram, and Orlanthe gone up her light under a
+## white already coming, with one made sound (`ascend`, a rising tone). The
+## pack and the hunter each had their end; she had none.
+##
+## Now hers, END_SECS in all, from behind Bram (FIN_END), her turned to him:
+##
+##   The still (END_STILL). The storm drops to a hush. The Circle is empty
+##   but for her in her column of light, and the pages her blow threw out
+##   over the pack come drifting back down all over it.
+##
+##   The gathering (END_GATHER). She opens her hand (her "hand_open"), and
+##   every page in the air is drawn back to her book: each sets off in its
+##   own time, round and in on a closing spiral, smaller as it comes, and
+##   gone into the book (PageSwirl.gather). The great ring of runes on the
+##   snow draws in to her feet with them and her lamp climbs. Heard: a
+##   book's pages riffled, twice over (`page_gather`, and `page_flutter`
+##   over it, higher and lower): real recordings, as all of these are.
+##
+##   The book shut (END_SHUT). The last page in, the book shuts: a flash at
+##   her hands, the body of it (`book_thud`) and under that a deep round
+##   boom (`book_shut`); a ring of light out across the snow from her feet
+##   and the snow lifted off it, the ring of runes gone, the ice round the
+##   Circle ringing once as the light passes it and going dark after. The
+##   picture is knocked once.
+##
+##   Her going (END_RISE). Her free hand is up to the sky since the book
+##   shut (her "victory"); her column of light
+##   narrows and burns brighter, and she goes up it, slowly and then very
+##   fast, her last pages turning up the light after her, the camera lifting
+##   its eyes with her. Heard: `page_ascend`, a slow bright shimmer that
+##   comes to its height as she's gone and dies away under the white and
+##   into first light. Where she goes into the tear the sky flares in its
+##   colours and closes a little, the light she came down goes out from the
+##   top, and thunder follows a long way off.
+##
+##   A breath of the night with nothing in it (END_AFTER); then the white.
+##
+## Nothing in the duel changes (it has stood since the Last Page). Without
+## her model it's a beat on the last shot. `page_closed`, `pages_gathered`,
+## `book_shut`, `ascend_heard` for the tests.
+const END_STILL := 0.6
+const END_GATHER := 1.6
+const END_SHUT := 0.75
+const END_RISE := 2.2
+const END_AFTER := 0.45
+const END_SECS := END_STILL + END_GATHER + END_SHUT + END_RISE + END_AFTER
+## How loud each is against the duel's other effects (dB), and how far off
+## its own pitch the second riffle is played.
+const GATHER_DB := 1.0
+const THUD_DB := 2.0
+const SHUT_DB := -1.0
+const ASCEND_DB := 2.0
+var page_closed := false
+var pages_gathered := 0
+var book_shut := false
+var ascend_heard := false
+var _page_back: PageSwirl
+
+
+func _page_closes(f: DuelField3D) -> void:
+	page_closed = true
+	var god := f.summon_standing
+	var shot_ok := not _face_seen(FIN_END[0], FIN_END[1], float(FIN_END[2]))
+	if shot_ok:
 		_home_on(FIN_END)
 		f.cam_shot(FIN_END[0], FIN_END[1], 0.0, float(FIN_END[2]), true)
-		f.cam_shot((FIN_END[0] as Vector3).lerp(FIN_END[1], 0.06), FIN_END[1] + Vector3(0, 1.5, 0), FIN_LAST + 1.5, float(FIN_END[2]))
-	_duel_storm_to(0.25, 1.0)
-	_wind_to(WIND_HUSH_DB, 1.0)
-	await _wait(FIN_LAST * 0.45)
-	_page_departs(f)
-	await _wait(FIN_LAST * 0.55)
-	finale_done = true
+		# (in on her, slowly, through the gathering and the book shutting)
+		f.cam_shot((FIN_END[0] as Vector3).lerp(FIN_END[1], 0.1), FIN_END[1] + Vector3(0, 0.3, 0), END_STILL + END_GATHER + END_SHUT, float(FIN_END[2]) - 2.0)
+		_cut_at = _t
+	_duel_storm_to(0.2, 0.8)
+	_wind_to(WIND_HUSH_DB, 0.8)
+	if god == null or not is_instance_valid(god):
+		await _wait(1.0)
+		return
+	var anim := DuelField3D._find_anim(god)
+	var feet := Vector3(god.position.x, 0.0, god.position.z)
+	var yaw := god.rotation.y + 0.12
+	var facing := Vector3(sin(yaw), 0.0, cos(yaw))
+	var book := feet + Vector3(0, DuelField3D.SUMMON_H * 0.55, 0) + facing * 0.9
+	var lamp: OmniLight3D = null
+	for c in god.get_children():
+		if c is OmniLight3D:
+			lamp = c
+	# --- the still: her pages coming back down over the Circle
+	_page_back = PageSwirl.new()
+	_page_back.mode = "fall"
+	_page_back.centre = feet
+	_page_back.radius = 8.0
+	_page_back.top = 6.5
+	_page_back.n = [26, 40, 56][clampi(quality, 0, 2)]
+	_page_back.col = PAGE_PAPER
+	f.world.add_child(_page_back)
+	await _wait(END_STILL)
+	if _skipping or f != _dir_f or not is_instance_valid(f) or not is_instance_valid(god):
+		return
+	# --- the gathering
+	if anim != null and anim.has_animation("hand_open"):
+		anim.speed_scale = clampf(anim.get_animation("hand_open").length / END_GATHER, 0.5, 1.5)
+		anim.play("hand_open", 0.3)
+		orlanthe_moves.append("hand_open")
+	_page_back.gather(book, END_GATHER)
+	if Sfx.has_file("page_gather"):
+		_snd("page_gather", 0.92, GATHER_DB)
+		for after: Array in [[0.35, 1.12, -2.0], [0.9, 0.84, -3.0]]:
+			get_tree().create_timer(float(after[0]), false).timeout.connect(func() -> void:
+				if not _skipping and not _done:
+					_snd("page_flutter", float(after[1]), GATHER_DB + float(after[2])))
+	else:
+		_snd("page_turn", 1.3, 1.0)
+		_snd("shuffle", 0.8, 0.0)
+	# (the great ring of runes on the snow drawn in to her feet)
+	if _duel_ground != null:
+		create_tween().tween_method(func(r: float) -> void:
+			_duel_ground.set_shader_parameter("ring", Vector4(feet.x, feet.z, r, 1.0)), PAGE_GREAT_RING, 0.9, END_GATHER).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	var lamp_was := lamp.light_energy if lamp != null else 0.0
+	if lamp != null:
+		create_tween().tween_property(lamp, "light_energy", maxf(lamp_was, 2.6) * 2.2, END_GATHER).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	f.rise(feet, PAGE_PAPER, int(30 * DuelField3D.fx_scale()), END_GATHER, 3.0)
+	await _wait(END_GATHER)
+	pages_gathered = _page_back.gathered if is_instance_valid(_page_back) else 0
+	if _skipping or f != _dir_f or not is_instance_valid(f) or not is_instance_valid(god):
+		return
+	# --- the book shut (her free hand up to the sky with it, her "victory":
+	# seen from behind Bram her "gaze_up" is a nod; she goes up with it raised)
+	book_shut = true
+	if anim != null and anim.has_animation("victory"):
+		anim.speed_scale = 1.0
+		anim.play("victory", 0.25)
+		orlanthe_moves.append("victory")
+	if Sfx.has_file("book_shut"):
+		_snd("book_thud", 0.9, THUD_DB)
+		_snd("book_shut", 1.0, SHUT_DB)
+	else:
+		_snd("summon_boom", 0.6, -4.0)
+	Haptics.kind(Haptics.HEAVY)
+	f.flash_sprite(book, PAGE_PAPER, 3.0, 0.45)
+	f.flash_light(book, PAGE_PAPER, 11.0, 0.7, 16.0)
+	_wash(PAGE_PAPER, 0.28, 0.6)
+	f.cam_shake(7.0)
+	f.cam_punch(0.03)
+	_seal_ring(f, feet + Vector3(0, 0.14, 0), Vector3.UP, PAGE_PAPER, 0.5, 24.0, 1.3)
+	_seal_ring(f, feet + Vector3(0, 0.1, 0), Vector3.UP, PAGE_LIGHT, 0.3, 13.0, 0.9)
+	f.floor_wave(feet + Vector3(0, 0.12, 0), PAGE_PAPER, 20.0, 1.2)
+	var snow := DuelStrikeFX.emit(f, feet + Vector3(0, 0.15, 0), {"amount": int(90 * DuelField3D.fx_scale()), "life": 1.2, "speed": [2.5, 6.5],
+		"dir": Vector3(1, 0.2, 0), "spread": 180.0, "gravity": Vector3(0, -2.6, 0), "damp": [1.0, 2.2], "tex": "glow", "blend": "mix",
+		"size": 0.3, "grow": "grow", "shape": "sphere", "radius": 1.1, "cols": [Color(0.92, 0.95, 1.0, 0.6), Color(0.85, 0.9, 1.0, 0.0)]})
+	if snow != null:
+		snow.flatness = 0.85
+	if _duel_ground != null:
+		_duel_ground.set_shader_parameter("ring", Vector4(0.0, 0.0, 0.0, 0.0))
+	# the ice round the Circle takes the light as it passes, rings, and goes dark
+	for mi in _duel_ice:
+		if is_instance_valid(mi):
+			var m3 := mi as MeshInstance3D
+			var was = m3.get_instance_shader_parameter("glow")
+			var from := float(was) if was != null else 1.0
+			var gt := create_tween()
+			gt.tween_interval(clampf(m3.position.length() / 24.0, 0.0, 1.2))
+			# (it's still lit from the Last Page's blow, three times itself: a
+			# little brighter as the ring passes, then down to less than it began)
+			gt.tween_method(func(v: float) -> void:
+				if is_instance_valid(m3):
+					m3.set_instance_shader_parameter("glow", v), from, maxf(from, 1.0) * 1.35, 0.18)
+			gt.tween_method(func(v: float) -> void:
+				if is_instance_valid(m3):
+					m3.set_instance_shader_parameter("glow", v), maxf(from, 1.0) * 1.35, 0.55, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	get_tree().create_timer(0.45, false).timeout.connect(func() -> void:
+		if not _skipping and not _done:
+			_snd("ice_ring", 0.8, -6.0))
+	if lamp != null:
+		create_tween().tween_property(lamp, "light_energy", maxf(lamp_was, 2.6), 0.6)
+	await _wait(END_SHUT)
+	if _skipping or f != _dir_f or not is_instance_valid(f) or not is_instance_valid(god):
+		return
+	# --- her going
+	if shot_ok:
+		# (the camera's eyes up the light after her, the lens opening)
+		var from_pos: Vector3 = (FIN_END[0] as Vector3).lerp(FIN_END[1], 0.1)
+		f.cam_shot(from_pos + Vector3(0.0, -0.25, 0.4), Vector3(feet.x * 0.5, 9.5, feet.z), END_RISE + 0.3, float(FIN_END[2]) + 8.0)
+	_page_departs(f, END_RISE)
+	await _wait(END_RISE)
+	if _skipping or f != _dir_f or not is_instance_valid(f):
+		return
+	# where she goes into the tear: the sky's colours flare and it closes a
+	# little after her; the light she came down goes out; thunder, far off
+	if _duel_sky != null:
+		var at := create_tween()
+		at.tween_method(func(v: float) -> void: _duel_sky.set_shader_parameter("aurora", v), 1.5, 2.6, 0.15)
+		at.tween_method(func(v: float) -> void: _duel_sky.set_shader_parameter("aurora", v), 2.6, 0.9, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		var tt := create_tween()
+		tt.tween_method(func(v: float) -> void: _duel_sky.set_shader_parameter("tear_open", v), 1.25, 1.6, 0.12)
+		tt.tween_method(func(v: float) -> void: _duel_sky.set_shader_parameter("tear_open", v), 1.6, 1.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	f.impact_glow(0.6)
+	_wash(PAGE_PAPER, 0.3, 0.9)
+	if is_instance_valid(_page_beam):
+		create_tween().tween_method(func(v: float) -> void:
+			if is_instance_valid(_page_beam):
+				(_page_beam.material_override as ShaderMaterial).set_shader_parameter("k", v), PAGE_BEAM * 3.4, 0.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	get_tree().create_timer(0.35, false).timeout.connect(func() -> void:
+		if not _skipping and not _done:
+			_snd("hunter_thunder" if Sfx.has_file("hunter_thunder") else "thunder_far", 0.62, -9.0))
+	await _wait(END_AFTER)
 
 
 ## Orlanthe's own move at the end of Bram's duel (29 November, Gary: "When the
@@ -3931,25 +4150,57 @@ func _hunter_burns(f: DuelField3D) -> void:
 	await _wait(maxf(0.0, FIN_HUNTER_SECS - 0.95 - FIN_BURN * 0.92))
 
 
-## Orlanthe back up its column of light, smaller as it goes, and the column
-## flaring white behind it (the white comes down out of it: _duel).
-func _page_departs(f: DuelField3D) -> void:
+## Orlanthe back up her column of light over `secs`: slowly, then very
+## fast (30 November, evening: it was 1.6 s at one pace to 14 m, most of it
+## under the white), smaller as she goes, the column narrowing and burning
+## brighter round her, her last pages turning up it after her. Heard:
+## `page_ascend` (a real recording; the made `ascend` without the file).
+## What happens where she goes into the tear is _page_closes's.
+func _page_departs(f: DuelField3D, secs := 1.6) -> void:
 	var god := f.summon_standing
 	if god == null or not is_instance_valid(god):
 		return
 	page_departed = true
-	var at := Vector3(0.0, 0.0, -0.8)
-	f.pillar(at, PAGE_LIGHT, 40.0, 3.0, 1.6)
-	f.flash_light(at + Vector3(0, 3.0, 0), PAGE_PAPER, 10.0, 1.4, 16.0)
-	f.rise(at, PAGE_PAPER, int(50 * DuelField3D.fx_scale()), 1.6, 3.0)
-	_snd("ascend", 0.8, -2.0)
+	var at := Vector3(god.position.x, 0.0, god.position.z)
+	# (the pillar stood behind her from where it's filmed, as at her charge:
+	# through her middle its two sheets cut her figure with a hard white bar
+	# for the first half second, seen in the stills of 30 November)
+	var behind := at
+	var cam := f.cam
+	var par := god.get_parent() as Node3D
+	if cam != null and is_instance_valid(cam) and par != null:
+		var eye := par.to_local(cam.global_position)
+		var away := Vector3(at.x - eye.x, 0.0, at.z - eye.z)
+		if away.length() > 0.1:
+			behind = at + away.normalized() * 1.4
+	f.pillar(behind, PAGE_LIGHT, 44.0, 2.2, secs + 0.4)
+	f.flash_light(at + Vector3(0, 3.0, 0), PAGE_PAPER, 10.0, secs, 16.0)
+	f.rise(at, PAGE_PAPER, int(70 * DuelField3D.fx_scale()), secs, 3.0)
+	if Sfx.has_file("page_ascend"):
+		_snd("page_ascend", 1.0, ASCEND_DB)
+		ascend_heard = true
+	else:
+		_snd("ascend", 0.8, -2.0)
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(god, "position:y", 14.0, 1.6).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
-	tw.tween_property(god, "scale", Vector3.ONE * 0.45, 1.6).set_ease(Tween.EASE_IN)
+	tw.tween_property(god, "position:y", 34.0, secs).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUART)
+	tw.tween_property(god, "scale", Vector3.ONE * 0.5, secs).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	if is_instance_valid(_page_beam):
 		tw.tween_method(func(v: float) -> void:
 			if is_instance_valid(_page_beam):
-				(_page_beam.material_override as ShaderMaterial).set_shader_parameter("k", v), PAGE_BEAM * 2.2, PAGE_BEAM * 3.5, 1.4)
+				(_page_beam.material_override as ShaderMaterial).set_shader_parameter("k", v), PAGE_BEAM * 2.2, PAGE_BEAM * 3.4, secs * 0.8)
+		# (narrower: a thread of light by the time she's gone)
+		tw.tween_property(_page_beam, "scale", Vector3(0.3, 1.0, 0.3), secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	# her last pages, turning up the light after her
+	var tail := PageSwirl.new()
+	tail.mode = "rise"
+	tail.centre = at
+	tail.radius = 1.5
+	tail.top = 18.0
+	tail.n = [10, 16, 24][clampi(quality, 0, 2)]
+	tail.col = PAGE_PAPER
+	tail.once = true
+	f.world.add_child(tail)
+	tail.speed_up(2.6)
 
 
 ## The burn Gary's hunter goes in (Hunter.burn_away): its own paint
@@ -5038,7 +5289,8 @@ const BAR_CLIMAX := 0.025
 ## FINALE_MAX the longest it may take before the white comes anyway.)
 const CLIMAX_HOLD := 1.0
 ## (30 November: longer by what her seal's staging grew by.)
-const FINALE_MAX := 9.0 + (FIN_CAST_SECS - 2.2)
+## (30 November, evening: and by the Last Page's own ending, _page_closes.)
+const FINALE_MAX := 9.0 + (FIN_CAST_SECS - 2.2) + (END_SECS - FIN_LAST)
 
 var _dir_f: DuelField3D = null
 var _cut_at := 0.0        # when the last cut came
@@ -6497,7 +6749,7 @@ func _first_light(toward: Vector3) -> void:
 func _auto_step(delta: float) -> void:
 	if not is_instance_valid(_bram) or _bram.get_parent() != _set:
 		return
-	_vel = _vel.move_toward(_auto * WALK_SPEED * OUT_PACE, WALK_ACCEL * delta)
+	_vel = _vel.move_toward(_auto * WALK_SPEED * OUT_PACE * _climb_pace(_auto), WALK_ACCEL * delta)
 	var speed := _vel.length()
 	if speed > 0.02:
 		# (round the ice, walking on by himself too)
@@ -6510,7 +6762,13 @@ func _auto_step(delta: float) -> void:
 			(_bram as PaperDoll).face(_vel.normalized(), _cam)
 	_set_walking(_bram, speed > 0.12)
 	if _bram is Figure3D:
-		(_bram as Figure3D).pace = speed
+		(_bram as Figure3D).pace = speed / _stride_now()
+
+
+## How long his stride is now, of his clip's own (1 without SlopeFeet, which
+## is what shortens it).
+func _stride_now() -> float:
+	return clampf(_climb_k, 0.5, 1.0) if _slope != null and is_instance_valid(_slope) else 1.0
 
 
 ## The line of his prints, seen from a long way off: a soft dark furrow laid
@@ -8170,6 +8428,7 @@ func _build_set() -> void:
 	_face(_bram, Vector3.FORWARD)   # his back to us, from the first frame
 	_dress_bram.call_deferred()
 	_weather_bram.call_deferred()
+	_slope_bram.call_deferred()
 	# (14 November) lit from ahead of him he's a black cut-out from behind:
 	# a soft light of the snow's own colour on him alone (FILL_LAYER: it
 	# falls on nothing else, so no shadow on the snow is filled in by it)
@@ -9619,6 +9878,31 @@ static func _tops_of(m: Node3D, root: Node3D) -> PackedVector3Array:
 ## inside it). Worn on his upper back so it moves with him. Drawn here until
 ## Gary's Bram-in-his-coat model (assets/models/characters/bram_coat.glb,
 ## used whole in place of bram.glb when it exists) comes.
+## His feet put on the snow where it slopes (SlopeFeet): made once he's in
+## the scene, first among what's done to his bones after his posture.
+## `slope_feet` false leaves his feet as his clip has them (the tests' before).
+static var slope_feet := true
+var _slope: SlopeFeet
+
+func _slope_bram() -> void:
+	if not slope_feet or not (_bram is Figure3D) or (_bram as Figure3D)._skel == null:
+		return
+	var sk := (_bram as Figure3D)._skel
+	var sf := SlopeFeet.new()
+	sf.name = "SlopeFeet"
+	if not sf.setup(sk):
+		sf.free()
+		return
+	sf.body = _bram
+	sf.ground = _walk_ground
+	sk.add_child(sf)
+	var at := 1 if sk.has_node("Posture") else 0
+	sk.move_child(sf, at)
+	if sk.has_node("Posture"):
+		sk.move_child(sk.get_node("Posture"), 0)
+	_slope = sf
+
+
 func _dress_bram() -> void:
 	if not (_bram is Figure3D):
 		return
@@ -10922,6 +11206,12 @@ func _process(delta: float) -> void:
 	_hold_palm()
 	_tiny_step()
 	_weather_step(delta)
+	# (his feet follow the snow's slope only on the walk's own ground: in the
+	# duel he's stood on its floor)
+	if _slope != null and is_instance_valid(_slope):
+		var on_snow := is_instance_valid(_bram) and _bram.get_parent() == _set
+		_slope.amount = move_toward(_slope.amount, 1.0, delta * 3.0) if on_snow else 0.0
+		_slope.stride = _climb_k if (_roam or _auto_on) else 1.0
 	if _cam_mode == "roam":
 		# behind him, over his right shoulder, the camera's heading easing
 		# round to his as he turns; with _sky_look up, its eyes lifted to the
@@ -11064,7 +11354,7 @@ func _roam_step(delta: float) -> void:
 	# headed, not where it is)
 	# (and a gust takes his pace down: _gust_step)
 	# (and the walk out is a tired man's, a child in his coat: OUT_PACE)
-	_vel = _vel.move_toward(dir * WALK_SPEED * (OUT_PACE if _out else 1.0) * (1.0 - (1.0 - GUST_PACE) * _gust_k), WALK_ACCEL * delta)
+	_vel = _vel.move_toward(dir * WALK_SPEED * (OUT_PACE if _out else 1.0) * (1.0 - (1.0 - GUST_PACE) * _gust_k) * _climb_pace(dir), WALK_ACCEL * delta)
 	var speed := _vel.length()
 	if speed > 0.05:
 		_hide_hint()
@@ -11103,7 +11393,35 @@ func _roam_step(delta: float) -> void:
 	if speed > 0.05 and _bram is Figure3D and (_bram as Figure3D)._action == "look_up":
 		(_bram as Figure3D).release(0.3)
 	if _bram is Figure3D:
-		(_bram as Figure3D).pace = speed
+		(_bram as Figure3D).pace = speed / _stride_now()
+
+
+## His pace up a steep bank (30 November, evening: with his feet put on the
+## slope, SlopeFeet): of his pace on the level, the way `dir` goes from
+## where he stands. Nothing off it up to CLIMB_FROM (the snow's rise over
+## its run: the drifts, the crater's lower wall), CLIMB_PACE of it at
+## CLIMB_TO and steeper (the wall's top: 40 degrees), eased between. Level
+## and downhill: his own pace.
+const CLIMB_FROM := 0.3
+const CLIMB_TO := 0.8
+const CLIMB_PACE := 0.68
+
+func _climb_pace(dir: Vector3) -> float:
+	var d := Vector3(dir.x, 0.0, dir.z)
+	_climb_k = 1.0
+	if d.length() < 0.05:
+		return 1.0
+	d = d.normalized() * 0.4
+	var rise := (_walk_ground(_flat.x + d.x, _flat.z + d.z) - _walk_ground(_flat.x - d.x, _flat.z - d.z)) / 0.8
+	_climb_k = lerpf(1.0, CLIMB_PACE, smoothstep(CLIMB_FROM, CLIMB_TO, rise))
+	return _climb_k
+
+
+## His pace up the bank he's on now, of his own (the last _climb_pace): his
+## steps are that much shorter (SlopeFeet.stride) and his clip is kept
+## stepping at its own pace (Figure3D.pace is given his pace over this), so
+## his feet don't slide.
+var _climb_k := 1.0
 
 
 ## How fast his pace is worked up to and let go of (m/s a second: about a
@@ -11709,6 +12027,193 @@ class Carry:
 		node.global_transform = at * (held as Transform3D)
 
 
+## His feet on sloping ground (30 November, evening, Gary: "Brams foot goes
+## through the ground when he's walking up the hill after the battle").
+## A walk is made for level ground: he's set on the snow under his middle,
+## and his clip puts each foot as far under his hips as it would be on a
+## floor. On the crater's wall that floor cuts into the hill: the foot he
+## puts forward going up is under the snow (to 15 cm at the bowl's steepest,
+## measured: tests/slope_feet_probe), and the one behind hangs over it;
+## coming down it's the other way about.
+##
+## This puts each foot on the ground where it is: every frame, after his
+## clip has posed him, each ankle is lifted or let down by how much the snow
+## under that foot stands over or under the snow under his middle (`ground`,
+## asked at the foot's own place), keeping the height his clip has it off the
+## floor (so a foot lifted in a step is still lifted). His hips come down
+## for the lower foot to reach (eased slowly, HIPS_EASE: a climbing man's
+## hips sit lower between his feet, they don't drop and rise a foot's length
+## twice a stride; let follow the feet at once, they did), the knee bends as
+## far as it must (the leg's two bones turned in the plane the clip bends
+## them in), and the foot is pitched to lie along the slope under it
+## (FOOT_PITCH of the slope, no more than FOOT_MOST). Where the foot behind
+## him can't quite reach its snow, his hips not being all the way down, it
+## goes up on its toe for the rest (TOE_MOST), as a foot pushing off uphill
+## does. Level ground gives nothing to do and nothing is changed. Before his arms reach and his back
+## bends (it stands first among the things done to his bones after his
+## posture), so what he carries comes down with his hips.
+## `amount` 0 leaves him as his clip has him (the duel: he's stood on its own
+## floor); `under` is how far each foot's ankle and toe were under the snow
+## this frame, before and after (the tests').
+class SlopeFeet:
+	extends SkeletonModifier3D
+	const HIPS_EASE := 3.5        # how fast his hips find their height (1/s)
+	const HIPS_MOST := 0.3        # the most they come down (m)
+	const FOOT_PITCH := 0.85
+	const FOOT_MOST := 0.6        # rad
+	const TOE_MOST := 0.75        # rad: the most a foot goes up on its toe to reach
+	## He leans into a hill: his back forward by LEAN of the slope ahead of
+	## him going up (a third of that back, going down), no more than LEAN_MOST,
+	## eased (LEAN_EASE, 1/s). Stood bolt upright on the crater's wall with
+	## his knee coming up to his belt, he looked to be marching on the spot.
+	const LEAN := 0.32
+	const LEAN_MOST := 0.2        # rad
+	const LEAN_EASE := 3.0
+	var spine: Array = []
+	var _lean := 0.0
+	## His stride, of the clip's own (1: as it is): on a steep bank each foot
+	## is put that share of the way out from under him, so he goes up it in
+	## short steps (set by the walk, which slows him by as much and keeps his
+	## clip stepping at its own pace: WhiteSky._climb_pace). With the clip's
+	## whole stride on the crater's wall his knee came up to his belt at
+	## every step. Eased (STRIDE_EASE, 1/s).
+	const STRIDE_EASE := 6.0
+	var stride := 1.0
+	var _stride := 1.0
+	var ground: Callable          # (x, z) -> the snow's height there, in the world
+	var body: Node3D
+	var amount := 1.0
+	var hips := -1
+	var legs: Array = []          # each [upper leg, lower leg, foot, toe]
+	var _drop := 0.0
+	var _primed := false
+	## (the tests) each foot's [ankle, toe] this frame: how far over the snow
+	## under it (m) with its floor's height taken off, as the clip had it and
+	## as it's left
+	var was: Array = [[0.0, 0.0], [0.0, 0.0]]
+	var now: Array = [[0.0, 0.0], [0.0, 0.0]]
+
+	func setup(sk: Skeleton3D) -> bool:
+		hips = sk.find_bone("Hips")
+		legs.clear()
+		for side in ["Left", "Right"]:
+			var leg := [sk.find_bone(side + "UpLeg"), sk.find_bone(side + "Leg"), sk.find_bone(side + "Foot"), sk.find_bone(side + "ToeBase")]
+			if leg.min() < 0:
+				return false
+			legs.append(leg)
+		spine.clear()
+		for nm in ["Spine", "Spine1"]:
+			if sk.find_bone(nm) >= 0:
+				spine.append(sk.find_bone(nm))
+		return hips >= 0
+
+	func _process_modification_with_delta(delta: float) -> void:
+		var sk := get_skeleton()
+		if sk == null or body == null or not is_instance_valid(body) or not ground.is_valid() or amount <= 0.001 or legs.size() != 2:
+			_primed = false
+			return
+		var xf := sk.global_transform
+		var inv := xf.affine_inverse()
+		var size := maxf(xf.basis.get_scale().y, 0.0001)
+		var base_y := body.global_position.y
+		# each foot as his clip has it, and the snow under it against the
+		# snow under his middle
+		var feet: Array = []
+		var low := 0.0
+		_stride = lerpf(_stride, clampf(stride, 0.5, 1.0), 1.0 - exp(-STRIDE_EASE * delta)) if _primed else clampf(stride, 0.5, 1.0)
+		var mid := body.global_position
+		for i in 2:
+			var leg: Array = legs[i]
+			var a := xf * sk.get_bone_global_pose(int(leg[2])).origin
+			var t := xf * sk.get_bone_global_pose(int(leg[3])).origin
+			# (a shorter stride: the foot that share of the way out from under him)
+			var pull := Vector3(a.x - mid.x, 0.0, a.z - mid.z) * ((_stride - 1.0) * amount)
+			a += pull
+			t += pull
+			var ga := float(ground.call(a.x, a.z)) - base_y
+			var gt := float(ground.call(t.x, t.z)) - base_y
+			feet.append([a, t, ga, gt, sk.get_bone_global_pose(int(leg[2])).basis])
+			low = minf(low, ga)
+			was[i] = [a.y - base_y - ga, t.y - base_y - gt]
+		# his hips down for the lower foot (eased; at once the first frame)
+		var want := clampf(low, -HIPS_MOST, 0.0) * amount
+		_drop = want if not _primed else lerpf(_drop, want, 1.0 - exp(-HIPS_EASE * delta))
+		_primed = true
+		if absf(_drop) > 0.0005:
+			var hg := sk.get_bone_global_pose(hips)
+			hg.origin += inv.basis * Vector3(0.0, _drop, 0.0)
+			sk.set_bone_global_pose(hips, hg)
+		# his back into the hill (the way he faces: the skeleton's own +z)
+		var ahead := (xf.basis * Vector3.BACK)
+		ahead.y = 0.0
+		if ahead.length() > 0.001 and not spine.is_empty():
+			ahead = ahead.normalized() * 0.35
+			var bp := body.global_position
+			var rise := (float(ground.call(bp.x + ahead.x, bp.z + ahead.z)) - float(ground.call(bp.x - ahead.x, bp.z - ahead.z))) / 0.7
+			var want_lean := clampf(atan(rise) * LEAN * (1.0 if rise > 0.0 else 0.33), -LEAN_MOST, LEAN_MOST) * amount
+			_lean = lerpf(_lean, want_lean, 1.0 - exp(-LEAN_EASE * delta))
+			if absf(_lean) > 0.002:
+				var q := Quaternion(Vector3.RIGHT, _lean / float(spine.size()))
+				for b: int in spine:
+					sk.set_bone_pose_rotation(b, q * sk.get_bone_pose_rotation(b))
+		for i in 2:
+			var leg: Array = legs[i]
+			var f: Array = feet[i]
+			var a: Vector3 = f[0]
+			var t: Vector3 = f[1]
+			# where the ankle belongs: over its own snow as it was over the floor
+			var to := inv * Vector3(a.x, a.y + float(f[2]) * amount, a.z)
+			_leg_to(sk, int(leg[0]), int(leg[1]), int(leg[2]), to, Vector3.BACK)
+			# the foot as the clip turned it, pitched to the slope under it
+			var fg := sk.get_bone_global_pose(int(leg[2]))
+			var along := Vector3(t.x - a.x, 0.0, t.z - a.z)
+			var basis: Basis = f[4]
+			if along.length() > 0.02:
+				var pitch := clampf(atan2(float(f[3]) - float(f[2]), along.length()) * FOOT_PITCH * amount, -FOOT_MOST, FOOT_MOST)
+				# (short of its snow: down onto its toe by what's left)
+				var short := (xf * fg.origin).y - (a.y + float(f[2]) * amount)
+				if short > 0.004:
+					pitch -= minf(TOE_MOST, asin(clampf(short * 0.85 / maxf(a.distance_to(t), 0.05), 0.0, 0.95)))
+				var axis := (inv.basis * along.normalized().cross(Vector3.UP)).normalized()
+				basis = Basis(axis, pitch) * basis
+			sk.set_bone_global_pose(int(leg[2]), Transform3D(basis, fg.origin))
+			var a2 := xf * sk.get_bone_global_pose(int(leg[2])).origin
+			var t2 := xf * sk.get_bone_global_pose(int(leg[3])).origin
+			now[i] = [a2.y - base_y - (float(ground.call(a2.x, a2.z)) - base_y), t2.y - base_y - (float(ground.call(t2.x, t2.z)) - base_y)]
+
+	## A leg's two bones turned so its ankle is at `to` (the skeleton's own
+	## frame), or as near as the leg reaches, the knee bending in the plane the
+	## clip has it in (`fwd` if the clip has the leg straight).
+	func _leg_to(sk: Skeleton3D, up: int, knee: int, foot: int, to: Vector3, fwd: Vector3) -> void:
+		var g1 := sk.get_bone_global_pose(up)
+		var a := g1.origin
+		var b := sk.get_bone_global_pose(knee).origin
+		var c := sk.get_bone_global_pose(foot).origin
+		var l1 := a.distance_to(b)
+		var l2 := b.distance_to(c)
+		var reach := to - a
+		if l1 < 0.001 or l2 < 0.001 or reach.length() < 0.001 or c.distance_to(a) < 0.001:
+			return
+		var d := clampf(reach.length(), absf(l1 - l2) + 0.002, (l1 + l2) * 0.999)
+		var dir := reach.normalized()
+		var line := (c - a).normalized()
+		var bend := (b - a) - line * (b - a).dot(line)
+		if bend.length() < 0.004:
+			bend = fwd - line * fwd.dot(line)
+		if bend.length() < 0.0001:
+			return
+		# (the knee's side carried round with the leg's line)
+		bend = Quaternion(line, dir) * bend.normalized()
+		bend = (bend - dir * bend.dot(dir)).normalized()
+		var x := (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+		var b2 := a + dir * x + bend * sqrt(maxf(0.0, l1 * l1 - x * x))
+		sk.set_bone_global_pose(up, Transform3D(Basis(Quaternion((b - a).normalized(), (b2 - a).normalized())) * g1.basis, a))
+		var g2 := sk.get_bone_global_pose(knee)
+		var c2 := sk.get_bone_global_pose(foot).origin
+		var end := a + dir * d
+		sk.set_bone_global_pose(knee, Transform3D(Basis(Quaternion((c2 - g2.origin).normalized(), (end - g2.origin).normalized())) * g2.basis, g2.origin))
+
+
 class Stoop:
 	extends SkeletonModifier3D
 	var turns: Array = []   # [bone index, Quaternion at full]
@@ -11736,6 +12241,8 @@ class PageSwirl:
 	var top := 7.0
 	var n := 30
 	var col := Color(1.0, 0.93, 0.78)
+	## ("rise") each page goes up once and is gone, where it would come again from the snow
+	var once := false
 	var _bits: Array = []   # each [page, angle, r, y, speed, turn, tumble (Vector3), out (Vector3)]
 	var _t := 0.0
 	var _rng := RandomNumberGenerator.new()
@@ -11808,6 +12315,34 @@ class PageSwirl:
 			_wheel_from.append((bit[0] as MeshInstance3D).position)
 			bit[5] = _rng.randf_range(0.82, 1.18)   # (how far out on the ring it rides)
 
+	## (30 November, evening: the Last Page closes) Every page drawn back to
+	## one place (`to`: her book), each setting off in its own time over the
+	## first GATHER_STAGGER of `secs`, round and in on a closing spiral, up
+	## and over as it comes, smaller, and gone as it gets there. All in by
+	## `secs`; `gathered` counts them in.
+	const GATHER_STAGGER := 0.45
+	var gathered := 0
+	var _gather_to := Vector3.ZERO
+	var _gather_secs := 1.0
+	var _gather_t := 0.0
+	var _gather_from: Array = []   # each [where it was, when it sets off, which way round, its size]
+
+	func gather(to: Vector3, secs: float) -> void:
+		mode = "gather"
+		_gather_to = to
+		_gather_secs = maxf(0.1, secs)
+		_gather_t = 0.0
+		gathered = 0
+		_gather_from.clear()
+		for bit in _bits:
+			var mi: MeshInstance3D = bit[0]
+			_gather_from.append([mi.position, _rng.randf() * GATHER_STAGGER, 1.0 if _rng.randf() < 0.5 else -1.0, mi.scale.x])
+
+	## Pages rising (mode "rise") climb `k` times as fast from now on.
+	func speed_up(k: float) -> void:
+		for bit in _bits:
+			bit[4] = float(bit[4]) * k
+
 	func blast(from: Vector3) -> void:
 		mode = "blast"
 		for bit in _bits:
@@ -11825,7 +12360,10 @@ class PageSwirl:
 					bit[3] = float(bit[3]) + float(bit[4]) * delta
 					bit[1] = float(bit[1]) + float(bit[5]) * delta
 					if float(bit[3]) > top:
-						_spawn(bit)
+						if once:
+							(bit[0] as MeshInstance3D).visible = false   # (gone up: not coming again)
+						else:
+							_spawn(bit)
 				"fall":
 					bit[3] = float(bit[3]) - float(bit[4]) * delta
 					bit[1] = float(bit[1]) + float(bit[5]) * delta
@@ -11847,6 +12385,21 @@ class PageSwirl:
 				var a := float(bit[1])
 				var on_ring := _wheel_at + (_wheel_x * cos(a) + Vector3.UP * sin(a)) * (_wheel_r * float(bit[5]))
 				(bit[0] as MeshInstance3D).position = (_wheel_from[i] as Vector3).lerp(on_ring, ease_k)
+		elif mode == "gather":
+			_gather_t += delta
+			for i in _bits.size():
+				var mi: MeshInstance3D = _bits[i][0]
+				if not mi.visible:
+					continue
+				var g: Array = _gather_from[i]
+				var k := clampf((_gather_t / _gather_secs - float(g[1])) / (1.0 - GATHER_STAGGER), 0.0, 1.0)
+				var e := k * k
+				var rel := ((g[0] as Vector3) - _gather_to).rotated(Vector3.UP, e * 3.4 * float(g[2]))
+				mi.position = _gather_to + rel * (1.0 - e) + Vector3(0.0, sin(e * PI) * 0.8, 0.0)
+				mi.scale = Vector3.ONE * float(g[3]) * (1.0 - 0.75 * e)
+				if k >= 1.0:
+					mi.visible = false
+					gathered += 1
 		elif mode != "blast":
 			_place()
 
@@ -11908,6 +12461,53 @@ class Aim:
 		sk.set_bone_global_pose(bone, Transform3D(Basis(q) * g.basis, g.origin))
 
 
+## A hand held out for something (30 November, evening; Gary: "Shard hunter
+## arms are still weird and deformed"). The hooded figure's arm is aimed at
+## the child (Aim), but its hand was left however its clip had it: bent back
+## at the wrist with its fingers in the air, a hand put up to stop someone.
+## This turns the hand's bone, by `amount`, so the hand lies on down the
+## forearm's line with its palm up and a little in towards its body: a hand
+## held out to be given what it has come for.
+## The hand's own frame is the one tools/hunter_arms.py built it in, found
+## again here from the bones at rest: its fingers on down the forearm (y),
+## its palm to the body (z), its thumb forward (x; a left hand is the right
+## one in a mirror).
+class Offer:
+	extends SkeletonModifier3D
+	var hand := -1
+	var fore := -1
+	var left := false
+	var amount := 0.0
+	## How far the palm is rolled in towards the body from flat up (radians).
+	var roll := 0.85
+
+	func _frame(y: Vector3, z_like: Vector3) -> Basis:
+		var z := (z_like - y * z_like.dot(y)).normalized()
+		var x := z.cross(y) if left else y.cross(z)
+		return Basis(x, y, z)
+
+	func _process_modification_with_delta(_delta: float) -> void:
+		var sk := get_skeleton()
+		if sk == null or hand < 0 or fore < 0 or amount <= 0.001:
+			return
+		var g := sk.get_bone_global_pose(hand)
+		var y := g.origin - sk.get_bone_global_pose(fore).origin
+		var rest := sk.get_bone_global_rest(hand)
+		var yr := rest.origin - sk.get_bone_global_rest(fore).origin
+		if y.length() < 0.001 or yr.length() < 0.001:
+			return
+		y = y.normalized()
+		yr = yr.normalized()
+		var lat := Vector3(-1.0 if left else 1.0, 0.0, 0.0)
+		var up := (sk.global_transform.basis.inverse() * Vector3.UP).normalized()
+		# (the palm up, rolled a little in towards its own middle)
+		var want := _frame(y, up.rotated(y, roll * (1.0 if left else -1.0)))
+		var was := _frame(yr, lat)
+		var to := (want * was.inverse() * rest.basis.orthonormalized()).orthonormalized()
+		var now := g.basis.orthonormalized()
+		sk.set_bone_global_pose(hand, Transform3D(Basis(now.get_rotation_quaternion().slerp(to.get_rotation_quaternion(), clampf(amount, 0.0, 1.0))), g.origin))
+
+
 # ================================================================= hunter ===
 
 ## The faceless hunter: taller than a man, a ragged cloak the colour of old
@@ -11931,9 +12531,11 @@ class Hunter:
 	var _geometry: Array = []
 	## Gary's model's clips (null with the drawn hunter).
 	var _ap: AnimationPlayer
-	## Gary's model's bones, and its arm put out (reach_for).
+	## Gary's model's bones, and its arm put out (reach_for), its hand held
+	## out at the end of it (WhiteSky.Offer).
 	var _skel: Skeleton3D
 	var _aims: Array = []
+	var _offer: WhiteSky.Offer
 	## How high the cards fan: by the hood of the drawn hunter (2.76 m) or
 	## of Gary's (2.29 m; 28 November his Smart Mesh remake, tools/rig_person.sh
 	## shard_hunter, the game's 30 clips carried across).
@@ -12170,9 +12772,22 @@ class Hunter:
 				aim.set_meta("most", float(pair[2]))
 				_skel.add_child(aim)
 				_aims.append(aim)
+			# (30 November, evening: and its hand held out, palm up, on down the
+			# forearm's line: WhiteSky.Offer; after the arm is aimed)
+			var hb := _skel.find_bone(arm + "Hand")
+			var fb := _skel.find_bone(arm + "ForeArm")
+			if hb >= 0 and fb >= 0:
+				_offer = WhiteSky.Offer.new()
+				_offer.name = "Offer"
+				_offer.hand = hb
+				_offer.fore = fb
+				_offer.left = arm == "Left"
+				_skel.add_child(_offer)
 		for aim in _aims:
 			(aim as WhiteSky.Aim).at = at
 			create_tween().tween_property(aim, "amount", float((aim as Node).get_meta("most")), secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if _offer != null and is_instance_valid(_offer):
+			create_tween().tween_property(_offer, "amount", 1.0, secs * 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 	## One of its moves, once, then its idle again (28 November, Gary's yes to
 	## his own moves for it: "intimidate" as it raises its cards, and
@@ -12222,11 +12837,36 @@ class Hunter:
 			_skel.move_child(_recoil, 0)
 		create_tween().tween_property(_recoil, "amount", k, maxf(0.01, secs)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
+	## Leaning in after what it reaches for (30 November, evening): its back
+	## and its hood bent a little forward and down, by `k` of LEAN_IN, over
+	## `secs`, over whatever clip it's playing; lean_in(0, ...) straightens it.
+	const LEAN_IN := {"Spine": Vector3(4, 0, 0), "Spine1": Vector3(3, 0, 0), "Neck": Vector3(3, 0, 0), "Head": Vector3(7, 0, 0)}
+	var _lean_in: WhiteSky.Stoop
+
+	func lean_in(k: float, secs: float) -> void:
+		if _skel == null:
+			return
+		if _lean_in == null or not is_instance_valid(_lean_in):
+			if k <= 0.0:
+				return
+			_lean_in = WhiteSky.Stoop.new()
+			_lean_in.name = "LeanIn"
+			for bone: String in LEAN_IN:
+				var i := _skel.find_bone(bone)
+				if i >= 0:
+					var e: Vector3 = LEAN_IN[bone]
+					_lean_in.turns.append([i, Quaternion.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)))])
+			_skel.add_child(_lean_in)
+			_skel.move_child(_lean_in, 0)
+		create_tween().tween_property(_lean_in, "amount", k, maxf(0.01, secs)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
 	## And let fall again.
 	func drop_arm(secs: float) -> void:
 		for aim in _aims:
 			if is_instance_valid(aim):
 				create_tween().tween_property(aim, "amount", 0.0, secs).set_trans(Tween.TRANS_SINE)
+		if _offer != null and is_instance_valid(_offer):
+			create_tween().tween_property(_offer, "amount", 0.0, secs).set_trans(Tween.TRANS_SINE)
 
 	## How far its arm is out, 0..1 (the tests read it).
 	func reaching() -> float:

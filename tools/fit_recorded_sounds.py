@@ -216,7 +216,8 @@ def fit_long(x, start, end, how):
     """A stretch of a long recording as a film sound: cut, its rumble and
     (if asked) its top taken off, levelled, and its fades written in."""
     x = x[int(start * SR):int(end * SR)].copy()
-    x = highpass(x, 50.0)
+    # ("highpass": a recording made close to the microphone, its thump taken off)
+    x = highpass(x, float(how.get("highpass", 50.0)))
     if "lowpass" in how:
         b, a = signal.butter(2, how["lowpass"] / (SR / 2), "low")
         x = signal.lfilter(b, a, x)

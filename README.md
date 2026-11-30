@@ -3919,6 +3919,160 @@ stood; no line in the game changed for it.
 hooded figure's line, the landing's close shot, the seal's close shot, the
 wheel and the bolts.
 
+### Gary's five notes of 30 November, evening (the hooded figure's arms, the stand-off's pace, the Last Page's ending, his feet on the hill, the opening reviewed)
+
+Gary, 30 November, 17:52, on the Night of the White Sky: "Shard hunter arms
+are still weird and deformed / Lead up to the battle is a little slow when
+Bram and shard hunter are standing in the snow together. Make that but a tiny
+bit faster / When the summon is finished give it a better ending with better
+sound effects / Brams foot goes through the ground when he's walking up the
+hill after the battle / Looking at the part upto the title screen is there
+anything that could make that part of the game/story even better". The first
+four are built; the fifth was answered with suggestions (the handover has
+them), nothing built.
+
+- **The hooded figure's arms** (`tools/hunter_arms.py`, `ShardSet.SLEEVE_HANG`,
+  `WhiteSky.Offer`, `Hunter.reach_for`, `Hunter.lean_in`). Seen in the game's
+  own shot for the first time with a cold eye (`white_sky_look ... demand`):
+  its arm, put out for the child, was a bare grey stick as thick as a broom
+  handle with a lump on the end, and its other hand hung out of the robe at
+  its hip the same. Each arm turned out to be a piece of its own in his
+  model, about 700 corners for all of it (the right 744, the left 692), its
+  fingers one mass; the robe has no sleeve for it. 29 November's fix put the
+  loose scraps back on the robe and left the arm as it was. Now the two bare
+  pieces are out of the model and each arm has, on the same bones:
+  - **A sleeve**: a dark lining round the arm (as dark as the inside of the
+    hood) and 18 long ragged strips of the robe's own cloth laid down it in
+    three layers, as the robe itself is made, each painted from a clean
+    stretch of one of nine of the robe's panels (`CLOTH`), curled, its edges
+    torn. Only the strips behind the arm as it stands run on past the cuff
+    (held out, that's the underside), so the hand comes out clear.
+  - **Its hang.** Every corner of the sleeve carries how far it hangs
+    (`TEXCOORD_1.x`, m: nothing at the shoulder, 15 to 31 cm at the cuff and
+    its tatters). The cloak's shader lets that much fall straight down
+    whichever way the arm is held (`SLEEVE_HANG`: the underside all of it,
+    the sides a third, the top none; the wind takes it a little). Held out,
+    the arm has a deep torn sleeve hanging under it; at its side the cuff is
+    down over the hand, and standing it looks as it did (the sleeves are more
+    rags among its rags). A shader that doesn't know of it shows a plain
+    sleeve.
+  - **A hand**: long, gaunt, half open, four fingers in three joints and a
+    thumb, one smooth skin (a distance field polygonised, as the child's
+    hand is; thinned to 5,200 triangles), as dark as the hood's inside.
+  - **How it's held out.** `reach_for` now turns the hand as well as the arm
+    (`WhiteSky.Offer`): on down the forearm's line, palm up and rolled in a
+    little towards its body (towards the rim's camera), a hand held out to
+    be given something. It was left as its clip had it: bent back at the
+    wrist, fingers in the air.
+  - **One slow move, not "shard_cast".** A third of a second at a time
+    (`hunter_peek ... arms cast`), that clip brings both hands up to the hood
+    and throws both arms out wide, one before it and one behind, for most of
+    a second before the one arm settles. With twigs for arms it went by; with
+    sleeves it stood there like a scarecrow. The reach is now the arm coming
+    up and out and the hand opening, over `DEMAND_REACH`, and the figure
+    leaning in after it, hood down towards him (`Hunter.lean_in`). Its
+    "intimidate", as its cards rise, is as it was (its sleeves flung wide
+    suit it there).
+  The model: 78,553 corners and 98,255 triangles (67,317 and 77,429), 9.1 MB
+  (7.6). `tools/hunter_arms.py IN.glb OUT.glb` then `glb_compact.py`; it
+  marks what it makes (`TEXCOORD_1.y`), so it can be run on its own output.
+  **After `rig_person.sh shard_hunter` on a new file of Gary's, run it
+  again**, unless the new model has sleeves of its own (his T-pose remake,
+  on Still to Make, is still the better answer: a real sculpted sleeve).
+  `tests/hunter_peek.tscn -- <dir> <tag> arms [cast]` (with `--fixed-fps
+  10`): at rest from four sides, the reach as the rim films it a third of a
+  second at a time, the hand close, its cards.
+
+- **The stand-off, a seventh shorter** (`STANDOFF`, the note over
+  `RIM_HUSH`). From the hooded figure whole on the rim to the white is about
+  20 s with his line, where it was 23.5: nothing is cut, each wait is a
+  little shorter. It forms in 2.45 s (2.9) and is at the edge 0.4 s before
+  its arm comes out (0.6); its reach 2.0 s and held 1.9 (2.3 and 2.3); the
+  pack's eyes one every 0.25 s (0.3), 0.45 s before them and 0.65 after (0.6,
+  0.9); its cards 1.0 s (1.2), his 0.85 (1.0), the Circle drawn in 1.3 s and
+  held 1.8 (1.5, 2.2). The hush, the howl and the lightning before it's seen
+  are as they were (19 November's "less rushed" stands everywhere else).
+
+- **The Last Page closes** (`WhiteSky._page_closes`, `_page_departs`,
+  `PageSwirl.gather`, `END_*`; `tools/fit_page_sounds.py`,
+  `assets/sfx/SOURCES_page.md`). The end of the Summon was a second and a
+  quarter (`FIN_LAST`): a cut to behind Bram and Orlanthe gone up her light
+  under a white already coming, with one made sound (`ascend`). The pack and
+  the hunter each had an end; she had none. Now, 5.6 s (`END_SECS`), from
+  behind Bram, her turned to him:
+  - **The still** (0.6 s): the storm drops; the Circle empty but for her; the
+    pages her blow threw out drift back down all over it.
+  - **The gathering** (1.6 s): she opens her hand (her `hand_open`) and every
+    page is drawn back to her book on a closing spiral, smaller as it comes,
+    and gone into it (`PageSwirl.gather`; 26, 40 or 56 pages by
+    `Gfx.level()`); the ring of runes on the snow draws in to her feet; her
+    lamp climbs. Heard: a book's pages riffled (`page_gather`), and a second
+    riffle over it twice, higher and lower (`page_flutter`).
+  - **The book shut** (0.75 s): a flash at her hands; the thud of it
+    (`book_thud`) over a deep round boom (`book_shut`); a ring of light out
+    across the snow and the snow lifted off it; the runes gone; the ice round
+    the Circle takes the light as it passes, rings once (`ice_ring`) and goes
+    dark; the picture knocked once. Her free hand goes up to the sky with
+    it (her `victory`: seen from behind Bram her `gaze_up` is a nod).
+  - **Her going** (2.2 s): her hand still raised, her column narrows
+    and burns brighter, and she goes up it slowly and then very fast (to 34 m;
+    it was 14 m at one pace), her last pages turning up the light after her,
+    the camera lifting its eyes with her. Heard: `page_ascend`, a slow bright
+    shimmer that comes to its height as she's gone and dies away under the
+    white and into first light. Where she goes into the tear the sky's
+    colours flare and it closes a little; her light goes out from the top;
+    thunder a long way off (`hunter_thunder`, low and quiet). The pillar she
+    goes up stands 1.4 m behind her from the camera, as at her charge: stood
+    at her feet its two sheets cut through her figure as a hard white bar
+    (seen in the first stills of it).
+  - A breath (0.45 s); then the white, as before.
+  The five sounds are real recordings from Freesound, CC0, found and
+  downloaded by Claude (Gary's 25 November "find them online and use them"):
+  pages riffled and let fall shut (Hephaestus, 232167), a cinematic boom
+  (rhapsodize, 255111) and "Ethereal Teleport" (Breviceps, 466829).
+  `book_shut` alone has something added: the boom is nearly all under
+  150 Hz, which a phone doesn't give, so `sfx_lift.py` adds its overtones and
+  a soft rush of air first (as for his `light_wave`). Each has a prompt on
+  the Sounds tab of Still to Make, for his own. `FINALE_MAX` is longer by
+  the same 4.35 s. His end music (`white_sky_end`, 7.3 s from 2.1 s after the
+  blow) has finished about a second before the hunter has burned, as before:
+  the whole of this ending plays on its sounds and the wind. A short piece
+  for it is offered to him (the handover).
+
+- **His feet on the hill** (`WhiteSky.SlopeFeet`, `_slope_bram`,
+  `_climb_pace`; `tests/slope_feet_probe.tscn`). A walk is made for level
+  ground: he was set on the snow under his middle and his clip put each foot
+  where a floor would be. The crater's wall is 26 degrees at its middle and
+  40 at its top: measured going up it, the foot he put forward was under the
+  snow by up to 27 cm at the ankle and 32 at the toe (and the one behind
+  hung 14 cm over it). Now each foot is put on the snow where it is, after
+  his clip has posed him (`SlopeFeet`, a `SkeletonModifier3D`, first among
+  what's done to his bones after his posture): the ankle lifted or let down
+  by how much the snow under that foot stands over or under the snow under
+  his middle, keeping the height his clip has it off a floor; his hips down
+  for the lower foot (eased slowly, `HIPS_EASE`: let follow the feet at once
+  they dropped and rose a foot's length twice a stride); the knee bent as
+  far as it must in the plane the clip bends it; the foot pitched to the
+  slope; and the foot behind up on its toe for whatever its leg can't reach
+  (`TOE_MOST`). He leans into the hill a little (`LEAN`), and his pace up a
+  steep bank comes down to 0.68 of itself at the wall's top (`_climb_pace`),
+  in shorter steps, not slower ones: each foot is put that share of the way
+  out from under him (`SlopeFeet.stride`) and his clip keeps stepping at its
+  own pace (`_stride_now`), so his feet don't slide and his knee doesn't
+  come up to his belt at every step, as it did with the clip's whole stride
+  on a 40 degree bank.
+  Measured after: no ankle under the snow, a toe 2 cm at the most (pressed in
+  as he pushes off), and the foot he stands on never more than 5.4 cm off it
+  (5.3 on the level). On for the whole of the walk's own ground, in and out
+  (coming down, the same the other way about); off in the duel (he's stood
+  on its floor). `WhiteSky.slope_feet` false is the before.
+
+`tests/white_sky_test.gd` checks the ending (the pages drawn back, the book
+shut, her going heard in its own sound; stills `fin_close_*` and
+`fin_depart_*`), `tests/white_sky_sounds_test.gd` the five sounds, and
+`tests/slope_feet_probe.tscn` his feet (it fails if a foot is more than 4 cm
+under the snow; `oldfeet` shows the before).
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

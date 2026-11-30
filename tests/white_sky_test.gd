@@ -562,9 +562,19 @@ func _watch_third_pass() -> void:
 		_once("fin_hunter_c", 1.5)
 		_once("fin_hunter_d", 2.1)
 		_once("fin_hunter_e", 2.7)
+	# (30 November, evening: the Last Page closes, _page_closes)
+	if m.page_closed:
+		_once("fin_close_a_still", 0.3)
+		_once("fin_close_b_gather", WhiteSky.END_STILL + 0.5)
+		_once("fin_close_c_gather", WhiteSky.END_STILL + 1.2)
+	if m.book_shut:
+		_once("fin_close_d_shut", 0.12)
+		_once("fin_close_e_shut", 0.5)
 	if m.page_departed:
-		_once("fin_depart_a", 0.2)
-		_once("fin_depart_b", 0.8)
+		_once("fin_depart_a", 0.5)
+		_once("fin_depart_b", 1.3)
+		_once("fin_depart_c", 1.9)
+		_once("fin_depart_d", WhiteSky.END_RISE + 0.25)
 		if not _pack_checked and is_instance_valid(m._screen) and m._screen.field != null:
 			_pack_checked = true
 			for i in m._screen.field.slots[1].size():
@@ -613,6 +623,15 @@ func _third_pass(skipped: bool) -> bool:
 				m.pack_wiped, str(m.cards_burned), str(m.hunter_burned), str(m.page_departed), str(m.finale_done)])
 		for id in _pack_left:
 			fails.append("one of the pack (%s) still stood as Orlanthe went back up" % id)
+		# (30 November, evening, Gary: "When the summon is finished give it a
+		# better ending with better sound effects") her pages come back to her
+		# book, the book shuts, and she goes up her light, each with its sound
+		print("white_sky_test: the Last Page closes: played %s, %d pages drawn back to her book, the book shut %s, her going heard in its own sound %s" % [
+			str(m.page_closed), m.pages_gathered, str(m.book_shut), str(m.ascend_heard)])
+		if not m.page_closed or m.pages_gathered < 10 or not m.book_shut:
+			fails.append("the Last Page's ending: played %s, %d pages gathered, the book shut %s" % [str(m.page_closed), m.pages_gathered, str(m.book_shut)])
+		if Sfx.has_file("page_ascend") and not m.ascend_heard:
+			fails.append("Orlanthe went up her light without her own sound (page_ascend)")
 		# (30 November, Gary: "Can we do something about the summon animation I
 		# want it still more dramatic") she's filmed close under her as she
 		# lands and as her seal gathers; the pages are drawn into a wheel

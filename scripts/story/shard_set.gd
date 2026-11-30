@@ -609,7 +609,7 @@ static func cloak_code() -> String:
 	}
 """
 	c = c.substr(0, f_end) + burn_frag + c.substr(f_end)
-	c = c.substr(0, v_end) + "\tburn_wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n" + c.substr(v_end)
+	c = c.substr(0, v_end) + SLEEVE_HANG + "\tburn_wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n" + c.substr(v_end)
 	var burn_head := """uniform float burn = 0.0;
 uniform vec3 burn_o = vec3(0.0);
 uniform vec3 burn_axis = vec3(0.0, 1.0, 0.0);
@@ -628,6 +628,24 @@ float bn3(vec3 p) {
 """
 	return c.substr(0, at) + burn_head + c.substr(at)
 
+
+## A sleeve's hang (30 November, evening, Gary: "Shard hunter arms are still
+## weird and deformed": tools/hunter_arms.py gives the hooded figure sleeves,
+## and marks each corner of them with how far it hangs, UV2.x, in metres).
+## What's marked falls straight down by that much whichever way its arm is
+## held, the underside of the sleeve all of it, its sides a third, its top
+## not at all: an arm held out has a deep sleeve hanging under it, an arm at
+## its side has its cuff down over its hand. The wind takes the hanging part
+## a little (wind_k). Nothing else in a model is marked.
+const SLEEVE_HANG := """	if (UV2.x > 0.0005) {
+		vec3 up_m = normalize(vec3(0.0, 1.0, 0.0) * mat3(MODEL_MATRIX));
+		float under = pow(0.5 - 0.5 * dot(normalize(NORMAL), up_m), 1.4);
+		vec3 wind_m = normalize(wind_dir * mat3(MODEL_MATRIX) + vec3(0.00001));
+		float sway = sin(TIME * 2.3 + VERTEX.y * 9.0 + UV2.x * 14.0) * 0.5 + sin(TIME * 3.7 + VERTEX.x * 11.0) * 0.5;
+		VERTEX -= up_m * UV2.x * under;
+		VERTEX += wind_m * UV2.x * under * (0.08 + 0.24 * wind_k) * (1.0 + 0.5 * sway);
+	}
+"""
 
 static var _weather_meshes := {}
 static var _weather_sh: Shader
