@@ -3762,8 +3762,11 @@ given life for it, and loses it again twenty years on (a later reveal). He
 then gave the rule for all the dead (essence drawn back into the whole;
 debts served to a god; the strong or in good standing keep themselves and
 progress; the rest become the force that forms the cards and gives the
-earth its magic). It's all in `docs/script/bram_debt.md`; no line in the
-game changed for it.
+earth its magic), and said how Bram came by his life: a debt to Kaethis from
+a previous life, served; then sent to collect and look after the baby, with
+life and a clean slate as his payment; then tied to another god by his own
+choice, his name for the child's. It's all in `docs/script/bram_debt.md`,
+with two older notes it overturns; no line in the game changed for it.
 
 - **The sound on the rim** (`_far_howl`, was `_far_whine`). In the hush after
   the child is tucked into his coat, before the lightning shows the hooded

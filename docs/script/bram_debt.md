@@ -98,8 +98,13 @@ come):
 Still Gary's to say: what "good standing" is measured by (what you owe, how
 you lived, or a god's favour); what the ones who keep themselves progress
 to; whether a strong essence can keep someone who owes (Bram suggests yes);
-whether a card's creature is ever somebody in particular; and whether
-ordinary people in Veyl know any of it.
+and whether ordinary people in Veyl know any of it.
+
+**Not to be raised:** whether the creatures on the cards remember anything,
+or were ever anyone. Gary, asked: "i dont think it will ever come up if the
+creatures have any memory". Scripts leave it alone. (The card backstories
+already in the game, which have a Shard fall on a clerk, a cat, a starling,
+stand as they are.)
 
 ## How a borrowed death gathers interest (decided 30 November)
 
@@ -145,22 +150,61 @@ particular god.
   figure (his "not as hooded figure", which Claude reads as still standing
   for Bram).
 
-**Bram has been through this once already (a later reveal).** His years with
-Kaethis, as one of the Written, were servitude after an earthly life: he had
-lived and died before. He was given life for that servitude. On the night of
-the White Sky he walked out on Kaethis with the child and wrote the child's
-death in his own name; now, twenty years later, with the Age ending and
-every borrowed death falling due, he loses that life again. The player
-learns none of this until late: "will later turn out" is Gary's. (That he had
-lived and died before is how Claude reads "servitude ... after your earthly
-life - which bram has already done": if Gary meant otherwise, this is the
-paragraph to change.)
+**Bram has been through this once already (a later reveal).** Gary's first
+word on it is in the quote above; asked whether Kaethis gave him his life at
+the start or at the end, he said (17:01):
+
+> "he owed a debt to her from a previous life - she has sent him to collect
+> and look after the baby and given him life and a clean slate as his
+> payment - he then chose to tie himself to another god by putting his name
+> instead of the childs"
+
+So, in order:
+
+1. **In a previous life Bram ran up a debt to Kaethis.** He served it after
+   that life: his years as one of the Written.
+2. **His last task was the child.** She sent him to collect the baby and to
+   look after him. His payment for it was life, and a clean slate.
+3. **He gave the clean slate up the same night, by his own choice.** He put
+   his name in place of the child's, and so tied himself to another god.
+4. **Twenty years later**, with the Age ending and every borrowed death
+   falling due, he loses that life again.
+
+The player learns none of this until late: "will later turn out" is Gary's.
+
+Two things in it are Claude's reading, to be confirmed by Gary before
+anything is built on them:
+
+- **"Her" is Kaethis.** The question he was answering named Kaethis. (The
+  notes called Kaethis "it" until now. No line in the game gives Kaethis a
+  pronoun, so "she" costs nothing.)
+- **The other god is not named.** The name went into Morrowen's book, so
+  Morrowen is the likeliest; it isn't decided.
+
+**What this overturns in the older notes** (none of it is said in the game):
+
+- **That he defied Kaethis that night.** The to-do doc's note on Kaethis (6
+  November) has him read what was written for the child and walk the other
+  way. He was sent. What he did against the order of things was the Last
+  Page: his name for the child's.
+- **That the hooded figure is Kaethis's** (the writers' notes in v7). If
+  Kaethis sent Bram to keep the child, a collector of hers coming for the
+  child doesn't follow. It would serve the god the death was owed to. Not
+  decided: ask Gary.
+
+What still fits as written: Orlanthe's card ("Bram called it on the night he
+stopped being one": the night his service ended); his "old master I haven't
+heard from in a very long time" (a clean slate, and then silence); Wren's
+"that's when Kaethis sends someone down for what fell", which is now about
+Bram.
 
 **What it gives the story** (Claude's reading of it, for the scripts to come).
 
 - Bram is a man on his second life, and it was a god's to give. It can be
   why he knew what the Last Page would cost him when he played it, and why
   he never talks about Kaethis.
+- He had a clean slate for the length of one night, and spent it on the
+  child. Nobody made him.
 - What the hooded figure comes to collect, twenty years on, isn't an
   ordinary death. It's the life he was given.
 - The hooded figure owes too. The thing on the rim and the man with the
@@ -240,9 +284,10 @@ is owed.`
 - **Whether the hooded figure has a name or a face** when it comes back; what
   it owes; and whether it was anyone to Bram. (It serves Kaethis, by the
   writers' notes in v7.)
-- **When Kaethis gave him his life** (30 November): at the start, so that he
-  could serve as one of the Written, or at the end, as what the service
-  earned. And how his first life ended.
+- **Which god he tied himself to** with the Last Page (Morrowen, by her
+  book?), and **whose the hooded figure is**, now that Kaethis sent Bram to
+  keep the child. And, if it's ever wanted, what he owed from his previous
+  life.
 - **Where the reveal comes**, and who tells it: Bram himself in his last
   scenes, Morrowen's Ledger, or Kaethis.
 - **Whether he serves again** once he's lost it, and which god: the rule says

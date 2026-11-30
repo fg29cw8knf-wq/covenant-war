@@ -1528,9 +1528,13 @@ faceless hunter is Kaethis's too, kept secret until Interlude A or Part 3. His
 "visions from an old master" are Kaethis's. The lore rule stands: who it is
 comes out much later. (Until 6 November this note said the god didn't exist yet
 and that Bram called down Grondmaw.) **30 November, Gary:** those years with
-Kaethis were servitude after an earthly life, and he was given life for them;
-twenty years after the White Sky he loses it again. A later reveal too:
-nothing in the Prologue says so (`docs/script/bram_debt.md`). The same file
+Kaethis paid off a debt from a previous life. She sent him to collect the
+baby and look after him, and gave him life and a clean slate as his payment;
+he then tied himself to another god by putting his name in place of the
+child's, and twenty years after the White Sky he loses that life again. A
+later reveal too: nothing in the Prologue says so
+(`docs/script/bram_debt.md`, which also says why "the faceless hunter is
+Kaethis's too", above, is now in doubt and waiting on Gary). The same file
 has Gary's rule for all the dead, given that day: essence drawn back into
 the whole, debts served to a god, the strong or in good standing keeping
 themselves and progressing, the rest becoming the force that forms the
