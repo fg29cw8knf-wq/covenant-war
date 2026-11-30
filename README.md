@@ -3756,8 +3756,12 @@ is owed"): built too, below. How a borrowed death gathers interest was
 written up as a proposal, and he decided it that afternoon, with changes:
 years of life first, then servitude to a particular god after your earthly
 life, not under a hood; Bram has served so once already, for Kaethis, was
-given life for it, and loses it again twenty years on (a later reveal). It's
-all in `docs/script/bram_debt.md`; no line in the game changed for it.
+given life for it, and loses it again twenty years on (a later reveal). He
+then gave the rule for all the dead (essence drawn back into the whole;
+debts served to a god; the strong or in good standing keep themselves and
+progress; the rest become the force that forms the cards and gives the
+earth its magic). It's all in `docs/script/bram_debt.md`; no line in the
+game changed for it.
 
 - **The sound on the rim** (`_far_howl`, was `_far_whine`). In the hush after
   the child is tucked into his coat, before the lightning shows the hooded

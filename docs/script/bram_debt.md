@@ -57,6 +57,50 @@ on. Only the Prologue's lines are in the game so far.
   is now fully paid, or some of it's still owed, is a question for the end of
   the game.
 
+## What happens to the dead (Gary, 30 November)
+
+The world's rule, of which Bram's debt is one case. Gary, straight after
+deciding the rule below:
+
+> "lore will be aswell when someone dies there essence gets drawn back into
+> the whole - some must pay there outstanding debt in service to a god after
+> their earthly life - those in good standing or strong essence may maintain
+> there personality afterwards and progress those not in good standing or
+> with a weak essence become part of the force that forms the cards which
+> gives the earth is magic"
+
+1. **When someone dies, their essence is drawn back into the whole.**
+2. **Some die with a debt outstanding.** They pay it in service to a god,
+   after their earthly life. (A borrowed death is one such debt; Bram's
+   years with Kaethis were this.)
+3. **Those in good standing, or with a strong essence, may keep their
+   personality afterwards, and progress.**
+4. **Those not in good standing, or with a weak essence, become part of the
+   force that forms the cards.** That force is what gives the earth its
+   magic.
+
+Nothing in the game says any of this yet, and no line has to change for it.
+How it sits with what's already there (Claude's notes, for the scripts to
+come):
+
+- **"Essence" is already the game's word** for what a duellist spends to play
+  a card ("That cost one Essence. You get another every turn"; Bram's
+  "Channelling Essence properly would wake you up"). Under this rule it's the
+  same thing: the force the cards are formed from is the essence of the dead.
+  A later script can say so in one line; nobody has yet.
+- **Debts to the gods are already in the world**: "the gods hold no mortgage
+  on my soul" is the hero's. He's the one person with nothing outstanding.
+- **Morrowen keeps the book of the dead**, so she is the one who would know
+  each person's standing and what they still owe.
+- **Bram is the case we follow**: he owed, he served a god after his earthly
+  life, and he kept himself through it.
+
+Still Gary's to say: what "good standing" is measured by (what you owe, how
+you lived, or a god's favour); what the ones who keep themselves progress
+to; whether a strong essence can keep someone who owes (Bram suggests yes);
+whether a card's creature is ever somebody in particular; and whether
+ordinary people in Veyl know any of it.
+
 ## How a borrowed death gathers interest (decided 30 November)
 
 Gary, 30 November: "For lore need to work out how a borrowed death adds

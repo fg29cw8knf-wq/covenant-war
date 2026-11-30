@@ -1530,7 +1530,11 @@ comes out much later. (Until 6 November this note said the god didn't exist yet
 and that Bram called down Grondmaw.) **30 November, Gary:** those years with
 Kaethis were servitude after an earthly life, and he was given life for them;
 twenty years after the White Sky he loses it again. A later reveal too:
-nothing in the Prologue says so (`docs/script/bram_debt.md`).
+nothing in the Prologue says so (`docs/script/bram_debt.md`). The same file
+has Gary's rule for all the dead, given that day: essence drawn back into
+the whole, debts served to a god, the strong or in good standing keeping
+themselves and progressing, the rest becoming the force that forms the
+cards and gives the earth its magic.
 
 **What the two halves of the Last Seal are (proposed, for Gary's yes).** The
 Covenant is a loan: the gods borrowed Veyl from whatever was here first, and the
