@@ -191,6 +191,11 @@ const SENT_STAY_MAX := 3.2
 ## (the tests: it was said; and while it's being said)
 var sent_said := false
 var _sent_on := false
+## (1 December: the sky can tear, and the figure be seen, while her first
+## line is still being said. This one waits for that one's end and a breath
+## after it, SENT_GAP; the figure stays on only for a line that has begun.)
+const SENT_GAP := 0.7
+var _sent_saying := false
 const CLAIM_WHO := "hunter"
 const CLAIM_SAY := "The child is owed."
 const CLAIM_MIN := 2.6
@@ -290,6 +295,11 @@ const WALK_SPEED := 1.3
 ## How far from the crater's middle the walk ends (just outside its lip) and
 ## the hunter is glimpsed; how far he can wander from the crater at all.
 const RIM_AT := 8.6
+## How near the crater the sky tears over him (m: he sets out 28 from it), if
+## Morrowen's first line hasn't ended first (_open). Four metres on is the
+## hooded figure's glimpse (GLIMPSE_AT), which the tear's own three seconds
+## bring him to.
+const TEAR_AT := 24.0
 ## (30 November, night: 22.5, was 19: Morrowen's line is said over the
 ## glimpse now, and a man who walks on through it shouldn't be at the rim
 ## before she's done)
@@ -575,7 +585,13 @@ func _open() -> void:
 		await get_tree().process_frame
 	if not _skipping and _vel.length() < 0.05:
 		_show_hint(HOW_WALK)
-	while not _line_over and not _skipping:
+	# (1 December, Gary's "1 yes": the sky tears at a place on the walk, not
+	# at a time. It waited for her line's end, thirteen and a half seconds:
+	# a man who walked from the first second was at the crater's lip by
+	# then, the sky opened over the bowl, and the hooded figure in the snow
+	# was never seen. Now it tears as he comes within TEAR_AT of the crater,
+	# her line going on over it; standing, at her line's end as before.)
+	while not _line_over and _crater_dist() > TEAR_AT and not _skipping:
 		await get_tree().process_frame
 
 
@@ -645,12 +661,18 @@ func _say_sent() -> void:
 		return
 	sent_said = true
 	_sent_on = true
-	while _ov != null and (_ov.passing or _ov.waiting()) and not _skipping:
+	var waited := false
+	while (not _line_over or (_ov != null and (_ov.passing or _ov.waiting()))) and not _skipping:
+		waited = true
 		await get_tree().process_frame
+	if waited:
+		await _wait(SENT_GAP)
 	var line := {}
 	line["who"] = SENT_WHO
 	line["say"] = SENT_SAY
+	_sent_saying = true
 	await _say_passing(line)
+	_sent_saying = false
 	_sent_on = false
 
 
@@ -799,7 +821,15 @@ const SKY_LOOK_DOWN := 1.3
 ## How long after the tear begins the arrow comes up (s).
 const COMPASS_AT := 2.6
 
+## (the tests: how far he was from the crater when the sky tore, and whether
+## it tore for where he was, her line still being said)
+var tore_at := -1.0
+var tore_by_place := false
+var glimpse_seen := false
+
 func _sigilfall() -> void:
+	tore_at = _crater_dist()
+	tore_by_place = not _line_over
 	# the camera's eyes up to the sky and back, the walk going on under it
 	var look := create_tween()
 	look.tween_property(self, "_sky_look", 1.0, SKY_LOOK_UP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -943,6 +973,7 @@ var _glimpse_look := 0.0         # 0..1: how far they're drawn there
 
 func _glimpse() -> void:
 	_glimpsing = true
+	glimpse_seen = true
 	var f := _heading()
 	var at := _bram.position + f * 9.0 - f.cross(Vector3.UP) * 7.5
 	at.y = height(at.x, at.z)
@@ -982,7 +1013,7 @@ func _glimpse() -> void:
 			_say_sent())
 	await _wait(GLIMPSE_FORM + GLIMPSE_HOLD)
 	var stay := 0.0
-	while _sent_on and stay < SENT_STAY_MAX and not _skipping:
+	while _sent_saying and stay < SENT_STAY_MAX and not _skipping:
 		await get_tree().process_frame
 		stay += get_process_delta_time()
 	# the storm back with a gust over it, and it's gone
@@ -6785,7 +6816,16 @@ func _walk_out() -> void:
 	var t0 := _t
 	await _wait(1.0)
 	if not _skipping:
+		# (1 December: and his own mark answers it, as she says whose name
+		# the death is in: _mark_answers, not waited on. Her line tapped
+		# past before that, it answers as her line goes, and the picture
+		# waits for it to come up before it closes: it was lost under the
+		# black)
+		_mark_answers()
 		await _say(OUT_DEBT)
+		if not mark_answered and not _skipping and is_instance_valid(_name_mark):
+			_answer_now()
+			await _wait(ANSWER_UP + ANSWER_HOLD * 0.6)
 	await _wait(maxf(0.3, MARK_PUSH - (_t - t0)))
 	if _skipping:
 		_out = false
@@ -6812,6 +6852,70 @@ func _walk_out() -> void:
 	_out = false
 	if is_instance_valid(halo):
 		halo.queue_free()
+
+
+## Bram's mark answers the boy's (1 December, Gary's "3 yes": "Bram's mark
+## warms for a moment when the boy's mark glows at the end of the walk
+## out"). The last picture is behind him as he stands with the child, the
+## light of the child's mark coming up round him, Morrowen over it: "He
+## walked out of the Shardlands with the child in his coat, and the child's
+## death in his own name." As she comes to whose name it's in (ANSWER_AT s
+## into her line), the mark on the back of his right hand takes a coal's
+## glow again (ANSWER_EMBER of its first), throws a little of it on his
+## coat and the snow (ANSWER_LIGHT), holds, and dies back to dark; his head
+## goes down to his hand for the length of it and back to the child. His
+## palm is turned to the way he's facing from the start of the picture
+## (ANSWER_PALM, his own frame), so the back of his hand is to the camera
+## behind him. The two marks' colours are their own: the child's cold, his
+## an ember's.
+const ANSWER_AT := 4.2
+const ANSWER_UP := 0.7
+const ANSWER_HOLD := 0.8
+const ANSWER_DOWN := 1.8
+const ANSWER_EMBER := 0.85
+const ANSWER_LIGHT := 0.6
+const ANSWER_PALM := Vector3(0.5, -0.1, 0.85)
+## (the tests: it warmed)
+var mark_answered := false
+
+func _mark_answers() -> void:
+	if not is_instance_valid(_name_mark) or not is_instance_valid(_bram) or not (_bram is Figure3D):
+		return
+	var fig := _bram as Figure3D
+	fig.palm("right", ANSWER_PALM, 1.4, 0.0, true)
+	await _wait(ANSWER_AT)
+	_answer_now()
+
+
+## His mark warms, now (once).
+func _answer_now() -> void:
+	if mark_answered or _skipping or not _out or not is_instance_valid(_name_mark) or not is_instance_valid(_bram) or not (_bram is Figure3D):
+		return
+	var fig := _bram as Figure3D
+	mark_answered = true
+	var lamp := OmniLight3D.new()
+	lamp.light_color = NameSign.MARK_EMBER
+	lamp.omni_range = 1.2
+	lamp.shadow_enabled = false
+	lamp.light_energy = 0.0
+	# (on his hand's own bone, a little off the back of it, so it goes with it)
+	_name_mark.get_parent().add_child(lamp)
+	lamp.position = _name_mark.position + _name_mark.basis.y.normalized() * 0.07
+	var warm := func(v: float) -> void:
+		NameSign.set_ember(_name_mark, v)
+		if is_instance_valid(lamp):
+			lamp.light_energy = ANSWER_LIGHT * v / ANSWER_EMBER
+	var tw := create_tween()
+	tw.tween_method(warm, 0.0, ANSWER_EMBER, ANSWER_UP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(ANSWER_HOLD)
+	tw.tween_method(warm, ANSWER_EMBER, 0.0, ANSWER_DOWN).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(lamp.queue_free)
+	Haptics.kind(Haptics.TAP)
+	var pf := fig.palm_frame("right")
+	fig.eyes_on(pf.origin)
+	get_tree().create_timer(ANSWER_UP + ANSWER_HOLD + 0.3, false).timeout.connect(func() -> void:
+		if is_instance_valid(fig) and is_instance_valid(_baby) and _out and not _skipping:
+			fig.eyes_on(_baby.global_position))
 
 
 ## Where the hunter stood on the rim (15 November, evening: it burned away in
@@ -6929,51 +7033,78 @@ func _sight_clear(a: Vector3, b: Vector3) -> float:
 ## has it" and "one page left lying in the snow after she goes, still there
 ## on the walk out"). Made under the white: the mark on the back of his
 ## right hand (NameSign.mark), fresh, a coal's glow in it; and the page that
-## came down as she went (_leaf_falls), lying on the snow by his right foot
-## with his name across its foot, still alight.
-## As the white lifts, the picture is close on the back of his hand, from
-## behind his right side: the mark, its glow dying to the dark thing it is
-## (EMBER_SECS). It's held SIGNED_HANG, comes down to the page at his feet
-## (SIGNED_DOWN), where his name goes dark as it's looked at
-## (LEAF_DARK_SECS), is held there SIGNED_LEAF, and draws back and up to the
-## walk's own picture behind him (SIGNED_OUT). All from behind him, so the
-## last of it is the camera rising to the way out. The walk is his from the
-## first frame all the same, as at the opening: steered, each move is done
-## in SIGNED_HURRY. _signed_k: 2 on his hand .. 1 on the page .. 0 the
-## walk's picture. The page stays where it lies: it's there in the bowl for
-## as long as he's in it.
-const SIGNED_HANG := 2.5
+## came down as she went (_leaf_falls), lying on the snow a step ahead of
+## him with his name across its foot, still alight.
+## (1 December, Gary's "2 yes": "Bram turns his hand over and looks at the
+## mark as the white lifts".) As the white lifts he brings his right hand up
+## in front of him, palm up, the hand that held the page (LOOK_UP); turns it
+## over (LOOK_TURN), and there on the back of it is the mark; and looks at
+## it while its glow dies to the dark thing it is (LOOK_HOLD, EMBER_SECS).
+## The picture is down on his hand from by his right eye, as he sees it
+## (LOOK_CAM: from over his shoulder behind him his own arm was all there
+## was to see). Then his hand goes back down to his side, his eyes go to the
+## page lying ahead of him, and the picture comes down to it (SIGNED_DOWN),
+## where his name goes dark as it's looked at (LEAF_DARK_SECS), is held
+## there SIGNED_LEAF, and draws back and up to the walk's own picture
+## behind him (SIGNED_OUT). All from behind him, so the last of it is the
+## camera rising to the way out. The walk is his from the first frame all
+## the same, as at the opening: steered, his hand goes down at once and each
+## move of the picture is done in SIGNED_HURRY. _signed_k: 2 on his hand ..
+## 1 on the page .. 0 the walk's picture. The page stays where it lies: it's
+## there in the bowl for as long as he's in it.
+## (It was a picture of his hand hanging at his side, his palm turned in to
+## his leg to show the back of it: a held pose, not a man looking at his
+## hand. `look_at_mark` false is that.)
+static var look_at_mark := true
+const LOOK_UP := 1.1
+const LOOK_TURN := 0.9
+const LOOK_HOLD := 1.6
+const LOOK_DOWN := 1.0
+const SIGNED_HANG := LOOK_UP + LOOK_TURN + LOOK_HOLD
 const SIGNED_DOWN := 1.3
-const SIGNED_LEAF := 1.6
-const SIGNED_OUT := 2.2
+const SIGNED_LEAF := 1.5
+const SIGNED_OUT := 2.1
 const SIGNED_HURRY := 0.6
-const SIGNED_HAND_LENS := 27.0
+const SIGNED_HAND_LENS := 36.0
 const SIGNED_LEAF_LENS := 36.0
+## Where his hand is held to be looked at, his elbow's hint and the way his
+## fingers lie (his own frame from his feet: x to his left, y up, z ahead; m
+## on a grown man), and where the camera is: by his right eye, a hand's
+## length out from it.
+const LOOK_AT_HAND := Vector3(-0.2, 1.04, 0.31)
+const LOOK_ELBOW := Vector3(-0.44, 0.95, -0.06)
+const LOOK_FINGERS := Vector3(0.38, 0.06, 0.92)
+const LOOK_CAM := Vector3(-0.42, 1.56, 0.24)
 ## The page, from where he stands: to his right and ahead of him (m). A
 ## step on from his feet: by his boot it was under the foot of the walk's
 ## own picture, and never seen again once the camera had drawn back.
 const LEAF_AT := Vector2(0.62, 1.0)
 const EMBER_SECS := 3.6
-## His right hand hangs with its back to the way he's going, its palm to the
-## camera behind him: for the picture on it his palm is turned in to his leg
-## (SIGNED_PALM, in his own frame: to his left and a little ahead), so the
-## back of it, and the mark, face out to his right and behind; given back to
-## his clip as the picture leaves it. And a small lamp by the camera
-## (SIGNED_LAMP, its light's strength): first light is behind his hand from
-## there, and the mark, once its glow has died, is dark on skin in shade.
+## (the picture of his hand at his side: his palm turned in to his leg,
+## SIGNED_PALM, in his own frame) And a small lamp by the camera
+## (SIGNED_LAMP, its light's strength): first light is ahead of him, and
+## the mark, once its glow has died, is dark on skin in shade.
 const SIGNED_PALM := Vector3(0.9, -0.1, 0.4)
 const SIGNED_LAMP := 0.75
 var _signed_lamp: OmniLight3D
-const LEAF_DARK_AFTER := 2.6
-const LEAF_DARK_SECS := 3.4
+const LEAF_DARK_AFTER := SIGNED_HANG + 0.4
+const LEAF_DARK_SECS := 3.2
 var _signed_k := 0.0
 var _signed_t := 0.0
 var _signed_go := false
 var _leaf: MeshInstance3D
 var _name_mark: Decal
-## (the tests: the mark's on him; the page lies there)
+var _look_mark: Node3D
+var _looking := false
+## How far his hand is up to where it's held, 0..1 (for the camera: a bone
+## asked after between frames is where its clip has it, at his side; his
+## arm's reach is laid on only while the skeleton's being posed).
+var _look_k := 0.0
+## (the tests: the mark's on him; the page lies there; he turned his hand
+## over and looked at it, to the end)
 var name_marked := false
 var leaf_left := false
+var mark_looked := false
 
 func _signed_dawn(away: Vector3) -> void:
 	var rt := away.cross(Vector3.UP)
@@ -7004,24 +7135,53 @@ func _signed_dawn(away: Vector3) -> void:
 	_signed_k = 2.0
 	_signed_t = 0.0
 	_signed_go = false
+	_look_k = 0.0
 
 
-## The white begins to lift: the mark's glow and the name's light start to
-## die, his eyes are on the page, and the picture's clock starts.
+## A direction in his own frame (x to his left, y up, z ahead), in the world.
+func _bram_way(v: Vector3) -> Vector3:
+	var fig := _bram as Figure3D
+	return (fig.global_basis.orthonormalized() * Basis(Vector3.UP, fig._yaw) * v).normalized()
+
+
+## The white begins to lift: his hand starts up, the mark's glow and the
+## name's light start to die, and the picture's clock starts.
 func _signed_begin() -> void:
 	if _signed_k <= 0.0:
 		return
 	_signed_go = true
 	_signed_t = 0.0
-	# (his palm turned in now, not under the white with the rest: the walk
-	# out gives his hand back to his clip as it begins, and that giving back
-	# took this turn with it a moment later)
+	# (his hand moved now, not under the white with the rest: the walk out
+	# gives his hand back to his clip as it begins, and that giving back
+	# took a turn of his palm made there with it a moment later)
 	if _bram is Figure3D:
-		(_bram as Figure3D).palm("right", SIGNED_PALM, 0.05, 0.0, true)
+		var fig := _bram as Figure3D
+		if look_at_mark and fig._skel != null:
+			var st := fig.stature()
+			if is_instance_valid(_look_mark):
+				_look_mark.queue_free()
+			_look_mark = Node3D.new()
+			_look_mark.name = "LookMark"
+			fig.carry(_look_mark, LOOK_AT_HAND * Vector3(1, st, 1))
+			fig.elbow("right", LOOK_ELBOW * st, LOOK_UP)
+			fig._reach("right", _look_mark, LOOK_UP)
+			# (up with his palm up and a little in to him: the hand that held it)
+			fig.palm("right", _bram_way(Vector3(0.14, 1.0, 0.0)), LOOK_UP * 0.8, 0.25, false, _bram_way(LOOK_FINGERS))
+			fig.eyes_on(fig.to_world(LOOK_AT_HAND * Vector3(1, st, 1)))
+			_looking = true
+		else:
+			fig.palm("right", SIGNED_PALM, 0.05, 0.0, true)
 	if is_instance_valid(_name_mark):
 		var tw := create_tween()
-		tw.tween_interval(0.5)
-		tw.tween_method(func(v: float) -> void: NameSign.set_ember(_name_mark, v), 1.0, 0.0, EMBER_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		if _looking:
+			# (whole as his hand comes over and it's first seen, and dying
+			# while he looks at it: begun as his hand came up, it was half
+			# gone before the back of his hand was in the picture)
+			tw.tween_interval(LOOK_UP + LOOK_TURN * 0.7)
+			tw.tween_method(func(v: float) -> void: NameSign.set_ember(_name_mark, v), 1.0, 0.0, LOOK_HOLD + 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		else:
+			tw.tween_interval(0.5)
+			tw.tween_method(func(v: float) -> void: NameSign.set_ember(_name_mark, v), 1.0, 0.0, EMBER_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	if is_instance_valid(_leaf):
 		var lm := _leaf.material_override as ShaderMaterial
 		var lt := create_tween()
@@ -7029,11 +7189,12 @@ func _signed_begin() -> void:
 		lt.tween_method(func(v: float) -> void:
 			if is_instance_valid(_leaf):
 				lm.set_shader_parameter("glow", v), 1.0, 0.0, LEAF_DARK_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		if _bram is Figure3D:
+		if _bram is Figure3D and not _looking:
 			(_bram as Figure3D).eyes_on(_leaf.position)
 
 
-## The picture's clock at first light (_signed_dawn): a frame of it.
+## The picture's clock at first light (_signed_dawn), and his hand turned
+## over as it's looked at: a frame of it.
 func _signed_step(delta: float) -> void:
 	if _skipping or not _out:
 		_signed_end()
@@ -7051,14 +7212,48 @@ func _signed_step(delta: float) -> void:
 	if _vel.length() > 0.08 or _move_target != Vector3.INF:
 		_signed_k = maxf(0.0, _signed_k - delta / SIGNED_HURRY)
 	_signed_k = minf(_signed_k, want)
-	# (his hand his clip's again as the picture leaves it, and his eyes off
-	# the page as it leaves that)
+	if _looking:
+		_look_k = smoothstep(0.0, 1.0, clampf(_signed_t / LOOK_UP, 0.0, 1.0))
+	else:
+		_look_k = move_toward(_look_k, 0.0, delta / LOOK_DOWN)
+	# his hand turned over, once it's up: his palm round from up, in towards
+	# him, to down and a little away, so the back of it is to his face
+	if _looking and _signed_k >= 2.0 and _bram is Figure3D:
+		var u := smoothstep(0.0, 1.0, clampf((_signed_t - LOOK_UP) / LOOK_TURN, 0.0, 1.0))
+		if _signed_t > LOOK_UP:
+			var a := u * PI * 0.94
+			(_bram as Figure3D).palm_to("right", _bram_way(Vector3(sin(a) + 0.14 * (1.0 - u), cos(a), 0.24 * u)), _bram_way(LOOK_FINGERS))
+		if _signed_t > LOOK_UP + LOOK_TURN + LOOK_HOLD * 0.6:
+			mark_looked = true
+	# (his hand his clip's again as the picture leaves it, his eyes to the
+	# page; and off the page as it leaves that)
 	if was >= 2.0 and _signed_k < 2.0 and _bram is Figure3D:
-		(_bram as Figure3D).palm("right", Vector3.ZERO, 0.9)
+		_look_over(LOOK_DOWN if _signed_k > 1.0 else 0.35)
+		if is_instance_valid(_leaf) and _signed_k > 0.0:
+			(_bram as Figure3D).eyes_on(_leaf.position)
 	if was >= 1.0 and _signed_k < 1.0 and _bram is Figure3D:
 		(_bram as Figure3D).eyes_on(null)
 	if _signed_k <= 0.0:
 		_signed_end()
+
+
+## His hand back down to his side (or, as it was, his palm given back to his
+## clip), over `secs`.
+func _look_over(secs: float) -> void:
+	if not is_instance_valid(_bram) or not (_bram is Figure3D):
+		return
+	var fig := _bram as Figure3D
+	fig.palm("right", Vector3.ZERO, secs)
+	if _looking:
+		_looking = false
+		fig._reach("right", null, secs)
+		fig.elbow("right", Vector3.INF, secs)
+		var lm := _look_mark
+		_look_mark = null
+		if is_instance_valid(lm):
+			get_tree().create_timer(secs + 0.1, false).timeout.connect(func() -> void:
+				if is_instance_valid(lm):
+					lm.queue_free())
 
 
 ## The picture at first light over (or cut short): his hand and his eyes his
@@ -7070,7 +7265,7 @@ func _signed_end() -> void:
 		_signed_lamp.queue_free()
 	_signed_lamp = null
 	if _signed_go and is_instance_valid(_bram) and _bram is Figure3D:
-		(_bram as Figure3D).palm("right", Vector3.ZERO, 0.3)
+		_look_over(0.3)
 		if was >= 1.0:
 			(_bram as Figure3D).eyes_on(null)
 	_signed_go = false
@@ -7081,12 +7276,22 @@ func _signed_end() -> void:
 ## stands (`p`), the way he's facing (`f`) and his right (`r`).
 func _signed_keys(p: Vector3, f: Vector3, r: Vector3) -> Array:
 	var hand := p + r * 0.32 + Vector3(0, 0.82, 0)
+	var st := 1.0
 	if _bram is Figure3D and (_bram as Figure3D)._skel != null:
 		var pf := (_bram as Figure3D).palm_frame("right")
 		hand = pf.origin - pf.basis.y.normalized() * NameSign.MARK_BACK
-	var off := (r * 0.85 - f * 0.45 + Vector3(0, 0.12, 0)).normalized()
+		st = (_bram as Figure3D).stature()
+	var on_hand := hand + (r * 0.85 - f * 0.45 + Vector3(0, 0.12, 0)).normalized() * 0.5
+	var lens := 27.0
+	if look_at_mark:
+		# (from by his right eye, down on it: on its way up from his side
+		# to where it's held, _look_k)
+		on_hand = p - r * LOOK_CAM.x + f * LOOK_CAM.z + Vector3(0, LOOK_CAM.y * st, 0)
+		lens = SIGNED_HAND_LENS
+		if _bram is Figure3D:
+			hand = hand.lerp((_bram as Figure3D).to_world(LOOK_AT_HAND * Vector3(1, st, 1)), _look_k)
 	var leaf := _leaf.position if is_instance_valid(_leaf) else p + r * LEAF_AT.x + f * LEAF_AT.y
-	return [hand + off * 0.5, hand, SIGNED_HAND_LENS, leaf - f * 0.62 + r * 0.3 + Vector3(0, 0.6, 0), leaf, SIGNED_LEAF_LENS]
+	return [on_hand, hand, lens, leaf - f * 0.62 + r * 0.3 + Vector3(0, 0.6, 0), leaf, SIGNED_LEAF_LENS]
 
 
 func _first_light(toward: Vector3) -> void:

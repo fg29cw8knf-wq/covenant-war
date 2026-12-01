@@ -87,6 +87,7 @@ var _missed := false          # the tap off the mark has been tried for this mov
 var _miss_failed: Array = []
 ## (14 November, the second pass)
 var _hurry := false
+var _listen := false
 var _open_top := 0.0          # the highest the opening's camera stood over him (m)
 var _open_from := -1.0        # when the wide shot began, and when it was down
 var _open_down := -1.0
@@ -116,6 +117,7 @@ func _ready() -> void:
 	_duel_only = args.has("duel") or _page_only
 	_serpent = args.has("serpent")
 	_hurry = args.has("hurry")
+	_listen = args.has("listen")
 	Haptics.count = 0
 	for a in args:
 		if String(a).begins_with("max="):
@@ -331,7 +333,11 @@ func _process(delta: float) -> void:
 		Input.action_release("move_up")
 	# the lines: read for a moment, then tap
 	var ov := m._ov
-	if ov != null and ov._waiting:
+	# (1 December: "listen" leaves Morrowen's first line to be heard out, not
+	# tapped past: thirteen seconds of it, the walk going on under it. With
+	# "hurry" that's the man who walks from the first second and listens: the
+	# sky must tear for where he is, and the hooded figure be seen.)
+	if ov != null and ov._waiting and not (_listen and not m._line_over):
 		_line_t += delta
 		if _line_t > 1.6:
 			_line_t = 0.0
@@ -577,8 +583,10 @@ func _watch_third_pass() -> void:
 		_once("fin_leaf_c", 1.9)
 		_once("fin_leaf_d", 2.4)
 	if m._out and m._signed_go:
-		_once("dawn_a_his_hand", 1.2)
-		_once("dawn_b_his_hand", 2.3)
+		_once("dawn_a_hand_coming_up", 0.7)
+		_once("dawn_a2_turning", WhiteSky.LOOK_UP + WhiteSky.LOOK_TURN * 0.5)
+		_once("dawn_b_his_hand", WhiteSky.LOOK_UP + WhiteSky.LOOK_TURN + 0.3)
+		_once("dawn_b2_gone_dark", WhiteSky.SIGNED_HANG - 0.15)
 		_once("dawn_c_coming_down", WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN * 0.5)
 		_once("dawn_d_the_page", WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN + 0.3)
 		_once("dawn_e_the_page_dark", WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN + WhiteSky.SIGNED_LEAF - 0.1)
@@ -587,6 +595,14 @@ func _watch_third_pass() -> void:
 	if m.sent_said:
 		_once("sent_a", 1.0)
 		_once("sent_b", 3.6)
+	# (1 December: the sky tearing for where he is; his mark answering the boy's)
+	if m.tore_at >= 0.0:
+		_once("tear_a", 0.6)
+		_once("tear_b", 2.2)
+	if m.mark_answered:
+		_once("answer_a", WhiteSky.ANSWER_UP * 0.6)
+		_once("answer_b", WhiteSky.ANSWER_UP + 0.3)
+		_once("answer_c", WhiteSky.ANSWER_UP + WhiteSky.ANSWER_HOLD + WhiteSky.ANSWER_DOWN * 0.7)
 	# (30 November, evening: the Last Page closes, _page_closes)
 	if m.page_closed:
 		_once("fin_close_a_still", 0.3)
@@ -772,6 +788,22 @@ func _third_pass(skipped: bool) -> bool:
 			print("white_sky_test: Morrowen's line over the walk in (\"%s\"): said %s" % [WhiteSky.SENT_SAY, str(m.sent_said)])
 			if not m.sent_said:
 				fails.append("Morrowen's line over the walk in wasn't said")
+			# (1 December, Gary's "1 yes 2 yes 3 yes": the sky tears at a place
+			# on the walk, so the hooded figure is glimpsed however he walks;
+			# he turns his hand over and looks at the mark; his mark answers
+			# the boy's at the end)
+			print("white_sky_test: the sky tore with him %.1f m from the crater (for where he was: %s); the hooded figure glimpsed on the way %s; he looked at his mark %s; his mark answered the boy's %s" % [
+				m.tore_at, str(m.tore_by_place), str(m.glimpse_seen), str(m.mark_looked), str(m.mark_answered)])
+			if m.tore_at < WhiteSky.GLIMPSE_AT - 6.0:
+				fails.append("the sky tore with him only %.1f m from the crater" % m.tore_at)
+			if _hurry and _listen and not m.tore_by_place:
+				fails.append("walked from the first second with her line heard out, the sky didn't tear for where he was (at %.1f m)" % m.tore_at)
+			if not m.glimpse_seen:
+				fails.append("the hooded figure wasn't glimpsed on the walk in")
+			if WhiteSky.look_at_mark and not _hurry and m.walked_out and not m.mark_looked:
+				fails.append("he didn't turn his hand over and look at the mark at first light")
+			if m.walked_out and m.name_marked and not m.mark_answered:
+				fails.append("his mark didn't answer the boy's at the end of the walk out")
 			print("white_sky_test: %d flashes of the fight before the caption" % m.flashes)
 			if m.flashes != 3:
 				fails.append("the flashes of the fight: %d, not 3" % m.flashes)

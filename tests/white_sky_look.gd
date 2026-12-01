@@ -578,7 +578,11 @@ func _out_view(c: Vector3, hand_only := false, first_only := false) -> void:
 				break
 			if want.call("first_1_white_lifting", st > 0.7):
 				await _key("first_1_white_lifting")
-			if want.call("first_2_his_hand", st > 1.7):
+			if want.call("first_1b_palm_up", st > WhiteSky.LOOK_UP + 0.05):
+				await _key("first_1b_palm_up")
+			if want.call("first_1c_turning", st > WhiteSky.LOOK_UP + WhiteSky.LOOK_TURN * 0.55):
+				await _key("first_1c_turning")
+			if want.call("first_2_his_hand", st > WhiteSky.LOOK_UP + WhiteSky.LOOK_TURN + 0.25):
 				await _key("first_2_his_hand")
 			if want.call("first_3_his_hand_dark", st > WhiteSky.SIGNED_HANG - 0.1):
 				await _key("first_3_his_hand_dark")
@@ -660,6 +664,11 @@ func _out_view(c: Vector3, hand_only := false, first_only := false) -> void:
 			await _key("mark_1_behind_him")
 		if want.call("mark_2_its_light", marking, WhiteSky.MARK_PUSH - 0.2):
 			await _key("mark_2_its_light")
+		# (1 December: his own mark answering it)
+		if want.call("mark_2b_his_answers", m.mark_answered, WhiteSky.ANSWER_UP + 0.2):
+			await _key("mark_2b_his_answers")
+		if want.call("mark_2c_his_dying", m.mark_answered, WhiteSky.ANSWER_UP + WhiteSky.ANSWER_HOLD + WhiteSky.ANSWER_DOWN * 0.6):
+			await _key("mark_2c_his_dying")
 		if want.call("mark_3_closing", marking, WhiteSky.MARK_PUSH + WhiteSky.MARK_DARK * 0.55):
 			await _key("mark_3_closing")
 	Input.action_release("move_up")

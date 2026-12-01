@@ -4117,8 +4117,9 @@ him (a recording of the line, and the music).
   as the white comes. At first light it lies in the snow a step ahead of
   him, to his right (`LEAF_AT`), laid to the snow's own slope, and stays
   there for as long as he's in the bowl: he walks past it on his way out.
-- **First light, as it's seen now** (`_signed_k`, `_signed_keys`,
-  `_signed_step`). As the white lifts the picture is close on the back of
+- **First light, as it was seen that night** (`_signed_k`, `_signed_keys`,
+  `_signed_step`; since 1 December he raises his hand and looks at it: the
+  next section). As the white lifts the picture is close on the back of
   his hand, from behind his right side (the mark, its glow dying); held
   `SIGNED_HANG`, it comes down to the page at his feet, where his name goes
   dark as it's looked at; held there, it draws back and up to the walk's own
@@ -4154,6 +4155,72 @@ came down and lies in the snow, the mark is on his hand, her line was said
 (walked normally and with `hurry`); stills `sign_*`, `fin_leaf_*`, `dawn_*`,
 `sent_*`. `tests/white_sky_look.tscn -- <dir> first` draws first light alone,
 him left standing.
+
+### Gary's three yeses of 1 December (the sky tears at a place, Bram looks at his mark, his mark answers the boy's)
+
+Gary, 1 December, 00:45, to three of the four suggestions made after the
+night's build: "1 yes 2 yes 3 yes". (The fourth, the signed page found in
+the chest twenty years on, wasn't taken.)
+
+- **The sky tears at a place on the walk, not at a time** (`TEAR_AT`,
+  `WhiteSky._open`). It tore when Morrowen's first line had ended, thirteen
+  and a half seconds in. A man who walked from the first second was at the
+  crater's lip by then: the sky opened over the bowl, and the hooded figure
+  in the snow, 22.5 m out, was never seen (nor, since the night before, her
+  second line over it). Now it tears as he comes within `TEAR_AT` (24 m) of
+  the crater, her line going on over it; standing, at her line's end as
+  before. The tear's own three seconds bring him to the glimpse.
+  - **Her two lines can't overlap**, so the second (`SENT_SAY`) waits for
+    the first to end and a breath after it (`SENT_GAP`); the hooded figure
+    stays on past its own hold only for a line that has begun
+    (`_sent_saying`). For the man who never stops, the order is: her first
+    line begins, the sky tears under it, the figure is seen under it and
+    goes, he comes to the lip, and her second line is said over the first
+    sight of the bowl ("what fell that night", on the child). For one who
+    stands and listens, it's as it was the night before: her second line
+    over the figure.
+  - `tests/white_sky_test.tscn -- <dir> 4 hurry listen`: walks from the
+    first frame with her first line heard out, not tapped past (the test
+    taps every line after 1.6 s otherwise, which ends it early and tears
+    the sky by the clock). It fails if the sky didn't tear for where he was
+    or the figure wasn't glimpsed.
+- **He turns his hand over and looks at the mark** (`look_at_mark`,
+  `_signed_begin`, `_signed_step`, `_look_over`; `LOOK_*`). First light was
+  a picture of his hand hanging at his side with its palm turned in. Now,
+  as the white lifts, he brings his right hand up in front of him palm up,
+  the hand that held the page (`LOOK_UP`: his arm's reach to a mark carried
+  in front of his ribs, `Figure3D.carry`, `_reach`, his elbow's hint at his
+  side); turns it over (`LOOK_TURN`: `palm_to` each frame, his palm round
+  from up, in towards him, to down and a little away); and looks at the
+  back of it while the mark's glow dies (`LOOK_HOLD`), his head down to it.
+  Then his hand goes back to his side, his eyes go to the page ahead of
+  him, and the picture comes down to it as before. The picture is from by
+  his right eye, down on his hand, as he sees it (`LOOK_CAM`), his fingers
+  away up the picture. Steered, his hand goes down at once.
+  - **Where the camera looks is worked out, not asked of his bones**: a
+    bone asked after between frames is where its clip has it (his hand at
+    his side); the arm's reach is laid on only while the skeleton's being
+    posed. The first try looked at his hip, his hand at the foot of the
+    picture. `_look_k` follows the reach's own easing instead.
+  - From over his shoulder behind him (the first place tried) his own
+    upper arm was all there was to see.
+- **His mark answers the boy's** (`_mark_answers`, `_answer_now`;
+  `ANSWER_*`). In the last picture, behind him as he stands with the child
+  and the light of the child's mark comes up round him, Morrowen says "He
+  walked out of the Shardlands with the child in his coat, and the child's
+  death in his own name." 4.2 s into that, as she comes to whose name it's
+  in, the mark on his hand takes a coal's glow again, with a small lamp on
+  the same bone that throws a little of it on his coat and the snow; holds;
+  and dies back. His head goes to his hand for the length of it and back to
+  the child. His palm is turned to the way he faces from the start of the
+  picture, so the back of his hand is to the camera. If her line is tapped
+  past before then, it answers as her line goes and the picture waits for
+  it to come up before it closes to black (the first try came under the
+  black). The child's light is cold; his is an ember's.
+
+`tests/white_sky_test.gd` checks all three (stills `tear_*`, `dawn_*`,
+`answer_*`); `tests/white_sky_look.tscn -- <dir> first` and `... out` draw
+first light and the last picture.
 
 ### The Veilfox's veils are heard (29 November)
 
