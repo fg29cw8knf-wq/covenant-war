@@ -24,6 +24,11 @@ func _ready() -> void:
 			every = float(String(a).substr(6))
 		elif String(a) == "tap":
 			tap = true
+		elif String(a) == "woken":
+			# (2 December, evening) woken on the mark as after the memory, the
+			# memory itself not played
+			AshfordP1.test_memory = true
+			AshfordP1.test_no_snow = true
 	DirAccess.make_dir_recursive_absolute(out)
 	Game.new_game("Sprout", "")
 	Game.settings["first_steps"] = 0

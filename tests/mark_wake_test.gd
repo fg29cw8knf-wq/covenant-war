@@ -34,6 +34,14 @@ var _held_gone := false
 var _title := false
 var _wake_t := -1.0
 var _off := -1.0
+var _wander := 0.0
+var _through_off := 0.0
+var _w_cam0 := Vector3.INF
+var _w_mark0 := Vector3.INF
+var _w_head0 := Vector3.INF
+var _w_cam := 0.0
+var _w_mark := 0.0
+var _w_body := 0.0
 var _size_k := -1.0
 var _done := false
 var _taken := {}
@@ -57,6 +65,11 @@ func _ready() -> void:
 			DollArt.test_look = String(a).substr(5)
 	AshfordP1.test_memory = true
 	AshfordP1.mark_wakes = 0
+	if args.has("oldmark"):
+		AshfordP1.mark_out_first = false   # (2 December, evening: the before)
+		AshfordP1.settle_mark = false
+	if args.has("nosettle"):
+		AshfordP1.settle_mark = false
 	if OS.get_cmdline_user_args().has("oldrise"):
 		AshfordP1.rise_arms_down = false   # (19 November: the clip to its end, for the before)
 	world = World.new().setup("ashford", "green")
@@ -152,11 +165,41 @@ func _process(delta: float) -> void:
 		var mi := SealMark.on_hero(world)
 		var view := world.get_viewport().get_visible_rect().size
 		if mi != null and world.cam != null and view.y > 0.0:
-			var px := world.cam.unproject_position(mi.global_position)
+			var at := mi.global_position
+			var px := world.cam.unproject_position(at)
 			_off = (Vector2(px.x / view.x, px.y / view.y) - _held_at).length()
-			var d := world.cam.global_position.distance_to(mi.global_position)
+			var d := world.cam.global_position.distance_to(at)
 			var tall := 2.0 * d * tan(deg_to_rad(world.cam.fov) * 0.5)
 			_size_k = (SealMark.SIZE / tall) / maxf(_held_size, 0.001)
+	if _wake_t >= 0.0 and world.cam != null:
+		# (2 December, evening) while the mark is seen through what lies over
+		# it, the camera stays near square on to it: swung round off its face
+		# it was drawn over his jaw and cheek, as if it had moved there
+		var mi3 := SealMark.on_hero(world)
+		if mi3 != null and mi3.visible:
+			var m3 := mi3.material_override as StandardMaterial3D
+			if m3 != null and m3.no_depth_test and m3.albedo_color.a > 0.05:
+				var to_cam := (world.cam.global_position - mi3.global_position).normalized()
+				_through_off = maxf(_through_off, rad_to_deg(to_cam.angle_to(mi3.global_transform.basis.z.normalized())))
+	if _wake_t >= 0.0 and _t - _wake_t < AshfordP1.MARK_WAKE_HOLD - 0.1:
+		# (and where it is on the picture while the close shot holds: it
+		# mustn't wander off from where it came up)
+		var mi2 := SealMark.on_hero(world)
+		var view2 := world.get_viewport().get_visible_rect().size
+		if mi2 != null and world.cam != null and view2.y > 0.0:
+			var px2 := world.cam.unproject_position(mi2.global_position)
+			_wander = maxf(_wander, (Vector2(px2.x / view2.x, px2.y / view2.y) - _held_at).length())
+			if _w_cam0 == Vector3.INF:
+				_w_cam0 = world.cam.global_position
+				_w_mark0 = mi2.global_position
+				_w_head0 = (world.player_doll as Node3D).global_position if world.player_doll is Node3D else Vector3.ZERO
+			_w_cam = maxf(_w_cam, world.cam.global_position.distance_to(_w_cam0))
+			_w_mark = maxf(_w_mark, mi2.global_position.distance_to(_w_mark0))
+			if OS.get_cmdline_user_args().has("trace") and world.player_doll is Figure3D:
+				var fg := world.player_doll as Figure3D
+				print("TRACE t=%.1f mark %s clip %s pos %.2f/%.2f head %s" % [_t - _wake_t, str((mi2.global_position - _w_mark0) * 100.0), fg._clip, fg.anim.current_animation_position if fg.anim != null else -1.0, fg.anim.current_animation_length if fg.anim != null and fg.anim.current_animation != "" else -1.0, str(fg.bone_pos("Head"))])
+			if world.player_doll is Node3D:
+				_w_body = maxf(_w_body, (world.player_doll as Node3D).global_position.distance_to(_w_head0))
 	if _wake_t >= 0.0:
 		var since := _t - _wake_t
 		# (15 November, evening, Gary: "have camera draw back to show all of
@@ -313,8 +356,14 @@ func _finish() -> void:
 		fails.append("the title wasn't shown")
 	if AshfordP1.mark_wakes != 1:
 		fails.append("the attic opened on the mark %d times" % AshfordP1.mark_wakes)
+	print("mark_wake_test: his mark came up %.3f of the screen from the held one, and wandered at most %.3f from it while the close shot held (the camera moved %.1f cm, the mark %.1f cm, his body %.1f cm)" % [_off, _wander, _w_cam * 100.0, _w_mark * 100.0, _w_body * 100.0])
 	if _off < 0.0 or _off > 0.02:
 		fails.append("his own mark was %.3f of the screen from the held one" % _off)
+	print("mark_wake_test: seen through his collar and the pillow, his mark was at most %.0f degrees off square to the camera" % _through_off)
+	if AshfordP1.mark_out_first and _through_off > 30.0:
+		fails.append("his mark was drawn through what lies over it with the camera %.0f degrees off its face (it slides onto his jaw)" % _through_off)
+	if _wander > 0.04:
+		fails.append("his mark wandered %.3f of the screen while the close shot held" % _wander)
 	if _size_k < 0.8 or _size_k > 1.2:
 		fails.append("his own mark was %.2f of the held one's size" % _size_k)
 	var a := InnRooms.attic(AshfordP1.village(world))

@@ -4705,6 +4705,139 @@ ice); `film_test` reckoning (Morrowen's line said over Tam);
 `mark_wake_test` (PASS); the hooded figure's cards seen close to from
 Bram's side, far off and from behind; the cast's walk sheets read by eye.
 
+### Gary's six notes of 2 December, evening (the stand-off quicker and harder, the duel seen whole, his page in his hand, the child keeps its card, Bram's arms by his sides, the mark in bed)
+
+Gary, 17:38: "Shard hunter takes a while to appear then a while before the
+battle starts make both faster - make it all more dramatic and excited like
+the player was watching a Pokémon battle on tv - do you think it would be good
+to have Bram call out the moves or not?"; "Battle thing we need a more zoomed
+out few so I he player can actually understand what's happening"; "Rather then
+having the paper on the ground after the battle have the card he used to
+summon turn into the paper in his hand with his name on it and him put it
+away"; "Then have the card stay in the baby's hand as Bram walks away"; "Bram
+still walks with his hands out rather then by his side"; "When we see the mark
+on players neck in bed it still moves to a different spot". All six built; the
+question (Bram calling the moves) answered in the chat, nothing built for it.
+
+- **The stand-off, quicker and harder** (`WhiteSky.brisk`, `_bk`; every
+  `*_B` constant beside the one it shortens; false is the before). Nothing
+  cut, every beat quicker: the child in his coat to the hooded figure seen in
+  the lightning 6.4 s (was 11.2: `HUSH_*_B`, `TUCK_WAIT_B`, `RIM_*_B`,
+  `RIM_FLASH_DARK` untouched), and from there to the duel beginning 21.8 s
+  (was 33.2: its forming and walk to the edge, `DEMAND_*_B`, the pack's eyes
+  one every 0.1 s, the cards and the Circle `LEAD_*_B`, the white, the flashes
+  of the fight `FLASH_SLOW_B` 0.8 and `FLASH_GAP_B`, the caption
+  `LATER_SECS_B` 2.5, the duel's opening shot `DUEL_OPEN_SECS_B` 2.2). The
+  hunter's first turn now comes 85.1 s into the memory (99.3). Harder: a crash
+  zoom on it as the lightning shows it (`RIM_ZOOM_FROM` 40 to `RIM_LENS` in
+  `RIM_ZOOM_SECS`, `rim_zoomed`), a shake in the snow's camera
+  (`_cam_shake`, `CAM_SHAKE_DIE`, in `_apply_cam`), a push in on his back for
+  "Not this one." (`NOT_THIS_PUSH`), and the Circle closing as a battle starts
+  (`_circle_closes`: a flash off the snow, a shake, the duel's own opening
+  sting `duel_start`, the ring flaring, the phone's knock; `circle_closed`).
+  `_drift` now takes the camera from any drift already running (`_drift_n`).
+- **The duel seen whole** (`WhiteSky.wide_view`; `BATTLE_WIDE`,
+  `BATTLE_WIDE_L`, `ASK_WIDE`, `_battle_wide`, `_wide_after`,
+  `_gather_from_wide`, `WIDE_AFTER_HIT`, `TURN_HOLD_W`, `GATHER_LENS`,
+  `GATHER_ZOOM`; false is the before). The stills showed the choosing from
+  straight behind him down the Circle's middle (each of his Totems in front of
+  the hound across from it, the Loomwarden over the Warg), and the film
+  between close shots one after another, the Warg's gathering so close it was
+  all fur. Now a battle's wide, high and round to his right, three-quarters
+  on: both rows on a slant, every hound seen between his Totems, him low on
+  the left, the hunter up on the right (worked out with a projection of the
+  field's places first, then rendered). Every turn begins on it, the picture
+  comes back to it a second after a blow lands and after a Totem breaks, the
+  idle wide is it, the choosing is from it with everything lifted clear of his
+  hand of cards, and a hound gathering for a blow is seen from it with the lens
+  closing hard on that hound (who's striking at whom, then the strike's own
+  shots). His own Totems gather seen from behind them across at what they go
+  for. `wides_taken`, `gathers_from_wide` for the tests.
+- **His page in his hand** (`WhiteSky.page_in_hand`, `_make_held_page`,
+  `_page_begin`, `_page_to_coat`, `_page_away`, `_page_xf`, `_on_page`,
+  `PAGE_*`; `NameSign.leaf(size, held)`; false is the page in the snow). No
+  page falls as Orlanthe goes (`_leaf_falls` not started) and none lies in the
+  snow. As the white lifts his hand comes up and turns over as on 1 December
+  (the mark on its back, still glowing), and held out from his fingers is the
+  Last Page's own card, face up to him; its light comes up white and it opens
+  into a page of her book with his name across it, which dies to ink with the
+  mark; then his hand goes down to his coat's pocket at his right hip and the
+  page goes in, as the picture draws back behind him. Three rounds of
+  stills to get there: lying on his palm the card was edge on to his eye (his
+  palm is 70 degrees off it); held from the end of his turned-over hand it
+  faces him; the first page was burned white by its own lamp (`PAGE_FLARE`,
+  `PAGE_LIT` now), and his name stood at its foot under his fingers (the held
+  page has it higher, `held`); the pocket up under his collar (the child's
+  card's) put his hand at his face seen from behind, so it's at his hip.
+  `page_carded`, `page_opened`, `page_stowed`.
+- **The child keeps its card** (`WhiteSky.child_keeps_card`, `_keep_card`,
+  `KEEP_RISE`, `KEEP_HEAT`, `card_kept`; false: he takes it into his coat, as
+  since 18 November). After "Come on then, Sprout." the white goes out of it,
+  the small fist settles a little lower with it, and it's held up in front of
+  his shoulder all the way out.
+- **Bram's arms by his sides** (`Figure3D.arm_ease`, `ARM_EASE`,
+  `ARM_OUT_MAX`, `FORE_OUT_MAX`, `FORE_IN_MAX`, `ARM_TURN_MAX`, `_ease_arm`,
+  `_turn_global`; in `HandEase`; `bram` and now `bram_coat` on `HAND_EASE`
+  too). Measured (`tests/bram_walk_peek.tscn`, which now prints each arm's
+  angle out from his side): his walking clip carries his upper arms 12 to 20
+  degrees out through the whole stride and swings his forearms out again,
+  so his wrists went by 5 to 10 cm outside his shoulders (young Bram's coat
+  model, on the same clip, 13 to 17). Now each free arm's upper arm is drawn
+  in to 8 degrees (its swing forward and back kept) and its forearm turned in
+  about the upper arm's own line (a shoulder's turn, not a sideways bend at
+  the elbow) to between 4 in and 3 out: wrists 2 to 5 cm outside the shoulder.
+  A first try at 6 and 2 brought his hands across the front of his apron and
+  its pouch; hence `FORE_IN_MAX`. `noarms` on the peek is the before.
+- **The mark in bed** (`AshfordP1.settle_mark`, `mark_out_first`,
+  `MARK_OUT_*`, `MARK_DEPTH_AT`). Found by measuring the mark against the
+  waking's fixed camera (`tests/mark_wake_test`: `_wander`): it jumped 2.2 cm
+  in the first tenth of a second, 7% of the screen. The mark is made the first
+  time it's asked for, in `_wake_on_the_mark`, on a bone attachment, and an
+  attachment isn't where its bone is until the skeleton's next pass: the
+  picture was framed on where his neck would be stood up, the mark then went
+  to his neck as he lies, and as the child's mark let go his own was seen
+  somewhere else. Now two frames under the black for it to settle first: it
+  moves 0.3 cm (his breathing) where it moved 2.4. And it goes out while the
+  picture is still square on to it, its depth test back early in the way back,
+  so it can't be drawn over his jaw as the camera swings round (measured: 6
+  degrees off its face at the most while seen through, was 12). Tried and
+  dropped: working out where the mark lies on the skin piece by its own
+  weights (`_lay_on_skin`) came out a constant 2 cm off what's drawn, and
+  framing on the disc in a still put the glow on the mark exactly, so the disc
+  was right and the timing wrong. `BoneAttachment3D.on_skeleton_update()`
+  alone didn't settle it either.
+
+#### Bram calling the moves (his question)
+
+Answered in the chat: yes, but short: the Totem's name and one word, low and
+hard ("Scrivener. Hold." / "Hour. Now."), not the move's name shouted, which
+in this scene (a man protecting a child in the dark, a hunter with no face)
+would read as a cartoon against his "adult, never cheesy" rule. Each would be
+a new line of Bram's for Gary to record in ElevenLabs. The hero calling his
+moves in his own duels later is where the full Pokémon call belongs (a young
+man, an audience, a rival who answers back).
+
+#### What was run
+
+The Mac build's imported files again (the `mac` release's `.pck`, 951 files
+into `.godot`), no import. **Drawing here: use Forward+ on lavapipe, not the
+compatibility renderer.** The Mac's textures are BPTC/S3TC; under
+`opengl3`/`gl_compatibility` on llvmpipe every frame crawled (the duel at a
+still a minute, the walk peek not one still in ten minutes), while
+`VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json ... --rendering-driver vulkan
+--rendering-method forward_plus` drew the walk peek's 25 stills in a minute
+and a half. Ashford drawn (the attic) is killed for memory even with
+`--phone` (7 GB): the mark in bed was measured headless, not drawn.
+`tests/attic_peek.tscn ... woken` (new) wakes him on the mark without playing
+the memory (`AshfordP1.test_no_snow`), for a machine that can draw Ashford.
+
+- `white_sky_test` headless: PASS (it now checks his page and the kept card).
+- `white_sky_look ... first` drawn three times (the page, above), `... out`.
+- `white_sky_test ... 2.0 duel keys page` drawn to the second move (the wide).
+- `bram_walk_peek` for `bram` and `bram_coat`, before and after, drawn.
+- `mark_wake_test` headless, `oldmark` and now: FAIL before (wandered
+  0.069), PASS after (0.010).
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

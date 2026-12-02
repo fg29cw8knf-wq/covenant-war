@@ -1514,7 +1514,13 @@ static func _attic(w: World) -> void:
 	asleep(w)
 	var root: Node3D = a.root
 	Cine.shot(w, root.to_global(Vector3(2.45, 1.6, 1.3)), a.bed + Vector3(0.2, 0.15, 0.0), 46.0)
-	if MEMORY and _memory_wanted(w):
+	if MEMORY and _memory_wanted(w) and test_no_snow:
+		# (tests only: the memory's end as it leaves it, the child's mark held
+		# up on the black, without playing the memory: tests/attic_peek.gd
+		# "woken")
+		SealMark.hold(w, WhiteSky.MARK_AT, WhiteSky.MARK_SIZE)
+		await Cine.caption(w, "Ashford", "The last day of the Age.", 2.4)
+	elif MEMORY and _memory_wanted(w):
 		# The Night of the White Sky (3 November, Gary): twenty years ago in
 		# the Shardlands, Bram finds the child and duels the faceless hunter
 		# for it; Morrowen's line is spoken over its sky. It ends on black.
@@ -1732,6 +1738,8 @@ static func _hand_can(f: Figure3D, side: String, to: Vector3) -> Vector3:
 ## (test_memory: tests/ashford_test.gd plays it; the attic's own stills and
 ## checks start from the attic as they always have).
 static var test_memory := false
+## (tests: the memory's end without the memory, _attic)
+static var test_no_snow := false
 
 
 ## The attic's first picture when the memory has just been played (15
@@ -1762,6 +1770,26 @@ const MARK_WAKE_LENS := 30.0
 const MARK_WAKE_HOLD := 1.9
 const MARK_WAKE_BACK := 3.4
 const MARK_WAKE_WHOLE_HOLD := 0.9
+## (2 December, evening, Gary: "When we see the mark on players neck in bed it
+## still moves to a different spot".) The mark is lit through his collar and
+## the pillow on the close shot (SealMark.through: drawn over whatever lies
+## on it), and it went out over the first 1.5 s of the camera's way back to
+## the whole of him. On that way the camera swings off the mark's face, up
+## and round over the room's side of the bed, and from there what's between
+## it and his neck is his jaw, his cheek and his collar: drawn over them all,
+## the fading mark slid across his jaw as the camera went, as if it had moved
+## off his neck onto his face (the same as 29 November's "the mark is on his
+## cheek", seen then on the old model). Now it goes out while the picture
+## is still square on to it: begun MARK_OUT_LEAD before the camera moves,
+## gone in MARK_OUT_SECS, and drawn behind things again (its depth test
+## back) by MARK_DEPTH_AT of the way. `mark_out_first` false: as it was (the
+## tests' before).
+static var mark_out_first := true
+## (`settle_mark` false: framed before it's on him, as it was: the tests' before)
+static var settle_mark := true
+const MARK_OUT_LEAD := 0.3
+const MARK_OUT_SECS := 0.55
+const MARK_DEPTH_AT := 0.08
 ## The whole of him: the lens, how much of the picture's width he fills
 ## head to foot, and how high over him the camera looks down (degrees).
 const WHOLE_LENS := 44.0
@@ -1772,6 +1800,19 @@ static var whole_shot: Array = []
 
 static func _wake_on_the_mark(w: World, a: Dictionary, root: Node3D, held: SealMark.Held) -> void:
 	var mi := SealMark.on_hero(w)
+	# (2 December, evening, Gary: "When we see the mark on players neck in bed
+	# it still moves to a different spot". The mark is made the first time
+	# it's asked for, here, on a bone attachment, and an attachment isn't
+	# where its bone is until the skeleton's next pass: the picture was
+	# framed on where his neck would be stood up, and a frame later the mark
+	# was 2.2 cm away on his neck as he lies, 7% of the screen off the
+	# child's mark it was put under, and seen to jump there as that one let
+	# go. Now, still under the black, two frames for it to settle on him.)
+	if settle_mark:
+		await w.get_tree().process_frame
+		await w.get_tree().process_frame
+		if not is_instance_valid(w) or not w.is_inside_tree() or mi == null or not is_instance_valid(mi):
+			return
 	mark_wakes += 1
 	# (what lies over it where he sleeps, the pillow or his collar: its light
 	# is seen through)
@@ -1797,10 +1838,19 @@ static func _wake_on_the_mark(w: World, a: Dictionary, root: Node3D, held: SealM
 	await Cine.wait(w, 0.8)
 	if is_instance_valid(held):
 		held.let_go(1.2)
-	await Cine.wait(w, MARK_WAKE_HOLD - 0.8)
+	if mark_out_first:
+		# (2 December, evening) out while the picture is still square on to it
+		await Cine.wait(w, MARK_WAKE_HOLD - 0.8 - MARK_OUT_LEAD)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		SealMark.go_out(w, MARK_OUT_SECS)
+		await Cine.wait(w, MARK_OUT_LEAD)
+	else:
+		await Cine.wait(w, MARK_WAKE_HOLD - 0.8)
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
-	SealMark.go_out(w, MARK_WAKE_BACK * 0.45)
+	if not mark_out_first:
+		SealMark.go_out(w, MARK_WAKE_BACK * 0.45)
 	if not w.music.is_empty():
 		Music.play(w.music, 5.0, true)
 	# drawn back to the whole of him: straight back from the mark first, then
@@ -1828,6 +1878,10 @@ static func _wake_on_the_mark(w: World, a: Dictionary, root: Node3D, held: SealM
 		w.cam.global_transform = Transform3D(Basis.looking_at(fwd, up), pos)
 		w.cam.fov = lerpf(MARK_WAKE_LENS, float(whole[2]), smoothstep(0.0, 1.0, u))
 		Cine.light_shot(w, look)
+		if mark_out_first and u > MARK_DEPTH_AT:
+			# (and whatever's left of it seen only where it isn't behind
+			# something: his jaw, his collar, the pillow)
+			SealMark.through(w, false)
 		if u > 0.3 and not bars_off[0]:
 			bars_off[0] = true
 			ov.bars(false, 0.8), 0.0, 1.0, MARK_WAKE_BACK).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

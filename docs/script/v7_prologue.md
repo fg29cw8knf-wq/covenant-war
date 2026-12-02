@@ -152,7 +152,19 @@ cards, with nothing said about it until that god appears". The god: a new
 one, trying to get into Solmaris's good graces (Gary, 2 December, evening);
 its name, proposed, is in the writers' notes. Nothing is said of it here)**. Bram squares to it and his own come up in answer, a fan of gold
 light by his free hand. A Circle of light draws itself in the snow and the glass
-between them, round from his feet until it closes under the rim.)_
+between them, round from his feet until it closes under the rim, with a flash
+off the snow and a shake, the start of a battle.)_
+
+_(Changed 2 December, evening; Gary: "Shard hunter takes a while to appear then
+a while before the battle starts make both faster - make it all more dramatic
+and excited like the player was watching a Pokémon battle on tv". Nothing is cut:
+each beat is quicker and harder. From the child in his coat to the hunter seen
+in the lightning is about half what it was (11 s to 6 s), and from there to the
+duel's first move about two thirds (33 s to 22 s). The camera snaps in on its
+hood as the lightning shows it, pushes in on Bram's back as he answers it, the
+pack's eyes snap open along the rim one after another, and the Circle closes
+with a flash and the duel's opening sting. The flashes of the fight are less
+slowed; the caption is up long enough to read.)_
 
 _(White. Then, out of the white, three flashes of the fight (new, 15 November;
 Gary: "11 yes"), under a second each with a white flash between: the hunter's
@@ -330,9 +342,11 @@ and the burning was a band of white blots.)**)_
 
 _(Behind Bram: the Circle empty but for Orlanthe in its column of light. She has
 turned back to him (30 November). She goes back up the light, her pages drawn
-back into her book, and the book shuts. One page of it is left: it comes down
-the light towards Bram, swaying, his name across its foot still alight
-(new, 30 November; Gary's "5 yes"). The white comes down out of the light.)_
+back into her book, and the book shuts. The white comes down out of the light.
+**(changed 2 December, evening, Gary: "Rather then having the paper on the
+ground after the battle have the card he used to summon turn into the paper in
+his hand with his name on it and him put it away": until then one page of her
+book came down the light towards Bram and lay in the snow at first light.)**)_
 
 [GAME] Each of the three waits for the player; nothing else moves the duel on, and
 nothing the player can do loses it. Every move of the duel is written out and
@@ -362,12 +376,16 @@ down under it until it fades (2 December, "1 yes").)_
 _(new, 30 November and 1 December; Gary's "2 yes" each time: "a small dark mark
 on Bram's hand at first light, where his name was taken; older Bram has it", and
 "Bram turns his hand over and looks at the mark as the white lifts".) He brings
-his right hand up in front of him, the hand that held the page, palm up and in
-to him, his fingers loosely curled; turns it over, and there on the back of it is
-a small mark, a coil struck through, glowing like a coal; he looks at it while
-the glow dies to the dark thing it is (2 December: his hand as a hand rests, and
-turned the way a wrist turns). His eyes go to the page lying in the snow a step
-ahead of him, his name across its foot going dark as he looks.)_
+his right hand up in front of him, palm up and in to him, his fingers loosely
+curled; turns it over, and there on the back of it is a small mark, a coil struck
+through, glowing like a coal. Held out from his fingers is the card he signed and
+called her with, the Last Page's painting face up to him. Its light comes up
+white through it and it opens out into a page of her book, bigger than the card
+was, his name across it in the light it was written in. He looks at it while his
+name and the mark on his hand both die to ink. Then he puts it away: his hand
+goes down to his coat's pocket at his right hip and the page goes in, out of
+sight, as the picture draws back behind him. (Changed 2 December, evening: the
+page used to lie in the snow a step ahead of him.))_
 
 [GAME] The player is Bram again, free to walk, a little slower than he came: up
 out of the crater towards the light, his prints the one line in the new snow.
@@ -404,15 +422,13 @@ Bram's head comes round to it; the side of his face is seen.)_
 up in its fist):** "Come on then, Sprout."
 
 _(The first time the name is heard: twenty years on the hero says "Bram still
-calls me Sprout." It's said over the walk and waits for nothing. Then Bram
-takes the card (changed 18 November, Gary: "it just dissapears rather then Bram
-taking it"): the small hand brings it in towards him, his right hand comes
-across and takes it by its edge, and the white goes out of it under his
-fingers: an ordinary card again. The small fingers let go and the small hand
-goes back down into the blanket. He lays the card on the bundle, slips it in
-under the blanket's edge and draws the blanket over it: it stays with the
-child. The white card itself comes down to the hero at midnight, twenty years
-later.)_
+calls me Sprout." It's said over the walk and waits for nothing. The white goes out of the card:
+an ordinary card again. The child keeps it: the small fist settles a little
+lower with it, held up in front of Bram's shoulder, and it stays there all the
+way out of the Shardlands, its light on his coat (changed 2 December, evening,
+Gary: "Then have the card stay in the baby's hand as Bram walks away"; from 18
+November until then Bram took it from the small hand and put it away). The white
+card itself comes down to the hero at midnight, twenty years later.)_
 
 _(Past the crater the walk is over. From behind the rim where the hunter
 burned: it is standing there again, whole, on its own scorch, ash still

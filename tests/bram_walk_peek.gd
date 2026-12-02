@@ -22,11 +22,16 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	get_window().size = Vector2i(640, 720)
 	Figure3D.hand_ease = not ("noease" in a)
+	Figure3D.arm_ease = not ("noarms" in a)
 	_run.call_deferred()
 
 
 func _shot(nm: String) -> void:
 	await get_tree().process_frame
+	# (headless: the numbers only, no stills)
+	if DisplayServer.get_name() == "headless":
+		await get_tree().process_frame
+		return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(out + "/" + nm + ".png")
 
@@ -56,8 +61,16 @@ func _measure() -> void:
 		# the palm's way against "in to his leg" (right hand: to his left)
 		var inward := -rt if side == "right" else rt
 		var pn := pf.basis.y.normalized()
-		s += "%s: palm %3.0f deg off in-to-his-leg (fwd %.2f up %.2f in %.2f), wrist bent %2.0f, %4.1f cm out from his hips' middle, %5.1f cm ahead; " % [
-			side, rad_to_deg(pn.angle_to(inward)), pn.dot(fw), pn.y, pn.dot(inward), rad_to_deg(fore.angle_to(pf.basis.z.normalized())),
+		# (2 December, evening) how far out from his side his upper arm and
+		# his forearm stand (degrees: + out, - in across him)
+		var outw := rt if side == "right" else -rt
+		var sh := xf * sk.get_bone_global_pose(sk.find_bone(pre + "Arm")).origin
+		var up_dir := (elbow - sh).normalized()
+		var arm_out := rad_to_deg(asin(clampf(up_dir.dot(outw), -1.0, 1.0)))
+		var fore_out := rad_to_deg(asin(clampf(fore.dot(outw), -1.0, 1.0)))
+		var sh_out := (sh - hips).dot(outw)
+		s += "%s: arm out %4.1f deg, forearm out %4.1f deg, wrist %4.1f cm outside his shoulder; palm %3.0f deg off in-to-his-leg (fwd %.2f up %.2f in %.2f), wrist bent %2.0f, %4.1f cm out from his hips' middle, %5.1f cm ahead; " % [
+			side, arm_out, fore_out, (out_side - sh_out) * 100.0, rad_to_deg(pn.angle_to(inward)), pn.dot(fw), pn.y, pn.dot(inward), rad_to_deg(fore.angle_to(pf.basis.z.normalized())),
 			out_side * 100.0, (wrist - hips).dot(fw) * 100.0]
 	_lines.append(s)
 

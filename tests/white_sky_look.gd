@@ -633,6 +633,33 @@ func _out_view(c: Vector3, hand_only := false, first_only := false) -> void:
 			var all := WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN + WhiteSky.SIGNED_LEAF + WhiteSky.SIGNED_OUT
 			if _tt > 40.0:
 				break
+			if m._paging or m.page_stowed:
+				# (2 December, evening: the card he called her with turning into
+				# his page in his hand, and put away in his coat)
+				if want.call("page_1_hand_up", st > WhiteSky.LOOK_UP - 0.15):
+					await _key("page_1_hand_up")
+				if want.call("page_2_turned_over", st > WhiteSky.LOOK_UP + WhiteSky.LOOK_TURN + 0.1):
+					await _key("page_2_turned_over")
+				if want.call("page_3_white", st > WhiteSky.PAGE_T_OPEN + WhiteSky.PAGE_CARD_SECS * WhiteSky.PAGE_WHITE_AT - 0.05):
+					await _key("page_3_white")
+				if want.call("page_4_opening", st > WhiteSky.PAGE_T_OPEN + WhiteSky.PAGE_CARD_SECS * 0.72):
+					await _key("page_4_opening")
+				if want.call("page_5_his_page", st > WhiteSky.PAGE_T_CARD + 0.2):
+					await _key("page_5_his_page")
+				if want.call("page_6_name_dark", st > WhiteSky.PAGE_T_AWAY - 0.1):
+					await _key("page_6_name_dark")
+				if want.call("page_7_to_coat", st > WhiteSky.PAGE_T_AWAY + WhiteSky.POCKET_ACROSS * 0.6):
+					await _key("page_7_to_coat")
+				if want.call("page_8_going_in", st > WhiteSky.PAGE_T_AWAY + WhiteSky.POCKET_ACROSS + WhiteSky.POCKET_SLIDE * 0.5):
+					await _key("page_8_going_in")
+				if want.call("page_9_pat", st > WhiteSky.PAGE_T_AWAY + WhiteSky.POCKET_ACROSS + WhiteSky.POCKET_SLIDE + 0.15):
+					await _key("page_9_pat")
+				if want.call("page_10_drawing_back", st > WhiteSky.PAGE_T_AWAY + WhiteSky.SIGNED_OUT * 0.8):
+					await _key("page_10_drawing_back")
+				if want.call("page_11_the_walk", got.has("page_10_drawing_back") and m._signed_k <= 0.0, 0.5):
+					await _key("page_11_the_walk")
+					break
+				continue
 			if want.call("first_1_white_lifting", st > 0.7):
 				await _key("first_1_white_lifting")
 			if want.call("first_1b_palm_up", st > WhiteSky.LOOK_UP + 0.05):
@@ -693,6 +720,13 @@ func _out_view(c: Vector3, hand_only := false, first_only := false) -> void:
 			await _key("hand_3c_white")
 		if want.call("hand_4_come_on_then", m.out_line_said and m._ov.passing, 0.9):
 			await _key("hand_4_come_on_then")
+		# (2 December, evening: the child keeps its card as he walks on)
+		if want.call("hand_5_kept", m.card_kept and m._hand_k < 0.05, 0.4):
+			await _key("hand_5_kept")
+			if hand_only:
+				break
+		if want.call("hand_6_kept_walking", m.card_kept and m._hand_k < 0.01 and m._crater_dist() > 7.5, 0.2):
+			await _key("hand_6_kept_walking")
 		# (18 November: Bram takes it from the small fist, brings it down onto
 		# the bundle and in under the blanket)
 		if want.call("hand_5_his_hand_on_it", m.tucking and not m.card_taken, WhiteSky.TAKE_UP + 0.1):

@@ -664,7 +664,16 @@ func _watch_third_pass() -> void:
 		_once("fin_leaf_b", 1.4)
 		_once("fin_leaf_c", 1.9)
 		_once("fin_leaf_d", 2.4)
-	if m._out and m._signed_go:
+	if m._out and m._signed_go and m._paging:
+		_once("dawn_p1_hand_up", WhiteSky.LOOK_UP - 0.1)
+		_once("dawn_p2_turned_over", WhiteSky.LOOK_UP + WhiteSky.LOOK_TURN + 0.1)
+		_once("dawn_p3_card_white", WhiteSky.PAGE_T_OPEN + WhiteSky.PAGE_CARD_SECS * WhiteSky.PAGE_WHITE_AT - 0.05)
+		_once("dawn_p4_page_opening", WhiteSky.PAGE_T_OPEN + WhiteSky.PAGE_CARD_SECS * 0.7)
+		_once("dawn_p5_his_page", WhiteSky.PAGE_T_CARD + 0.3)
+		_once("dawn_p6_name_dark", WhiteSky.PAGE_T_AWAY - 0.1)
+		_once("dawn_p7_to_his_coat", WhiteSky.PAGE_T_AWAY + WhiteSky.POCKET_ACROSS * 0.7)
+		_once("dawn_p8_in", WhiteSky.PAGE_T_AWAY + WhiteSky.POCKET_ACROSS + WhiteSky.POCKET_SLIDE * 0.6)
+	elif m._out and m._signed_go:
 		_once("dawn_a_hand_coming_up", 0.7)
 		_once("dawn_a2_turning", WhiteSky.LOOK_UP + WhiteSky.LOOK_TURN * 0.5)
 		_once("dawn_b_his_hand", WhiteSky.LOOK_UP + WhiteSky.LOOK_TURN + 0.3)
@@ -763,10 +772,23 @@ func _third_pass(skipped: bool) -> bool:
 			m.sign_begun, m.sign_let_go, str(m.signed), str(m.leaf_fell), str(m.leaf_left), str(m.name_marked), str(m.after_music), str(Music.has("white_sky_after"))])
 		if WhiteSky.hold_to_sign and (m.sign_begun < 1 or not m.signed):
 			fails.append("the Last Page wasn't signed (begun %d, signed %s)" % [m.sign_begun, str(m.signed)])
-		if not m.leaf_fell:
-			fails.append("no page came down as Orlanthe went")
-		if m.walked_out and not m.leaf_left:
-			fails.append("no page lay in the snow at first light")
+		if WhiteSky.page_in_hand:
+			# (2 December, evening, Gary: the card he called her with turns
+			# into the page in his hand, and he puts it away; nothing falls or
+			# lies in the snow. And the child keeps its card as he walks away.)
+			print("white_sky_test: his own page: the card in his hand %s, opened into the page %s, put away %s; nothing fell %s, nothing in the snow %s; the child kept its card %s (taken %s)" % [
+				str(m.page_carded), str(m.page_opened), str(m.page_stowed), str(not m.leaf_fell), str(not m.leaf_left), str(m.card_kept), str(m.card_taken)])
+			if m.walked_out and not (m.page_carded and m.page_opened and m.page_stowed):
+				fails.append("the card in his hand didn't open into his page and go into his coat (card %s, opened %s, away %s)" % [str(m.page_carded), str(m.page_opened), str(m.page_stowed)])
+			if m.leaf_fell or m.leaf_left:
+				fails.append("a page came down or lay in the snow (fell %s, lies %s)" % [str(m.leaf_fell), str(m.leaf_left)])
+		else:
+			if not m.leaf_fell:
+				fails.append("no page came down as Orlanthe went")
+			if m.walked_out and not m.leaf_left:
+				fails.append("no page lay in the snow at first light")
+		if WhiteSky.child_keeps_card and m.hand_caught and (not m.card_kept or m.card_taken):
+			fails.append("the child didn't keep its card (kept %s, taken %s)" % [str(m.card_kept), str(m.card_taken)])
 		if m.walked_out and not m.name_marked:
 			fails.append("the mark wasn't on Bram's hand at first light")
 		if Music.has("white_sky_after") and not m.after_music:

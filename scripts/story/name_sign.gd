@@ -54,6 +54,8 @@ static var _mark_tex: ImageTexture
 static var _mark_glow: ImageTexture
 static var _leaf_paper: ImageTexture
 static var _leaf_ink: ImageTexture
+static var _held_paper: ImageTexture
+static var _held_ink: ImageTexture
 static var _leaf_sh: Shader
 
 
@@ -228,7 +230,11 @@ static func set_ember(d: Decal, ember: float) -> void:
 ## of the page is there at all; `lit`: how much the paper shines by itself
 ## (next to nothing lying in the snow, where the dawn lights it; most of
 ## its own colour coming down her light at night, as her other pages are).
-static func leaf(size := Vector2(0.25, 0.35)) -> MeshInstance3D:
+## `held` (2 December, evening): the page as he holds it at first light, by
+## its foot between his fingers: his name stands a little above the middle
+## of it (where his fingers don't cover it) and the page's own writing above
+## that, the foot of it bare.
+static func leaf(size := Vector2(0.25, 0.35), held := false) -> MeshInstance3D:
 	if _leaf_sh == null:
 		_leaf_sh = Shader.new()
 		_leaf_sh.code = """shader_type spatial;
@@ -251,34 +257,46 @@ void fragment() {
 }
 """
 	if _leaf_paper == null:
-		var w := 96
-		var h := 134
-		var img := Image.create(w, h, true, Image.FORMAT_RGB8)
-		for y in h:
-			for x in w:
-				var edge := minf(minf(x, w - 1 - x), minf(y, h - 1 - y)) / 9.0
-				var v := 0.8 + 0.2 * clampf(edge, 0.0, 1.0)
-				# (the page's own lines of writing, ragged at their ends, down
-				# to where his name stands)
-				if y > 14 and y < int(h * 0.56) and (y % 9) < 2 and x > 11 and x < w - 12 - ((y * 13) % 17):
-					v *= 0.66
-				img.set_pixel(x, y, Color(v, v * 0.985, v * 0.95))
-		img.generate_mipmaps()
-		_leaf_paper = ImageTexture.create_from_image(img)
-		var iw := 192
-		var ih := 268
-		var ink := _inked([line()], BOX, iw, ih, Rect2(iw * 0.08, ih * 0.62, iw * 0.84, ih * 0.26), 3.2)
-		var im := Image.create_from_data(iw, ih, false, Image.FORMAT_L8, ink)
-		im.generate_mipmaps()
-		_leaf_ink = ImageTexture.create_from_image(im)
+		_leaf_paper = _paper(0.56)
+		_leaf_ink = _ink(0.62)
+	if held and _held_paper == null:
+		_held_paper = _paper(0.36)
+		_held_ink = _ink(0.4)
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = size
 	mi.mesh = q
 	var m := ShaderMaterial.new()
 	m.shader = _leaf_sh
-	m.set_shader_parameter("paper", _leaf_paper)
-	m.set_shader_parameter("ink", _leaf_ink)
+	m.set_shader_parameter("paper", _held_paper if held else _leaf_paper)
+	m.set_shader_parameter("ink", _held_ink if held else _leaf_ink)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
+
+
+## The page's paper: its own lines of writing, ragged at their ends, down to
+## `lines_to` of its height (where his name stands).
+static func _paper(lines_to: float) -> ImageTexture:
+	var w := 96
+	var h := 134
+	var img := Image.create(w, h, true, Image.FORMAT_RGB8)
+	for y in h:
+		for x in w:
+			var edge := minf(minf(x, w - 1 - x), minf(y, h - 1 - y)) / 9.0
+			var v := 0.8 + 0.2 * clampf(edge, 0.0, 1.0)
+			if y > 14 and y < int(h * lines_to) and (y % 9) < 2 and x > 11 and x < w - 12 - ((y * 13) % 17):
+				v *= 0.66
+			img.set_pixel(x, y, Color(v, v * 0.985, v * 0.95))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+## His name across the page, its top `top` of the way down it.
+static func _ink(top: float) -> ImageTexture:
+	var iw := 192
+	var ih := 268
+	var ink := _inked([line()], BOX, iw, ih, Rect2(iw * 0.08, ih * top, iw * 0.84, ih * 0.26), 3.2)
+	var im := Image.create_from_data(iw, ih, false, Image.FORMAT_L8, ink)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)

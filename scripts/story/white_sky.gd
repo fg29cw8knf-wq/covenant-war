@@ -1271,17 +1271,17 @@ func _crater() -> void:
 	Music.duck(TUNE_SECS, 15.0)
 	tune_played += 1
 	# (19 November: a breath on the child in his arms before he speaks)
-	await _wait(HUSH_BEFORE)
+	await _wait(_bk(HUSH_BEFORE, HUSH_BEFORE_B))
 	await _say(HUSH)
 	# (19 November) and the child answers him: a small coo, so it's plain who
 	# he said it to
 	if not _skipping:
 		_snd("baby_coo", randf_range(0.97, 1.03), HAND_COO_DB)
 		coo_played += 1
-	await _wait(HUSH_AFTER)
+	await _wait(_bk(HUSH_AFTER, HUSH_AFTER_B))
 	# into his coat, held in his left arm from here on
 	_tuck()
-	await _wait(1.3)
+	await _wait(_bk(1.3, TUCK_WAIT_B))
 
 
 ## (19 November, Gary: "the whole prologue feels rushed") the moment on the
@@ -1289,6 +1289,32 @@ func _crater() -> void:
 ## child's coo heard, before it goes into his coat.
 const HUSH_BEFORE := 1.1
 const HUSH_AFTER := 0.9
+
+## (2 December, evening, Gary: "Shard hunter takes a while to appear then a
+## while before the battle starts make both faster - make it all more
+## dramatic and excited like the player was watching a Pokémon battle on
+## tv".) From the child in his coat to the hooded figure seen in the
+## lightning was 7.3 s; from there to the duel's first move about 30 s. Both
+## are about half now, and nothing is cut: every beat is still there, each
+## played quicker and harder, the way a battle on television cuts. The
+## child's moment (HUSH_*_B) a little shorter, the wait after the tuck
+## (TUCK_WAIT_B); the stillness and the howl (RIM_*_B); the dark after the
+## lightning; its forming and its walk to the edge; its reach for the child
+## and his turning away; the pack's eyes snapping open along the rim one
+## after another; the cards and the Circle; the flashes of the fight (not
+## slowed so much); the caption; the duel's opening shot. And harder: a
+## crash zoom on it as the lightning shows it (RIM_ZOOM), the thunder in the
+## picture (a shake), a push in on his back as he answers it, and the Circle
+## closing with a flash, a shake and the duel's own opening sting
+## (_circle_closes). `brisk` false: as it was (the tests' before).
+static var brisk := true
+const HUSH_BEFORE_B := 0.7
+const HUSH_AFTER_B := 0.5
+const TUCK_WAIT_B := 0.45
+
+## The brisk value, or as it was.
+static func _bk(was: float, now: float) -> float:
+	return now if brisk else was
 
 
 ## High over his left shoulder, steeply down at the child held in his left
@@ -1366,22 +1392,51 @@ const RIM_LENS := 26.0
 const RIM_LIGHT := 1.1
 var _hunter_light: OmniLight3D
 var _crater_k := 1.0   # the crater's light, 0..1 of its own
+## (2 December, evening: brisk) the same beats, quicker: the stillness, the
+## howl and his head coming up to it, the forming, the walk to the edge, and
+## the first wait on the child before the wide.
+const RIM_HUSH_B := 1.5
+const RIM_SOUND_B := 1.3
+const RIM_HEAD_UP_B := 0.4
+const RIM_FORM_HALF_B := 0.5
+const RIM_FORM_B := 0.4
+const RIM_STEP_B := 0.85
+const RIM_FIRST_B := 0.3
+## (brisk) the crash zoom as the lightning shows it: the close shot comes in
+## on its hood from this lens to RIM_LENS in RIM_ZOOM_SECS, hard, the way a
+## battle on television snaps in on the rival as it's first seen; and the
+## thunder shakes the picture (RIM_SHAKE).
+const RIM_ZOOM_FROM := 40.0
+## (brisk) how far in towards what it looks at the camera comes on his "Not
+## this one." (of the way), and over how long.
+const NOT_THIS_PUSH := 0.22
+const NOT_THIS_PUSH_SECS := 1.4
+const RIM_ZOOM_SECS := 0.28
+const RIM_SHAKE := 0.05
+var rim_zoomed := false
 
 func _the_hunter() -> void:
 	var rim := CRATER + _ad * RIM_AT
 	var rt := _ad.cross(Vector3.UP)
 	var b := _bram.position
+	var hush := _bk(RIM_HUSH, RIM_HUSH_B)
+	var sound := _bk(RIM_SOUND, RIM_SOUND_B)
+	var head_up := _bk(RIM_HEAD_UP, RIM_HEAD_UP_B)
+	var form_half := _bk(RIM_FORM_HALF, RIM_FORM_HALF_B)
+	var form_secs := _bk(RIM_FORM, RIM_FORM_B)
+	var step := _bk(RIM_STEP, RIM_STEP_B)
+	var first := _bk(1.2, RIM_FIRST_B)
 	# the stillness: the child quiet in the high shot a moment longer, as the
 	# storm falls away round them
-	_wind_to(WIND_HUSH_DB - 4.0, RIM_HUSH)
+	_wind_to(WIND_HUSH_DB - 4.0, hush)
 	_raining = false
-	_storm_to(0.15, 0.12, RIM_HUSH)
-	create_tween().tween_property(self, "_crater_k", 0.32, RIM_HUSH).set_trans(Tween.TRANS_SINE)
-	Music.duck(RIM_HUSH + RIM_SOUND + RIM_FORM_HALF + RIM_FORM + RIM_STEP + 1.5, 12.0)
+	_storm_to(0.15, 0.12, hush)
+	create_tween().tween_property(self, "_crater_k", 0.32, hush).set_trans(Tween.TRANS_SINE)
+	Music.duck(hush + sound + form_half + form_secs + step + 1.5, 12.0)
 	# his eyes on the child in his coat (so his head coming up reads)
 	if _bram is Figure3D and is_instance_valid(_baby):
 		(_bram as Figure3D).eyes_on(_baby.global_position)
-	await _wait(1.2)
+	await _wait(first)
 	if _skipping:
 		return
 	# wide and low behind him: small in the bottom of the bowl, the empty
@@ -1399,16 +1454,16 @@ func _the_hunter() -> void:
 	var mid0 := b + _ad * 1.4 + Vector3(0, 1.9, 0)
 	var mid1 := b + _ad * 2.2 + Vector3(0, 2.2, 0)
 	_shot(w0, mid0, 46.0)
-	_drift(w0, w1, mid0, mid1, RIM_HUSH + RIM_SOUND + 1.0)
-	await _wait(RIM_HUSH - 1.2)
+	_drift(w0, w1, mid0, mid1, hush + sound + 1.0)
+	await _wait(hush - first)
 	if _skipping:
 		return
 	# a sound up there in the dark; his head comes up to the rim
 	_far_howl()
-	await _wait(RIM_HEAD_UP)
+	await _wait(head_up)
 	if _bram is Figure3D:
 		(_bram as Figure3D).eyes_on(rim_look + Vector3(0, 0.9, 0))
-	await _wait(RIM_SOUND - RIM_HEAD_UP)
+	await _wait(sound - head_up)
 	if _skipping:
 		return
 	# (14 November) lightning out beyond the rim: for the length of the flash
@@ -1430,30 +1485,43 @@ func _the_hunter() -> void:
 	# the cold light on it comes up (dark on the dark sky, it was all but
 	# lost at that distance)
 	_hunter_cold_light()
-	create_tween().tween_property(_hunter_light, "light_energy", RIM_LIGHT, RIM_FORM_HALF + RIM_FORM)
+	create_tween().tween_property(_hunter_light, "light_energy", RIM_LIGHT, form_half + form_secs)
 	# low behind his right shoulder, up at the rim on a long lens (he's a
 	# shoulder in the corner of it)
 	# (more nearly behind him than the old 0.9 m aside: on the long lens, with
 	# his head up, the edge of his cheek showed past his hair)
 	var c0 := b - _ad * 2.6 + rt * 0.6 + Vector3(0, 1.0, 0)
 	var c1 := b - _ad * 2.0 + rt * 0.45 + Vector3(0, 1.2, 0)
-	_shot(c0, form + Vector3(0, 1.8, 0), RIM_LENS)
-	await _wait(RIM_FORM_HALF)
+	if brisk:
+		# (brisk) snapped in on it: the lens closing hard on its hood, the
+		# thunder still in the picture
+		_shot(c0, form + Vector3(0, 1.8, 0), RIM_ZOOM_FROM)
+		create_tween().tween_property(_cam, "fov", RIM_LENS, RIM_ZOOM_SECS).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		_cam_shake = maxf(_cam_shake, RIM_SHAKE)
+		rim_zoomed = true
+	else:
+		_shot(c0, form + Vector3(0, 1.8, 0), RIM_LENS)
+	await _wait(form_half)
 	if _skipping:
 		return
-	await _wait(RIM_FORM)
+	await _wait(form_secs)
 	if _skipping:
 		return
 	# it walks to the edge, slowly, and stops, looking down at him
 	rim.y = height(rim.x, rim.z)
-	_hunter.walk_to(rim, RIM_STEP)
-	_drift(c0, c1, form + Vector3(0, 1.8, 0), rim + Vector3(0, 1.9, 0), RIM_STEP + 4.0)
-	await _wait(RIM_STEP + 0.4)   # (was + 0.6: STANDOFF)
+	_hunter.walk_to(rim, step)
+	_drift(c0, c1, form + Vector3(0, 1.8, 0), rim + Vector3(0, 1.9, 0), step + _bk(4.0, 2.0))
+	await _wait(step + _bk(0.4, 0.15))   # (was + 0.6: STANDOFF)
 	_hunter.look_at_dir(_bram.position - _hunter.position)
 	# (14 November, evening) what it has come for, before his answer to it
 	await _the_demand(rim, b, rt)
 	if _skipping:
 		return
+	if brisk:
+		# (brisk) in on his back as he answers it
+		var to := _cam_pos.lerp(_cam_look, NOT_THIS_PUSH)
+		to.y = maxf(to.y, height(to.x, to.z) + 0.5)
+		_drift(_cam_pos, to, _cam_look, _cam_look, NOT_THIS_PUSH_SECS)
 	await _say(NOT_THIS)
 	if _skipping:
 		return
@@ -1468,7 +1536,7 @@ func _the_hunter() -> void:
 	if _skipping:
 		return
 	var fl := create_tween()
-	fl.tween_property(_white, "modulate:a", 1.0, 0.5)
+	fl.tween_property(_white, "modulate:a", 1.0, _bk(0.5, 0.25))
 	await fl.finished
 
 
@@ -1498,6 +1566,9 @@ const RIM_FLASH_SECS := 0.8
 const RIM_FLASH_DARK := 1.4   # (19 November: was 0.9)
 const RIM_EYES := 4
 const RIM_EYES_EVERY := 0.25   # (30 November, evening: was 0.3, STANDOFF)
+## (2 December, evening: brisk) snapping open along the rim, one pair hard on
+## the last
+const RIM_EYES_EVERY_B := 0.1
 ## (Their glow's width, m: bigger than an eye, to be seen as eyes from the
 ## bottom of the bowl on a phone; and how far open, of round: narrowed, they
 ## read as eyes, where round and big they were a row of lamps.)
@@ -1627,9 +1698,10 @@ func _rim_pack(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	e0.y = maxf(e0.y, height(e0.x, e0.z) + 0.5)
 	e1.y = maxf(e1.y, height(e1.x, e1.z) + 0.5)
 	var look := Vector3(rim.x, height(rim.x, rim.z) + 0.9, rim.z)
+	var every := _bk(RIM_EYES_EVERY, RIM_EYES_EVERY_B)
 	_shot(e0, look, RIM_EYES_LENS)
-	_drift(e0, e1, look, look + Vector3(0, 0.3, 0), RIM_EYES * RIM_EYES_EVERY * 2.0 + 3.5)
-	await _wait(0.45)
+	_drift(e0, e1, look, look + Vector3(0, 0.3, 0), RIM_EYES * every * 2.0 + _bk(3.5, 1.6))
+	await _wait(_bk(0.45, 0.15))
 	var base := atan2(_ad.x, _ad.z)
 	for i in RIM_EYES:
 		for sgn in [-1.0, 1.0]:
@@ -1642,8 +1714,8 @@ func _rim_pack(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 			rim_eyes += 1
 			if rim_eyes % 4 == 2:
 				_snd("cry_hound", _rng.randf_range(0.5, 0.62), -15.0)   # (low in a throat, off in the dark)
-			await _wait(RIM_EYES_EVERY * _rng.randf_range(0.7, 1.3))
-	await _wait(0.65)
+			await _wait(every * _rng.randf_range(0.7, 1.3))
+	await _wait(_bk(0.65, 0.3))
 
 
 ## What comes before "Not this one." (14 November, evening; Gary: "need
@@ -1666,6 +1738,10 @@ func _rim_pack(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 const DEMAND_REACH := 2.0
 const DEMAND_HOLD := 1.9
 const DEMAND_TURN := 0.9
+## (2 December, evening: brisk) its reach, held, and his turning away
+const DEMAND_REACH_B := 1.15
+const DEMAND_HOLD_B := 1.15
+const DEMAND_TURN_B := 0.6
 const DEMAND_GLOW := 2.6
 ## How bright the mark's light stands round his outline, seen from behind
 ## (most of the sheet is behind his back: what shows is its soft edge).
@@ -1690,9 +1766,12 @@ func _the_demand(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	p0.y = maxf(p0.y, height(p0.x, p0.z) + 1.0)
 	p1.y = maxf(p1.y, height(p1.x, p1.z) + 1.0)
 	var arm_at := hp + Vector3(0, 1.72 * _hunter.scale.y, 0) - _ad * 0.45
+	var reach := _bk(DEMAND_REACH, DEMAND_REACH_B)
+	var hold := _bk(DEMAND_HOLD, DEMAND_HOLD_B)
+	var turn := _bk(DEMAND_TURN, DEMAND_TURN_B)
 	_shot(p0, arm_at, 30.0)
-	_drift(p0, p1, arm_at, arm_at, DEMAND_REACH + 1.0)
-	await _wait(0.3)
+	_drift(p0, p1, arm_at, arm_at, reach + 1.0)
+	await _wait(_bk(0.3, 0.1))
 	# (28 November: Gary said yes to "summon" here, but it puts both arms
 	# over the head, and its robe, skinned to its arms, pulls its hood out
 	# of shape; "shard_cast", its other move with an arm put out at what it
@@ -1704,9 +1783,9 @@ func _the_demand(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	# there like a scarecrow. Now it's one slow move: the arm comes up and
 	# out at the child, the hand opening palm up (Hunter.reach_for), and it
 	# leans in after it, its hood down towards him (Hunter.lean_in).)
-	_hunter.reach_for(chest, DEMAND_REACH)
-	_hunter.lean_in(1.0, DEMAND_REACH)
-	await _wait(DEMAND_REACH + 0.2)
+	_hunter.reach_for(chest, reach)
+	_hunter.lean_in(1.0, reach)
+	await _wait(reach + _bk(0.2, 0.05))
 	if _skipping:
 		return
 	# behind him again, from the knees up, the hunter over him with its hand
@@ -1717,7 +1796,7 @@ func _the_demand(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	s1.y = maxf(s1.y, height(s1.x, s1.z) + 0.5)
 	var up_at := b + _ad * 3.0 + Vector3(0, 1.7, 0)
 	_shot(s0, up_at, 40.0)
-	_drift(s0, s1, up_at, up_at, DEMAND_HOLD + DEMAND_TURN + 3.0)
+	_drift(s0, s1, up_at, up_at, hold + turn + _bk(3.0, 1.6))
 	var glow := _baby.get_node_or_null("MarkGlow") as OmniLight3D if is_instance_valid(_baby) else null
 	var glow_was := [0.15, 0.9]
 	if glow != null:
@@ -1736,7 +1815,7 @@ func _the_demand(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	var halo := _mark_halo(chest + _ad * 0.28)
 	var hm := (halo.mesh as QuadMesh).material as StandardMaterial3D
 	create_tween().tween_property(hm, "albedo_color", Color(0.62 * MARK_HALO, 0.7 * MARK_HALO, 1.0 * MARK_HALO, 1.0), 0.8).set_trans(Tween.TRANS_SINE)
-	await _wait(DEMAND_HOLD)
+	await _wait(hold)
 	if _skipping:
 		return
 	# he turns it away, his back bent and both arms round it
@@ -1746,25 +1825,25 @@ func _the_demand(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 		if _lean == null:
 			_lean = _bend(fig, "Lean", GUST_LEAN)
 		if _lean != null:
-			create_tween().tween_property(_lean, "amount", 0.85, DEMAND_TURN).set_trans(Tween.TRANS_SINE)
+			create_tween().tween_property(_lean, "amount", 0.85, turn).set_trans(Tween.TRANS_SINE)
 		# his free arm across it too
-		_shield_arm(fig, DEMAND_TURN * 0.8)
+		_shield_arm(fig, turn * 0.8)
 	if glow != null:
 		var gt2 := create_tween().set_parallel(true)
-		gt2.tween_property(glow, "light_energy", float(glow_was[0]), DEMAND_TURN)
-		gt2.tween_property(glow, "omni_range", float(glow_was[1]), DEMAND_TURN)
+		gt2.tween_property(glow, "light_energy", float(glow_was[0]), turn)
+		gt2.tween_property(glow, "omni_range", float(glow_was[1]), turn)
 	if _cry != null:
 		var ct := create_tween()
-		ct.tween_property(_cry, "volume_db", -24.0, DEMAND_TURN)
+		ct.tween_property(_cry, "volume_db", -24.0, turn)
 		ct.tween_property(_cry, "volume_db", -40.0, 1.6)
 		ct.tween_callback(_cry.stop)
 	if is_instance_valid(_motes):
 		_motes.emitting = false
 		get_tree().create_timer(3.0, false).timeout.connect(_motes.queue_free)
 	var out := create_tween()
-	out.tween_property(hm, "albedo_color", Color(0, 0, 0), DEMAND_TURN * 0.8)
+	out.tween_property(hm, "albedo_color", Color(0, 0, 0), turn * 0.8)
 	out.tween_callback(halo.queue_free)
-	await _wait(DEMAND_TURN + 0.35)
+	await _wait(turn + _bk(0.35, 0.1))
 
 
 ## Struck in the duel with the child in his arms and his right hand free
@@ -1910,6 +1989,10 @@ const LEAD_CARDS := 4
 const LEAD_RING := 3.9         # the Circle's radius (m)
 const LEAD_RING_SECS := 1.3   # (30 November, evening: was 1.5, STANDOFF)
 const LEAD_HOLD := 1.8        # (19 November: 2.2, was 1.5; 30 November, evening: 1.8)
+## (2 December, evening: brisk) the Circle drawn round in 0.75 s, and the
+## moment it closes held 0.55 before the white
+const LEAD_RING_SECS_B := 0.75
+const LEAD_HOLD_B := 0.55
 ## The colour of Bram's cards' light (his Totems are of the stars).
 const BRAM_LIGHT := Color(1.0, 0.86, 0.55)
 ## His cards came up and the Circle was drawn (the tests read them).
@@ -1925,13 +2008,13 @@ func _to_the_duel(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 	g1.y = maxf(g1.y, height(g1.x, g1.z) + 0.6)
 	var mid := b + _ad * 4.2 + Vector3(0, 0.9, 0)
 	_shot(g0, mid, 50.0)
-	_drift(g0, g1, mid, mid, 6.5)
+	_drift(g0, g1, mid, mid, _bk(6.5, 3.0))
 	# its cards
 	_hunter.drop_arm(0.7)
 	_hunter.lean_in(0.0, 0.7)
 	_hunter.act("intimidate", 0.35)
 	_hunter.raise_cards()
-	await _wait(1.0)
+	await _wait(_bk(1.0, 0.55))
 	if _skipping:
 		return
 	# his, in answer
@@ -1942,7 +2025,7 @@ func _to_the_duel(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 			create_tween().tween_property(_lean, "amount", 0.0, 0.6).set_trans(Tween.TRANS_SINE)
 	_raise_bram_cards(b, rt, fig)
 	_snd("card_draw", 0.9, 2.0)
-	await _wait(0.85)
+	await _wait(_bk(0.85, 0.5))
 	if _skipping:
 		return
 	# the Circle
@@ -1954,9 +2037,38 @@ func _to_the_duel(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 		_ground_mat.set_shader_parameter("ring_from", Vector2(-_ad.x, -_ad.z))
 		_ground_mat.set_shader_parameter("ring_col", Color(0.8, 0.86, 1.0))
 		var rt2 := create_tween()
-		rt2.tween_method(func(v: float) -> void: _ground_mat.set_shader_parameter("ring_sweep", v), 0.0, 1.0, LEAD_RING_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		rt2.tween_method(func(v: float) -> void: _ground_mat.set_shader_parameter("ring_sweep", v), 0.0, 1.0, _bk(LEAD_RING_SECS, LEAD_RING_SECS_B)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		_snd("circle_draw", 1.0, -3.0)
-	await _wait(LEAD_RING_SECS + LEAD_HOLD)
+	if not brisk:
+		await _wait(LEAD_RING_SECS + LEAD_HOLD)
+		return
+	await _wait(LEAD_RING_SECS_B)
+	if _skipping:
+		return
+	_circle_closes(b)
+	await _wait(LEAD_HOLD_B)
+
+
+## (2 December, evening: brisk) the Circle closing as the start of a battle:
+## a flash of its light off the snow (CLOSE_FLASH), the picture shaken, the
+## duel's own opening sting (Sfx "duel_start", the one every duel opens on)
+## over the thunder, the ring flaring as it meets, and the phone's knock.
+const CLOSE_FLASH := 0.42
+const CLOSE_SHAKE := 0.07
+var circle_closed := false
+
+func _circle_closes(b: Vector3) -> void:
+	circle_closed = true
+	_wash(Color(0.82, 0.88, 1.0), CLOSE_FLASH, 0.45)
+	_cam_shake = maxf(_cam_shake, CLOSE_SHAKE)
+	_snd("duel_start", 1.0, 0.0)
+	_snd("ward_set", 0.6, 2.0)
+	Haptics.kind(Haptics.HEAVY)
+	if _ground_mat != null:
+		var c := b + _ad * (LEAD_RING + 0.35)
+		create_tween().tween_method(func(r: float) -> void:
+			if _ground_mat != null:
+				_ground_mat.set_shader_parameter("ring", Vector4(c.x, c.z, r, 1.0)), LEAD_RING, LEAD_RING * 1.06, 0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 ## His cards: LEAD_CARDS of light rising out of his coat into a fan by his
@@ -1999,6 +2111,8 @@ func _raise_bram_cards(b: Vector3, rt: Vector3, fig: Figure3D) -> void:
 ## (19 November: "The end of the duel" said the fight was skipped; "Near dawn"
 ## says it went on all night, and the walk out is at first light)
 const LATER := ["Near dawn", "Bram is down to his last cards."]
+## (2 December, evening: brisk) up long enough to read, no longer
+const LATER_SECS_B := 2.5
 var later_shown := false
 
 
@@ -2006,11 +2120,11 @@ func _late_caption() -> void:
 	later_shown = true
 	_black.modulate.a = 1.0   # (under the white)
 	var wt := create_tween()
-	wt.tween_property(_white, "modulate:a", 0.0, 0.7).set_trans(Tween.TRANS_SINE)
+	wt.tween_property(_white, "modulate:a", 0.0, _bk(0.7, 0.4)).set_trans(Tween.TRANS_SINE)
 	await wt.finished
 	if _skipping:
 		return
-	await _ov.caption(LATER[0], LATER[1], 3.3)
+	await _ov.caption(LATER[0], LATER[1], _bk(3.3, LATER_SECS_B))
 
 
 ## A howl far off in the dark: the hunter's pack, before anything is seen.
@@ -3681,7 +3795,7 @@ func _page_closes(f: DuelField3D) -> void:
 	var eye: Vector3 = (FIN_END[0] as Vector3).lerp(FIN_END[1], 0.1) + Vector3(0.0, -0.25, 0.4)
 	var gaze := (Vector3(feet.x * 0.5, 9.5, feet.z) - eye).normalized()
 	get_tree().create_timer(END_RISE * LEAF_FALL_AT, false).timeout.connect(func() -> void:
-		if not _skipping and not _done and f == _dir_f and is_instance_valid(f):
+		if not page_in_hand and not _skipping and not _done and f == _dir_f and is_instance_valid(f):
 			_leaf_falls(f, feet + Vector3(0.5, 9.0, 0.6), eye + gaze * 2.0 + Vector3(-0.1, -0.2, 0.0), END_RISE * (1.0 - LEAF_FALL_AT) + 0.35))
 	await _wait(END_RISE)
 	if _skipping or f != _dir_f or not is_instance_valid(f):
@@ -4585,11 +4699,46 @@ const FILM := "white_sky_duel"
 ## Warg behind it and the ring on the hound lay across the Unspent Hour's
 ## wing.
 const PLAY_SHOT := [Vector3(1.2, 8.4, 14.2), Vector3(0.0, 0.4, 0.4), 40.0]
+## (2 December, evening, Gary: "Battle thing we need a more zoomed out view
+## so the player can actually understand what's happening".) Looked at in
+## stills: the choosing was from straight behind him down the Circle's
+## middle line, so each Totem of his stood in front of the hound across from
+## it (the Loomwarden over the Warg); and between the choosing, the film
+## was close shots one after another, an attack's first shot so close on the
+## Warg that it was all fur and light. Now a battle's wide, the way a battle
+## on television keeps coming back to the whole field: high and round to
+## his right, three-quarters on, so the two rows lie across the picture on
+## a slant, every hound seen between his Totems, him low on the left and the
+## hunter up on the right (BATTLE_WIDE; BATTLE_WIDE_L the same from his left;
+## ASK_WIDE the choosing's, everything lifted up the picture clear of his
+## hand of cards). Every turn begins on it; the picture comes back out to it
+## once a blow has landed (WIDE_AFTER_HIT) and once a Totem has broken; the
+## film's idle wide is it; and the hunter's creatures gathering for a blow
+## are seen from it, the lens closing on the one that's about to strike
+## (_gather_from_wide: who strikes at whom, then the strike close), not from
+## a hand's breadth off its fur. `wide_view` false: as it was (the tests'
+## before).
+static var wide_view := true
+const BATTLE_WIDE := [Vector3(7.0, 8.5, 12.5), Vector3(-0.6, 0.4, -1.6), 40.0]
+const BATTLE_WIDE_L := [Vector3(-8.0, 8.5, 12.5), Vector3(-0.2, 0.4, -1.6), 40.0]
+const ASK_WIDE := [Vector3(7.0, 9.0, 12.5), Vector3(-0.6, -1.4, 0.0), 42.0]
+const WIDE_AFTER_HIT := 1.0
+const TURN_HOLD_W := 1.3
+## The lens a gathering hound is closed on to from the wide, and how much of
+## its gathering the closing takes.
+const GATHER_LENS := 17.0
+const GATHER_ZOOM := 0.55
+## (the tests: how many times the picture came out to the wide, and how many
+## gatherings were seen from it)
+var wides_taken := 0
+var gathers_from_wide := 0
+var _wide_side := 0
 ## The duel's establishing shot (29 November): where the camera starts, high
 ## and far back over his back, and how long it takes down to SHOTS[0].
 ## `duel_open` false: straight onto SHOTS[0], as before (the tests' before).
 const DUEL_OPEN_FROM := [Vector3(4.2, 12.5, 22.0), Vector3(0.0, 0.2, -3.0), 40.0]
 const DUEL_OPEN_SECS := 3.2
+const DUEL_OPEN_SECS_B := 2.2   # (2 December, evening: brisk)
 static var duel_open := true
 ## The move of his being waited for ("": none), and how long the duel has
 ## stood waiting for the player in all (not counted against FILM_MAX).
@@ -4670,9 +4819,10 @@ func _duel() -> void:
 	# crystals round it; and the camera comes down out of the storm to the
 	# first wide behind him as the Circle ignites (DUEL_OPEN_SECS; the
 	# director's first cut waits for it).
+	var open_secs := _bk(DUEL_OPEN_SECS, DUEL_OPEN_SECS_B)
 	if f != null and duel_open:
 		f.cam_shot(DUEL_OPEN_FROM[0], DUEL_OPEN_FROM[1], 0.0, float(DUEL_OPEN_FROM[2]), true)
-		f.cam_shot(SHOTS[0][0], SHOTS[0][1], DUEL_OPEN_SECS, float(SHOTS[0][2]))
+		f.cam_shot(SHOTS[0][0], SHOTS[0][1], open_secs, float(SHOTS[0][2]))
 	if f != null:
 		_prowl(f)   # (30 November: a hound along the ridge now and then)
 	var fade := create_tween()
@@ -4680,13 +4830,13 @@ func _duel() -> void:
 	if _black.modulate.a > 0.5:
 		# (after the caption: out of black)
 		_white.modulate.a = 0.0
-		fade.tween_property(_black, "modulate:a", 0.0, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		fade.tween_property(_black, "modulate:a", 0.0, _bk(1.2, 0.7)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	else:
 		fade.tween_property(_white, "modulate:a", 0.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	var start := _t
 	_asked_secs = 0.0
 	_cut_at = _t
-	_free_at = _t + (DUEL_OPEN_SECS if duel_open else 1.6)
+	_free_at = _t + (open_secs if duel_open else 1.6)
 	_wide_i = 0
 	while not _skipping and not st.over and _t - start - _asked_secs < FILM_MAX:
 		if f != null:
@@ -5097,7 +5247,7 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 	while _move_line_on and not _skipping:
 		await get_tree().process_frame
 	_asking = gate
-	_take(PLAY_SHOT, 0.9, 3600.0)
+	_take(ASK_WIDE if wide_view else PLAY_SHOT, 0.9, 3600.0)
 	# (2 December: at the Last Page the film's bars stay on through Morrowen's
 	# line and the hooded figure's, and come off as his hand comes up)
 	var claim_first := claim_before_sign and gate == WhiteSkyDuel.PLAY_GATES[-1] and not claimed
@@ -5146,7 +5296,7 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 		var t1 := _t
 		await _hunter_claims()
 		if not _skipping and _dir_f != null and is_instance_valid(_dir_f):
-			_take(PLAY_SHOT, 0.0, 3600.0)
+			_take(ASK_WIDE if wide_view else PLAY_SHOT, 0.0, 3600.0)
 			_film_bars(false, 0.5)
 			await _wait(CLAIM_BACK)
 		_asked_secs += _t - t1   # (and while it does)
@@ -5874,6 +6024,10 @@ func _side_on(t: DuelTotem, k := 1.0, fov := 28.0) -> Array:
 func _beat_turn(pi: int) -> void:
 	if _t < _free_at:
 		return
+	if wide_view:
+		# (2 December, evening) the whole field as each turn begins
+		_battle_wide(TURN_HOLD_W)
+		return
 	var c: Array
 	if pi == 0:
 		c = _pick([_over_bram(Vector3(0, 1.0, -1.5), 40.0, 3.0, 1.2, 0.8), SHOTS[0]])
@@ -5933,6 +6087,8 @@ func _beat_attack(t: DuelTotem, target) -> void:
 	if _t < _free_at and not staged:
 		return   # (a flurry: seen in the shot already up)
 	var f := _dir_f
+	if staged and wide_view and _gather_from_wide(t, target):
+		return
 	if staged:
 		# close on it as it gathers its power: from its front quarter, low,
 		# looking up at it (Bram's own from its side or from behind it: from
@@ -6098,6 +6254,8 @@ func _beat_hit(t: DuelTotem, amount: int, landed := false) -> void:
 		cands.append([land - d * 3.4 + out * 1.5 + Vector3(0, 1.1, 0), land + d * 0.8, 36.0])
 	cands.append(_side_on(t, 0.7, 30.0))
 	_take(_pick(cands), 0.0, HIT_HOLD)
+	if wide_view:
+		_wide_after(_cut_at, WIDE_AFTER_HIT)
 	f.cam_shake(9.0 if amount >= BIG_BLOW else 4.5)
 	# (14 November) the blow itself: time stops for a blink, the picture is
 	# punched from where it landed, its edges flare, and the snow jumps
@@ -6171,6 +6329,70 @@ func _beat_ko(t: DuelTotem) -> void:
 		_wash(Color(1.0, 0.94, 0.8), 0.2, 0.6)
 
 
+## (2 December, evening) the battle's wide, cut to and creeping in, held
+## `hold` s; this side of him or the other, turn about, whichever keeps his
+## face out of it. False if neither would.
+func _battle_wide(hold: float) -> bool:
+	var both := [BATTLE_WIDE, BATTLE_WIDE_L] if _wide_side % 2 == 0 else [BATTLE_WIDE_L, BATTLE_WIDE]
+	for c: Array in both:
+		if not _face_seen(c[0], c[1], float(c[2])) and not _in_the_way(c[0]):
+			_wide_side += 1
+			wides_taken += 1
+			_take([c[0], c[1], c[2]], 0.0, hold, true)
+			return true
+	return false
+
+
+## (2 December, evening) `after` s after the cut at `cut`, if nothing has cut
+## since: the battle's wide, so what the blow did is seen whole.
+func _wide_after(cut: float, after: float) -> void:
+	await get_tree().create_timer(after, false).timeout
+	var f := _dir_f
+	if f == null or not is_instance_valid(f) or _climax or _skipping or _asking != "" or not is_equal_approx(_cut_at, cut):
+		return
+	_battle_wide(MIN_HOLD)
+
+
+## (2 December, evening) A creature gathering for a blow, seen from the
+## battle's wide: cut to the wide, its eyes on the one about to strike, and
+## the lens closed hard on it over GATHER_ZOOM of its gathering, so the
+## picture says who is about to strike and at what before the strike's own
+## close shots. The hunter's creatures only: from the wide behind Bram they
+## face the camera. Bram's own are seen from behind them, looking across at
+## what they go for (DuelField3D.shot_behind). False: neither would do, and
+## the close shot it always had is taken.
+func _gather_from_wide(t: DuelTotem, target) -> bool:
+	var f := _dir_f
+	if f == null or not (target is DuelTotem):
+		return false
+	var me := _body(t)
+	if t.owner == 0:
+		var aim := _body(target)
+		var b: Array = f.shot_behind(me, aim, t.owner)
+		var c := [b[0], b[1], DuelField3D.SHOT_FOV_BEHIND + 4.0]
+		if _face_seen(c[0], c[1], float(c[2])) or _in_the_way(c[0]):
+			return false
+		strike_shots += 1
+		gathers_from_wide += 1
+		_take(c, 0.0, DuelScreen.FILM_GATHER)
+		var p: Vector3 = (c[0] as Vector3).lerp(c[1] as Vector3, 0.12)
+		_home_on([p, c[1], float(c[2])])
+		f.cam_shot(p, c[1], DuelScreen.FILM_GATHER + 0.2, float(c[2]))
+		return true
+	for w: Array in [BATTLE_WIDE, BATTLE_WIDE_L]:
+		var look := me + Vector3(0, -0.2, 0)
+		if _face_seen(w[0], look, float(w[2])) or _in_the_way(w[0]):
+			continue
+		strike_shots += 1
+		gathers_from_wide += 1
+		wides_taken += 1
+		_take([w[0], look, w[2]], 0.0, DuelScreen.FILM_GATHER)
+		_home_on([w[0], look, GATHER_LENS])
+		f.cam_shot(w[0], look, DuelScreen.FILM_GATHER * GATHER_ZOOM, GATHER_LENS)
+		return true
+	return false
+
+
 ## Once the broken Totem's glass has fallen, if the film hasn't cut away
 ## already: a wide shot (it sat on the empty snow until the next beat came).
 func _wide_after_ko(cut: float) -> void:
@@ -6203,6 +6425,8 @@ func _beat_rite(pi: int, target) -> void:
 
 ## Nothing for a while: one of the wide shots, drifting into place.
 func _wide_shot() -> void:
+	if wide_view and _battle_wide(MIN_HOLD):
+		return
 	for k in WIDES.size():
 		var s: Array = WIDES[_wide_i % WIDES.size()]
 		_wide_i += 1
@@ -6314,6 +6538,11 @@ const FLASH_GAP := 0.26   # (19 November: was 0.16)
 ## slow motion at this pace (Engine.time_scale): each 0.72 s of them is seen
 ## over 1.3 s, the blows heavier for it.
 const FLASH_SLOW := 0.55
+## (2 December, evening: brisk) not so slow, and the white between them
+## shorter: three hard cuts of a fight, not three slow ones
+const FLASH_SLOW_B := 0.8
+const FLASH_GAP_B := 0.12
+const FLASH_FIRST_B := 0.1
 ## How many were shown (the tests read it).
 var flashes := 0
 var _flash_bits: Array = []
@@ -6325,7 +6554,7 @@ func _flashes() -> void:
 	var f: DuelField3D = _prep.field if is_instance_valid(_prep) else null
 	var slowed := not _skipping and not _slowed
 	if slowed:
-		Engine.time_scale = FLASH_SLOW
+		Engine.time_scale = _bk(FLASH_SLOW, FLASH_SLOW_B)
 		if f != null and is_instance_valid(f):
 			f.slow_grade(true, 0.1)   # (the slow motion's own grade, as the blows have)
 	await _flashes_run()
@@ -6356,7 +6585,7 @@ func _flashes_run() -> void:
 	var gold := BRAM_LIGHT
 	var my_z := DuelField3D.MY_Z
 	var their_z := DuelField3D.RIVAL_Z
-	await _wait(0.2)
+	await _wait(_bk(0.2, FLASH_FIRST_B))
 	if _skipping:
 		_flashes_away(f)
 		return
@@ -6475,7 +6704,7 @@ func _flash_show(f: DuelField3D, shake: float, last := false) -> void:
 	down.tween_property(_white, "modulate:a", 1.0, 0.09)
 	await down.finished
 	if not last:
-		await _wait(FLASH_GAP)
+		await _wait(_bk(FLASH_GAP, FLASH_GAP_B))
 
 
 ## The duel's camera cut to `c` ([place, looking at, lens]) and pushed on to
@@ -7278,11 +7507,14 @@ func _signed_dawn(away: Vector3) -> void:
 	head = (head - n * head.dot(n)).normalized()
 	if is_instance_valid(_leaf):
 		_leaf.queue_free()
-	_leaf = NameSign.leaf()
-	_leaf.basis = Basis(head.cross(n).normalized(), head, n)
-	_leaf.position = Vector3(at.x, height(at.x, at.z), at.z) + n * 0.014
-	_set.add_child(_leaf)
-	leaf_left = true
+	if page_in_hand and _bram is Figure3D and (_bram as Figure3D)._skel != null:
+		_make_held_page()
+	else:
+		_leaf = NameSign.leaf()
+		_leaf.basis = Basis(head.cross(n).normalized(), head, n)
+		_leaf.position = Vector3(at.x, height(at.x, at.z), at.z) + n * 0.014
+		_set.add_child(_leaf)
+		leaf_left = true
 	if _bram is Figure3D and (_name_mark == null or not is_instance_valid(_name_mark)):
 		_name_mark = NameSign.mark(_bram as Figure3D, "right", 1.0)
 	name_marked = _name_mark != null and is_instance_valid(_name_mark)
@@ -7332,14 +7564,21 @@ func _signed_begin() -> void:
 				fig.palm("right", _bram_way(Vector3(0.14, 1.0, 0.0)), LOOK_UP * 0.8, 0.25, false, _bram_way(LOOK_FINGERS))
 			else:
 				fig.palm("right", _look_palm(0.0), LOOK_UP * 0.8)
-				fig.curl("right", LOOK_CURL, LOOK_UP)
+				fig.curl("right", PAGE_CURL if is_instance_valid(_held_page) else LOOK_CURL, LOOK_UP)
 			fig.eyes_on(fig.to_world(LOOK_AT_HAND * Vector3(1, st, 1)))
 			_looking = true
 		else:
 			fig.palm("right", SIGNED_PALM, 0.05, 0.0, true)
+	if is_instance_valid(_held_page) and _looking:
+		_page_begin()
 	if is_instance_valid(_name_mark):
 		var tw := create_tween()
-		if _looking:
+		if _looking and is_instance_valid(_held_page):
+			# (2 December, evening: glowing until his hand turns over with the
+			# page, and dying as he puts it away)
+			tw.tween_interval(PAGE_EMBER_AT)
+			tw.tween_method(func(v: float) -> void: NameSign.set_ember(_name_mark, v), 1.0, 0.0, PAGE_EMBER_DIE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		elif _looking:
 			# (whole as his hand comes over and it's first seen, and dying
 			# while he looks at it: begun as his hand came up, it was half
 			# gone before the back of his hand was in the picture)
@@ -7370,7 +7609,13 @@ func _signed_step(delta: float) -> void:
 	_signed_t += delta
 	var want := 2.0
 	var t := _signed_t - SIGNED_HANG
-	if t > 0.0:
+	if _paging:
+		# (2 December, evening) his own page: on his hand till it's put away,
+		# then straight out to the walk (there's nothing lying ahead of him)
+		t = _signed_t - PAGE_T_AWAY
+		if t > 0.0:
+			want = 1.0 - clampf(t / SIGNED_OUT, 0.0, 1.0)
+	elif t > 0.0:
 		want = 2.0 - clampf(t / SIGNED_DOWN, 0.0, 1.0)
 		t -= SIGNED_DOWN + SIGNED_LEAF
 		if t > 0.0:
@@ -7396,7 +7641,20 @@ func _signed_step(delta: float) -> void:
 			mark_looked = true
 	# (his hand his clip's again as the picture leaves it, his eyes to the
 	# page; and off the page as it leaves that)
-	if was >= 2.0 and _signed_k < 2.0 and _bram is Figure3D:
+	var page_out := false
+	if was >= 2.0 and _signed_k < 2.0 and _paging:
+		# (into his coat with it as the picture draws back; at once if he's
+		# walked on. And the picture straight on out: there's nothing ahead
+		# of him to look at)
+		page_out = true
+		if _vel.length() > 0.08 or _move_target != Vector3.INF:
+			_page_away()
+			_look_over(0.35)
+		else:
+			_page_to_coat()
+		if _signed_k > 1.0:
+			_signed_k = 1.0
+	if was >= 2.0 and _signed_k < 2.0 and _bram is Figure3D and not page_out:
 		_look_over(LOOK_DOWN if _signed_k > 1.0 else 0.35)
 		if is_instance_valid(_leaf) and _signed_k > 0.0:
 			(_bram as Figure3D).eyes_on(_leaf.position)
@@ -7446,11 +7704,278 @@ func _look_over(secs: float) -> void:
 					lm.queue_free())
 
 
+## His own page (2 December, evening, Gary: "Rather then having the paper on
+## the ground after the battle have the card he used to summon turn into the
+## paper in his hand with his name on it and him put it away"). Since 30
+## November a page of Orlanthe's book had come down out of her light as she
+## went and lay in the snow a step ahead of him, his name on it. Now nothing
+## falls and nothing lies there. As the white lifts, his right hand comes up
+## and turns over as it did (from by his right eye, as he sees it: the mark
+## on the back of his hand, its coal still in it), and held out from his
+## fingers is the card he signed and called her with, the Last Page's own
+## painting on it, face up to him (PAGE_CARD of a Sigil's size; pinched at
+## its foot between his thumb and his fingers, PAGE_PINCH). Its light comes
+## up white through it (PAGE_WHITE_AT of PAGE_CARD_SECS), a breath of its
+## light goes up off it, and it opens out into a page: the paper of her
+## book, bigger than the card was, his name across the foot of it in the
+## light it was written in (NameSign.leaf, PAGE_SIZE), a page's rustle with
+## it. He looks at it while his name and the mark on his hand both die to
+## ink (PAGE_READ). Then he puts it away: his hand goes down to his coat's
+## pocket at his right hip (PAGE_POCKET), the page turned to hang from his
+## fingers, and in and down out of sight (PAGE_POCKET_IN, _page_sink), with
+## the cloth's sound, and a press of his hand on it there;
+## while the picture draws back and up to the walk's own, behind him
+## (SIGNED_OUT). Steered before it's done, it's put away at once
+## (_page_away) and the walk is his.
+## `page_in_hand` false: the page lies in the snow, as it was (the tests'
+## before). `page_carded`, `page_opened`, `page_stowed`: the tests'.
+static var page_in_hand := true
+const PAGE_CARD := 0.27
+const PAGE_SIZE := Vector2(0.13, 0.18)
+## Where its foot is held (the palm's own frame: y out of the palm, z to the
+## fingers): at the ends of his fingers, a little on the palm's side of
+## them; and how far in under them its foot goes.
+const PAGE_PINCH := Vector3(0.0, 0.012, 0.1)
+const PAGE_GRIP := 0.022
+const PAGE_CURL := 0.45
+## The light off it as it opens (its lamp's peak; held close to a page under
+## a lens this long it burned the page white, his name and all), and how much
+## the paper shines of itself.
+const PAGE_FLARE := 0.22
+const PAGE_LIT := 0.03
+## His coat's pocket, at his right hip on the front of the coat (his own frame
+## from his feet, x to his left; a grown man's), and in and down from there;
+## his palm in to his hip, his fingers down, the page hanging from them; his
+## elbow back. Seen from behind him as the picture draws back to the walk:
+## (POCKET_OUT, the child's card's, is up under his collar, and from behind
+## his hand there was at his face.)
+const PAGE_POCKET := Vector3(-0.24, 1.0, 0.1)
+const PAGE_POCKET_IN := Vector3(-0.21, 0.9, 0.06)
+const PAGE_POCKET_PALM := Vector3(0.95, 0.0, -0.3)
+const PAGE_POCKET_FINGERS := Vector3(0.0, -1.0, 0.15)
+const PAGE_POCKET_ELBOW := Vector3(-0.3, 1.12, -0.14)
+## Its clock from the white starting to lift (s): his hand up and turned over
+## (LOOK_UP, LOOK_TURN), a breath, the card opened into the page
+## (PAGE_CARD_SECS: white by PAGE_WHITE_AT of it, open from there), looked at
+## (PAGE_READ), then put away (PAGE_T_AWAY on: POCKET_ACROSS, POCKET_SLIDE,
+## POCKET_PAT) as the picture draws back.
+const PAGE_CARD_SECS := 1.0
+const PAGE_WHITE_AT := 0.45
+const PAGE_READ := 1.7
+const PAGE_T_OPEN := LOOK_UP + LOOK_TURN + 0.25
+const PAGE_T_CARD := PAGE_T_OPEN + PAGE_CARD_SECS
+const PAGE_T_AWAY := PAGE_T_CARD + PAGE_READ
+const PAGE_EMBER_AT := LOOK_UP + LOOK_TURN * 0.7
+const PAGE_EMBER_DIE := 3.0
+var page_carded := false
+var page_opened := false
+var page_stowed := false
+var _held_page: Node3D
+var _paging := false
+var _page_open := 0.0
+var _page_white := 0.0
+var _page_sink := 0.0
+var _page_hang := 0.0
+var _page_going := false
+
+## The card he called her with, in his hand, and the page it opens into
+## (hidden: _page_open), made under the white.
+func _make_held_page() -> void:
+	if is_instance_valid(_held_page):
+		_held_page.queue_free()
+	var root := Node3D.new()
+	root.name = "HisPage"
+	var card := sigil_card(PAGE_LIGHT, WhiteSkyDuel.SUMMON)
+	card.name = "Card"
+	card.scale = Vector3.ONE * PAGE_CARD
+	card.set_instance_shader_parameter("white_k", 0.0)
+	card.set_instance_shader_parameter("heat", 0.8)
+	root.add_child(card)
+	var leaf := NameSign.leaf(PAGE_SIZE, true)
+	leaf.name = "Leaf"
+	var lm := leaf.material_override as ShaderMaterial
+	lm.set_shader_parameter("glow", 1.0)
+	lm.set_shader_parameter("lit", PAGE_LIT)
+	leaf.visible = false
+	root.add_child(leaf)
+	var l := OmniLight3D.new()
+	l.name = "Light"
+	l.light_color = PAGE_PAPER
+	l.light_energy = 0.0
+	l.omni_range = 0.6
+	l.shadow_enabled = false
+	l.position = Vector3(0, 0.0, 0.16)
+	root.add_child(l)
+	_set.add_child(root)
+	_held_page = root
+	_paging = true
+	page_carded = true
+	_page_open = 0.0
+	_page_white = 0.0
+	_page_sink = 0.0
+	_page_hang = 0.0
+	_page_going = false
+	var fig := _bram as Figure3D
+	if fig._skel != null and not fig._skel.skeleton_updated.is_connected(_on_page):
+		fig._skel.skeleton_updated.connect(_on_page)
+
+
+## The white lifting: the card's light and its opening into the page, on
+## their own clock.
+func _page_begin() -> void:
+	if not is_instance_valid(_held_page):
+		return
+	var card := _held_page.get_node_or_null("Card") as MeshInstance3D
+	var leaf := _held_page.get_node_or_null("Leaf") as MeshInstance3D
+	var lamp := _held_page.get_node_or_null("Light") as OmniLight3D
+	var tw := create_tween()
+	tw.tween_interval(PAGE_T_OPEN)
+	# its light up white through it
+	tw.tween_method(func(v: float) -> void:
+		_page_white = v
+		if is_instance_valid(card):
+			card.set_instance_shader_parameter("white_k", v)
+			card.set_instance_shader_parameter("heat", lerpf(0.8, 2.6, v))
+		if is_instance_valid(lamp):
+			lamp.light_energy = PAGE_FLARE * v, 0.0, 1.0, PAGE_CARD_SECS * PAGE_WHITE_AT).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void:
+		if _skipping or not is_instance_valid(_held_page):
+			return
+		page_opened = true
+		if is_instance_valid(leaf):
+			leaf.visible = true
+		_snd("page_flutter" if Sfx.has_file("page_flutter") else "page_turn", 1.15, -2.0)
+		_snd("page_turn", 1.3, -6.0))
+	# and open into the page
+	tw.tween_method(func(v: float) -> void:
+		_page_open = v
+		if is_instance_valid(lamp):
+			lamp.light_energy = lerpf(PAGE_FLARE, PAGE_FLARE * 0.3, v), 0.0, 1.0, PAGE_CARD_SECS * (1.0 - PAGE_WHITE_AT)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# his name dying to ink as he looks at it
+	if is_instance_valid(leaf):
+		var lm := leaf.material_override as ShaderMaterial
+		var gt := create_tween()
+		gt.tween_interval(PAGE_T_CARD + 0.25)
+		gt.tween_method(func(v: float) -> void:
+			if is_instance_valid(leaf):
+				lm.set_shader_parameter("glow", v), 1.0, 0.12, PAGE_READ).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if is_instance_valid(lamp):
+		var lt := create_tween()
+		lt.tween_interval(PAGE_T_CARD + 0.3)
+		lt.tween_property(lamp, "light_energy", 0.0, PAGE_READ).set_trans(Tween.TRANS_SINE)
+
+
+## Into his coat with it (the picture drawing back behind him the while):
+## his hand to the opening at his collar, the page turned to hang from his
+## fingers, in and down, a press there, and his hand back to his side.
+func _page_to_coat() -> void:
+	if _page_going or not is_instance_valid(_held_page) or not (_bram is Figure3D):
+		_page_away()
+		_look_over(0.35)
+		return
+	_page_going = true
+	var fig := _bram as Figure3D
+	var st := fig.stature()
+	var lm := _look_mark
+	var from: Vector3 = lm.position if is_instance_valid(lm) else LOOK_AT_HAND * Vector3(1, st, 1)
+	var mouth := PAGE_POCKET * Vector3(1, st, 1)
+	var inside := PAGE_POCKET_IN * Vector3(1, st, 1)
+	fig.eyes_on(null)
+	fig.elbow("right", PAGE_POCKET_ELBOW * st, POCKET_ACROSS)
+	fig.palm("right", _bram_way(PAGE_POCKET_PALM), POCKET_ACROSS, 0.15, false, _bram_way(PAGE_POCKET_FINGERS))
+	fig.curl("right", 0.3, POCKET_ACROSS)
+	create_tween().tween_property(self, "_page_hang", 1.0, POCKET_ACROSS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if is_instance_valid(lm):
+		create_tween().tween_method(func(u: float) -> void:
+			if is_instance_valid(lm):
+				# (out from him a little on the way down, clear of his coat)
+				lm.position = from.lerp(mouth, u) + Vector3(-0.08, 0.0, 0.04) * sin(u * PI), 0.0, 1.0, POCKET_ACROSS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _wait(POCKET_ACROSS)
+	if _skipping or not is_instance_valid(_held_page):
+		_page_away()
+		return
+	if is_instance_valid(lm):
+		create_tween().tween_method(func(u: float) -> void:
+			if is_instance_valid(lm):
+				lm.position = mouth.lerp(inside, u), 0.0, 1.0, POCKET_SLIDE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	create_tween().tween_property(self, "_page_sink", 1.0, POCKET_SLIDE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_snd("box_open", 1.35, -12.0)   # (the cloth of his coat, as the child's card into it did)
+	await _wait(POCKET_SLIDE)
+	_page_away()
+	# a press on it there, his hand flat
+	fig.palm("right", _bram_way(PAGE_POCKET_PALM), POCKET_PAT * 0.5, 0.6, false, _bram_way(Vector3(0.1, -0.95, 0.3)))
+	await _wait(POCKET_PAT)
+	_look_over(0.6)
+
+
+## Put away (or put away at once: he's walked on, or the memory's ending).
+func _page_away() -> void:
+	if not page_stowed:
+		page_stowed = true
+	if is_instance_valid(_held_page):
+		_held_page.queue_free()
+	_held_page = null
+	if is_instance_valid(_bram) and _bram is Figure3D:
+		var fig := _bram as Figure3D
+		if fig._skel != null and fig._skel.skeleton_updated.is_connected(_on_page):
+			fig._skel.skeleton_updated.disconnect(_on_page)
+
+
+## Where the middle of the card or the page is, and its frame, from his palm
+## as drawn now: held out from the ends of his fingers, face out of the
+## back of his hand (to his eyes, his hand turned over), its foot under his
+## fingertips and its top away from his wrist; and, going into his coat
+## (_page_hang), hanging from his fingers face to his chest, sliding on
+## down past them (_page_sink).
+func _page_xf(palm: Transform3D, tall: float) -> Transform3D:
+	var py := palm.basis.y.normalized()
+	var pz := palm.basis.z.normalized()
+	var n := -py   # (its face the way the back of his hand faces)
+	var up := pz
+	var x := up.cross(n).normalized()
+	var foot := palm.origin + py * PAGE_PINCH.y + pz * (PAGE_PINCH.z - PAGE_GRIP)
+	var at := foot + up * tall * 0.5
+	if _page_sink > 0.0:
+		var k := smoothstep(0.0, 1.0, _page_sink)
+		at += pz * 0.12 * k + py * 0.02 * k
+	return Transform3D(Basis(x, up, n), at)
+
+
+## The card or the page on his hand, as his hand is drawn this frame (inside
+## the skeleton's own pass, after his reach and his hand's turn); the card
+## the size it is until it opens, the page growing out of it.
+func _on_page() -> void:
+	if not is_instance_valid(_held_page) or not is_instance_valid(_bram) or not (_bram is Figure3D):
+		return
+	var fig := _bram as Figure3D
+	var palm := fig.palm_frame("right")
+	var o := clampf(_page_open, 0.0, 1.2)
+	var card_tall := PAGE_CARD * CARD_SIZE.y
+	var tall := lerpf(card_tall, PAGE_SIZE.y, clampf(o, 0.0, 1.0))
+	_held_page.global_transform = _page_xf(palm, tall)
+	var card := _held_page.get_node_or_null("Card") as Node3D
+	var leaf := _held_page.get_node_or_null("Leaf") as Node3D
+	if card != null:
+		# (shrinking into the page's light as it opens)
+		card.scale = Vector3.ONE * PAGE_CARD * maxf(0.001, 1.0 - smoothstep(0.0, 0.45, o))
+		card.visible = o < 0.45
+	if leaf != null:
+		var grow := lerpf(card_tall / PAGE_SIZE.y, 1.0, o)
+		var shrink := lerpf(1.0, 0.6, smoothstep(0.0, 1.0, _page_sink))
+		leaf.scale = Vector3.ONE * maxf(0.001, grow * shrink)
+		# (just off the card's face: it's what's seen, not the card behind it)
+		leaf.position = Vector3(0, 0, 0.004)
+
+
 ## The picture at first light over (or cut short): his hand and his eyes his
 ## clip's again, the lamp gone.
 func _signed_end() -> void:
 	var was := _signed_k
 	_signed_k = 0.0
+	if _paging:
+		if not _page_going:
+			_page_away()
+		_paging = false
 	if is_instance_valid(_signed_lamp):
 		_signed_lamp.queue_free()
 	_signed_lamp = null
@@ -7480,6 +8005,12 @@ func _signed_keys(p: Vector3, f: Vector3, r: Vector3) -> Array:
 		lens = SIGNED_HAND_LENS
 		if _bram is Figure3D:
 			hand = hand.lerp((_bram as Figure3D).to_world(LOOK_AT_HAND * Vector3(1, st, 1)), _look_k)
+	if _paging:
+		# (2 December, evening) its eyes on his hand and the page held out
+		# from it; nothing lies ahead of him to come down to
+		if is_instance_valid(_held_page) and not _page_going:
+			hand = hand.lerp(_held_page.global_position, 0.4 * clampf(_page_open, 0.0, 1.0) + 0.2)
+		return [on_hand, hand, lens, on_hand, hand, lens]
 	var leaf := _leaf.position if is_instance_valid(_leaf) else p + r * LEAF_AT.x + f * LEAF_AT.y
 	return [on_hand, hand, lens, leaf - f * 0.62 + r * 0.3 + Vector3(0, 0.6, 0), leaf, SIGNED_LEAF_LENS]
 
@@ -7887,7 +8418,9 @@ func _small_hand() -> void:
 	# the card back down into the blanket while his right hand came over to
 	# draw the blanket up: his hand was seen going for the card, and the card
 	# was simply gone from under it.) Now he takes it: _take_card.
-	if _bram is Figure3D and is_instance_valid(_baby) and is_instance_valid(_tuck_hand) and is_instance_valid(_mote):
+	if child_keeps_card and is_instance_valid(_mote) and is_instance_valid(_tiny):
+		await _keep_card()
+	elif _bram is Figure3D and is_instance_valid(_baby) and is_instance_valid(_tuck_hand) and is_instance_valid(_mote):
 		await _take_card()
 	else:
 		# (no arm to take it with, the tests' drawn stand-in: the small hand
@@ -7907,6 +8440,40 @@ func _small_hand() -> void:
 	await _wait(0.5)
 	_hand_k = 0.0 if _skipping else _hand_k
 	_hand_on = false
+
+
+## (2 December, evening, Gary: "Then have the card stay in the baby's hand as
+## Bram walks away".) Since 18 November his hand had come over and taken it
+## from the small fist and put it inside his coat (_take_card,
+## _pocket_card). Now it's the child's: the white goes out of it (an
+## ordinary card again, as before), the small fist settles a little lower
+## with it, the fingers held shut on it (KEEP_RISE), his head goes back to
+## the way out and the picture back to the walk, and the child holds it up
+## in front of his shoulder all the way out of the Shardlands, its light on
+## his coat: from the rim it's a small light going away in his arms. What he
+## takes from that night and puts away in his coat is his own page now
+## (_signed_dawn). `child_keeps_card` false: he takes it, as before (the
+## tests' before). `card_kept`: the tests'.
+static var child_keeps_card := true
+const KEEP_RISE := 0.88
+const KEEP_HEAT := 1.0
+var card_kept := false
+
+func _keep_card() -> void:
+	card_kept = true
+	create_tween().tween_property(self, "_mote_white", 0.0, HAND_WHITE_OUT).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	create_tween().tween_property(self, "_mote_heat", KEEP_HEAT, 0.8).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property(self, "_tiny_rise", KEEP_RISE, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# (shut on it: no more grasping at the air)
+	_tiny_curl = 1.0
+	_grasp_t = -1.0
+	await _wait(0.5)
+	# his eyes back to the way out, and the picture back to the walk
+	_hand_look = false
+	if _bram is Figure3D:
+		(_bram as Figure3D).eyes_on(null)
+	create_tween().tween_property(self, "_hand_k", 0.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _wait(1.0)
 
 
 ## Bram takes the card (18 November, Gary: "it just dissapears rather then
@@ -12104,9 +12671,13 @@ func _shot(pos: Vector3, look: Vector3, fov: float) -> void:
 
 func _drift(a: Vector3, b: Vector3, la: Vector3, lb: Vector3, secs: float) -> void:
 	_cam_mode = "drift"
+	# (2 December, evening: one drift at a time; a drift begun over another
+	# takes the camera from it)
+	_drift_n += 1
+	var n := _drift_n
 	var tw := create_tween().set_parallel(true)
 	tw.tween_method(func(u: float) -> void:
-		if _cam_mode != "drift":
+		if _cam_mode != "drift" or n != _drift_n:
 			return
 		_cam_pos = a.lerp(b, u)
 		_cam_look = la.lerp(lb, u)
@@ -12122,6 +12693,7 @@ func _follow(p: Vector3) -> void:
 
 
 var _cam_mode := "fixed"
+var _drift_n := 0
 var _cam_want := Vector3.ZERO
 var _look_want := Vector3.ZERO
 ## The roaming camera's springs (14 November): how long it takes to catch up
@@ -12135,12 +12707,19 @@ var _look_v := Vector3.ZERO
 var _cam_yaw_v := 0.0
 
 
+## (2 December, evening: brisk) a hit in the picture: how far it's thrown
+## about (m), dying away by itself (CAM_SHAKE_DIE a second).
+var _cam_shake := 0.0
+const CAM_SHAKE_DIE := 7.0
+
 func _apply_cam() -> void:
 	if _cam == null:
 		return
 	var sway := Vector3(sin(_t * 0.7) * 0.02, sin(_t * 0.9) * 0.015, 0)
 	# (a gust buffets it)
 	sway += Vector3(sin(_t * 9.1) + sin(_t * 5.7), sin(_t * 7.3), 0) * 0.008 * _gust_k
+	if _cam_shake > 0.0005:
+		sway += Vector3(sin(_t * 53.0) + sin(_t * 31.0) * 0.6, sin(_t * 47.0) + sin(_t * 23.0) * 0.5, sin(_t * 37.0) * 0.4) * _cam_shake
 	_cam.position = _cam_pos + sway
 	if _cam_pos.distance_to(_cam_look) > 0.01:
 		_cam.look_at(_cam_look, Vector3.UP)
@@ -12151,6 +12730,8 @@ func _apply_cam() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _cam_shake > 0.0:
+		_cam_shake = maxf(0.0, _cam_shake - _cam_shake * CAM_SHAKE_DIE * delta - 0.0005)
 	if _ring != null:
 		_place_ring()
 	_gust_step(delta)

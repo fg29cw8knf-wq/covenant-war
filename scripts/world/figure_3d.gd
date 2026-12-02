@@ -2316,12 +2316,39 @@ func _curl_fingers(pre: String, h: int, p_b: Vector3, f_b: Vector3, ck: float) -
 ## something, or with a thing fixed to it; not sitting, lying or in a clip
 ## of his own. HAND_EASE: how much, by model. `hand_ease` false: the walk as
 ## the clip has it (the tests' before).
-const HAND_EASE := {"bram": 1.0}
+const HAND_EASE := {"bram": 1.0, "bram_coat": 1.0}
 const EASE_STRAIGHT := 0.85
 const EASE_BACK := 0.35
 const EASE_CURL := 0.55
 const EASE_SECS := 0.3
 static var hand_ease := true
+
+## Arms that hang by his sides as he walks (2 December, evening, Gary: "Bram
+## still walks with his hands out rather then by his side"). The morning's
+## mending (HandEase) laid his hands right on the end of his forearms, but
+## his walking clip itself carries his arms out from him: measured off it
+## (tests/bram_walk_peek.tscn), his upper arms stand out from his sides
+## through the whole stride and his forearms swing out again from the
+## elbow, so his hands go by a hand's breadth and more outside his
+## shoulders, held out like a man carrying two buckets. So while a model
+## named here walks (as for its hands, _ease_wanted), each arm that's doing
+## nothing else is drawn in: the upper arm brought in to stand no more than
+## ARM_OUT_MAX out from his side (its swing forward and back kept, only the
+## outward part taken off), and the forearm turned in with it, about the
+## upper arm's own line as a shoulder turns (not bent sideways at the
+## elbow, which an elbow can't do), until it stands no more than
+## FORE_OUT_MAX out, so the hand swings by his thigh. Eased in and out with
+## the hands (EASE_SECS). ARM_EASE: how much, by model. `arm_ease` false:
+## his arms as the clip has them (the tests' before).
+const ARM_EASE := {"bram": 1.0, "bram_coat": 1.0}
+const ARM_OUT_MAX := 8.0
+const FORE_OUT_MAX := 3.0
+## (and no further in across him than this: drawn in from the shoulder, a
+## forearm swinging forward came across in front of his thigh and his belt's
+## pouch)
+const FORE_IN_MAX := 4.0
+const ARM_TURN_MAX := 45.0
+static var arm_ease := true
 
 class HandEase:
 	extends SkeletonModifier3D
@@ -2334,7 +2361,79 @@ class HandEase:
 		for side: String in ["left", "right"]:
 			k[side] = move_toward(float(k[side]), 1.0 if fig._ease_wanted(side) else 0.0, delta / EASE_SECS)
 			if float(k[side]) > 0.001:
-				fig._ease_hand(side, smoothstep(0.0, 1.0, float(k[side])) * float(HAND_EASE.get(fig._model_name, 0.0)))
+				var w := smoothstep(0.0, 1.0, float(k[side]))
+				if Figure3D.arm_ease:
+					fig._ease_arm(side, w * float(ARM_EASE.get(fig._model_name, 0.0)))
+				fig._ease_hand(side, w * float(HAND_EASE.get(fig._model_name, 0.0)))
+
+
+## (2 December, evening) An arm drawn in to his side, `w` of the way (see
+## ARM_EASE). The skeleton's own frame throughout.
+func _ease_arm(side: String, w: float) -> void:
+	if w <= 0.001:
+		return
+	var pre := "Left" if side == "left" else "Right"
+	var ua := _skel.find_bone(pre + "Arm")
+	var fa := _skel.find_bone(pre + "ForeArm")
+	var h := _skel.find_bone(pre + "Hand")
+	if ua < 0 or fa < 0 or h < 0:
+		return
+	# out to this side of him, in the skeleton's frame (his own: x to his left)
+	var own := (_skel.global_transform.basis.inverse() * (global_transform.basis * Basis(Vector3.UP, _yaw))).orthonormalized()
+	var outw := (own * Vector3(-1.0 if side == "right" else 1.0, 0.0, 0.0)).normalized()
+	# the upper arm in to his side: only its outward part taken off
+	var sh := _skel.get_bone_global_pose(ua)
+	var el := _skel.get_bone_global_pose(fa).origin
+	var d := el - sh.origin
+	if d.length() < 0.02:
+		return
+	d = d.normalized()
+	var a := asin(clampf(d.dot(outw), -1.0, 1.0))
+	var lim := deg_to_rad(ARM_OUT_MAX)
+	if a > lim:
+		var sag := d - outw * d.dot(outw)
+		if sag.length() > 0.01:
+			var a2 := lerpf(a, lim, clampf(w, 0.0, 1.0))
+			var d2 := (sag.normalized() * cos(a2) + outw * sin(a2)).normalized()
+			_turn_global(ua, Quaternion(d, d2))
+	# the forearm turned in with it, about the upper arm's own line
+	sh = _skel.get_bone_global_pose(ua)
+	var el2 := _skel.get_bone_global_pose(fa).origin
+	var axis := el2 - sh.origin
+	var e := _skel.get_bone_global_pose(h).origin - el2
+	if axis.length() < 0.02 or e.length() < 0.02:
+		return
+	axis = axis.normalized()
+	e = e.normalized()
+	var out_now := e.dot(outw)
+	var want := sin(deg_to_rad(FORE_OUT_MAX))
+	var least := -sin(deg_to_rad(FORE_IN_MAX))
+	if out_now <= want and out_now >= least:
+		return
+	# (the turn about the upper arm that brings the forearm between `least`
+	# and `want` out, the least turn that does it; no more than ARM_TURN_MAX)
+	var best := 0.0
+	var best_err := maxf(0.0, out_now - want) + maxf(0.0, least - out_now)
+	var steps := 18
+	for i in range(-steps, steps + 1):
+		var th := deg_to_rad(ARM_TURN_MAX) * float(i) / float(steps)
+		var o := (Basis(axis, th) * e).dot(outw)
+		var err := maxf(0.0, o - want) + maxf(0.0, least - o) + absf(th) * 0.02
+		if err < best_err - 0.0001:
+			best_err = err
+			best = th
+	if absf(best) > 0.0001:
+		_turn_global(ua, Quaternion(axis, best * clampf(w, 0.0, 1.0)))
+
+
+## A bone turned by `q` in the skeleton's own frame (about its own place),
+## its children with it.
+func _turn_global(b: int, q: Quaternion) -> void:
+	var g := _skel.get_bone_global_pose(b)
+	var nb := Basis(q) * g.basis
+	var par := _skel.get_bone_parent(b)
+	var pb := _skel.get_bone_global_pose(par).basis if par >= 0 else Basis.IDENTITY
+	_skel.set_bone_pose_rotation(b, (pb.orthonormalized().inverse() * nb.orthonormalized()).get_rotation_quaternion())
 
 
 func _add_hand_ease() -> void:
