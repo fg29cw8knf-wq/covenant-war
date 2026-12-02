@@ -93,7 +93,7 @@ _(He opens his coat and tucks the child inside, against his chest, and holds it
 there with one arm. A gust of snow. When it clears, a figure stands on the
 crater's rim above him: taller than a man, a ragged cloak the colour of old ash,
 a hood with nothing in it. No face. No voice **(since 30 November it speaks
-once, in the duel, before the Last Page is called: "The child is owed."; it
+once, in the duel, before the Last Page is signed: "The child is owed."; it
 says nothing here, or anywhere else in the memory)**.)_
 
 _(Changed, 14 November. Gary: "need something before bram says not this one
@@ -204,13 +204,12 @@ then for no reason"; the words changed that afternoon when he chose what the
 debt is):** "The child's death was already written in my book. The Last Page
 could save him... but only by writing another name in its place."
 
-[GAME] His hand again, once he has said it; the card he has just drawn is glowing.
-**(Tap the glowing card: the Last Page.)** / **(Click the glowing card, or press
-E: the Last Page.)** / **(Press A to play the Last Page.)**
-
 _(new, 30 November; Gary: "Maybe we could have the shadow hunter announce
 something like the child will be mine just before Bram says his line and then
-uses the summon", and of three wordings, "1 the child is owed".)_
+uses the summon", and of three wordings, "1 the child is owed". Moved, 2
+December; Gary: "Bram's name needs to probably come after shard hunter said the
+bits about the child is owed": it's said here, before his name is written, not
+after.)_
 
 _(The hush holds. The picture cuts across the Circle to the hooded figure, its
 cards raised, and creeps in on it.)_
@@ -218,7 +217,14 @@ cards raised, and creeps in on it.)_
 **[THE HOODED FIGURE] (its one line; low, cold, slow, close to a whisper; no
 name is shown over it):** "The child is owed."
 
-_(The storm comes back. Bram comes up off his knee.)_
+[GAME] Back behind Bram. His hand again; the card he has just drawn is glowing.
+**(Press and hold the glowing card to sign the Last Page.)** / **(Hold the mouse
+button down on the glowing card, or hold E, to sign the Last Page.)** / **(Hold A
+to sign the Last Page.)** While it's held, his name is written across the foot
+of the page in light. Let go of early, the writing fades and it waits to be held
+again: **(Keep holding until his name is written.)**
+
+_(His name written, the storm comes back. Bram comes up off his knee.)_
 
 **[BRAM] (new, 15 November; Gary: "18 yes"; to the hunter, and now in answer to
 it):** "You'll not have him."
@@ -229,8 +235,8 @@ the Last Page costs.)_
 
 _(The duel has six lines of his now, none of which holds it up: Not yet. / Buy
 me some time. / Get back from him. / Shh, little one. I've got you. / You'll not have
-him. / Write it in my name, then. And the hooded figure's one, before the last
-two.)_
+him. / Write it in my name, then. And the hooded figure's one, before his name
+is written and the last two.)_
 
 _(changed, 15 November; Gary: "can we make the whole summon process look more
 magical and better".)_
@@ -332,10 +338,19 @@ doesnt catch the white card let it be a normal card that lands in his hand then
 turns white", and, asked, that it turns white straight away, for a moment, as a
 sign of what's coming.)_
 
-_(Over the lip, a last light comes drifting down to them, turning over as it
-comes: one of the night's own cards, gold, a painting on its face. A small hand
-comes up out of his coat by his shoulder like a shoot, open, its back to us. The
-card comes down beyond it and settles against its palm; the fingers close
+_(changed, 2 December; Gary: "The card the baby catches just appears out of
+nowhere think we need to have after the battle there are still cards floating
+around just less of them and one ends up in the baby's hand".)_
+
+_(All through first light the last of the night's cards are still coming down:
+a few, slowly, near straight down with no wind to drive them, about three in the
+air at a time where the night had seven or eight.)_
+
+_(Over the lip, one of them, high ahead of him among the others, comes drifting
+down to them, turning over as it comes, its ribbon of light behind it: gold, a
+painting on its face. The picture comes in over his shoulder as it nears. A
+small hand comes up out of his coat by his shoulder like a shoot, open, its back
+to us. The card comes down beyond it and settles against its palm; the fingers close
 together onto the card and the thumb goes round behind it. It stands up over the
 small hand, brighter for a moment as it's taken. The child's tune. Then, from
 the small fingers up, the card turns white: for a moment it's the white card.
@@ -385,8 +400,11 @@ _(A breath.)_
 came due doesn't really make sense or blend well with the title then coming up";
 it was "Twenty years later, the debt came due."; changed again 25 November, Gary:
 "Every debt in my book came due - is that possible?", every soul in her book
-having a debt; it was "...and every debt in my book came due."):** "Twenty years
-later, the Age came to its end... and every borrowed death came due."
+having a debt; it was "...and every debt in my book came due."; changed again 2
+December, Gary: "Need to change the line and every borrowed death came due or
+loads of people throughout the world would just die maybe change it to something
+like and this debt came due"; it was "...and every borrowed death came due."):**
+"Twenty years later, the Age came to its end... and this debt came due."
 
 _(The mark beats once, brighter, in the quiet; the main theme rises out of it.)_
 

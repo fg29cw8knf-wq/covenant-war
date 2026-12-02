@@ -1617,7 +1617,7 @@ static func _attic(w: World) -> void:
 			# a step on from the bed, to where he turns to the window
 			var step := w.player.global_position.lerp(side, 0.5)
 			step.y = (a.bed_side as Vector3).y
-			await Cine.path(w, "player", [step], 0.8)
+			await Cine.path(w, "player", [step], RISE_STEP)
 		if not rise_clip:
 			await _rise_by_poses(w, fig, a, side)
 		if is_instance_valid(hand):
@@ -2077,12 +2077,25 @@ static func _rise_from_bed(w: World, fig: Figure3D, a: Dictionary) -> void:
 ## RISE_PACE_EASE of the clip, so there's no jolt between them.
 ## How slowly the clip's sitting on the edge goes (0.4 s of clip: seen for
 ## about 1.4 s), and how much of the clip each change of pace is eased over.
-const RISE_EDGE_PACE := 0.28
+## (2 December, Gary: "Getting out of bed takes a while make it quicker".
+## Every movement of 19 November's is kept, in the same order, and none is
+## hurried past what a person does; what's gone is the waiting between them.
+## He sits up and brings his legs round in about a second and a half (it was
+## two), sits on the edge for a breath, two thirds of a second (it was a
+## second and a half), and stands in under a second: the clip is 3.2 s, was
+## 4.7. With RISE_STIR, BLANKET_SECS, the step on from the bed and
+## STRETCH_SECS below, the getting up is about 7 s where it was 10, and the
+## walk is the player's 15.8 s after the attic's first picture, was 18.8
+## (tests/mark_wake_test prints both; the first 8.7 s of that are his waking
+## on the mark and his hand going to his neck, not touched). The paces were
+## [[0.0, 2.4], [1.0, 0.9], [2.8, 0.28], [3.2, 0.85], [4.4, 1.5]], the arms'
+## coming down 0.75 s.)
+const RISE_EDGE_PACE := 0.6
 const RISE_PACE_EASE := 0.18
 ## (the clip's last half second, him stood with his arms held out from his
 ## sides, goes by a little quicker, and the idle takes him over more softly:
 ## RISE_LET_GO)
-const RISE_PACES := [[0.0, 2.4], [1.0, 0.9], [2.8, RISE_EDGE_PACE], [3.2, 0.85], [4.4, 1.5]]
+const RISE_PACES := [[0.0, 3.0], [1.0, 1.25], [2.8, RISE_EDGE_PACE], [3.2, 1.15], [4.4, 1.6]]
 const RISE_LET_GO := 0.5
 ## (19 November, Gary's "3 yes if it looks better") Where in the clip the idle
 ## takes him over as he straightens (its own seconds: his legs nearly
@@ -2090,7 +2103,7 @@ const RISE_LET_GO := 0.5
 ## the arms come down to hang as he comes up. `rise_arms_down` false: the
 ## clip to its end, as it was (the tests' before).
 const RISE_ARMS_AT := 4.15
-const RISE_ARMS_SECS := 0.75
+const RISE_ARMS_SECS := 0.6
 static var rise_arms_down := true
 
 static func rise_pace(t: float) -> float:
@@ -2119,10 +2132,14 @@ const SWING_LIFT := 0.13
 ## the blanket's throw 0.75 (was 0.6), the clip at its own speed with each
 ## part at its own pace (RISE_SPEED 1.0, was 1.6: rise_pace), the stretch 2.5
 ## (was 2.0). tests/bed_probe.gd times it.)
-const RISE_STIR := 1.2
-const BLANKET_SECS := 0.75
+## (2 December, quicker: RISE_STIR 0.7 (was 1.2), the blanket's throw 0.6
+## (was 0.75), the stretch 1.7 (was 2.5), and his pace on the step from the
+## bed RISE_STEP, 1.1 m/s (was 0.8); the clip's own paces above.)
+const RISE_STIR := 0.7
+const BLANKET_SECS := 0.6
 const RISE_SPEED := 1.0
-const STRETCH_SECS := 2.5
+const STRETCH_SECS := 1.7
+const RISE_STEP := 1.1
 ## How long the lift onto the mattress takes as the clip comes in (s).
 const LIFT_IN := 0.28
 ## Master Script v7 (with Gary's 24 October change to Q0): at the washbasin

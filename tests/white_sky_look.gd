@@ -35,6 +35,12 @@ extends Node
 ## `flat` (18 November): without the set's baked light (BakedLight), to set
 ## beside the same still with it.
 ##
+## "first handonly" (2 December): first light as far as his hand and its
+## mark, with what the camera sees of them measured at each still (how square
+## the back of his hand and the mark are to it, how far his wrist is bent
+## and rolled): for Gary's "When we see the mark on Bram's hand it's
+## deformed". WhiteSky.old_look = true for the before.
+##
 ## With no names, all of them. `-- --phone` (Gfx) draws the phone's Smooth
 ## picture; `-- --best` a Mac's "Best picture" (Gfx.Best); `-- --rebuild` a
 ## Mac's picture at two-thirds size, rebuilt (Gfx.Guard, 18 November);
@@ -461,6 +467,50 @@ func _run() -> void:
 	get_tree().quit()
 
 
+## His right hand as the skeleton has just been posed (first light: a bone
+## asked after between frames is where its clip has it): how far the back of
+## his hand is turned from square on to the camera, how far the hand is bent
+## at the wrist off his forearm's line and rolled about it, and where his
+## mark lies and how square it is to the camera (degrees, cm).
+var _hand_now := ""
+
+func _measure_hand() -> void:
+	if m == null or not (m._bram is Figure3D) or m._cam == null:
+		return
+	var fig := m._bram as Figure3D
+	var sk := fig._skel
+	var h := sk.find_bone("RightHand")
+	var fa := sk.find_bone("RightForeArm")
+	if h < 0 or fa < 0:
+		return
+	var pf := fig.palm_frame("right")
+	var cam := m._cam.global_position
+	var to_cam := (cam - pf.origin).normalized()
+	var back := -pf.basis.y.normalized()
+	var xf := sk.global_transform
+	var wrist := xf * sk.get_bone_global_pose(h).origin
+	var elbow := xf * sk.get_bone_global_pose(fa).origin
+	var fore := (wrist - elbow).normalized()
+	var bend := rad_to_deg(fore.angle_to(pf.basis.z.normalized()))
+	# (the hand's roll off the forearm's own: the forearm bone's "across" against the hand's)
+	var fq := (xf.basis * sk.get_bone_global_pose(fa).basis).orthonormalized() * sk.get_bone_global_rest(fa).basis.orthonormalized().inverse()
+	var hq := (xf.basis * sk.get_bone_global_pose(h).basis).orthonormalized() * sk.get_bone_global_rest(h).basis.orthonormalized().inverse()
+	var rel := (fq.inverse() * hq).get_rotation_quaternion()
+	var roll := rad_to_deg(Figure3D._twist_about(rel, (fq.inverse() * fore).normalized()))
+	var s := "back of hand %.0f deg off the camera, wrist bent %.0f, rolled %.0f" % [rad_to_deg(back.angle_to(to_cam)), bend, roll]
+	var own := fig.global_basis.orthonormalized() * Basis(Vector3.UP, fig._yaw)
+	s += "; forearm %s, palm %s (his own frame)" % [str((own.inverse() * fore).snapped(Vector3.ONE * 0.01)), str((own.inverse() * pf.basis.y.normalized()).snapped(Vector3.ONE * 0.01))]
+	if fig._palms.has("right"):
+		s += ", asked %s" % str((own.inverse() * (fig._palms["right"][0] as Vector3)).snapped(Vector3.ONE * 0.01))
+	if is_instance_valid(m._name_mark):
+		var d := m._name_mark as Decal
+		var dg := d.global_transform
+		var on := pf.affine_inverse() * dg.origin
+		s += "; mark at (%.1f across, %.1f out, %.1f along) cm of the palm, %.0f deg off the camera, %.1f cm across" % [
+			on.x * 100.0, on.y * 100.0, on.z * 100.0, rad_to_deg(dg.basis.y.normalized().angle_to(-to_cam if dg.basis.y.dot(to_cam) < 0.0 else to_cam)), d.size.x * 100.0]
+	_hand_now = s
+
+
 ## One frame drawn and kept (the rest of an "out" run isn't drawn: far quicker).
 func _key(nm: String) -> void:
 	DrawHold.hold()
@@ -468,6 +518,8 @@ func _key(nm: String) -> void:
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	DrawHold.release()
+	if _hand_now != "" and nm.begins_with("first_") and m._signed_k >= 1.99:
+		print("white_sky_look: %s: %s" % [nm, _hand_now])
 	_n += 1
 	get_viewport().get_texture().get_image().save_png(out.path_join("%02d_%s.png" % [_n, nm]))
 	print("white_sky_look: ", nm)
@@ -568,6 +620,11 @@ func _out_view(c: Vector3, hand_only := false, first_only := false) -> void:
 		got[nm] = true
 		return true
 	var out_line_t := 0.0
+	# ("first handonly", 2 December: first light as far as his hand, with what
+	# his hand and its mark are to the camera measured at each still)
+	var hand_stop := first_only and "handonly" in OS.get_cmdline_user_args()
+	if first_only and m._bram is Figure3D and (m._bram as Figure3D)._skel != null:
+		(m._bram as Figure3D)._skel.skeleton_updated.connect(_measure_hand)
 	while not done[0] and _tt < 90.0:
 		await get_tree().process_frame
 		_tt += 0.1
@@ -586,6 +643,8 @@ func _out_view(c: Vector3, hand_only := false, first_only := false) -> void:
 				await _key("first_2_his_hand")
 			if want.call("first_3_his_hand_dark", st > WhiteSky.SIGNED_HANG - 0.1):
 				await _key("first_3_his_hand_dark")
+				if hand_stop:
+					break
 			if want.call("first_4_coming_down", st > WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN * 0.55):
 				await _key("first_4_coming_down")
 			if want.call("first_5_the_page", st > WhiteSky.SIGNED_HANG + WhiteSky.SIGNED_DOWN + 0.2):
@@ -607,6 +666,17 @@ func _out_view(c: Vector3, hand_only := false, first_only := false) -> void:
 			await _key("out_2_climbing")
 		# (15 November, later: the card coming down, the open hand, the take,
 		# his line over it held in the fist, and down into his coat)
+		# (2 December: the last of the night's cards still coming down at first
+		# light, and the child's among them, high ahead of him, before the
+		# picture comes in over his shoulder)
+		if want.call("out_2b_cards_in_the_air", _tt > 3.4 and m._crater_dist() > 5.0 and m._hand_k < 0.01 and m.last_rained > 2):
+			await _key("out_2b_cards_in_the_air")
+		if want.call("hand_0a_card_far", m._hand_on and m._mote_far > 0.12 and m._mote_far < 0.45):
+			await _key("hand_0a_card_far")
+		if want.call("hand_0b_card_nearer", m._hand_on and m._mote_far > 0.55 and m._mote_far < 0.8):
+			await _key("hand_0b_card_nearer")
+		if want.call("hand_0c_coming_in", m._hand_on and m._mote_far > 0.9 and m._mote_far < 1.0):
+			await _key("hand_0c_coming_in")
 		if want.call("hand_1_card_coming", m._hand_k > 0.6 and m._mote_k > 0.35 and m._tiny_curl < 0.1):
 			await _key("hand_1_card_coming")
 		if want.call("hand_1b_card_nearer", m._hand_k > 0.9 and m._mote_k > 0.7 and m._tiny_curl < 0.1):

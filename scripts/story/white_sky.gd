@@ -106,7 +106,13 @@ const DEBT_INTEREST := {"who": "morrowen", "say": "But a borrowed death is never
 ## starts with a debt, so every debt falling due is everyone dying at once.
 ## His yes to "...and every borrowed death came due.": it's the moved deaths
 ## that come due, Bram's the one this story is about. It had no recording.)
-const DEBT_DUE := {"who": "morrowen", "say": "Twenty years later, the Age came to its end... and every borrowed death came due."}
+## (2 December, Gary: "Need to change the line and every borrowed death came
+## due or loads of people throughout the world would just die maybe change it
+## to something like and this debt came due". His words. The two lines before
+## it are about one borrowed death, Bram's, so "this debt" is that one and
+## nobody else's. Its recording, 0006, was of the old words: his to record
+## again; until then the line waits for a tap, with no voice.)
+const DEBT_DUE := {"who": "morrowen", "say": "Twenty years later, the Age came to its end... and this debt came due."}
 ## (19 November, Gary: "he says write it in my name then for no reason") What
 ## the Last Page costs, said in the hush before it's played (_ask_move, the
 ## last gate), so that "Write it in my name, then." answers it.
@@ -159,10 +165,11 @@ const BEAT_LINES := {
 ## shadow hunter announce something like the child will be mine just before
 ## Bram says his line and then uses the summon"; of three wordings he chose
 ## "1 the child is owed"). It has been silent all night (on the rim it
-## reaches for the child without a word): it speaks once, here, when the Last
-## Page has been tapped and before Bram comes up off his knee, and never
-## again in the memory. "You'll not have him." answers it, and "Write it in
-## my name, then." pays what it says is owed. Said by _hunter_claims, over
+## reaches for the child without a word): it speaks once, here, in the hush
+## before the Last Page is signed (2 December; until then, once it had been),
+## and never again in the memory. His name written answers it, then "You'll
+## not have him.", and "Write it in my name, then." pays what it says is
+## owed. Said by _hunter_claims, over
 ## the film's own shot of it; shown with no name over it (it has none). Its
 ## recording is Gary's (speaker `hunter` on the sheet, 0620; in since the
 ## afternoon of 30 November); without one the words stand CLAIM_MIN s.
@@ -212,6 +219,19 @@ const CLAIM_AFTER := 0.5
 var claim_voice := 0.0
 ## (the tests: it was said)
 var claimed := false
+## (2 December, Gary: "Bram's name needs to probably come after shard hunter
+## said the bits about the child is owed". It spoke once his name had been
+## written, in _before_summon_clip: he signed, then was told what he'd signed
+## for. Now, in the hush before the Last Page: Morrowen says what the page
+## costs; the picture cuts across the Circle and the hooded figure says the
+## child is owed; back behind him, his hand comes up and the page is held
+## down and signed; then the storm, "You'll not have him.", "Write it in my
+## name, then." and the calling, as before. `claim_before_sign` false: as it
+## was, the tests' before. CLAIM_BACK: the picture back behind him this long
+## before his hand comes up. `claimed_before_signing`: the tests'.)
+static var claim_before_sign := true
+const CLAIM_BACK := 0.6
+var claimed_before_signing := false
 const CAPTION := ["The Shardlands", "Twenty years ago."]
 ## The falling Sigils' colours (the village's, Ashford.SIGIL_COLS).
 const SIGIL_COLS := [Color(1.0, 0.25, 0.12), Color(1.0, 0.55, 0.12), Color(1.0, 0.85, 0.35), Color(0.35, 0.7, 1.0),
@@ -4765,9 +4785,10 @@ func _storm_back() -> void:
 ## the storm comes back and Bram answers (_before_summon_clip).
 func _hunter_claims() -> void:
 	var f := _dir_f
-	if f == null or not is_instance_valid(f) or _skipping or not is_instance_valid(_hunter) or not _hunter.visible:
+	if claimed or f == null or not is_instance_valid(f) or _skipping or not is_instance_valid(_hunter) or not _hunter.visible:
 		return
 	claimed = true
+	claimed_before_signing = sign_begun == 0
 	# (its raised fan stands right across its hood from here, and it would
 	# speak from behind its cards: it lowers them as the picture reaches it,
 	# its empty hood clear against the storm, and raises them again after)
@@ -4795,7 +4816,10 @@ func _before_summon_clip() -> void:
 	_clip_wanted = SummonVideo.pick(WhiteSkyDuel.SUMMON) != ""
 	# (30 November) the hooded figure's word first, in the hush; then the
 	# storm comes back and he answers it as he comes up off his knee
-	await _hunter_claims()
+	# (2 December: its word is said before his name is written now,
+	# _ask_move; here only if it wasn't, `claim_before_sign` false)
+	if not claimed:
+		await _hunter_claims()
 	_storm_back()
 	_move_line(WhiteSkyDuel.PLAY_GATES[-1])   # (not waited)
 	var start := _over_bram(Vector3(0.0, 3.0, -6.0), 40.0, 1.6, 0.7, 0.15)
@@ -5016,7 +5040,11 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 		await get_tree().process_frame
 	_asking = gate
 	_take(PLAY_SHOT, 0.9, 3600.0)
-	_film_bars(false, 0.5)
+	# (2 December: at the Last Page the film's bars stay on through Morrowen's
+	# line and the hooded figure's, and come off as his hand comes up)
+	var claim_first := claim_before_sign and gate == WhiteSkyDuel.PLAY_GATES[-1] and not claimed
+	if not claim_first:
+		_film_bars(false, 0.5)
 	if gate == WhiteSkyDuel.PLAY_GATES[-1]:
 		# (14 November) the last of his Totems but one is down. The night
 		# goes still, as it did on the rim before the hunter came: the wind
@@ -5050,6 +5078,22 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 		await _say(PAGE_PRICE)
 		await _wait(PRICE_BEAT)
 		_asked_secs += _t - t0   # (the film's clock stands while she speaks)
+	if claim_first and not claimed and not _skipping and _dir_f != null and is_instance_valid(_dir_f):
+		# (2 December, Gary: "Bram's name needs to probably come after shard
+		# hunter said the bits about the child is owed") the hooded figure's
+		# word now, in the same hush, before the page is put in his hand to
+		# sign: she says what the page costs, it says the child is owed, and
+		# his name written is the answer to both. Then back behind him, the
+		# bars off, and his hand comes up.
+		var t1 := _t
+		await _hunter_claims()
+		if not _skipping and _dir_f != null and is_instance_valid(_dir_f):
+			_take(PLAY_SHOT, 0.0, 3600.0)
+			_film_bars(false, 0.5)
+			await _wait(CLAIM_BACK)
+		_asked_secs += _t - t1   # (and while it does)
+	elif claim_first:
+		_film_bars(false, 0.5)
 	if _skipping or _dir_f == null or not is_instance_valid(_dir_f) or not is_instance_valid(_screen):
 		_asking = ""
 		return ""
@@ -5137,8 +5181,8 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 		_hint_home()
 		return ""
 	_film_bars(true, 0.4)
-	# (30 November: at the Last Page the hush holds a little longer, for the
-	# hooded figure's word: _before_summon_clip lets the storm back after it)
+	# (at the Last Page the hush holds to the end of the signing, and a breath
+	# on: _before_summon_clip lets the storm back as he answers the hunter)
 	if _hushed_for_page and gate != WhiteSkyDuel.PLAY_GATES[-1]:
 		_storm_back()
 	_move_sound(gate, action)
@@ -5150,7 +5194,7 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 		_move_film(gate)
 	_hint_home()
 	if gate == WhiteSkyDuel.PLAY_GATES[-1]:
-		# (his two lines there come after the hooded figure's: _before_summon_clip)
+		# (his two lines there come after his name's written: _before_summon_clip)
 		await _before_summon_clip()
 	else:
 		_move_line(gate)   # (not waited on)
@@ -6705,6 +6749,7 @@ func _walk_out() -> void:
 	_glimpse_look = 0.0
 	_out = true
 	_roam = true
+	_last_rain_begins()
 	var left := Music.stinger_left("white_sky_after")
 	if left > 0.0:
 		after_wind_held = true
@@ -7117,6 +7162,23 @@ const LOOK_AT_HAND := Vector3(-0.2, 1.04, 0.31)
 const LOOK_ELBOW := Vector3(-0.44, 0.95, -0.06)
 const LOOK_FINGERS := Vector3(0.38, 0.06, 0.92)
 const LOOK_CAM := Vector3(-0.42, 1.56, 0.24)
+## (2 December, Gary: "When we see the mark on Bram's hand it's deformed".
+## Looked at in the stills, the mark was as it's drawn; it was his hand. Its
+## fingers stood out stiff and spread, as his standing clip has them; it was
+## asked to come up palm flat to the sky, which his wrist can't do from
+## there, so it came up edge on, a flipper with a thumb; and turned over it
+## was held level on a rising forearm, bent 28 degrees at the wrist. Now:
+## his fingers fall into a hand's loose curl as it comes up (LOOK_CURL,
+## Figure3D.curl); it comes up palm in and up to him, as far round as a
+## forearm rolls (LOOK_ROLL short of where it ends); and turned over it lies
+## along his forearm's own line, only rolled about it until the back of it
+## is square to the camera (_look_palm). `old_look`: as it was.)
+## LOOK_FOREARM: his forearm's line as his hand is held (his own frame), for
+## the roll's axis.
+static var old_look := false
+const LOOK_ROLL := 110.0
+const LOOK_FOREARM := Vector3(0.5, 0.22, 0.84)
+const LOOK_CURL := 1.0
 ## The page, from where he stands: to his right and ahead of him (m). A
 ## step on from his feet: by his boot it was under the foot of the walk's
 ## own picture, and never seen again once the camera had drawn back.
@@ -7208,7 +7270,11 @@ func _signed_begin() -> void:
 			fig.elbow("right", LOOK_ELBOW * st, LOOK_UP)
 			fig._reach("right", _look_mark, LOOK_UP)
 			# (up with his palm up and a little in to him: the hand that held it)
-			fig.palm("right", _bram_way(Vector3(0.14, 1.0, 0.0)), LOOK_UP * 0.8, 0.25, false, _bram_way(LOOK_FINGERS))
+			if old_look:
+				fig.palm("right", _bram_way(Vector3(0.14, 1.0, 0.0)), LOOK_UP * 0.8, 0.25, false, _bram_way(LOOK_FINGERS))
+			else:
+				fig.palm("right", _look_palm(0.0), LOOK_UP * 0.8)
+				fig.curl("right", LOOK_CURL, LOOK_UP)
 			fig.eyes_on(fig.to_world(LOOK_AT_HAND * Vector3(1, st, 1)))
 			_looking = true
 		else:
@@ -7262,9 +7328,12 @@ func _signed_step(delta: float) -> void:
 	# him, to down and a little away, so the back of it is to his face
 	if _looking and _signed_k >= 2.0 and _bram is Figure3D:
 		var u := smoothstep(0.0, 1.0, clampf((_signed_t - LOOK_UP) / LOOK_TURN, 0.0, 1.0))
-		if _signed_t > LOOK_UP:
+		if _signed_t > LOOK_UP and old_look:
 			var a := u * PI * 0.94
 			(_bram as Figure3D).palm_to("right", _bram_way(Vector3(sin(a) + 0.14 * (1.0 - u), cos(a), 0.24 * u)), _bram_way(LOOK_FINGERS))
+		elif not old_look:
+			# (every frame, the rise too: the camera's place goes with him)
+			(_bram as Figure3D).palm_to("right", _look_palm(u))
 		if _signed_t > LOOK_UP + LOOK_TURN + LOOK_HOLD * 0.6:
 			mark_looked = true
 	# (his hand his clip's again as the picture leaves it, his eyes to the
@@ -7279,6 +7348,26 @@ func _signed_step(delta: float) -> void:
 		_signed_end()
 
 
+## The way his palm faces `u` of the way through its turning over (world).
+## Turned over (1): away from the camera that looks down on it, so the back
+## of his hand and its mark are square to the picture; his fingers are left
+## on along his forearm (no way is asked for them), so his wrist isn't bent
+## to get there. Before that, the same rolled back about his forearm's line
+## by LOOK_ROLL, the way that has his palm up and in to him.
+func _look_palm(u: float) -> Vector3:
+	var fig := _bram as Figure3D
+	var st := fig.stature()
+	var cam := fig.to_world(LOOK_CAM * Vector3(1, st, 1))
+	var hand := fig.to_world(LOOK_AT_HAND * Vector3(1, st, 1))
+	var over := (hand - cam).normalized()
+	var axis := _bram_way(LOOK_FOREARM)
+	over = (over - axis * over.dot(axis)).normalized()
+	var a := deg_to_rad(LOOK_ROLL)
+	var up_in := (Vector3.UP * 0.8 - _bram_way(Vector3(0, 0, 1)) * 0.6).normalized()
+	var way := 1.0 if (Basis(axis, a) * over).dot(up_in) >= (Basis(axis, -a) * over).dot(up_in) else -1.0
+	return (Basis(axis, way * a * (1.0 - clampf(u, 0.0, 1.0))) * over).normalized()
+
+
 ## His hand back down to his side (or, as it was, his palm given back to his
 ## clip), over `secs`.
 func _look_over(secs: float) -> void:
@@ -7286,6 +7375,7 @@ func _look_over(secs: float) -> void:
 		return
 	var fig := _bram as Figure3D
 	fig.palm("right", Vector3.ZERO, secs)
+	fig.curl("right", 0.0, secs)
 	if _looking:
 		_looking = false
 		fig._reach("right", null, secs)
@@ -7672,8 +7762,28 @@ func _small_hand() -> void:
 	_mote_k = 0.0
 	_mote_heat = 1.0
 	_mote_white = 0.0
-	_tiny_step()
-	create_tween().tween_property(self, "_hand_k", 1.0, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_mote_far = 1.0
+	_mote_last = Vector3.INF
+	if mote_from_afar:
+		# (2 December) one of the last of the night's Sigils: high ahead of
+		# him first, in the walk's own picture, coming down to them with its
+		# ribbon behind it; the picture comes in over his shoulder as it nears
+		_mote_far = 0.0
+		mote_far_seen = true
+		_mote_trail = _trail_mesh(_mote.get_meta("col", LAST_CARD_COL))
+		_mote_trail.visible = false
+		_mote_trail.top_level = true
+		_mote.add_child(_mote_trail)
+		_tiny_step()
+		create_tween().tween_property(self, "_mote_far", 1.0, MOTE_FAR_SECS)
+		await _wait(MOTE_FAR_SECS - MOTE_FAR_CAM)
+		create_tween().tween_property(self, "_hand_k", 1.0, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await _wait(MOTE_FAR_CAM)
+		_mote_far = 1.0
+		_mote_trail_out()
+	else:
+		_tiny_step()
+		create_tween().tween_property(self, "_hand_k", 1.0, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	create_tween().tween_property(self, "_mote_k", 1.0, HAND_CARD_FALL).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await _wait(HAND_UP_AT)
 	# the hand comes up for it, open, its fingers opening and closing on the
@@ -8142,7 +8252,76 @@ func _card_in_small_hand(fig: Figure3D) -> void:
 	# (turning over and rocking like a leaf, less and less as it settles)
 	var loose := 1.0 - smoothstep(0.0, 1.0, mk)
 	var turn := Basis(Vector3.UP, loose * TAU * 1.5) * Basis.from_euler(Vector3(sin(_t * 2.3) * 0.5, 0.0, cos(_t * 1.7) * 0.4) * loose)
-	_mote.global_transform = Transform3D(held.basis.orthonormalized() * turn, start.lerp(held.origin, mk) + sway)
+	var size := 1.0
+	if _mote_far < 1.0:
+		# (2 December) before that, one of the last Sigils in the air: from
+		# MOTE_FAR up and ahead of there, lying to the air and turning as
+		# they do, the size they are at that height; slowing as it comes
+		# (its pace at the end of this way is the pace the rest begins at)
+		var u := clampf(_mote_far, 0.0, 1.0)
+		var e := (2.0 - MOTE_FAR_END) * u - (1.0 - MOTE_FAR_END) * u * u
+		var far := start + Vector3(0.0, MOTE_FAR.y, 0.0) + own * Vector3(MOTE_FAR.x, 0.0, MOTE_FAR.z)
+		start = far.lerp(start, e)
+		var out := 1.0 - smoothstep(0.0, 1.0, e)
+		sway += Vector3(sin(_t * 1.1 + 0.7) * 0.22, 0.0, cos(_t * 0.9) * 0.18) * out
+		turn = Basis(Vector3.UP, out * TAU * 0.8) * Basis(Vector3.RIGHT, -1.1 * out) * turn
+		size = lerpf(MOTE_FAR_SIZE, 1.0, smoothstep(0.0, 1.0, e))
+	var at := start.lerp(held.origin, mk) + sway
+	_mote.global_transform = Transform3D(held.basis.orthonormalized() * turn * Basis.from_scale(Vector3.ONE * size), at)
+	# its ribbon, streaming back along the way it has come (the falling cards': _flutter)
+	if is_instance_valid(_mote_trail) and _mote_last != Vector3.INF:
+		var dt := get_process_delta_time()
+		var moved := at - _mote_last
+		if dt > 0.0 and moved.length() > 0.0005:
+			var v := moved / dt
+			var dir := v.normalized()
+			# (as big to its card as theirs are to them)
+			var big := size * LAST_CARD
+			var length := clampf(v.length() * TRAIL_LEN, 0.3, 1.2) * big
+			_mote_trail.global_transform = Transform3D(Basis(Vector3(1.3 * big, 0, 0), -dir * length, Vector3(0, 0, 1)), at - dir * length * 0.5)
+			_mote_trail.visible = true
+	_mote_last = at
+
+
+## (2 December, Gary: the card the child catches "just appears out of
+## nowhere ... one ends up in the baby's hand") Where the child's card is
+## first seen: MOTE_FAR from where it used to begin (0.8 m over the small
+## hand), in his own frame (x to his left, y up, z ahead): 3 m higher and 3.4
+## m on ahead of him, just over the top of the walk's picture, so it comes
+## down into it from the top among the last of the others. It takes
+## MOTE_FAR_SECS to come down to there, slowing all the way (MOTE_FAR_END:
+## its pace at the end, of its mean pace: what the rest of its way begins
+## at, so there's no check in it); the picture starts in over his shoulder
+## MOTE_FAR_CAM before it's there. MOTE_FAR_SIZE: its size up there, of the
+## size it is in the hand (a falling Sigil is 3.7 times the card the small
+## hand holds; it's nearer two and a half times by the time it's seen, and
+## down to the hand's size as it comes in over him: against the sky nothing
+## says how big it is). `mote_from_afar` false: made over his shoulder, as it
+## was (the tests' before). `mote_far_seen`: the tests'.
+static var mote_from_afar := true
+const MOTE_FAR := Vector3(0.6, 3.0, 3.4)
+const MOTE_FAR_SECS := 3.4
+const MOTE_FAR_END := 0.28
+const MOTE_FAR_CAM := 0.7
+const MOTE_FAR_SIZE := 2.5
+var mote_far_seen := false
+var _mote_far := 1.0
+var _mote_last := Vector3.INF
+var _mote_trail: MeshInstance3D
+
+## Its ribbon goes out as it comes in over him.
+func _mote_trail_out() -> void:
+	var trail := _mote_trail
+	_mote_trail = null
+	if not is_instance_valid(trail):
+		return
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void:
+		if is_instance_valid(trail):
+			trail.set_instance_shader_parameter("intensity", k), TRAIL_GLOW, 0.0, 0.5)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(trail):
+			trail.queue_free())
 
 
 ## The card's light, wherever it is: its own, the glow about it and the
@@ -11982,6 +12161,10 @@ func _process(delta: float) -> void:
 		if _t >= _rain_next:
 			_drop_card()
 			_rain_next = _t + _rng.randf_range(0.5, 1.1)
+	elif _last_rain and _out and _vpc.visible and _t >= _rain_next:
+		# (and at first light the last of them, a few, slowly: _last_rain_begins)
+		_drop_card(true)
+		_rain_next = _t + _rng.randf_range(LAST_RAIN_EVERY.x, LAST_RAIN_EVERY.y)
 	for i in range(_falling.size() - 1, -1, -1):
 		var f: Array = _falling[i]
 		var n: Node3D = f[0]
@@ -12045,7 +12228,7 @@ func _roam_step(delta: float) -> void:
 	# headed, not where it is)
 	# (and a gust takes his pace down: _gust_step)
 	# (and the walk out is a tired man's, a child in his coat: OUT_PACE)
-	_vel = _vel.move_toward(dir * WALK_SPEED * (OUT_PACE if _out else 1.0) * (1.0 - (1.0 - GUST_PACE) * _gust_k) * _climb_pace(dir) * _glimpse_pace(dir), WALK_ACCEL * delta)
+	_vel = _vel.move_toward(dir * WALK_SPEED * (OUT_PACE if _out else 1.0) * (1.0 - (1.0 - GUST_PACE) * _gust_k) * _climb_pace(dir) * _glimpse_pace(dir) * _figure_pace(dir), WALK_ACCEL * delta)
 	var speed := _vel.length()
 	if speed > 0.05:
 		_hide_hint()
@@ -12055,13 +12238,21 @@ func _roam_step(delta: float) -> void:
 		var want := nf
 		nf = _off_ice(_flat, nf)
 		_brush_ice(want, nf, delta)
-		# nor up to the hunter, on the walk out
-		if _out and is_instance_valid(_hunter) and _hunter.visible:
+		# nor up to the hunter, on the walk out; nor into it where it stands
+		# in the snow on the way in (2 December, Gary: "you can now walk
+		# through shadow hunter before he disappears": it has stood there
+		# three seconds longer since Morrowen's line was put over it, long
+		# enough to walk the twelve metres to it, and nothing kept him off
+		# it. His pace towards it dies away before he's near, _figure_pace;
+		# this is the wall behind that, for a way past it or a tap beyond it.)
+		var keep := HUNTER_KEEP if _out else (FIGURE_WALL if _glimpsing and figure_off else 0.0)
+		if keep > 0.0 and is_instance_valid(_hunter) and _hunter.visible:
 			var dh := Vector2(nf.x - _hunter.position.x, nf.z - _hunter.position.z)
-			if dh.length() < HUNTER_KEEP and dh.length() > 0.001:
-				var clear := dh.normalized() * HUNTER_KEEP
+			if dh.length() < keep and dh.length() > 0.001:
+				var clear := dh.normalized() * keep
 				nf.x = _hunter.position.x + clear.x
 				nf.z = _hunter.position.z + clear.y
+				figure_kept = figure_kept or not _out
 		# and not away over the Shardlands
 		var from_c := Vector2(nf.x - CRATER.x, nf.z - CRATER.z)
 		if from_c.length() > ROAM_R:
@@ -12106,6 +12297,34 @@ func _glimpse_pace(dir: Vector3) -> float:
 	return smoothstep(0.25, GLIMPSE_STAY, to_c.length() - RIM_AT)
 
 
+## (2 December) Nor up to the hooded figure while it stands there: his pace
+## towards it eases to nothing over the FIGURE_SLOW m before FIGURE_KEEP from
+## it, the more the straighter at it he's headed (across its front or away
+## from it, his own pace). A man who won't go nearer, not a man at a wall:
+## he comes to a stand a few steps off, it watches him, and it's gone.
+## FIGURE_WALL: nearer than this he can't be at all (_roam_step).
+## `figure_nearest`: the nearest he came to it while it stood, on the plan
+## (m); `figure_kept`: that the wall was needed (the tests').
+## `figure_off` false: nothing keeps him off it, as it was (the tests' before).
+const FIGURE_KEEP := 3.4
+const FIGURE_SLOW := 3.0
+const FIGURE_WALL := 2.6
+static var figure_off := true
+var figure_nearest := INF
+var figure_kept := false
+
+func _figure_pace(dir: Vector3) -> float:
+	if not figure_off or _out or not _glimpsing or not is_instance_valid(_hunter) or not _hunter.visible:
+		return 1.0
+	var to_h := Vector3(_hunter.position.x - _flat.x, 0.0, _hunter.position.z - _flat.z)
+	figure_nearest = minf(figure_nearest, to_h.length())
+	var d := Vector3(dir.x, 0.0, dir.z)
+	if d.length() < 0.05 or to_h.length() < 0.01:
+		return 1.0
+	var at_it := clampf(d.normalized().dot(to_h.normalized()), 0.0, 1.0)
+	return lerpf(1.0, smoothstep(0.0, FIGURE_SLOW, to_h.length() - FIGURE_KEEP), at_it)
+
+
 ## His pace up a steep bank (30 November, evening: with his feet put on the
 ## slope, SlopeFeet): of his pace on the level, the way `dir` goes from
 ## where he stands. Nothing off it up to CLIMB_FROM (the snow's rise over
@@ -12142,8 +12361,40 @@ const WALK_SLOW_IN := 0.7
 var _vel := Vector3.ZERO
 
 
-## One card of light drifting down near him, tumbling.
-func _drop_card() -> void:
+## The last of the night's Sigils (2 December, Gary: "The card the baby
+## catches just appears out of nowhere think we need to have after the
+## battle there are still cards floating around just less of them and one
+## ends up in the baby's hand"). First light had an empty sky: the Sigils
+## stopped with the storm, and the one card that came to the small hand was
+## made a step over his shoulder. Now a few are still coming down as the
+## white lifts, with no wind to drive them: one every LAST_RAIN_EVERY s
+## (the night's was one every 0.5 to 1.1), falling at half the night's pace
+## and near straight down, no lightning with them, LAST_RAIN_FIRST of them
+## already part of the way down when the walk out begins so the sky isn't
+## empty on its first frame. About three are in the air at any time, where
+## the night had seven or eight. And the child's is one of these: it's seen
+## high ahead of him among the others and comes down to them
+## (_card_in_small_hand: MOTE_FAR). `last_rain` false: the empty sky (the
+## tests' before). `last_rained`: how many came down (the tests').
+static var last_rain := true
+const LAST_RAIN_EVERY := Vector2(2.2, 3.6)
+const LAST_RAIN_FIRST := 4
+var last_rained := 0
+var _last_rain := false
+
+func _last_rain_begins() -> void:
+	_last_rain = last_rain
+	if not _last_rain:
+		return
+	for k in LAST_RAIN_FIRST:
+		_drop_card(true, _rng.randf_range(0.15, 0.75))
+	_rain_next = _t + _rng.randf_range(1.2, 2.4)
+
+
+## One card of light drifting down near him, tumbling. `last`: one of the
+## last, at first light (slower, straighter); `down`: how far down its fall
+## it begins (0..1 of the way to the snow).
+func _drop_card(last := false, down := 0.0) -> void:
 	if not is_instance_valid(_bram) or _bram.get_parent() != _set:
 		return
 	var col: Color = SIGIL_COLS[_rng.randi() % SIGIL_COLS.size()]
@@ -12156,6 +12407,12 @@ func _drop_card() -> void:
 		var around := _bram.position + f * _rng.randf_range(-3, 12) + f.cross(Vector3.UP) * _rng.randf_range(-7, 7)
 		var p := around + Vector3(0, _rng.randf_range(7, 11), 0)
 		var v := Vector3(_rng.randf_range(-1.2, -0.4), -_rng.randf_range(1.1, 1.8), _rng.randf_range(-0.2, 0.4))
+		if last:
+			# (ahead of him and to the sides, where the walk's picture looks)
+			around = _bram.position + f * _rng.randf_range(1.5, 13) + f.cross(Vector3.UP) * _rng.randf_range(-7, 7)
+			p = around + Vector3(0, _rng.randf_range(6.5, 9.5), 0)
+			v = Vector3(_rng.randf_range(-0.3, 0.15), -_rng.randf_range(0.6, 0.9), _rng.randf_range(-0.15, 0.25))
+			p += v * (down * (p.y - height(p.x, p.z) - 1.0) / -v.y)
 		var land := p
 		for it in 2:   # (the snow's height where it comes down, not where it starts)
 			land = p + v * ((p.y - height(land.x, land.z)) / -v.y)
@@ -12179,6 +12436,8 @@ func _drop_card() -> void:
 		c.add_child(sparks)
 	# [card, velocity, spin, colour, trail, phase, sparks, heading, last position]
 	_falling.append([c, vel, _rng.randf_range(-1.0, 1.0), col, trail, _rng.randf() * TAU, sparks, _rng.randf() * TAU, c.position])
+	if last:
+		last_rained += 1
 	# (they stand where they land, and go with the set)
 
 

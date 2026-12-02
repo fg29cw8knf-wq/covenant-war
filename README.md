@@ -4351,6 +4351,170 @@ twenty years on with his own mark."
   plays at the level less 3 dB and the music went down 6 dB under it. Not
   the attic's play-through (no import cache).
 
+### Gary's nine notes of 2 December (the hooded figure walked through, old Bram's hands, his name after "The child is owed.", the hand with the mark, cards left in the air, Morrowen's last line, a quicker rise from bed)
+
+Gary, 2 December, 11:38, from a play-through on his Mac: nine notes in one
+message. Two were questions (a way of playing the game through that finds
+these for him: "Playing it through to find them", below; a review of the
+Shardlands opening: given in the chat, its suggestions waiting for his yes).
+The other seven are built.
+
+- **The hooded figure can't be walked through** (`WhiteSky._figure_pace`,
+  `_roam_step`; `FIGURE_KEEP` 3.4 m, `FIGURE_SLOW`, `FIGURE_WALL` 2.6 m;
+  `figure_off` false is the before). His "you can now walk through shadow
+  hunter before he disappears" is the glimpse on the walk in: since 30
+  November it stands three seconds longer, for Morrowen's line, which is
+  time enough to walk the twelve metres to it, and nothing kept him off it
+  (the walk out's `HUNTER_KEEP` only ever counted there). Now his pace
+  towards it dies away over the last three metres before 3.4 m from it,
+  the more the straighter at it he's headed: he comes to a stand a few
+  steps off, it watches him, and it's gone. Across its front or away from
+  it, his own pace. Behind that, a wall at 2.6 m for a way past it.
+  - The test never tried it: it only ever walked on up the way. Now, the
+    moment the figure is seen, `tests/white_sky_test.gd` sends him straight
+    at it (a tap on the snow at its feet, every frame, until it's gone) and
+    fails if he gets inside its wall; then back to the crater by a tap
+    there (turned to the figure, "up" was no longer the way in: the first
+    run walked off across the Shardlands for ever). Run both ways: 3.84 m
+    from it at the nearest now; 0.10 m with `walkthrough` (the before, and
+    the test fails). `nofigure` walks on past, as it did.
+- **Old Bram's hands as he walks** (`Figure3D.HandEase`, `_ease_hand`,
+  `_ease_wanted`; `HAND_EASE`, `EASE_*`; `hand_ease` false is the before).
+  Looked at in stills of his walk (`tests/bram_walk_peek.tscn`, new: eight
+  moments of a stride from the front, the side and behind, with his hands'
+  numbers): his walking clip swings his forearms out from his sides, and
+  on the end of each his hand was cocked out again at the wrist (7 to 19
+  degrees off his forearm's line), its palm to the back, its fingers spread
+  and half hooked. Stood still he's right; the walk's arms don't suit the
+  hands. So while he walks, each hand that's doing nothing else is laid
+  along his forearm's own line (bent 1 to 3 degrees now), its palm turned
+  in to his leg and a little back, the turn shared with the forearm as any
+  turn of a hand is (`_natural_wrist`), and its fingers let fall into a
+  loose curl (`_curl_fingers`, below). Eased in and out over 0.3 s as he
+  sets off and stops. Not a hand that's reaching, turned, holding or
+  gripping, or with a thing fixed to it; not sitting, lying, or in a clip
+  of his own. Only `bram` is on the list. His arms' own swing is the
+  clip's still: a new walking clip is the rest of the answer, and is his
+  to make if he wants it.
+- **"The child is owed." before his name** (`WhiteSky._ask_move`,
+  `_hunter_claims`, `_before_summon_clip`; `claim_before_sign` false is the
+  before). I read "Brand name needs to probably come after shard hunter
+  said the bits about the child is owed" as Bram's name, the signing: it
+  was Morrowen's price, his name written, then the figure's line; he
+  signed and was then told what he'd signed for. Now, in the same hush:
+  Morrowen says what the page costs; the picture cuts across the Circle
+  and the figure says the child is owed; back behind him, the film's bars
+  come off, his hand comes up and the page is held down and signed; then
+  the storm, "You'll not have him.", "Write it in my name, then." and the
+  calling, as before. The bars stay on from the last blow through both
+  lines now. The test fails if his name was begun before it had spoken.
+- **His hand, when the mark is looked at** (`WhiteSky._look_palm`,
+  `LOOK_ROLL`, `LOOK_FOREARM`, `LOOK_CURL`; `Figure3D.curl`,
+  `_curl_fingers`, `CURL`, `CURL_TOGETHER`; `old_look` true is the before).
+  "When we see the mark on Bram's hand it's deformed". The mark was looked
+  at first: drawn on its own it's as designed, and aimed straight down the
+  camera it's the same shape as in the game, 3 degrees off square. It was
+  his hand. Its fingers stood out stiff and spread, as his standing clip
+  has them; it was asked to come up palm flat to the sky, which his wrist
+  can't do from there, so it came up edge on to the camera, a flipper with
+  a thumb; and turned over it was held level on a rising forearm.
+  Now his fingers fall into a hand's loose curl as it comes up (each bent
+  at its three joints, the little finger most, and drawn in beside the
+  middle one); it comes up palm in and up to him, as far round as a
+  forearm rolls (110 degrees short of where it ends), the mark's glow
+  seen on the back of it as it comes; and turned over it lies on along
+  his forearm, only rolled about it until the back of it faces the camera
+  (3 degrees off, was 13).
+  `tests/white_sky_look.tscn -- <dir> first handonly` draws it and prints
+  those numbers.
+- **Cards still in the air at first light, and the child's is one of them**
+  (`WhiteSky._last_rain_begins`, `_drop_card(last)`, `LAST_RAIN_*`;
+  `_card_in_small_hand`, `MOTE_FAR*`; `last_rain` and `mote_from_afar`
+  false are the before). "The card the baby catches just appears out of
+  nowhere think we need to have after the battle there are still cards
+  floating around just less of them and one ends up in the baby's hand".
+  First light had an empty sky, and the one card was made a step over his
+  shoulder. Now the last of the night's Sigils are still coming down as
+  the white lifts: one every 2.2 to 3.6 s (the night's was every 0.5 to
+  1.1), at half the night's pace and near straight down, no lightning with
+  them, four already part of the way down on the first frame; about three
+  in the air at a time where the night had seven or eight. The child's is
+  first seen 3 m higher and 3.4 m further on than it used to begin, just
+  over the top of the walk's own picture, with a ribbon behind it like the
+  others; it comes down to them over 3.4 s, slowing all the way, the
+  picture starting in over his shoulder as it nears, and goes on into the
+  small hand as before. The small hand's part is 3.4 s longer.
+- **Morrowen's last line** (`WhiteSky.DEBT_DUE`): "Twenty years later, the
+  Age came to its end... and this debt came due." His words: "every
+  borrowed death came due" read as everyone with a borrowed death dying at
+  once. **Its recording, 0006, was of the old words**: taken out of the
+  game (`b2e3e083.ogg`; his file is still in `assets/audio/source/vo`),
+  and until he records the new one the line shows without her voice and
+  waits for a tap. Its id is `3da26519`; the sheet has it (`vo_sheet.py`),
+  and Still to Make has the line written for ElevenLabs.
+- **Getting out of bed** (`AshfordP1.RISE_PACES`, `RISE_EDGE_PACE`,
+  `RISE_STIR`, `BLANKET_SECS`, `STRETCH_SECS`, `RISE_STEP`,
+  `RISE_ARMS_SECS`). "Getting out of bed takes a while make it quicker".
+  The getting up is about 7 s where it was 10: the clip itself 3.2 s, was
+  4.7, and the walk is the player's 15.8 s after the attic's first picture,
+  was 18.8 (`tests/mark_wake_test.tscn` prints both, run before and after).
+  Every movement of 19 November's is kept, in the same order; what's gone
+  is the waiting between them: he stirs after 0.7 s (1.2), sits up and
+  brings his legs round in a second and a half (it was two), sits on the
+  edge two thirds of a second (it was a second and a half), stands in under
+  a second, takes his step on from the bed at 1.1 m/s (0.8), and stretches
+  for 1.7 s (2.5). **The first 8.7 s of those 15.8 are his waking on the
+  mark and his hand going to his neck**, which weren't touched: if "a
+  while" was those too, they're the next thing to shorten, and the child's
+  tune and Bram's five notes are timed to them.
+
+#### Playing it through to find them
+
+His question: "Is there anyway you can play through the game or fine
+something that can play through the game and look for these errors as every
+time I play through there are new ones". What there is, and why it missed
+today's:
+
+- **What plays it now.** `tools/play_all_looks.sh` plays the Prologue and
+  Chapter 1 by script with a still on every line; the body check
+  (`tests/body_check.gd`) watches every figure for twisted joints,
+  stretched skin, and hands or bodies inside things. Both do what a
+  careful player does and nothing else, and neither judges how a thing
+  looks in motion or whether a moment makes sense.
+- **Why each of today's got past.** The hooded figure: the script never
+  walks at anything. Old Bram's hands and the hand with the mark: both are
+  the clip's and the model's own poses, which the body check leaves alone
+  on purpose (it's for what the staging does to a body), and nobody had
+  looked at old Bram's walk frame by frame. The card from nowhere, the
+  order of the name and the line, the last line's sense, the bed's
+  length: none is a fault a rule can find; they're a viewer's judgement.
+- **Added today.** The play-through now walks at the hooded figure
+  (above); `tests/bram_walk_peek.tscn -- <dir> <tag> model=<name>` puts any
+  character's walk on a sheet to be looked at.
+- **Suggested to Gary, for his yes** (in the chat): a "mischief" pass over
+  every stretch where the player has the controls (walk at every person
+  and every solid thing, try to leave by every side, stand and do nothing,
+  tap everything but what's asked), failing on anything walked into or
+  through; a walk-and-stand sheet for the whole cast, looked at by Claude
+  whenever a model or clip changes; and every cutscene drawn as a strip of
+  frames, a few a second, and read through as a viewer would. And people:
+  the five-player test is already on Still to Make, and a paid Apple
+  developer account would put the game on TestFlight for testers.
+- No program plays an unreleased game and reports what looks wrong the way
+  a person does; these three would catch the kinds he has been finding,
+  not everything.
+
+#### What was run
+
+This machine had no import cache (a whole import takes hours here). The
+Mac build's own imported files were used instead: the `mac` release's
+`.pck` unpacked (its `.godot/imported`, class cache and uid cache put in
+the project's `.godot`; a few lines of Python read the pack, format 4), so
+the game ran here as built at `d3859f6` with no import. Worth doing again:
+six minutes, not hours. (`godot --script` leaves the autoloads out, so a
+script run that way sees every `static var` at its type's default, `false`
+for `Figure3D.wrist_natural`; the new peek is a scene for that reason.)
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

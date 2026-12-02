@@ -32,11 +32,13 @@ on. Only the Prologue's lines are in the game so far.
 | Where | What's said or seen |
 |---|---|
 | Before the Last Page | Morrowen: "The child's death was already written in my book. The Last Page could save him... but only by writing another name in its place." |
-| As it's played | Bram: "Write it in my name, then." |
+| Then, before he signs (since 2 December; it was after) | The hooded figure: "The child is owed." |
+| He signs it | The Last Page held down, his name written across it |
+| As it's played | Bram: "You'll not have him." and "Write it in my name, then." |
 | The walk out | The hooded figure stands on its rim watching him go, then comes apart in the gust |
 | Over him with the child | Morrowen: "He walked out of the Shardlands with the child in his coat, and the child's death in his own name." |
 | On the black | Morrowen: "But a death that is moved is never paid in full. It gathers interest." |
-| Then | Morrowen: "Twenty years later, the Age came to its end... and every borrowed death came due." Then the title |
+| Then | Morrowen: "Twenty years later, the Age came to its end... and this debt came due." Then the title (2 December, Gary: it was "...and every borrowed death came due.", which read as everyone with a borrowed death dying at once; this is Bram's alone) |
 
 ## Where it goes next (to be written into the scripts, for Gary's yes)
 
@@ -229,8 +231,8 @@ Bram.
 
 **What's already said in the game, and still true.** Morrowen's "Most spend a
 lifetime paying interest on a life they never asked for", "a death that is
-moved is never paid in full. It gathers interest." and "every borrowed death
-came due"; her opening of Interlude A, "I have written down a great many
+moved is never paid in full. It gathers interest." and (until 2 December)
+"every borrowed death came due", now "this debt came due"; her opening of Interlude A, "I have written down a great many
 hunters. Every one of them was paying something off."; Wren's "that's when
 Kaethis sends someone down for what fell". Bram's forty years (Pyrrhane's
 Trial "forty years ago", "I named this deck forty years before it did") fall

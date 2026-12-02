@@ -103,6 +103,11 @@ var _ring_drawn := 0.0        # how much of the Circle was drawn (0..1)
 const DrawHold = preload("res://tests/draw_hold.gd")
 var _keys := false
 var _body = null
+## (2 December) walking at the hooded figure in the snow: tried, and the
+## nearest he got to it (m, on the plan)
+var _nofigure := false
+var _figure_tried := false
+var _figure_least := INF
 
 
 func _ready() -> void:
@@ -118,6 +123,16 @@ func _ready() -> void:
 	_serpent = args.has("serpent")
 	_hurry = args.has("hurry")
 	_listen = args.has("listen")
+	_nofigure = args.has("nofigure")
+	# ("walkthrough": nothing keeps him off the hooded figure, as until 2
+	# December: the test must then fail, having walked up to it)
+	WhiteSky.figure_off = not args.has("walkthrough")
+	# ("oldorder": the hooded figure's line after his name is written, as it
+	# was until 2 December; "norain": no cards left in the air at first light,
+	# and the child's made over his shoulder)
+	WhiteSky.claim_before_sign = not args.has("oldorder")
+	WhiteSky.last_rain = not args.has("norain")
+	WhiteSky.mote_from_afar = not args.has("norain")
 	Haptics.count = 0
 	for a in args:
 		if String(a).begins_with("max="):
@@ -306,6 +321,9 @@ func _process(delta: float) -> void:
 		_max = 0.0
 		await _still("max")
 		print("white_sky_test: stopped at %.1f s (max)" % _t)
+		# (2 December: a short run for the walk in alone says how near the hooded figure he got)
+		print("white_sky_test: walked at the hooded figure %s: the nearest he got %.2f m (kept off at %.1f, its wall %.1f; the wall needed %s); glimpsed %s; %.1f m from the crater" % [
+			str(_figure_tried), _figure_least, WhiteSky.FIGURE_KEEP, WhiteSky.FIGURE_WALL, str(m.figure_kept), str(m.glimpse_seen), m._crater_dist()])
 		get_tree().quit(0)
 		return
 	if _built_t < 0.0 and is_instance_valid(m._prep):
@@ -321,13 +339,41 @@ func _process(delta: float) -> void:
 		_stood_t = _t
 	_watch_second_pass()
 	_watch_third_pass()
+	# (2 December: the child's card while it's still high ahead of him, and
+	# as the picture starts in over his shoulder)
+	if m._hand_on and m._mote_far > 0.2 and m._mote_far < 1.0 and not _stilled.has("card_from_afar"):
+		_stilled["card_from_afar"] = true
+		_still("card_from_afar")
+	if m._hand_on and m._mote_far > 0.7 and m._mote_far < 1.0 and not _stilled.has("card_nearer"):
+		_stilled["card_nearer"] = true
+		_still("card_nearer")
 	# walk on, the way the camera looks (the pad's up, as a key), whenever the
 	# walk is his (4 November: he walks about freely, no longer held forward)
 	# (14 November: left alone until the opening's wide shot has come down,
 	# unless "hurry")
 	# (30 November, night: nor while the picture at first light is still on
 	# his hand and the page, _signed_dawn)
-	if m._roam and (_hurry or (m._open_k <= 0.0 and m._signed_k <= 0.0)):
+	# (2 December, Gary: "you can now walk through shadow hunter before he
+	# disappears". The test only ever walked on up the way: it never did what
+	# a player does when something stands in the snow, which is walk at it.
+	# Now, the moment the hooded figure is seen on the way in, he's sent
+	# straight at it, a tap on the snow at its feet, again every frame, until
+	# it's gone; "nofigure" leaves it as it was, walking on past.)
+	var at_figure := not _nofigure and not m._out and m._roam and m._glimpsing and is_instance_valid(m._hunter) and m._hunter.visible
+	if at_figure:
+		Input.action_release("move_up")
+		m._move_target = Vector3(m._hunter.position.x, 0.0, m._hunter.position.z)
+		_figure_tried = true
+		_figure_least = minf(_figure_least, Vector2(m._flat.x - m._hunter.position.x, m._flat.z - m._hunter.position.z).length())
+		if not _stilled.has("at_the_figure") and _figure_least < WhiteSky.FIGURE_KEEP + 1.2:
+			_stilled["at_the_figure"] = true
+			_still("at_the_figure")
+	elif _figure_tried and m._roam and not m._out:
+		# (and once it's gone, back to the way in by a tap on the snow at the
+		# crater: he was turned to the figure, and "up" is the way he's facing)
+		Input.action_release("move_up")
+		m._move_target = Vector3(WhiteSky.CRATER.x, 0.0, WhiteSky.CRATER.z)
+	elif m._roam and (_hurry or (m._open_k <= 0.0 and m._signed_k <= 0.0)):
 		Input.action_press("move_up")
 	else:
 		Input.action_release("move_up")
@@ -700,6 +746,10 @@ func _third_pass(skipped: bool) -> bool:
 		print("white_sky_test: the hooded figure's line (\"%s\"): said %s, in its own voice %s (%.2f s)" % [WhiteSky.CLAIM_SAY, str(m.claimed), str(m.claim_voice > 0.0), m.claim_voice])
 		if m.page_called and not m.claimed:
 			fails.append("the hooded figure's line wasn't said before the Last Page was called")
+		# (2 December, Gary: his name comes after it's said the child is owed)
+		print("white_sky_test: the hooded figure spoke before his name was begun: %s" % str(m.claimed_before_signing))
+		if WhiteSky.claim_before_sign and WhiteSky.hold_to_sign and m.claimed and m.signed and not m.claimed_before_signing:
+			fails.append("his name was written before the hooded figure had said the child is owed")
 		# (its recording came in on 30 November: Gary's 0620)
 		if m.claimed and not _skip and m.claim_voice <= 0.0:
 			fails.append("the hooded figure's line was shown but its recording wasn't played")
@@ -803,6 +853,12 @@ func _third_pass(skipped: bool) -> bool:
 				fails.append("walked from the first second with her line heard out, the sky didn't tear for where he was (at %.1f m)" % m.tore_at)
 			if not m.glimpse_seen:
 				fails.append("the hooded figure wasn't glimpsed on the walk in")
+			# (2 December) walked straight at it for as long as it stood: he
+			# mustn't get to it, let alone through it
+			print("white_sky_test: walked at the hooded figure %s: the nearest he got %.2f m (kept off at %.1f, its wall %.1f; the wall needed %s)" % [
+				str(_figure_tried), _figure_least, WhiteSky.FIGURE_KEEP, WhiteSky.FIGURE_WALL, str(m.figure_kept)])
+			if _figure_tried and _figure_least < WhiteSky.FIGURE_WALL - 0.05:
+				fails.append("he walked up to the hooded figure in the snow (%.2f m from it)" % _figure_least)
 			if WhiteSky.look_at_mark and not _hurry and m.walked_out and not m.mark_looked:
 				fails.append("he didn't turn his hand over and look at the mark at first light")
 			if m.walked_out and m.name_marked and not m.mark_answered:
@@ -821,6 +877,14 @@ func _third_pass(skipped: bool) -> bool:
 			_out_walked, WhiteSky.OUT_AT, _hunter_near, str(m.hand_caught), str(m.hunter_gone), m.tune_played])
 		if not m.walked_out or _out_walked < WhiteSky.OUT_AT - 0.3:
 			fails.append("the walk out wasn't walked (%s, %.1f m)" % [str(m.walked_out), _out_walked])
+		# (2 December, Gary: the card the child catches "just appears out of
+		# nowhere ... still cards floating around just less of them and one
+		# ends up in the baby's hand")
+		print("white_sky_test: at first light %d of the last Sigils came down; the child's card seen coming from among them %s" % [m.last_rained, str(m.mote_far_seen)])
+		if WhiteSky.last_rain and m.walked_out and m.last_rained < WhiteSky.LAST_RAIN_FIRST + 2:
+			fails.append("no cards were left coming down at first light (%d)" % m.last_rained)
+		if WhiteSky.mote_from_afar and m.hand_caught and not m.mote_far_seen:
+			fails.append("the child's card wasn't seen coming down from among the others")
 		# ("Come on then, Sprout.": said, up for its reading time through a
 		# press on the screen, holding nothing)
 		var read := CineOverlay.READ_BASE + String(WhiteSky.COME_ON.say).length() * CineOverlay.READ_PER_CHAR
