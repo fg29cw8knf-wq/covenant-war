@@ -872,6 +872,16 @@ static func controls_on(w: World) -> void:
 		for b in [w.hud._zoom_in, w.hud._zoom_out]:
 			if b != null:
 				(b as Control).visible = false
+	# (2 December: found by the mischief pass, tests/p1_v7_test "mischief".
+	# Sitting the player down makes their body pass through things, so they
+	# can get onto a bench or the mill-race wall, and only Nell's bench put it
+	# back (nell_stand). After Corin on the mill-race wall at night, the walk
+	# back to Bram for midnight went straight through the houses, the crates
+	# and the posts on the green.) Whenever the walk is handed back to them,
+	# their body is solid again, unless they're still sitting.
+	var pf = w.player_doll
+	if not (pf is Figure3D and (pf as Figure3D).seat >= 0.0):
+		_solid(w, true)
 
 
 ## Holds the NPCs back while a lesson step waits ("Find Tam"): none of them

@@ -27,6 +27,19 @@ extends Node
 ## shape, hands and bodies through things and people, things left hanging;
 ## its stills in <out_dir>/body); look=<b|c|d>: the player as that look.
 ##
+## mischief (2 December, Gary: "Is there anyway you can play through the game
+## or fine something that can play through the game and look for these errors
+## as every time I play through there are new ones"; his yes to "a mischief
+## pass"): wherever the walk is the player's, before going where they're
+## asked, it plays as a player who isn't doing as they're told: stands still
+## a while (and fails if nothing on screen says what to do), then walks
+## straight at every person and every solid small thing near, one after
+## another, by the keys, as a player pushes into them, and off in four
+## directions as far as they'll go. It fails on walking into someone (their
+## middles nearer than MIS_PERSON), through anything solid (the check below,
+## and walls too while it's on), and prints a MISCHIEF line for each target:
+## how near it got. Headless it's about a minute for the whole Prologue.
+##
 ## Every frame it also checks that nobody standing walks through something
 ## solid and small (Nell's bench, the well, Bram's stool, a barrel: the set's
 ## solid boxes and rounds, as Cine.blockers reads them, by their real shape):
@@ -60,6 +73,23 @@ var _last_at := {}        # who -> where they were last frame
 var _seated_at := {}      # who -> the last frame they were sitting
 var _seat_spot := {}      # who -> where they last sat
 var _pending: Array = []  # [frame, who, problem]: inside something, unless they sit on it
+## (2 December) the mischief pass: on; how many rounds it played and targets
+## it tried; the direction it's pressing the keys in (ZERO: none); the walls
+## (solids too long for the small things' check), checked for the player
+var _mischief := false
+var _mis_rounds := 0
+var _mis_tries := 0
+var _steer := Vector3.ZERO
+var _steering := false
+var _walls: Array = []
+var _mis_target := ""      # what it's walking at now (for the problem lines)
+const MIS_IDLE := 6.0       # stood doing nothing (s)
+const MIS_NEAR := 12.0      # how far round them it looks for people and things (m)
+const MIS_PEOPLE := 6       # at most, nearest first
+const MIS_THINGS := 8
+const MIS_WALK := 5.0       # the longest it walks at one (s)
+const MIS_AWAY := 30.0      # how far off the four directions are (m)
+const MIS_PERSON := 0.42    # middles nearer than this: walked into them (m)
 
 
 func _ready() -> void:
@@ -81,6 +111,8 @@ func _ready() -> void:
 			_every = int(s.substr(6))
 		elif s.begins_with("look="):
 			DollArt.test_look = s.substr(5)   # the player as look B, C or D
+		elif s == "mischief":
+			_mischief = true
 	if _keys:
 		DrawHold.start_keys()
 	Game.new_game("Sprout", "")
@@ -106,7 +138,7 @@ func _run() -> void:
 	await _shot("attic_basin")
 	_expect(v.daylight > 0.9, "the village isn't in daylight in the morning (%.2f)" % v.daylight)
 	var a: Dictionary = InnRooms.attic(v)
-	_goal = func() -> Vector3: return a.mirror_stand
+	await _go(func() -> Vector3: return a.mirror_stand, "the attic")
 	await _until(func() -> bool: return _objective() == "mirror", 90.0, "the mirror")
 	_goal = Callable()
 	await _until(func() -> bool: return Game.player_name == NAME, 200.0, "the name written in the frost")
@@ -114,10 +146,10 @@ func _run() -> void:
 	await _until(func() -> bool: return _objective() == "take_crate", 400.0, "Take the lantern crate")
 	await _shot("taproom_crate")
 	var e: Dictionary = InnRooms.eve(v)
-	_goal = func() -> Vector3: return (e.crate as Node3D).global_position
+	await _go(func() -> Vector3: return (e.crate as Node3D).global_position, "the taproom")
 	await _until(func() -> bool: return _objective() == "green_crate", 120.0, "carrying the crate")
 	_expect(_heard("crate_lift"), "the crate was lifted without a sound")
-	_goal = func() -> Vector3: return e.door_in
+	await _go(func() -> Vector3: return e.door_in, "the taproom, with the crate")
 	await _until(func() -> bool: return hud.dialogue.visible and "menu" in hud.dialogue._text.text, 120.0, "the menu at the door")
 	await _secs(1.0)
 	await _shot("door_menu")
@@ -128,8 +160,8 @@ func _run() -> void:
 	_expect(_heard("door_close"), "the inn's door didn't shut behind you (26 November)")
 	# (round the south side of the well: a player walks round it, the taps
 	# here go straight)
-	_goal = func() -> Vector3:
-		return Vector3(-6.4, 0, 8.6) if world.player.global_position.x < -7.2 else Vector3(0.9, 0, 4.2)
+	await _go(func() -> Vector3:
+		return Vector3(-6.4, 0, 8.6) if world.player.global_position.x < -7.2 else Vector3(0.9, 0, 4.2), "the street, with the crate")
 	await _until(func() -> bool: return Game.flag("ash_started"), 300.0, "the crate down at the Lantern")
 	_goal = Callable()
 	_expect(_heard("crate_set"), "the crate was set down without a sound")
@@ -147,7 +179,7 @@ func _run() -> void:
 		_expect(not n.def.get("muted", false), "%s doesn't answer in the afternoon" % n.def.id)
 	# ---- down the lane to Tam's mill
 	await _to_mill()
-	_goal = func() -> Vector3: return Cine.body(world, "tam").global_position
+	await _go(func() -> Vector3: return Cine.body(world, "tam").global_position, "the mill")
 	await _until(func() -> bool: return Game.flag("ash_tam") and not world.busy and not AshfordDay.at_mill(world.player.global_position), 600.0, "Tam at the mill")
 	_goal = Callable()
 	await _shot("back_from_mill")
@@ -182,7 +214,7 @@ func _run() -> void:
 	await _shot("tam_dances")
 	# ---- Corin on the mill-race wall
 	await _to_mill()
-	_goal = func() -> Vector3: return Cine.body(world, "corin").global_position
+	await _go(func() -> Vector3: return Cine.body(world, "corin").global_position, "the mill at night")
 	await _until(func() -> bool: return Game.flag("corin_pond") and not world.busy and not AshfordDay.at_mill(world.player.global_position), 600.0, "Corin at the mill")
 	_goal = Callable()
 	_expect(Game.flag("corin_button"), "no button from Corin")
@@ -192,6 +224,186 @@ func _run() -> void:
 	await _until(func() -> bool: return Game.flag("ash_lantern_duel"), 300.0, "Bram's \"It's nearly midnight.\"")
 	await _secs(3.0)
 	await _shot("midnight_begins")
+
+
+## Sets where the player walks to next; with "mischief", plays the round of
+## mischief first, where they are (`where`: for the lines it prints).
+func _go(goal: Callable, where: String) -> void:
+	if _mischief:
+		_goal = Callable()
+		await _misbehave(where)
+	_goal = goal
+
+
+## One round of mischief (see the top): stand, then walk at everyone and
+## everything near, then off four ways.
+func _misbehave(where: String) -> void:
+	_mis_rounds += 1
+	var obj := _objective()
+	var dlg := hud.dialogue
+	var ov := Cine.overlay(world)
+	# stood doing nothing: something on screen should say what to do
+	await _secs(MIS_IDLE)
+	var told := _objective() != "" or String(Game.flag("objective", "")) != "" or (hud._hint != null and hud._hint.visible) or hud.way.target != Vector3.INF
+	# (a mark over someone's head waiting to be talked to says it too)
+	for n in world.npcs:
+		var mk = n.doll.get("_marker") if n.doll != null else null
+		if mk is Node3D and (mk as Node3D).visible:
+			told = true
+	print("MISCHIEF %s: stood %.0f s, the objective \"%s\"" % [where, MIS_IDLE, _objective()])
+	# (and whether the player's body can be stopped by anything just now: its
+	# shape on, and on the layer the set's solids are on)
+	var pshape_off := true
+	for c in world.player.get_children():
+		if c is CollisionShape3D and not (c as CollisionShape3D).disabled:
+			pshape_off = false
+	print("MISCHIEF %s: the player's body: layer %d, mask %d, shape %s, busy %s" % [where, world.player.collision_layer, world.player.collision_mask, "off" if pshape_off else "on", str(world.busy)])
+	_expect(not pshape_off and world.player.collision_mask & 1 != 0 or world.busy, "at %s the player's body stops at nothing (its shape %s, mask %d)" % [where, "off" if pshape_off else "on", world.player.collision_mask])
+	_expect(told or _objective() != obj, "stood still at %s: nothing on screen said what to do" % where)
+	_read_solids()
+	var p0: Vector3 = world.player.global_position
+	var flat := func(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
+	var people: Array = []
+	var who := {}
+	for n in world.npcs:
+		who[String(n.def.id)] = n.body
+	var ex: Dictionary = world.get_meta("extras", {}) if world.has_meta("extras") else {}
+	for id in ex:
+		if ex[id].body is Node3D:
+			who[String(id)] = ex[id].body
+	for id in who:
+		var b = who[id]
+		if b is Node3D and is_instance_valid(b) and (b as Node3D).is_visible_in_tree():
+			var bp := (b as Node3D).global_position
+			if absf(bp.y - p0.y) < 2.0 and flat.call(bp, p0) < MIS_NEAR:
+				people.append([flat.call(bp, p0), String(id), b])
+	people.sort_custom(func(a, b): return a[0] < b[0])
+	var things: Array = []
+	for sd in _solids:
+		var c: Vector3 = (sd[0] as Transform3D).origin
+		if absf(c.y - p0.y) < 2.5 and flat.call(c, p0) < MIS_NEAR:
+			things.append([flat.call(c, p0), sd])
+	things.sort_custom(func(a, b): return a[0] < b[0])
+	var targets: Array = []
+	for i in mini(MIS_PEOPLE, people.size()):
+		targets.append(["person", people[i][1], people[i][2]])
+	for i in mini(MIS_THINGS, things.size()):
+		targets.append(["thing", String(things[i][1][2]), things[i][1]])
+	# (off four ways only out of doors: indoors that's through the door, which
+	# is the story's own next step, not mischief)
+	var inside := p0.y < -10.0
+	if not inside:
+		for d in [Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK, Vector3.LEFT]:
+			targets.append(["away", "off %s" % ["north", "east", "south", "west"][[Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK, Vector3.LEFT].find(d)], d])
+	for t in targets:
+		# (a line said in the way: the story's own, read and tapped on as ever)
+		var waited := 0.0
+		while (dlg.visible or ov._waiting) and waited < 60.0:
+			await get_tree().process_frame
+			waited += get_process_delta_time()
+		if _objective() != obj:
+			print("MISCHIEF %s: the story moved on (\"%s\"), round over" % [where, _objective()])
+			break
+		await _walk_at(t, where)
+		# (back where the round began after each, as a player walks back: so
+		# the next target is tried from there, and the story's own walk
+		# afterwards starts where it would have)
+		if absf(world.player.global_position.y - p0.y) < 3.0:
+			world.player.global_position = p0
+			world._focus = world._cam_focus_target()
+			world._move_target = null
+	_steer = Vector3.ZERO
+	await _frames(3)
+
+
+## Walks straight at a target by the keys until it gets nowhere (stopped by
+## something), gets there, or MIS_WALK s go by; then says how near it got.
+func _walk_at(t: Array, where: String) -> void:
+	_mis_tries += 1
+	var kind := String(t[0])
+	_mis_target = "%s, %s" % [String(t[1]), where]
+	var aim: Vector3
+	var start: Vector3 = world.player.global_position
+	if kind == "person":
+		aim = (t[2] as Node3D).global_position
+	elif kind == "thing":
+		aim = (t[2][0] as Transform3D).origin
+	else:
+		aim = start + (t[2] as Vector3) * MIS_AWAY
+	var el := 0.0
+	var still := 0.0
+	var last := start
+	var nearest := INF
+	var dlg := hud.dialogue
+	while el < MIS_WALK:
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		el += dt
+		var p: Vector3 = world.player.global_position
+		if kind == "person" and is_instance_valid(t[2]):
+			aim = (t[2] as Node3D).global_position
+		var to := aim - p
+		to.y = 0.0
+		if kind == "person" and el > 0.3 and Vector2(p.x - start.x, p.z - start.z).length() > 0.2:
+			# (once it's set off: where it was put back to after the last try
+			# isn't its doing)
+			nearest = minf(nearest, Vector2(to.x, to.z).length())
+		elif kind == "thing":
+			var l: Vector3 = (t[2][0] as Transform3D).affine_inverse() * p
+			var hs: Vector2 = t[2][1]
+			var edge := Vector2(l.x, l.z).length() - hs.x if hs.y < 0.0 else maxf(absf(l.x) - hs.x, absf(l.z) - hs.y)
+			nearest = minf(nearest, edge)
+		if to.length() < 0.15 or dlg.visible or Cine.overlay(world)._waiting:
+			break
+		_steer = to.normalized()
+		if Vector2(p.x - last.x, p.z - last.z).length() < 0.003:
+			still += dt
+			if still > 0.7:
+				break
+		else:
+			still = 0.0
+		last = p
+	_steer = Vector3.ZERO
+	await _frames(2)
+	var end: Vector3 = world.player.global_position
+	match kind:
+		"person":
+			print("MISCHIEF %s: walked at %s: middles %.2f m apart at the nearest" % [where, t[1], nearest])
+			_expect(nearest >= MIS_PERSON, "walked into %s at %s (their middles %.2f m apart)" % [t[1], where, nearest])
+		"thing":
+			print("MISCHIEF %s: walked at %s: %.2f m from its edge at the nearest" % [where, t[1], nearest])
+		_:
+			print("MISCHIEF %s: walked %s: %.1f m, stopped at (%.1f, %.1f)" % [where, t[1], Vector2(end.x - start.x, end.z - start.z).length(), end.x, end.z])
+
+
+## The keys held the way it's walking (_steer, in the world), as a player
+## holds them: the camera's own forward and right. Let go when it stops.
+func _press_steer() -> void:
+	var acts := ["move_up", "move_down", "move_left", "move_right"]
+	if _steer == Vector3.ZERO:
+		if _steering:
+			_steering = false
+			for a in acts:
+				Input.action_release(a)
+		return
+	_steering = true
+	var fwd := -world.cam.global_transform.basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var rt := world.cam.global_transform.basis.x
+	rt.y = 0.0
+	rt = rt.normalized()
+	var x := _steer.dot(rt)
+	var y := _steer.dot(fwd)
+	var put := func(a: String, v: float) -> void:
+		if v > 0.05:
+			Input.action_press(a, clampf(v, 0.0, 1.0))
+		else:
+			Input.action_release(a)
+	put.call("move_right", x)
+	put.call("move_left", -x)
+	put.call("move_up", y)
+	put.call("move_down", -y)
 
 
 ## Walks the player into the lane's mouth and waits until they're at the mill.
@@ -211,6 +423,8 @@ func _talk_to(id: String) -> void:
 		_expect(false, "nobody called " + id)
 		return
 	await _until(func() -> bool: return not world.busy, 30.0, "free to talk to " + id)
+	if _mischief:
+		await _misbehave("the green, before talking to " + id)
 	var b: Vector3 = n.body.global_position
 	var from := b + (Vector3(1.2, 0, 8.0) - b).normalized() * 1.6
 	_teleport(from)
@@ -305,6 +519,8 @@ func _process(delta: float) -> void:
 				if c is DeckReveal and not c.has_meta("seen"):
 					c.set_meta("seen", true)
 					_reveal(c)
+	# (mischief) pushing the keys the way it's walking at something
+	_press_steer()
 	# walking somewhere: a tap on the ground there now and then
 	_tap_t -= delta
 	if _goal.is_valid() and _tap_t <= 0.0 and not dlg.visible:
@@ -322,6 +538,7 @@ func _read_solids() -> void:
 		return
 	_solids_at = now
 	_solids.clear()
+	_walls.clear()
 	for b in Cine.blockers(world):
 		pass   # (warms Cine's own cache: the same things it walks round)
 	for n in world.find_children("*", "StaticBody3D", true, false):
@@ -337,8 +554,12 @@ func _read_solids() -> void:
 			if cs.shape is BoxShape3D:
 				var sz: Vector3 = (cs.shape as BoxShape3D).size * gt.basis.get_scale()
 				var long := maxf(sz.x, sz.z)
-				if long > 2.5 or gt.origin.y - sz.y * 0.5 > g + 1.2 or gt.origin.y + sz.y * 0.5 < g + 0.25:
-					continue   # (walls and fences, things overhead or underfoot)
+				if gt.origin.y - sz.y * 0.5 > g + 1.2 or gt.origin.y + sz.y * 0.5 < g + 0.25:
+					continue   # (things overhead or underfoot)
+				if long > 2.5:
+					# (walls and fences: the mischief pass's, for the player)
+					_walls.append([gt.orthonormalized(), Vector2(sz.x, sz.z) * 0.5, "a wall %.1f x %.1f m at (%.1f, %.1f)" % [sz.x, sz.z, gt.origin.x, gt.origin.z]])
+					continue
 				_solids.append([gt.orthonormalized(), Vector2(sz.x, sz.z) * 0.5, "a solid %.1f x %.1f m at (%.1f, %.1f)" % [sz.x, sz.z, gt.origin.x, gt.origin.z]])
 			elif cs.shape is CylinderShape3D:
 				var r := (cs.shape as CylinderShape3D).radius * maxf(gt.basis.get_scale().x, gt.basis.get_scale().z)
@@ -349,6 +570,17 @@ func _read_solids() -> void:
 
 func _check_through() -> void:
 	_read_solids()
+	if _mischief and _steer != Vector3.ZERO:
+		var pp: Vector3 = world.player.global_position
+		for wl in _walls:
+			var l: Vector3 = (wl[0] as Transform3D).affine_inverse() * pp
+			var hs: Vector2 = wl[1]
+			if absf(l.x) < hs.x - 0.12 and absf(l.z) < hs.y - 0.12:
+				var key := "player:" + String(wl[2])
+				if not _through.has(key):
+					_through[key] = true
+					_expect(false, "the player walked into %s, walking at %s%s (line: %s)" % [wl[2], _mis_target, " (the story had the player: busy)" if world.busy else "", _last_line.left(60)])
+					_shot("through_wall")
 	var who := {"player": world.player}
 	for n in world.npcs:
 		who[String(n.def.id)] = n.body
@@ -393,7 +625,7 @@ func _check_through() -> void:
 				if not _through.has(key):
 					_through[key] = true
 					# (reported once it's plain they weren't sitting down on it)
-					_pending.append([_frame, String(id), "%s walked through %s at (%.1f, %.1f) (line: %s)" % [id, s[2], p.x, p.z, _last_line.left(60)]])
+					_pending.append([_frame, String(id), "%s walked through %s at (%.1f, %.1f)%s (line: %s)" % [id, s[2], p.x, p.z, (", walking at " + _mis_target) if (_mischief and id == "player" and _steer != Vector3.ZERO) else "", _last_line.left(60)]])
 					_shot("through_" + String(id))
 	for pd in _pending.duplicate():
 		if _frame - int(pd[0]) < 40:
@@ -425,8 +657,19 @@ func _use(u) -> void:
 	if not is_instance_valid(u):
 		return
 	await _shot("use_" + _objective())
-	if is_instance_valid(u) and not u._done:
+	# (2 December: a thing to use takes no tap for its first 300 ms by the
+	# wall's clock (AshfordP1.Use._armed), and headless, at --fixed-fps 8, a
+	# second of game time goes by in a few milliseconds: the one tap came too
+	# soon, and the run waited at the mirror for ever. Drawn, the frames were
+	# slow enough. Now it waits out the wall's 400 ms, and taps again until
+	# it's used.)
+	while is_instance_valid(u) and not u._done and Time.get_ticks_msec() - int(u._armed) < 400:
+		await get_tree().process_frame
+	for k in 12:
+		if not is_instance_valid(u) or u._done:
+			return
 		hud.tapped.emit(world.cam.unproject_position(u.target.global_position))
+		await _secs(0.8)
 
 
 func _reveal(r: DeckReveal) -> void:

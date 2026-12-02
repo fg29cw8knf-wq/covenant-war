@@ -1229,6 +1229,9 @@ static func reckoning(w: World) -> void:
 		var kc := _krell_cam(w, KRELL_AT, krell_cam)
 		Cine.shot(w, kc[0], kc[1], 34.0)
 		await Cine.say(w, "krell", "The debt is settled. Search every building. Start with the inn. Keep the houses intact; they're worth more standing.")
+		# (2 December) and Morrowen's answer to it, over Tam where he fell
+		await _tam_paid(w, stand)
+		Cine.shot(w, kc[0], kc[1], 34.0)
 		await Cine.say(w, "krell", "If anyone interferes, subdue them. I want the white card, not a heap of ashes.")
 	# ---- the restraint magic, from the distant ridge (the no_roof film, or the 3D)
 	var on_black := filmed
@@ -1661,6 +1664,42 @@ static func _tam_falls(w: World, krell_at: Vector3, tam_at: Vector3) -> void:
 	await Cine.wait(w, 1.6)
 	Music.stop(2.0)
 
+
+
+## (2 December, Gary's "3 yes" to "'But a borrowed death is never paid in
+## full. It gathers interest.' moved from the end of the Night of the White
+## Sky to Lantern Night, said when Tam dies: shown, then named".) Krell has
+## just said "The debt is settled." over him; the picture goes back to Tam
+## where he fell, Nell on her knees by him, and Morrowen answers her: the
+## same words and Gary's recording of them (0005), its "But" now answering
+## Krell. The death Bram took on twenty years ago has come due with the Age,
+## and Tam is the first to pay its interest. A breath on the picture after,
+## then back to Krell for her last order. (Its words are WhiteSky's, so the
+## voice sheet keeps its number.) `interest_here` false leaves it out (the
+## tests' before); `interest_said`: the tests'.
+static var interest_here := true
+static var interest_said := false
+const INTEREST_BEFORE := 0.6
+const INTEREST_AFTER := 1.0
+
+static func _tam_paid(w: World, tam_at: Vector3) -> void:
+	if not interest_here:
+		return
+	var nb := Cine.body(w, "nell")
+	var np: Vector3 = nb.global_position if nb != null else tam_at + Vector3(1.0, 0.0, 0.0)
+	var to_t := tam_at - np
+	to_t.y = 0.0
+	to_t = to_t.normalized() if to_t.length() > 0.01 else Vector3.FORWARD
+	var rt := to_t.cross(Vector3.UP)
+	# (low and a little back, past Nell's shoulder to him on the grass, the
+	# picture creeping in slowly while she speaks)
+	var from := np - to_t * 2.6 + rt * 1.6 + Vector3(0, 1.0, 0)
+	var look := tam_at + Vector3(0, 0.25, 0)
+	Cine.drift_tween(w, from, from.lerp(look, 0.18), look, look, 7.5, 30.0)
+	await Cine.wait(w, INTEREST_BEFORE)
+	interest_said = true
+	await Cine.say(w, "morrowen", String(WhiteSky.DEBT_INTEREST.say))
+	await Cine.wait(w, INTEREST_AFTER)
 
 
 ## Tam's duel as Gary's own film (StoryFilm "tams_hand": the duel, his fall,

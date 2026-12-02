@@ -288,6 +288,10 @@ func _process(_d: float) -> void:
 			_ending = true
 			_say_heard()
 			print("FILM: part over after ", _frame, " frames (", now, ")")
+			# (2 December, Gary's "3 yes": Morrowen's answer to Krell over Tam,
+			# AshfordNight._tam_paid)
+			if _start_part.begins_with("reckoning"):
+				print("FILM: Morrowen's \"%s\" said over Tam: %s" % [String(WhiteSky.DEBT_INTEREST.say), str(AshfordNight.interest_said)])
 			await _shot("end")
 			get_tree().quit()
 

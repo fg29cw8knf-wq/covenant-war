@@ -8,7 +8,7 @@ Ashford", "Corin's betrayal must be heartbreaking", Bram's continuity, why Bram
 is still in Ashford when Krell comes, holding back the Last Seal, Bram's lesson
 woven with his past, the player's own feelings, the mirror without amnesia) and
 the moment after Tam's death. The game is built from this file. Kept up to
-date with every change since; the last, 28 November (at the end)._
+date with every change since; the last, 2 December (at the end)._
 
 **How to read it.** Everything not marked is Gary's v6, word for word.
 **(new)** marks a line or scene Claude wrote for v7. **(changed)** marks a v6 line
@@ -57,18 +57,32 @@ falling. Far off, dark glass spires stand out of the snow.)_
 spend a lifetime paying interest on a life they never asked for, trying to
 balance an account that was written before they were born."
 
-_(The sky tears from one horizon to the other and pours white. Cards rain down
-out of it as Sigils, streaks of every colour striking the snow. Down on the
-plain, a man in a heavy coat stops and looks up. We see him only from behind:
-never his face.)_
+_(The camera comes down out of the sky to a man in a heavy coat, small on the
+plain. We see him only from behind: never his face.)_
 
-[GAME] The player is Bram. **(Hold W or the up arrow to walk.)** / **(Touch and
-hold anywhere to walk.)** / **(Push the left stick up to walk.)** He walks only
-while it's held, into the storm, towards a white light on the ground ahead. Cards
-of light tumble down round him with the snow.
+[GAME] The player is Bram, his to walk about from the first moment, while
+Morrowen is still speaking. **(W A S D or the arrow keys to walk, or click the
+snow.)** / **(Drag anywhere, or tap the snow, to walk.)** / **(Left stick to
+walk.)** **(changed 4 November, Gary: "have him able to walk around as Morrowen is
+talking"; until then he walked only while a key was held.)**
 
-_(Off to the side, through the snow, something tall stands watching. A gust, and
-it's gone.)_
+_(The sky tears over him, from one horizon to the other, and pours white: once
+her line is over, or sooner if he's walked far enough (changed 1 December: it
+tears for where he is, not only by the clock). Cards rain down out of it as
+Sigils, streaks of every colour striking the snow. The picture lifts its eyes
+to the tear and comes back down behind him; he looks up if he's standing. An
+arrow comes up in the bottom left corner, pointing the way to a white light on
+the ground ahead: "The light".)_
+
+_(The wind falls away, the cards stop coming and the snow thins. Off to the
+side, through a gust of snow, something tall is standing, watching him.)_
+
+**[NARRATOR – MORROWEN] (V.O., new 30 November; Gary's "3 yes"; said over the
+figure standing there, the walk still his):** "He had been sent for what fell
+that night. He was not the only one sent."
+
+_(Bram can't walk up to it: he slows and stops a few steps short (2 December).
+When she's finished, a gust, and it's gone. The storm comes back.)_
 
 _(The light is a crater, its bowl fused to black glass, white shards thrown out
 round its rim. A baby is crying. Bram goes down into it. At the bottom, in the
@@ -76,6 +90,17 @@ glow, a child wrapped in grey wool, and on the right side of its neck an
 ash-grey mark like a broken seal **(changed, 28 November, Gary's "1 fix that":
 it was over its heart; the grown hero's is on the right side of his neck, and
 it's the same mark)**.)_
+
+**[NARRATOR – MORROWEN] (V.O., new, 2 December; Gary's "2 yes" to "one line
+of Morrowen's saying this was Bram's last errand and his name would come out of
+her book when it was done, so the signing costs him his freedom on screen".
+Said over the first sight of the child in the bowl and the walk down to it,
+waiting for nothing):** "It was the last thing asked of him. Bring the child
+out of the Shardlands, and his own name would come out of my book."
+
+_(Her last line, "He walked out of the Shardlands with the child in his coat,
+and the child's death in his own name.", answers it: he did bring the child
+out, and his name went into the book, not out of it.)_
 
 [GAME] **(Press E, or click, to pick up the child.)** / **(Tap the screen to pick
 up the child.)** / **(Press A to pick up the child.)**
@@ -120,7 +145,12 @@ from it, his back bent and both arms round it; the light is shut in.)_
 
 _(Along the rim to either side of it the eyes of its pack open in the dark, one
 pair after another. The hunter lifts its other hand. Cards rise out of the snow
-round it, white. Bram squares to it and his own come up in answer, a fan of gold
+round it, white, and on each one a mark of its master: a crown turned upside
+down, its three points hanging from its band, a ring above it **(new, 2
+December; Gary's "4 yes" to "a symbol of the hooded figure's master on its
+cards, with nothing said about it until that god appears". Whose god it is
+isn't decided yet: when it is, this is that god's sign. Nothing is said of it
+here)**. Bram squares to it and his own come up in answer, a fan of gold
 light by his free hand. A Circle of light draws itself in the snow and the glass
 between them, round from his feet until it closes under the rim.)_
 
@@ -299,8 +329,10 @@ disappears": it threw a bare arm straight up over its hood and held it there,
 and the burning was a band of white blots.)**)_
 
 _(Behind Bram: the Circle empty but for Orlanthe in its column of light. She has
-turned back to him (30 November). She goes back up the light, and the white
-comes down out of it.)_
+turned back to him (30 November). She goes back up the light, her pages drawn
+back into her book, and the book shuts. One page of it is left: it comes down
+the light towards Bram, swaying, his name across its foot still alight
+(new, 30 November; Gary's "5 yes"). The white comes down out of the light.)_
 
 [GAME] Each of the three waits for the player; nothing else moves the duel on, and
 nothing the player can do loses it. Every move of the duel is written out and
@@ -323,11 +355,23 @@ _(The white lifts. The storm is over and it's first light: the tear in the sky
 has closed, the stars are going, a low warm light lies along the horizon. Bram
 stands in the bottom of the crater with the child in his coat, his back to the
 rim the hunter stood on. That rim is empty now: a dark scorch in the snow where it
-stood, a thread of ash lifting off it.)_
+stood, a thread of ash lifting off it. Gary's music for the quiet after
+(white_sky_after, 30 November, "4 yes") plays as the white lifts, the wind held
+down under it until it fades (2 December, "1 yes").)_
 
-[GAME] The player is Bram again. He walks only while it's held, a little slower
-than he came: up out of the crater towards the light, his prints the one line in
-the new snow. He can't walk onto the scorch where it stood.
+_(new, 30 November and 1 December; Gary's "2 yes" each time: "a small dark mark
+on Bram's hand at first light, where his name was taken; older Bram has it", and
+"Bram turns his hand over and looks at the mark as the white lifts".) He brings
+his right hand up in front of him, the hand that held the page, palm up and in
+to him, his fingers loosely curled; turns it over, and there on the back of it is
+a small mark, a coil struck through, glowing like a coal; he looks at it while
+the glow dies to the dark thing it is (2 December: his hand as a hand rests, and
+turned the way a wrist turns). His eyes go to the page lying in the snow a step
+ahead of him, his name across its foot going dark as he looks.)_
+
+[GAME] The player is Bram again, free to walk, a little slower than he came: up
+out of the crater towards the light, his prints the one line in the new snow.
+He can't walk onto the scorch where it stood.
 
 _(changed, 15 November; Gary: "22 yes but we want to clearly see the hand take
 the card", "card in hand should be the white card", and, of the first picture of
@@ -385,16 +429,19 @@ round him.)_
 **[NARRATOR – MORROWEN] (V.O., new 19 November):** "He walked out of the
 Shardlands with the child in his coat, and the child's death in his own name."
 
+_(As she comes to whose name it's in, the mark on his hand takes a coal's glow
+again for a moment, his head going to it, and the five high notes of the music
+after play once more, softly (new, 1 December, Gary's "3 yes"; the notes, 2
+December, "3 yes"). They're Bram's notes: heard once more, very faintly, as the
+hero wakes in the attic and puts his hand to his neck.)_
+
 _(The picture closes to black about him, and the mark is all that's left,
 glowing: the last picture of the memory. A breath of quiet.)_
 
-**[NARRATOR – MORROWEN] (V.O., new 19 November, afternoon; it answers her
-opening, "paying interest on a life they never asked for"; changed 28
-November, Gary's "9 fix all that": it was "But a death that is moved...", and
-her next line says "borrowed"):** "But a borrowed death is never paid in full.
-It gathers interest."
-
-_(A breath.)_
+_(Morrowen's "But a borrowed death is never paid in full. It gathers
+interest." was said here, on the black, until 2 December. Moved, Gary's "3
+yes": it's said on Lantern Night now, as Tam falls, in answer to Krell's "The
+debt is settled.")_
 
 **[NARRATOR – MORROWEN] (V.O., changed 19 November; Gary: "20 years later the debt
 came due doesn't really make sense or blend well with the title then coming up";
@@ -1185,8 +1232,20 @@ into the dirt, clutching his chest as the last of his life force is drained away
 Nell screams, dropping to her knees.)_
 
 **[HUNTMASTER KRELL]:** "The debt is settled. Search every building. Start with
-the inn. Keep the houses intact; they're worth more standing. If anyone
-interferes, subdue them. I want the white card, not a heap of ashes."
+the inn. Keep the houses intact; they're worth more standing."
+
+_(new, 2 December; Gary's "3 yes" to "'It gathers interest' moved to the
+moment Tam dies on Lantern Night: shown, then named". Back to Tam where he fell,
+Nell on her knees beside him, the picture creeping in slowly.)_
+
+**[NARRATOR – MORROWEN] (V.O.; her line from the end of the Night of the White
+Sky, moved here, the same recording; its "But" now answers Krell):** "But a
+borrowed death is never paid in full. It gathers interest."
+
+_(A breath on Tam. Then back to Krell.)_
+
+**[HUNTMASTER KRELL]:** "If anyone interferes, subdue them. I want the white
+card, not a heap of ashes."
 
 _(WIDE SHOT FROM A DISTANT RIDGE: Two Ironvault enforcers draw cards in the
 moonlit green. One summons a controlled line of fire to block villagers from
@@ -1867,3 +1926,54 @@ All are on `docs/script/vo_lines.md`.
   a debt and is working for a god (Gary); Bram doesn't become one. Bram has
   served once already, for Kaethis, and was given life for it: a later
   reveal. No line of the Prologue changes for it.
+
+## Changes, 30 November to 2 December, night (Gary's yeses on the Night of the White Sky)
+
+- **Morrowen on the walk in** (new, 30 November, "3 yes"): "He had been sent
+  for what fell that night. He was not the only one sent.", over the hooded
+  figure standing in the snow.
+- **His music for the quiet after** (30 November, "4 yes"): `white_sky_after`
+  as the white lifts; the wind kept down under it (2 December, "1 yes").
+- **One page left** (30 November, "5 yes"): Orlanthe's book shuts and one page
+  comes down the light to Bram, his name alight across its foot.
+- **The mark on Bram's hand** (30 November and 1 December, "2 yes"): a coil
+  struck through, on the back of his right hand; he turns his hand over and
+  looks at it as the white lifts. It glows again as Morrowen says whose name
+  the death is in (1 December, "3 yes"), with the five high notes of the music
+  after (2 December, "3 yes"); the notes are heard once more, very faintly, as
+  the hero wakes in the attic.
+- **The sky tears for where he is** (1 December): once her first line is over,
+  or sooner if he has walked far enough.
+
+## Changes, 2 December 2026 (Gary's notes from a play-through, and his yeses after)
+
+From his play-through (morning):
+
+- **The hooded figure on the walk in can't be walked up to or through.** Bram
+  slows and stops a few steps short of it.
+- **"The child is owed." comes before Bram's name is written** on the Last
+  Page, not after: Morrowen says what the page costs, the hooded figure says
+  the child is owed, then he signs.
+- **At first light, a few of the night's cards are still coming down**, and
+  the one the child catches is one of them, seen high ahead first.
+- **Morrowen's last line** is "Twenty years later, the Age came to its end...
+  and this debt came due." (it was "...and every borrowed death came due.",
+  which read as everyone with a borrowed death dying at once). To record
+  again.
+- Not lines: Bram's hand when he looks at the mark, old Bram's hands as he
+  walks, and the attic's getting out of bed, quicker.
+
+His yeses to the review (afternoon, "1 yes 2 yes 3yes 4 yes"):
+
+- **Morrowen's line of Bram's last errand** (new), over the first sight of the
+  child in the bowl: "It was the last thing asked of him. Bring the child out
+  of the Shardlands, and his own name would come out of my book." To record.
+- **"But a borrowed death is never paid in full. It gathers interest." moved
+  to Lantern Night**, said as Tam falls, straight after Krell's "The debt is
+  settled.", with her recording as it is. The end of the memory goes from
+  "He walked out of the Shardlands..." to "Twenty years later..." with a
+  breath between.
+- **A mark of the hooded figure's master on its cards**: an upside-down crown,
+  its three points hanging from its band with jewels on their tips, a small
+  ring above. Nothing is said of it. Whose god it is is still Gary's to say.
+

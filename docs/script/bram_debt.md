@@ -37,14 +37,17 @@ on. Only the Prologue's lines are in the game so far.
 | As it's played | Bram: "You'll not have him." and "Write it in my name, then." |
 | The walk out | The hooded figure stands on its rim watching him go, then comes apart in the gust |
 | Over him with the child | Morrowen: "He walked out of the Shardlands with the child in his coat, and the child's death in his own name." |
-| On the black | Morrowen: "But a death that is moved is never paid in full. It gathers interest." |
+| Over the first sight of the child (since 2 December) | Morrowen: "It was the last thing asked of him. Bring the child out of the Shardlands, and his own name would come out of my book." |
+| Lantern Night, as Tam falls (since 2 December; it was on the black at the end of the memory) | Krell: "The debt is settled." Morrowen: "But a borrowed death is never paid in full. It gathers interest." |
 | Then | Morrowen: "Twenty years later, the Age came to its end... and this debt came due." Then the title (2 December, Gary: it was "...and every borrowed death came due.", which read as everyone with a borrowed death dying at once; this is Bram's alone) |
 
 ## Where it goes next (to be written into the scripts, for Gary's yes)
 
 - **Lantern Night, the last night of the Age.** What's already there reads as
   the interest falling due: Tam killed, the inn burned, Ashford's houses taken
-  by the House. Morrowen's Ledger can say so, one line, in her voice.
+  by the House. (Done, 2 December: Morrowen says "But a borrowed death is never
+  paid in full. It gathers interest." as Tam falls, answering Krell's "The debt
+  is settled.")
 - **Through the game, the hooded figure at the edges.** Seen once in each part,
   never explained: across a square, on a far ridge, at the back of a crowd,
   always where Bram is. Players work out that it's waiting for him.

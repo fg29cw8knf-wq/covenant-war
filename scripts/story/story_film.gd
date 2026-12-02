@@ -211,9 +211,13 @@ const FILMS := {
 			{"id": "th_04", "len": 5.0, "see": "Nell screams, and drops to her knees.",
 				"lines": [{"at": 0.6, "who": "nell", "say": "Tam!", "hold": 2.0}]},
 			{"music": "stop"},
-			{"id": "th_05", "len": 13.0, "see": "Krell, giving her orders without looking at him.",
+			# (2 December, Gary's "3 yes": Morrowen answers "The debt is
+			# settled." over Tam where he fell, AshfordNight._tam_paid; the
+			# shot 6 s longer for it, 13 s until then)
+			{"id": "th_05", "len": 19.0, "see": "Krell, giving her orders without looking at him. As Morrowen speaks, back to Tam where he fell, Nell on her knees by him; then Krell again for her last order.",
 				"lines": [{"at": 0.4, "who": "krell", "say": "The debt is settled. Search every building. Start with the inn. Keep the houses intact; they're worth more standing."},
-					{"at": 7.0, "who": "krell", "say": "If anyone interferes, subdue them. I want the white card, not a heap of ashes."}]},
+					{"at": 7.0, "who": "morrowen", "say": "But a borrowed death is never paid in full. It gathers interest."},
+					{"at": 13.0, "who": "krell", "say": "If anyone interferes, subdue them. I want the white card, not a heap of ashes."}]},
 		],
 	},
 	"no_roof": {

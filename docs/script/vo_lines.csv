@@ -3,7 +3,7 @@ no,area,speaker,id,words,file,scene,note
 0002,ashford,bram,f6dabd70,"Hush now, little one. I've got you.",assets/audio/vo/ashford/bram/f6dabd70.ogg,,recorded already
 0003,ashford,bram,cb5440f1,Not this one.,assets/audio/vo/ashford/bram/cb5440f1.ogg,,recorded already
 0004,ashford,morrowen,93fb5096,"He walked out of the Shardlands with the child in his coat, and the child's death in his own name.",assets/audio/vo/ashford/morrowen/93fb5096.ogg,,recorded already
-0005,ashford,morrowen,59cbbd59,But a borrowed death is never paid in full. It gathers interest.,assets/audio/vo/ashford/morrowen/59cbbd59.ogg,,recorded already
+0005,ashford,morrowen,59cbbd59,But a borrowed death is never paid in full. It gathers interest.,assets/audio/vo/ashford/morrowen/59cbbd59.ogg,,"recorded already; since 2 December said on Lantern Night, after Krell's ""The debt is settled."", not at the end of the White Sky; the same recording"
 0006,ashford,morrowen,3da26519,"Twenty years later, the Age came to its end... and this debt came due.",assets/audio/vo/ashford/morrowen/3da26519.ogg,,
 0007,ashford,morrowen,e03ce2d4,The child's death was already written in my book. The Last Page could save him... but only by writing another name in its place.,assets/audio/vo/ashford/morrowen/e03ce2d4.ogg,,recorded already
 0008,ashford,bram,f11e5498,"Come on then, Sprout.",assets/audio/vo/ashford/bram/f11e5498.ogg,,recorded already
@@ -620,3 +620,4 @@ no,area,speaker,id,words,file,scene,note
 0619,solhaven,hale,508fd66a,Stand where I can see you.,assets/audio/vo/solhaven/hale/508fd66a.ogg,Hale after,
 0620,ashford,hunter,6f23cd4a,The child is owed.,assets/audio/vo/ashford/hunter/6f23cd4a.ogg,"The Night of the White Sky: the hooded figure's one line, before ""You'll not have him."" (30 November)",recorded already
 0621,ashford,morrowen,ced0a123,He had been sent for what fell that night. He was not the only one sent.,assets/audio/vo/ashford/morrowen/ced0a123.ogg,"The Night of the White Sky: over the walk in, as the hooded figure is first glimpsed in the snow (30 November, night)",recorded already
+0622,ashford,morrowen,35845bfc,"It was the last thing asked of him. Bring the child out of the Shardlands, and his own name would come out of my book.",assets/audio/vo/ashford/morrowen/35845bfc.ogg,The Night of the White Sky: over the first sight of the child in the bowl and the walk down to it (2 December),

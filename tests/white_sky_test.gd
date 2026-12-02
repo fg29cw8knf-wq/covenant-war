@@ -108,6 +108,26 @@ var _body = null
 var _nofigure := false
 var _figure_tried := false
 var _figure_least := INF
+## (2 December, Gary's yes to "a mischief pass") "mischief": wherever the walk
+## is his, before going on, walks straight at the ice round him (the nearest
+## crystals, one after another, by a tap on the snow at each, kept tapping as
+## a player would) and off three ways; on the walk out, at the crystals in the
+## bowl and the page in the snow. Fails if he's ever inside a crystal; a
+## MISCHIEF line for each says how near he got. (The hooded figure is walked
+## at every run, above.)
+var _mis := false
+var _mis_in := false
+var _mis_out := false
+var _mis_queue: Array = []
+var _mis_cur: Array = []
+var _mis_t := 0.0
+var _mis_still := 0.0
+var _mis_last := Vector3.ZERO
+var _mis_near := INF
+var _mis_tries := 0
+var _mis_bad: Array = []
+const MIS_ICE := 6
+const MIS_WALK := 5.0
 
 
 func _ready() -> void:
@@ -124,6 +144,7 @@ func _ready() -> void:
 	_hurry = args.has("hurry")
 	_listen = args.has("listen")
 	_nofigure = args.has("nofigure")
+	_mis = args.has("mischief")
 	# ("walkthrough": nothing keeps him off the hooded figure, as until 2
 	# December: the test must then fail, having walked up to it)
 	WhiteSky.figure_off = not args.has("walkthrough")
@@ -360,7 +381,16 @@ func _process(delta: float) -> void:
 	# straight at it, a tap on the snow at its feet, again every frame, until
 	# it's gone; "nofigure" leaves it as it was, walking on past.)
 	var at_figure := not _nofigure and not m._out and m._roam and m._glimpsing and is_instance_valid(m._hunter) and m._hunter.visible
-	if at_figure:
+	if _mis and m._roam:
+		if not _mis_in and not m._out and m._open_k <= 0.0 and m._crater_dist() > WhiteSky.TEAR_AT + 1.0:
+			_mis_in = true
+			_mis_queue = _mis_targets("the walk in", 18.0, true)
+		if not _mis_out and m._out and m._signed_k <= 0.0 and not m._hand_on and not m.hand_caught and m._crater_dist() < WhiteSky.HAND_AT - 1.0:
+			_mis_out = true
+			_mis_queue = _mis_targets("the walk out", 9.0, false)
+	if _mis and m._roam and _mis_step(delta):
+		pass
+	elif at_figure:
 		Input.action_release("move_up")
 		m._move_target = Vector3(m._hunter.position.x, 0.0, m._hunter.position.z)
 		_figure_tried = true
@@ -368,11 +398,17 @@ func _process(delta: float) -> void:
 		if not _stilled.has("at_the_figure") and _figure_least < WhiteSky.FIGURE_KEEP + 1.2:
 			_stilled["at_the_figure"] = true
 			_still("at_the_figure")
-	elif _figure_tried and m._roam and not m._out:
+	elif (_figure_tried or _mis_in) and m._roam and not m._out:
 		# (and once it's gone, back to the way in by a tap on the snow at the
 		# crater: he was turned to the figure, and "up" is the way he's facing)
 		Input.action_release("move_up")
 		m._move_target = Vector3(WhiteSky.CRATER.x, 0.0, WhiteSky.CRATER.z)
+	elif _mis_out and m._roam and m._out:
+		# (the same on the walk out, after the mischief: on out of the bowl the
+		# way the walk out goes, by a tap on the snow beyond the rim)
+		Input.action_release("move_up")
+		var away: Vector3 = -m._ad
+		m._move_target = Vector3(WhiteSky.CRATER.x + away.x * 16.0, 0.0, WhiteSky.CRATER.z + away.z * 16.0)
 	elif m._roam and (_hurry or (m._open_k <= 0.0 and m._signed_k <= 0.0)):
 		Input.action_press("move_up")
 	else:
@@ -748,6 +784,11 @@ func _third_pass(skipped: bool) -> bool:
 			fails.append("the hooded figure's line wasn't said before the Last Page was called")
 		# (2 December, Gary: his name comes after it's said the child is owed)
 		print("white_sky_test: the hooded figure spoke before his name was begun: %s" % str(m.claimed_before_signing))
+		# (2 December, Gary's "2 yes") Morrowen's line of his last errand,
+		# over the first sight of the bowl, before the pick-up prompt
+		print("white_sky_test: \"%s\": said %s, in her own voice %s (%.2f s)" % [WhiteSky.ERRAND_SAY, str(m.errand_said), str(m.errand_voice > 0.0), m.errand_voice])
+		if WhiteSky.errand_line and not _skip and not m.errand_said:
+			fails.append("Morrowen's line of his last errand wasn't said")
 		if WhiteSky.claim_before_sign and WhiteSky.hold_to_sign and m.claimed and m.signed and not m.claimed_before_signing:
 			fails.append("his name was written before the hooded figure had said the child is owed")
 		# (its recording came in on 30 November: Gary's 0620)
@@ -859,6 +900,12 @@ func _third_pass(skipped: bool) -> bool:
 				str(_figure_tried), _figure_least, WhiteSky.FIGURE_KEEP, WhiteSky.FIGURE_WALL, str(m.figure_kept)])
 			if _figure_tried and _figure_least < WhiteSky.FIGURE_WALL - 0.05:
 				fails.append("he walked up to the hooded figure in the snow (%.2f m from it)" % _figure_least)
+			if _mis:
+				print("white_sky_test: mischief: %d things walked at, on the walk in %s and out %s; inside the ice %d times" % [_mis_tries, str(_mis_in), str(_mis_out), _mis_bad.size()])
+				for b in _mis_bad:
+					fails.append(String(b))
+				if not _mis_in or not _mis_out:
+					fails.append("the mischief didn't get its turn (walk in %s, walk out %s)" % [str(_mis_in), str(_mis_out)])
 			if WhiteSky.look_at_mark and not _hurry and m.walked_out and not m.mark_looked:
 				fails.append("he didn't turn his hand over and look at the mark at first light")
 			if m.walked_out and m.name_marked and not m.mark_answered:
@@ -1098,6 +1145,70 @@ func _still_later(label: String, secs: float) -> void:
 var _summon_only := false
 var _clip_secs := 0.0
 var _fast := 1.0
+
+## The mischief's targets where he stands: the nearest crystals within
+## `near` m, and (`away`) three ways off; on the walk out, the page too.
+func _mis_targets(where: String, near: float, away: bool) -> Array:
+	var out: Array = []
+	var p: Vector3 = m._flat
+	var ice: Array = []
+	for c: Array in m._ice:
+		var d := Vector2(float(c[5]) - p.x, float(c[6]) - p.z).length()
+		if d < near:
+			ice.append([d, c])
+	ice.sort_custom(func(a, b): return a[0] < b[0])
+	for i in mini(MIS_ICE, ice.size()):
+		var c: Array = ice[i][1]
+		out.append([where, "ice at (%.1f, %.1f)" % [float(c[5]), float(c[6])], Vector3(float(c[5]), 0.0, float(c[6])), "ice", c])
+	if not away and is_instance_valid(m._leaf):
+		out.append([where, "the page in the snow", m._leaf.global_position, "page", null])
+	if away:
+		var f: Vector3 = m._heading()
+		var r := f.cross(Vector3.UP)
+		for d: Array in [[r, "right"], [-r, "left"], [-f, "back"]]:
+			out.append([where, "off to his %s" % d[1], p + (d[0] as Vector3) * 25.0, "away", null])
+	return out
+
+
+## A frame of the mischief: walking at the one it's on (true while it has
+## one).
+func _mis_step(delta: float) -> bool:
+	if _mis_cur.is_empty():
+		if _mis_queue.is_empty():
+			return false
+		_mis_cur = _mis_queue.pop_front()
+		_mis_tries += 1
+		_mis_t = 0.0
+		_mis_still = 0.0
+		_mis_near = INF
+		_mis_last = m._flat
+	Input.action_release("move_up")
+	var tgt: Vector3 = _mis_cur[2]
+	m._move_target = Vector3(tgt.x, 0.0, tgt.z)
+	_mis_t += delta
+	var p: Vector3 = m._flat
+	var kind := String(_mis_cur[3])
+	if kind == "ice":
+		var c: Array = _mis_cur[4]
+		var d: float = m._ice_off(c, p) - float(c[4])
+		_mis_near = minf(_mis_near, d)
+		# (inside it: a crystal walked into)
+		if d < -0.05:
+			_mis_bad.append("on %s he walked into %s (%.2f m inside its edge)" % [_mis_cur[0], _mis_cur[1], -d])
+			_mis_cur[3] = "ice_done"
+	else:
+		_mis_near = minf(_mis_near, Vector2(tgt.x - p.x, tgt.z - p.z).length())
+	if Vector2(p.x - _mis_last.x, p.z - _mis_last.z).length() < 0.002:
+		_mis_still += delta
+	else:
+		_mis_still = 0.0
+	_mis_last = p
+	if _mis_still > 0.8 or _mis_t > MIS_WALK or Vector2(tgt.x - p.x, tgt.z - p.z).length() < 0.2:
+		print("MISCHIEF %s: walked at %s: %.2f m %s at the nearest" % [_mis_cur[0], _mis_cur[1], _mis_near, "from its edge" if kind.begins_with("ice") else "from it"])
+		_mis_cur = []
+		m._move_target = Vector3.INF
+	return true
+
 
 func _still(label: String) -> void:
 	if DisplayServer.get_name() == "headless":

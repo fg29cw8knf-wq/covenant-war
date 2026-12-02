@@ -4515,6 +4515,98 @@ six minutes, not hours. (`godot --script` leaves the autoloads out, so a
 script run that way sees every `static var` at its type's default, `false`
 for `Figure3D.wrist_natural`; the new peek is a scene for that reason.)
 
+### Gary's yeses of 2 December, afternoon (Bram's last errand, "It gathers interest" at Tam's fall, the master's mark, and the game playing itself)
+
+Gary, 13:47, to the six suggestions after his nine notes: "1 yes 2 yes 3yes
+4 yes 5 i need to check 6 i need to check and update the script so its
+current". 5 (old Bram's walk) and 6 (the attic's rise from bed) are his to
+look at; nothing was changed for them.
+
+- **1. The game plays itself, misbehaving.**
+  - **`p1_v7_test` mended at the mirror.** A Use node arms 300 ms of
+    wall-clock time after it's shown (`AshfordP1`, `_armed`); headless, the
+    test got there first and its one tap was ignored. `_use` now waits out
+    400 ms of wall time, then taps up to 12 times, 0.8 s apart, until the
+    thing is used. The whole Prologue plays again: "P1 V7 TEST: ok", about
+    30 s headless.
+  - **The mischief pass**, `p1_v7_test.tscn -- <dir> mischief` and
+    `white_sky_test.tscn -- <dir> ... mischief`. In the Prologue, before
+    every conversation, a round where the player has the controls: stand
+    still 6 s (`MIS_IDLE`; fails if nothing says what to do next: no
+    objective, way arrow or marker), walk for up to 5 s (`MIS_WALK`) at
+    each of the 6 nearest people and 8 nearest solid things within 12 m,
+    and off 30 m in four directions outdoors, put back where the round
+    began after each; it fails on walking into a person (middles nearer
+    than `MIS_PERSON`, 0.42 m) or through anything solid (walls included
+    while steering). In the White Sky, 6 things walked at on the walk in
+    and 6 on the walk out, steered back by tap after each, failing if Bram
+    ever ends up inside the ice. Both pass: the Prologue in about 25 s, the
+    White Sky with 16 things walked at.
+  - **The bug it found** (fixed): after Corin's scene on the mill-race
+    wall, the hero walked through houses, crates and posts for the rest of
+    the evening. `sit_down` turns the player's collision off
+    (`_solid(false)`) and nothing turned it back on; `controls_on` now
+    does, unless he's still sitting.
+  - **Walk sheets**: `tools/cast_sheets.sh <dir> [models]` runs
+    `bram_walk_peek` for each model (by default the 24 who walk as Player A
+    plays it), then `tools/cast_sheets.py` lays out one sheet each,
+    `<dir>/sheets/<model>.png`: standing, and four moments of a stride from
+    the front, the side and behind. Two to three minutes a model here.
+    First look: Player A, Bram in his apron, Corin, his mam, Tam, Tilly,
+    Ned and Nell walk cleanly (Corin's mam's skirt parts a little at the
+    front mid-stride; Nell's walk is barely a step, from the side). **Old
+    Bram in his coat** (`bram_coat`) still holds his arms out wide from his
+    body with his hands flat (Gary's to check, his 5), and **Hob** walks
+    the same way, hands flat and held out.
+  - **Strips**: `tools/strips.py <dir> [--match f]` lays a play-through's
+    stills out as pages of frames, `<dir>/strips/page_01.png` and on
+    (film_test's `every_n` frames, p1_v7_test's `every=`, white_sky_test's
+    `every_s`).
+  - **The hooded figure's cards close to**: `tests/hunter_cards_peek.tscn --
+    <dir> [plain]`.
+- **2. Bram's last errand** (`WhiteSky.ERRAND_SAY`, `_say_errand`):
+  Morrowen, "It was the last thing asked of him. Bring the child out of the
+  Shardlands, and his own name would come out of my book.", over the first
+  sight of the child in the bowl, once "He was not the only one sent." is
+  done and 0.5 s (`ERRAND_GAP`) has passed. It waits for nothing; the
+  pick-up prompt waits for it. 0622 on the voice sheet (added at the end,
+  so no number moved), to record. `errand_line` false leaves it out.
+- **3. "It gathers interest" at Tam's fall** (`AshfordNight._tam_paid`,
+  `interest_here`): after Krell's "The debt is settled.", the picture
+  drifts slowly past Nell's shoulder to Tam on the grass (7.5 s), 0.6 s
+  (`INTEREST_BEFORE`), Morrowen's line in her recording as it is (0005: its
+  "But" now answers Krell), 1 s (`INTEREST_AFTER`), and back to Krell for
+  her second line. Where Gary's film of Tam's hand plays (`tams_hand`), its
+  last shot runs 19 s, not 13: Krell at 0.4 s, Morrowen at 7.0, Krell
+  again at 13.0. The end of the memory loses it (`WhiteSky.interest_at_end`
+  false): "He walked out of the Shardlands..." then, after the breath,
+  "Twenty years later...". `vo_sheet.py`'s new `MOVED` notes where 0005 is
+  said now. Tried and dropped: cutting "But" off the recording (cuts at
+  0.225, 0.235 and 0.245 s all left "But a" or "The borrowed").
+- **4. The master's mark on the hunter's cards** (`WhiteSky.master_mark`,
+  `MASTER_MARK`, `MASTER_JEWELS`, `MASTER_RING`; `mark_hunter_cards`): an
+  upside-down crown, its band at the top and three points hanging from it
+  with a jewel on each tip, a small ring above, drawn into a 128 px
+  texture. The card shader (`mark_tex`, a per-card `mark_k`) lights it cold
+  on the face, where dark ink didn't show, and burns it dark with a cold
+  halo on the back; `Hunter.raise_cards` sets it on every card. Its first
+  drawing read as a W and was redrawn. Nothing is said of it, and whose
+  god's sign it is Gary hasn't said yet.
+- **"Update the script so it's current."** The Master Script v7 Claude doc
+  had fallen a month behind `docs/script/v7_prologue.md`. Its text is now
+  the file's, sent a section at a time (the old text is in the doc's
+  history). The file itself gained, in the White Sky's scene text, the
+  changes of 30 November to 2 December it lacked (the walk from the first
+  moment, "He was not the only one sent.", the page left, the mark on
+  Bram's hand, the music after) and a change note for them.
+
+Checked: `p1_v7_test` plain and with mischief ("P1 V7 TEST: ok");
+`white_sky_test` with mischief (PASS: the figure kept 3.8 m off, the
+hunter's line before the name, the errand line said, Bram never inside the
+ice); `film_test` reckoning (Morrowen's line said over Tam);
+`mark_wake_test` (PASS); the hooded figure's cards seen close to from
+Bram's side, far off and from behind; the cast's walk sheets read by eye.
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

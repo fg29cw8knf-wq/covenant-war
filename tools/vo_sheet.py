@@ -347,6 +347,15 @@ LATE = [
 		"The Night of the White Sky: over the walk in, as the hooded figure is first glimpsed in the snow (30 November, night)"),
 ]
 LATE_WHERE = "Added later (kept at the end, so no earlier number moves)"
+LATE.append(("ashford", "morrowen", "It was the last thing asked of him. Bring the child out of the Shardlands, and his own name would come out of my book.",
+	"The Night of the White Sky: over the first sight of the child in the bowl and the walk down to it (2 December)"))
+
+# Lines kept where they're numbered though they're said somewhere else now
+# (so no number moves): (speaker, words) -> a note for the sheet.
+MOVED = {
+	("morrowen", "But a borrowed death is never paid in full. It gathers interest."):
+		"since 2 December said on Lantern Night, after Krell's \"The debt is settled.\", not at the end of the White Sky; the same recording",
+}
 
 
 def gather():
@@ -379,6 +388,8 @@ def gather():
 					row["note"] = note.replace("recorded already: " + named, "to record, as %s.wav" % named)
 				elif there and not named:
 					row["note"] = (note + "; " if note else "") + "recorded already"
+			if (speaker, words) in MOVED:
+				row["note"] = (row["note"] + "; " if row["note"] else "") + MOVED[(speaker, words)]
 			seen[key] = row
 			rows.append(row)
 	for area, speaker, words, what in LATE:

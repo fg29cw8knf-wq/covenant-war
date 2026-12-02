@@ -101,6 +101,14 @@ const OUT_DEBT := {"who": "morrowen", "say": "He walked out of the Shardlands wi
 ## is never paid in full.", and the next line says "borrowed": one word for
 ## it now, both lines. It had no recording.)
 const DEBT_INTEREST := {"who": "morrowen", "say": "But a borrowed death is never paid in full. It gathers interest."}
+## (2 December, Gary's "3 yes" to moving it: "said when Tam dies on Lantern
+## Night: shown, then named".) It isn't said here any more: Morrowen says it on
+## Lantern Night, straight after Krell's "The debt is settled.", which its
+## "But" answers (AshfordNight._tam_paid), with Gary's recording of it as it
+## is. Kept here, unsaid, so the voice sheet keeps its number (0005):
+## tools/vo_sheet.py notes where it's said now. `interest_at_end` true says it
+## here again (the tests' before).
+static var interest_at_end := false
 ## (25 November, Gary, of DEBT_DUE: "Every debt in my book came due - is that
 ## possible?" As it stood, no: her first line says every soul in her book
 ## starts with a debt, so every debt falling due is everyone dying at once.
@@ -700,6 +708,50 @@ func _say_sent() -> void:
 	_sent_on = false
 
 
+## (2 December, Gary's "2 yes" to "one line of Morrowen's saying this was
+## Bram's last errand, and his name would come out of her book when it was
+## done; the signing then costs him his freedom on screen".) Bram's story,
+## as Gary set it down on 30 November (docs/script/bram_debt.md): he owed
+## Kaethis from a life before, served it, and the child was the last thing
+## she asked of him; his payment was life and a clean slate. Nothing said it.
+## Now, over the first sight of the child in the bowl and the walk down to
+## it (said over the walk, never waited on; the pick-up prompt waits for its
+## end): "It was the last thing asked of him. Bring the child out of the
+## Shardlands, and his own name would come out of my book." So PAGE_PRICE
+## ("...only by writing another name in its place") lands on a man who was
+## about to be free, his name goes back into the book as he signs, and
+## OUT_DEBT ("He walked out of the Shardlands with the child in his coat,
+## and the child's death in his own name.") answers it at the end: he did
+## bring the child out, and his name went in, not out. Plain strings, as
+## SENT's are (the voice sheet's LATE). `errand_line` false leaves it out
+## (the tests' before); `errand_said`, `errand_voice`: the tests'.
+const ERRAND_WHO := "morrowen"
+const ERRAND_SAY := "It was the last thing asked of him. Bring the child out of the Shardlands, and his own name would come out of my book."
+const ERRAND_GAP := 0.5
+static var errand_line := true
+var errand_said := false
+var errand_voice := 0.0
+var _errand_saying := false
+
+func _say_errand() -> void:
+	if not errand_line or errand_said or _skipping:
+		return
+	errand_said = true
+	_errand_saying = true
+	# (after her line of the walk in, if it's still being said)
+	var waited := false
+	while (_sent_on or (_ov != null and (_ov.passing or _ov.waiting()))) and not _skipping:
+		waited = true
+		await get_tree().process_frame
+	if waited:
+		await _wait(ERRAND_GAP)
+	var line := {}
+	line["who"] = ERRAND_WHO
+	line["say"] = ERRAND_SAY
+	errand_voice = await _say_passing(line)
+	_errand_saying = false
+
+
 ## A line said over the walk that neither waits for a tap nor takes one
 ## (CineOverlay.say_over): up for its recording's length, or with none for
 ## its reading time (`brisk`: a shorter one), and gone by itself (returns
@@ -1139,6 +1191,8 @@ func _crater() -> void:
 	# walk in over the first sight of the bowl, _say_sent)
 	if not sent_said:
 		_say_sent()
+	# (2 December) and what it was to him: his last errand (_say_errand)
+	_say_errand()
 	await _wait(maxf(REVEAL_SECS, REVEAL_RISE + 0.5))
 	if _skipping:
 		return
@@ -1178,6 +1232,10 @@ func _crater() -> void:
 		(_bram as PaperDoll).face(_ad, _cam)
 	_cam_yaw = atan2(_ad.x, _ad.z)
 	await _wait(PROMPT_BEAT)
+	# (her line over the way down said to its end first: the prompt sits
+	# where its words are)
+	while _errand_saying and not _skipping:
+		await get_tree().process_frame
 	_show_hint(HOW_TAKE)
 	# (the duel is built already, under the opening's black: _open. Until 11
 	# November it was built here, behind the picture, while the prompt waited,
@@ -9119,8 +9177,12 @@ func _close() -> void:
 	# comes up out of that with the theme (_title_card).
 	await _wait(DUE_BEFORE)
 	# (19 November, afternoon) the interest first, a breath, then the Age's end
-	await _say(DEBT_INTEREST, true)
-	await _wait(INTEREST_BEAT)
+	# (2 December, Gary's "3 yes": the interest is said on Lantern Night now,
+	# as Tam pays it, AshfordNight.INTEREST_*; `interest_at_end` true: here,
+	# as it was)
+	if interest_at_end:
+		await _say(DEBT_INTEREST, true)
+		await _wait(INTEREST_BEAT)
 	await _say(DEBT_DUE, true)
 	if _seal != null and is_instance_valid(_seal):
 		var beat := _seal.glow_to(1.35, 0.5)
@@ -11709,11 +11771,63 @@ static func sigil_card(col: Color, face := "") -> MeshInstance3D:
 		var rp := "res://assets/art/fx/rune_ring.png"
 		if ResourceLoader.exists(rp):
 			m.set_shader_parameter("rune_tex", load(rp))
+		m.set_shader_parameter("mark_tex", master_mark())
 		_card_mats[key] = m
 	mi.material_override = _card_mats[key]
 	mi.set_instance_shader_parameter("phase", randf() * 10.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
+
+
+## (2 December, Gary's "4 yes" to "a sign of the hooded figure's master on
+## its cards, with nothing said about it until that god is met".) Whose
+## servant it is hasn't been decided: Gary's note of 30 November is only that
+## it "works for another god who is trying to stop the child being able to
+## be a champion". So the mark names nobody: a crown turned upside down, its
+## three points hanging from a bar, a small ring above it (the throne kept
+## from a new champion), burned dark into each card of its fan (the card
+## shader's mark_k: Hunter.raise_cards). When Gary says whose god it is,
+## this becomes that god's sign wherever that god is shown. MASTER_MARK: its
+## strokes in a box one by one (y up), straight lines.
+## (Looked at close: three points hanging from a bar read as a letter W.
+## Now a crown's band, two lines and its ends, the points hanging from its
+## lower edge with a crown's round jewels on their tips, and the ring above.)
+const MASTER_MARK := [
+	[Vector2(0.17, 0.61), Vector2(0.83, 0.61), Vector2(0.83, 0.73), Vector2(0.17, 0.73), Vector2(0.17, 0.61)],
+	[Vector2(0.19, 0.62), Vector2(0.31, 0.31), Vector2(0.41, 0.56), Vector2(0.50, 0.21), Vector2(0.59, 0.56), Vector2(0.69, 0.31), Vector2(0.81, 0.62)],
+]
+const MASTER_JEWELS := [Vector3(0.31, 0.26, 0.042), Vector3(0.50, 0.15, 0.048), Vector3(0.69, 0.26, 0.042)]
+const MASTER_RING := Vector3(0.5, 0.86, 0.07)   # [x, y, radius]
+static var _master_tex: ImageTexture
+## `mark_hunter_cards` false: its cards plain light, as they were (the tests' before).
+static var mark_hunter_cards := true
+
+static func master_mark() -> ImageTexture:
+	if _master_tex == null:
+		var lines: Array = []
+		for st: Array in MASTER_MARK:
+			lines.append(PackedVector2Array(st))
+		var ring := PackedVector2Array()
+		for k in 33:
+			var a := TAU * k / 32.0
+			ring.append(Vector2(MASTER_RING.x + cos(a) * MASTER_RING.z, MASTER_RING.y + sin(a) * MASTER_RING.z))
+		lines.append(ring)
+		# (the jewels: filled, as rings drawn smaller and smaller to the middle)
+		for j: Vector3 in MASTER_JEWELS:
+			var rr := j.z
+			while rr > 0.004:
+				var dot := PackedVector2Array()
+				for k in 17:
+					var a := TAU * k / 16.0
+					dot.append(Vector2(j.x + cos(a) * rr, j.y + sin(a) * rr))
+				lines.append(dot)
+				rr -= 0.02
+		var px := 128
+		var ink := NameSign._inked(lines, Vector2.ONE, px, px, Rect2(6, 6, px - 12, px - 12), 6.0)
+		var img := Image.create_from_data(px, px, false, Image.FORMAT_L8, ink)
+		img.generate_mipmaps()
+		_master_tex = ImageTexture.create_from_image(img)
+	return _master_tex
 
 
 ## The card's shape: a rounded rectangle CARD_SIZE, 6 mm thick. COLOR.r says
@@ -12706,6 +12820,10 @@ instance uniform float burn_k = 0.0;
 // white climbs it from its lower edge (where the small fingers hold it) to
 // its top, a line of light along the turning; 0 the card as it is, 1 white
 instance uniform float white_k = 0.0;
+// (2 December) the mark of whoever the card's holder serves, burned dark into
+// the light: the hooded figure's cards (Hunter.raise_cards); 0 none
+uniform sampler2D mark_tex : filter_linear_mipmap, repeat_disable;
+instance uniform float mark_k = 0.0;
 void fragment() {
 	float part = COLOR.r;
 	vec2 uv = UV;
@@ -12725,7 +12843,7 @@ void fragment() {
 		alb = mix(frame, field, win);
 		vec2 ruv = vec2((uv.x - 0.5) * 0.3, (uv.y - 0.56) * 0.42) / 0.25 + 0.5;
 		vec4 rt = texture(rune_tex, clamp(ruv, 0.0, 1.0));
-		float rune = rt.a * max(rt.r, max(rt.g, rt.b)) * step(abs(ruv.x - 0.5), 0.5) * step(abs(ruv.y - 0.5), 0.5);
+		float rune = rt.a * max(rt.r, max(rt.g, rt.b)) * step(abs(ruv.x - 0.5), 0.5) * step(abs(ruv.y - 0.5), 0.5) * (1.0 - mark_k);
 		em = c * rune * 2.4 * pulse + field * win * 0.35 + frame * (1.0 - win) * 0.6 * c;
 	} else if (part > 0.25) {
 		alb = c;
@@ -12736,6 +12854,25 @@ void fragment() {
 		em = b * mix(vec3(1.0), c * 1.4, 0.6) * (0.45 + 0.2 * pulse);
 	}
 	em += c * line * 2.6;
+	if (mark_k > 0.0) {
+		// on its face (dark, where the light's ring of runes was) the light
+		// itself makes the mark, a little colder than the card's own; on its
+		// back (the bright pattern) it's burned in dark, a cold faint edge
+		// round it (its own picture blurred, outside the strokes)
+		vec2 muv = vec2((uv.x - 0.5) * 0.3, (uv.y - 0.54) * 0.42) / 0.2 + 0.5;
+		float inside = step(0.0, muv.x) * step(muv.x, 1.0) * step(0.0, muv.y) * step(muv.y, 1.0);
+		vec2 cm = clamp(muv, 0.0, 1.0);
+		float ink = texture(mark_tex, cm).r * inside * mark_k;
+		float halo = textureLod(mark_tex, cm, 3.0).r * inside * mark_k;
+		vec3 cold = mix(c, vec3(0.62, 0.6, 1.0), 0.45);
+		if (part > 0.75) {
+			alb = mix(alb, cold * 0.6, ink);
+			em += cold * ink * 2.6 * pulse + cold * max(halo - ink, 0.0) * 0.6;
+		} else if (part < 0.25) {
+			alb = mix(alb, vec3(0.02, 0.016, 0.03), ink);
+			em = em * (1.0 - ink * 0.97) + cold * max(halo - ink, 0.0) * 1.2;
+		}
+	}
 	float glow = 0.0;
 	if (white_k > 0.0) {
 		float front = 1.08 - white_k * 1.22;
@@ -13890,6 +14027,9 @@ class Hunter:
 		for i in 5:
 			# (6 November: Sigil cards as the falling ones are, in white light)
 			var c := WhiteSky.sigil_card(Color(0.86, 0.9, 1.0))
+			# (2 December) its master's mark burned into each (WhiteSky.master_mark)
+			if WhiteSky.mark_hunter_cards:
+				c.set_instance_shader_parameter("mark_k", 1.0)
 			add_child(c)
 			var a := (float(i) - 2.0) * 0.32
 			c.position = Vector3(sin(a) * 1.4, 0.05, 0.6 + cos(a) * 0.5)
