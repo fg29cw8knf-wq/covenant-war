@@ -208,6 +208,8 @@ _(The Unspent Hour, a winged hourglass of glass and starlit sand, rises in the g
 where the Scrivener stood; or the Weft Serpent, a great serpent woven of grey and
 silver thread.)_
 
+**[BRAM] (the moment the card goes down, low and hard, a command; new, 2 December, Gary's "1 yes" to Bram calling his moves):** "Hour. Stand." _(the Unspent Hour)_ / "Serpent. Stand." _(the Weft Serpent)_
+
 **[BRAM] (as he calls it; new, 12 November; changed 19 November, Gary's "1 yes": it was "One more hour. That's all I need.", which only made sense knowing the card's name):** "Buy me some time. That's all I need."
 _(the Unspent Hour)_ / **(new, 15 November, Claude's):** "Hold them off. Just a
 little longer." _(the Weft Serpent)_
@@ -215,6 +217,8 @@ little longer." _(the Weft Serpent)_
 [GAME] A ring of light closes on the Blazehound across from it.
 **(Tap the hound to strike it.)** / **(Click the hound, or press E, to strike
 it.)** / **(Press A to strike the hound.)**
+
+**[BRAM] (as it goes for the hound, through his teeth; new, 2 December):** "Break it."
 
 **[BRAM] (new, 12 November):** "Get back from him."
 

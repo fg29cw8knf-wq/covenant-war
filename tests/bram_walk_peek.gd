@@ -23,6 +23,7 @@ func _ready() -> void:
 	get_window().size = Vector2i(640, 720)
 	Figure3D.hand_ease = not ("noease" in a)
 	Figure3D.arm_ease = not ("noarms" in a)
+	Figure3D.arm_stand = not ("nostand" in a)
 	_run.call_deferred()
 
 
@@ -112,7 +113,9 @@ func _run() -> void:
 	_f = Figure3D.make(model, model) as Figure3D
 	stage.add_child(_f)
 	_f.snap_face(Vector3.FORWARD)
-	for k in 6:
+	# (long enough for anything eased in as he stands to be in: run with
+	# --fixed-fps 30)
+	for k in 20:
 		await get_tree().process_frame
 	_f._skel.skeleton_updated.connect(_measure)
 	# standing first
@@ -131,7 +134,16 @@ func _run() -> void:
 		await get_tree().process_frame
 		t += dt
 		_f.position.z -= pace * dt
+	var quick := "quick" in OS.get_cmdline_user_args()
 	for k in 8:
+		if quick and k % 2 == 1:
+			# ("quick": four moments, from the front only)
+			var skip_until := t + 0.13
+			while t < skip_until:
+				await get_tree().process_frame
+				t += dt
+				_f.position.z -= pace * dt
+			continue
 		var until := t + 0.13
 		while t < until:
 			await get_tree().process_frame
@@ -143,6 +155,8 @@ func _run() -> void:
 		_grab = true
 		await _shot("%s_front_%d" % [tag, k])
 		print("BRAM WALK PEEK %d: %s" % [k, _lines[-1] if not _lines.is_empty() else ""])
+		if quick:
+			continue
 		cam.global_position = p + Vector3(4.2, 1.05, 0.0)
 		cam.look_at(p + Vector3(0, 0.95, 0), Vector3.UP)
 		await _shot("%s_side_%d" % [tag, k])

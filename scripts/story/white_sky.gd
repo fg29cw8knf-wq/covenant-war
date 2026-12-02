@@ -152,6 +152,21 @@ const MOVE_LINES := {
 const CALL_LINES := {
 	"weft_serpent": {"who": "bram", "say": "Hold them off. Just a little longer."},
 }
+## (2 December, night, Gary's "1 yes" to "Bram's short calls in the duel":
+## he'd asked whether Bram should call out the moves, like a battle on
+## television.) His call as each move is made, the moment the card goes
+## down: the Totem's name and one word, low and hard, a command, not the
+## move's name shouted. Then the move's own line as before. Kept as plain
+## words (not a line as the voice sheet reads them where it stands) so they
+## go on the end of the sheet and no earlier number moves (tools/vo_sheet.py,
+## LATE). Without his recording each shows for SHOUT_SECS and goes, as the
+## move's own lines do. `move_calls` false: none (the tests' before).
+static var move_calls := true
+const SHOUT_HOUR := "Hour. Stand."
+const SHOUT_SERPENT := "Serpent. Stand."
+const SHOUT_ATTACK := "Break it."
+const SHOUT_SECS := 1.0
+var calls_said: Array = []
 ## (15 November, Gary's yes to 16, 17 and 18; he'd asked "is it worth adding
 ## dialogue during the duel to make it more action and story led?") His
 ## lines at three of the duel's beats: when the first of his Totems breaks;
@@ -5580,6 +5595,16 @@ func _move_line(gate: String) -> void:
 	if gate == "call" and CALL_LINES.has(call_picked):
 		lines = [CALL_LINES[call_picked]]
 	var first := 0.35   # (the card down first)
+	# (2 December, night) his call first, as the card goes down
+	var shout := ""
+	if move_calls:
+		if gate == "call":
+			shout = SHOUT_SERPENT if call_picked == "weft_serpent" else SHOUT_HOUR
+		elif gate == "attack":
+			shout = SHOUT_ATTACK
+	if shout != "":
+		lines.push_front({"who": "bram", "say": shout, "shout": true})
+		first = 0.1
 	if gate == WhiteSkyDuel.PLAY_GATES[-1]:
 		# (15 November) at the Last Page he has a word for the hunter
 		# first, as he comes up off his knee; the move's own line is said
@@ -5599,6 +5624,10 @@ func _move_line(gate: String) -> void:
 		var nm: String = w._speaker(who) if w != null else who.capitalize()
 		var text: String = w._fmt(String(line.say)) if w != null else String(line.say)
 		var hold := secs if secs > 0.0 else 1.2 + text.length() * 0.045
+		if line.get("shout", false):
+			calls_said.append(String(line.say))
+			if secs <= 0.0:
+				hold = SHOUT_SECS
 		_mouth(who, secs, text)
 		await _ov.say(nm, text, hold, true)
 		_mouth(who, 0.0, "")

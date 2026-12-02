@@ -349,6 +349,14 @@ LATE = [
 LATE_WHERE = "Added later (kept at the end, so no earlier number moves)"
 LATE.append(("ashford", "morrowen", "It was the last thing asked of him. Bring the child out of the Shardlands, and his own name would come out of my book.",
 	"The Night of the White Sky: over the first sight of the child in the bowl and the walk down to it (2 December)"))
+# (2 December, night, Gary's "1 yes": Bram's short calls as he makes his moves
+# in the duel: low and hard, a command, not shouted)
+LATE.append(("ashford", "bram", "Hour. Stand.",
+	"The Night of the White Sky, Bram's duel: as he calls the Unspent Hour (low and hard, a command; then \"Buy me some time.\") (2 December)"))
+LATE.append(("ashford", "bram", "Serpent. Stand.",
+	"The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; then \"Hold them off.\") (2 December)"))
+LATE.append(("ashford", "bram", "Break it.",
+	"The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth; then \"Get back from him.\") (2 December)"))
 
 # Lines kept where they're numbered though they're said somewhere else now
 # (so no number moves): (speaker, words) -> a note for the sheet.

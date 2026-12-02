@@ -262,6 +262,12 @@ func _run() -> void:
 		if not _duel_only:
 			wanted.append("step_snow")   # (his boots in the snow, on the walk)
 		print("white_sky_test: %d of Bram's lines at the moves" % _move_lines)
+		# (2 December, night: his short calls as he makes his moves)
+		if WhiteSky.move_calls:
+			print("white_sky_test: his calls at the moves: %s" % str(m.calls_said))
+			if not m.calls_said.has(WhiteSky.SHOUT_ATTACK) or not (m.calls_said.has(WhiteSky.SHOUT_HOUR) or m.calls_said.has(WhiteSky.SHOUT_SERPENT)):
+				print("white_sky_test: FAIL: his calls at the moves weren't said (%s)" % str(m.calls_said))
+				ok = false
 		if _move_lines != WhiteSky.MOVE_LINES.size():
 			print("white_sky_test: FAIL: Bram's lines at the moves: %d, not %d" % [_move_lines, WhiteSky.MOVE_LINES.size()])
 			ok = false

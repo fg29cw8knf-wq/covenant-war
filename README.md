@@ -4838,6 +4838,40 @@ the memory (`AshfordP1.test_no_snow`), for a machine that can draw Ashford.
 - `mark_wake_test` headless, `oldmark` and now: FAIL before (wandered
   0.069), PASS after (0.010).
 
+### Gary's "1 yes 2 no 3yes 4 yes" of 2 December, night (Bram calls his moves, the cast's arms, Bram's arms standing)
+
+To the suggestions after his six notes of the evening. 2 (the page seen going
+into his coat) is not wanted.
+
+- **1. Bram calls his moves** (`WhiteSky.move_calls`, `SHOUT_HOUR`,
+  `SHOUT_SERPENT`, `SHOUT_ATTACK`, `SHOUT_SECS`, in `_move_line`;
+  `calls_said` for the tests; false is the before). The moment the card goes
+  down: "Hour. Stand." (or "Serpent. Stand." if the Weft Serpent is the one
+  picked), and as his Totem goes for the hound, "Break it."; then the move's
+  own line as before. Low and hard, a command, not the move's name shouted
+  (his question of the evening, answered in the chat). Kept as plain strings
+  so they go on the end of the voice sheet (`tools/vo_sheet.py`, `LATE`):
+  0623, 0624, 0625, written for ElevenLabs on Still to Make. Until his
+  recordings are in each shows for `SHOUT_SECS` and goes.
+- **3. The cast's arms** (`Figure3D.ARM_EASE`, now a limit in degrees by model;
+  `HAND_EASE` has `hob` too). Every model's walk measured headless with
+  `bram_walk_peek` (its numbers only, `noarms` for the before): nearly the
+  whole cast walks with upper arms 15 to 25 degrees out (Tobin 34; Player A
+  9, the least). Each is drawn in to what its build allows: 9 to 10 for slim
+  folk and children, 11 broader, 12 Krell, 13 to 14 armour and heavy coats.
+  Hob 10, and his hands eased as Bram's are (his clip's hands were flat and
+  flapping as Bram's were). Player looks B, C and D and Dask (in Player B's
+  body) are left alone, by Gary's rule of 25 November.
+- **4. Bram's arms standing** (`ARM_STAND`, `_arm_wanted`, `_hand_free`,
+  `arm_stand`; `HandEase.ka`). In his standing clip, doing nothing with his
+  hands, not talking, sitting or lying: his upper arms drawn in from 15.5 to
+  8 degrees, his wrists 2 cm outside his shoulders (were 6 to 8), eased in and
+  out with the walk's so stopping doesn't jerk. Young Bram in his coat too.
+
+`bram_walk_peek` gained `quick` (four moments, from the front),
+`nostand`, and waits long enough at the standing shot for what's eased in
+(run it with `--fixed-fps 30`).
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

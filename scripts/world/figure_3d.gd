@@ -2316,7 +2316,7 @@ func _curl_fingers(pre: String, h: int, p_b: Vector3, f_b: Vector3, ck: float) -
 ## something, or with a thing fixed to it; not sitting, lying or in a clip
 ## of his own. HAND_EASE: how much, by model. `hand_ease` false: the walk as
 ## the clip has it (the tests' before).
-const HAND_EASE := {"bram": 1.0, "bram_coat": 1.0}
+const HAND_EASE := {"bram": 1.0, "bram_coat": 1.0, "hob": 1.0}
 const EASE_STRAIGHT := 0.85
 const EASE_BACK := 0.35
 const EASE_CURL := 0.55
@@ -2340,7 +2340,26 @@ static var hand_ease := true
 ## FORE_OUT_MAX out, so the hand swings by his thigh. Eased in and out with
 ## the hands (EASE_SECS). ARM_EASE: how much, by model. `arm_ease` false:
 ## his arms as the clip has them (the tests' before).
-const ARM_EASE := {"bram": 1.0, "bram_coat": 1.0}
+## (and, by model, the most an upper arm may stand out from the side, in
+## degrees: a heavier body needs its arms a little further out to clear it)
+## (2 December, night, Gary's "3 yes": Hob, and the rest of the cast looked at
+## for it. Measured walking, tests/bram_walk_peek.tscn: nearly everyone's
+## walking clip carries the upper arms 15 to 25 degrees out from the side
+## (Tobin's 34), Player A's least (9). Each drawn in to what their build
+## allows: slim folk and children 9 to 10, broader 11, armour and heavy
+## coats 13 to 14. Player A's own looks B, C and D are left as they are, by
+## Gary's rule of 25 November, and Dask with them, who wears Player B's body.)
+const ARM_EASE := {"bram": 8.0, "bram_coat": 8.0, "hob": 10.0,
+	"player_a": 9.0, "corin": 9.0, "ned": 9.0, "corin_mam": 10.0, "tam": 10.0, "elder": 10.0, "ysa": 10.0,
+	"refugee": 10.0, "tilly": 10.0, "child_b": 10.0, "child_c": 10.0, "farmer": 11.0, "merchant": 11.0,
+	"trader": 11.0, "nell": 11.0, "krell": 12.0, "sun_guard": 13.0, "enforcer": 14.0, "hale": 14.0, "tobin": 14.0}
+## (2 December, night, Gary's "4 yes": "Bram stood still holds his arms 15
+## degrees out (his standing clip): drawn in a little when he stands, as when
+## he walks".) Models whose arms are drawn in when they stand still too: in
+## their standing clip ("idle"; not talking, where the hands move with the
+## words), doing nothing with their hands, not sitting or lying. Eased in and
+## out as the walk's are, so stopping and setting off don't jerk.
+const ARM_STAND := {"bram": true, "bram_coat": true}
 const ARM_OUT_MAX := 8.0
 const FORE_OUT_MAX := 3.0
 ## (and no further in across him than this: drawn in from the shoulder, a
@@ -2354,17 +2373,18 @@ class HandEase:
 	extends SkeletonModifier3D
 	var fig: Figure3D
 	var k := {"left": 0.0, "right": 0.0}
+	var ka := {"left": 0.0, "right": 0.0}
 
 	func _process_modification_with_delta(delta: float) -> void:
 		if not is_instance_valid(fig):
 			return
 		for side: String in ["left", "right"]:
 			k[side] = move_toward(float(k[side]), 1.0 if fig._ease_wanted(side) else 0.0, delta / EASE_SECS)
+			ka[side] = move_toward(float(ka[side]), 1.0 if fig._arm_wanted(side) else 0.0, delta / EASE_SECS)
+			if float(ka[side]) > 0.001 and Figure3D.arm_ease and ARM_EASE.has(fig._model_name):
+				fig._ease_arm(side, smoothstep(0.0, 1.0, float(ka[side])))
 			if float(k[side]) > 0.001:
-				var w := smoothstep(0.0, 1.0, float(k[side]))
-				if Figure3D.arm_ease:
-					fig._ease_arm(side, w * float(ARM_EASE.get(fig._model_name, 0.0)))
-				fig._ease_hand(side, w * float(HAND_EASE.get(fig._model_name, 0.0)))
+				fig._ease_hand(side, smoothstep(0.0, 1.0, float(k[side])) * float(HAND_EASE.get(fig._model_name, 0.0)))
 
 
 ## (2 December, evening) An arm drawn in to his side, `w` of the way (see
@@ -2389,7 +2409,7 @@ func _ease_arm(side: String, w: float) -> void:
 		return
 	d = d.normalized()
 	var a := asin(clampf(d.dot(outw), -1.0, 1.0))
-	var lim := deg_to_rad(ARM_OUT_MAX)
+	var lim := deg_to_rad(float(ARM_EASE.get(_model_name, ARM_OUT_MAX)))
 	if a > lim:
 		var sag := d - outw * d.dot(outw)
 		if sag.length() > 0.01:
@@ -2437,7 +2457,7 @@ func _turn_global(b: int, q: Quaternion) -> void:
 
 
 func _add_hand_ease() -> void:
-	if _skel == null or not HAND_EASE.has(_model_name) or _skel.has_node("HandEase"):
+	if _skel == null or not (HAND_EASE.has(_model_name) or ARM_EASE.has(_model_name)) or _skel.has_node("HandEase"):
 		return
 	var he := HandEase.new()
 	he.name = "HandEase"
@@ -2447,9 +2467,29 @@ func _add_hand_ease() -> void:
 	_skel.move_child(he, 1 if _skel.has_node("Posture") else 0)
 
 
+## (2 December, night) An arm to be drawn in: walking as for its hand, or, for
+## a model on ARM_STAND, standing still in its standing clip with that hand
+## doing nothing.
+func _arm_wanted(side: String) -> bool:
+	if _ease_wanted(side):
+		return true
+	if not arm_stand or not ARM_STAND.has(_model_name) or walking or _clip != "idle" or _action != "" or seat >= 0.0 or _lying > 0.001:
+		return false
+	return _hand_free(side)
+
+## (`arm_stand` false: their arms as the standing clip has them, the before)
+static var arm_stand := true
+
+
 func _ease_wanted(side: String) -> bool:
 	if not hand_ease or not walking or _clip != "walk" or _action != "" or seat >= 0.0 or _lying > 0.001:
 		return false
+	return _hand_free(side)
+
+
+## A hand that's doing nothing else: not reaching, turned, holding or
+## gripping, with nothing fixed to it.
+func _hand_free(side: String) -> bool:
 	if _palms.has(side) or reaching(side) or not _in_hands.is_empty() or not _grip.is_empty():
 		return false
 	# (nothing fixed to that hand: a lantern's pole, a letter)
