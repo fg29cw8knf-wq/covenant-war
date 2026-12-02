@@ -120,9 +120,25 @@ func _ready() -> void:
 
 
 func play(sound: String, pitch: float = 1.0, gain_db: float = 0.0) -> void:
+	_play(sound, pitch, gain_db)
+
+
+## The same, swelling in from `from_db` under its level over `swell` s
+## (2 December, night: the child's tune, crossed into from the music under
+## it, not cut in at full on its first frame).
+func play_swell(sound: String, pitch: float, gain_db: float, swell: float, from_db: float = 12.0) -> void:
+	var p := _play(sound, pitch, gain_db)
+	if p == null or swell <= 0.0:
+		return
+	var want := p.volume_db
+	p.volume_db = want - from_db
+	create_tween().tween_property(p, "volume_db", want, swell).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func _play(sound: String, pitch: float, gain_db: float) -> AudioStreamPlayer:
 	var stream := get_stream(_take(sound))
 	if stream == null:
-		return
+		return null
 	if marks_press:
 		_last_msec = Time.get_ticks_msec()
 	if listen:
@@ -134,7 +150,8 @@ func play(sound: String, pitch: float = 1.0, gain_db: float = 0.0) -> void:
 			p.pitch_scale = pitch
 			p.volume_db = volume_db + level + gain_db
 			p.play()
-			return
+			return p
+	return null
 
 
 ## A creature's voice at a moment: "call" (it arrives), "attack", "hurt" (a

@@ -108,6 +108,8 @@ var _body = null
 var _nofigure := false
 var _figure_tried := false
 var _figure_least := INF
+var _figure_secs := 0.0
+var _figure_slowest := INF
 ## (2 December, Gary's yes to "a mischief pass") "mischief": wherever the walk
 ## is his, before going on, walks straight at the ice round him (the nearest
 ## crystals, one after another, by a tap on the snow at each, kept tapping as
@@ -145,13 +147,18 @@ func _ready() -> void:
 	_listen = args.has("listen")
 	_nofigure = args.has("nofigure")
 	_mis = args.has("mischief")
-	# ("walkthrough": nothing keeps him off the hooded figure, as until 2
-	# December: the test must then fail, having walked up to it)
-	WhiteSky.figure_off = not args.has("walkthrough")
+	# ("walkthrough": the hooded figure stands its time whatever he does, as
+	# until 2 December: the test must then fail, having walked up to it.
+	# 2 December, night: it goes if he comes near, nothing slowing him)
+	WhiteSky.figure_goes = not args.has("walkthrough")
 	# ("oldorder": the hooded figure's line after his name is written, as it
 	# was until 2 December; "norain": no cards left in the air at first light,
 	# and the child's made over his shoulder)
 	WhiteSky.claim_before_sign = not args.has("oldorder")
+	# ("standstill": stood through her last line, the picture pushing in, as
+	# until 2 December, night; "oldtune": the music cut under the child's tune)
+	WhiteSky.walk_off = not args.has("standstill")
+	WhiteSky.tune_blend = not args.has("oldtune")
 	WhiteSky.last_rain = not args.has("norain")
 	WhiteSky.mote_from_afar = not args.has("norain")
 	Haptics.count = 0
@@ -349,8 +356,8 @@ func _process(delta: float) -> void:
 		await _still("max")
 		print("white_sky_test: stopped at %.1f s (max)" % _t)
 		# (2 December: a short run for the walk in alone says how near the hooded figure he got)
-		print("white_sky_test: walked at the hooded figure %s: the nearest he got %.2f m (kept off at %.1f, its wall %.1f; the wall needed %s); glimpsed %s; %.1f m from the crater" % [
-			str(_figure_tried), _figure_least, WhiteSky.FIGURE_KEEP, WhiteSky.FIGURE_WALL, str(m.figure_kept), str(m.glimpse_seen), m._crater_dist()])
+		print("white_sky_test: walked at the hooded figure %s: the nearest he got %.2f m while it stood (it goes at %.1f; it went for him coming near %s; his slowest walking at it %.2f m/s); glimpsed %s; %.1f m from the crater" % [
+			str(_figure_tried), _figure_least, WhiteSky.FIGURE_GONE_AT, str(m.figure_fled), _figure_slowest, str(m.glimpse_seen), m._crater_dist()])
 		get_tree().quit(0)
 		return
 	if _built_t < 0.0 and is_instance_valid(m._prep):
@@ -401,7 +408,12 @@ func _process(delta: float) -> void:
 		m._move_target = Vector3(m._hunter.position.x, 0.0, m._hunter.position.z)
 		_figure_tried = true
 		_figure_least = minf(_figure_least, Vector2(m._flat.x - m._hunter.position.x, m._flat.z - m._hunter.position.z).length())
-		if not _stilled.has("at_the_figure") and _figure_least < WhiteSky.FIGURE_KEEP + 1.2:
+		# (2 December, night: his pace walking at it, once he's been at it a
+		# second, gusts aside: nothing of the figure's may slow him now)
+		_figure_secs += delta
+		if _figure_secs > 1.0 and m._gust_k < 0.05 and m._climb_k > 0.97:
+			_figure_slowest = minf(_figure_slowest, m._vel.length())
+		if not _stilled.has("at_the_figure") and _figure_least < WhiteSky.FIGURE_GONE_AT + 1.5:
 			_stilled["at_the_figure"] = true
 			_still("at_the_figure")
 	elif (_figure_tried or _mis_in) and m._roam and not m._out:
@@ -817,6 +829,11 @@ func _third_pass(skipped: bool) -> bool:
 		print("white_sky_test: \"%s\": said %s, in her own voice %s (%.2f s)" % [WhiteSky.ERRAND_SAY, str(m.errand_said), str(m.errand_voice > 0.0), m.errand_voice])
 		if WhiteSky.errand_line and not _skip and not m.errand_said:
 			fails.append("Morrowen's line of his last errand wasn't said")
+		# (2 December, night, Gary: half a second after the child's first cry
+		# before she speaks)
+		print("white_sky_test: her line at the bowl began %.2f s after the child's first cry (wanted %.1f or more)" % [m.errand_after_cry, WhiteSky.CRY_BEAT])
+		if m.errand_said and not _skip and m.errand_after_cry >= 0.0 and m.errand_after_cry < WhiteSky.CRY_BEAT - 0.05:
+			fails.append("Morrowen spoke %.2f s after the child's first cry (wanted %.1f)" % [m.errand_after_cry, WhiteSky.CRY_BEAT])
 		if WhiteSky.claim_before_sign and WhiteSky.hold_to_sign and m.claimed and m.signed and not m.claimed_before_signing:
 			fails.append("his name was written before the hooded figure had said the child is owed")
 		# (its recording came in on 30 November: Gary's 0620)
@@ -924,10 +941,18 @@ func _third_pass(skipped: bool) -> bool:
 				fails.append("the hooded figure wasn't glimpsed on the walk in")
 			# (2 December) walked straight at it for as long as it stood: he
 			# mustn't get to it, let alone through it
-			print("white_sky_test: walked at the hooded figure %s: the nearest he got %.2f m (kept off at %.1f, its wall %.1f; the wall needed %s)" % [
-				str(_figure_tried), _figure_least, WhiteSky.FIGURE_KEEP, WhiteSky.FIGURE_WALL, str(m.figure_kept)])
-			if _figure_tried and _figure_least < WhiteSky.FIGURE_WALL - 0.05:
+			print("white_sky_test: walked at the hooded figure %s: the nearest he got %.2f m while it stood (it goes at %.1f; it went for him coming near %s)" % [
+				str(_figure_tried), _figure_least, WhiteSky.FIGURE_GONE_AT, str(m.figure_fled)])
+			print("white_sky_test: his slowest walking at it (no gust) %.2f m/s, of his %.2f" % [_figure_slowest, WhiteSky.WALK_SPEED])
+			# (2 December, night, Gary: "Shard hunter should disappear if Bram
+			# gets to close. Slowing Bram down looks weird": walked at, it goes
+			# before he's near it, and he's never slowed for it)
+			if _figure_tried and _figure_least < WhiteSky.FIGURE_GONE_AT - 1.5:
 				fails.append("he walked up to the hooded figure in the snow (%.2f m from it)" % _figure_least)
+			if _figure_tried and WhiteSky.figure_goes and not m.figure_fled:
+				fails.append("walked at, the hooded figure didn't go for him coming near")
+			if _figure_tried and _figure_slowest < INF and _figure_slowest < WhiteSky.WALK_SPEED * 0.8:
+				fails.append("he was slowed walking at the hooded figure (%.2f m/s)" % _figure_slowest)
 			if _mis:
 				print("white_sky_test: mischief: %d things walked at, on the walk in %s and out %s; inside the ice %d times" % [_mis_tries, str(_mis_in), str(_mis_out), _mis_bad.size()])
 				for b in _mis_bad:
@@ -938,6 +963,17 @@ func _third_pass(skipped: bool) -> bool:
 				fails.append("he didn't turn his hand over and look at the mark at first light")
 			if m.walked_out and m.name_marked and not m.mark_answered:
 				fails.append("his mark didn't answer the boy's at the end of the walk out")
+			# (2 December, night, Gary: "When morroween says last line have
+			# camera zoom right back as Bram walks off")
+			print("white_sky_test: on her last line he walked off %s, %.1f m; the picture came back %.1f m, %.1f m from him at the end; he was at %s of the picture as the black began" % [
+				str(m.walked_off), m.off_walked, m.off_back, m.off_from, str(m.off_mark_at)])
+			if WhiteSky.walk_off and m.walked_out and not _skip:
+				if not m.walked_off:
+					fails.append("he didn't walk off on her last line")
+				elif m.off_walked < 3.0 or m.off_back < 8.0:
+					fails.append("on her last line he walked %.1f m and the picture came back %.1f m (wanted 3 and 8 at least)" % [m.off_walked, m.off_back])
+				elif m.off_mark_at.y < 0.0 or absf(m.off_mark_at.y - WhiteSky.MARK_AT.y) > 0.06 or absf(m.off_mark_at.x - 0.5) > 0.08:
+					fails.append("he wasn't where the mark is left on the black as it came down (%s)" % str(m.off_mark_at))
 			# (2 December, Gary's "1 yes 3 yes": the wind kept down under his
 			# music for the quiet after until it fades; the five high notes
 			# once more as his mark answers)
@@ -995,6 +1031,9 @@ func _third_pass(skipped: bool) -> bool:
 			fails.append("the hunter was still on its rim at the end")
 		if m.tune_played < (1 if _duel_only else 2):
 			fails.append("the child's tune was asked for %d times" % m.tune_played)
+		# (2 December, night, Gary: the music and the child's tune blended, not cut)
+		if WhiteSky.tune_blend and not _duel_only and not _skip and m.tune_played > 0 and not m.tune_blended:
+			fails.append("the child's tune in his arms wasn't blended with the music")
 		if not Sfx.heard.any(func(h): return String(h[1]) == "child_tune"):
 			fails.append("the sound 'child_tune' was never played")
 	if _sprout_stuck or (m._ov != null and m._ov.passing):

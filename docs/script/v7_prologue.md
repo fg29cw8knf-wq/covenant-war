@@ -81,11 +81,17 @@ side, through a gust of snow, something tall is standing, watching him.)_
 figure standing there, the walk still his):** "He had been sent for what fell
 that night. He was not the only one sent."
 
-_(Bram can't walk up to it: he slows and stops a few steps short (2 December).
-When she's finished, a gust, and it's gone. The storm comes back.)_
+_(When she's finished, a gust, and it's gone. The storm comes back. If Bram
+walks towards it, it doesn't wait for him: a few strides off it goes in its
+gust, and her line goes on over the walk (changed 2 December, night, Gary:
+"Shard hunter should disappear if Bram gets to close. Slowing Bram down looks
+weird"; that afternoon he was made to slow and stop a few steps short).)_
 
 _(The light is a crater, its bowl fused to black glass, white shards thrown out
-round its rim. A baby is crying. Bram goes down into it. At the bottom, in the
+round its rim. A baby is crying (heard alone for half a second before Morrowen
+speaks: changed 2 December, night, Gary: "Need half a second pause before
+morrowone says her line after we hear the baby cry for first time"). Bram goes
+down into it. At the bottom, in the
 glow, a child wrapped in grey wool, and on the right side of its neck an
 ash-grey mark like a broken seal **(changed, 28 November, Gary's "1 fix that":
 it was over its heart; the grown hero's is on the right side of his neck, and
@@ -105,8 +111,11 @@ out, and his name went into the book, not out of it.)_
 [GAME] **(Press E, or click, to pick up the child.)** / **(Tap the screen to pick
 up the child.)** / **(Press A to pick up the child.)**
 
-_(He lifts the child. The crying stops. A few soft notes, like a music box: the
-child's tune (new, 15 November; Gary: "6 yes"). It's heard three times: here,
+_(He lifts the child. The crying stops, and the music sinks away under it as he
+stands. A few soft notes, like a music box, come in over it: the child's tune
+(new, 15 November; Gary: "6 yes"); the music rises again under its last notes
+(changed 2 December, night, Gary: "can we blend the music and the baby music
+better rather then it just cutting one to the other"). It's heard three times: here,
 when the small hand closes on its light on the walk out, and when the hero wakes
 in the attic.)_
 
@@ -444,16 +453,22 @@ Bram walks away it adds to the prologue". It stood there until the evening of 15
 November.)**
 
 _(Behind Bram, stopped, his head down to the child. The mark's light comes up
-round him.)_
+round him. The mark on his hand takes a coal's glow again for a moment, his
+head going to it, and the five high notes of the music after play once more,
+softly (new, 1 December, Gary's "3 yes"; the notes, 2 December, "3 yes").
+They're Bram's notes: heard once more, very faintly, as the hero wakes in the
+attic and puts his hand to his neck. His eyes go back to the child.)_
 
 **[NARRATOR – MORROWEN] (V.O., new 19 November):** "He walked out of the
 Shardlands with the child in his coat, and the child's death in his own name."
 
-_(As she comes to whose name it's in, the mark on his hand takes a coal's glow
-again for a moment, his head going to it, and the five high notes of the music
-after play once more, softly (new, 1 December, Gary's "3 yes"; the notes, 2
-December, "3 yes"). They're Bram's notes: heard once more, very faintly, as the
-hero wakes in the attic and puts his hand to his neck.)_
+_(With her first words he walks on into the first light, and the picture pulls
+right back and up from where he stood, slowly, the whole of her line, until
+he's small in the snow with the child's light on him and the Shardlands all
+round (changed 2 December, night, Gary: "When morroween says last line have
+camera zoom right back as Bram walks off"; until then he stood through her line
+with the picture pushing in on him, and his mark answered as she came to whose
+name the death was in).)_
 
 _(The picture closes to black about him, and the mark is all that's left,
 glowing: the last picture of the memory. A breath of quiet.)_
@@ -500,8 +515,17 @@ screen. The child's tune again. Then the camera draws back from it, out and up
 over the bed, as his mark goes out, until all of him lies in the picture, head to
 foot (changed, 15 November, evening; Gary: "When we first see player lying in bed
 have camera draw back to show all of him also the glowing mark is meant to be on
-his neck not chest"). It holds a moment, and goes on round to the bed as he
-wakes.)_
+his neck not chest"). His eyes are shut: he's asleep (changed 2 December,
+night, Gary: "Players eyes are already open when he is in bed").)_
+
+_(A breath. Then the mark burns on his neck, white, with a hiss, and he wakes
+with a start: eyes open, the blanket flung off, bolt upright in one movement,
+his hand clapped to the side of his neck. He sits there a moment, his hand on
+it, as its fire dies under his palm and Bram's five notes come very faintly.
+His hand comes down; he swings his legs out, sits a breath on the edge, and
+stands (changed 2 December, night, Gary: "what if instead of sitting up slowly
+he jumps up in bed with his neck burning"; until then his hand went slowly to
+his neck as he lay, and he sat up as anyone gets up).)_
 
 _(The protagonist awakens on a cot under bare timber rafters. Pale morning light
 filters through a frost-cracked shutter. On the washbasin opposite the bed sits

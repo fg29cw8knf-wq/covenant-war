@@ -4872,6 +4872,92 @@ into his coat) is not wanted.
 `nostand`, and waits long enough at the standing shot for what's eased in
 (run it with `--fixed-fps 30`).
 
+### Gary's five notes of 2 December, night (the figure on the walk, the cry, the tune, the last line, the waking)
+
+"Shard hunter should Disappear if Bram gets to close. Slowing Bram down looks
+weird / Need half a second pause before morrowone says her line after we hear
+the baby cry for first time / can we blend the music and the baby music better
+rather then it just cutting one to the other / When morroween says last line
+have camera zoom right back as Bram walks off / Players eyes are already open
+when he is in bed - what if instead of sitting up slowly he jumps up in bed
+with his neck burning". All five built.
+
+- **The hooded figure on the walk in goes if he comes near it**
+  (`WhiteSky._figure_near`, `FIGURE_GONE_AT` 5 m, `FIGURE_GONE_SECS` 0.6,
+  `figure_goes`, `figure_fled`, `_end_glimpse`, `_glimpse_n`). The afternoon's
+  `_figure_pace` (his pace dying away towards it), its wall (`FIGURE_WALL`) and
+  `_glimpse_pace` (his pace dying away near the crater's lip under it) are
+  gone: nothing slows him. Within 5 m of it, or 2.5 m of the lip, it goes at
+  once in its gust and whisper, the storm and the music back with it.
+  Morrowen's 0621 is still said over the walk if it went before her line
+  began. `Hunter.fade_to` now stops the fade before it (`stop_fade`): sent off
+  while still forming, its fading in fought its going. The walk's end
+  finishes a glimpse still going (the rim's figure is the same node).
+- **Half a second of the child's cry alone** before Morrowen's line at the
+  bowl (`CRY_BEAT`; `_say_errand(after)`, `_say_sent(after)`;
+  `errand_after_cry` for the tests).
+- **The child's tune blended with the music** (`_tune_under`, `_tune_in`,
+  `TUNE_DIP` 11 dB, `TUNE_DOWN`, `TUNE_SWELL`, `TUNE_RISE_AT`, `TUNE_UP`,
+  `tune_blend`). It was the music dropped 15 dB in a fifth of a second on the
+  tune's first note. Now the music eases down over 2 s as his hands go under
+  the child, the tune swells in over 0.45 s (`Sfx.play_swell`, new), and the
+  music comes back under its last notes (from 4 s in, over 2.8 s). The rim's
+  hush after it eases down too, not a cut (`Music.ease_under`, new: a dip
+  with its own down, hold and up, on sines).
+- **On her last line he walks off and the picture pulls right back**
+  (`_walk_off`, `walk_off`, `OFF_BACK` 15 m, `OFF_UP` 3.6 m, `OFF_LENS`,
+  `OFF_AFTER`, `OFF_SECS`, `ANSWER_STOOD`; `walked_off`, `off_back`,
+  `off_from`, `off_walked`, `off_mark_at` for the tests). His mark now
+  answers the child's while he's stood and close (1.5 s after he stops), his
+  eyes go back to the child, and with her first words he walks on into the
+  light; the camera goes back and up from where he stood over her line and on
+  into the black, its eyes on him, him held where the mark is left
+  (`MARK_AT`), the child's light going with him. Where it goes back to is the
+  clearest of the ice of fifteen (back, and to either side). The push-in now
+  ends as he sets off.
+- **The attic: his eyes shut asleep, and he wakes with a start**
+  (`AshfordP1._jolt_awake`, `jolt_wake`, `eyes_shut_asleep`, `JOLT_*`,
+  `jolted`, `jolt_sat`; `Figure3D.EYES`, `eyes_shut`, `has_lids`,
+  `lids_now`; `jaw.gdshaderinc`: `lids`, `lid_one`, `lid_cover`,
+  `lid_shade`). The faces have no lids, so they're drawn: over the eye's own
+  paint inside an almond round each eye, the lid's skin, the lash line where
+  its edge has come down to, the lower lid meeting it when shut, the normal
+  map's eye flattened under it. Player A only (`EYES`), measured off his skin
+  and set right on his drawn face (`face_sheet ... lids player_a`). Then: the
+  picture draws back to the whole of him asleep; 0.7 s; the mark burns
+  (`status_burn`, `mark_wake` low, a buzz), his eyes snap open, his right
+  hand flings the blanket off (`throw_blanket` with a quick grab, its hand let
+  go the moment it's thrown: held out to the wall as he sat, it turned his
+  shoulder round), he comes bolt upright (`get_out_of_bed` begun at 0.5 s of
+  its own, its sitting up at 3.6 times its pace, `Figure3D.play_rooted(from)`
+  new) and his left hand claps to his neck (on the mark's own bone, so it goes
+  where his neck is going); held 1.6 s with the clip stopped, the mark's fire
+  going out under his palm, Bram's five notes faint; his hand down, the
+  picture round to the bed, and the clip on from there.
+
+#### What was run
+
+The Mac build's imported files again (952 into `.godot`), Godot 4.7.2.
+
+- `white_sky_test` headless: PASS; `nofigure listen` PASS (it goes for the
+  lip); `walkthrough` FAILS as it should (0.10 m from it, slowed to 0).
+  Walked at, it went at 4.2 m; his slowest walking at it 1.30 m/s (his
+  full pace); her line 0.6 s after the cry; on the last line he walked
+  6.1 m, the camera back 8.4 m (the test taps her line), him at (0.50, 0.33)
+  of the picture as the black began.
+- `white_sky_look ... out` drawn (Forward+, lavapipe): the stills
+  `off_1_setting_off` to `off_4_black_coming`, then the mark on black.
+- `face_sheet ... lids player_a` drawn, Forward+ and the phone's renderer.
+- `mark_wake_test` headless: PASS; `oldwake` PASS; `body` (with the body
+  check, `body` new to it) at 10 and 30 frames a second: nothing of the
+  waking's own. The blanket's points inside his body as he comes up (new
+  check): 2 at most at 30 fps (94 when he came up before the cloth had gone:
+  he now starts up 0.22 s after the burn, the fling 0.32 s). One left knee
+  3.7 cm into the bed's frame (`n69`) for 4 frames as he stands: there before
+  (4.5 cm for 12 frames on the old rise).
+- `p1_v7_test stop=street body` headless: ok (one hand 2.2 cm into the
+  taproom's table for 4 frames walking: not today's).
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

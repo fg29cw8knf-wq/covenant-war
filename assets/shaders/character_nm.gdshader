@@ -33,10 +33,13 @@ void vertex() {
 
 void fragment() {
 	vec4 a = texture(albedo_tex, UV);
-	ALBEDO = mouth_shade(a.rgb, mouth_h);
+	// (2 December, night: the lids drawn over the eyes, shut in his sleep; skin
+	// there, not the eye's shine, nor its bulge in the normal map)
+	float lid = lid_cover(a.rgb, mouth_h);
+	ALBEDO = lid_shade(mouth_shade(a.rgb, mouth_h), mouth_h);
 	vec4 mr = texture(mr_tex, UV);
-	METALLIC = mr.b * metallic_k;
-	ROUGHNESS = mr.g * roughness_k;
+	METALLIC = mr.b * metallic_k * (1.0 - lid);
+	ROUGHNESS = mix(mr.g * roughness_k, 0.62, lid);
 	vec3 n = normalize(NORMAL);
 	// the UVs' way across the surface at this pixel: solved from how the
 	// place and the UVs change one pixel right and one down, signed by the
@@ -57,7 +60,7 @@ void fragment() {
 		// normal map imported for the GPU may keep only two channels)
 		vec3 nm = vec3(texture(normal_tex, UV).rg * 2.0 - 1.0, 0.0);
 		nm.z = sqrt(max(0.0, 1.0 - dot(nm.xy, nm.xy)));
-		nm.xy *= normal_strength;
+		nm.xy *= normal_strength * (1.0 - lid);
 		NORMAL = normalize(normalize(t) * sign_t * nm.x + normalize(b) * sign_b * nm.y + n * nm.z);
 	}
 }

@@ -72,8 +72,22 @@ func _ready() -> void:
 		AshfordP1.settle_mark = false
 	if OS.get_cmdline_user_args().has("oldrise"):
 		AshfordP1.rise_arms_down = false   # (19 November: the clip to its end, for the before)
+	# ("oldwake": his eyes open in bed, the slow hand and the slow rise, as
+	# until 2 December, night)
+	if args.has("oldwake"):
+		AshfordP1.jolt_wake = false
+		AshfordP1.eyes_shut_asleep = false
+	AshfordP1.jolted = 0
+	AshfordP1.jolt_sat = false
 	world = World.new().setup("ashford", "green")
 	add_child(world)
+	# ("body": the body check over the waking, tests/body_check.gd: 2 December,
+	# night, his start up out of sleep with the blanket flung off)
+	if args.has("body"):
+		_bc = preload("res://tests/body_check.gd").watch(world, out if out != "" else "/tmp/mark_wake_body")
+
+
+var _bc = null
 
 
 func _still(nm: String) -> void:
@@ -250,8 +264,66 @@ func _process(delta: float) -> void:
 			_tent_seen = true
 			_tent_most = maxf(_tent_most, tent.lifted)
 
+		# (2 December, night, Gary: his eyes shut in bed, and he wakes with a
+		# start, his neck burning)
+		var lf = world.player_doll
+		if lf is Figure3D:
+			var lk: float = (lf as Figure3D).lids_now()
+			if AshfordP1.jolted == 0 and since > whole_at:
+				_lids_asleep = maxf(_lids_asleep, lk) if _lids_asleep >= 0.0 else lk
+				_head_lying = (lf as Figure3D).bone_pos("Head").y
+				if _cloth_lying < 0:
+					_cloth_lying = _cloth_inside(lf as Figure3D)
+			if AshfordP1.jolted > 0 and _jolt_t < 0.0:
+				_jolt_t = _t
+			if _jolt_t >= 0.0 and AshfordP1.jolt_sat and _sat_t < 0.0:
+				_sat_t = _t
+				_head_sat = (lf as Figure3D).bone_pos("Head").y
+			if _jolt_t >= 0.0 and _t - _jolt_t > AshfordP1.JOLT_LIE + 0.8 and _lids_woke < 0.0:
+				_lids_woke = lk
+			# (and the blanket clear of him as he comes up through where it lay:
+			# its points inside his chest, belly or head, the most at once)
+			if _jolt_t >= 0.0 and _t - _jolt_t < AshfordP1.JOLT_LIE + 1.2:
+				var ci := _cloth_inside(lf as Figure3D)
+				_cloth_in = maxi(_cloth_in, ci)
+				_cloth_trace += " %.1f:%d" % [_t - _jolt_t - AshfordP1.JOLT_LIE, ci]
 		if _lesson or since > 40.0:
 			_finish()
+
+
+var _cloth_in := 0
+var _cloth_lying := -1
+var _cloth_trace := ""
+
+func _cloth_inside(fig: Figure3D) -> int:
+	var bl := InnRooms.attic(AshfordP1.village(world)).get("blanket", null) as MeshInstance3D
+	if bl == null or bl.mesh == null:
+		return 0
+	var pts: Array = []
+	for bn: String in ["Spine", "Spine1", "Spine2", "Neck", "Head"]:
+		pts.append(fig.bone_pos(bn))
+	var n := 0
+	var xf := bl.global_transform
+	var faces := bl.mesh.get_faces()
+	for i in range(0, faces.size(), 3):
+		var v := xf * faces[i]
+		for k in pts.size() - 1:
+			var a: Vector3 = pts[k]
+			var b: Vector3 = pts[k + 1]
+			var ab := b - a
+			var u := clampf((v - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+			if v.distance_to(a + ab * u) < 0.085:
+				n += 1
+				break
+	return n
+
+
+var _lids_asleep := -1.0
+var _lids_woke := -1.0
+var _jolt_t := -1.0
+var _sat_t := -1.0
+var _head_lying := 0.0
+var _head_sat := 0.0
 
 
 var _arm_last := -9.0
@@ -344,8 +416,27 @@ func _finish() -> void:
 		# (18 November: his arm's thickness, sleeve and all, off his own model)
 		var rr: Array = BlanketTent.radii_of(world.player_doll as Figure3D, "left")
 		print("mark_wake_test: his arm as the blanket takes it: upper arm %.1f cm, forearm %.1f cm, hand %.1f cm from the bone (it was 5.0, 4.2, 3.6)" % [float(rr[0]) * 100.0, float(rr[1]) * 100.0, float(rr[2]) * 100.0])
-	if not _tent_seen and AshfordP1.lift_blanket:
+	if not _tent_seen and AshfordP1.lift_blanket and not AshfordP1.jolt_wake:
 		fails.append("the blanket wasn't lifted over his arm as his hand went to his neck")
+	# (2 December, night) his eyes shut asleep, and the start he wakes with
+	print("mark_wake_test: his eyes asleep: lids %.2f (1 shut); woke with a start %d time(s), sat bolt upright %.2f s after the start (his head up %.0f cm), his eyes then %.2f" % [
+		_lids_asleep, AshfordP1.jolted, (_sat_t - _jolt_t - AshfordP1.JOLT_LIE) if _sat_t >= 0.0 else -1.0, (_head_sat - _head_lying) * 100.0, _lids_woke])
+	if AshfordP1.eyes_shut_asleep and world.player_doll is Figure3D and (world.player_doll as Figure3D).has_lids() and _lids_asleep < 0.99:
+		fails.append("his eyes weren't shut as he lay asleep (lids %.2f)" % _lids_asleep)
+	print("mark_wake_test: the blanket's points inside his body as he came up: %d at most (lying still: %d); by time from the start:%s" % [_cloth_in, _cloth_lying, _cloth_trace])
+	if AshfordP1.jolt_wake:
+		if _cloth_in > maxi(_cloth_lying, 0) + 24:
+			fails.append("he came up through the blanket (%d of its points inside him at once)" % _cloth_in)
+		if AshfordP1.jolted != 1:
+			fails.append("he didn't wake with a start (%d)" % AshfordP1.jolted)
+		elif _sat_t < 0.0:
+			fails.append("he never sat bolt upright")
+		elif _sat_t - _jolt_t - AshfordP1.JOLT_LIE - AshfordP1.JOLT_TORSO_AT > 0.6:
+			fails.append("he took %.2f s to sit up once he'd started: not a start" % (_sat_t - _jolt_t - AshfordP1.JOLT_LIE - AshfordP1.JOLT_TORSO_AT))
+		if _head_sat - _head_lying < 0.3:
+			fails.append("his head came up only %.0f cm as he started up" % ((_head_sat - _head_lying) * 100.0))
+		if _lids_woke > 0.05:
+			fails.append("his eyes didn't open as he woke (lids %.2f)" % _lids_woke)
 	if _whole_in < 0.99:
 		fails.append("the camera didn't draw back to all of him (%.2f in the picture; out: %s)" % [_whole_in, str(_whole_misses)])
 	if not _held_seen:
@@ -373,6 +464,8 @@ func _finish() -> void:
 		fails.append("he never got up to be walked to the washbasin")
 	print("mark_wake_test: the held mark at (%.2f, %.2f), %.2f of the screen tall; his own %.3f of the screen from it, %.2f of its size; the walk his at the washbasin's lesson %s, %.1f s after the attic came up (the camera %.1f m from the bed's shot by then)" % [
 		_held_at.x, _held_at.y, _held_size, _off, _size_k, str(_lesson), _t - _wake_t, cam_off])
+	if _bc != null:
+		print(_bc.summary())
 	if fails.is_empty():
 		print("mark_wake_test: PASS")
 	else:

@@ -751,8 +751,18 @@ func _out_view(c: Vector3, hand_only := false, first_only := false) -> void:
 			await _key("far_1b_still_watching")
 		if want.call("far_1c_going", is_instance_valid(m._hunter) and m.hunter_watched and m._hunter.burning > 0.45 and not m.hunter_gone):
 			await _key("far_1c_going")
+		# (2 December, night: on her last line he walks off and the picture
+		# pulls right back: her line heard out, not tapped past)
+		if want.call("off_1_setting_off", m.walked_off, 0.7):
+			await _key("off_1_setting_off")
+		if want.call("off_2_pulling_back", m.walked_off, 2.6):
+			await _key("off_2_pulling_back")
+		if want.call("off_3_far_back", m.walked_off, 5.2):
+			await _key("off_3_far_back")
+		if want.call("off_4_black_coming", m.walked_off and m._black.modulate.a > 0.35):
+			await _key("off_4_black_coming")
 		# (19 November: Morrowen's line over him with the child waits for a tap)
-		if m._ov != null and m._ov._waiting:
+		if m._ov != null and m._ov._waiting and not m.walked_off:
 			out_line_t += 0.1
 			if want.call("mark_1b_her_line", out_line_t > 0.8):
 				await _key("mark_1b_her_line")

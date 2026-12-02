@@ -367,6 +367,30 @@ func duck(secs: float, by := 14.0) -> void:
 	_dip(_active, by, secs)
 
 
+## A softer dip than duck()'s (2 December, night, Gary: "can we blend the
+## music and the baby music better rather then it just cutting one to the
+## other"): duck() takes the music down 14 dB in a fifth of a second, a cut
+## to the ear. This eases it down `by` dB over `down` s, holds it `hold` s
+## and eases it back over `up` s, each on a sine, so a piece laid over it
+## (the child's tune) is crossed into and out of. Begun again over itself,
+## it goes on from wherever the music is.
+func ease_under(by: float, down: float, hold: float, up: float) -> void:
+	if _web != null:
+		duck(down + hold, by)
+		return
+	if not _players[_active].playing:
+		return
+	var was = _fades[_active]
+	if was is Tween and (was as Tween).is_valid():
+		(was as Tween).kill()
+	var p := _players[_active]
+	var tw := create_tween()
+	tw.tween_property(p, "volume_db", level_db() - by, maxf(0.05, down)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_interval(maxf(0.0, hold))
+	tw.tween_property(p, "volume_db", level_db(), maxf(0.05, up)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_fades[_active] = tw
+
+
 static func _set_loop(s: AudioStream, on: bool) -> void:
 	if s is AudioStreamOggVorbis:
 		(s as AudioStreamOggVorbis).loop = on

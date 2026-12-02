@@ -508,7 +508,7 @@ func resume(from := -1.0, speed := 1.0) -> void:
 ## onto a bed higher than the one the clip was made on, along it to the edge.
 ## Made for Hob's get_out_of_bed on Player A (27 October, Gary: getting out
 ## of bed looked weird, with the pose-built rise).
-func play_rooted(clip: String, mirror := false, speed := 1.0, extra := Callable(), blend := 0.3) -> void:
+func play_rooted(clip: String, mirror := false, speed := 1.0, extra := Callable(), blend := 0.3, from := 0.0) -> void:
 	if not _ensure(clip):
 		return
 	var nm := "rooted_%s%s" % [clip, "_m" if mirror else ""]
@@ -602,6 +602,10 @@ func play_rooted(clip: String, mirror := false, speed := 1.0, extra := Callable(
 		mover.global_position = start + off
 	_play(nm, blend, speed)
 	var t := 0.0
+	if from > 0.0:
+		# (2 December, night: begun part way in, the attic's waking with a start)
+		anim.seek(from, true)
+		t = from
 	while _action == nm and anim.current_animation == nm and t < an.length - 0.001:
 		at.call(t)
 		await get_tree().process_frame
@@ -1798,6 +1802,65 @@ func smile_now() -> float:
 	return _smile if not _jaw_mats.is_empty() else 0.0
 
 
+## Where each eye is, and how big its opening (2 December, night, Gary:
+## "Players eyes are already open when he is in bed"): [one eye's middle, the
+## other's, half the opening's width and height], metres in the Head bone's
+## frame (x across, y up, z out of the face), as MOUTHS' lips are. Read off
+## Player A's own skin (his face's paint laid front on from the Head bone) and
+## then put right on his face as it's drawn (tests/face_sheet.tscn -- <dir>
+## lids player_a, with the almonds outlined: they came out 3 mm low): the
+## openings' middles 28.3 mm to his right and 32.8 to his left (his face sits
+## a little to his left of the bone's line), 31.9 and 31.1 mm over it, 10.2 cm
+## ahead of it; 21 mm corner to corner, 9 lid to lid. The almond drawn is a
+## little bigger, so the corners are covered.
+const EYES := {
+	"player_a": [Vector3(-0.0283, 0.0319, 0.102), Vector3(0.0328, 0.0311, 0.101), Vector2(0.0113, 0.0052)],
+}
+var _lids := 0.0
+var _lids_tw: Tween
+
+
+func has_lids() -> bool:
+	return EYES.has(_model_name) and has_mouth()
+
+
+## Their eyes shut (1) or open (0), over `secs` (0: at once): drawn lids
+## (jaw.gdshaderinc's lid_shade), on a face EYES knows. Nothing elsewhere.
+func eyes_shut(k: float, secs := 0.0) -> void:
+	if not has_lids():
+		return
+	if not _jaw_looked:
+		_jaw_lips = (MOUTHS[_model_name] as Array)[0]
+	_own_skin()
+	var e: Array = EYES[_model_name]
+	var size := _mouth_size()
+	for pair: Array in _jaw_mats:
+		var m := pair[1] as ShaderMaterial
+		m.set_shader_parameter("lid_a", ((e[0] as Vector3) - _jaw_lips) / size)
+		m.set_shader_parameter("lid_b", ((e[1] as Vector3) - _jaw_lips) / size)
+		m.set_shader_parameter("lid_half", (e[2] as Vector2) / size)
+	if _lids_tw != null and _lids_tw.is_valid():
+		_lids_tw.kill()
+	k = clampf(k, 0.0, 1.0)
+	if secs <= 0.0:
+		_set_lids(k)
+		return
+	_lids_tw = create_tween()
+	_lids_tw.tween_method(_set_lids, _lids, k, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if k < _lids else Tween.EASE_IN_OUT)
+
+
+func _set_lids(k: float) -> void:
+	_lids = k
+	for pair: Array in _jaw_mats:
+		(pair[1] as ShaderMaterial).set_shader_parameter("lids", k)
+	if k > 0.0:
+		_set_jaw()
+
+
+func lids_now() -> float:
+	return _lids if not _jaw_mats.is_empty() else 0.0
+
+
 ## The character shader on this figure's skin, in materials of its own
 ## (once: the first time its mouth is to move).
 func _own_skin() -> void:
@@ -1871,7 +1934,7 @@ func jaw_now() -> float:
 
 func _set_jaw() -> void:
 	_set_hands()
-	if (_jaw <= 0.0 and _smile <= 0.0) or _skel == null:
+	if (_jaw <= 0.0 and _smile <= 0.0 and _lids <= 0.0) or _skel == null:
 		return
 	var hb := _skel.find_bone("Head")
 	if hb < 0:

@@ -703,11 +703,13 @@ func _say_over(line: Dictionary) -> void:
 
 ## Morrowen's line over the walk in (SENT_SAY), once, and not over another
 ## line.
-func _say_sent() -> void:
+func _say_sent(after := 0.0) -> void:
 	if sent_said or _skipping:
 		return
 	sent_said = true
 	_sent_on = true
+	if after > 0.0:
+		await _wait(after)
 	var waited := false
 	while (not _line_over or (_ov != null and (_ov.passing or _ov.waiting()))) and not _skipping:
 		waited = true
@@ -748,11 +750,24 @@ var errand_said := false
 var errand_voice := 0.0
 var _errand_saying := false
 
-func _say_errand() -> void:
+## (`after`: a beat first, CRY_BEAT; the line's counted as on its way from
+## the start of it, so nothing waiting on it goes on without it)
+const CRY_BEAT := 0.5
+## (the tests: when the first cry was heard, by the scene's clock, and how
+## long after it Morrowen's line at the bowl began, s; -1 not yet)
+var _cry_t := -1.0
+var errand_after_cry := -1.0
+
+func _say_errand(after := 0.0) -> void:
 	if not errand_line or errand_said or _skipping:
 		return
 	errand_said = true
 	_errand_saying = true
+	if after > 0.0:
+		await _wait(after)
+	if _skipping:
+		_errand_saying = false
+		return
 	# (after her line of the walk in, if it's still being said)
 	var waited := false
 	while (_sent_on or (_ov != null and (_ov.passing or _ov.waiting()))) and not _skipping:
@@ -763,6 +778,8 @@ func _say_errand() -> void:
 	var line := {}
 	line["who"] = ERRAND_WHO
 	line["say"] = ERRAND_SAY
+	if _cry_t >= 0.0:
+		errand_after_cry = _t - _cry_t
 	errand_voice = await _say_passing(line)
 	_errand_saying = false
 
@@ -975,6 +992,9 @@ func _walk() -> void:
 			glimpsed = true
 			_glimpse()
 		await get_tree().process_frame
+	# (2 December, night: the figure goes as he nears the lip, _figure_near;
+	# anything of it still going is finished here, the rim's is the same one)
+	_end_glimpse()
 	_roam = false
 	_vel = Vector3.ZERO
 	_set_walking(_bram, false)
@@ -1067,6 +1087,8 @@ var _glimpse_look := 0.0         # 0..1: how far they're drawn there
 func _glimpse() -> void:
 	_glimpsing = true
 	glimpse_seen = true
+	_glimpse_n += 1
+	var n := _glimpse_n
 	var f := _heading()
 	var at := _bram.position + f * 9.0 - f.cross(Vector3.UP) * 7.5
 	at.y = height(at.x, at.z)
@@ -1078,11 +1100,15 @@ func _glimpse() -> void:
 	_raining = false
 	_storm_to(0.35, 0.45, GLIMPSE_HUSH)
 	await _wait(GLIMPSE_HUSH * 0.55)
+	if n != _glimpse_n:
+		return
 	# the eyes drawn off to it, his head turning with them
 	create_tween().tween_property(self, "_glimpse_look", 1.0, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if _bram is Figure3D:
 		(_bram as Figure3D).eyes_on(_glimpse_at + Vector3(0, 0.6, 0))
 	await _wait(GLIMPSE_HUSH * 0.45)
+	if n != _glimpse_n:
+		return
 	# a gust lifts the snow there, and it's standing in it
 	_gust(at)
 	_hunter.position = at
@@ -1101,16 +1127,29 @@ func _glimpse() -> void:
 			_snd("hunter_reveal", 1.0, GLIMPSE_HIT_DB))
 	# (30 November, night) Morrowen, over it standing there: why he's out
 	# here, and that he isn't the only one. It stays until she's said it.
+	# (2 December, night: and if he's sent it off before then by walking up
+	# to it, she still says it, over the walk: FIGURE_GONE_AT)
 	get_tree().create_timer(SENT_AFTER, false).timeout.connect(func() -> void:
-		if not _skipping and not _done and _glimpsing:
+		if not _skipping and not _done and glimpse_seen and not _out:
 			_say_sent())
-	await _wait(GLIMPSE_FORM + GLIMPSE_HOLD)
+	# held, until its time's up and her line is said (SENT_STAY_MAX at most
+	# past its hold); or (2 December, night) until he comes too near it, or
+	# near the crater's lip, and it goes at once (_figure_near)
+	var el := 0.0
 	var stay := 0.0
-	while _sent_saying and stay < SENT_STAY_MAX and not _skipping:
+	while not _skipping:
+		if figure_goes and _figure_near():
+			figure_fled = true
+			break
+		if el >= GLIMPSE_FORM + GLIMPSE_HOLD and (not _sent_saying or stay >= SENT_STAY_MAX):
+			break
 		await get_tree().process_frame
-		stay += get_process_delta_time()
+		var dt := get_process_delta_time()
+		el += dt
+		if el >= GLIMPSE_FORM + GLIMPSE_HOLD:
+			stay += dt
 	# the storm back with a gust over it, and it's gone
-	if is_instance_valid(_hunter):
+	if is_instance_valid(_hunter) and n == _glimpse_n:
 		_wind_to(WIND_DB, 0.7)
 		_storm_to(1.0, 1.0, 0.7)
 		_gust(_hunter.position)
@@ -1121,10 +1160,63 @@ func _glimpse() -> void:
 		if _bram is Figure3D:
 			(_bram as Figure3D).eyes_on(null)
 		create_tween().tween_property(self, "_glimpse_look", 0.0, 1.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		await _hunter.fade_to(0.0, 0.9)
+		if figure_fled:
+			# (sent off: the music back up with the storm, not left dipped for
+			# the rest of a hold it didn't get)
+			Music.duck(0.6, 9.0)
+		await _hunter.fade_to(0.0, FIGURE_GONE_SECS if figure_fled else 0.9)
+		if n != _glimpse_n:
+			return   # (the walk ended under it and finished it: _end_glimpse)
 		_hunter.visible = false
+	if n != _glimpse_n:
+		return
 	_raining = true
 	# (14 November: and the storm's return is a gust on him too, _gust_step)
+	_glimpsing = false
+	_gust_next = _t
+	_gust_force = true
+
+
+## (2 December, night, Gary: "Shard hunter should disappear if Bram gets too
+## close. Slowing Bram down looks weird".) Since the afternoon his pace had
+## died away as he walked at the figure (and as he neared the crater's lip
+## under it), and he came to a stand a few steps off it: it looked as if
+## something held him. Now nothing touches his pace. The figure is there
+## only as long as he keeps off: come within FIGURE_GONE_AT of it, or within
+## GLIMPSE_STAY of the lip, and it goes at once in its gust (FIGURE_GONE_SECS,
+## quicker than its own going), the storm back with it; Morrowen's line is
+## said over the walk all the same. `figure_goes` false: it stands its time
+## whatever he does, and nothing slows him (the tests' "walkthrough", to
+## show he'd walk into it). `figure_fled`: it went because he came near (the
+## tests'); `figure_nearest`: the nearest he came to it while it stood (m).
+const FIGURE_GONE_AT := 5.0
+const FIGURE_GONE_SECS := 0.6
+static var figure_goes := true
+var figure_fled := false
+var figure_nearest := INF
+## (whose glimpse is running: the walk's end finishes one still going)
+var _glimpse_n := 0
+
+func _figure_near() -> bool:
+	if not is_instance_valid(_hunter) or not _hunter.visible:
+		return false
+	var d := Vector2(_flat.x - _hunter.position.x, _flat.z - _hunter.position.z).length()
+	figure_nearest = minf(figure_nearest, d)
+	return d < FIGURE_GONE_AT or _crater_dist() - RIM_AT < GLIMPSE_STAY
+
+
+## The glimpse finished at once (he's at the lip with it still going: the
+## rim's own figure is the same one, and must be left to the rim).
+func _end_glimpse() -> void:
+	if not _glimpsing:
+		return
+	_glimpse_n += 1
+	if is_instance_valid(_hunter):
+		_hunter.stop_fade()
+		_hunter._set_fade(0.0)
+		_hunter.visible = false
+	_glimpse_look = 0.0
+	_raining = true
 	_glimpsing = false
 	_gust_next = _t
 	_gust_force = true
@@ -1202,12 +1294,16 @@ func _crater() -> void:
 	create_tween().tween_property(self, "_shaft_k", 0.0, REVEAL_RISE * 0.6)
 	if _cry != null:
 		_cry.play()
+	_cry_t = _t
 	# (he came all the way without the glimpse on the way: her line of the
 	# walk in over the first sight of the bowl, _say_sent)
+	# (2 December, night, Gary: "Need half a second pause before Morrowen says
+	# her line after we hear the baby cry for first time": she began on the
+	# cry's first frame. Now the cry is heard alone for CRY_BEAT first.)
 	if not sent_said:
-		_say_sent()
+		_say_sent(CRY_BEAT)
 	# (2 December) and what it was to him: his last errand (_say_errand)
-	_say_errand()
+	_say_errand(CRY_BEAT)
 	await _wait(maxf(REVEAL_SECS, REVEAL_RISE + 0.5))
 	if _skipping:
 		return
@@ -1282,8 +1378,7 @@ func _crater() -> void:
 	# (15 November, Gary's yes to "a tune for the child": a few soft notes as
 	# it's quiet in his arms, the walk's music down under them; heard again
 	# when the small hand closes on the light, and when the hero wakes)
-	_snd("child_tune", 1.0, -2.0)
-	Music.duck(TUNE_SECS, 15.0)
+	_tune_in()
 	tune_played += 1
 	# (19 November: a breath on the child in his arms before he speaks)
 	await _wait(_bk(HUSH_BEFORE, HUSH_BEFORE_B))
@@ -1297,6 +1392,44 @@ func _crater() -> void:
 	# into his coat, held in his left arm from here on
 	_tuck()
 	await _wait(_bk(1.3, TUCK_WAIT_B))
+
+
+## The child's tune in his arms, blended with the music (2 December, night,
+## Gary: "can we blend the music and the baby music better rather then it
+## just cutting one to the other"). It was the music taken down 15 dB in a
+## fifth of a second on the tune's first note, the tune at full from its
+## first frame, and the music back up in 0.8 s on its last. Now: the music
+## starts easing down as his hands go under the child and the crying dies
+## (_tune_under, over TUNE_DOWN: about the length of the lift, so it's low
+## as he stands); the tune swells in over TUNE_SWELL; and the music comes
+## back up under its last notes, from TUNE_RISE_AT s into it over TUNE_UP,
+## so the tune's tail and the music's return cross. Down TUNE_DIP dB, not
+## 15: still there under it, and both heard together. `tune_blend` false: as
+## it was (the tests' before). `tune_blended`: the tests'.
+const TUNE_DIP := 11.0
+const TUNE_DOWN := 2.0
+const TUNE_SWELL := 0.45
+const TUNE_RISE_AT := 4.0
+const TUNE_UP := 2.8
+static var tune_blend := true
+var tune_blended := false
+
+func _tune_under() -> void:
+	if tune_blend and not _skipping:
+		Music.ease_under(TUNE_DIP, TUNE_DOWN, 30.0, 1.0)
+
+
+func _tune_in() -> void:
+	if _skipping:
+		return
+	if not tune_blend:
+		_snd("child_tune", 1.0, -2.0)
+		Music.duck(TUNE_SECS, 15.0)
+		return
+	var s: Sfx = _screen.sfx if is_instance_valid(_screen) and is_instance_valid(_screen.sfx) else Sfx.shared()
+	s.play_swell("child_tune", 1.0, -2.0, TUNE_SWELL)
+	Music.ease_under(TUNE_DIP, 0.3, TUNE_RISE_AT - 0.3, TUNE_UP)
+	tune_blended = true
 
 
 ## (19 November, Gary: "the whole prologue feels rushed") the moment on the
@@ -1447,7 +1580,13 @@ func _the_hunter() -> void:
 	_raining = false
 	_storm_to(0.15, 0.12, hush)
 	create_tween().tween_property(self, "_crater_k", 0.32, hush).set_trans(Tween.TRANS_SINE)
-	Music.duck(hush + sound + form_half + form_secs + step + 1.5, 12.0)
+	# (2 December, night: eased down with the storm falling away, over most of
+	# the hush, not dropped in a fifth of a second: the tune's music had just
+	# come back up under it, _tune_in)
+	if tune_blend:
+		Music.ease_under(12.0, hush * 0.8, sound + form_half + form_secs + step + 1.5 + hush * 0.2 - 0.4, 0.8)
+	else:
+		Music.duck(hush + sound + form_half + form_secs + step + 1.5, 12.0)
 	# his eyes on the child in his coat (so his head coming up reads)
 	if _bram is Figure3D and is_instance_valid(_baby):
 		(_bram as Figure3D).eyes_on(_baby.global_position)
@@ -7191,7 +7330,9 @@ func _walk_out() -> void:
 		var tall := 2.0 * d * tan(deg_to_rad(MARK_LENS) * 0.5)
 		shots.append([p - f * d + Vector3(0, 1.4, 0), chest - Vector3(0, (0.5 - MARK_AT.y) * tall, 0)])
 	_shot(shots[0][0], shots[0][1], MARK_LENS)
-	_drift(shots[0][0], shots[1][0], shots[0][1], shots[1][1], MARK_PUSH + MARK_DARK)
+	# (2 December, night: the push-in comes to rest as he sets off again and
+	# the picture starts back, _walk_off; it ran on into the black before)
+	_drift(shots[0][0], shots[1][0], shots[0][1], shots[1][1], ANSWER_STOOD + ANSWER_UP + ANSWER_HOLD + 0.45 if walk_off else MARK_PUSH + MARK_DARK)
 	# the mark's light comes up round him
 	var glow := _baby.get_node_or_null("MarkGlow") as OmniLight3D if is_instance_valid(_baby) else null
 	if glow != null:
@@ -7206,27 +7347,51 @@ func _walk_out() -> void:
 	# with the child and the debt in his own name (OUT_DEBT; it was all left to
 	# one line on the black, "Twenty years later, the debt came due.")
 	var t0 := _t
-	await _wait(1.0)
-	if not _skipping:
-		# (1 December: and his own mark answers it, as she says whose name
-		# the death is in: _mark_answers, not waited on. Her line tapped
-		# past before that, it answers as her line goes, and the picture
-		# waits for it to come up before it closes: it was lost under the
-		# black)
-		_mark_answers()
-		await _say(OUT_DEBT)
-		if not mark_answered and not _skipping and is_instance_valid(_name_mark):
-			_answer_now()
-			await _wait(ANSWER_UP + ANSWER_HOLD * 0.6)
-	await _wait(maxf(0.3, MARK_PUSH - (_t - t0)))
+	if walk_off:
+		# (2 December, night, Gary: "When morroween says last line have camera
+		# zoom right back as Bram walks off".) He stood with his back to us
+		# through her line, the picture pushing in on him, and it closed to
+		# black there. Now his mark answers the child's here, stood, while
+		# the picture is close enough to see it (it answered as she said
+		# whose name the death was in: from far back the back of his hand is
+		# a pixel); his eyes go back to the child; and with her first words
+		# he walks on into the first light, and the picture pulls right back
+		# and up from where he stood, slowly, the whole of her line and on
+		# into the black, him small in the snow with the child's light on him
+		# and the Shardlands round him: _walk_off.
+		if not _skipping:
+			_mark_answers(ANSWER_STOOD)
+			await _wait(ANSWER_STOOD + ANSWER_UP + ANSWER_HOLD + 0.45)
+		if not _skipping:
+			if _bram is Figure3D:
+				(_bram as Figure3D).palm("right", Vector3.ZERO, 0.6)
+			_walk_off(on, halo)
+			await _say(OUT_DEBT)
+			await _wait(OFF_AFTER)
+	elif not _skipping:
+		await _wait(1.0)
+		if not _skipping:
+			# (1 December: and his own mark answers it, as she says whose name
+			# the death is in: _mark_answers, not waited on. Her line tapped
+			# past before that, it answers as her line goes, and the picture
+			# waits for it to come up before it closes: it was lost under the
+			# black)
+			_mark_answers()
+			await _say(OUT_DEBT)
+			if not mark_answered and not _skipping and is_instance_valid(_name_mark):
+				_answer_now()
+				await _wait(ANSWER_UP + ANSWER_HOLD * 0.6)
+		await _wait(maxf(0.3, MARK_PUSH - (_t - t0)))
 	if _skipping:
 		_out = false
+		_auto_on = false
 		return
 	# the picture closes to black about it: the mark is what's left
 	var where := MARK_AT
 	if _cam != null and _vp.size.y > 0:
-		var px := _cam.unproject_position(chest + f * 0.28)
+		var px := _cam.unproject_position(_bram.position + Vector3(0, 1.3, 0) + f * 0.28 if walk_off else chest + f * 0.28)
 		where = Vector2(clampf(px.x / float(_vp.size.x), 0.3, 0.7), clampf(px.y / float(_vp.size.y), 0.22, 0.42))
+		off_mark_at = px / Vector2(_vp.size)
 	_seal = SealMark.hold(w if w != null else self, where, MARK_SIZE)
 	# (as the last of its light round him goes, not before: come up while he
 	# could still be seen, it sat on his back as if it were his)
@@ -7242,8 +7407,123 @@ func _walk_out() -> void:
 	await _wait(MARK_DARK * 0.35)
 	mark_held = true
 	_out = false
+	# (his walk on into the light stops with the picture: _walk_off; her line
+	# tapped past, the black came down before the picture was all the way back)
+	if _off_tw != null and _off_tw.is_valid():
+		_off_tw.kill()
+	_off_halo = null
+	_auto_on = false
+	_auto = Vector3.ZERO
+	_vel = Vector3.ZERO
+	_set_walking(_bram, false)
 	if is_instance_valid(halo):
 		halo.queue_free()
+
+
+## He walks on, the picture pulling right back (2 December, night, Gary's "have
+## camera zoom right back as Bram walks off", over OUT_DEBT). From close
+## behind him (where the push-in left it) the camera goes back and up from
+## where he stood, OFF_BACK m back and OFF_UP up, slowly (a sine's ease, over
+## the length of her line and OFF_AFTER and on into the black, OFF_SECS
+## more), the lens opening a little (OFF_LENS); its eyes on him the whole
+## way, him held where the mark will be left on the black (MARK_AT), so the
+## picture closes on him; he walks on the way he was going (_auto), at the
+## walk out's pace, the child's light (the halo) going with him. Where it
+## goes back to is the clearest of the ice of a few (back and to either
+## side), for the camera's own way back and its sight of him at the end.
+## `walk_off` false: as it was, him stood and the picture pushing in (the
+## tests' before). The tests read `walked_off`, `off_back` (how far the
+## camera came back from where it began, m), `off_from` (how far from him it
+## was at the end, m), `off_walked` (how far he walked, m) and
+## `off_mark_at` (where on the picture he was as the black began).
+static var walk_off := true
+const ANSWER_STOOD := 1.5
+const OFF_BACK := 15.0
+const OFF_UP := 3.6
+const OFF_LENS := 44.0
+const OFF_AFTER := 0.6
+const OFF_SECS := 2.2
+var walked_off := false
+var off_back := 0.0
+var off_from := 0.0
+var off_walked := 0.0
+var off_mark_at := Vector2(-1, -1)
+var _off_tw: Tween
+var _off_halo: MeshInstance3D
+
+func _walk_off(on: Vector3, halo: MeshInstance3D) -> void:
+	if not is_instance_valid(_bram):
+		return
+	walked_off = true
+	var p := _bram.position
+	var f := Vector3(on.x, 0.0, on.z).normalized()
+	var side := f.cross(Vector3.UP)
+	# how long: her line (its recording, or its reading time) and on into the black
+	var line_secs := 6.3
+	var path := VoiceLines.file_for(String(OUT_DEBT.who), String(OUT_DEBT.say), String(OUT_DEBT.get("vo", "")))
+	if path != "":
+		var st = load(path)
+		if st is AudioStream:
+			line_secs = (st as AudioStream).get_length() + VoiceLines.TAIL
+	var secs := line_secs + OFF_AFTER + OFF_SECS
+	var speed := WALK_SPEED * OUT_PACE
+	# (the way on clear of the ice: turned a little if a crystal stands in it)
+	for turn: float in [0.0, 0.2, -0.2, 0.4, -0.4]:
+		var g := f.rotated(Vector3.UP, turn)
+		if _sight_clear(p, p + g * speed * secs) > 0.3:
+			f = g
+			break
+	side = f.cross(Vector3.UP)
+	var him_end := p + f * speed * secs
+	# where it goes back to: the clearest of the ice, the straight back first
+	var start := _cam_pos
+	var best := Vector3.INF
+	var best_c := -INF
+	for back: float in [OFF_BACK, OFF_BACK * 0.8, OFF_BACK * 0.6]:
+		for sgn: float in [0.0, 1.0, -1.0, 2.0, -2.0]:
+			var e := p - f * back + side * 2.5 * sgn
+			var clear := minf(_sight_clear(start, e), _sight_clear(e, him_end))
+			clear = minf(clear, _sight_clear(start.lerp(e, 0.5), p + f * speed * secs * 0.5))
+			if clear > 0.6:
+				best = e
+				best_c = clear
+				break
+			if clear > best_c:
+				best_c = clear
+				best = e
+		if best_c > 0.6:
+			break
+	var end := best
+	end.y = maxf(p.y + OFF_UP, height(end.x, end.z) + 1.5)
+	# off he goes
+	_auto = f
+	_auto_on = true
+	var lens0 := _cam.fov
+	var chest_up := Vector3(0, 1.3, 0)
+	_cam_mode = "drift"   # (the push-in's drift let go of: this one has the camera)
+	_drift_n += 1
+	var n := _drift_n
+	_off_halo = halo
+	var tw := create_tween()
+	_off_tw = tw
+	tw.tween_method(func(u: float) -> void:
+		if _cam_mode != "drift" or n != _drift_n or not is_instance_valid(_bram):
+			return
+		var pos := start.lerp(end, u)
+		pos.y = maxf(pos.y, height(pos.x, pos.z) + 0.8)
+		_cam.fov = lerpf(lens0, OFF_LENS, u)
+		var chest := _bram.position + chest_up
+		# (him where the mark will be left: MARK_AT of the picture's height)
+		var d := pos.distance_to(chest)
+		var tall := 2.0 * d * tan(deg_to_rad(_cam.fov) * 0.5)
+		_cam_pos = pos
+		_cam_look = chest - Vector3(0, (0.5 - MARK_AT.y) * tall, 0)
+		_apply_cam()
+		if is_instance_valid(_off_halo):
+			_off_halo.position = chest + f * 0.28
+		off_back = start.distance_to(pos)
+		off_from = pos.distance_to(chest)
+		off_walked = Vector2(_bram.position.x - p.x, _bram.position.z - p.z).length(), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## Bram's mark answers the boy's (1 December, Gary's "3 yes": "Bram's mark
@@ -7279,12 +7559,12 @@ var mark_answered := false
 const MOTIF := "white_sky_motif"
 var motif_played := false
 
-func _mark_answers() -> void:
+func _mark_answers(at := ANSWER_AT) -> void:
 	if not is_instance_valid(_name_mark) or not is_instance_valid(_bram) or not (_bram is Figure3D):
 		return
 	var fig := _bram as Figure3D
-	fig.palm("right", ANSWER_PALM, 1.4, 0.0, true)
-	await _wait(ANSWER_AT)
+	fig.palm("right", ANSWER_PALM, minf(1.4, at), 0.0, true)
+	await _wait(at)
 	_answer_now()
 
 
@@ -11789,6 +12069,9 @@ func _lift_child() -> void:
 		var ct := create_tween()
 		ct.tween_property(_cry, "volume_db", -40.0, 2.0)
 		ct.tween_callback(_cry.stop)
+	# (2 December, night) and the music easing down under the crying as it
+	# stops, so the child's tune comes in over it, not cut to: _tune_in
+	_tune_under()
 	# the camera rises from its low place behind his shoulder to high over it
 	# as he lifts the child and stands, so the bundle coming in to his chest
 	# is seen over his shoulder instead of lost behind his back
@@ -12952,7 +13235,9 @@ func _roam_step(delta: float) -> void:
 	# headed, not where it is)
 	# (and a gust takes his pace down: _gust_step)
 	# (and the walk out is a tired man's, a child in his coat: OUT_PACE)
-	_vel = _vel.move_toward(dir * WALK_SPEED * (OUT_PACE if _out else 1.0) * (1.0 - (1.0 - GUST_PACE) * _gust_k) * _climb_pace(dir) * _glimpse_pace(dir) * _figure_pace(dir), WALK_ACCEL * delta)
+	# (2 December, night: nothing of the hooded figure's slows him any more;
+	# it goes if he comes near it, _figure_near)
+	_vel = _vel.move_toward(dir * WALK_SPEED * (OUT_PACE if _out else 1.0) * (1.0 - (1.0 - GUST_PACE) * _gust_k) * _climb_pace(dir), WALK_ACCEL * delta)
 	var speed := _vel.length()
 	if speed > 0.05:
 		_hide_hint()
@@ -12962,21 +13247,17 @@ func _roam_step(delta: float) -> void:
 		var want := nf
 		nf = _off_ice(_flat, nf)
 		_brush_ice(want, nf, delta)
-		# nor up to the hunter, on the walk out; nor into it where it stands
-		# in the snow on the way in (2 December, Gary: "you can now walk
-		# through shadow hunter before he disappears": it has stood there
-		# three seconds longer since Morrowen's line was put over it, long
-		# enough to walk the twelve metres to it, and nothing kept him off
-		# it. His pace towards it dies away before he's near, _figure_pace;
-		# this is the wall behind that, for a way past it or a tap beyond it.)
-		var keep := HUNTER_KEEP if _out else (FIGURE_WALL if _glimpsing and figure_off else 0.0)
+		# nor up to the hunter, on the walk out (on the way in it goes if he
+		# comes near it: _figure_near. 2 December, night, Gary: "Slowing Bram
+		# down looks weird": his pace died away towards it, with a wall
+		# behind that, since the afternoon)
+		var keep := HUNTER_KEEP if _out else 0.0
 		if keep > 0.0 and is_instance_valid(_hunter) and _hunter.visible:
 			var dh := Vector2(nf.x - _hunter.position.x, nf.z - _hunter.position.z)
 			if dh.length() < keep and dh.length() > 0.001:
 				var clear := dh.normalized() * keep
 				nf.x = _hunter.position.x + clear.x
 				nf.z = _hunter.position.z + clear.y
-				figure_kept = figure_kept or not _out
 		# and not away over the Shardlands
 		var from_c := Vector2(nf.x - CRATER.x, nf.z - CRATER.z)
 		if from_c.length() > ROAM_R:
@@ -13002,51 +13283,13 @@ func _roam_step(delta: float) -> void:
 		(_bram as Figure3D).pace = speed / _stride_now()
 
 
-## (30 November, night) While the hooded figure stands in the snow on the
-## way in, and Morrowen says her line over it (_glimpse), he doesn't go over
-## the crater's lip: his pace towards the crater eases to nothing over the
-## last GLIMPSE_STAY m before it. Any other way, his own pace; and the
-## moment it's gone, on he goes. (The glimpse is three seconds longer for
-## her line: a man walking on through it was at the lip, and the bowl's
-## scene begun, with the figure still standing and her half way through.)
+## (30 November, night) While the hooded figure stood in the snow on the
+## way in, and Morrowen said her line over it, his pace towards the crater
+## eased to nothing over the last GLIMPSE_STAY m before the lip (_glimpse_pace,
+## gone 2 December, night, with the slowing towards the figure itself: Gary,
+## "Slowing Bram down looks weird"). Now the figure goes when he's that near
+## the lip (_figure_near), and on he walks; her line goes on over the bowl.
 const GLIMPSE_STAY := 2.5
-
-func _glimpse_pace(dir: Vector3) -> float:
-	if not _glimpsing or _out:
-		return 1.0
-	var to_c := Vector3(CRATER.x - _flat.x, 0.0, CRATER.z - _flat.z)
-	var d := Vector3(dir.x, 0.0, dir.z)
-	if d.length() < 0.05 or to_c.length() < 0.01 or d.normalized().dot(to_c.normalized()) <= 0.05:
-		return 1.0
-	return smoothstep(0.25, GLIMPSE_STAY, to_c.length() - RIM_AT)
-
-
-## (2 December) Nor up to the hooded figure while it stands there: his pace
-## towards it eases to nothing over the FIGURE_SLOW m before FIGURE_KEEP from
-## it, the more the straighter at it he's headed (across its front or away
-## from it, his own pace). A man who won't go nearer, not a man at a wall:
-## he comes to a stand a few steps off, it watches him, and it's gone.
-## FIGURE_WALL: nearer than this he can't be at all (_roam_step).
-## `figure_nearest`: the nearest he came to it while it stood, on the plan
-## (m); `figure_kept`: that the wall was needed (the tests').
-## `figure_off` false: nothing keeps him off it, as it was (the tests' before).
-const FIGURE_KEEP := 3.4
-const FIGURE_SLOW := 3.0
-const FIGURE_WALL := 2.6
-static var figure_off := true
-var figure_nearest := INF
-var figure_kept := false
-
-func _figure_pace(dir: Vector3) -> float:
-	if not figure_off or _out or not _glimpsing or not is_instance_valid(_hunter) or not _hunter.visible:
-		return 1.0
-	var to_h := Vector3(_hunter.position.x - _flat.x, 0.0, _hunter.position.z - _flat.z)
-	figure_nearest = minf(figure_nearest, to_h.length())
-	var d := Vector3(dir.x, 0.0, dir.z)
-	if d.length() < 0.05 or to_h.length() < 0.01:
-		return 1.0
-	var at_it := clampf(d.normalized().dot(to_h.normalized()), 0.0, 1.0)
-	return lerpf(1.0, smoothstep(0.0, FIGURE_SLOW, to_h.length() - FIGURE_KEEP), at_it)
 
 
 ## His pace up a steep bank (30 November, evening: with his feet put on the
@@ -14478,9 +14721,22 @@ class Hunter:
 			rotation.y = atan2(dir.x, dir.z)
 
 	func fade_to(to: float, secs: float) -> void:
+		# (2 December, night: one fade at a time. Sent off by Bram coming near
+		# while it was still forming, its fading in went on under its going,
+		# the two pulling it each way: _figure_near)
+		stop_fade()
 		var tw := create_tween()
+		_fade_tw = tw
 		tw.tween_method(_set_fade, _fade, to, secs)
 		await tw.finished
+
+	var _fade_tw: Tween
+
+	## The fade it's in the middle of, stopped where it is.
+	func stop_fade() -> void:
+		if _fade_tw != null and _fade_tw.is_valid():
+			_fade_tw.kill()
+		_fade_tw = null
 
 	## The wind in its robe: 0 hanging still .. 1 streaming (Gary's model
 	## only; the drawn one's cloak moves in its own shader).

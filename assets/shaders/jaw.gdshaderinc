@@ -45,6 +45,88 @@ uniform vec3 mouth_dark : source_color = vec3(0.13, 0.045, 0.04);
 uniform vec3 teeth_col : source_color = vec3(0.74, 0.7, 0.62);
 uniform float mouth_k = 1.0;
 
+// The eyes shut (2 December, night, Gary: "Players eyes are already open when
+// he is in bed"). The faces are one painted skin: no lids to close. So a lid is
+// drawn over each eye, a pixel at a time, as the mouth's inside is: over the
+// eye's own paint (its white, its iris, the painted lashes: anything not the
+// skin's red-brown, found by its colour) inside an almond round each eye
+// (lid_a, lid_b: their middles, lid_half: half their width and height, all in
+// the mouth's frame, Figure3D.EYES), the lid's skin (lid_col) is laid, with
+// the line of its lashes (lash_col) where its edge has come down to. lids 0
+// (the default) is the face as modelled and costs nothing; 1 is shut, the
+// lash line sagging a little below the eye's middle as a shut eye's does; in
+// between, the upper lid partway down (a blink, a waking).
+uniform float lids = 0.0;
+uniform vec3 lid_a = vec3(-0.04, 0.084, -0.026);
+uniform vec3 lid_b = vec3(0.04, 0.084, -0.026);
+uniform vec2 lid_half = vec2(0.015, 0.007);
+uniform vec3 lid_col : source_color = vec3(0.67, 0.44, 0.38);
+uniform vec3 lash_col : source_color = vec3(0.11, 0.07, 0.06);
+
+// One eye's lids over the point at h: [how much the upper lid covers it, how
+// much lash, how much the lower lid covers it], 0..1 each.
+vec3 lid_one(vec3 albedo, vec3 h, vec3 c) {
+	vec2 d = vec2((h.x - c.x) / lid_half.x, (h.y - c.y) / lid_half.y);
+	float r = length(d);
+	if (r > 1.3 || abs(h.z - c.z) > 0.03) {
+		return vec3(0.0);
+	}
+	float u = clamp(d.x, -1.0, 1.0);
+	// the opening's upper edge, and where the upper lid's edge has come down
+	// to: shut, a lash line sagging a little below the middle of the eye
+	float top = sqrt(max(1.0 - u * u, 0.0)) * 1.08;
+	float shut = mix(top, -0.38 * (1.0 - u * u), lids);
+	// over the eye's paint only (its white, its iris, the painted lashes: not
+	// the skin's red-brown), inside the almond, and wholly at its heart
+	float eye = smoothstep(-0.17, -0.08, albedo.b - albedo.r) + (1.0 - smoothstep(0.08, 0.2, max(albedo.r, max(albedo.g, albedo.b))));
+	float inside = 1.0 - smoothstep(1.08, 1.3, r);
+	float heart = 1.0 - smoothstep(0.6, 0.85, r);
+	float cover = clamp(max(eye, heart), 0.0, 1.0) * inside;
+	float upper = smoothstep(shut - 0.07, shut + 0.07, d.y) * cover;
+	// shut, the lower lid comes up under it to meet it
+	float lower = (1.0 - smoothstep(shut - 0.07, shut + 0.07, d.y)) * cover * smoothstep(0.7, 1.0, lids);
+	// the lashes along the edge: thickest in the middle, none at the corners
+	float lash = (1.0 - smoothstep(0.03, 0.13, abs(d.y - shut + 0.02))) * (1.0 - smoothstep(0.55, 0.95, abs(d.x))) * inside;
+	return vec3(upper, lash * smoothstep(0.0, 0.15, lids), lower);
+}
+
+// How much of a lid lies over this point (0..1, for the normal and the shine).
+float lid_cover(vec3 albedo, vec3 h) {
+	if (lids < 0.001) {
+		return 0.0;
+	}
+	vec3 a = lid_one(albedo, h, lid_a);
+	vec3 b = lid_one(albedo, h, lid_b);
+	return max(max(a.x, a.z), max(b.x, b.z));
+}
+
+// The skin's colour with the lids drawn over it: the upper lid lighter where
+// it rounds over the eye and shadowed at its edge, the lower a shade lighter
+// again, and the lashes along the line where they meet.
+vec3 lid_shade(vec3 albedo, vec3 h) {
+	if (lids < 0.001) {
+		return albedo;
+	}
+	vec3 res = albedo;
+	for (int i = 0; i < 2; i++) {
+		vec3 c = i == 0 ? lid_a : lid_b;
+		vec3 l = lid_one(albedo, h, c);
+		if (l.x + l.y + l.z < 0.001) {
+			continue;
+		}
+		vec2 d = vec2((h.x - c.x) / lid_half.x, (h.y - c.y) / lid_half.y);
+		float round_over = 1.0 - clamp(d.x * d.x * 0.6 + pow(max(d.y - 0.1, 0.0) * 0.9, 2.0), 0.0, 1.0);
+		float near_edge = 1.0 - smoothstep(0.0, 0.35, d.y + 0.38 * (1.0 - d.x * d.x));
+		// (and darker up towards the crease under the brow, as the skin over it is)
+		float crease = smoothstep(0.35, 1.1, d.y);
+		vec3 up = lid_col * (0.9 + 0.14 * round_over) * (1.0 - 0.12 * near_edge * lids) * (1.0 - 0.16 * crease);
+		res = mix(res, up, l.x);
+		res = mix(res, lid_col * 1.04, l.z);
+		res = mix(res, lash_col, clamp(l.y, 0.0, 0.9));
+	}
+	return res;
+}
+
 // Where a point of the mesh is in the mouth's frame (before the jaw moves it).
 vec3 jaw_h(vec3 v) {
 	return (jaw_frame * vec4(v, 1.0)).xyz;

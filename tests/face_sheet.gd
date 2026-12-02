@@ -9,6 +9,8 @@ extends Node
 ## Figure3D opens it (its MOUTHS entry), shut and open side by side.
 ##   xvfb-run -a -s "-screen 0 800x400x24" godot --rendering-driver opengl3 --rendering-method gl_compatibility \
 ##       --resolution 720x360 --path . res://tests/face_sheet.tscn -- <dir> [open] [smile] [model ...]
+## (2 December, night) `lids`: the eyes close up (12 cm of the face, the eyes
+## in its middle), open, half shut and shut as Figure3D.eyes_shut draws them.
 
 const SPAN := 0.34
 const MID_UP := 0.08
@@ -21,7 +23,8 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var open := a.has("open")
 	var smile := a.has("smile")
-	var names: Array = a.slice(1).filter(func(x): return String(x) != "open" and String(x) != "smile")
+	var lids := a.has("lids")
+	var names: Array = a.slice(1).filter(func(x): return String(x) != "open" and String(x) != "smile" and String(x) != "lids" and String(x) != "lidswide")
 	if names.is_empty():
 		var d := DirAccess.open("res://assets/models/characters")
 		for f in d.get_files():
@@ -44,7 +47,7 @@ func _ready() -> void:
 	add_child(sun)
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = SPAN
+	cam.size = (0.2 if a.has("lidswide") else 0.12) if lids else SPAN
 	cam.near = 0.05
 	cam.far = 5.0
 	add_child(cam)
@@ -74,7 +77,12 @@ func _ready() -> void:
 			shots = [["shut", 0.0, 0.0], ["open", Figure3D.TALK_OPEN, 0.0], ["wide", 1.0, 0.0]]
 		if smile:
 			shots = [["shut", 0.0, 0.0], ["smile", 0.0, 1.0], ["gasp", 0.7, 0.0]]
+		if lids:
+			shots = [["eyes_open", 0.0, 0.0, 0.0], ["eyes_half", 0.0, 0.0, 0.5], ["eyes_shut", 0.0, 0.0, 1.0]]
 		for sh: Array in shots:
+			if lids:
+				fig.eyes_shut(float(sh[3]))
+				fig._set_jaw()
 			if open or smile:
 				fig.jaw(float(sh[1]))
 				fig.smile(float(sh[2]))
@@ -86,7 +94,7 @@ func _ready() -> void:
 						(pair[1] as ShaderMaterial).set_shader_parameter("jaw_open", 0.0)
 						(pair[1] as ShaderMaterial).set_shader_parameter("smile", 0.0)
 			for view in ["front", "side"]:
-				var mid := head.origin + up * MID_UP + (fwd * MID_AHEAD if view == "side" else Vector3.ZERO)
+				var mid := head.origin + up * ((0.0 if a.has("lidswide") else 0.028) if lids else MID_UP) + (fwd * MID_AHEAD if view == "side" else Vector3.ZERO)
 				var from := mid + (fwd if view == "front" else side) * 1.2
 				cam.look_at_from_position(from, mid, up)
 				for k in 3:
