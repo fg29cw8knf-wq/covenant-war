@@ -2379,7 +2379,11 @@ func _curl_fingers(pre: String, h: int, p_b: Vector3, f_b: Vector3, ck: float) -
 ## something, or with a thing fixed to it; not sitting, lying or in a clip
 ## of his own. HAND_EASE: how much, by model. `hand_ease` false: the walk as
 ## the clip has it (the tests' before).
+## (2 December, night, Gary's "2 yes": the cast's stiff, flat hands as they
+## walk, as Bram's and Hob's were: every model whose arms are drawn in,
+## ARM_EASE, has its hands eased too, HAND_ALL.)
 const HAND_EASE := {"bram": 1.0, "bram_coat": 1.0, "hob": 1.0}
+const HAND_ALL := 1.0
 const EASE_STRAIGHT := 0.85
 const EASE_BACK := 0.35
 const EASE_CURL := 0.55
@@ -2422,6 +2426,8 @@ const ARM_EASE := {"bram": 8.0, "bram_coat": 8.0, "hob": 10.0,
 ## their standing clip ("idle"; not talking, where the hands move with the
 ## words), doing nothing with their hands, not sitting or lying. Eased in and
 ## out as the walk's are, so stopping and setting off don't jerk.
+## (Later the same night, Gary's "1 yes": every model on ARM_EASE stands so,
+## not just Bram.)
 const ARM_STAND := {"bram": true, "bram_coat": true}
 const ARM_OUT_MAX := 8.0
 const FORE_OUT_MAX := 3.0
@@ -2437,17 +2443,20 @@ class HandEase:
 	var fig: Figure3D
 	var k := {"left": 0.0, "right": 0.0}
 	var ka := {"left": 0.0, "right": 0.0}
+	var kw := {"left": 0.0, "right": 0.0}
 
 	func _process_modification_with_delta(delta: float) -> void:
 		if not is_instance_valid(fig):
 			return
 		for side: String in ["left", "right"]:
-			k[side] = move_toward(float(k[side]), 1.0 if fig._ease_wanted(side) else 0.0, delta / EASE_SECS)
+			k[side] = move_toward(float(k[side]), 1.0 if fig._hand_wanted(side) else 0.0, delta / EASE_SECS)
+			kw[side] = move_toward(float(kw[side]), 1.0 if fig._ease_wanted(side) else 0.0, delta / EASE_SECS)
 			ka[side] = move_toward(float(ka[side]), 1.0 if fig._arm_wanted(side) else 0.0, delta / EASE_SECS)
 			if float(ka[side]) > 0.001 and Figure3D.arm_ease and ARM_EASE.has(fig._model_name):
 				fig._ease_arm(side, smoothstep(0.0, 1.0, float(ka[side])))
 			if float(k[side]) > 0.001:
-				fig._ease_hand(side, smoothstep(0.0, 1.0, float(k[side])) * float(HAND_EASE.get(fig._model_name, 0.0)))
+				var hm := float(HAND_EASE.get(fig._model_name, HAND_ALL if ARM_EASE.has(fig._model_name) else 0.0))
+				fig._ease_hand(side, smoothstep(0.0, 1.0, float(k[side])) * hm, smoothstep(0.0, 1.0, minf(float(kw[side]), float(k[side]))) * hm)
 
 
 ## (2 December, evening) An arm drawn in to his side, `w` of the way (see
@@ -2536,12 +2545,24 @@ func _add_hand_ease() -> void:
 func _arm_wanted(side: String) -> bool:
 	if _ease_wanted(side):
 		return true
-	if not arm_stand or not ARM_STAND.has(_model_name) or walking or _clip != "idle" or _action != "" or seat >= 0.0 or _lying > 0.001:
+	if not arm_stand or not (ARM_STAND.has(_model_name) or ARM_EASE.has(_model_name)) or walking or _clip != "idle" or _action != "" or seat >= 0.0 or _lying > 0.001:
 		return false
 	return _hand_free(side)
 
 ## (`arm_stand` false: their arms as the standing clip has them, the before)
 static var arm_stand := true
+
+
+## (Gary's "2 yes") A hand eased: walking, as ever, and standing too wherever
+## the arm is drawn in standing, so the flat, spread fingers of the standing
+## clips hang loose as well.
+func _hand_wanted(side: String) -> bool:
+	if _ease_wanted(side):
+		return true
+	return hand_stand and hand_ease and _arm_wanted(side)
+
+## (`hand_stand` false: hands eased only walking, the before)
+static var hand_stand := true
 
 
 func _ease_wanted(side: String) -> bool:
@@ -2555,6 +2576,10 @@ func _ease_wanted(side: String) -> bool:
 func _hand_free(side: String) -> bool:
 	if _palms.has(side) or reaching(side) or not _in_hands.is_empty() or not _grip.is_empty():
 		return false
+	# (a walking stick planted, or the hand that carries one: Nell's right, her
+	# stick part of her model; drawn in, the stick ran into her skirt)
+	if not _stick.is_empty() or (side == "right" and STICKS.has(_model_name)):
+		return false
 	# (nothing fixed to that hand: a lantern's pole, a letter)
 	var pre := "Left" if side == "left" else "Right"
 	for c in _skel.get_children():
@@ -2565,7 +2590,7 @@ func _hand_free(side: String) -> bool:
 	return true
 
 
-func _ease_hand(side: String, w: float) -> void:
+func _ease_hand(side: String, w: float, wrist := -1.0) -> void:
 	var pre := "Left" if side == "left" else "Right"
 	var h := _skel.find_bone(pre + "Hand")
 	var fa := _skel.find_bone(pre + "ForeArm")
@@ -2578,30 +2603,35 @@ func _ease_hand(side: String, w: float) -> void:
 	var r0 := _skel.get_bone_global_rest(h).origin
 	var f_b := (_knuckle_rest(pre) - r0).normalized()
 	var across := _skel.get_bone_global_rest(i).origin - _skel.get_bone_global_rest(p).origin
+	if wrist < 0.0:
+		wrist = w
 	var p_b := across.cross(f_b) if side == "right" else f_b.cross(across)
 	p_b = (p_b - f_b * p_b.dot(f_b)).normalized()
-	var gp := _skel.get_bone_global_pose(h)
-	var fore := gp.origin - _skel.get_bone_global_pose(fa).origin
-	if fore.length() < 0.02:
-		return
-	fore = fore.normalized()
-	# its fingers on along the forearm; its palm in to the leg and a little
-	# back (their own frame: x to their left), square to the fingers' line
-	var f_t := (gp.basis * f_b).normalized().slerp(fore, EASE_STRAIGHT).normalized()
-	var inw := Vector3(1.0 if side == "right" else -1.0, 0.0, -EASE_BACK).normalized()
-	var p_t := (_skel.global_transform.basis.inverse() * (global_transform.basis * (Basis(Vector3.UP, _yaw) * inw))).normalized()
-	p_t = p_t - f_t * p_t.dot(f_t)
-	if p_t.length() < 0.05:
-		return
-	p_t = p_t.normalized()
-	var mb := Basis(f_b, p_b, f_b.cross(p_b)).orthonormalized()
-	var mt := Basis(f_t, p_t, f_t.cross(p_t)).orthonormalized()
-	var q_was := gp.basis.orthonormalized().get_rotation_quaternion()
-	var q := q_was.slerp((mt * mb.transposed()).orthonormalized().get_rotation_quaternion(), clampf(w, 0.0, 1.0))
-	if wrist_natural:
-		q = _natural_wrist(h, fa, gp, q_was, q, f_b)
-	var pb := _skel.get_bone_global_pose(fa).basis.orthonormalized()
-	_skel.set_bone_pose_rotation(h, (pb.inverse() * Basis(q)).get_rotation_quaternion())
+	# (the wrist: walking only; standing, the fingers alone, as the
+	# wrist turned along the forearm put the hand into a long coat or apron)
+	if wrist > 0.001:
+		var gp := _skel.get_bone_global_pose(h)
+		var fore := gp.origin - _skel.get_bone_global_pose(fa).origin
+		if fore.length() < 0.02:
+			return
+		fore = fore.normalized()
+		# its fingers on along the forearm; its palm in to the leg and a little
+		# back (their own frame: x to their left), square to the fingers' line
+		var f_t := (gp.basis * f_b).normalized().slerp(fore, EASE_STRAIGHT).normalized()
+		var inw := Vector3(1.0 if side == "right" else -1.0, 0.0, -EASE_BACK).normalized()
+		var p_t := (_skel.global_transform.basis.inverse() * (global_transform.basis * (Basis(Vector3.UP, _yaw) * inw))).normalized()
+		p_t = p_t - f_t * p_t.dot(f_t)
+		if p_t.length() < 0.05:
+			return
+		p_t = p_t.normalized()
+		var mb := Basis(f_b, p_b, f_b.cross(p_b)).orthonormalized()
+		var mt := Basis(f_t, p_t, f_t.cross(p_t)).orthonormalized()
+		var q_was := gp.basis.orthonormalized().get_rotation_quaternion()
+		var q := q_was.slerp((mt * mb.transposed()).orthonormalized().get_rotation_quaternion(), clampf(wrist, 0.0, 1.0))
+		if wrist_natural:
+			q = _natural_wrist(h, fa, gp, q_was, q, f_b)
+		var pb := _skel.get_bone_global_pose(fa).basis.orthonormalized()
+		_skel.set_bone_pose_rotation(h, (pb.inverse() * Basis(q)).get_rotation_quaternion())
 	_curl_fingers(pre, h, p_b, f_b, EASE_CURL * clampf(w, 0.0, 1.0))
 
 

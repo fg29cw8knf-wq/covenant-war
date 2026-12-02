@@ -4958,6 +4958,33 @@ The Mac build's imported files again (952 into `.godot`), Godot 4.7.2.
 - `p1_v7_test stop=street body` headless: ok (one hand 2.2 cm into the
   taproom's table for 4 frames walking: not today's).
 
+### Gary's "1 yes 2 yes" of 2 December, night (the cast's arms standing, the cast's hands)
+
+To the two suggestions after his "1 yes 2 no 3yes 4 yes".
+
+- **1. The cast's arms standing** (`Figure3D._arm_wanted`: every model on
+  `ARM_EASE` now, not just Bram on `ARM_STAND`). In their standing clip, doing
+  nothing with their hands, not talking, sitting or lying, the upper arms are
+  drawn in to the same limit as their walk, eased in and out with it.
+  Measured headless with `bram_walk_peek ... model=<m> quick` (and
+  `nostand` for the before): Tam 19 and 23 degrees out to 10, Ysa's left 23
+  (her clip holds it well out) to 10, the Sun Guard 17 and 18 to 13. Player
+  looks B, C and D and Dask are left alone (Gary's rule of 25 November).
+- **2. The cast's hands** (`HAND_ALL`: every model on `ARM_EASE` has its
+  hands eased walking, as Bram's and Hob's are: wrist on along the forearm,
+  palm in to the leg, fingers loosely curled). Standing too (`_hand_wanted`,
+  `hand_stand`; false is the before), but standing the fingers alone curl:
+  the wrist turn put Bram's hands into his coat and behind his apron
+  (`_ease_hand(side, w, wrist)`; `HandEase.kw` eases the wrist in as they set
+  off).
+- **Nell's stick hand is left as her clip has it**, walking and standing
+  (`_hand_free`: the right hand of a model on `STICKS`). Drawn in, the stick
+  (part of her model, fixed to that hand) ran into her skirt.
+
+`tests/cast_arms_peek.tscn` (drawn with Forward+ on lavapipe) takes stills of
+any models standing (whole and close on the hands) and walking, before and
+after; `nohandstand` among the models turns the standing hands off.
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

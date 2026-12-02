@@ -17,6 +17,10 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	get_window().size = Vector2i(480, 540)
 	var models: Array = Array(a).slice(1)
+	# (nohandstand: hands eased walking only, as before Gary's "2 yes")
+	if models.has("nohandstand"):
+		models.erase("nohandstand")
+		Figure3D.hand_stand = false
 	if models.is_empty():
 		models = Figure3D.ARM_EASE.keys()
 	_run.call_deferred(models)
@@ -53,9 +57,36 @@ func _run(models: Array) -> void:
 			continue
 		add_child(f)
 		f.snap_face(Vector3.FORWARD)
+		# (stood still first: as the clip has it, then drawn in)
+		Figure3D.arm_ease = false
+		Figure3D.hand_ease = false
+		for k in 20:
+			await get_tree().process_frame
+		var p0 := f.position
+		cam.global_position = p0 + Vector3(0.0, 1.1, -4.2)
+		cam.look_at(p0 + Vector3(0, 0.95, 0), Vector3.UP)
+		await _shot("%s_stand_before" % m)
+		cam.global_position = p0 + Vector3(0.0, 0.95, -1.9)
+		cam.look_at(p0 + Vector3(0, 0.88, 0), Vector3.UP)
+		await _shot("%s_stand_before_close" % m)
+		cam.global_position = p0 + Vector3(0.0, 1.1, -4.2)
+		cam.look_at(p0 + Vector3(0, 0.95, 0), Vector3.UP)
+		Figure3D.arm_ease = true
+		Figure3D.hand_ease = true
+		for k in 20:
+			await get_tree().process_frame
+		await _shot("%s_stand_after" % m)
+		cam.global_position = p0 + Vector3(0.0, 0.95, -1.9)
+		cam.look_at(p0 + Vector3(0, 0.88, 0), Vector3.UP)
+		await _shot("%s_stand_after_close" % m)
+		cam.global_position = p0 + Vector3(0.0, 1.1, -4.2)
+		cam.look_at(p0 + Vector3(0, 0.95, 0), Vector3.UP)
+		Figure3D.arm_ease = false
+		Figure3D.hand_ease = false
+		for k in 20:
+			await get_tree().process_frame
 		f.walking = true
 		f.pace = 1.4
-		Figure3D.arm_ease = false
 		var t := 0.0
 		var steps := [[1.2, "before"], [0.6, "after"], [0.27, "after2"]]
 		for st: Array in steps:
@@ -69,6 +100,7 @@ func _run(models: Array) -> void:
 			cam.look_at(p + Vector3(0, 0.95, 0), Vector3.UP)
 			await _shot("%s_%s" % [m, st[1]])
 			Figure3D.arm_ease = true
+			Figure3D.hand_ease = true
 		f.queue_free()
 		await get_tree().process_frame
 		print("cast_arms_peek: ", m)
