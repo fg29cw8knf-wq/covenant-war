@@ -807,6 +807,13 @@ func _third_pass(skipped: bool) -> bool:
 				fails.append("he didn't turn his hand over and look at the mark at first light")
 			if m.walked_out and m.name_marked and not m.mark_answered:
 				fails.append("his mark didn't answer the boy's at the end of the walk out")
+			# (2 December, Gary's "1 yes 3 yes": the wind kept down under his
+			# music for the quiet after until it fades; the five high notes
+			# once more as his mark answers)
+			print("white_sky_test: the wind under white_sky_after: held %s, back up as it faded %s; the five notes as his mark answered %s (white_sky_motif there: %s)" % [
+				str(m.after_wind_held), str(m.after_wind_rose), str(m.motif_played), str(Music.has(WhiteSky.MOTIF))])
+			if m.mark_answered and Music.has(WhiteSky.MOTIF) and not m.motif_played:
+				fails.append("his mark answered but the five notes (white_sky_motif) weren't played")
 			print("white_sky_test: %d flashes of the fight before the caption" % m.flashes)
 			if m.flashes != 3:
 				fails.append("the flashes of the fight: %d, not 3" % m.flashes)

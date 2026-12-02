@@ -4289,6 +4289,46 @@ left on Still to Make for the Night of the White Sky (he had ticked both).
     gives 5.86 s. The night's play-through (`tests/white_sky_test`) wasn't
     run: run it where the import cache is.
 
+### Gary's two yeses of 2 December (the wind kept down under his music, the five notes once more)
+
+Gary, 2 December, 01:14, to two of the three suggestions made after his
+files went in: "1 yes 3 yes add to game". (The second, the snow settling
+with the music, wasn't taken.)
+
+- **The wind waits for his music** (`after_wind_held`, `after_wind_rose`).
+  The walk out brought the wind up from the hush (-32 dB) to -27 over
+  1.5 s as the white began to clear, just as the piece's five high notes
+  came. Now, while `white_sky_after` is playing, it stays at
+  `WIND_HUSH_DB` and rises to `OUT_WIND_DB` (-27) over `AFTER_WIND_RISE`
+  (2.4 s) from the moment the piece begins its fade (`AFTER_FADE`, 1.8 s
+  before its end): about 13 s after the book shuts, as the walk becomes
+  his. It's timed by where the piece has got to (`Music.stinger_left`, new:
+  what's left of the piece playing on its own, -1 when it isn't, or on the
+  web), on a timer that ignores the clock's slowing, so a slow motion before
+  it can't put it out of step. First light has calmed the storm by then
+  (`_calm`: no gusts on the walk out), so nothing else moves the wind until
+  the walk is over; the rise is let go if it is (`_roam`). Without the
+  piece, as before. **Headless, a piece's place never moves** (no sound
+  device: `get_playback_position` stays 0), so there the wind comes up 13 s
+  into the walk out instead.
+- **The five notes once more** (`MOTIF`, `motif_played`): as his mark
+  answers the boy's (`_answer_now`), `Music.stinger("white_sky_motif",
+  false)`. `assets/audio/music/white_sky_motif.ogg` is cut from the same
+  phrase of his piece (19.49 to 26.9 s of `audio/source/white_sky_after.mp3`:
+  D, A, B-flat, G, E, from 19.51, 20.5, 21.85, 23.25 and 24.24 s), a
+  gentle high-pass at 260 Hz thinning the drone under them so it isn't the
+  whole piece again, faded over its last 1.5 s: 7.4 s at its own soft level
+  (-26 LUFS, peak -10 dBFS; nothing was added: it came out of the piece at
+  -25.7). It plays alone under Morrowen's line and rings into the black; the
+  title's music (`Music.play`, after her last two lines) would fade it if it
+  were still sounding.
+
+`tests/white_sky_test.gd` prints both, and fails if his mark answered with
+the motif there and it wasn't begun. Run here: the scripts compile with the
+autoloads; `Music.stinger_left` is -1 before a piece and for another one,
+and the motif plays (7.41 s). Not the night's play-through (no import
+cache: see above).
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

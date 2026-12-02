@@ -311,6 +311,18 @@ func stinger(track: String, duck: bool = true) -> bool:
 	return true
 
 
+## How much of `track` is left to play (s) while it's the short piece
+## playing; -1 when it isn't, and on the web (the page's player doesn't
+## say). (2 December: the Night of the White Sky keeps its wind down under
+## white_sky_after until the piece fades.)
+func stinger_left(track: String) -> float:
+	if _web != null or _sting == null or not _sting.playing or _sting.stream == null:
+		return -1.0
+	if _sting.stream.resource_path != path_for(track):
+		return -1.0
+	return maxf(0.0, _sting.stream.get_length() - _sting.get_playback_position())
+
+
 ## Ends a piece playing on its own (18 November: the Night of the White
 ## Sky's end music, when a test skips past the memory under it).
 func end_stinger(fade: float = 0.3) -> void:

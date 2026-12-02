@@ -6524,6 +6524,19 @@ const OUT_PACE := 0.84
 ## was the "while to load" before the walk could be seen.)
 const OUT_WHITE := 1.9
 const OUT_HINT_AFTER := 2.6
+## The walk out's wind (dB), and (2 December, Gary's "1 yes" to keeping the
+## wind down under his music for the quiet after) how it waits for that
+## piece: held at the glimpse's hush while white_sky_after plays (its five
+## high notes come as the white clears), it rises as the piece fades
+## (AFTER_FADE, the cut's last seconds) over AFTER_WIND_RISE, as the walk
+## becomes his. Timed by the piece's own place (Music.stinger_left), so a
+## slowed clock can't put it out of step. Without the piece, as before.
+const OUT_WIND_DB := -27.0
+const AFTER_FADE := 1.8
+const AFTER_WIND_RISE := 2.4
+## (the tests: the wind held under the piece, and brought back up)
+var after_wind_held := false
+var after_wind_rose := false
 ## (19 November: the hunter stands watching him go through it, OUT_WATCH, and
 ## goes with the gust over OUT_GONE; they were 3.0 and 1.9 over an empty rim)
 const OUT_WATCH := 4.6
@@ -6692,7 +6705,16 @@ func _walk_out() -> void:
 	_glimpse_look = 0.0
 	_out = true
 	_roam = true
-	_wind_to(-27.0, 1.5)
+	var left := Music.stinger_left("white_sky_after")
+	if left > 0.0:
+		after_wind_held = true
+		_wind_to(WIND_HUSH_DB, 0.5)
+		get_tree().create_timer(maxf(0.0, left - AFTER_FADE), false, false, true).timeout.connect(func() -> void:
+			if _out and _roam and not _skipping:
+				after_wind_rose = true
+				_wind_to(OUT_WIND_DB, AFTER_WIND_RISE))
+	else:
+		_wind_to(OUT_WIND_DB, 1.5)
 	if _wind != null and not _wind.playing:
 		_wind.play()
 	# (what the walk out shows for the first time, made now under the white)
@@ -6886,6 +6908,15 @@ const ANSWER_LIGHT := 0.6
 const ANSWER_PALM := Vector3(0.5, -0.1, 0.85)
 ## (the tests: it warmed)
 var mark_answered := false
+## (2 December, Gary's "3 yes") the five high notes of his music for the
+## quiet after (white_sky_after), once more and softly as his mark answers
+## the boy's: `white_sky_motif`, cut from the same phrase of his piece (its
+## 19.49 to 26.9 s: D, A, B-flat, G, E, the drone under them thinned below
+## 260 Hz), at its own soft level (-26 LUFS) under Morrowen's line. It
+## plays on its own and rings on into the black; the title's music fades it
+## if it's still sounding. (the tests: it was begun)
+const MOTIF := "white_sky_motif"
+var motif_played := false
 
 func _mark_answers() -> void:
 	if not is_instance_valid(_name_mark) or not is_instance_valid(_bram) or not (_bram is Figure3D):
@@ -6919,6 +6950,8 @@ func _answer_now() -> void:
 	tw.tween_interval(ANSWER_HOLD)
 	tw.tween_method(warm, ANSWER_EMBER, 0.0, ANSWER_DOWN).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_callback(lamp.queue_free)
+	if Music.stinger(MOTIF, false):
+		motif_played = true
 	Haptics.kind(Haptics.TAP)
 	var pf := fig.palm_frame("right")
 	fig.eyes_on(pf.origin)
