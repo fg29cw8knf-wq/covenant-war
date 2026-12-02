@@ -296,6 +296,53 @@ For ElevenLabs, whichever he picks: a low, cold, slow voice, close to a
 whisper, no anger in it. `[low, cold, slow, almost a whisper] The child...
 is owed.`
 
+## The hooded figure's god (Gary, 2 December: "new god - who is trying to get in Solmaris good graces")
+
+Asked whether it was decided which god the hooded figure works for (it
+wasn't: 30 November settled only that it's another god, one who wants the
+child stopped), and offered Solmaris, a new god, or Nocthra, Gary chose a
+new god, one trying to get into Solmaris's good graces.
+
+**What follows is Claude's design of that god, for Gary's yes or changes.**
+Nothing of it is said in the game yet, and the name is a proposal.
+
+- **Name and title (proposed): Vharos, the Upturned Crown.** (Or Sereth, or
+  Ulvane; or Gary's own. "Hollow" was avoided: Bram is Bram Holloway.) He or
+  she: Gary's to say. Neither the name nor the title is in the game: the
+  hooded figure's cards carry the sign alone.
+- **Element: Void.** The one divine element with no god (Lore: Radiant,
+  Umbral, Astral, Void; the cards' art key gives Void as black with a
+  crimson rim), and Astral's opposite: so the two gods pulling at the child
+  are each other's weakness, Kaethis (Astral, fate, wanting him a champion)
+  and this one (Void, wanting him gone). The hood with nothing in it is a
+  Void thing already.
+- **No Seat and no bloc.** That's the want: a place at the Sovereign's side,
+  and a Seat with it, when she wins the Turning again. Solmaris sits on the
+  throne this Age, her first, and means to have the next.
+- **Why the child.** The Last Seal is the one thing Solmaris fears: in
+  Chapter 1 she calls it "something I have spent two thousand years making
+  sure nobody found". When the sky tore twenty years ago, this god sent his
+  collector for the child whose death was already written, to lay at her
+  feet: a gift nobody asked for. "The child is owed." is a collector's line,
+  and a courtier's.
+- **The sign, as it is on the cards:** a crown turned upside down, its
+  points hanging, held up like a bowl under a small ring: a crown offered up
+  to the sun above it. The sign of one who would kneel, and wants to be seen
+  kneeling.
+- **The hooded figure owes him**, and works the debt off as his collector
+  (Gary, 30 November: one who owes a debt and is working for a god).
+- **Bram (Claude's reading, for Gary to confirm).** With the Last Page Bram
+  put his name where the child's was, so the death the collector came for
+  became Bram's, owed to the same god. Twenty years later, at the end of
+  Solmaris's Age, it falls due ("this debt came due"), and the same collector
+  comes for it.
+
+**For Gary to say:** the name; he or she; whether Solmaris knows. Claude's
+suggestion: she doesn't, and never asked. It keeps her offer in Chapter 1
+sincere, and when the player learns of it, the gift is the god's shame, not
+hers; and it gives Solmaris a reason, late on, to turn on the one who did it
+in her name.
+
 ## Still for Gary to say
 
 - **When Bram dies.** Claude's suggestion: the end of Part 2, just before the
@@ -304,10 +351,10 @@ is owed.`
 - **Whether the hooded figure has a name or a face** when it comes back; what
   it owes; and whether it was anyone to Bram. (It serves another god, not
   Kaethis: Gary, 30 November.)
-- **Which god the hooded figure works for** (the one trying to stop the
-  child being a champion), and **whether that is the god Bram tied himself
-  to** with the Last Page. And, if it's ever wanted, what he owed from his
-  previous life.
+- **The hooded figure's god's name** (a new god, trying to get into
+  Solmaris's good graces: Gary, 2 December; Claude's design above), and
+  **whether that is the god Bram tied himself to** with the Last Page. And,
+  if it's ever wanted, what he owed from his previous life.
 - **Whose champion Kaethis means him to be.** The 6 November note has her
   belonging to no side and wanting no Throne.
 - **Where the reveal comes**, and who tells it: Bram himself in his last

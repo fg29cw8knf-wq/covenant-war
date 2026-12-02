@@ -630,7 +630,12 @@ static func _oath(w: World, at: Vector3) -> void:
 	var ring := _ring(w, at, 2.2)
 	var m: StandardMaterial3D = ring.material_override
 	var l: OmniLight3D = ring.get_child(0)
-	Cine.shot(w, at + Vector3(0, 9.0, 7.0), at, 50.0)
+	# (2 December, Gary's "3 yes": from 9 m up, the treetops hid two thirds
+	# of the picture; now under the trees, back down the road the way Bram
+	# and the hero came, below the boughs (up the road past Dask, or higher,
+	# or to either side, the leaves hang into it), the whole ring and the
+	# three of them in it)
+	Cine.shot(w, at + Vector3(0.3, 1.8, -7.4), at + Vector3(0.0, 0.6, 0), 50.0)
 	var tw := w.create_tween()
 	tw.tween_property(ring, "scale", Vector3.ONE * 0.8, 1.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await tw.finished

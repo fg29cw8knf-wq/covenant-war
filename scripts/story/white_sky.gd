@@ -11780,14 +11780,14 @@ static func sigil_card(col: Color, face := "") -> MeshInstance3D:
 
 
 ## (2 December, Gary's "4 yes" to "a sign of the hooded figure's master on
-## its cards, with nothing said about it until that god is met".) Whose
-## servant it is hasn't been decided: Gary's note of 30 November is only that
-## it "works for another god who is trying to stop the child being able to
-## be a champion". So the mark names nobody: a crown turned upside down, its
-## three points hanging from a bar, a small ring above it (the throne kept
-## from a new champion), burned dark into each card of its fan (the card
-## shader's mark_k: Hunter.raise_cards). When Gary says whose god it is,
-## this becomes that god's sign wherever that god is shown. MASTER_MARK: its
+## its cards, with nothing said about it until that god is met".) Its god,
+## Gary, 2 December, evening: a new one, "trying to get in Solmaris good
+## graces" (docs/script/bram_debt.md: Claude's design, Vharos, the Upturned
+## Crown, of the Void, the name proposed). The mark names nobody: a crown
+## turned upside down, its three points hanging from a bar, a small ring
+## above it (a crown offered up to the sun), burned dark into each card of
+## its fan (the card shader's mark_k: Hunter.raise_cards); it's that god's
+## sign wherever that god is shown. MASTER_MARK: its
 ## strokes in a box one by one (y up), straight lines.
 ## (Looked at close: three points hanging from a bar read as a letter W.
 ## Now a crown's band, two lines and its ends, the points hanging from its

@@ -4515,6 +4515,33 @@ six minutes, not hours. (`godot --script` leaves the autoloads out, so a
 script run that way sees every `static var` at its type's default, `false`
 for `Figure3D.wrist_natural`; the new peek is a scene for that reason.)
 
+### Gary's answers of 2 December, 17:26 (the hooded figure's god, Ashford burning, Dask's oath)
+
+"1 new god - who is trying to get in Solmaris good graces 2 ashford does burn
+now when the sky breaks open which youll see once i finish the video 3 yes 4
+not yet 5 not yet".
+
+- **1. A new god** serves as the hooded figure's master: one trying to get
+  into Solmaris's good graces. Claude's design, for Gary's yes, is in
+  `docs/script/bram_debt.md` ("The hooded figure's god") and the writers'
+  notes: **Vharos, the Upturned Crown** (the name proposed), of the Void (the
+  one divine element with no god, and Astral's opposite: Kaethis's), with no
+  Seat and no bloc, who sent his collector for the child as a gift for
+  Solmaris. The mark on the hunter's cards is his sign (`WhiteSky.master_mark`:
+  only its comment changed). Like Kaethis before Gary's yes, he isn't in
+  `Lore.GODS` yet.
+- **2. Ashford burns** when the sky breaks open at midnight, in Gary's film
+  of it, still to come; Solmaris's "I watched your village burn" stands (the
+  note below that called it a mismatch was wrong). The script says so; the
+  game is unchanged until the film comes.
+- **3. Dask's oath on the road** (`Thornwood._oath`): from under the
+  boughs, back down the road the way Bram and the hero came (1.8 m up, 7.4 m
+  off), not 9 m up in the canopy, where the leaves hid two thirds of the
+  picture. (Up the road past Dask, and higher or to either side, the boughs
+  hang into it: tried and looked at in the road's strips.)
+- 4 and 5 (the side stories played misbehaving, Chapter 1's strips): not
+  yet.
+
 ### Gary's 0622, and his "2 yes 3 yes" (Chapter 1 played misbehaving, every Prologue cutscene read as strips; 2 December, evening)
 
 Gary, 15:23: "2 yes 3 yes 4 did we not decide what god was against if not

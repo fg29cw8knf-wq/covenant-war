@@ -148,9 +148,9 @@ pair after another. The hunter lifts its other hand. Cards rise out of the snow
 round it, white, and on each one a mark of its master: a crown turned upside
 down, its three points hanging from its band, a ring above it **(new, 2
 December; Gary's "4 yes" to "a symbol of the hooded figure's master on its
-cards, with nothing said about it until that god appears". Whose god it is
-isn't decided yet: when it is, this is that god's sign. Nothing is said of it
-here)**. Bram squares to it and his own come up in answer, a fan of gold
+cards, with nothing said about it until that god appears". The god: a new
+one, trying to get into Solmaris's good graces (Gary, 2 December, evening);
+its name, proposed, is in the writers' notes. Nothing is said of it here)**. Bram squares to it and his own come up in answer, a fan of gold
 light by his free hand. A Circle of light draws itself in the snow and the glass
 between them, round from his feet until it closes under the rim.)_
 
@@ -926,7 +926,10 @@ mid-air. The village goes dead silent.)_
 _(With a deafening, glass-shattering crack, the sky tears open. A violent,
 blindingly pure white light bleeds down from the Empyrean, turning the midnight
 green as stark and pale as bone. The earth bucks violently. The shockwave
-shatters the merchant carts lining the green.)_
+shatters the merchant carts lining the green.)_ **(2 December, Gary: "ashford
+does burn now when the sky breaks open": Ashford burns here, in his film of
+the moment, still being made. So Solmaris's "I watched your village burn" in
+Chapter 1 stands.)**
 
 **[OBJECTIVE]** The ground is buckling. Find Corin.
 
@@ -1604,7 +1607,15 @@ snow are Kaethis's top tier, and his Summon is **Orlanthe, the Last Page**. The
 faceless hunter is **not** Kaethis's (until 30 November this note said it was):
 it works for another god, who is trying to stop the child being able to be a
 champion, where Kaethis is trying to make sure he becomes one (Gary, 30
-November). Which god stays unsaid until much later. His
+November). Which god stays unsaid until much later. **2 December, Gary: a
+new god, one trying to get into Solmaris's good graces.** Claude's design,
+for his yes (`docs/script/bram_debt.md`): **Vharos, the Upturned Crown**
+(name proposed), the god of the Void, the one divine element with no god and
+Kaethis's Astral's opposite; no Seat and no bloc, and wanting a place at the
+Sovereign's side; who sent his collector for the child whose death was
+written, as a gift for Solmaris, who fears the Last Seal above anything. The
+mark on the hunter's cards is his: a crown turned over and held up under a
+small ring, a crown offered to the sun. His
 "visions from an old master" are Kaethis's. The lore rule stands: who it is
 comes out much later. (Until 6 November this note said the god didn't exist yet
 and that Bram called down Grondmaw.) **30 November, Gary:** those years with
@@ -1976,4 +1987,18 @@ His yeses to the review (afternoon, "1 yes 2 yes 3yes 4 yes"):
 - **A mark of the hooded figure's master on its cards**: an upside-down crown,
   its three points hanging from its band with jewels on their tips, a small
   ring above. Nothing is said of it. Whose god it is is still Gary's to say.
+
+His answers that evening ("1 new god - who is trying to get in Solmaris good
+graces 2 ashford does burn now when the sky breaks open which youll see once
+i finish the video 3 yes"):
+
+- **The hooded figure's god is a new god**, trying to get into Solmaris's
+  good graces. Claude's design, for his yes: Vharos, the Upturned Crown, of
+  the Void (writers' notes above; `docs/script/bram_debt.md`). Nothing is
+  said in the game.
+- **Ashford burns when the sky breaks open** at midnight, in Gary's film of
+  it, still being made. Solmaris's "I watched your village burn" stands.
+- **Dask's oath on the road** is shot from under the trees, not 9 m up in
+  them.
+- His recording of Morrowen's errand line (0622) is in the game.
 
