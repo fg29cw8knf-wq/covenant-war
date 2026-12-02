@@ -785,9 +785,12 @@ func _third_pass(skipped: bool) -> bool:
 				str(m.page_called), str(m.page_arrived), str(m.page_blown), str(m.page_stood)])
 		if not _duel_only:
 			# (30 November, night: Morrowen's line over the walk in, 0621)
-			print("white_sky_test: Morrowen's line over the walk in (\"%s\"): said %s" % [WhiteSky.SENT_SAY, str(m.sent_said)])
+			print("white_sky_test: Morrowen's line over the walk in (\"%s\"): said %s, in her own voice %s (%.2f s)" % [WhiteSky.SENT_SAY, str(m.sent_said), str(m.sent_voice > 0.0), m.sent_voice])
 			if not m.sent_said:
 				fails.append("Morrowen's line over the walk in wasn't said")
+			# (its recording came in on 2 December: Gary's 0621)
+			if m.sent_said and not _skip and m.sent_voice <= 0.0:
+				fails.append("Morrowen's line over the walk in was shown but its recording wasn't played")
 			# (1 December, Gary's "1 yes 2 yes 3 yes": the sky tears at a place
 			# on the walk, so the hooded figure is glimpsed however he walks;
 			# he turns his hand over and looks at the mark; his mark answers

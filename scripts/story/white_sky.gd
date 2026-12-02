@@ -183,13 +183,17 @@ const BEAT_LINES := {
 ## the crater without the glimpse (walked there from the first second), it's
 ## said over the first sight of the bowl. Two plain strings, as CLAIM's
 ## are, for the same reason: tools/vo_sheet.py lists it at the end (LATE),
-## 0621. Without a recording it's up for its reading time.
+## 0621. Without a recording it's up for its reading time. (2 December: his
+## recording is in, 5.5 s, "He had been sent for what fell that night." and,
+## after a second's pause, "He was not the only one sent.")
 const SENT_WHO := "morrowen"
 const SENT_SAY := "He had been sent for what fell that night. He was not the only one sent."
 const SENT_AFTER := 1.9
 const SENT_STAY_MAX := 3.2
-## (the tests: it was said; and while it's being said)
+## (the tests: it was said, how long its recording played (0 with none);
+## and while it's being said)
 var sent_said := false
+var sent_voice := 0.0
 var _sent_on := false
 ## (1 December: the sky can tear, and the figure be seen, while her first
 ## line is still being said. This one waits for that one's end and a breath
@@ -671,19 +675,20 @@ func _say_sent() -> void:
 	line["who"] = SENT_WHO
 	line["say"] = SENT_SAY
 	_sent_saying = true
-	await _say_passing(line)
+	sent_voice = await _say_passing(line)
 	_sent_saying = false
 	_sent_on = false
 
 
 ## A line said over the walk that neither waits for a tap nor takes one
 ## (CineOverlay.say_over): up for its recording's length, or with none for
-## its reading time (`brisk`: a shorter one), and gone by itself. A press on
+## its reading time (`brisk`: a shorter one), and gone by itself (returns
+## its recording's length, 0 with none). A press on
 ## the screen while it's up is the walk's (_say's line would be tapped past
 ## by it).
-func _say_passing(line: Dictionary, brisk := false) -> void:
+func _say_passing(line: Dictionary, brisk := false) -> float:
 	if _skipping:
-		return
+		return 0.0
 	var who := String(line.who)
 	var host: Node = w if w != null else self
 	var secs := VoiceLines.play(host, who, String(line.say), String(line.get("vo", "")))
@@ -696,6 +701,7 @@ func _say_passing(line: Dictionary, brisk := false) -> void:
 	_mouth(who, secs, text)
 	await _ov.say_over(nm, text, secs if secs > 0.0 else read)
 	_mouth(who, 0.0, "")
+	return maxf(secs, 0.0)
 
 
 ## What the tear first brings, drawn once under the caption's black and
@@ -3282,9 +3288,12 @@ var end_music := false
 const END_MUSIC_IN := 0.6
 ## (30 November, night: Gary's yes to a piece of about twelve seconds for the
 ## quiet after) his music from the book shutting, through her going and the
-## white, into first light (`white_sky_after`, when he's made it: nothing
-## until then; the tests read that it was begun). white_sky_end has died
-## away a second and more before.
+## white, into first light (`white_sky_after`; the tests read that it was
+## begun). white_sky_end has died away a second and more before. (2
+## December: his piece is in, cut to 15 s from the 98.6 s he made: a deep
+## bell on D ringing away under her going and the white, a low D held, five
+## high notes falling as the picture clears on his hand and the page, and
+## gone to silence as the walk becomes his.)
 var after_music := false
 
 

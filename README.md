@@ -4145,10 +4145,12 @@ him (a recording of the line, and the music).
   (`_glimpse_pace`: his pace towards the crater eases to nothing over the
   last 2.5 m before it; any other way, his own pace). If he got to the
   crater without the glimpse, it's said over the first sight of the bowl.
+  (Its recording came in on 2 December: see "Gary's two files of 2
+  December" below.)
 - **Music for the quiet after** (`after_music`): `Music.stinger(
-  "white_sky_after", false)` at the book's shutting. Nothing until Gary has
-  made it (about 12 s; its prompt is on Still to Make): it then plays
-  through her going and the white into first light.
+  "white_sky_after", false)` at the book's shutting. Nothing until Gary had
+  made it (about 12 s; its prompt was on Still to Make): it plays through
+  her going and the white into first light. (In since 2 December: below.)
 
 `tests/white_sky_test.gd` checks: the Last Page signed by being held, a page
 came down and lies in the snow, the mark is on his hand, her line was said
@@ -4221,6 +4223,71 @@ the chest twenty years on, wasn't taken.)
 `tests/white_sky_test.gd` checks all three (stills `tear_*`, `dawn_*`,
 `answer_*`); `tests/white_sky_look.tscn -- <dir> first` and `... out` draw
 first light and the last picture.
+
+### Gary's two files of 2 December (Morrowen's 0621, and his music for the quiet after)
+
+Gary, 2 December, 00:46: two uploads with no words, the two things of his
+left on Still to Make for the Night of the White Sky (he had ticked both).
+
+- **Morrowen's line over the walk in, 0621** (`3623f822-0621.mp3`, 5.7 s,
+  mono, 44.1 kHz; kept as `assets/audio/source/vo/0621.mp3`, the hex at
+  the front of his file's name taken off first, as for 0620). Whisper
+  (`faster-whisper`, small.en; pip, its model from Hugging Face) heard every
+  word right: "He had been sent for what fell that night." 0.00 to 2.46 s,
+  a pause of a second, "He was not the only one sent." 3.50 to 5.38 s: the
+  pause his script's "[a pause; lower, a warning]" asked for. It came in
+  quiet (about -30 LUFS): `vo_master.py --lines` lifted it 14.4 dB to
+  -16.3 LUFS, -1.9 dBTP, as her other lines (-16.0 to -16.8); the room
+  under the pause comes up to about -40 dB with it, as in two of her
+  others, and the storm's wind is over it there. 5.51 s once trimmed
+  (`assets/audio/vo/ashford/morrowen/ced0a123.ogg`); its reading time
+  without it was 5.7 s, so nothing round it moves: said 1.9 s after the
+  figure begins to form, its last word ends 7.4 s in and the line is up to
+  7.8 s (`VoiceLines.TAIL`), inside the figure's longest stay
+  (`GLIMPSE_FORM + GLIMPSE_HOLD + SENT_STAY_MAX`, 8.0 s), and the music's
+  dip under the glimpse (9.6 s from the hush) covers it. `_say_passing`
+  now returns its recording's length, kept as `sent_voice`, and the test
+  fails if her words are shown without her voice (as `claim_voice` for
+  0620). The voice sheet marks 0621 recorded (`tools/vo_sheet.py`).
+- **His music for the quiet after, `white_sky_after`** (his
+  `22bb30b4-white_sky_after.mp3`, 98.6 s, 48 kHz stereo, kept whole as
+  `assets/audio/source/white_sky_after.mp3`; the game's cut is
+  `assets/audio/music/white_sky_after.ogg`). AI Music Lab made seven
+  phrases of 10 to 20 s, each opening on a deep stroke on D; nobody here
+  can hear it, so each was read by its notes (the strongest peaks of each
+  second) and its level band by band. The cut is his second phrase, 11.955
+  to 27.0 s: 15.0 s, a quarter-second's swell into a deep bell-like stroke
+  on D (D2 with its own A and D above: the open fifth), ringing away under
+  her going and the white; the low D held under it; then five high struck
+  notes, D5, A5, B-flat5 (the step up), G5, E5 (falling back), 7.5 to
+  12.4 s in, which is when the white clears on his hand turning over and
+  the picture goes down to the page; then a cosine fade from 13.2 s to
+  silence at 15.0 s as the walk becomes his (the phrase after it begins at
+  27.05 s, so the cut ends before it). Left at his level (-16.3 LUFS, peak
+  -3.4 dBFS; `white_sky_end`, the climax before it, is -12.4): it's the
+  quiet after. Ogg Vorbis q6, 44.1 kHz, as `sfx_master.py --music` makes.
+  Not his last phrase (88 to 98.6 s, the piece's own ending into silence),
+  though it ends on the open fifth by itself: its stroke is nearly all
+  under 100 Hz (a sub-bass cluster), which a phone's speaker hardly gives,
+  and it has no high notes.
+  - **How it falls on the scene** (from the book's shutting, by the
+    constants): her going ends 3.4 s in (`END_SHUT`, `END_RISE`,
+    `END_AFTER`), the white is whole at 4.9 s, the walk out begins under it
+    at 5.2 s and it clears by 7.2 s (`OUT_WHITE`), his hand is up and
+    turned by 7.2 s and held to 8.9 s, the picture is on the page to 11.7 s
+    and back with him by 13.8 s. `Music.stop` at the white leaves a piece
+    playing alone; the next `Music.play` fades it out (`_solo_out`), so a
+    man who walks straight out to the end of the walk only shortens its
+    tail.
+  - **What was run** (this session had no import cache, and a whole import
+    here goes at about 7 files a minute: hours for the textures and
+    models): the three new files imported on their own in a copy of
+    `project.godot`, Godot 4.7.2 (their `.import` files are those);
+    `white_sky.gd` and `white_sky_test.gd` compiled with the game's
+    autoloads; `Music.has("white_sky_after")` true and its stream 15.04 s;
+    `VoiceLines.file_for` finds `ced0a123.ogg` for `SENT_SAY` and `play`
+    gives 5.86 s. The night's play-through (`tests/white_sky_test`) wasn't
+    run: run it where the import cache is.
 
 ### The Veilfox's veils are heard (29 November)
 
