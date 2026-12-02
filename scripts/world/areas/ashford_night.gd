@@ -1681,6 +1681,18 @@ static var interest_here := true
 static var interest_said := false
 const INTEREST_BEFORE := 0.6
 const INTEREST_AFTER := 1.0
+## Where the picture looks at him from (2 December, later: its first place,
+## fixed behind Nell, had a villager's arm filling a third of the frame).
+## Low, this far from him, on the first bearing round him, starting past
+## Nell's shoulder, whose line to him passes nobody standing (or a house)
+## by less than INTEREST_CLEAR, and that's INTEREST_NELL from Nell herself.
+const INTEREST_CAM_D := 3.8
+const INTEREST_CAM_H := 1.3
+const INTEREST_CLEAR := 0.55
+const INTEREST_NELL := 1.5
+const INTEREST_BEARINGS := [20.0, -20.0, 45.0, -45.0, 0.0, 70.0, -70.0, 100.0, -100.0, 135.0, -135.0, 180.0]
+static var interest_cam := Vector3.ZERO   # (the tests': where it looked from,
+static var interest_gap := -1.0           # and how near anyone stood to its line to him, m)
 
 static func _tam_paid(w: World, tam_at: Vector3) -> void:
 	if not interest_here:
@@ -1690,16 +1702,63 @@ static func _tam_paid(w: World, tam_at: Vector3) -> void:
 	var to_t := tam_at - np
 	to_t.y = 0.0
 	to_t = to_t.normalized() if to_t.length() > 0.01 else Vector3.FORWARD
-	var rt := to_t.cross(Vector3.UP)
-	# (low and a little back, past Nell's shoulder to him on the grass, the
-	# picture creeping in slowly while she speaks)
-	var from := np - to_t * 2.6 + rt * 1.6 + Vector3(0, 1.0, 0)
-	var look := tam_at + Vector3(0, 0.25, 0)
+	# (low, past Nell's shoulder to him on the grass if that's clear, the
+	# picture creeping in slowly while she speaks; on the middle of him as he
+	# lies, where he stood to his head, so all of him is in it)
+	var hd := Cine.head(w, "tam")
+	var mid := tam_at
+	if hd != Vector3.ZERO and Vector2(hd.x - tam_at.x, hd.z - tam_at.z).length() < 2.5:
+		mid = tam_at.lerp(Vector3(hd.x, tam_at.y, hd.z), 0.5)
+	var from := _tam_cam(w, mid, np, to_t)
+	interest_cam = from
+	var look := mid - Vector3(0, 0.3, 0)   # (him a little above the words)
 	Cine.drift_tween(w, from, from.lerp(look, 0.18), look, look, 7.5, 30.0)
 	await Cine.wait(w, INTEREST_BEFORE)
 	interest_said = true
 	await Cine.say(w, "morrowen", String(WhiteSky.DEBT_INTEREST.say))
 	await Cine.wait(w, INTEREST_AFTER)
+
+
+## The first of INTEREST_BEARINGS (degrees round Tam from the side Nell
+## kneels on) with a clear line to him; the first of them if none is.
+static func _tam_cam(w: World, tam_at: Vector3, np: Vector3, to_t: Vector3) -> Vector3:
+	var t2 := Vector2(tam_at.x, tam_at.z)
+	var n2 := Vector2(np.x, np.z)
+	var ppl: Array = []
+	for p in Cine.people(w):
+		var c: Vector2 = p[0]
+		# (Tam himself, lying there, and Nell, judged by her own distance)
+		if c.distance_to(t2) < 1.1 or c.distance_to(n2) < 0.25:
+			continue
+		ppl.append(p)
+	var things := Cine.blockers(w)
+	var first := Vector3.ZERO
+	for deg in INTEREST_BEARINGS:
+		var d := (-to_t).rotated(Vector3.UP, deg_to_rad(float(deg)))
+		var cam := tam_at + d * INTEREST_CAM_D + Vector3(0, INTEREST_CAM_H, 0)
+		if first == Vector3.ZERO:
+			first = cam
+		var c2 := Vector2(cam.x, cam.z)
+		if c2.distance_to(n2) < INTEREST_NELL:
+			continue
+		if Cine._crossings(ppl, c2, t2, INTEREST_CLEAR, false, false) > 0:
+			continue
+		if Cine._crossings(things, c2, t2, 0.25, false, false) > 0:
+			continue
+		interest_gap = _nearest_to(ppl, c2, t2)
+		return cam
+	interest_gap = _nearest_to(ppl, Vector2(first.x, first.z), t2)
+	return first
+
+
+static func _nearest_to(ppl: Array, a: Vector2, b: Vector2) -> float:
+	var best := 99.0
+	var ab := b - a
+	for p in ppl:
+		var o: Vector2 = p[0]
+		var t := clampf((o - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+		best = minf(best, (a + ab * t).distance_to(o))
+	return best
 
 
 ## Tam's duel as Gary's own film (StoryFilm "tams_hand": the duel, his fall,

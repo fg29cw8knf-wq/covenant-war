@@ -4583,6 +4583,15 @@ look at; nothing was changed for them.
   "Twenty years later...". `vo_sheet.py`'s new `MOVED` notes where 0005 is
   said now. Tried and dropped: cutting "But" off the recording (cuts at
   0.225, 0.235 and 0.245 s all left "But a" or "The borrowed").
+  **The shot over him, mended the same afternoon**: the strips of the
+  Reckoning showed its first place (fixed, behind Nell) with a villager's
+  bare arm filling a third of the frame. `_tam_cam` now takes the first
+  bearing round Tam (`INTEREST_BEARINGS`, from Nell's side) whose line to
+  the middle of him (where he stood to his head, `Cine.head`) passes nobody
+  standing by less than 0.55 m (`INTEREST_CLEAR`) and no house, 3.8 m off
+  and 1.3 m up, 1.5 m clear of Nell; it looks a little below his middle so
+  his face sits above the words. `film_test` prints where it looked from
+  and the nearest anyone stood to its line (1.07 m in the Reckoning).
 - **4. The master's mark on the hunter's cards** (`WhiteSky.master_mark`,
   `MASTER_MARK`, `MASTER_JEWELS`, `MASTER_RING`; `mark_hunter_cards`): an
   upside-down crown, its band at the top and three points hanging from it

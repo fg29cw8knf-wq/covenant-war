@@ -292,6 +292,7 @@ func _process(_d: float) -> void:
 			# AshfordNight._tam_paid)
 			if _start_part.begins_with("reckoning"):
 				print("FILM: Morrowen's \"%s\" said over Tam: %s" % [String(WhiteSky.DEBT_INTEREST.say), str(AshfordNight.interest_said)])
+				print("FILM: the shot over Tam from %s, the nearest anyone stood to its line %.2f m" % [str(AshfordNight.interest_cam), AshfordNight.interest_gap])
 			await _shot("end")
 			get_tree().quit()
 
