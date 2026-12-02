@@ -4329,6 +4329,28 @@ autoloads; `Music.stinger_left` is -1 before a piece and for another one,
 and the motif plays (7.41 s). Not the night's play-through (no import
 cache: see above).
 
+### Gary's "4 yes" of 2 December (Bram's five notes as the hero wakes)
+
+Gary, 2 December, 01:19, to the suggestion made after the two yeses: "The
+five notes a third time, very faintly, when the boy wakes in the attic
+twenty years on with his own mark."
+
+- As the hero's hand comes to his neck where the mark was
+  (`AshfordP1._hand_to_neck`, `NECK_MOTIF_AT` 0.8 of its 0.7 s up), the same
+  `white_sky_motif` that played as Bram's mark answered the child's, very
+  faint: `Music.faint` (new) plays a piece on its own player, `under_db`
+  (3 dB) under the music's level, and dips the music `dip_db` (6 dB) for its
+  length; it takes nothing from a stinger and makes no music make way. The
+  file is already soft (-26 LUFS against the music's -12 to -16). By then
+  the child's tune of the waking (6.7 s, from the first picture of the mark)
+  is all but over and the attic's music has come up under the drawing back
+  (`Music.play(w.music, 5.0)` at `MARK_WAKE_HOLD`).
+- `AshfordP1.neck_motif` counts it; `tests/mark_wake_test` prints it and
+  fails if the hand went to his neck with the motif there and it wasn't
+  begun. Run here: the scripts compile; `Music.faint` over `menu_theme`
+  plays at the level less 3 dB and the music went down 6 dB under it. Not
+  the attic's play-through (no import cache).
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

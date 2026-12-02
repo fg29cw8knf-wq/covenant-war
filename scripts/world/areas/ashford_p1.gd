@@ -1847,6 +1847,16 @@ const NECK_HAND_ELBOW := Vector2(0.24, 0.1)
 ## How much higher than the mark the hand rests (m, straight up).
 const NECK_HAND_UP_BY := 0.04
 static var hand_to_neck := 0
+## (2 December, Gary's "4 yes") Bram's five notes from the Night of the White
+## Sky (WhiteSky.MOTIF, the same notes that played as his mark answered the
+## child's), very faint over the attic's music as the hero's hand comes to
+## his neck where the mark was: the night and the morning twenty years on
+## joined. Begun as the hand gets there (NECK_MOTIF_AT of its way up), the
+## child's tune at the waking all but over by then; Music.faint lays it
+## under the music and dips the music a little for its 7.4 s. How many
+## times it was begun (the tests read it).
+const NECK_MOTIF_AT := 0.8
+static var neck_motif := 0
 ## (false: the blanket left lying as it was, as before 16 November; the tests' before)
 static var lift_blanket := true
 
@@ -1890,6 +1900,9 @@ static func _hand_to_neck(w: World, fig: Figure3D) -> void:
 	if lift_blanket and bl is MeshInstance3D and (bl as MeshInstance3D).has_meta("rows") and BlanketTent.on(bl) == null:
 		BlanketTent.start(bl, fig, "left")
 	fig.reach(t, null, NECK_HAND_UP)
+	w.get_tree().create_timer(NECK_HAND_UP * NECK_MOTIF_AT, false).timeout.connect(func() -> void:
+		if is_instance_valid(w) and w.is_inside_tree() and Music.faint(WhiteSky.MOTIF):
+			neck_motif += 1)
 	await Cine.wait(w, NECK_HAND_UP + NECK_HAND_HOLD)
 	fig.reach(null, null, NECK_HAND_DOWN)
 	await Cine.wait(w, NECK_HAND_DOWN)

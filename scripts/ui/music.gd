@@ -49,6 +49,8 @@ var _players: Array[AudioStreamPlayer] = []
 var _names := ["", ""]          # which track each player holds
 var _active := 0
 var _sting: AudioStreamPlayer
+## A piece laid very quietly over the music (faint): its own player.
+var _faint: AudioStreamPlayer
 var _duel_i := 0
 ## One fade a player (11 November, Gary: "After first battle with Corin we
 ## have 2 different music playing at same time"): every fade, dip and stop of
@@ -308,6 +310,27 @@ func stinger(track: String, duck: bool = true) -> bool:
 	_sting_solo = not duck
 	if duck and _players[_active].playing:
 		_dip(_active, 14.0, s.get_length())
+	return true
+
+
+## A short piece laid very quietly over whatever music is playing, `under_db`
+## under the music's own level, the music dipped `dip_db` while it sounds
+## (2 December, Gary's "4 yes": Bram's five notes, faint, as the hero wakes
+## in the attic). Its own player: it takes nothing from a stinger and makes
+## no music make way. False when the file doesn't exist yet, and on the web.
+func faint(track: String, under_db: float = 3.0, dip_db: float = 6.0) -> bool:
+	if _web != null or not has(track):
+		return false
+	var s: AudioStream = load(path_for(track))
+	_set_loop(s, false)
+	if _faint == null:
+		_faint = AudioStreamPlayer.new()
+		add_child(_faint)
+	_faint.stream = s
+	_faint.volume_db = level_db() - under_db
+	_faint.play()
+	if dip_db > 0.0 and _players[_active].playing:
+		_dip(_active, dip_db, s.get_length())
 	return true
 
 

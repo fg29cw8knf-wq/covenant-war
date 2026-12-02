@@ -285,11 +285,15 @@ func _finish() -> void:
 	# (where the hand got to is seen in the stills, 7b and 7c: the bones read
 	# here are the clip's, before the arm's reach is put on them)
 	print("mark_wake_test: his hand to his neck where the mark was: %d time(s)" % AshfordP1.hand_to_neck)
+	# (2 December, Gary's "4 yes": Bram's five notes, faint, as it gets there)
+	print("mark_wake_test: Bram's five notes as his hand came to his neck: %d time(s) (white_sky_motif there: %s)" % [AshfordP1.neck_motif, str(Music.has(WhiteSky.MOTIF))])
 	# (19 November) how long the get-up clip took, its parts at their own pace
 	if _rise_from >= 0.0:
 		print("mark_wake_test: up out of bed (the clip) over %.1f s" % (_rise_to - _rise_from))
 	if AshfordP1.hand_to_neck != AshfordP1.mark_wakes:
 		fails.append("his hand didn't go to his neck as he woke on the mark")
+	if AshfordP1.hand_to_neck > 0 and Music.has(WhiteSky.MOTIF) and AshfordP1.neck_motif != AshfordP1.hand_to_neck:
+		fails.append("Bram's five notes weren't begun as his hand came to his neck")
 	# (16 November, Gary: "When player puts hand to neck in bed his hand goes
 	# through the bed") the blanket lifted over his arm while it's under it
 	print("mark_wake_test: the blanket lifted over his arm %s, at most %.1f cm" % [str(_tent_seen), _tent_most * 100.0])
