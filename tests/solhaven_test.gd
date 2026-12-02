@@ -31,6 +31,11 @@ var _last_line := ""
 var _chase_taps := 0
 var _crier_watched := false
 var _last_caption := ""
+## mischief (2 December, Gary's "2 yes" to running the mischief pass over
+## Chapter 1 too): before every talk and wherever the player is let go, a
+## round of tests/mischief.gd (stand still, walk at the people and things
+## near, off four ways), failing on what it finds.
+var _mis = null
 
 
 func _ready() -> void:
@@ -41,6 +46,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	out_dir = args[0] if args.size() > 0 else "user://"
 	_keys = "keys" in args
+	var mischief := "mischief" in args
 	var look := ""
 	for a in args:
 		if String(a).begins_with("choice="):
@@ -59,6 +65,13 @@ func _ready() -> void:
 	_skip_to(_from)
 	world = World.new().setup("solhaven", "gate")
 	add_child(world)
+	if mischief:
+		_mis = preload("res://tests/mischief.gd").new()
+		_mis.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_mis)
+		_mis.setup(world, func(ok: bool, what: String) -> void:
+			if not ok:
+				_check(false, "mischief: " + what))
 	await _frames(10)
 	await _shot("start")
 	await _play()
@@ -88,6 +101,8 @@ func _skip_to(part: String) -> void:
 func _play() -> void:
 	# the arrival plays by itself (C1, C2), then the square
 	await _until_free(9000)
+	# (not off four ways here: north is Wren's chase, which comes after the talks)
+	await _misbehave("the square, on arrival", false)
 	await _shot("square")
 	_check(Game.flag("c1_done") and Game.flag("c2_done"), "the gate and the wagon are done")
 	_check(Game.flag("beat_hale"), "Hale beaten")
@@ -142,6 +157,9 @@ func _play() -> void:
 		_check(String(Game.flag("crier_day", "")) != "", "Tamsin's crier heard out: a cache")
 	print("SOLHAVEN TEST: gate=%s favour=%s wren=%s lion=%d frames=%d lines=%d" % [Game.flag("gate_choice", ""), Game.flag("solmaris_favour", ""),
 		Game.flag("wren_joined", false), int(Game.v2.collection.get("sunmane_lion", 0)), _frame, _log.size()])
+	if _mis != null:
+		print("SOLHAVEN mischief: %d rounds, %d things walked at, %d problems" % [_mis.rounds, _mis.tries, _mis.problems])
+		_check(_mis.rounds > 0, "the mischief got its turn")
 	print("SOLHAVEN TEST: %s" % ("PASS" if _fails == 0 else "%d FAILED" % _fails))
 	get_tree().quit(0 if _fails == 0 else 1)
 
@@ -176,9 +194,30 @@ func _talk(id: String) -> void:
 		return
 	_teleport(n.body.global_position + Vector3(0.0, 0, 1.6))
 	await _frames(4)
+	if _mis != null:
+		await _misbehave("by " + id, Game.flag("c3_done"))
+		if not (n.body as Node3D).visible:
+			return
+		_teleport(n.body.global_position + Vector3(0.0, 0, 1.6))
+		await _frames(4)
 	await world._talk(n)
 	await _frames(4)
 	await _shot("talked_" + id)
+
+
+## A round of mischief where the player is (if asked for), then the story's
+## own way on: anything the round set going is waited out first.
+func _misbehave(where: String, away := true) -> void:
+	if _mis == null:
+		return
+	# (before Wren's chase: nothing past where the crowd thickens, north of the
+	# fountain, which sets the chase going ahead of the talks)
+	var keep := Callable()
+	if not Game.flag("c3_done"):
+		keep = func(p: Vector3) -> bool: return p.z > -6.0
+	await _mis.round(where, away, keep)
+	if world.busy or world.cine or String(Game.flag("sol_film", "")) != "" or world.has_node("Chase"):
+		await _until_free(12000)
 
 
 func _teleport(p: Vector3) -> void:

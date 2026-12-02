@@ -1067,7 +1067,10 @@ static func walk_room(w: World, room: Dictionary, cam_at: Vector3, done: Callabl
 	w.busy = true
 	w.cine = true
 	var pf = w.player_doll
-	var look := w.player.global_position + Vector3(0, 1.0, 0)
+	# (the room's "look_off": where the camera looks, from their feet; 1 m up
+	# unless the room says: the look back's, past his head down the hill)
+	var look_off: Vector3 = room.get("look_off", Vector3(0, 1.0, 0))
+	var look := w.player.global_position + look_off
 	while is_instance_valid(w) and w.is_inside_tree():
 		var dt := w.get_process_delta_time()
 		clock += dt
@@ -1148,7 +1151,7 @@ static func walk_room(w: World, room: Dictionary, cam_at: Vector3, done: Callabl
 			in_zone = here
 		# the camera stays up in its corner and turns to keep them in view
 		# (or, with "cam_follow", comes along behind them: the tunnel)
-		look = look.lerp(np + Vector3(0, 1.0, 0), minf(1.0, dt * 4.0))
+		look = look.lerp(np + look_off, minf(1.0, dt * 4.0))
 		var cam_want: Vector3 = (room.cam_follow as Callable).call(np) if room.has("cam_follow") else cam_at
 		w.cam.global_position = w.cam.global_position.lerp(cam_want, minf(1.0, dt * 3.0))
 		w.cam.look_at(look, Vector3.UP)

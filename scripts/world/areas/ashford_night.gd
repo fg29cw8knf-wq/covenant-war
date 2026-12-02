@@ -297,7 +297,9 @@ static func awakening(w: World) -> void:
 	await Cine.say(w, "player", "And last night... the sky tore open. I remember the cart, and then that light... what happened to me out there? What was that card?")
 	# Bram, from behind the player's shoulder, the window's grey light on him
 	bh2 = Cine.head(w, "bram")
-	var behind := w.player.global_position + (w.player.global_position - bp).normalized() * 0.5 + Vector3(0, 1.25, 0) - side * 0.3
+	# (2 December: 0.85 back, not 0.5: nearer, the lens was in the hero's
+	# hair, which showed as black strands down the left of the picture)
+	var behind := w.player.global_position + (w.player.global_position - bp).normalized() * 0.85 + Vector3(0, 1.32, 0) - side * 0.45
 	Cine.drift(w, behind, behind + (bp - w.player.global_position).normalized() * 0.15, bh2 + Vector3(0, -0.06, 0), bh2 + Vector3(0, -0.04, 0), 8.0, 34.0)
 	await Cine.say(w, "bram", "The inn was a lie. My name is a lie. But keeping you safe... that was the truest thing I've ever done.")
 	await Cine.say(w, "bram", "I can't tell you everything yet. I've seen too many kingdoms burn because of the powers I used to serve. I just wanted to stop. I wanted you to just be a boy.")
@@ -441,7 +443,17 @@ static func awakening(w: World) -> void:
 	var step := w.create_tween()
 	step.tween_property(bb, "global_position", bb.global_position + to_them * WIN_STEP, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var bh4 := Cine.head(w, "bram")
-	Cine.drift(w, bh4 + Vector3(1.0, -0.08, 0.9), bh4 + Vector3(0.85, -0.06, 0.78), (bh4 + Cine.head(w, "player")) * 0.5, (bh4 + Cine.head(w, "player")) * 0.5, 5.0, 38.0)
+	# (2 December: from beside the pair, square to the line between their
+	# faces, on the room's side, so both faces are seen; it was a fixed
+	# offset that could put the hero's head over Bram's face)
+	var ph4 := Cine.head(w, "player")
+	var mid4 := (bh4 + ph4) * 0.5
+	var perp := (ph4 - bh4)
+	perp.y = 0.0
+	perp = perp.normalized().cross(Vector3.UP)
+	if perp.dot(Vector3(1.0, 0.0, 0.9)) < 0.0:
+		perp = -perp
+	Cine.drift(w, mid4 + perp * 1.45 + Vector3(0, -0.05, 0), mid4 + perp * 1.3 + Vector3(0, -0.04, 0), mid4, mid4, 5.0, 38.0)
 	await Cine.wait(w, 0.45)
 	# (face to face, his right hand goes to their left shoulder)
 	var sh = w.area.call("_shoulder_point", w, "player", Vector3.INF, "left", "bram", "right")
@@ -2053,15 +2065,21 @@ static func look_back(w: World) -> void:
 	Cine.look(w, "player", VILLAGE_LOOK)
 	await Cine.wait(w, 0.9)
 	# over his shoulder: Ashford, still there
-	var over := start - to_v * 1.4 + Vector3(0, 1.75, 0) + to_v.cross(Vector3.UP) * 0.45
+	# (2 December: over his other shoulder, away from Bram, who stood beside
+	# the lens as a blur down the right of the picture: the cutscene strips)
+	var over := start - to_v * 1.4 + Vector3(0, 1.75, 0) - to_v.cross(Vector3.UP) * 0.45
 	Cine.shot(w, over, VILLAGE_LOOK, 38.0)
 	_bell_slow(w)
 	var crying := _nell_crying(w)
 	await Cine.wait(w, 4.0)
 	# his own: nothing says what to do
 	var ground := func(p: Vector3) -> float: return hill_ground(v, hill, p)
+	# (2 December: the camera on his head and down the hill past him while
+	# he has the walk; looking at his middle from just behind, his head was
+	# out of the top of the picture: the cutscene strips)
 	var hill_room := {"root": hill, "floor_y": start.y, "ground": ground,
-		"walk": Rect2(-3.0, -2.0, 6.0, 12.0), "blocks": hill.get_meta("solid", [])}
+		"walk": Rect2(-3.0, -2.0, 6.0, 12.0), "blocks": hill.get_meta("solid", []),
+		"look_off": Vector3(0, 1.2, 0) + to_v * 4.0}
 	AshfordP1.controls_on(w)
 	w.hud._menu_btn.visible = true
 	var t0 := [0.0]

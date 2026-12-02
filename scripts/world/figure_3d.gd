@@ -3356,7 +3356,10 @@ func _look_round(delta: float) -> void:
 		if who != null:
 			_look_at = who
 			_look_keep = LOOK_LINGER
-		elif _look_keep <= 0.0 or not _still_there(_look_at):
+		elif _look_keep <= 0.0 or not is_instance_valid(_look_at) or not _still_there(_look_at):
+			# (2 December: valid first: someone gone from the scene can't be
+			# handed to _still_there, which takes a Figure3D; the side
+			# stories' play-through showed the error)
 			_look_at = null
 	var on := _look_at != null and is_instance_valid(_look_at) and _free_to_look()
 	if on:

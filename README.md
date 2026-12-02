@@ -4515,6 +4515,68 @@ six minutes, not hours. (`godot --script` leaves the autoloads out, so a
 script run that way sees every `static var` at its type's default, `false`
 for `Figure3D.wrist_natural`; the new peek is a scene for that reason.)
 
+### Gary's 0622, and his "2 yes 3 yes" (Chapter 1 played misbehaving, every Prologue cutscene read as strips; 2 December, evening)
+
+Gary, 15:23: "2 yes 3 yes 4 did we not decide what god was against if not
+looking at the story which god would fit best one we have already or a new
+one we need to create?", and his recording of Morrowen's errand line.
+
+- **0622 in.** `1ca132d1-0622.mp3` (8.7 s; whisper hears the line word for
+  word), kept as `assets/audio/source/vo/0622.mp3`, levelled by
+  `vo_master.py --lines` into `assets/audio/vo/ashford/morrowen/35845bfc.ogg`
+  (+15.4 dB to -16.6 LUFS). Its `.import` is written by hand from a
+  sibling's (no import here: the cache has no `.md5` files, so an import
+  would redo everything; the builds import it themselves). `white_sky_test`:
+  said, in her own voice, 8.72 s. The sheet: 37 recorded, 585 to record.
+- **2. Chapter 1, misbehaving.** The round is its own node now,
+  `tests/mischief.gd` (loaded by path, no class name), for any
+  play-through: stand still, walk at the nearest people and solid things,
+  off four ways; fails on walking into someone or through anything solid,
+  or a body that stops at nothing; a film or talk set going ends the round
+  and the story is left to it. `solhaven_test.tscn -- <dir> mischief` plays
+  one on arrival and before every talk (before Wren's chase, nothing north
+  of the fountain, which would start the chase ahead of the talks): 14
+  rounds, 148 things walked at, PASS.
+  - **It found**: the player walked straight through the crowd round Fen
+    in the square (their middles 0.05 to 0.2 m apart). Solhaven's extras
+    were bare figures with nothing to stop the player. `SolhavenSide._extra`
+    now gives each one `AshfordLife.solid` (0.28 m, a child's 0.21), as
+    Ashford's extras have had since 8 November. Side stories
+    (`side_quests_test`) and the duels (`solhaven_duels_test`) still pass.
+  - And, from the side stories' run: `Figure3D._look_round` handed someone
+    already gone from the scene to `_still_there` (typed `Figure3D`: a
+    script error); now checked as valid first.
+- **3. Every Prologue cutscene as strips.** `film_test` with `<n> keys
+  only` (a still at every line and every 50 frames) for midnight, the
+  awakening, dawn, That Day, the Reckoning, the look back, the shelter, the
+  morning, the road and the ridge, then `tools/strips.py`; one at a time
+  (three at once ran this machine out of memory). Read through; mended:
+  - **Midnight**, Corin's shaking hands after "I'm all right": the shot was
+    set before his hands came up, on where his right hand hung: his hips,
+    no face. Now his face and hands, 2.1 m off, once the pose is in.
+  - **The awakening**, "The inn was a lie...": the lens was in the hero's
+    hair (black strands down the left); now 0.85 m behind him, not 0.5.
+    "We're out of time": his head was over Bram's face; now from beside
+    the pair, square to the line between their faces.
+  - **The look back**: while he has the walk, the camera looked at his
+    middle from just behind, so his head was out of the top. `walk_room`
+    takes a room's `look_off` now; the hill's looks past his head, 4 m down
+    the hill. And the shot over his shoulder is over his other one, away
+    from Bram, who stood beside the lens as a blur down the right.
+  - **The shelter**: as Bram sets out the four boxes (three lines) and on
+    "That one.", his head was out of the top; `_boxes_and_bram` frames his
+    face with the boxes.
+  - Left as they are, for Gary: as Dask's duel begins on the road the first
+    shot looks down through the treetops, which hide two thirds of it.
+
+**4, the god** (answered in the chat, nothing changed): not decided. 30
+November settled only that the hooded figure serves another god, one who
+wants the child stopped, and that which god stays unsaid until late.
+Claude's suggestion, for Gary's choice: Solmaris (her own lines in Chapter
+1 already give her the motive: "Something I have spent two thousand years
+making sure nobody found."), or a new god, the one she took the throne
+from.
+
 ### Gary's yeses of 2 December, afternoon (Bram's last errand, "It gathers interest" at Tam's fall, the master's mark, and the game playing itself)
 
 Gary, 13:47, to the six suggestions after his nine notes: "1 yes 2 yes 3yes

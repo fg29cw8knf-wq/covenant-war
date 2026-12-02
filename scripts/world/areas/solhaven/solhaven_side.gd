@@ -310,6 +310,10 @@ static func _extra(w: World, who: String, pos: Vector3, face_to = null, ambient 
 		b.add_child(d)
 		ex[who] = {"body": b, "doll": d}
 		w.set_meta("extras", ex)
+		# (2 December: the mischief pass over Chapter 1 walked the player
+		# straight through the crowd round Fen. A body the player can't walk
+		# through, as Ashford's extras have, a child's narrower)
+		AshfordLife.solid(w, who, AshfordLife.KID_BODY_R if String(p.look).begins_with("child") else AshfordLife.BODY_R)
 	var list: Array = w.get_meta("side_extras", []) if w.has_meta("side_extras") else []
 	if not ambient and not list.has(who):
 		list.append(who)

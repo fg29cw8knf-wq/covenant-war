@@ -3471,11 +3471,18 @@ static func _the_heave(w: World) -> void:
 	# he isn't: he can hardly stand on it, and his hands are shaking
 	if cf is Figure3D:
 		(cf as Figure3D).pose("play_card", 0.3, 0.4)
+	# (2 December: his hands and his face together, his hands where the pose
+	# has brought them up. It was close on where his right hand hung before
+	# the pose, which framed his hips with no face in it: the cutscene strips)
+	await Cine.wait(w, 0.35)
 	var hands: Vector3 = (cf as Figure3D).bone_pos("RightHand") if cf is Figure3D else corin.global_position + Vector3(0, 1.0, 0)
+	var face := Cine.head(w, "corin")
+	var look := hands.lerp(face, 0.55)
 	var cdir := corin.global_position.direction_to(w.player.global_position)
 	cdir.y = 0.0
-	Cine.shot(w, hands + cdir * 1.1 + cdir.cross(Vector3.UP) * 0.5 + Vector3(0, 0.25, 0), hands + Vector3(0, -0.05, 0), 30.0)
-	await _tremble(w, "corin", 1.8, 0.02)
+	cdir = cdir.normalized()
+	Cine.shot(w, look + cdir * 2.1 + cdir.cross(Vector3.UP) * 0.6 + Vector3(0, 0.1, 0), look, 30.0)
+	await _tremble(w, "corin", 1.5, 0.02)
 	if cf is Figure3D:
 		(cf as Figure3D).release(0.4)
 	# Bram is across the green, in the crowd (he comes through it to the player

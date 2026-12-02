@@ -481,6 +481,9 @@ static func night(w: World) -> void:
 	# four worn deck-boxes out of his coat, onto the table
 	var ids: Array = DuelCards.DECKS.keys()
 	var boxes := await _boxes_on_table(w, r, ids)
+	# (2 December: his face and the boxes together while he talks; the boxes'
+	# own shot had his head out of the top for all three lines)
+	_boxes_and_bram(w, r.table, 0.8)
 	await Cine.say(w, "bram", "I wasn't always an innkeeper. There was a time I travelled this kingdom and survived by my deck. I'm not proud of everything I did.")
 	await Cine.say(w, "bram", "The one I lent you for the Lantern Duel was only a start. Now you need a hand you can trust when I'm not there to tell you what to do.")
 	await Cine.say(w, "bram", "Choose one. I'll teach you what matters.")
@@ -504,6 +507,15 @@ static func night(w: World) -> void:
 
 ## Bram reaches into his coat and sets the four worn boxes on the table, one
 ## after another, along it.
+## The boxes on the table and Bram's face over them, a little further back
+## and higher than the boxes' own shot (2 December, the cutscene strips).
+static func _boxes_and_bram(w: World, tb: Dictionary, secs: float) -> void:
+	var mid: Vector3 = tb.mid
+	var face := Cine.head(w, "bram")
+	var look := mid.lerp(face, 0.5)
+	Cine.move(w, mid + Vector3(0, 1.2, 1.85), look, secs, 40.0)
+
+
 static func _boxes_on_table(w: World, r: Dictionary, ids: Array) -> Array:
 	var v := village(w)
 	var tb: Dictionary = r.table
@@ -571,6 +583,7 @@ static func _choose(w: World, boxes: Array, ids: Array, tb: Dictionary) -> Strin
 	picker.hide_deck()
 	picker.chosen = true
 	CardFace.warm_art(DuelCards.card_list(chosen))
+	_boxes_and_bram(w, tb, 0.5)
 	await Cine.say(w, "bram", "That one.")
 	var bf = Cine.fig(w, "bram")
 	if bf is Figure3D:
