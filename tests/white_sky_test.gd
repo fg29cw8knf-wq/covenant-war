@@ -972,7 +972,7 @@ func _third_pass(skipped: bool) -> bool:
 					fails.append("he didn't walk off on her last line")
 				elif m.off_walked < 3.0 or m.off_back < 8.0:
 					fails.append("on her last line he walked %.1f m and the picture came back %.1f m (wanted 3 and 8 at least)" % [m.off_walked, m.off_back])
-				elif m.off_mark_at.y < 0.0 or absf(m.off_mark_at.y - WhiteSky.MARK_AT.y) > 0.06 or absf(m.off_mark_at.x - 0.5) > 0.08:
+				elif m.off_mark_at.y < 0.2 or m.off_mark_at.y > 0.43 or absf(m.off_mark_at.x - 0.5) > 0.08:
 					fails.append("he wasn't where the mark is left on the black as it came down (%s)" % str(m.off_mark_at))
 			# (2 December, Gary's "1 yes 3 yes": the wind kept down under his
 			# music for the quiet after until it fades; the five high notes

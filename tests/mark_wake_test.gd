@@ -79,6 +79,8 @@ func _ready() -> void:
 		AshfordP1.eyes_shut_asleep = false
 	AshfordP1.jolted = 0
 	AshfordP1.jolt_sat = false
+	AshfordP1.rubbed = 0
+	AshfordP1.gasped = 0
 	world = World.new().setup("ashford", "green")
 	add_child(world)
 	# ("body": the body check over the waking, tests/body_check.gd: 2 December,
@@ -242,6 +244,21 @@ func _process(delta: float) -> void:
 			if _rise_from < 0.0:
 				_rise_from = _t
 			_rise_to = _t
+			# ("knee": where his knees go against the bed's frame as he gets up)
+			if OS.get_cmdline_user_args().has("knee"):
+				var at := AshfordP1.village(world).find_child("Attic", true, false)
+				var n69 := at.find_child("n69", true, false) as MeshInstance3D if at != null else null
+				var fg2 := rf as Figure3D
+				var line := "KNEE cp %.2f L %s R %s pos %s" % [cp, str(fg2.bone_pos("LeftLeg").snapped(Vector3.ONE * 0.01)), str(fg2.bone_pos("RightLeg").snapped(Vector3.ONE * 0.01)), str(world.player.global_position.snapped(Vector3.ONE * 0.01))]
+				if n69 != null and _knee_box == "":
+					var bb := n69.global_transform * n69.get_aabb()
+					_knee_box = "n69 %s mesh %s at %s" % [str(bb), str(n69.mesh), str(n69.get_path())]
+					print(_knee_box)
+					# (as drawn: read in the skeleton's own pass)
+					fg2._skel.skeleton_updated.connect(func() -> void:
+						if fg2.anim != null and String(fg2.anim.current_animation).begins_with("rooted_get_out") and fg2.anim.current_animation_position < 2.0:
+							print("KNEE-DRAWN cp %.2f L %s hips %s" % [fg2.anim.current_animation_position, str(fg2.bone_pos("LeftLeg").snapped(Vector3.ONE * 0.01)), str(fg2.bone_pos("Hips").snapped(Vector3.ONE * 0.01))]))
+				print(line)
 			for pair in [["9a_sitting_up", 1.6], ["9b_legs_round", 2.4], ["9c_on_the_edge", 3.0], ["9d_rising", 3.7], ["9e_nearly_up", 4.05]]:
 				if cp > float(pair[1]):
 					_still(String(pair[0]))
@@ -276,6 +293,18 @@ func _process(delta: float) -> void:
 					_cloth_lying = _cloth_inside(lf as Figure3D)
 			if AshfordP1.jolted > 0 and _jolt_t < 0.0:
 				_jolt_t = _t
+				# (his hips as drawn, frame to frame, through the start: the
+				# clip's first frame threw him a third of a metre up for a frame)
+				var fg3 := lf as Figure3D
+				fg3._skel.skeleton_updated.connect(func() -> void:
+					if _t - _jolt_t > AshfordP1.JOLT_LIE + 2.5:
+						return
+					var hp := fg3.bone_pos("Hips")
+					if _hips_last != Vector3.INF:
+						_hips_jump = maxf(_hips_jump, hp.distance_to(_hips_last))
+					_hips_last = hp
+					if OS.get_cmdline_user_args().has("knee") and _t - _jolt_t < AshfordP1.JOLT_LIE + AshfordP1.JOLT_TORSO_AT + 0.25:
+						print("PRE-DRAWN t %.2f %s cp %.2f hips %s" % [_t - _jolt_t, fg3.anim.current_animation, fg3.anim.current_animation_position, str(hp.snapped(Vector3.ONE * 0.01))]))
 			if _jolt_t >= 0.0 and AshfordP1.jolt_sat and _sat_t < 0.0:
 				_sat_t = _t
 				_head_sat = (lf as Figure3D).bone_pos("Head").y
@@ -292,6 +321,8 @@ func _process(delta: float) -> void:
 
 
 var _cloth_in := 0
+var _hips_last := Vector3.INF
+var _hips_jump := 0.0
 var _cloth_lying := -1
 var _cloth_trace := ""
 
@@ -326,6 +357,7 @@ var _head_lying := 0.0
 var _head_sat := 0.0
 
 
+var _knee_box := ""
 var _arm_last := -9.0
 var _rise_from := -1.0
 var _rise_to := -1.0
@@ -424,7 +456,12 @@ func _finish() -> void:
 	if AshfordP1.eyes_shut_asleep and world.player_doll is Figure3D and (world.player_doll as Figure3D).has_lids() and _lids_asleep < 0.99:
 		fails.append("his eyes weren't shut as he lay asleep (lids %.2f)" % _lids_asleep)
 	print("mark_wake_test: the blanket's points inside his body as he came up: %d at most (lying still: %d); by time from the start:%s" % [_cloth_in, _cloth_lying, _cloth_trace])
+	print("mark_wake_test: his hips moved at most %.1f cm in a frame as he started up; stood, he rubbed his neck %d time(s); the gasp %d time(s) (hero_gasp there: %s)" % [_hips_jump * 100.0, AshfordP1.rubbed, AshfordP1.gasped, str(Sfx.has_file(AshfordP1.JOLT_GASP))])
+	if AshfordP1.jolt_wake and AshfordP1.rubbed != 1:
+		fails.append("he didn't rub his neck once he was up (%d)" % AshfordP1.rubbed)
 	if AshfordP1.jolt_wake:
+		if _hips_jump > 0.09:
+			fails.append("his body jumped %.0f cm in a frame as he started up" % (_hips_jump * 100.0))
 		if _cloth_in > maxi(_cloth_lying, 0) + 24:
 			fails.append("he came up through the blanket (%d of its points inside him at once)" % _cloth_in)
 		if AshfordP1.jolted != 1:

@@ -7439,8 +7439,19 @@ func _walk_out() -> void:
 static var walk_off := true
 const ANSWER_STOOD := 1.5
 const OFF_BACK := 15.0
-const OFF_UP := 3.6
-const OFF_LENS := 44.0
+## (2 December, night, Gary's "4 yes" to "lower the camera at the end so more
+## of the sunrise is in view": it went up 3.6 m on a 44-degree lens, looking
+## down on him, and the dawn was a strip along the top of the picture. Lower,
+## and wider, the first light over the Shardlands fills the top of it, him
+## small under it where the mark is left)
+const OFF_UP := 1.9
+const OFF_LENS := 52.0
+## (where he's held on the picture at the end, as a share of its height from
+## the top: lower than MARK_AT, the most the mark may be left at (_walk_out's
+## `where`), for more of the dawn over him; and how far the camera stops
+## from any crystal, m)
+const OFF_AT_Y := 0.41
+const OFF_ROOM := 3.0
 const OFF_AFTER := 0.6
 const OFF_SECS := 2.2
 var walked_off := false
@@ -7484,6 +7495,9 @@ func _walk_off(on: Vector3, halo: MeshInstance3D) -> void:
 			var e := p - f * back + side * 2.5 * sgn
 			var clear := minf(_sight_clear(start, e), _sight_clear(e, him_end))
 			clear = minf(clear, _sight_clear(start.lerp(e, 0.5), p + f * speed * secs * 0.5))
+			# (and not ending up with a crystal at its elbow, filling a side of
+			# the last picture: OFF_ROOM clear of every one where it stops)
+			clear = minf(clear, _sight_clear(e, e) - OFF_ROOM + 0.6)
 			if clear > 0.6:
 				best = e
 				best_c = clear
@@ -7513,11 +7527,12 @@ func _walk_off(on: Vector3, halo: MeshInstance3D) -> void:
 		pos.y = maxf(pos.y, height(pos.x, pos.z) + 0.8)
 		_cam.fov = lerpf(lens0, OFF_LENS, u)
 		var chest := _bram.position + chest_up
-		# (him where the mark will be left: MARK_AT of the picture's height)
+		# (him where the mark will be left: from MARK_AT of the picture's height
+		# down to OFF_AT_Y as it goes back, so the sky over him opens out)
 		var d := pos.distance_to(chest)
 		var tall := 2.0 * d * tan(deg_to_rad(_cam.fov) * 0.5)
 		_cam_pos = pos
-		_cam_look = chest - Vector3(0, (0.5 - MARK_AT.y) * tall, 0)
+		_cam_look = chest - Vector3(0, (0.5 - lerpf(MARK_AT.y, OFF_AT_Y, u)) * tall, 0)
 		_apply_cam()
 		if is_instance_valid(_off_halo):
 			_off_halo.position = chest + f * 0.28

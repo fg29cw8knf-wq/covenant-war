@@ -1672,7 +1672,12 @@ static func _attic(w: World) -> void:
 	# a slow stretch, both arms up over his head and back down, as anyone
 	# does first thing (2 November: the arms turned at the shoulders by a
 	# clip of their own, Figure3D.stretch, not reached up after targets)
-	if pf is Figure3D:
+	# (2 December, night, Gary's "1 yes": woken with a start by his neck
+	# burning, a lazy stretch read wrong. Now he rubs the side of his neck
+	# where it burned, looking to the window's light: _rub_neck)
+	if pf is Figure3D and jolt:
+		await _rub_neck(w, pf as Figure3D, a.window)
+	elif pf is Figure3D:
 		await (pf as Figure3D).stretch(STRETCH_SECS)
 	await Cine.wait(w, 0.2)
 	# the first lesson: walking, to the washbasin, on their own feet
@@ -2037,11 +2042,17 @@ const JOLT_GRAB := 0.06
 ## (how far of the way to the heap by the wall his hand flings it before it
 ## lets go: the cloth goes the rest of the way by itself)
 const JOLT_SWEEP := 1.0
-const JOLT_TORSO_AT := 0.22
+const JOLT_TORSO_AT := 0.28
 const JOLT_FROM := 0.5
+const JOLT_SKIP := 8.0
+const JOLT_GASP := "hero_gasp"
+const JOLT_GASP_AT := 0.12
+const JOLT_GASP_DB := -3.0
+static var gasped := 0
+const JOLT_KNEES := 0.04
 const JOLT_SAT := 1.42
 const JOLT_PACE := 3.6
-const JOLT_BLEND := 0.12
+const JOLT_BLEND := 0.0
 const JOLT_HAND_AT := 0.16
 const JOLT_HAND_UP := 0.2
 const JOLT_HOLD := 1.6
@@ -2065,6 +2076,13 @@ static func _jolt_awake(w: World, fig: Figure3D, a: Dictionary, root: Node3D) ->
 		SealMark.blaze(w, JOLT_BURN, 0.06)
 	Sfx.shared().play("status_burn", 0.85, -2.0)
 	Sfx.shared().play("mark_wake", 0.8, -6.0)
+	# (2 December, night, Gary's "2 yes": a sharp breath as he starts up, his
+	# own from ElevenLabs, `hero_gasp`; nothing until it's saved: JOLT_GASP_AT
+	# after the burn, as he comes up)
+	w.get_tree().create_timer(JOLT_GASP_AT, false).timeout.connect(func() -> void:
+		if is_instance_valid(w) and Sfx.has_file(JOLT_GASP):
+			Sfx.shared().play(JOLT_GASP, 1.0, JOLT_GASP_DB)
+			gasped += 1)
 	Haptics.kind(Haptics.TAP)
 	# and he's awake: eyes open, the blanket flung off, up with a start
 	fig.eyes_shut(0.0, JOLT_EYES)
@@ -2153,6 +2171,87 @@ static func _jolt_awake(w: World, fig: Figure3D, a: Dictionary, root: Node3D) ->
 	while not rose[0] and is_instance_valid(w) and w.is_inside_tree():
 		await w.get_tree().process_frame
 	whole_shot = []
+
+
+## Stood by the bed after waking with a start (2 December, night, Gary's "1
+## yes" to "drop the lazy stretch: he rubs his neck and looks to the window
+## instead"): his right hand up to the right side of his neck where the mark
+## burned (RUB_UP), rubbing it, a small round and round with his fingers on
+## the skin (RUB_TURNS in RUB_SECS, RUB_R across), his eyes on the window's
+## light; and down again (RUB_DOWN). The hand is put on the mark's own bone,
+## so it stays on his neck however his head turns; his elbow out and a little
+## forward, as anyone's is with a hand at their neck. `rubbed` (how many
+## times): the tests'.
+const RUB_UP := 0.35
+const RUB_SECS := 1.15
+const RUB_TURNS := 2.0
+const RUB_R := 0.012
+## (how far below the mark the palm sits: on it, his fingers went up to his ear)
+const RUB_DOWN_BY := 0.018
+const RUB_DOWN := 0.4
+static var rubbed := 0
+
+static func _rub_neck(w: World, fig: Figure3D, window: Vector3) -> void:
+	var mi := SealMark.on_hero(w)
+	fig.eyes_on(window + Vector3(0, 0.2, 0))
+	if mi == null or not is_instance_valid(mi):
+		await Cine.wait(w, RUB_UP + RUB_SECS + RUB_DOWN)
+		fig.eyes_on(null)
+		return
+	rubbed += 1
+	var n := mi.global_transform.basis.z.normalized()
+	var up_skin := (Vector3.UP - n * Vector3.UP.dot(n)).normalized()
+	var across := up_skin.cross(n).normalized()
+	var t := Node3D.new()
+	t.name = "RubHand"
+	mi.get_parent().add_child(t)
+	var pb := (mi.get_parent() as Node3D).global_transform.affine_inverse()
+	t.global_position = mi.global_position + n * NECK_HAND_OUT - up_skin * RUB_DOWN_BY
+	var base_local := t.position
+	var across_local := pb.basis * across
+	var up_local := pb.basis * up_skin
+	# (his elbow down and out to his right, a little forward)
+	var fwd := fig.facing()
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	var right := fwd.cross(Vector3.UP).normalized()
+	fig.elbow_to("right", fig.bone_pos("RightArm") + Vector3.DOWN * 0.24 + right * 0.14 + fwd * 0.06)
+	# the hand taken up by the way a hand goes, up his right side from where
+	# it hangs and in to his neck (the reach's own blend turns the arm's bones
+	# half way, and half way the hand went across in front of his mouth)
+	var from_local := pb * (fig.bone_pos("RightHand") + Vector3.UP * 0.04)
+	var by_local := pb * (fig.bone_pos("RightArm") + right * 0.1 + fwd * 0.12 + Vector3.DOWN * 0.12)
+	t.position = from_local
+	fig._reach("right", t, 0.08)
+	var up_tw := w.create_tween()
+	up_tw.tween_method(func(u: float) -> void:
+		if is_instance_valid(t):
+			var q := 1.0 - u
+			t.position = from_local * q * q + by_local * 2.0 * q * u + base_local * u * u, 0.0, 1.0, RUB_UP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await up_tw.finished
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	var tw := w.create_tween()
+	tw.tween_method(func(u: float) -> void:
+		if not is_instance_valid(t):
+			return
+		var a := u * TAU * RUB_TURNS
+		t.position = base_local + (across_local * cos(a) + up_local * sin(a) * 0.7) * RUB_R * sin(u * PI), 0.0, 1.0, RUB_SECS)
+	await tw.finished
+	# and down the way it came, let go of as it nears his side
+	var down_tw := w.create_tween()
+	down_tw.tween_method(func(u: float) -> void:
+		if is_instance_valid(t):
+			var q := 1.0 - u
+			t.position = base_local * q * q + by_local * 2.0 * q * u + from_local * u * u, 0.0, 1.0, RUB_DOWN).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	w.get_tree().create_timer(RUB_DOWN * 0.6, false).timeout.connect(func() -> void:
+		if is_instance_valid(fig):
+			fig._reach("right", null, RUB_DOWN * 0.5))
+	await Cine.wait(w, RUB_DOWN)
+	fig.elbow("right", Vector3.INF, 0.3)
+	fig.eyes_on(null)
+	if is_instance_valid(t):
+		t.queue_free()
 
 
 ## The shot of the whole of him asleep, head to foot: [camera, looking at,
@@ -2277,10 +2376,17 @@ static func _rise_from_bed(w: World, fig: Figure3D, a: Dictionary, jolt := false
 		# clip's own seconds, so it's scaled to the clip's pace there; a shade
 		# under the blend-in, so the hips never dip as the lying pose gives
 		# way to the clip's lower one)
-		# (woken with a start, the clip's begun where he starts up: lifted onto
-		# the mattress already, _jolt_awake)
-		var lift_k := 1.0 if jolt else smoothstep(0.0, LIFT_IN * RISE_SPEED * rise_pace(0.0), t)
+		# (woken with a start, _jolt_awake: the lift over the clip's own
+		# blend-in, which is over by JOLT_BLEND of its time whatever its pace;
+		# all at once, the body leapt up a third of a metre for a frame as the
+		# lying pose it came from, already on the mattress, was lifted too.
+		# And his knees kept clear of the straw while he sits up and sits
+		# there, JOLT_KNEES: the clip's legs lie lower than his hips, made on
+		# a lower bed, and went 4 cm into the mattress, the body check found)
+		var lift_k := (smoothstep(0.0, JOLT_BLEND, t) if JOLT_BLEND > 0.0 else 1.0) if jolt else smoothstep(0.0, LIFT_IN * RISE_SPEED * rise_pace(0.0), t)
 		var y := lerpf(lie_off * lift_k, edge_off, slide)
+		if jolt:
+			y += JOLT_KNEES * smoothstep(0.45, 0.85, t) * (1.0 - smoothstep(1.5, 2.3, t))
 		y += SWING_LIFT * sin(PI * clampf((t - 1.45) / 1.05, 0.0, 1.0))
 		y = lerpf(y, 0.0, smoothstep(3.1, 4.0, t))
 		return to_edge * slide + Vector3(0, y, 0)
@@ -2309,9 +2415,12 @@ static func _rise_from_bed(w: World, fig: Figure3D, a: Dictionary, jolt := false
 				fig.anim.speed_scale = 1.0
 				fig.release(RISE_ARMS_SECS)
 				break
-			if jolt and cp < JOLT_SAT:
-				# (2 December, night) up with a start: the sitting up at
-				# JOLT_PACE, a quarter of a second
+			if jolt and cp < JOLT_FROM:
+				# (2 December, night) up with a start: the clip's lying still
+				# gone by in a blink
+				fig.anim.speed_scale = JOLT_SKIP
+			elif jolt and cp < JOLT_SAT:
+				# and the sitting up at JOLT_PACE, a quarter of a second
 				fig.anim.speed_scale = JOLT_PACE
 			elif jolt and not hold.is_empty() and bool(hold[0]):
 				# sat bolt upright, his legs still out along the bed: held
@@ -2321,7 +2430,7 @@ static func _rise_from_bed(w: World, fig: Figure3D, a: Dictionary, jolt := false
 			else:
 				fig.anim.speed_scale = RISE_SPEED * rise_pace(cp)
 	warp.call()
-	await fig.play_rooted("get_out_of_bed", true, (JOLT_PACE if jolt else RISE_SPEED * rise_pace(0.0)), extra, (JOLT_BLEND if jolt else blend), (JOLT_FROM if jolt else 0.0))
+	await fig.play_rooted("get_out_of_bed", true, RISE_SPEED * rise_pace(0.0), extra, (JOLT_BLEND if jolt else blend))
 	if is_instance_valid(fig) and fig.anim != null:
 		fig.anim.speed_scale = 1.0
 	if fig._action != "":

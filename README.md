@@ -4928,9 +4928,8 @@ with his neck burning". All five built.
   (`status_burn`, `mark_wake` low, a buzz), his eyes snap open, his right
   hand flings the blanket off (`throw_blanket` with a quick grab, its hand let
   go the moment it's thrown: held out to the wall as he sat, it turned his
-  shoulder round), he comes bolt upright (`get_out_of_bed` begun at 0.5 s of
-  its own, its sitting up at 3.6 times its pace, `Figure3D.play_rooted(from)`
-  new) and his left hand claps to his neck (on the mark's own bone, so it goes
+  shoulder round), he comes bolt upright (`get_out_of_bed`, its lying part
+  gone by at 8 times its pace and its sitting up at 3.6) and his left hand claps to his neck (on the mark's own bone, so it goes
   where his neck is going); held 1.6 s with the clip stopped, the mark's fire
   going out under his palm, Bram's five notes faint; his hand down, the
   picture round to the bed, and the clip on from there.
@@ -4984,6 +4983,46 @@ To the two suggestions after his "1 yes 2 no 3yes 4 yes".
 `tests/cast_arms_peek.tscn` (drawn with Forward+ on lavapipe) takes stills of
 any models standing (whole and close on the hands) and walking, before and
 after; `nohandstand` among the models turns the standing hands off.
+
+### Gary's "1 yes 2 yes 3 yes 4 yes" of 2 December, night (the neck rubbed, the gasp, the knee, the dawn)
+
+To the suggestions after his five notes. And a standing rule from him: "always
+fix glitches you find automatically" (found ones are fixed in the same round,
+without asking).
+
+- **1. He rubs his neck, not a stretch** (`AshfordP1._rub_neck`, `RUB_UP`,
+  `RUB_SECS`, `RUB_TURNS`, `RUB_R`, `RUB_DOWN`, `RUB_DOWN_BY`, `rubbed`).
+  Stood by the bed after the start: his right hand comes up his side to the
+  right side of his neck (the hand's way is steered, a curve up past his
+  shoulder: the reach's own blend turned the arm's bones half way and the
+  hand went across in front of his mouth), rubs it round and round on the
+  mark's own bone, his eyes on the window's light, and down the way it came.
+  The stretch stays for the old waking (`jolt_wake` false). Drawn on his own
+  (`tests/rub_neck_peek.tscn`, new: Ashford can't be drawn on 7 GB).
+- **2. The gasp** (`JOLT_GASP` "hero_gasp", `JOLT_GASP_AT` 0.12 s after the
+  burn, `JOLT_GASP_DB`, `gasped`). Gary's to make in ElevenLabs' Sound Effects
+  (the prompt is on Still to Make); silent until it's saved in `assets/sfx`.
+- **3. The knee in the mattress, and a frame he leapt up** (both fixed, the
+  second found on the way). The clip's legs lie lower than his hips (made on
+  a lower bed): his knees went 3.7 cm into the mattress as he sat up
+  (`JOLT_KNEES`, 4 cm more lift while he sits up and sits there). And the
+  clip's first frame drew him a third of a metre up for one frame, then a
+  rest-pose frame when begun part way in by a seek: the clip now cuts straight
+  in from his lying pose (`JOLT_BLEND` 0), its lying part gone by at
+  `JOLT_SKIP` (8x), and the throw's timing moved to keep the cloth clear
+  (`JOLT_TORSO_AT` 0.28, `JOLT_THROW` 0.32). `mark_wake_test` now checks the
+  hips' biggest jump in a frame (3 cm; it was 50).
+- **4. More of the dawn in the last picture** (`OFF_UP` 1.9 m, was 3.6;
+  `OFF_LENS` 52, was 44; `OFF_AT_Y` 0.41: he goes from a third of the way down
+  the picture to two fifths as the camera comes back, the most the mark may be
+  left at; `OFF_ROOM`: the camera stops 3 m clear of any crystal).
+
+#### What was run
+
+- `mark_wake_test` headless at 30 and 10 frames a second, with the body
+  check: PASS, the body check finding nothing; his hips at most 3 cm a frame.
+- `rub_neck_peek` drawn: front, three-quarters, his side, the attic's height.
+- `white_sky_test` headless: PASS; `white_sky_look ... out` drawn for the end.
 
 ### The Veilfox's veils are heard (29 November)
 

@@ -519,13 +519,19 @@ his neck not chest"). His eyes are shut: he's asleep (changed 2 December,
 night, Gary: "Players eyes are already open when he is in bed").)_
 
 _(A breath. Then the mark burns on his neck, white, with a hiss, and he wakes
-with a start: eyes open, the blanket flung off, bolt upright in one movement,
-his hand clapped to the side of his neck. He sits there a moment, his hand on
-it, as its fire dies under his palm and Bram's five notes come very faintly.
-His hand comes down; he swings his legs out, sits a breath on the edge, and
-stands (changed 2 December, night, Gary: "what if instead of sitting up slowly
-he jumps up in bed with his neck burning"; until then his hand went slowly to
-his neck as he lay, and he sat up as anyone gets up).)_
+with a start, a sharp gasp: eyes open, the blanket flung off, bolt upright in
+one movement, his hand clapped to the side of his neck. He sits there a moment,
+his hand on it, as its fire dies under his palm and Bram's five notes come very
+faintly. His hand comes down; he swings his legs out, sits a breath on the
+edge, and stands (changed 2 December, night, Gary: "what if instead of sitting
+up slowly he jumps up in bed with his neck burning"; until then his hand went
+slowly to his neck as he lay, and he sat up as anyone gets up; the gasp, his
+"2 yes", is his own to make in ElevenLabs).)_
+
+_(On his feet by the bed he rubs the side of his neck where it burned, looking
+to the light at the window (changed 2 December, night, Gary's "1 yes": it was
+a slow stretch, both arms over his head, which read wrong after waking like
+that).)_
 
 _(The protagonist awakens on a cot under bare timber rafters. Pale morning light
 filters through a frost-cracked shutter. On the washbasin opposite the bed sits

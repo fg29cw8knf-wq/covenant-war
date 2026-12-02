@@ -508,7 +508,7 @@ func resume(from := -1.0, speed := 1.0) -> void:
 ## onto a bed higher than the one the clip was made on, along it to the edge.
 ## Made for Hob's get_out_of_bed on Player A (27 October, Gary: getting out
 ## of bed looked weird, with the pose-built rise).
-func play_rooted(clip: String, mirror := false, speed := 1.0, extra := Callable(), blend := 0.3, from := 0.0) -> void:
+func play_rooted(clip: String, mirror := false, speed := 1.0, extra := Callable(), blend := 0.3) -> void:
 	if not _ensure(clip):
 		return
 	var nm := "rooted_%s%s" % [clip, "_m" if mirror else ""]
@@ -602,10 +602,6 @@ func play_rooted(clip: String, mirror := false, speed := 1.0, extra := Callable(
 		mover.global_position = start + off
 	_play(nm, blend, speed)
 	var t := 0.0
-	if from > 0.0:
-		# (2 December, night: begun part way in, the attic's waking with a start)
-		anim.seek(from, true)
-		t = from
 	while _action == nm and anim.current_animation == nm and t < an.length - 0.001:
 		at.call(t)
 		await get_tree().process_frame
