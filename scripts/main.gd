@@ -227,6 +227,9 @@ func show_puzzles() -> void:
 
 func go_world(area: String, spawn: String) -> void:
 	if area == "solhaven":
+		# (3 December) the Prologue's been finished: from now on, in any save,
+		# the White Sky and the Prologue's cutscenes and films can be skipped
+		Game.mark_prologue_finished()
 		await Packs.need("solhaven")
 	# (the phone link: Gary's Player B, C and D models, who play Dask, Wren and
 	# Ironvault's hunters since v7: fetched before the places they're in,

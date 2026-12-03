@@ -86,6 +86,18 @@ PARTS = [
     dict(name="thornwood", title="The Thornwood: the river, the camp, the morning, the road (Dask) and the ridge",
          scene="film_test", args=["river", "0", "qa", "notap"], fps=10, timeout=5400,
          ok=r"FILM: (done|story_next solhaven)", bad=[]),
+    # (3 December, Gary's yes to the critic: once the Prologue's been finished
+    # in any save, the White Sky and its cutscenes can be held to skip; these
+    # play them skipped, and must end where a watched play-through does)
+    dict(name="skip_white_sky", title="Skipping the White Sky (a player who has finished the Prologue, Skip held in Bram's duel)",
+         scene="mark_wake_test", args=["button", "skipat=100"], fps=10, timeout=1200,
+         ok=r"mark_wake_test: PASS", bad=[r"mark_wake_test: FAIL"], quick=False),
+    dict(name="skip_lantern_night", title="Skipping Lantern Night's cutscenes (Skip held whenever it's offered)",
+         scene="film_test", args=["midnight", "0", "notap", "skipall"], fps=10, timeout=2400,
+         ok=r"FILM: story_next thornwood .*pro_part=look_back", bad=[], quick=False, record=False),
+    dict(name="skip_thornwood", title="Skipping the Thornwood's cutscenes (Skip held whenever it's offered)",
+         scene="film_test", args=["river", "0", "notap", "skipall"], fps=10, timeout=2400,
+         ok=r"FILM: story_next solhaven .*thorn_part=ridge", bad=[], quick=False, record=False),
     dict(name="road_duel", title="Dask's duel on the road (lost twice on purpose, then won)",
          scene="road_duel_test", args=[], fps=0, timeout=1800,
          ok=r"ROAD DUEL: PASS", bad=[r"ROAD DUEL: \d+ FAILED", r"ROAD DUEL FAIL"]),

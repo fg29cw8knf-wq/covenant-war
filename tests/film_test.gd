@@ -73,6 +73,11 @@ func _ready() -> void:
 	_only = "only" in args
 	_keys = "keys" in args
 	_notap = "notap" in args
+	# (3 December) "skipall": a player who has finished the Prologue once and
+	# holds Skip on every cutscene it's offered on (scripts/world/cine_skip.gd);
+	# the run should end where a watched one does, with the same flags
+	_skipall = "skipall" in args
+	Game.settings["prologue_finished"] = _skipall
 	_board = "storyboard" in args
 	for a in args:
 		if String(a).begins_with("stop="):
@@ -140,6 +145,12 @@ func _ready() -> void:
 		print("FILM: done")
 		if _qa != null:
 			print(_qa.summary())
+		if _skipall:
+			# (the setting's saved when a film's marked seen: put it back, so the
+			# runs after this one aren't a finished player's)
+			print("FILM: skipped %d times" % _skips)
+			Game.settings["prologue_finished"] = false
+			Game.save_settings()
 		get_tree().quit())
 	add_child(world)
 	if "qa" in args or "body" in args:
@@ -172,9 +183,18 @@ func _use_later(u) -> void:
 		Input.parse_input_event(up)
 
 
+var _skipall := false
+var _skips := 0
+
 func _process(_d: float) -> void:
 	_frame += 1
 	_time += _d
+	if _skipall and world != null and is_instance_valid(world):
+		var cs = world.get_node_or_null("CineSkip")
+		if cs != null and cs._btn.visible:
+			_skips += 1
+			print("FILM: Skip held at frame %d (%d)" % [_frame, _skips])
+			cs._hs.done.emit()
 	if _stop > 0 and _frame >= _stop:
 		print("FILM: stopped at frame ", _frame)
 		get_tree().quit()

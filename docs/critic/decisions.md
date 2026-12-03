@@ -62,8 +62,10 @@ game and the script, and the line here can go.
 - Pyrrhane, the fire god (the Burning Crown), is male.
 - The hero's mark is on his neck. At the start he mustn't seem to know he's
   the only one of his kind (unbound).
-- The Night of the White Sky: played as Bram twenty years ago; can't be
-  skipped at all, even after it's been seen (16 Nov 2026). The opening movie
+- The Night of the White Sky: played as Bram twenty years ago. It and the
+  Prologue's cutscenes and films can be held to skip only once the player
+  has finished the Prologue once, in any save (3 Dec 2026, Gary's yes to the
+  critic's Revisit; from 16 Nov to then, never). The opening movie
   plays as a skippable intro every launch, then the title; New Game goes
   straight to the snow.
 - Bram served Kaethis, the Hand Before (fate and destiny), and fights the

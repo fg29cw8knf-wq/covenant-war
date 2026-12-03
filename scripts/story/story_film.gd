@@ -337,8 +337,9 @@ var _skip_btn: Button = null
 var _hs: HoldSkip = null
 
 
-## The Prologue's films: never skipped, the first time or after, as the
-## memory before them isn't. Gary's own shots of Bram's three moves inside
+## The Prologue's films: never skipped until the player has finished the
+## Prologue once (Game.prologue_finished, 3 December); then, once seen, held to
+## skip like any film. Gary's own shots of Bram's three moves inside
 ## the Night of the White Sky (WhiteSky._move_film), and every film from
 ## midnight to the ridge over the Thornwood (16 November, Gary: "Remove the
 ## able to skip the prologue", then yes to the films too; from 12 November
@@ -351,6 +352,11 @@ static var allow_skip := false
 
 static func never_skipped(p_film: String) -> bool:
 	if allow_skip:
+		return false
+	# (3 December, Gary's yes to the story critic: once the Prologue's been
+	# finished, in any save, its films can be held to skip like any other
+	# film once seen)
+	if Game.prologue_finished():
 		return false
 	return PROLOGUE.has(p_film) or p_film.begins_with("white_sky_move")
 

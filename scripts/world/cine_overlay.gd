@@ -41,6 +41,9 @@ var _bars_on := false
 ## the "TAP TO CONTINUE" hint after a moment. A line with a voice recording
 ## playing (say with `timed`) moves on when the voice ends; a tap skips it.
 var auto := false
+## True while the name or the deck is being asked (ask_name, choose_deck): the
+## cutscene skip (scripts/world/cine_skip.gd) stops there for the player.
+var asking := false
 
 
 func _ready() -> void:
@@ -602,6 +605,7 @@ func caption(text: String, sub := "", secs := 2.6, timed := false) -> void:
 
 ## Asks the player's name (the Herald reads it out); returns it.
 func ask_name(question: String, default_name: String) -> String:
+	asking = true
 	var panel := PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	panel.offset_left = -440
@@ -644,11 +648,13 @@ func ask_name(question: String, default_name: String) -> String:
 	var n := edit.text.strip_edges()
 	panel.queue_free()
 	PlayRecord.note("name asked", "", question, {"answer": n if n != "" else default_name})
+	asking = false
 	return n if n != "" else default_name
 
 
 ## Bram's chest: the four starter decks side by side. Returns the chosen id.
 func choose_deck(heading: String) -> String:
+	asking = true
 	var ids: Array = DuelCards.DECKS.keys()
 	var holder := Control.new()
 	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -715,6 +721,7 @@ func choose_deck(heading: String) -> String:
 	holder.queue_free()
 	if PlayRecord.on():
 		PlayRecord.note("deck chosen", "", heading, {"answer": str(chosen[0])})
+	asking = false
 	return chosen[0]
 
 

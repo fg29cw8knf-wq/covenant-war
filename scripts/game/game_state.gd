@@ -841,6 +841,22 @@ func load_settings_only() -> void:
 			settings.merge(parsed, true)
 
 
+## Has this player finished the Prologue (reached Solhaven) at least once, in
+## any save? Kept in the settings, so a New Game afterwards knows it. (3
+## December, Gary's yes to the story critic's Revisit: "The White Sky and the
+## Prologue's films can't be skipped, even after they've been seen ...
+## they become skippable only after the player has finished the Prologue
+## once." Until then, since 16 November, none of it could be skipped ever.)
+func prologue_finished() -> bool:
+	return bool(settings.get("prologue_finished", false))
+
+
+func mark_prologue_finished() -> void:
+	if not prologue_finished():
+		settings["prologue_finished"] = true
+		save_settings()
+
+
 ## Settings are also kept on their own, so they survive without a save game.
 func save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)

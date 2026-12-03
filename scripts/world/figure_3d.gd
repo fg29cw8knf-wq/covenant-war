@@ -4206,12 +4206,17 @@ func _look_round(delta: float) -> void:
 		if _glance_left > 0.0:
 			_glance_left -= delta
 			var gp = _glance_point
-			if gp is Figure3D and is_instance_valid(gp) and (gp as Figure3D).is_visible_in_tree():
-				on = true
-				_look_point = (gp as Figure3D).bone_pos("Head") + Vector3(0, 0.06, 0)
-			elif gp is Vector3:
+			# (3 December: the Vector3 and the freed first: `is` on someone
+			# gone from the scene (despawned while glanced at) is an error; the
+			# playtest bot found it on Lantern Night)
+			if gp is Vector3:
 				on = true
 				_look_point = gp
+			elif gp != null and is_instance_valid(gp) and gp is Figure3D and (gp as Figure3D).is_visible_in_tree():
+				on = true
+				_look_point = (gp as Figure3D).bone_pos("Head") + Vector3(0, 0.06, 0)
+			else:
+				_glance_left = 0.0   # (they've gone: the glance ends)
 		else:
 			_glance_t -= delta
 			if _glance_t <= 0.0:

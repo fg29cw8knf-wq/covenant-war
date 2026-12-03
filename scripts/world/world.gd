@@ -257,6 +257,12 @@ func _build(spread: bool) -> void:
 		if _near != null and not busy:
 			_talk(_near))
 	hud.menu_action.connect(_on_menu)
+	# (3 December) the Prologue's cutscenes in the 3D can be held to skip
+	# once the Prologue's been finished once (scripts/world/cine_skip.gd)
+	if area_id in ["ashford", "thornwood"]:
+		var cs = load("res://scripts/world/cine_skip.gd").new()
+		cs.name = "CineSkip"
+		add_child(cs.setup(self))
 	_refresh_markers()
 	if spread:
 		# nothing of it shows over the title screen or the movie until it's let go
@@ -1127,6 +1133,10 @@ func _duel(spec: Dictionary) -> bool:
 		var rule = spec.get("rule", spec.get("law", ""))
 		PlayRecord.note("duel", foe, str(spec.get("name", spec.get("id", ""))), {"rule": str(rule.get("name", rule.get("id", ""))) if rule is Dictionary else str(rule)})
 	var t0: float = PlayRecord.now()
+	# (a duel is the player's: a Prologue scene being skipped stops here)
+	var cs = get_node_or_null("CineSkip")
+	if cs != null:
+		cs.stop_for_player()
 	if duel_handler.is_valid():
 		won = await duel_handler.call(spec)
 	else:

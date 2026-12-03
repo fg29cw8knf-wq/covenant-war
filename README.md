@@ -18,6 +18,44 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Skipping the Prologue once it's been finished (3 December)
+
+Gary's yes to the story critic's Revisit (suggestion 3 of its first
+review): "The White Sky and the Prologue's films can't be skipped, even after
+they've been seen. On a second save that's about four minutes in the snow and
+ten on Lantern Night before the player can do anything new. Suggestion: they
+become skippable only after the player has finished the Prologue once." (From
+16 November none of it could be skipped, ever.)
+
+- **Finished once** is `Game.prologue_finished()`, kept in the settings so it
+  holds for every save after: set by `Main.go_world` the first time the game
+  goes to Solhaven (`Game.mark_prologue_finished`). Until then nothing here
+  changes.
+- **The Night of the White Sky**: a held Skip, top right as the films have it
+  (`WhiteSky._make_skip`, mouse or finger only: the keys are the walk's and
+  the moves'), which runs `skip()`: the white, Morrowen's last line, the
+  attic, exactly as a watched memory ends.
+- **Gary's films of the Prologue** (`StoryFilm.never_skipped`): held to skip
+  once seen, like any film.
+- **The Prologue's cutscenes in the 3D** (until Gary's films replace them),
+  in Ashford and the Thornwood: `scripts/world/cine_skip.gd`, a held Skip
+  while a scene has the camera. It doesn't jump: the scene plays on behind
+  black at twelve times speed with its sound off and its lines passing as
+  they come up, so every flag, card and place is set as if watched, and it
+  stops, the picture back, for anything that's the player's: a choice, the
+  name or the deck asked (`CineOverlay.asking`), the walk handed back (the
+  tunnel, a "use"), a duel (`World._duel`), one of Gary's films, or a screen
+  in the player's hands (the cart heave, Tam's letter, the pack's tour, the
+  deck, the mirror: `HANDS_ON`). Anything new that waits on the player in a
+  Prologue scene needs adding there.
+- Checked: `mark_wake_test -- <dir> button skipat=<s>` (the White Sky skipped
+  by its button at 6, 60, 100, 150 and 300 s: the attic as ever; without
+  `button`, no button at all); `film_test -- <dir> midnight 0 notap skipall`
+  and `river`: Lantern Night skipped ends where a watched one does in 1,006
+  frames of 8,138, the Thornwood in 332 of 4,830, with the same story flags
+  and the same collection, card for card. The bot plays all three
+  (`skip_white_sky`, `skip_lantern_night`, `skip_thornwood`).
+
 ## Gary's standing rule (3 December): the playtest whenever he sends files
 
 "run the pay test everytime I give you files to upload to the game"

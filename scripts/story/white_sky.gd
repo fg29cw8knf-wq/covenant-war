@@ -56,11 +56,13 @@ extends CanvasLayer
 ## walk and the camera behind him are eased (_roam_step, _process); and the
 ## duel has its own drama at the film's beats (the note over _dress_duel).
 ##
-## None of it can be skipped, the first time or any time after (8 November,
-## Gary: "Make it so you can't skip Bram's bit at the beginning"; 16
-## November: "Remove the able to skip the prologue". From 12 November to
-## then a Skip button came up once it had been seen). Taps move the lines on
-## as everywhere else; skip() is the tests' alone. The gate
+## None of it can be skipped until the player has finished the Prologue
+## once, in any save (8 November, Gary: "Make it so you can't skip Bram's bit
+## at the beginning"; 16 November: "Remove the able to skip the prologue";
+## from 12 November to then a Skip button came up once it had been seen. 3
+## December, his yes to the story critic's Revisit: after the Prologue's been
+## finished once, a held Skip, _make_skip). Taps move the lines on as
+## everywhere else. The gate
 ## at dawn and the clerk counting the crowns are kept back for the Reckoning
 ## (the reckoning film's shot rk_02b), so the opening doesn't say where Bram's
 ## gold came from.
@@ -470,8 +472,12 @@ func _ready() -> void:
 	_compass.label = COMPASS_LABEL
 	_root.add_child(_compass)
 	SafeArea.fit(_compass)
-	# (no Skip button: 16 November, Gary, "Remove the able to skip the
-	# prologue". It came up once the memory had been seen, 12 November.)
+	# (16 November, Gary, "Remove the able to skip the prologue": no Skip
+	# button; it came up once the memory had been seen, from 12 November.
+	# 3 December, his yes to the story critic: a Skip, held, once the player
+	# has finished the Prologue once, in any save: Game.prologue_finished)
+	if Game.prologue_finished():
+		_make_skip()
 	_wind = _sound("storm_wind", WIND_DB, true)
 	_cry = _sound("baby_cry", -6.0, true)
 
@@ -567,9 +573,38 @@ func _own_overlay() -> CineOverlay:
 	return ov
 
 
-## Skips the rest: the white, then the last line and the attic. The tests'
-## alone (the play-throughs hurry past the memory with it): a player can't
-## skip it (16 November).
+## The Skip button, held (HoldSkip), top right as the films have it: only
+## once the Prologue's been finished (see the note at the top).
+var _skip_btn: Button
+var _skip_hs: HoldSkip
+
+func _make_skip() -> void:
+	var lay := CanvasLayer.new()
+	lay.layer = 30   # (over the lines' overlay)
+	add_child(lay)
+	_skip_btn = UITheme.button(HoldSkip.TEXT, false, 260)
+	_skip_btn.anchor_left = 1.0
+	_skip_btn.anchor_right = 1.0
+	_skip_btn.focus_mode = Control.FOCUS_NONE
+	SafeArea.watch(_skip_btn, func() -> void:
+		var mg := SafeArea.insets()
+		_skip_btn.offset_left = -310 - mg.z
+		_skip_btn.offset_right = -40 - mg.z
+		_skip_btn.offset_top = 36 + mg.y
+		_skip_btn.offset_bottom = 132 + mg.y)
+	lay.add_child(_skip_btn)
+	# (no keys: the walk and the duel's moves are the keys' and taps' here)
+	_skip_hs = HoldSkip.attach(_skip_btn, false)
+	_skip_hs.done.connect(func() -> void:
+		_skip_btn.visible = false
+		_skip_hs.on = false
+		PlayRecord.note("skipped", "", "the player held Skip on the Night of the White Sky")
+		skip())
+
+
+## Skips the rest: the white, then the last line and the attic. The play-
+## throughs hurry past the memory with it, and since 3 December the Skip
+## button does (once the Prologue's been finished).
 func skip() -> void:
 	_skipping = true
 	if _ov != null and _ov._waiting:

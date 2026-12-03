@@ -815,7 +815,9 @@ static func _fringe(pts: PackedVector3Array, npx: int, npz: int) -> Array:
 ## How much his breathing lifts each point of a grid this size (what was
 ## laid), or none.
 static func breath_of(bl: MeshInstance3D, n: int) -> PackedFloat32Array:
-	var s = bl.get_meta("breath", null) if bl != null and is_instance_valid(bl) else null
+	# (has_meta first: get_meta with a null default still errors when it's not
+	# there, as it wasn't yet when the playtest bot skipped the dawn at speed)
+	var s = bl.get_meta("breath") if bl != null and is_instance_valid(bl) and bl.has_meta("breath") else null
 	if s is PackedFloat32Array and (s as PackedFloat32Array).size() == n:
 		return s
 	return PackedFloat32Array()
@@ -823,7 +825,9 @@ static func breath_of(bl: MeshInstance3D, n: int) -> PackedFloat32Array:
 
 ## The blanket's shade for a grid this size (what was laid), or none.
 static func shade_of(bl: MeshInstance3D, n: int) -> PackedFloat32Array:
-	var s = bl.get_meta("shade", null) if bl != null and is_instance_valid(bl) else null
+	# (has_meta first: get_meta with a null default still errors when it's not
+	# there, as it wasn't yet when the playtest bot skipped the dawn at speed)
+	var s = bl.get_meta("shade") if bl != null and is_instance_valid(bl) and bl.has_meta("shade") else null
 	if s is PackedFloat32Array and (s as PackedFloat32Array).size() == n:
 		return s
 	return PackedFloat32Array()

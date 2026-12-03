@@ -25,6 +25,15 @@ var _t := 0.0
 var _n := 0
 var _m: WhiteSky
 var _skipped := false
+## (3 December) "button": the memory skipped by its held Skip, as a player who
+## has finished the Prologue once can (Game.prologue_finished), not by skip()
+## straight; "skipat=<s>": that many game seconds in, not the first moment of
+## the walk (later: in Bram's duel, on the walk out). Without "button" the
+## Prologue's not been finished, and there must be no Skip at all.
+var _button := false
+var _skip_at := -1.0
+var _no_button_ok := true
+var _button_seen := false
 var _line_t := 0.0
 var _title_t := 0.0
 var _held_at := Vector2.ZERO
@@ -57,6 +66,11 @@ func _ready() -> void:
 	Game.new_game("Sprout", "")
 	Game.settings["first_steps"] = 0
 	Game.settings["seen_white_sky"] = true   # (so it can be skipped)
+	_button = args.has("button")
+	Game.settings["prologue_finished"] = _button
+	for a in args:
+		if String(a).begins_with("skipat="):
+			_skip_at = float(String(a).substr(7))
 	# ("look=<b|c|d>": as another of the four looks, Gary's standing rule)
 	if args.has("notent"):
 		AshfordP1.lift_blanket = false
@@ -140,10 +154,19 @@ func _process(delta: float) -> void:
 	# (and the walk is handed to the player after it: the washbasin's lesson)
 	if _wake_t >= 0.0 and String(Game.flag("objective_key", "")) == "basin":
 		_lesson = true
-	# the memory, skipped a moment in
-	if _m != null and is_instance_valid(_m) and not _skipped and _m._roam:
+	# the memory, skipped a moment in (or at skipat=), by its button with
+	# "button", where the Prologue's been finished; without, there's none
+	if _m != null and is_instance_valid(_m) and not _button and _m._skip_btn != null:
+		_no_button_ok = false
+	if _m != null and is_instance_valid(_m) and not _skipped and _m._roam and (_skip_at < 0.0 or _t >= _skip_at):
 		_skipped = true
-		_m.skip()
+		if _button:
+			_button_seen = _m._skip_btn != null and _m._skip_btn.is_visible_in_tree()
+			print("mark_wake_test: Skip held at %.1f s (the button there: %s)" % [_t, _button_seen])
+			if _m._skip_hs != null:
+				_m._skip_hs.done.emit()
+		else:
+			_m.skip()
 	# its last line, and the attic's lines: read a moment, then tapped on
 	var ov := Cine.overlay(world)
 	if ov._waiting:
@@ -523,6 +546,12 @@ func _finish() -> void:
 		fails.append("the held mark was never let go")
 	if not _title:
 		fails.append("the title wasn't shown")
+	if not _no_button_ok:
+		fails.append("a Skip button on the memory before the Prologue had been finished")
+	if _button and not _button_seen:
+		fails.append("no Skip button to hold on the memory, with the Prologue finished")
+	Game.settings["prologue_finished"] = false
+	Game.save_settings()
 	if AshfordP1.mark_wakes != 1:
 		fails.append("the attic opened on the mark %d times" % AshfordP1.mark_wakes)
 	print("mark_wake_test: his mark came up %.3f of the screen from the held one, and wandered at most %.3f from it while the close shot held (the camera moved %.1f cm, the mark %.1f cm, his body %.1f cm)" % [_off, _wander, _w_cam * 100.0, _w_mark * 100.0, _w_body * 100.0])
