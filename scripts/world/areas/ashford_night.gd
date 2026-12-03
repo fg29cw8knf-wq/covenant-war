@@ -567,8 +567,9 @@ const MARKS_KNEEL := Vector3(-0.17, 0, 0.61)
 ## the shot that sees the two of them at the timber.
 const MARK_MINE_KNEEL := Vector3(-0.12, 0, -0.62)
 const MARK_MINE_H := 0.95
-const MARK_MINE_CAM := Vector3(2.0, 1.2, -1.1)
-const MARK_MINE_LOOK := Vector3(-0.15, 0.75, -0.35)
+const MARK_MINE_CAM := Vector3(2.6, 1.3, -1.6)
+const MARK_MINE_LOOK := Vector3(0.2, 0.72, 0.0)
+const MARK_MINE_CLOSE := Vector3(0.35, 1.45, 0.05)
 const MARKS_LEAN := 0.25
 const MARKS_PRESSED := 3
 ## His hand at the marks (11 November, Gary: "When Bram opens his vault after
@@ -955,7 +956,7 @@ static func that_day(w: World) -> void:
 	Cine.look(w, "bram", kneel_at + Vector3(-1, 0, 0))
 	var mine_at := wall + MARK_MINE_KNEEL
 	var mine := _mark_nearest(marks, mine_at + Vector3(0, MARK_MINE_H, 0), press + [last])
-	Cine.shot(w, wall + MARK_MINE_CAM, wall + MARK_MINE_LOOK, 40.0)
+	Cine.shot(w, wall + MARK_MINE_CAM, wall + MARK_MINE_LOOK, 36.0)
 	await AshfordP1.use(w, mine, "ward_mark", 0.0, Vector3.INF, 0.3)
 	if pf is Figure3D:
 		await Cine.path(w, "player", [pack + Vector3(0.0, 0, -0.35), mine_at], 1.1)
@@ -970,12 +971,15 @@ static func that_day(w: World) -> void:
 		fig.reach(null, tip, 0.6)
 		fig.palm("right", (mine.global_position - tip.global_position).normalized(), 0.6, 0.0, false, Vector3.UP)
 		await Cine.wait(w, 0.65)
+		# close, over the cask between them: their hand on the mark as it lights
+		Cine.shot(w, wall + MARK_MINE_CLOSE, mine.global_position + Vector3(0, -0.05, 0), 40.0)
 		_mark_glow(w, mine, 1.2)
-		await Cine.wait(w, 0.9)
+		await Cine.wait(w, 1.3)
 		fig.let_go(0.4)
 		fig.palm("right", Vector3.ZERO, 0.4)
 		await Cine.wait(w, 0.4)
 		tip.queue_free()
+		Cine.shot(w, wall + MARK_MINE_CAM, wall + MARK_MINE_LOOK, 36.0)
 	else:
 		_mark_glow(w, mine, 1.2)
 		await Cine.wait(w, 0.8)
@@ -1096,9 +1100,10 @@ const PACK_THINGS := [
 ]
 
 
-## The camera while they pack: high over the right shoulder, looking down.
-const PACK_CAM := Vector3(0.75, 1.35, 0.55)
-const PACK_LOOK := Vector3(-0.25, 0.05, -0.05)
+## The camera while they pack: from the far side of the bag, low, the things
+## laid out in front and the player kneeling over it.
+const PACK_CAM := Vector3(-1.15, 1.0, -0.6)
+const PACK_LOOK := Vector3(0.05, 0.2, 0.05)
 
 
 ## That Day, the critic's 19: the bread, the flint, the shirt and the white
@@ -1121,12 +1126,14 @@ static func _pack_satchel(w: World, v: AshfordVillage, sat: Node3D) -> void:
 			m.emission_energy_multiplier = 0.35
 		var mi := MeshInstance3D.new()
 		if t[0] == "bread":
-			var cm := CapsuleMesh.new()
-			cm.radius = 0.05
-			cm.height = 0.18
+			# (a small round loaf, its crust dark at the top)
+			var cm := SphereMesh.new()
+			cm.radius = 0.08
+			cm.height = 0.16
 			mi.mesh = cm
-			mi.rotation = Vector3(0, 0, PI * 0.5)
-			mi.scale = Vector3(1.0, 1.0, 0.8)
+			mi.scale = Vector3(1.0, 0.55, 0.75)
+			m.albedo_color = Color(0.5, 0.31, 0.15)
+			m.roughness = 0.95
 		else:
 			var bm := BoxMesh.new()
 			bm.size = t[1]
@@ -1135,8 +1142,7 @@ static func _pack_satchel(w: World, v: AshfordVillage, sat: Node3D) -> void:
 		n.add_child(mi)
 		n.rotation.y = randf_range(-0.3, 0.3)
 		things.append(n)
-	# over their right shoulder, looking down onto the bag and what's laid
-	# out beyond it
+	# from the bag's far side: what's laid out, the bag, and them over it
 	var sp := sat.global_position
 	Cine.shot(w, sp + PACK_CAM, sp + PACK_LOOK, 40.0)
 	await Cine.wait(w, 0.3)

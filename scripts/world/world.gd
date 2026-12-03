@@ -1262,6 +1262,14 @@ func flash(col: Color, t_in: float, t_out: float) -> void:
 func _held_notes_out() -> void:
 	if cine or held_notes.is_empty() or not is_inside_tree():
 		return
+	await notes_now()
+
+
+## The held notes said now, whatever's running: the player's hands are about
+## to be needed (a thing to tap in a scene: AshfordP1.use).
+func notes_now() -> void:
+	if held_notes.is_empty() or not is_inside_tree():
+		return
 	var notes := held_notes.duplicate()
 	held_notes.clear()
 	for t in notes:

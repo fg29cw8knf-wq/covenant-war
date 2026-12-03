@@ -22,6 +22,7 @@ extends Node
 ## Ends with "VEYL DAWN TEST: PASS".
 
 const Films := preload("res://scripts/world/solhaven/films.gd")
+const WREN_LINE := "So. Six kingdoms, six Champions, one mule. Which are we losing to first?"
 const LINE := "Pyreholt's nearest."
 const OBJECTIVE := "Choose a kingdom. (Tap a banner on the map.)"
 
@@ -111,10 +112,15 @@ func _play() -> void:
 		t += 1
 	_check(_map() != null, "the map of Veyl opens")
 	t = 0
-	while t < 400 and _lines.is_empty():
+	# (3 December, the critic's 44: Wren's line on the wagon roof first, when
+	# she's with them; Bram's dry answer after it)
+	var want := ["BRAM: " + LINE]
+	if Game.flag("wren_joined"):
+		want = ["WREN: " + WREN_LINE, "BRAM: " + LINE]
+	while t < 400 and _lines.size() < want.size():
 		await _frames(1)
 		t += 1
-	_check(_lines == ["BRAM: " + LINE], "Bram says the script's line, and only that (%s)" % [_lines])
+	_check(_lines == want, "Bram says the script's line, after Wren's if she's with them, and nothing else (%s)" % [_lines])
 	_check(not _map().is_offered(), "no banner can be pressed while he speaks")
 	_check(not bool(Game.flag("veyl_dawn")), "the dawn isn't marked seen until he's said it")
 	await _shot("map_brams_line")
@@ -249,7 +255,8 @@ func _process(_d: float) -> void:
 			_line_frames += 1
 			if _line_frames == 4:
 				_note(ov._who.text + ": " + ov._line.get_parsed_text())
-			if _line_frames > 12 and not _hold_lines:
+			# (held on Bram's line only: Wren's, before it, goes on as usual)
+			if _line_frames > 12 and (not _hold_lines or ov._line.get_parsed_text().strip_edges() != LINE):
 				_line_frames = 0
 				ov._next.emit()
 		elif not world.hud.dialogue._waiting:

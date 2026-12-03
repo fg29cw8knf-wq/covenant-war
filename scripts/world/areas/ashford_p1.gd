@@ -904,6 +904,9 @@ static func mute_all_but(w: World, allowed: Array, everyone := false) -> void:
 ## right in front of them in a conversation and only it can be tapped. A
 ## wrong tap flares its glow. Shows the objective `key` while it waits.
 static func use(w: World, target: Node3D, key: String, reach := 0.0, stand := Vector3.INF, glow_size := 0.45) -> void:
+	# (the critic's 17: a note held through the scene is said before the
+	# player's hands are needed)
+	await w.notes_now()
 	var v := village(w)
 	var glow := light_up(v, target, Vector3.ZERO, glow_size)
 	var u := Use.new()

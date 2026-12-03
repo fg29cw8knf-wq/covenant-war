@@ -118,6 +118,7 @@ func _ready() -> void:
 	world = World.new().setup("ashford", "green")
 	add_child(world)
 	await frames(10)
+	_presser()
 	_films_are_whole()
 	_there_or_not()
 	Game.settings["seen_films"] = []
@@ -213,6 +214,12 @@ func _choice() -> void:
 	_check(bool(seen.get("held", false)) and bool(seen.get("hidden", false)), "midnight: at the choice the player steps aside for the held last frame (%s)" % [seen])
 	_check(bool(seen.get("whole", false)), "midnight: the held frame fills the view as the player had the picture (no jump at the hand-over)")
 	_check(absf(float(seen.get("at", 0.0)) - 34.083) < 0.1, "midnight: the choice comes at part 1's end (%.2f s)" % float(seen.get("at", 0.0)))
+	# (3 December, the critic's 16: the player lights the Lantern, the film held
+	# on the bell's last frame for the press)
+	_check(not pressed.is_empty(), "midnight: the player's press to light the Lantern is asked")
+	if not pressed.is_empty():
+		_check(absf(float(pressed[0].at) - 4.5) < 0.2, "midnight: the press comes as the bell's shot ends (%.2f s)" % float(pressed[0].at))
+		_check(bool(pressed[0].held) and bool(pressed[0].hidden), "midnight: the film steps aside for its held frame while the press is up (%s)" % [pressed[0]])
 	_check(String(seen.get("music", "")) == "midnight_choice", "midnight: the menu music plays at the choice (%s)" % seen.get("music", ""))
 	_check(Music.current == "midnight_choice", "midnight: and plays on, not restarted, under Bram's answer (%s)" % Music.current)
 	var texts: Array = stub.subs.map(func(s): return String(s[1])).filter(func(t): return t != "")
@@ -328,3 +335,25 @@ func _cant_be_read() -> void:
 	var r := await StoryFilm.play(world, "white_light")
 	_check(not bool(r.get("played", true)), "a film that can't be read says it didn't play")
 	_check(stub.stopped >= 1, "and the player is taken down")
+
+
+## The presses asked (the critic's 16), each {at, held, hidden}, pressed a
+## moment after they come up, all through the run.
+var pressed: Array = []
+
+
+func _presser() -> void:
+	while is_inside_tree():
+		await get_tree().process_frame
+		if world == null or not is_instance_valid(world) or not world.has_meta("cine_overlay"):
+			continue
+		var ov: CineOverlay = world.get_meta("cine_overlay")
+		if ov._waiting and ov._cap.text == "Light the Lantern." and ov._cap.modulate.a > 0.9:
+			var sf: Array = world.find_children("*", "StoryFilm", false, false)
+			var f: StoryFilm = sf[0] if not sf.is_empty() else null
+			pressed.append({"at": stub.position if stub != null else -1.0,
+				"held": f != null and f._hold.visible and f._hold.texture != null,
+				"hidden": stub == null or not stub.visible})
+			await get_tree().create_timer(0.3).timeout
+			ov._next.emit()
+			await get_tree().create_timer(0.5).timeout

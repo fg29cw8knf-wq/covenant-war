@@ -95,7 +95,7 @@ func _one(which: String) -> String:
 		how = "won" if g.winner == 0 else ("a draw" if g.winner == 2 else "lost")
 	var line := "STORY DUEL %s: %s in %d turns (%s)" % [NAMES.get(which, which), how, g.turn if g != null else 0, g.win_reason if g != null else ""]
 	print(line)
-	PlayRecord.note("duel", "", line)
+	PlayRecord.note("turns", "", line)
 	if not ok:
 		print("STORY DUELS FAIL: %s didn't finish" % which)
 		fails += 1
