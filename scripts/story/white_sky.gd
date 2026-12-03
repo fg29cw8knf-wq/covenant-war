@@ -144,15 +144,19 @@ const COME_ON := {"who": "bram", "say": "Come on then, Sprout."}
 ## Said over the move, gone by itself (_move_line), never waited on.
 ## (19 November, Gary's "1 yes": "call" was "One more hour. That's all I
 ## need.", which only made sense knowing the card's name.)
+## (3 December, Gary's yes to the critic's 12 and 13: "That's all I need." cut
+## from his recording, a stock tag on top of his call; "Get back from him."
+## moved off the strike, where it doubled "Break it.", to the Warg's charge
+## at the child (BEAT_LINES "charge"). The strike keeps its call alone.)
 const MOVE_LINES := {
-	"call": {"who": "bram", "say": "Buy me some time. That's all I need."},
-	"attack": {"who": "bram", "say": "Get back from him."},
+	"call": {"who": "bram", "say": "Buy me some time."},
 	"last_page": {"who": "bram", "say": "Write it in my name, then."},
 }
 ## (15 November) his line at the first move when the Weft Serpent is the one
 ## called (the "call" line above is the Unspent Hour's: an hour he hasn't got).
+## (3 December, the critic's 12: "Just a little longer." cut from his take.)
 const CALL_LINES := {
-	"weft_serpent": {"who": "bram", "say": "Hold them off. Just a little longer."},
+	"weft_serpent": {"who": "bram", "say": "Hold them off."},
 }
 ## (2 December, night, Gary's "1 yes" to "Bram's short calls in the duel":
 ## he'd asked whether Bram should call out the moves, like a battle on
@@ -186,8 +190,12 @@ var calls_said: Array = []
 ## to anyone; Gary, again, "when he talks to the baby it's not clear he's
 ## talking to the baby". Now it says who: and the child coos back,
 ## _to_the_child.)
+## (3 December, Gary's yes to the critic's 13) "charge": at the Warg as it
+## goes for the Loomwarden, the blow that puts him on his knee: a shout at
+## the beast coming for the child, then his whisper to the child.
 const BEAT_LINES := {
 	"first_loss": {"who": "bram", "say": "Not yet. Not yet."},
+	"charge": {"who": "bram", "say": "Get back from him."},
 	"knee": {"who": "bram", "say": "Shh, little one. I've got you."},
 	"rise": {"who": "bram", "say": "You'll not have him."},
 }
@@ -3465,6 +3473,12 @@ func _hush_child(secs: float) -> void:
 ## tap); the next move isn't asked for till it's been said (_ask_move).
 ## beat_lines_said: which have been (the tests read it).
 var beat_lines_said: Array = []
+## Whose charge "Get back from him." is said at, and which of its charges;
+## said CHARGE_AFTER into it, as it gathers.
+const CHARGE_BY := "infernal_warg"
+const CHARGE_NTH := 2
+const CHARGE_AFTER := 0.1
+var _charges := 0
 
 func _beat_line(key: String, after := 0.0) -> void:
 	if not BEAT_LINES.has(key) or _skipping:
@@ -5768,9 +5782,9 @@ func _choose_card(i: int) -> void:
 var _move_line_on := false
 
 func _move_line(gate: String) -> void:
-	if not MOVE_LINES.has(gate) or _skipping:
+	if (not MOVE_LINES.has(gate) and not (move_calls and gate == "attack")) or _skipping:
 		return
-	var lines: Array = [MOVE_LINES[gate]]
+	var lines: Array = [MOVE_LINES[gate]] if MOVE_LINES.has(gate) else []
 	if gate == "call" and CALL_LINES.has(call_picked):
 		lines = [CALL_LINES[call_picked]]
 	var first := 0.35   # (the card down first)
@@ -6403,6 +6417,13 @@ func _crossing_shot(t: DuelTotem, me: Vector3, aim: Vector3) -> Array:
 ## slowed for the crossing so it's seen (a striker's own leap once it has
 ## sprung; a cast blow from the moment it leaves).
 func _on_strike_goes(att: DuelTotem, to3: Vector3, melee: bool) -> void:
+	# (3 December, the critic's 13) his shout at the Warg's second charge, at
+	# the Loomwarden between it and the child (its first broke the Scrivener
+	# as the duel began)
+	if att != null and is_instance_valid(att) and att.owner == 1 and att.id() == CHARGE_BY:
+		_charges += 1
+		if _charges == CHARGE_NTH:
+			_beat_line("charge", CHARGE_AFTER)
 	if not staged_strikes or _dir_f == null or not is_instance_valid(_dir_f) or _climax or _skipping:
 		return
 	var f := _dir_f

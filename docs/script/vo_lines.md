@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 625 lines, 41 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-03 (905f74d); run it again after the words change.
+Every line the game speaks, in the order it's played: 625 lines, 41 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-03 (9b0a152); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves: say "you", or leave that line out. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -19,11 +19,11 @@ Every line the game speaks, in the order it's played: 625 lines, 41 of them reco
 | 0006 | Morrowen | Twenty years later, the Age came to its end... and this debt came due. *(recorded already)* | `3da26519` |
 | 0007 | Morrowen | The child's death was already written in my book. The Last Page could save him... but only by writing another name in its place. *(recorded already)* | `e03ce2d4` |
 | 0008 | Bram | Come on then, Sprout. *(recorded already)* | `f11e5498` |
-| 0009 | Bram | Buy me some time. That's all I need. *(recorded already)* | `63aa6e27` |
-| 0010 | Bram | Get back from him. *(recorded already)* | `e12f55e3` |
-| 0011 | Bram | Write it in my name, then. *(recorded already)* | `e021abca` |
-| 0012 | Bram | Hold them off. Just a little longer. *(recorded already)* | `40c7b305` |
-| 0013 | Bram | Not yet. Not yet. *(recorded already)* | `c9b22f07` |
+| 0009 | Bram | Buy me some time. *(recorded already)* | `67bb762c` |
+| 0010 | Bram | Write it in my name, then. *(recorded already)* | `e021abca` |
+| 0011 | Bram | Hold them off. *(recorded already)* | `69db4a98` |
+| 0012 | Bram | Not yet. Not yet. *(recorded already)* | `c9b22f07` |
+| 0013 | Bram | Get back from him. *(recorded already)* | `e12f55e3` |
 | 0014 | Bram | Shh, little one. I've got you. *(recorded already)* | `f5cba33f` |
 | 0015 | Bram | You'll not have him. *(recorded already)* | `a625aa10` |
 

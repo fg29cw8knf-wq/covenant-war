@@ -275,8 +275,10 @@ func _run() -> void:
 			if not m.calls_said.has(WhiteSky.SHOUT_ATTACK) or not (m.calls_said.has(WhiteSky.SHOUT_HOUR) or m.calls_said.has(WhiteSky.SHOUT_SERPENT)):
 				print("white_sky_test: FAIL: his calls at the moves weren't said (%s)" % str(m.calls_said))
 				ok = false
-		if _move_lines != WhiteSky.MOVE_LINES.size():
-			print("white_sky_test: FAIL: Bram's lines at the moves: %d, not %d" % [_move_lines, WhiteSky.MOVE_LINES.size()])
+		# (3 December: the strike has its call alone, no line after it)
+		var want_moves := WhiteSkyDuel.PLAY_GATES.size() if WhiteSky.move_calls else WhiteSky.MOVE_LINES.size()
+		if _move_lines != want_moves:
+			print("white_sky_test: FAIL: Bram's lines at the moves: %d, not %d" % [_move_lines, want_moves])
 			ok = false
 		# (14 November, the second pass: the ice's sounds)
 		wanted.append_array(["ice_ring", "ice_crack", "ice_shatter"])
