@@ -669,7 +669,11 @@ func sync(v) -> void:
 			s.card_face.card_id = id
 			s.card_face.queue_redraw()
 			s.card_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-			s.card.visible = true
+			# (3 December: none in a film, _in_film. In the Night of the White
+			# Sky each Totem's card lay face up on the snow under it, its
+			# name, cost and numbers seen from the low shots, a dark slab at
+			# the Loomwarden's foot and under the Hour as it was called)
+			s.card.visible = not _in_film
 			var tex := DuelArt.creature_or_stand_in(id)
 			s.sprite.texture = tex
 			s.sprite.modulate = DuelArt.stand_in_tint(id)
@@ -928,6 +932,126 @@ static func _dress_model(inst: Node3D) -> void:
 	_skin(inst, inst.scene_file_path)   # (18 November: its normal map, on those materials)
 
 
+## (3 December, Gary's yes to the story critic's 11: "the Unspent Hour
+## doesn't look like its card". His card is a clear glass hourglass with
+## silver wings and starlit sand running through it; the model came out of
+## Tripo violet, and close and dark it read as a plum. Its colour picture
+## and its glow are silvered now (tools/silver_texture.py: the violet taken
+## down to a fifth, a cool silver left), and starlit sand runs up through its
+## neck, the wrong way, as its card's story has it: specks of gold-white
+## light rising from the glass's waist into its upper bulb, held on its
+## body's bone so they go where it goes, and drawn a glass's breadth nearer
+## the camera than where they are, so the model's own glass doesn't hide
+## them (SAND_SHADER). `hour_sand` false: none.)
+static var hour_sand := true
+const HOUR_NECK_BONE := "bone_5"
+## the neck from that bone, and the glass's half-width there (model's units)
+const HOUR_NECK := Vector3(0.006, -0.005, -0.024)
+const HOUR_NECK_R := 0.07
+const SAND_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
+uniform vec4 col : source_color = vec4(1.0, 0.9, 0.66, 1.0);
+uniform float push = 0.1;
+void vertex() {
+	vec3 c = MODEL_MATRIX[3].xyz;
+	float s = length(MODEL_MATRIX[0].xyz);
+	vec3 to_cam = normalize(CAMERA_POSITION_WORLD - c);
+	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), to_cam) + vec3(0.0001, 0.0, 0.0));
+	vec3 up = cross(to_cam, right);
+	// (push is in the model's units: s carries the model's scale)
+	vec3 w = c + to_cam * push * s + (right * VERTEX.x + up * VERTEX.y) * s;
+	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;
+}
+void fragment() {
+	vec2 d = UV * 2.0 - 1.0;
+	float a = exp(-dot(d, d) * 5.0);
+	ALBEDO = col.rgb * COLOR.rgb * 2.2;
+	ALPHA = a * col.a * COLOR.a;
+}
+"""
+
+## Its glass as its card has it (with the silvered picture): no metal and
+## smooth, and lit faintly from within in its own pale colours, so out of the
+## light it's still clear glass and not a dark steel bulb (3 December:
+## silvered alone, close and in the night's light it read as gunmetal). The
+## light from within is its glow map's (the sand's sparkle, and now its whole
+## glass at half: tools/silver_texture.py's notes), at GLOW_E0 rather than
+## the others' 0.35. On the model's own material (_dress_model's, which every
+## Hour shares), as _tint_model takes that as its base each frame.
+const HOUR_ROUGH := 0.18
+const GLOW_E0 := {"unspent_hour": 0.85}
+
+func _hour_glass(inst: Node3D) -> void:
+	for node in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var mat = mi.get_meta("_base_%d" % i) if mi.has_meta("_base_%d" % i) else mi.mesh.surface_get_material(i)
+			if not mat is BaseMaterial3D:
+				continue
+			var m2 := mat as BaseMaterial3D
+			m2.metallic = 0.0
+			m2.metallic_texture = null
+			m2.roughness = HOUR_ROUGH
+			m2.roughness_texture = null
+
+
+func _hour_sand(inst: Node3D) -> void:
+	var sks := inst.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return
+	var sk := sks[0] as Skeleton3D
+	if sk.find_bone(HOUR_NECK_BONE) < 0:
+		return
+	var at := BoneAttachment3D.new()
+	at.name = "SandAt"
+	at.bone_name = HOUR_NECK_BONE
+	sk.add_child(at)
+	var p := GPUParticles3D.new()
+	p.name = "Sand"
+	p.amount = 54
+	p.lifetime = 1.6
+	p.preprocess = 1.6
+	p.local_coords = true
+	p.position = HOUR_NECK
+	p.visibility_aabb = AABB(Vector3(-0.3, -0.3, -0.3), Vector3(0.6, 0.6, 0.6))
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = HOUR_NECK_R * 0.25
+	pm.direction = Vector3.UP
+	pm.spread = 28.0
+	pm.initial_velocity_min = 0.05
+	pm.initial_velocity_max = 0.11
+	pm.gravity = Vector3.ZERO
+	pm.damping_min = 0.02
+	pm.damping_max = 0.05
+	pm.scale_min = 0.5
+	pm.scale_max = 1.3
+	var cr := Curve.new()
+	cr.add_point(Vector2(0.0, 0.0))
+	cr.add_point(Vector2(0.15, 1.0))
+	cr.add_point(Vector2(0.6, 0.7))
+	cr.add_point(Vector2(1.0, 0.0))
+	var ct := CurveTexture.new()
+	ct.curve = cr
+	pm.alpha_curve = ct
+	p.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.02, 0.02)
+	var sh := Shader.new()
+	sh.code = SAND_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	# (pushed a glass's breadth to the camera: the waist's half-width)
+	m.set_shader_parameter("push", HOUR_NECK_R)
+	q.material = m
+	p.draw_pass_1 = q
+	at.add_child(p)
+
+
 ## Loads assets/models/creatures/<id>.glb (or summons/) when it exists and
 ## hides the cut-out behind it.
 func _load_model(s: Slot, id: String) -> void:
@@ -943,6 +1067,9 @@ func _load_model(s: Slot, id: String) -> void:
 		return
 	s.model = inst
 	s.add_child(inst)
+	if id == "unspent_hour" and hour_sand:
+		_hour_glass(inst)
+		_hour_sand(inst)
 	s.yaw = home_yaw(s)
 	s.yaw_target = s.yaw
 	s.yaw_until = 0.0
@@ -1074,9 +1201,22 @@ static func _drop_see_through(mi: MeshInstance3D) -> void:
 ## (14 November: the Night of the White Sky dresses its own set over this
 ## one, the walk's Shardlands: WhiteSky._dress_duel. What's here is what any
 ## other film would stand on.)
+## (3 December, Gary's yes to the story critic's 9: in the Night of the White
+## Sky a purple badge, the Doomed eye, floated over the Veilfox in the
+## climax's wide, where nothing should be on the screen but the duel.) A film
+## shows no badges over its creatures (their marks on them stay), and no card
+## lying on the floor under them (sync).
+var _in_film := false
+
 func film_mode(quality := 2) -> void:
 	if world == null:
 		return
+	_in_film = true
+	for side in slots:
+		for i in slots[side]:
+			var sl = slots[side][i]
+			if sl != null:
+				(sl as Slot).card.visible = false
 	_undress()   # (5 November: the stage's rim light, shafts and embers are not the snowfield's)
 	look_off()   # (18 November: nor the arena's look; the Totems keep their skin)
 	_back.visible = false
@@ -1294,7 +1434,7 @@ func _tint_model(s: Slot, m: Color) -> void:
 				# (their glow in a colour of its own: the pale threads and robes
 				# lit in their own colours only went whiter, and hardly showed)
 				ov.emission = GLOW_TINT[s.card_id]
-				e0 = 0.35
+				e0 = float(GLOW_E0.get(s.card_id, 0.35))
 			ov.emission_energy_multiplier = e0 + flash * 2.0 + (glow if base.emission_enabled else 0.0)
 			if has_rim(s.card_id) and not s.dying:
 				# (and its outline lit in that colour, faint at rest and blazing
@@ -1394,14 +1534,14 @@ static func model_key(card_id: String) -> String:
 
 
 const GLOW_TINT := {"scrivener": Color(0.5, 0.72, 1.0), "loomwarden": Color(1.0, 0.76, 0.32),
-	"unspent_hour": Color(0.78, 0.6, 1.0), "weft_serpent": Color(0.55, 0.78, 1.0), "veilfox": Color(0.84, 0.56, 1.0)}
+	"unspent_hour": Color(0.86, 0.9, 1.0), "weft_serpent": Color(0.55, 0.78, 1.0), "veilfox": Color(0.84, 0.56, 1.0)}
 ## (12 November, Gary: yes to the glow on Bram's god's other creatures too:
 ## tools/add_glow.py gave the Scrivener its quill and ink, the Loomwarden its
 ## gold and the threads catching the light, the Unspent Hour the sand
 ## sparkling in its glass, the Weft Serpent its brightest threads.) The
 ## sparks each throws up as it strikes, in its own light:
 const FLARE_SPARKS := {"glyph_warden": Color(0.62, 0.45, 1.0), "scrivener": Color(0.6, 0.78, 1.0),
-	"loomwarden": Color(0.95, 0.88, 0.62), "unspent_hour": Color(0.82, 0.76, 1.0), "weft_serpent": Color(0.72, 0.84, 1.0),
+	"loomwarden": Color(0.95, 0.88, 0.62), "unspent_hour": Color(1.0, 0.94, 0.8), "weft_serpent": Color(0.72, 0.84, 1.0),
 	"veilfox": Color(0.92, 0.72, 1.0), "dreamfox": Color(0.97, 0.78, 1.0), "blazehound": Color(1.0, 0.58, 0.18),
 	"infernal_warg": Color(1.0, 0.82, 0.52), "cinderpup": Color(1.0, 0.62, 0.22)}
 ## Those that stand in a ring of their own glyphs (the Warden's markings are
@@ -1461,7 +1601,10 @@ func _sync_marks(s: Slot, t, v, at: Vector3) -> void:
 		if t.has_meta("silence_hold"):
 			(s.marks["silenced"] as Node3D).set_meta("born", _t)   # (its badge pops in as the ring lands)
 	s.marks_root.position = at
-	s.marks_root.visible = v.fade > 0.02 and not s.dying and not s.shattered
+	# (3 December: none in a film, _in_film: the Confused question marks over
+	# the Loomwarden and the Doomed eye over the Veilfox in the Night of the
+	# White Sky, where nothing is on the screen but the duel)
+	s.marks_root.visible = v.fade > 0.02 and not s.dying and not s.shattered and not _in_film
 	var info2 := {}
 	# (the badges over its head, in a row across the camera's view)
 	var row: Array = []
@@ -1471,6 +1614,8 @@ func _sync_marks(s: Slot, t, v, at: Vector3) -> void:
 			row.append(id)
 		if DuelStatusMarks.RISERS.has(id):
 			rise = true
+	if _in_film:
+		info2["no_badges"] = true
 	if not row.is_empty():
 		info2["badges"] = row
 		info2["row_y"] = h + (1.05 if rise else 0.55)

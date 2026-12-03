@@ -23,7 +23,7 @@ on. Only the Prologue's lines are in the game so far.
   finished.
 - **When it comes for him, the player plays Bram's last duel.** As in the
   Prologue, but he can't win this time. He fights to buy the hero time ("Buy
-  me some time. That's all I need." comes back), plays the Last Page one last
+  me some time." comes back), plays the Last Page one last
   time, and dies paying what he owes. The hero takes his deck and the Last
   Page.
 
@@ -33,7 +33,7 @@ on. Only the Prologue's lines are in the game so far.
 |---|---|
 | Before the Last Page | Morrowen: "The child's death was already written in my book. The Last Page could save him... but only by writing another name in its place." |
 | Then, before he signs (since 2 December; it was after) | The hooded figure: "The child is owed." |
-| He signs it | The Last Page held down, his name written across it |
+| He signs it | The Last Page held down, his signature written across it: an old ledger hand, no name that can be read (3 December, Gary: "lets have him do a signature that doesnt give away what the name is"; it was "Bram", and later he says "My name is a lie."). Which name the debt was written in stays his secret until he tells it |
 | As it's played | Bram: "You'll not have him." and "Write it in my name, then." |
 | The walk out | The hooded figure stands on its rim watching him go, then comes apart in the gust |
 | Over him with the child | Morrowen: "He walked out of the Shardlands with the child in his coat, and the child's death in his own name." |

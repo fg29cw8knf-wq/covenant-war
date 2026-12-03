@@ -1021,6 +1021,13 @@ func _third_pass(skipped: bool) -> bool:
 		for key: String in WhiteSky.BEAT_LINES:
 			seen.append("%s %s" % [key, ("at %.1f s" % float(_beat_seen[key])) if _beat_seen.has(key) else "never"])
 		print("white_sky_test: his lines at the duel's beats: said %s; seen: %s; a prompt up under one %s" % [str(m.beat_lines_said), ", ".join(seen), str(_beat_under_prompt)])
+		# (3 December, the critic's 1 and 3) her price over him on his knee,
+		# and the blow's wide
+		print("white_sky_test: the price over him on his knee %s; the blow seen wide %s" % [str(m.price_shot_taken), str(m.blow_wide_taken)])
+		if WhiteSky.price_on_him and m.knelt and not m.price_shot_taken:
+			fails.append("Morrowen's price wasn't said over him on his knee")
+		if WhiteSky.blow_wide and m.page_blown and not m.blow_wide_taken:
+			fails.append("the Last Page's blow wasn't seen from the wide")
 		if m.beat_lines_said != WhiteSky.BEAT_LINES.keys() or _beat_seen.size() != WhiteSky.BEAT_LINES.size():
 			fails.append("his lines at the duel's beats: said %s, seen %s" % [str(m.beat_lines_said), str(_beat_seen.keys())])
 		if _beat_under_prompt:

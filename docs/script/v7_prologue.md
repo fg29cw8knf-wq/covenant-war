@@ -58,7 +58,9 @@ spend a lifetime paying interest on a life they never asked for, trying to
 balance an account that was written before they were born."
 
 _(The camera comes down out of the sky to a man in a heavy coat, small on the
-plain. We see him only from behind: never his face.)_
+plain. We see him only from behind: never his face. **(Except the side of it,
+at the knee in his duel and as it ends: Gary, 15 November, "we can see the side
+of the face it will be clear who he is anyway".)**)_
 
 [GAME] The player is Bram, his to walk about from the first moment, while
 Morrowen is still speaking. **(W A S D or the arrow keys to walk, or click the
@@ -199,7 +201,11 @@ joined and already going badly. Bram plays one-handed, the child in his coat. Hi
 cards are his god's, and nothing in his hands is low; which god he served stays
 hidden. His Scrivener and his Loomwarden stand, both hurt. Across the Circle the
 hunter's pack: a Blazehound, the Infernal Warg and a Veilfox, of white smoke and
-Sigil light. Nothing is on the screen but the duel: no Life, no names, no numbers.)_
+Sigil light; the hooded figure stands behind them in the gap between the Warg and
+the Veilfox, clear of both from Bram's side **(3 December, Gary's yes to the
+story critic: it stood straight behind its Warg, hidden)**. Nothing is on the
+screen but the duel: no Life, no names, no numbers, no badges over the creatures
+**(3 December)**.)_
 
 _(The hunter strikes first. The Warg's charge breaks the Scrivener.)_
 
@@ -213,15 +219,17 @@ he taps.
 **(Tap either glowing card to call a Totem.)** / **(Click either glowing card to
 call a Totem.)** / **(Left or right to choose, then A to call a Totem.)**
 
-_(The Unspent Hour, a winged hourglass of glass and starlit sand, rises in the gap
-where the Scrivener stood; or the Weft Serpent, a great serpent woven of grey and
-silver thread.)_
+_(The painting he taps flares white as it goes up off his hand **(3 December)**,
+and out of the light on the Circle the Unspent Hour rises in the gap where the
+Scrivener stood, a winged hourglass of clear silver glass, starlit sand running
+up through its neck the wrong way **(3 December: Gary's model, silvered; it was
+violet)**; or the Weft Serpent, a great serpent woven of grey and silver thread.)_
 
 **[BRAM] (the moment the card goes down, low and hard, a command; new, 2 December, Gary's "1 yes" to Bram calling his moves):** "Hour. Stand." _(the Unspent Hour)_ / "Serpent. Stand." _(the Weft Serpent)_
 
-**[BRAM] (as he calls it; new, 12 November; changed 19 November, Gary's "1 yes": it was "One more hour. That's all I need.", which only made sense knowing the card's name):** "Buy me some time. That's all I need."
-_(the Unspent Hour)_ / **(new, 15 November, Claude's):** "Hold them off. Just a
-little longer." _(the Weft Serpent)_
+**[BRAM] (as he calls it; new, 12 November; changed 19 November, Gary's "1 yes": it was "One more hour. That's all I need.", which only made sense knowing the card's name; trimmed 3 December, Gary's yes to the story critic: "That's all I need." was a stock tag on top of his call, cut from his recording):** "Buy me some time."
+_(the Unspent Hour)_ / **(new, 15 November, Claude's; trimmed 3 December, "Just a
+little longer." cut):** "Hold them off." _(the Weft Serpent)_
 
 [GAME] A ring of light closes on the Blazehound across from it.
 **(Tap the hound to strike it.)** / **(Click the hound, or press E, to strike
@@ -229,30 +237,40 @@ it.)** / **(Press A to strike the hound.)**
 
 **[BRAM] (as it goes for the hound, through his teeth; new, 2 December):** "Break it."
 
-**[BRAM] (new, 12 November):** "Get back from him."
-
 _(The Totem he called strikes the hound, the Hour turning its glass on it or the
 Serpent closing its coils, and the hound bursts into smoke. The pack answers: the
-Veilfox's mirage, then the Warg's charge, and the Loomwarden comes down. Bram
-staggers, his arm going round the child, and goes down on one knee.)_
+Veilfox's mirage, then the Warg's charge at the Loomwarden.)_
+
+**[BRAM] (new, 12 November; moved 3 December, Gary's yes to the story critic: it
+came straight after "Break it." and doubled it; now a shout at the beast coming
+for the child, before his whisper to the child):** "Get back from him."
+
+_(The Loomwarden comes down. Bram staggers, his arm going round the child, and
+goes down on one knee.)_
 
 _(changed, 15 November, evening; Gary: "When Bram talks to baby during duel we
 need to make it clearer it's the baby he's talking to".)_
 
 _(The child cries out in his coat as the Loomwarden falls, and is still crying
-as he goes down. The picture cuts in close over his shoulder, down into his coat
-at the child in his arm, his head bowed to it. The fight falls away round them:
+as he goes down. The picture cuts in close at his left, forward of him and above,
+looking down past his bowed head (the side of his face) into the child's face in
+his arm **(3 December, Gary's yes to the story critic: from straight out at his
+left it saw only the top of the child's cap)**. The fight falls away round them:
 the wind drops, the snow all but hangs.)_
 
 **[BRAM] (new, 15 November; Gary: "17 yes"; on his knee, softly, to the child in
 his coat; changed 19 November, it was "I've got you. I've got you."):** "Shh,
 little one. I've got you."
 
-_(The crying quietens under his words, and the child coos back. The child's mark
-answers with a soft light through his coat. The night stays still.)_
+_(The crying quietens under his words, and the child coos back. The mark on the
+child's neck comes up bright as he speaks, and goes down as it coos. The night
+stays still.)_
 
 _(The hush before the Last Page: the wind drops, the snow hangs, across the
-Circle the hunter raises its cards.)_
+Circle the hunter raises its cards. Low behind Bram on his knee, the child's mark
+lighting his coat from inside, the hunter beyond his shoulder; the picture creeps
+in on him through all of Morrowen's line **(3 December, Gary's yes to the story
+critic: it was over the board from high up, Bram a dot at its foot)**.)_
 
 **[NARRATOR – MORROWEN] (V.O., new 19 November; Gary: "he says write it in my name
 then for no reason"; the words changed that afternoon when he chose what the
@@ -275,9 +293,14 @@ name is shown over it):** "The child is owed."
 [GAME] Back behind Bram. His hand again; the card he has just drawn is glowing.
 **(Press and hold the glowing card to sign the Last Page.)** / **(Hold the mouse
 button down on the glowing card, or hold E, to sign the Last Page.)** / **(Hold A
-to sign the Last Page.)** While it's held, his name is written across the foot
-of the page in light. Let go of early, the writing fades and it waits to be held
-again: **(Keep holding until his name is written.)**
+to sign the Last Page.)** While it's held, the snow and the board darken under
+it and the rest of his hand sinks away **(3 December)**, and his signature is
+written across the foot of the page in light: an old ledger hand, a tall looped
+first stroke, a run of hurried loops and a line swept back under it, **no name
+that can be read (3 December, Gary: "lets have him do a signature that doesnt
+give away what the name is"; it was "Bram", and later he says "My name is a
+lie.")**. Let go of early, the writing fades and it waits to be held again:
+**(Keep holding until his name is written.)**
 
 _(His name written, the storm comes back. Bram comes up off his knee.)_
 
@@ -288,8 +311,9 @@ it):** "You'll not have him."
 _(He takes the child's death into his own name: Morrowen has just said what
 the Last Page costs.)_
 
-_(The duel has six lines of his now, none of which holds it up: Not yet. / Buy
-me some time. / Get back from him. / Shh, little one. I've got you. / You'll not have
+_(The duel has eight lines of his now, none of which holds it up: Not yet. Not
+yet. / Hour. Stand. (or Serpent. Stand.) / Buy me some time. (or Hold them off.) /
+Break it. / Get back from him. / Shh, little one. I've got you. / You'll not have
 him. / Write it in my name, then. And the hooded figure's one, before his name
 is written and the last two.)_
 
@@ -306,17 +330,24 @@ _(Orlanthe's Summon video plays (14 November; Gary: "when bram plays the summon 
 need to see the summons video").)_
 
 _(The arrival. A great ring of runes lies on the Circle's snow and a column of
-light stands in it from the sky; pages come slowly down all over the Circle.
+light stands in it from the sky; pages come slowly down all over the Circle,
+pages of light: parchment lit from within, curled a little, the writing on them
+in gold **(3 December, Gary's yes to the story critic: they were flat beige cards
+with black lines, against his film's lit parchment)**.
 Orlanthe, the Last Page, comes down the light, tall, in its robe of pages, one
-hand raised. **(changed 30 November, Gary: "Can we do something about the summon
+hand raised, pale parchment lit from within as his film has her, a white light
+on her from the column **(3 December: close under her she was lit navy and
+mustard)**. **(changed 30 November, Gary: "Can we do something about the summon
 animation I want it still more dramatic")** As her feet touch the snow the
 picture cuts in close and low under her, from Bram's side, looking up: she
 stands over the whole picture against the torn sky. A ring of light goes out
 across the snow from her feet and the sky answers with a bolt.)_
 
-_(The blow. It lands with Orlanthe standing over the Circle: every page in the air
-is flung out over the pack, the hounds are thrown back, the ice round the Circle
-bursts.)_
+_(The blow. It lands with Orlanthe standing over the Circle, and the picture cuts
+wide to it from the Circle's flank for a second **(3 December, Gary's yes to the
+story critic: it landed while the camera stayed close under her)**: every page
+in the air is flung out over the pack, the hounds are thrown back, the ice round
+the Circle bursts. Then back in on her.)_
 
 _(Her seal (new, 29 November; restaged 30 November). She turns on the hunter
 and rises off the snow, seen close from straight in front, from just over the
@@ -324,7 +355,9 @@ hunter's hood: her empty hood, the book held to her, her hand raised. The night
 holds its breath: the wind drops, the snow hangs, the sky's
 light dims and her own comes up. Every page that was flung out is drawn back in
 behind her into a great turning wheel. Her seal writes itself in the air behind
-her, a ring of runes as tall as she is, and a small one between her hands;
+her, a ring of runes as tall as she is, and a small one between her hands
+(written in runes, as the ring on the stone in Gary's film is: **3 December**, it
+was a ring of tick marks like a clock's face);
 lightning walks in across the Shardlands behind her, each strike sooner than
 the last. Then everything stops for a blink.)_
 
@@ -394,7 +427,7 @@ curled; turns it over, and there on the back of it is a small mark, a coil struc
 through, glowing like a coal. Held out from his fingers is the card he signed and
 called her with, the Last Page's painting face up to him. Its light comes up
 white through it and it opens out into a page of her book, bigger than the card
-was, his name across it in the light it was written in. He looks at it while his
+was, his signature across it in the light it was written in (no name that can be read: 3 December). He looks at it while his
 name and the mark on his hand both die to ink. Then he puts it away: his hand
 goes down to his coat's pocket at his right hip and the page goes in, out of
 sight, as the picture draws back behind him. (Changed 2 December, evening: the

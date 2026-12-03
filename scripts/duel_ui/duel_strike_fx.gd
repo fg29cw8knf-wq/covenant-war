@@ -47,6 +47,10 @@ static func tex(name: String) -> Texture2D:
 			t = load("res://assets/art/fx/ring.png")
 		"rune":
 			t = load("res://assets/art/fx/rune_ring.png")
+		"page_seal":
+			# (3 December: Orlanthe's seal, a ring written in runes as on the
+			# stone in Gary's film of her; the rune ring's a clock face)
+			t = load("res://assets/art/fx/page_seal.png")
 		"pillar":
 			t = load("res://assets/art/fx/pillar.png")
 		_:

@@ -235,7 +235,9 @@ static func storm(parent: Node3D, quality: int, wind: Vector3 = WIND) -> Diction
 	parent.add_child(fall)
 	out["fall"] = fall
 	# by the lens: a few big soft ones, out of focus
-	var near := _particles([30, 55, 80][q], 3.0, Vector3(4, 3, 4), wind * 0.85, 0.8, 1.2, 14.0, Vector2(0.065, 0.15), Color(0.92, 0.95, 1.0, 0.16))
+	# (3 December, Gary's yes to the story critic's 9: they read as big flat
+	# white discs over the picture; fewer, smaller and fainter)
+	var near := _particles([20, 36, 52][q], 3.0, Vector3(4, 3, 4), wind * 0.85, 0.8, 1.2, 14.0, Vector2(0.05, 0.11), Color(0.92, 0.95, 1.0, 0.09))
 	parent.add_child(near)
 	out["near"] = near
 	# along the ground: long thin sheets torn off the drifts
@@ -1183,11 +1185,18 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
 uniform sampler2D tex : source_color, repeat_disable, filter_linear_mipmap;
 uniform vec4 tint : source_color = vec4(0.92, 0.95, 1.0, 0.8);
+// (3 December, Gary's yes to the story critic's 9: a flake passing within a
+// hand's breadth of the lens filled the picture as a flat white disc, in
+// the duel's low shots and the close ones of the child's bundle. Gone
+// under near_fade.x m from the camera, whole by near_fade.y.)
+uniform vec2 near_fade = vec2(0.5, 1.8);
+varying float cam_d;
 void vertex() {
 	vec3 c = MODEL_MATRIX[3].xyz;
 	vec3 up = MODEL_MATRIX[1].xyz;
 	float s = length(up);
 	up /= max(s, 0.0001);
+	cam_d = length(CAMERA_POSITION_WORLD - c);
 	vec3 to_cam = normalize(CAMERA_POSITION_WORLD - c);
 	vec3 side = cross(up, to_cam);
 	float sl = length(side);
@@ -1198,7 +1207,7 @@ void vertex() {
 }
 void fragment() {
 	ALBEDO = tint.rgb * COLOR.rgb;
-	ALPHA = texture(tex, UV).a * tint.a * COLOR.a;
+	ALPHA = texture(tex, UV).a * tint.a * COLOR.a * smoothstep(near_fade.x, near_fade.y, cam_d);
 }
 """
 

@@ -20,7 +20,28 @@ extends RefCounted
 ##   iPhone. (The phone link's renderer has none: no mark there.)
 
 const BOX := Vector2(4.14, 1.5)
-const NAME := [Vector2(0.292, 0.36), Vector2(0.410, 0.80), Vector2(0.542, 1.26), Vector2(0.796, 1.38), Vector2(1.000, 1.20),
+## (3 December, Gary, to the story critic's question whether "Bram" is the
+## name he was born with, Bram later saying "My name is a lie.": "lets have
+## him do a signature that doesnt give away what the name is".) A ledger
+## hand's signature now, not "Bram": a tall looped first stroke, a run of
+## small hurried loops no letter can be read out of, a tall downstroke, and
+## the line swept back under it all, still one unbroken stroke. Wherever the
+## name was shown it's this: written on the Last Page as it's held, and the
+## page in his hand at first light (ink(), held()). NAME_WAS: the "Bram" it
+## was (30 November).
+const NAME := [Vector2(0.260, 0.34), Vector2(0.420, 0.86), Vector2(0.560, 1.30), Vector2(0.760, 1.40), Vector2(0.860, 1.16),
+	Vector2(0.700, 0.84), Vector2(0.480, 0.64), Vector2(0.440, 0.50), Vector2(0.700, 0.58), Vector2(0.920, 0.80),
+	Vector2(1.000, 0.60), Vector2(1.050, 0.44), Vector2(1.120, 0.62), Vector2(1.200, 0.72), Vector2(1.280, 0.62),
+	Vector2(1.300, 0.44), Vector2(1.380, 0.50), Vector2(1.480, 0.70), Vector2(1.420, 0.78), Vector2(1.360, 0.66),
+	Vector2(1.460, 0.48), Vector2(1.560, 0.42), Vector2(1.660, 0.58), Vector2(1.740, 0.66), Vector2(1.800, 0.54),
+	Vector2(1.840, 0.42), Vector2(1.920, 0.52), Vector2(2.000, 0.62), Vector2(2.060, 0.50), Vector2(2.100, 0.42),
+	Vector2(2.160, 0.80), Vector2(2.220, 1.24), Vector2(2.280, 1.30), Vector2(2.300, 1.10), Vector2(2.240, 0.70),
+	Vector2(2.220, 0.40), Vector2(2.320, 0.52), Vector2(2.420, 0.64), Vector2(2.500, 0.52), Vector2(2.560, 0.42),
+	Vector2(2.660, 0.56), Vector2(2.700, 0.66), Vector2(2.640, 0.70), Vector2(2.600, 0.58), Vector2(2.720, 0.44),
+	Vector2(2.840, 0.48), Vector2(2.960, 0.58), Vector2(3.100, 0.50), Vector2(3.300, 0.52), Vector2(3.560, 0.56),
+	Vector2(3.908, 0.64), Vector2(4.004, 0.52), Vector2(3.726, 0.33), Vector2(2.958, 0.19), Vector2(1.546, 0.13),
+	Vector2(0.560, 0.20), Vector2(0.238, 0.29), Vector2(0.128, 0.19), Vector2(0.270, 0.10), Vector2(0.494, 0.17)]
+const NAME_WAS := [Vector2(0.292, 0.36), Vector2(0.410, 0.80), Vector2(0.542, 1.26), Vector2(0.796, 1.38), Vector2(1.000, 1.20),
 	Vector2(0.808, 0.94), Vector2(0.532, 0.86), Vector2(0.868, 0.84), Vector2(1.024, 0.62), Vector2(0.780, 0.40),
 	Vector2(0.452, 0.36), Vector2(0.374, 0.47), Vector2(0.668, 0.44), Vector2(0.996, 0.48), Vector2(1.216, 0.83),
 	Vector2(1.266, 0.73), Vector2(1.446, 0.73), Vector2(1.454, 0.52), Vector2(1.544, 0.42), Vector2(1.714, 0.47),

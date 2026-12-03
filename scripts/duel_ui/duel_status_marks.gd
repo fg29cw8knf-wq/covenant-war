@@ -292,6 +292,9 @@ static func tick(m: Node3D, t: float, h: float, i: int, info: Dictionary) -> voi
 	var head := h + 0.25 + i * 0.12
 	var bd := m.get_node_or_null("badge") as Node3D
 	if bd != null:
+		# (3 December: none in a film, DuelField3D._in_film)
+		bd.visible = not bool(info.get("no_badges", false))
+	if bd != null and bd.visible:
 		# its place in the row over the head, the row turned to face the camera
 		var row: Array = info.get("badges", [])
 		var j := row.find(m.get_meta("id"))

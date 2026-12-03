@@ -306,7 +306,14 @@ const HOW_MOVE := {
 ## Where Bram and the hunter stand on the duel's field (its own coordinates:
 ## Bram's row at z 2, the hunter's at -2.6).
 const BRAM_AT := Vector3(-0.6, 0.0, 6.4)
-const HUNTER_AT := Vector3(0.0, 0.0, -7.4)
+## (3 December, Gary's yes to the critic's 2: "the hunter in plain view
+## whenever it's faced or answered". At x 0 it stood straight behind its
+## Warg, in the middle slot, from every shot over Bram's shoulder: under
+## "You'll not have him." only its fan of cards showed, over the Warg's head,
+## and in the duel's first low shot his Loomwarden covered it. Now it stands
+## in the gap between the Warg and the Veilfox, DuelField3D.RIVAL_X 0 and
+## 3.1, clear of both from behind Bram.)
+const HUNTER_AT := Vector3(1.55, 0.0, -7.4)
 ## The film's shots: [camera, looking at, lens]. Every one is on Bram's side
 ## of him or looking away from him, so his face is never seen.
 const SHOTS := [
@@ -3387,12 +3394,25 @@ func _to_knee() -> void:
 ## head down to the child it looks (16 November: further down, 0.62 to 0.74,
 ## now the child is held out in front of his coat and not half inside it:
 ## it sat behind his words at the foot of the picture).
+## (3 December, Gary's yes to the critic's 4: "the knee shot hides the
+## child". Gary's remade bundle, 30 November, lies in his arm with its head
+## to his left and its face turned up and forward, so from straight out at
+## his left the camera looked along it at the top of its cap: a blue-grey
+## ball, no face, and his line printed across it. Now the camera stands out
+## to his left, forward of him and higher, looking down past his bowed head
+## (the side of it, Gary's 15 November yes) into the child's face; aimed
+## just above the child, so it sits in the middle of the picture, clear of
+## the line at the foot; and the mark on its neck comes up bright as he
+## speaks to it (TO_CHILD_GLOW, its patch to TO_CHILD_MARK) and goes down as
+## it coos. Measured: the child's face turned 46 degrees from the lens; his
+## face 72 degrees from it, under his brow, as a profile from above.)
 const TO_CHILD_AFTER := 0.55
-const TO_CHILD_LENS := 34.0
+const TO_CHILD_LENS := 40.0
 const TO_CHILD_HUSH := 0.6
-const TO_CHILD_CAM := Vector3(-1.6, 0.0, 0.03)
-const TO_CHILD_LOOK := 0.74
-const TO_CHILD_GLOW := 0.38
+const TO_CHILD_CAM := Vector3(-1.15, 0.45, -0.75)
+const TO_CHILD_LOOK := 0.12
+const TO_CHILD_GLOW := 0.6
+const TO_CHILD_MARK := 2.6
 ## What the tests read: the shot of him and the child was taken for the line.
 var to_child_shot := false
 
@@ -3409,7 +3429,7 @@ func _to_the_child(f: DuelField3D) -> void:
 	# (only when the child's in his coat: on its own, the duel played without
 	# the walk before it, it's still lying in the crater)
 	var with_him := f.world.is_ancestor_of(_baby) and child.distance_to(head) < 1.0
-	var look := head.lerp(child, TO_CHILD_LOOK)
+	var look := child.lerp(head, TO_CHILD_LOOK)
 	var cam := head + TO_CHILD_CAM
 	if with_him and not _in_the_way(cam):
 		# (19 November: held through his word and the child's coo after it)
@@ -3430,6 +3450,14 @@ func _to_the_child(f: DuelField3D) -> void:
 		gt.tween_property(glow, "light_energy", TO_CHILD_GLOW, 0.8).set_trans(Tween.TRANS_SINE)
 		gt.tween_interval(2.6)
 		gt.tween_property(glow, "light_energy", 0.15, 1.2).set_trans(Tween.TRANS_SINE)
+	var mk := _baby.get_node_or_null("Mark") as MeshInstance3D
+	if mk != null and mk.material_override is StandardMaterial3D:
+		var mm := mk.material_override as StandardMaterial3D
+		var was_e := mm.emission_energy_multiplier
+		var mt := create_tween()
+		mt.tween_property(mm, "emission_energy_multiplier", TO_CHILD_MARK, 0.8).set_trans(Tween.TRANS_SINE)
+		mt.tween_interval(2.6)
+		mt.tween_property(mm, "emission_energy_multiplier", was_e, 1.2).set_trans(Tween.TRANS_SINE)
 	await _wait(0.2)
 	if _skipping or _climax or f != _dir_f:
 		_hush_child(0.5)
@@ -3581,6 +3609,16 @@ func _last_page_lands() -> void:
 	# (15 November) it lands with Orlanthe standing there; every page in the
 	# air is flung out over the pack, and the hounds are thrown back by it
 	page_stood = f.summon_standing != null and is_instance_valid(f.summon_standing)
+	# (3 December, Gary's yes to the critic's 3: the blow landed while the
+	# picture stayed close under her, and the pages flung out over the pack,
+	# the hounds thrown back and the ice bursting were all out of it.) Cut
+	# wide for it, from the Circle's flank, the pack across the middle; then
+	# back in on her for her seal (_finale: BLOW_WIDE_SECS before it).
+	if blow_wide:
+		var c := _flank_wide(f)
+		if not c.is_empty():
+			_take(c, 0.0, BLOW_WIDE_SECS)
+			blow_wide_taken = true
 	if _page_fall != null and is_instance_valid(_page_fall):
 		_page_fall.blast(at + Vector3(0, 1.5, 0.8))
 		page_blown = true
@@ -3705,6 +3743,33 @@ func _start_end_music() -> void:
 		end_music = true
 
 
+## (3 December, the critic's 3) the blow's wide, how long it's held, and that
+## it was taken (the tests). `blow_wide` false: as before.
+static var blow_wide := true
+const BLOW_WIDE_SECS := 1.2
+var blow_wide_taken := false
+
+## The wide from the Circle's flank towards which Orlanthe is turned (her
+## face and the pack across the middle of the picture), or the next of
+## FIN_WIDE that keeps Bram's face out; empty if none.
+func _flank_wide(f: DuelField3D) -> Array:
+	var towards := 0.0
+	var page0 := f.summon_standing
+	if page0 != null and is_instance_valid(page0):
+		for i in f.slots[1].size():
+			var sl = f.slots[1][i]
+			if sl != null and String(sl.card_id) != "" and sl.model != null and is_instance_valid(sl.model) and sl.model.visible:
+				towards += f.foot_world(1, i).x - page0.position.x
+	var order: Array = [0, 1, 2, 3, 4] if towards >= 0.0 else [1, 0, 2, 3, 4]
+	for ci: int in order:
+		if ci >= FIN_WIDE.size():
+			continue
+		var c: Array = FIN_WIDE[ci]
+		if not _face_seen(c[0], c[1], float(c[2])) and not _in_the_way(c[0]):
+			return c
+	return []
+
+
 func _finale(f: DuelField3D) -> void:
 	if _finale_on or _skipping:
 		return
@@ -3722,7 +3787,7 @@ func _finale(f: DuelField3D) -> void:
 		_start_end_music()
 	else:
 		get_tree().create_timer(END_MUSIC_AFTER, false).timeout.connect(_start_end_music)
-	await _wait(FIN_HOLD)
+	await _wait(maxf(FIN_HOLD, BLOW_WIDE_SECS if blow_wide_taken else 0.0))
 	if _skipping or f != _dir_f or not is_instance_valid(f):
 		finale_done = true
 		return
@@ -3795,7 +3860,14 @@ func _finale(f: DuelField3D) -> void:
 		create_tween().tween_property(page, "rotation:y", yaw_b, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.6)
 	if is_instance_valid(_hunter) and _hunter.visible:
 		var hp := _hunter.position
-		var c := [hp + FIN_ON_HUNTER[0], hp + FIN_ON_HUNTER[1] * HUNTER_SCALE, FIN_ON_HUNTER[2]]
+		# (3 December: from the side of it away from the Circle's middle,
+		# where Orlanthe stands. With the hunter moved out to the gap between
+		# its Warg and its Veilfox (HUNTER_AT x 1.55), from its left the
+		# camera stood in her robe and it filled the picture)
+		var off: Vector3 = FIN_ON_HUNTER[0]
+		if hp.x > 0.3:
+			off.x = -off.x
+		var c := [hp + off, hp + FIN_ON_HUNTER[1] * HUNTER_SCALE, FIN_ON_HUNTER[2]]
 		if not _face_seen(c[0], c[1], float(c[2])) and not _in_the_way(c[0]):
 			_home_on(c)
 			f.cam_shot(c[0], c[1], 0.0, float(c[2]), true)
@@ -4234,6 +4306,8 @@ func _page_landed(f: DuelField3D) -> void:
 	if page_landed or god == null or not is_instance_valid(god) or _skipping:
 		return
 	page_landed = true
+	if pale_orlanthe:
+		_pale_orlanthe(god)
 	var yaw := god.rotation.y + 0.12
 	var facing := Vector3(sin(yaw), 0.0, cos(yaw))
 	var feet := Vector3(god.position.x, 0.0, god.position.z)
@@ -4255,12 +4329,63 @@ func _page_landed(f: DuelField3D) -> void:
 	Haptics.kind(Haptics.HEAVY)
 
 
+## (3 December, Gary's yes to the critic's 6: "Orlanthe as your film shows
+## her, in every shot". Straight after his film, close under her, she was lit
+## in navy and mustard stripes with a dark brown slab of a book: her model is
+## metal where Tripo made it so, and that metal gave back the night sky's
+## blue and her own gold lamp. As the film has her, pale parchment lit from
+## within: her metal ORL_METAL of itself, her own colours glowing ORL_GLOW
+## through her (her book lifted with the rest), her lamp warm white, and a
+## white light down on her from the column above (ORL_TOP). On her copy of
+## the materials only: the model's own are left as they are. `pale_orlanthe`
+## false: as before; `orlanthe_paled` for the tests.)
+static var pale_orlanthe := true
+const ORL_METAL := 0.15
+const ORL_GLOW := 0.32
+const ORL_GLOW_COL := Color(1.0, 0.95, 0.86)
+const ORL_LAMP := Color(1.0, 0.96, 0.9)
+const ORL_TOP := 2.2
+var orlanthe_paled := false
+
+func _pale_orlanthe(holder: Node3D) -> void:
+	for node in holder.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(i)
+			if not mat is BaseMaterial3D:
+				continue
+			var m2 := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
+			m2.metallic *= ORL_METAL
+			m2.emission_enabled = true
+			m2.emission = ORL_GLOW_COL
+			m2.emission_texture = m2.albedo_texture
+			m2.emission_energy_multiplier = ORL_GLOW
+			mi.set_surface_override_material(i, m2)
+	for node in holder.get_children():
+		if node is OmniLight3D:
+			(node as OmniLight3D).light_color = ORL_LAMP
+	var top := OmniLight3D.new()
+	top.name = "FromTheColumn"
+	top.light_color = Color(1.0, 0.98, 0.95)
+	top.light_energy = 0.0
+	top.omni_range = 9.0
+	top.shadow_enabled = false
+	top.position = Vector3(0.0, DuelField3D.SUMMON_H * 1.15, 0.6)
+	holder.add_child(top)
+	create_tween().tween_property(top, "light_energy", ORL_TOP, 0.4)
+	orlanthe_paled = true
+
+
 ## A thin ring of light thrown out from `at`, square on to `axis`, from `r0`
 ## to `r1` m across its middle over `secs`, fading as it goes. (As
 ## DuelStrikeFX._ring_pulse, whose ring is made a metre across and scaled
 ## up: at this size its line was a white tube a metre thick. This one's line
 ## is SEAL_LINE thick at its widest.)
 const SEAL_LINE := 0.09
+## Her seal's picture (DuelStrikeFX's textures).
+const SEAL_TEX := "page_seal"
 
 func _seal_ring(f: DuelField3D, at: Vector3, axis: Vector3, col: Color, r0: float, r1: float, secs: float) -> void:
 	var r := DuelStrikeFX.ring_mesh(col, 1.0, SEAL_LINE / maxf(r1, 0.1))
@@ -4388,7 +4513,10 @@ func _orlanthe_casts(f: DuelField3D, wide: Array = []) -> void:
 		return
 	# --- the seal written
 	var yaw_f := atan2(facing.x, facing.z)
-	var great := DuelStrikeFX.floor_disc(f, Vector3.ZERO, PAGE_PAPER, "rune", SEAL_GREAT)
+	# (3 December, Gary's yes to the critic's 7: written in runes, as the ring
+	# on the stone in his film is; it was the rune ring, tick marks like a
+	# clock's face)
+	var great := DuelStrikeFX.floor_disc(f, Vector3.ZERO, PAGE_PAPER, SEAL_TEX, SEAL_GREAT)
 	great.position = back - facing * 0.25
 	great.rotation = Vector3(0.0, yaw_f, 0.0)
 	great.scale = Vector3.ONE * 0.12
@@ -4398,7 +4526,7 @@ func _orlanthe_casts(f: DuelField3D, wide: Array = []) -> void:
 	gt.tween_property(great, "scale", Vector3.ONE, FIN_CHARGE * 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	gt.tween_property(great_m, "albedo_color:a", 0.85, FIN_CHARGE * 0.35)
 	gt.tween_property(great, "rotation:z", 2.4, FIN_CHARGE + 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	var small := DuelStrikeFX.floor_disc(f, Vector3.ZERO, PAGE_LIGHT, "rune", SEAL_SMALL)
+	var small := DuelStrikeFX.floor_disc(f, Vector3.ZERO, PAGE_LIGHT, SEAL_TEX, SEAL_SMALL)
 	small.position = hands.call() + facing * 0.55
 	small.rotation = Vector3(0.0, yaw_f, 0.0)
 	small.scale = Vector3.ONE * 0.1
@@ -4927,8 +5055,12 @@ const PLAY_SHOT := [Vector3(1.2, 8.4, 14.2), Vector3(0.0, 0.4, 0.4), 40.0]
 ## a hand's breadth off its fur. `wide_view` false: as it was (the tests'
 ## before).
 static var wide_view := true
-const BATTLE_WIDE := [Vector3(7.0, 8.5, 12.5), Vector3(-0.6, 0.4, -1.6), 40.0]
-const BATTLE_WIDE_L := [Vector3(-8.0, 8.5, 12.5), Vector3(-0.2, 0.4, -1.6), 40.0]
+## (3 December, Gary's yes to the critic's 8: aimed 0.4 m up, Bram's feet
+## stood 0.82 of the way down from the picture's middle, under the film's bar,
+## at "Not yet. Not yet." and as his second turn began. Aimed 0.6 m under the
+## snow now: his feet 0.67 down, clear of the bar, the hunter's hood 0.7 up.)
+const BATTLE_WIDE := [Vector3(7.0, 8.5, 12.5), Vector3(-0.6, -0.6, -1.6), 40.0]
+const BATTLE_WIDE_L := [Vector3(-8.0, 8.5, 12.5), Vector3(-0.2, -0.6, -1.6), 40.0]
 const ASK_WIDE := [Vector3(7.0, 9.0, 12.5), Vector3(-0.6, -1.4, 0.0), 42.0]
 const WIDE_AFTER_HIT := 1.0
 const TURN_HOLD_W := 1.3
@@ -5238,7 +5370,7 @@ func _before_summon_clip() -> void:
 		await _hunter_claims()
 	_storm_back()
 	_move_line(WhiteSkyDuel.PLAY_GATES[-1])   # (not waited)
-	var start := _over_bram(Vector3(0.0, 3.0, -6.0), 40.0, 1.6, 0.7, 0.15)
+	var start := _over_bram(Vector3(_hunter_at.x * 0.6, 3.0, -6.0), 40.0, 1.6, 0.7, 0.15)
 	if not _face_seen(start[0], start[1], float(start[2])):
 		_take(start, 0.0, LAST_PAGE_FIRST + 0.5 + RISE_WORD)
 	# (where the calling is placed from: his head as it is now, on his knee,
@@ -5443,6 +5575,47 @@ var _hand_sel := 0
 ## and after it (s), and that it was said (the tests read it).
 const PRICE_BEAT := 0.9
 var price_said := false
+## (3 December, the critic's 1) Her price over Bram on his knee: low behind
+## him and out to his right, the hunter beyond his shoulder raising its
+## cards, the lens creeping in through her whole line (PRICE_PUSH s, PRICE_IN
+## m nearer, the lens PRICE_LENS_IN narrower), the child's mark in his coat
+## lit up to PRICE_GLOW under it. `price_on_him` false: over the board, as
+## before (the tests' before). `price_shot_taken` for the tests.
+static var price_on_him := true
+const PRICE_CAM := Vector3(1.3, 0.8, 3.7)
+const PRICE_LOOK := Vector3(0.35, 1.25, -3.0)
+const PRICE_LENS := 38.0
+const PRICE_LENS_IN := 6.0
+const PRICE_IN := 1.4
+const PRICE_PUSH := 12.0
+const PRICE_GLOW := 0.55
+var price_shot_taken := false
+
+func _price_shot() -> bool:
+	var f := _dir_f
+	var cam := BRAM_AT + PRICE_CAM
+	var look := PRICE_LOOK + Vector3(_hunter_at.x * 0.3, 0, 0)
+	if f == null or _face_seen(cam, look, PRICE_LENS) or _in_the_way(cam):
+		return false
+	var to := (look - cam).normalized()
+	var near := cam + to * PRICE_IN
+	_take([cam, look, PRICE_LENS], 0.0, 3600.0)
+	_home_on([near, look, PRICE_LENS - PRICE_LENS_IN])
+	f.cam_shot(near, look, PRICE_PUSH, PRICE_LENS - PRICE_LENS_IN)
+	price_shot_taken = true
+	return true
+
+
+## The child's mark in his coat brought to `energy` over `secs` (its light,
+## MarkGlow). Returns the light, or null if there's none.
+func _mark_glow_to(energy: float, secs: float) -> OmniLight3D:
+	if not is_instance_valid(_baby):
+		return null
+	var glow := _baby.get_node_or_null("MarkGlow") as OmniLight3D
+	if glow == null:
+		return null
+	create_tween().tween_property(glow, "light_energy", energy, secs).set_trans(Tween.TRANS_SINE)
+	return glow
 
 func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 	if _skipping or _dir_f == null or not is_instance_valid(_dir_f) or not is_instance_valid(_screen):
@@ -5455,7 +5628,14 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 	while _move_line_on and not _skipping:
 		await get_tree().process_frame
 	_asking = gate
-	_take(ASK_WIDE if wide_view else PLAY_SHOT, 0.9, 3600.0)
+	# (3 December, Gary's yes to the critic's 1) her price said over him on
+	# his knee, low behind him, not over the board from up high where he
+	# was a dot at the foot of the picture: _price_shot
+	var price_first := gate == WhiteSkyDuel.PLAY_GATES[-1] and not price_said and knelt and price_on_him
+	if price_first:
+		price_first = _price_shot()
+	if not price_first:
+		_take(ASK_WIDE if wide_view else PLAY_SHOT, 0.9, 3600.0)
 	# (2 December: at the Last Page the film's bars stay on through Morrowen's
 	# line and the hooded figure's, and come off as his hand comes up)
 	var claim_first := claim_before_sign and gate == WhiteSkyDuel.PLAY_GATES[-1] and not claimed
@@ -5490,9 +5670,14 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 		# so his "Write it in my name, then." is the answer to it
 		price_said = true
 		var t0 := _t
+		var glow: OmniLight3D = _mark_glow_to(PRICE_GLOW, 1.4) if price_first else null
 		await _wait(PRICE_BEAT)
 		await _say(PAGE_PRICE)
 		await _wait(PRICE_BEAT)
+		if glow != null:
+			_mark_glow_to(0.15, 1.0)
+		if price_first and not claim_first and not _skipping and _dir_f != null and is_instance_valid(_dir_f):
+			_take(ASK_WIDE if wide_view else PLAY_SHOT, 0.9, 3600.0)
 		_asked_secs += _t - t0   # (the film's clock stands while she speaks)
 	if claim_first and not claimed and not _skipping and _dir_f != null and is_instance_valid(_dir_f):
 		# (2 December, Gary: "Bram's name needs to probably come after shard
@@ -5660,6 +5845,12 @@ func _sign_page(card: Control, how: int) -> bool:
 		sig.name = "Sign"
 		card.add_child(sig)
 	sig.alpha = 1.0
+	# (3 December, Gary's yes to the critic's 10: the signing on the screen
+	# alone) the snow and the board dimmed under it, and the rest of his hand
+	# sunk away off the foot of the picture
+	if sign_alone:
+		_sign_dim_to(SIGN_DIM, SIGN_LIFT)
+		_sink_others(card, true)
 	# up out of his hand: its middle SIGN_AT down the picture, half as big again
 	var sz := _root.size
 	var up := Vector2(sz.x * 0.5 - card.size.x * 0.5, sz.y * SIGN_AT - card.size.y + card.size.y * SIGN_SCALE * 0.5)
@@ -5704,6 +5895,9 @@ func _sign_page(card: Control, how: int) -> bool:
 		# let go of: back to his hand, to be held again
 		sign_let_go += 1
 		lift.kill()
+		if sign_alone:
+			_sign_dim_to(0.0, 0.3)
+			_sink_others(card, false)
 		var back := create_tween().set_parallel(true)
 		back.tween_property(card, "position", card.get_meta("hand_pos"), 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		back.tween_property(card, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_SINE)
@@ -5714,7 +5908,54 @@ func _sign_page(card: Control, how: int) -> bool:
 	Haptics.kind(Haptics.HEAVY)
 	_snd("mark_wake", 1.3, -5.0)
 	await _wait(SIGN_FLARE)
+	_sign_dim_to(0.0, 0.4)
 	return true
+
+
+## (3 December) `sign_alone` false: the signing over the board as it was (the
+## tests' before). How dark the world goes under it, and that it did (the tests).
+static var sign_alone := true
+const SIGN_DIM := 0.58
+const SIGN_SINK := 0.45
+var sign_dimmed := false
+var _sign_dim: ColorRect
+
+func _sign_dim_to(a: float, secs: float) -> void:
+	if _sign_dim == null or not is_instance_valid(_sign_dim):
+		if a <= 0.0 or _root == null or not is_instance_valid(_hand):
+			return
+		_sign_dim = ColorRect.new()
+		_sign_dim.name = "SignDim"
+		_sign_dim.color = Color(0.0, 0.01, 0.04, 0.0)
+		_sign_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_sign_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_root.add_child(_sign_dim)
+		_root.move_child(_sign_dim, _hand.get_index())   # (under his hand, over the duel and its bars)
+	if a > 0.0:
+		sign_dimmed = true
+	var d := _sign_dim
+	var tw := d.create_tween()
+	tw.tween_property(d, "color:a", a, secs).set_trans(Tween.TRANS_SINE)
+	if a <= 0.0:
+		tw.tween_callback(d.queue_free)
+		_sign_dim = null
+
+
+## The cards in his hand other than `card` sunk away down off the picture
+## (`down`) or brought back up to where they were.
+func _sink_others(card: Control, down: bool) -> void:
+	if not is_instance_valid(_hand):
+		return
+	for c in _hand.get_children():
+		if c == card or not c is Control or c is PageSign:
+			continue
+		var cc := c as Control
+		if not cc.has_meta("sink_from"):
+			cc.set_meta("sink_from", cc.position)
+		var home: Vector2 = cc.get_meta("sink_from")
+		var tw := cc.create_tween().set_parallel(true)
+		tw.tween_property(cc, "position", home + (Vector2(0, cc.size.y * 1.4) if down else Vector2.ZERO), SIGN_SINK).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN if down else Tween.EASE_OUT)
+		tw.tween_property(cc, "modulate:a", 0.0 if down else 1.0, SIGN_SINK)
 
 
 ## The quill on the page, while his name is being written (`from`: how far
@@ -5927,11 +6168,29 @@ func _show_hand(glow_id: String, also: Array = []) -> Control:
 
 
 ## The card played: up out of his hand and gone, the rest of the hand down.
+## (3 December, Gary's yes to the critic's 11: "the card and its Totem, one
+## thing". Since nothing flies down to the snow in a film any more, the
+## played painting flares as it goes up off his hand, white-hot for a moment
+## (CARD_FLARE: how much brighter, how long), and the Totem rises out of the
+## call's light on the Circle as it goes. `card_flare` false: it fades, as
+## before.)
+static var card_flare := true
+const CARD_FLARE := 2.4
+const CARD_FLARE_SECS := 0.14
+var cards_flared := 0
+
 func _play_hand(card: Control) -> void:
 	if card != null and is_instance_valid(card):
 		var tw := create_tween().set_parallel(true)
 		tw.tween_property(card, "position:y", card.position.y - card.size.y * 0.7, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.tween_property(card, "modulate:a", 0.0, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		if card_flare:
+			cards_flared += 1
+			var hot := Color(CARD_FLARE, CARD_FLARE * 0.97, CARD_FLARE * 0.9, 1.0)
+			var fl := create_tween()
+			fl.tween_property(card, "modulate", hot, CARD_FLARE_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			fl.tween_property(card, "modulate", Color(CARD_FLARE, CARD_FLARE, CARD_FLARE, 0.0), 0.32 - CARD_FLARE_SECS * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		else:
+			tw.tween_property(card, "modulate:a", 0.0, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_drop_hand(0.4)
 
 
@@ -6677,7 +6936,7 @@ func _climax_shot() -> void:
 	var c: Array = CLIMAX_LOW
 	if _face_seen(c[0], c[1], float(c[2])) or _in_the_way(c[0]):
 		c = CLIMAX
-	var start := _over_bram(Vector3(0.0, 3.0, -6.0), 40.0, 1.6, 0.7, 0.15)
+	var start := _over_bram(Vector3(_hunter_at.x * 0.6, 3.0, -6.0), 40.0, 1.6, 0.7, 0.15)
 	if not _face_seen(start[0], start[1], float(start[2])):
 		f.cam_shot(start[0], start[1], 0.0, float(start[2]), true)
 	_home_on(c)
@@ -14373,21 +14632,68 @@ class PageSwirl:
 	static var _mesh: QuadMesh
 	static var _mats := {}
 
+	## (3 December, Gary's yes to the story critic's 5: "pages of light, like
+	## your film's". They were flat cards, beige with black ruled lines, and
+	## read as notes or envelopes against the film's lit, curling parchment.)
+	## Now each is parchment lit from within: curled a little along its
+	## length, its middle brighter than its edges and its edges soft, the
+	## writing on it in gold light, and fading as it turns edge-on. `lit_pages`
+	## false: the cards, as before.
+	static var lit_pages := true
+	const PAGE_GLOW := 2.1
+	const PAGE_INK := Color(1.0, 0.68, 0.22)
+	const PAGE_CURL := 0.035
+	const PAGE_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform sampler2D paper : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec4 col : source_color = vec4(1.0, 0.93, 0.78, 1.0);
+uniform vec4 ink : source_color = vec4(1.0, 0.78, 0.36, 1.0);
+uniform float glow = 1.25;
+uniform float curl = 0.035;
+void vertex() {
+	// bowed along its length, as a page off a book's spine is
+	float u = VERTEX.x / 0.125;
+	VERTEX.z += curl * (u * u - 0.35);
+}
+void fragment() {
+	vec4 p = texture(paper, UV);
+	float face = abs(dot(NORMAL, VIEW));
+	vec3 lit = col.rgb * mix(0.7, 1.15, p.r);
+	vec3 c = mix(lit, ink.rgb * 1.6, p.g);
+	ALBEDO = c * glow;
+	ALPHA = p.a * mix(0.3, 0.92, smoothstep(0.05, 0.6, face));
+}
+"""
+
 	func _ready() -> void:
 		_rng.seed = 77 + n
 		if _mesh == null:
 			_mesh = QuadMesh.new()
 			_mesh.size = Vector2(0.25, 0.35)
-		var key := col.to_html()
+			_mesh.subdivide_width = 6
+		var key := col.to_html() + ("_lit" if lit_pages else "")
 		if not _mats.has(key):
-			var m := StandardMaterial3D.new()
-			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			m.cull_mode = BaseMaterial3D.CULL_DISABLED
-			m.albedo_texture = _paper()
-			# (its own colour, no brighter: half as bright again they were
-			# blank white cards, their writing burned out)
-			m.albedo_color = Color(col.r * 0.96, col.g * 0.96, col.b * 0.96)
-			_mats[key] = m
+			if lit_pages:
+				var sh := Shader.new()
+				sh.code = PAGE_SHADER
+				var sm := ShaderMaterial.new()
+				sm.shader = sh
+				sm.set_shader_parameter("paper", _lit_paper())
+				sm.set_shader_parameter("col", col)
+				sm.set_shader_parameter("ink", PAGE_INK)
+				sm.set_shader_parameter("glow", PAGE_GLOW)
+				sm.set_shader_parameter("curl", PAGE_CURL)
+				_mats[key] = sm
+			else:
+				var m := StandardMaterial3D.new()
+				m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				m.albedo_texture = _paper()
+				# (its own colour, no brighter: half as bright again they were
+				# blank white cards, their writing burned out)
+				m.albedo_color = Color(col.r * 0.96, col.g * 0.96, col.b * 0.96)
+				_mats[key] = m
 		for i in n:
 			var mi := MeshInstance3D.new()
 			mi.mesh = _mesh
@@ -14540,6 +14846,40 @@ class PageSwirl:
 
 	## A sheet of paper: cream, a few lines of writing, its edges a little dark.
 	static var _paper_tex: Texture2D
+
+	## The lit page's picture: red, how lit the parchment is there (brighter
+	## in its middle, mottled); green, its writing (lines of a fine hand,
+	## ragged at their ends); alpha, its shape (soft, a little torn at the
+	## edges).
+	static var _lit_tex: Texture2D
+
+	static func _lit_paper() -> Texture2D:
+		if _lit_tex != null:
+			return _lit_tex
+		var w := 96
+		var h := 128
+		var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+		var nz := FastNoiseLite.new()
+		nz.seed = 51
+		nz.frequency = 0.09
+		for y in h:
+			for x in w:
+				var cx := (x + 0.5) / w * 2.0 - 1.0
+				var cy := (y + 0.5) / h * 2.0 - 1.0
+				var lit := clampf(1.0 - 0.55 * (cx * cx + cy * cy) + 0.18 * nz.get_noise_2d(x, y), 0.0, 1.0)
+				var ink := 0.0
+				var row := (y - 14) % 12
+				if y > 14 and y < h - 14 and row < 4 and x > 11 and x < w - 12 - ((y * 17) % 15):
+					ink = 1.0 if row < 3 else 0.5
+					# (a hand's letters: broken into words)
+					if int((x + (y / 9) * 7) / 6) % 5 == 4:
+						ink = 0.0
+				var edge := minf(minf(x, w - 1 - x), minf(y, h - 1 - y)) / 4.0
+				var a := clampf(edge + 0.25 * nz.get_noise_2d(x * 3.0, y * 3.0), 0.0, 1.0)
+				img.set_pixel(x, y, Color(lit, ink, 0.0, a))
+		img.generate_mipmaps()
+		_lit_tex = ImageTexture.create_from_image(img)
+		return _lit_tex
 
 	static func _paper() -> Texture2D:
 		if _paper_tex != null:

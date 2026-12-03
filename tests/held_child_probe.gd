@@ -205,7 +205,7 @@ func _run() -> void:
 		# (the duel's shot of the two of them, TO_CHILD_CAM, in his own frame:
 		# 1.6 m out to his left)
 		var cam := head + own * Vector3(-WhiteSky.TO_CHILD_CAM.x, WhiteSky.TO_CHILD_CAM.y, -WhiteSky.TO_CHILD_CAM.z)
-		_at(cam, head.lerp(child, WhiteSky.TO_CHILD_LOOK), WhiteSky.TO_CHILD_LENS)
+		_at(cam, child.lerp(head, WhiteSky.TO_CHILD_LOOK), WhiteSky.TO_CHILD_LENS)
 		await _shot("knee_1_to_the_child")
 		await _side_shots("knee_2")
 		_peek = false

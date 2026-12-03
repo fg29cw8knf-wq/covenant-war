@@ -96,6 +96,11 @@ game and the script, and the line here can go.
   hers (84-88%) and was left: she was softened on Gary's word on 1 Nov, and
   her Life is a cliff (50 to 55 takes the player from 86% to 40%).
 
+- Bram's signature on the Last Page reads as no name (3 Dec 2026, Gary: "lets
+  have him do a signature that doesnt give away what the name is"), because
+  later he says "My name is a lie." Which name the debt was written in is his
+  secret, to be told later.
+
 ## Turned down (don't offer again)
 
 - Orlanthe's Summon cut-out and sky scene; three short films for the three
@@ -111,3 +116,7 @@ game and the script, and the line here can go.
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
 - The attic waking's length (8.7 s before he starts to get up).
 - The hooded figure's god's name; whether Solmaris knows.
+- Whether the book in the sky in Gary's Summon film is Morrowen's book of the
+  dead (Orlanthe coming down as its last page), and the stone circle in it
+  Kaethis's, a place the hero walks into much later. Claude has said yes to
+  both as best for the story (3 Dec 2026); Gary to decide.

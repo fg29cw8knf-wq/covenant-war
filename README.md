@@ -18,6 +18,84 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's yes to all sixteen of the story critic's suggestions for Bram's duel (3 December, morning)
+
+Gary, 10:24: "yes to all 16 points"; and to the critic's question whether
+"Bram" is his real name: "lets have him do a signature that doesnt give away
+what the name is". The review: `docs/critic/reviews/2026-12-03-2.md`. What
+was built, by the review's numbers (all in `scripts/story/white_sky.gd`
+unless said; each with a static switch off for the tests' before):
+
+1. **Morrowen's price over Bram on his knee** (`_price_shot`, `price_on_him`):
+   low behind him and out to his right, the hunter beyond his shoulder raising
+   its cards, the lens creeping in through her whole line (12 s, 1.4 m nearer,
+   6 degrees narrower), the child's mark lit up in his coat under it
+   (`_mark_glow_to`). Then the hunter's claim as before, then the board for
+   the hold.
+2. **The hunter in plain view**: `HUNTER_AT` x 0 to 1.55, the gap between its
+   Warg (`DuelField3D.RIVAL_X` 0) and its Veilfox (3.1). It was straight
+   behind the Warg from every shot over Bram's shoulder. The two shots over
+   his shoulder at it aim where it stands; its close shot as the light
+   reaches it (`FIN_ON_HUNTER`) is taken from its side away from Orlanthe
+   (from its left the camera stood in her robe).
+3. **The blow seen landing** (`blow_wide`, `_flank_wide`): at the blow a cut
+   to the wide from the Circle's flank she's turned towards, held
+   `BLOW_WIDE_SECS` 1.2, then her seal as before.
+4. **The child at the knee**: Gary's bundle lies with its head to Bram's left
+   and its face up and forward, so from straight out at his left the camera
+   saw the top of its cap. `TO_CHILD_CAM` is forward of him and higher now,
+   looking down past his bowed head (the side of his face) into the child's;
+   aimed just above the child (`TO_CHILD_LOOK` 0.12 from it towards his
+   head), so the line sits under it; the mark's light and its patch come up
+   as he speaks (`TO_CHILD_GLOW`, `TO_CHILD_MARK`). `tests/held_child_probe`
+   takes the same shot.
+5. **Pages of light** (`PageSwirl.lit_pages`, `PAGE_SHADER`, `_lit_paper`):
+   parchment lit from within, bowed along its length, gold writing, fading
+   edge-on. They were flat beige cards with black lines.
+6. **Orlanthe pale, as in his film** (`_pale_orlanthe`, `pale_orlanthe`): on
+   her copy of her materials only, her metal down to 15% (it gave back the
+   night's blue and her gold lamp: the navy and mustard), her own colours
+   glowing through her (0.32), her lamp warm white, a white light on her
+   from the column.
+7. **Her seal in runes**: `assets/art/fx/page_seal.png` (drawn by
+   `tools/make_page_seal.py`: a ring of cut-letter runes, a second ring read
+   the other way, a seven-pointed star),
+   `DuelStrikeFX` texture "page_seal", `WhiteSky.SEAL_TEX`. It was the rune
+   ring, a clock face of tick marks.
+8. **Bram whole in the board view**: `BATTLE_WIDE(_L)` aimed 0.6 m under the
+   snow, not 0.4 over it; his feet were under the film's bar.
+9. **Clutter out**: in a film (`DuelField3D._in_film`, set by `film_mode`)
+   no status badges, no status marks over the creatures (the Confused
+   question marks, the Doomed eye) and no card lying face up on the floor
+   under each Totem (a dark slab with its numbers at the Loomwarden's foot
+   in the low shots); and the snow (`ShardSet.STREAK`) fades out within
+   `near_fade` (0.5 to 1.8 m) of the lens, the lens layer fewer, smaller and
+   fainter: they were big flat white discs.
+10. **The signing alone, and a signature that hides the name**
+    (`sign_alone`, `_sign_dim_to`, `_sink_others`): the world darkens under
+    the card and the rest of his hand sinks away while it's held.
+    `NameSign.NAME` is a ledger hand's signature now: a tall looped first
+    stroke, hurried loops no letter can be read out of, a tall downstroke,
+    the line swept back under (`NAME_WAS`: the "Bram" it was). The page in
+    his hand at first light carries it too.
+11. **The Hour like its card** (`DuelField3D._hour_glass`, `_hour_sand`,
+    `hour_sand`): its colour picture and glow map silvered
+    (`tools/silver_texture.py`; the glow map also holds its whole glass at
+    half now, `GLOW_E0` 0.85), no metal, smooth; starlit sand rising through
+    its neck the wrong way (its card's story), held on `bone_5`, drawn a
+    glass's breadth nearer the camera so its own glass doesn't hide it. And
+    the played painting flares white as it goes off his hand
+    (`card_flare`), the Totem rising out of the call's light.
+12. **"Buy me some time." and "Hold them off."**: cut from Gary's own takes
+    in the silence after the first sentence (`tools/vo_master.py --lines`).
+13. **"Get back from him." at the Warg's charge** (`BEAT_LINES` "charge",
+    `CHARGE_BY`, `CHARGE_NTH`): the strike keeps its call alone.
+14. Morrowen's last line: Gary's 0006 came the same morning, in.
+15. The master script (`docs/script/v7_prologue.md`) and the debt notes
+    (`docs/script/bram_debt.md`) say all of this.
+16. The playtest's stills of the walk in, the walk out and the attic, and a
+    run taking the Weft Serpent: in this run (`docs/handover/2026-12-03.md`).
+
 ## Gary's four sounds of 3 December, and what the playtest's stills of Bram's duel found
 
 Gary sent, with "do the playtest just up to the attic ... does the battle look
