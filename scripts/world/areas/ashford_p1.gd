@@ -2091,6 +2091,14 @@ const SWEAT_UP := 0.4
 const SWEAT_LEFT := 0.3
 const SWEAT_DRY := 9.0
 const SWEAT_GONE := 20.0
+## A drop of sweat down the side of his face as he sits holding his neck (3
+## December, night, Gary's "2 yes", Figure3D.drip): over DRIP_SECS, the
+## camera coming in to DRIP_CLOSE m off his head to see it. (false: none, the
+## picture held wide; the tests' before)
+static var drips := true
+const DRIP_SECS := 2.4
+const DRIP_CLOSE := 0.95
+static var dripped := 0
 static var jolted := 0
 static var jolt_sat := false
 
@@ -2192,6 +2200,18 @@ static func _jolt_awake(w: World, fig: Figure3D, a: Dictionary, root: Node3D) ->
 	w.get_tree().create_timer(0.3, false).timeout.connect(func() -> void:
 		if is_instance_valid(fig):
 			fig.pant(JOLT_PANT_END, JOLT_PANT_SLOW, JOLT_HOLD))
+	# (3 December, night, Gary's "2 yes": a drop of sweat running down the side
+	# of his face as he sits there; the picture coming in slowly on his face
+	# from where it is, DRIP_CLOSE m off it, to see it, the drop on the side
+	# it sees: Figure3D.drip)
+	if sweats and drips:
+		var cam := w.get_viewport().get_camera_3d()
+		if cam != null:
+			var head := fig.bone_pos("Head")
+			var close := head + (cam.global_position - head).normalized() * DRIP_CLOSE
+			Cine.move(w, close, head + Vector3(0, -0.05, 0), maxf(0.6, JOLT_HAND_UP + JOLT_HOLD - sat_wait), cam.fov)
+			fig.drip(fig.face_side_to(close), DRIP_SECS)
+			dripped += 1
 	await Cine.wait(w, maxf(0.0, JOLT_HAND_UP + JOLT_HOLD - sat_wait))
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return

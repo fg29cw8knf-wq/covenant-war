@@ -522,12 +522,15 @@ night, Gary: "Players eyes are already open when he is in bed").)_
 _(A breath. Then the mark burns on his neck, white, with a hiss, and he wakes
 with a start, a sharp gasp: eyes open, the blanket flung off, bolt upright in
 one movement, his hand clapped to the side of his neck, his face and neck wet
-with sweat (Gary's "3", 3 December, night: damp with the nightmare as he lay
-there, drying as he gets his breath back and gone once he's walking about).
-He sits there a moment,
+with sweat, the front of his hair dark with it and stuck to his forehead
+(Gary's "3", 3 December, night: damp with the nightmare as he lay there,
+drying as he gets his breath back and gone once he's walking about; the
+hair, his "3 yes" the same night). He sits there a moment,
 his hand on it, breathing hard, his chest heaving and slowly settling, as its
 fire dies under his palm and Bram's five notes come very faintly (the breathing,
-Gary's "1 yes", 2 December, night). His hand comes down; he swings his legs out, sits a breath on the
+Gary's "1 yes", 2 December, night). The picture comes in slowly on his face as a
+drop of sweat runs down from his temple, in front of his ear, to his jaw (Gary's
+"2 yes", 3 December, night). His hand comes down; he swings his legs out, sits a breath on the
 edge, and stands (changed 2 December, night, Gary: "what if instead of sitting
 up slowly he jumps up in bed with his neck burning"; until then his hand went
 slowly to his neck as he lay, and he sat up as anyone gets up; the gasp, his

@@ -5157,6 +5157,58 @@ mm), the weight fully shifted, the hip over the standing leg lifted in every
 frame, and six glances or more. `tests/shift_peek.tscn` draws the cast
 square and shifted; `cast_arms_peek` takes `sit` and `talk`.
 
+### Gary's "2 yes 3 yes" of 3 December, night (a drop down his face, his fringe wet)
+
+To "a drop running down: one bead slides from his temple down his cheek
+while he sits holding his neck" and "wet hair: the front of his hair darker
+and stuck to his forehead with sweat, drying with the rest".
+
+- **Measured off his mesh** (`tests/face_probe.tscn` writes each vertex near
+  his head in the mouth's frame, skinned as he stands, with its number,
+  normal, Head weight and its colour in the atlas; `tools/wet_hair.py` reads
+  it and writes `scripts/world/wet_hair.gd`, which Figure3D preloads as
+  `WetHair`). A smooth forehead fitted to the skin was out by more than a
+  centimetre in places, so it's done point by point: under each front hair
+  vertex, the skin there (its 12 nearest skin points) and that skin's normal.
+  Rerun both whenever Player A's model is remade.
+- **The fringe stuck down** (`jaw.gdshaderinc`'s `wet_hair`, `wet_hair_tex`,
+  `wet_hair_row`, `wet_hair_k`; `Figure3D._wet_hair_on`). Each front hair
+  vertex in front of the forehead and temples (below the hairline's top,
+  with skin near under it) is pressed down onto the skin behind it along
+  that skin's normal, to 4 mm off it, 85% of the way (`WET_GAP`,
+  `WET_FLAT`), its normal turned 45% of the way to the skin's; 2,549 of
+  them, the most 39 mm. All the front hair (6,090 vertices) wet: darker
+  (45%) and shinier (roughness to 0.36). Read in the vertex shader by
+  `VERTEX_ID` from a texture of two texels a vertex (pressing and wetness,
+  then the normal and its turn); as wet as the sweat, `smoothstep(0, 0.5,
+  sweat)`, so it dries with it. Nothing on any other model.
+- **The drop** (`sweat_drip`, `drip`, `drip_left`, `drip_p`, `drip_n`;
+  `Figure3D.drip(side, secs)`, `drip_now`, `face_side_to`, `DRIP_FITS`,
+  `DRIP_DRY`). A path down each side of his face, measured on the skin: from
+  under the temple's hair to the jaw, just in front of the ear (first drawn
+  beside the eye, where it read as a tear). The drop a teardrop dome (round
+  below, drawn out above, every way's slope in it so somewhere on it catches
+  the light; roughness 0.1), a thin wet line left behind it that dries over
+  `DRIP_DRY` 5 s; down in fits and starts (three near-stops, never back);
+  growing out from under the hair at the start, gone off the jaw at the end;
+  on the skin only. Drawn only where a pixel is smaller than it.
+- **In the attic** (`AshfordP1.drips`, false the before; `DRIP_SECS` 2.4,
+  `DRIP_CLOSE` 0.95, `dripped`). As he sits holding his neck, the picture
+  comes in slowly from the wide shot to 0.95 m off his head along its own
+  line to him (clear by being the line it sees him on), and the drop runs
+  down the side of his face it sees; the picture goes back to the bed's shot
+  as his hand comes down, as before. Drawn from the wide shot the drop would
+  have been under a pixel.
+- No beads over his upper lip any more: drawn that small they read as spots.
+- Drawn by `rub_neck_peek ... sweat` (now with the drop at a third, two
+  thirds and nearly off his jaw; `mask` paints the wet hair blue and the drop
+  red; `nohair` leaves the hair dry); Forward+ and the compatibility
+  renderer both. `mark_wake_test` checks the drop ran once, all the way,
+  with the camera within 1.3 m of his head (0.95).
+
+`mark_wake_test` headless at 30 fps with the body check: PASS, nothing
+found; at 10 fps: PASS. `p1_v7_test stop=street`: ok. `white_sky_test`: PASS.
+
 ### Gary's "3" of 3 December, night (sweat on his face and neck as he wakes)
 
 Gary: "3 is that possible are the graphics good enough?" (to "his face and

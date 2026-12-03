@@ -258,6 +258,14 @@ uniform bool sweat_debug = false;
 // (the beads: a few mm across at the hero's size, about one to a cell)
 const float SWEAT_CELL = 0.0062;
 
+// How much a colour is the skin's (0..1): warm, neither as dark as hair and
+// brows nor as pale as the eyes' whites.
+float sweat_skin(vec3 albedo) {
+	float warm = smoothstep(0.035, 0.1, albedo.r - albedo.b);
+	float lum = dot(albedo, vec3(0.3, 0.59, 0.11));
+	return warm * smoothstep(0.1, 0.17, lum) * (1.0 - smoothstep(0.7, 0.85, lum));
+}
+
 // How wet the skin is at the point at h (0..1).
 float sweat_here(vec3 albedo, vec3 h) {
 	if (sweat < 0.001) {
@@ -271,22 +279,21 @@ float sweat_here(vec3 albedo, vec3 h) {
 	if (where < 0.001) {
 		return 0.0;
 	}
-	float warm = smoothstep(0.035, 0.1, albedo.r - albedo.b);
-	float lum = dot(albedo, vec3(0.3, 0.59, 0.11));
-	float skin = warm * smoothstep(0.1, 0.17, lum) * (1.0 - smoothstep(0.7, 0.85, lum));
+	float skin = sweat_skin(albedo);
 	float brow = smoothstep(0.1, 0.135, h.y) * smoothstep(-0.06, -0.02, h.z);
 	float lip = (1.0 - smoothstep(0.015, 0.035, abs(h.y - 0.02))) * (1.0 - smoothstep(0.02, 0.045, abs(h.x))) * smoothstep(-0.03, 0.0, h.z);
 	float more = 0.72 + 0.28 * max(max(brow, lip), neck);
 	return clamp(sweat * where * skin * more, 0.0, 1.0);
 }
 
-// Where beads stand (0..1): the brow and the temples, over the upper lip and
-// down the neck; elsewhere (the cheeks, the nose) the shine alone.
+// Where beads stand (0..1): the brow and the temples and down the neck;
+// elsewhere (the cheeks, the nose, the lip) the shine alone.
 float sweat_beads_here(vec3 h) {
+	// (3 December, night: none over the lip, where drawn this small they read
+	// as spots; its shine is enough there)
 	float brow = smoothstep(0.095, 0.13, h.y);
-	float lip = (1.0 - smoothstep(0.012, 0.03, abs(h.y - 0.022))) * (1.0 - smoothstep(0.02, 0.04, abs(h.x))) * smoothstep(-0.03, 0.0, h.z);
 	float neck = 1.0 - smoothstep(-0.07, -0.03, h.y);
-	return max(max(brow, lip), neck * 0.7);
+	return max(brow, neck * 0.7);
 }
 
 float sweat_hash(vec3 p) {
@@ -317,4 +324,100 @@ vec2 sweat_bead(vec3 h, float wet) {
 	float u = d / r;
 	float dome = (1.0 - u * u) * (1.0 - u * u) * r;
 	return vec2(dome * SWEAT_CELL * 0.3, 1.0 - smoothstep(0.55, 1.0, u));
+}
+
+// A drop of sweat running down the side of his face (3 December, night,
+// Gary's "2 yes": as he sits holding his neck): from under the hair at the
+// temple to the jaw along drip_p (points on the skin there, drip_n its
+// normal, both in the mouth's frame: tools/wet_hair.py measured them off his
+// mesh), drip the way down it it's come (0..1; below 0, none). The drop a
+// teardrop, round below and drawn out above, standing off the skin; a thin
+// wet line left behind it; drip_left how much of that's left (it dries).
+uniform float drip = -1.0;
+uniform float drip_left = 1.0;
+uniform vec3 drip_p[7];
+uniform vec3 drip_n[7];
+
+// [the drop's height here, how much of the drop this point is on, how much
+// of the wet line] (0 where there's none).
+vec3 sweat_drip(vec3 h) {
+	if (drip < 0.0 || drip_left < 0.001) {
+		return vec3(0.0);
+	}
+	vec3 mid = (drip_p[0] + drip_p[6]) * 0.5;
+	if (distance(h, mid) > distance(drip_p[0], drip_p[6]) * 0.5 + 0.03) {
+		return vec3(0.0);
+	}
+	float total = 0.0;
+	for (int i = 0; i < 6; i++) {
+		total += distance(drip_p[i], drip_p[i + 1]);
+	}
+	float best = 1.0;
+	float s_at = 0.0;
+	float acc = 0.0;
+	for (int i = 0; i < 6; i++) {
+		vec3 a = drip_p[i];
+		vec3 ab = drip_p[i + 1] - a;
+		float l = length(ab);
+		float t = clamp(dot(h - a, ab) / max(l * l, 1e-8), 0.0, 1.0);
+		vec3 off = h - (a + ab * t);
+		vec3 n = normalize(mix(drip_n[i], drip_n[i + 1], t));
+		float dn = dot(off, n);
+		float dt = length(off - n * dn);
+		if (abs(dn) < 0.009 && dt < best) {
+			best = dt;
+			s_at = acc + t * l;
+		}
+		acc += l;
+	}
+	if (best > 0.008) {
+		return vec3(0.0);
+	}
+	float head_s = drip * total;
+	float trail = 0.0;
+	if (s_at < head_s) {
+		float w = 0.0016 + 0.0008 * (s_at / max(head_s, 1e-4));
+		trail = (1.0 - smoothstep(w * 0.3, w, best)) * smoothstep(0.0, 0.006, s_at) * drip_left;
+	}
+	// (growing out from under the hair as it starts; gone off his jaw at the end)
+	float drop_k = smoothstep(0.0, 0.05, drip) * (1.0 - smoothstep(0.95, 1.0, drip)) * drip_left;
+	float ds = s_at - head_s;
+	vec2 e = vec2(ds / (ds > 0.0 ? 0.0032 : 0.0064), best / 0.0034);
+	float r = length(e);
+	float hgt = max(0.0, 1.0 - r * r);
+	// (a dome of a drop: every way's slope in it, so somewhere on it always
+	// catches the light, as a drop does)
+	return vec3(hgt * hgt * 0.002 * drop_k, (1.0 - smoothstep(0.75, 1.0, r)) * drop_k, trail);
+}
+
+// The front of his hair wet (3 December, night, Gary's "3 yes"): stuck down
+// onto his forehead and temples, darker and shinier, as wet as he is
+// (smoothstep(0, 0.5, sweat)). Each hair vertex's pressing down (onto the
+// skin behind it, along that skin's normal), its wetness, the skin's normal
+// and how far it turns to it are read by its number from wet_hair_tex (two
+// texels a vertex, wet_hair_row a row: scripts/world/wet_hair.gd, made by
+// tools/wet_hair.py off his mesh); wet_hair_row 0, no model of his: none.
+uniform sampler2D wet_hair_tex : filter_nearest, repeat_disable;
+uniform int wet_hair_row = 0;
+varying float wet_hair_k;
+
+// (returns how wet the hair is there, for wet_hair_k: a varying is set in
+// vertex() itself)
+float wet_hair(int id, inout vec3 v, inout vec3 nrm) {
+	if (sweat < 0.001 || wet_hair_row <= 0) {
+		return 0.0;
+	}
+	int t = id * 2;
+	vec4 a0 = texelFetch(wet_hair_tex, ivec2(t % wet_hair_row, t / wet_hair_row), 0);
+	if (a0.w <= 0.0) {
+		return 0.0;
+	}
+	float k = smoothstep(0.0, 0.5, sweat);
+	vec4 a1 = texelFetch(wet_hair_tex, ivec2((t + 1) % wet_hair_row, (t + 1) / wet_hair_row), 0);
+	mat3 back = inverse(mat3(jaw_frame));
+	v += back * a0.xyz * k;
+	if (a1.w > 0.0) {
+		nrm = normalize(mix(nrm, normalize(back * a1.xyz), a1.w * k));
+	}
+	return a0.w * k;
 }

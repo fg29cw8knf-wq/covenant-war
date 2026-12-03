@@ -1954,6 +1954,7 @@ func sweat(k: float, secs := 0.0) -> void:
 	if not _jaw_looked:
 		_jaw_lips = (MOUTHS[_model_name] as Array)[0]
 	_own_skin()
+	_wet_hair_on()
 	if _sweat_tw != null and _sweat_tw.is_valid():
 		_sweat_tw.kill()
 	k = clampf(k, 0.0, 1.0)
@@ -1974,6 +1975,87 @@ func _set_sweat(k: float) -> void:
 
 func sweat_now() -> float:
 	return _sweat if not _jaw_mats.is_empty() else 0.0
+
+
+## The front of the hair wet with it, stuck down to the forehead (3 December,
+## night, Gary's "3 yes"): on the model WetHair was measured off (the hero),
+## its texture handed to the shader once (jaw.gdshaderinc's wet_hair), as wet
+## as the sweat says. Nothing on any other model.
+const WetHair = preload("res://scripts/world/wet_hair.gd")
+var _hair_wet_set := false
+
+
+func _wet_hair_on() -> void:
+	if _hair_wet_set or _model_name != WetHair.MODEL:
+		return
+	_hair_wet_set = true
+	var tex := WetHair.texture()
+	for pair: Array in _jaw_mats:
+		var m := pair[1] as ShaderMaterial
+		m.set_shader_parameter("wet_hair_tex", tex)
+		m.set_shader_parameter("wet_hair_row", WetHair.ROW)
+
+
+## A drop of sweat running down the side of their face (3 December, night,
+## Gary's "2 yes"), from under the hair at the temple to the jaw (WetHair's
+## DRIP_PLUS or DRIP_MINUS: `side` +1 or -1 of the mouth's frame, the face's
+## x; face_side_to says which faces a place), over `secs`, in fits and starts
+## as a drop does (DRIP_FITS stops on the way); then off the jaw, and the wet
+## line it leaves dries over DRIP_DRY. The hero only.
+const DRIP_FITS := 3.0
+const DRIP_DRY := 5.0
+var _drip := -1.0
+var _drip_tw: Tween
+
+
+func drip(side: int, secs := 2.8) -> void:
+	if not has_mouth() or _model_name != WetHair.MODEL:
+		return
+	if not _jaw_looked:
+		_jaw_lips = (MOUTHS[_model_name] as Array)[0]
+	_own_skin()
+	var pts: Array = WetHair.DRIP_PLUS if side >= 0 else WetHair.DRIP_MINUS
+	var nrm: Array = WetHair.DRIP_PLUS_N if side >= 0 else WetHair.DRIP_MINUS_N
+	for pair: Array in _jaw_mats:
+		var m := pair[1] as ShaderMaterial
+		m.set_shader_parameter("drip_p", PackedVector3Array(pts))
+		m.set_shader_parameter("drip_n", PackedVector3Array(nrm))
+		m.set_shader_parameter("drip_left", 1.0)
+	if _drip_tw != null and _drip_tw.is_valid():
+		_drip_tw.kill()
+	_set_drip(0.0)
+	_drip_tw = create_tween()
+	# (its speed rising and falling: near stopping DRIP_FITS times on the way,
+	# never going back)
+	_drip_tw.tween_method(func(u: float) -> void:
+		_set_drip(clampf(u - sin(u * TAU * DRIP_FITS) / (TAU * DRIP_FITS) * 0.9, 0.0, 1.0)), 0.0, 1.0, secs)
+	_drip_tw.tween_method(func(k: float) -> void:
+		for pair: Array in _jaw_mats:
+			(pair[1] as ShaderMaterial).set_shader_parameter("drip_left", k), 1.0, 0.0, DRIP_DRY).set_trans(Tween.TRANS_SINE)
+	_drip_tw.tween_callback(_set_drip.bind(-1.0))
+
+
+func _set_drip(k: float) -> void:
+	_drip = k
+	for pair: Array in _jaw_mats:
+		(pair[1] as ShaderMaterial).set_shader_parameter("drip", k)
+	if k >= 0.0:
+		_set_jaw()
+
+
+## How far down its path the drop is (0..1; -1: none).
+func drip_now() -> float:
+	return _drip if not _jaw_mats.is_empty() else -1.0
+
+
+## Which side of their face (the mouth frame's x, +1 or -1, as drip takes it)
+## faces the place `p` (a camera's, say).
+func face_side_to(p: Vector3) -> int:
+	if _skel == null or _skel.find_bone("Head") < 0:
+		return 1
+	var head := _skel.global_transform * _skel.get_bone_global_pose(_skel.find_bone("Head"))
+	var across := head.basis.orthonormalized().x
+	return 1 if (p - head.origin).dot(across) >= 0.0 else -1
 
 
 ## The character shader on this figure's skin, in materials of its own
@@ -2049,7 +2131,7 @@ func jaw_now() -> float:
 
 func _set_jaw() -> void:
 	_set_hands()
-	if (_jaw <= 0.0 and _smile <= 0.0 and _lids <= 0.0 and _sweat <= 0.0) or _skel == null:
+	if (_jaw <= 0.0 and _smile <= 0.0 and _lids <= 0.0 and _sweat <= 0.0 and _drip < 0.0) or _skel == null:
 		return
 	var hb := _skel.find_bone("Head")
 	if hb < 0:

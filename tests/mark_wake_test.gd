@@ -295,6 +295,12 @@ func _process(delta: float) -> void:
 				_sweat_sat = maxf(_sweat_sat, sw)
 			if _lesson and _sweat_walking < 0.0:
 				_sweat_walking = sw
+			# (the drop down his face, and how close the camera came to see it)
+			if AshfordP1.dripped > 0:
+				_drip_most = maxf(_drip_most, (lf as Figure3D).drip_now())
+				var vc := world.get_viewport().get_camera_3d()
+				if vc != null and (lf as Figure3D).drip_now() >= 0.0 and (lf as Figure3D).drip_now() < 1.0:
+					_drip_cam = minf(_drip_cam, vc.global_position.distance_to((lf as Figure3D).bone_pos("Head")))
 			if AshfordP1.jolted == 0 and since > whole_at:
 				_lids_asleep = maxf(_lids_asleep, lk) if _lids_asleep >= 0.0 else lk
 				_head_lying = (lf as Figure3D).bone_pos("Head").y
@@ -339,6 +345,8 @@ var _cloth_in := 0
 var _sweat_asleep := 0.0
 var _sweat_sat := 0.0
 var _sweat_walking := -1.0
+var _drip_most := -1.0
+var _drip_cam := INF
 var _chest_lo := INF
 var _chest_hi := -INF
 var _pant_most := 0.0
@@ -483,6 +491,9 @@ func _finish() -> void:
 		fails.append("he sat stock still holding his neck (breathing %.2f, his chest moved %.1f cm)" % [_pant_most, (_chest_hi - _chest_lo) * 100.0])
 	print("mark_wake_test: over to the window %d time(s)" % AshfordP1.at_window)
 	print("mark_wake_test: sweat %.2f asleep, %.2f sat up, %.2f as he set off walking" % [_sweat_asleep, _sweat_sat, _sweat_walking])
+	print("mark_wake_test: a drop down his face %d time(s), %.2f of the way down; the camera %.2f m off his head as it ran" % [AshfordP1.dripped, _drip_most, _drip_cam])
+	if AshfordP1.jolt_wake and AshfordP1.sweats and AshfordP1.drips and (AshfordP1.dripped != 1 or _drip_most < 0.95 or _drip_cam > 1.3):
+		fails.append("the drop of sweat didn't run down his face where it was seen (%d, %.2f, camera %.2f m)" % [AshfordP1.dripped, _drip_most, _drip_cam])
 	if AshfordP1.jolt_wake and AshfordP1.sweats and (_sweat_asleep < 0.3 or _sweat_sat < 0.8 or _sweat_walking < 0.0 or _sweat_walking > 0.6):
 		fails.append("the sweat wasn't on him as it should be (asleep %.2f, sat %.2f, walking %.2f)" % [_sweat_asleep, _sweat_sat, _sweat_walking])
 	if AshfordP1.jolt_wake and AshfordP1.to_window and AshfordP1.at_window != 1:

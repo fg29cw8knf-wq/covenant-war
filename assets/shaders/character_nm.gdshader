@@ -27,6 +27,7 @@ uniform float sign_b = -1.0;
 
 void vertex() {
 	mouth_h = jaw_h(VERTEX);
+	wet_hair_k = wet_hair(VERTEX_ID, VERTEX, NORMAL);
 	VERTEX = jaw_move(VERTEX);
 	hands_move(VERTEX, NORMAL);
 }
@@ -68,25 +69,34 @@ void fragment() {
 	// the beads' domes bending the light, drawn only where a pixel is smaller
 	// than a bead, so they don't flicker far off; there it's the shine)
 	float wet = sweat_here(a.rgb, mouth_h) * (1.0 - lid);
-	if (wet > 0.001) {
+	// (and the drop running down his face, and the wet front of his hair)
+	if (wet > 0.001 || drip >= 0.0 || wet_hair_k > 0.001) {
 		float px = length(fwidth(mouth_h));
 		float near = 1.0 - smoothstep(SWEAT_CELL * 0.18, SWEAT_CELL * 0.45, px);
 		vec2 bead = sweat_bead(mouth_h, wet) * near;
-		ALBEDO *= 1.0 - 0.12 * wet;
+		vec3 dr = sweat_drip(mouth_h) * sweat_skin(a.rgb) * (1.0 - smoothstep(0.0012, 0.0032, px));
+		// (the drop a touch lighter at its heart, the light through it)
+		ALBEDO *= (1.0 - 0.12 * wet) * (1.0 + 0.15 * dr.y) * (1.0 - 0.45 * wet_hair_k);
 		ROUGHNESS = mix(ROUGHNESS, 0.24, clamp(wet * 1.15, 0.0, 0.85));
+		ROUGHNESS = mix(ROUGHNESS, 0.36, 0.8 * wet_hair_k);
+		ROUGHNESS = mix(ROUGHNESS, 0.16, dr.z);
 		ROUGHNESS = mix(ROUGHNESS, 0.1, bead.y);
-		if (near > 0.001) {
-			// (bumped by the bead's height as it changes across the pixels,
-			// Mikkelsen's way: no tangents needed)
+		ROUGHNESS = mix(ROUGHNESS, 0.1, dr.y);
+		float bump = bead.x + dr.x + dr.z * 0.00006;
+		if (near > 0.001 || dr.y + dr.z > 0.001) {
+			// (bumped by the beads' and the drop's height as it changes across
+			// the pixels, Mikkelsen's way: no tangents needed)
 			vec3 sn = NORMAL;
 			vec3 r1 = cross(dp2, sn);
 			vec3 r2 = cross(sn, dp1);
 			float dt = dot(dp1, r1);
-			vec3 grad = sign(dt) * (dFdx(bead.x) * r1 + dFdy(bead.x) * r2);
+			vec3 grad = sign(dt) * (dFdx(bump) * r1 + dFdy(bump) * r2);
 			NORMAL = normalize(abs(dt) * sn - grad);
 		}
 		if (sweat_debug) {
 			ALBEDO = mix(ALBEDO, vec3(0.0, 1.0, 0.0), wet);
+			ALBEDO = mix(ALBEDO, vec3(0.1, 0.3, 1.0), wet_hair_k);
+			ALBEDO = mix(ALBEDO, vec3(1.0, 0.0, 0.0), max(dr.y, dr.z));
 		}
 	}
 }

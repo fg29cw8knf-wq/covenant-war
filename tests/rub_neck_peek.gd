@@ -81,7 +81,27 @@ func _ready() -> void:
 				await _frames(3)
 				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png(out.path_join("sweat_%s_%s.png" % [kk[0], v[0]]))
-		print("rub_neck_peek: sweat ", f.sweat_now(), " done in ", out)
+		# (3 December, night, Gary's "2 yes": the drop on its way down the
+		# side of his face the close camera sees, a third, two thirds and
+		# nearly off his jaw; `mask` paints it red, the wet hair blue)
+		f.sweat(0.9)
+		if args.has("nohair"):
+			for pair: Array in f._jaw_mats:
+				(pair[1] as ShaderMaterial).set_shader_parameter("wet_hair_row", 0)
+		var side := f.face_side_to(vs[0][1])
+		f.drip(side, 100.0)
+		if f._drip_tw != null:
+			f._drip_tw.kill()
+		for dk in [0.3, 0.62, 0.9]:
+			f._set_drip(dk)
+			for v in [vs[0], vs[2]]:
+				cam.global_position = v[1]
+				cam.look_at(look, Vector3.UP)
+				cam.fov = float(v[2])
+				await _frames(3)
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(out.path_join("drip_%s%.2f_%s.png" % ["mask_" if args.has("mask") else "", dk, v[0]]))
+		print("rub_neck_peek: sweat ", f.sweat_now(), " drip side ", side, " done in ", out)
 		get_tree().quit()
 		return
 	if args.has("pant"):
