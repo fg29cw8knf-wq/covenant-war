@@ -620,6 +620,31 @@ func caption(text: String, sub := "", secs := 2.6, timed := false) -> void:
 	await out.finished
 
 
+## Waits for the player's own press (a tap, or E / Space / Enter / A): the
+## words in gold low on the screen, glowing, the way to press it under them
+## (the critic's 16: lighting the Lantern). No timer: it's theirs to do.
+func press(text: String) -> void:
+	PlayRecord.note("press", "", text)
+	_cap.text = text
+	_cap_sub.text = "(Tap the screen.)" if DisplayServer.is_touchscreen_available() else "(Press E, or click.)"
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_cap, "modulate:a", 1.0, 0.5)
+	tw.tween_property(_cap_sub, "modulate:a", 1.0, 0.7).set_delay(0.2)
+	await tw.finished
+	_waiting = true
+	_shown_at = Time.get_ticks_msec()
+	_catch.mouse_filter = Control.MOUSE_FILTER_STOP
+	_line_no += 1
+	_hint.modulate.a = 0.0
+	await _next
+	_waiting = false
+	_catch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var out := create_tween().set_parallel(true)
+	out.tween_property(_cap, "modulate:a", 0.0, 0.35)
+	out.tween_property(_cap_sub, "modulate:a", 0.0, 0.35)
+	await out.finished
+
+
 ## Asks the player's name (the Herald reads it out); returns it.
 func ask_name(question: String, default_name: String) -> String:
 	asking = true

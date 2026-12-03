@@ -128,9 +128,30 @@ func begin_turn() -> void:
 	queue = (turns[my_turn - 1] as Array).duplicate() if my_turn <= turns.size() else []
 
 
-## Called before the player may act: explanations first, then the instruction.
+## Called before the player may act: explanations first, then the instruction;
+## and a memory that had to wait its turn (the critic's 28), if it's a new turn.
 func at_main() -> void:
 	await _continue()
+	while not _later.is_empty() and _lesson_turn != _turn_no():
+		var l: Array = _later.pop_front()
+		if Game.learned(String(l[0])):
+			continue
+		_now_later = true
+		await lesson(String(l[0]), l[1], String(l[2]))
+		break
+
+
+## Memories waiting their turn: [id, text, group].
+var _later: Array = []
+var _lesson_turn := -1
+var _now_later := false
+
+
+## The duel's turn, for the memories' pacing.
+func _turn_no() -> int:
+	if screen != null and screen.game != null:
+		return int(screen.game.turn)
+	return 0
 
 
 ## A moment in the duel (the rival calls, a weakness lands, a knockout...).
@@ -166,6 +187,23 @@ func _rival_done() -> void:
 func lesson(id: String, text, p_group: String, p_focus: String = "", _who: String = WHO) -> void:
 	if Game.learned(id) or bool(data.get("quiet", false)):
 		return
+	# (3 December, the critic's 6: a duel can leave a lesson for later, unlearned:
+	# the Lantern Duel leaves stances and the Fate bands for Bram's lesson)
+	if (data.get("skip", []) as Array).has(id):
+		return
+	# (3 December, the critic's 28: outside the Lantern Duel, one new memory a
+	# turn at most; the rest wait their turn, oldest first, and come as the
+	# player's next turn starts: five in one duel, three in a second, was a pile)
+	if not data.has("turns") and not _now_later:
+		var t := _turn_no()
+		if _lesson_turn == t:
+			for l in _later:
+				if l[0] == id:
+					return
+			_later.append([id, text, p_group])
+			return
+		_lesson_turn = t
+	_now_later = false
 	var said: Array = (text as Array).duplicate() if text is Array else [first_time_line(id, String(text))]
 	Game.learn(id, p_group, WHO, " ".join(PackedStringArray(said)))
 	await _rival_done()

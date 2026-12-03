@@ -1030,7 +1030,7 @@ _(Screams finally break the silence. Through the blinding dust and falling
 debris, you see Corin on the ground, his new coat torn. A massive, iron-banded
 wagon wheel has him pinned into the mud.)_
 
-**[CORIN]:** "Sprout! My leg—it's caught on the axle! I can't shift it, it's crushing the bone!"
+**[CORIN]:** "Sprout! My leg— it's under the axle— I can't—"
 
 **[OBJECTIVE]** Mash (E/X) repeatedly to heave the cart upward, then press (F/Square)
 at the precise moment to pull Corin clear.
@@ -1068,7 +1068,7 @@ _(You open your eyes. The familiar wooden beams of the inn's attic are above you
 The sun hasn't quite risen yet. Bram is sitting on a stool beside the cot, his
 face haggard, gripping a damp cloth.)_
 
-**[BRAM]:** "Thank the Courts. You gave me quite a scare out there, Sprout."
+**[BRAM]:** "Thank the Courts. I've sat here counting your breaths since midnight."
 
 _(He leans forward, his voice dropping into a heavy, unfamiliar severity.)_
 
@@ -1170,7 +1170,7 @@ burial cloth and rusted iron chains. The Pale Herald.)_
 
 **[THE PALE HERALD] (voiced):** "The Age is turned. The Turning year begins. I am
 the witness. I record the current holders of the seven Dominion Seats, subject to
-open challenge. Let the blood of the contenders be counted."
+open challenge. Let the contenders be counted."
 
 _(It begins to list the current Champions.)_ [GAME] The seven faces in its mist:
 Ser Aldric Vane for Solmaris, Magister Tobias Crane for Aldrith, and the other five
@@ -1301,7 +1301,7 @@ formal duel if challenged, but the challenged party has the right to set the sta
 
 **[HUNTMASTER KRELL]:** "Fair enough, Miller. The law states I cannot refuse a
 duel. But if you wish to go ahead with this, I have the right to set the stakes.
-And to deter anyone else from trying it... we fight to the death. Draw your Essence."
+And I'd rather nobody else in this valley tried it. So: your life. Draw your Essence."
 
 _(Cut to: Inside the Crooked Lantern's cellar. Krell's words carry across the
 green. The protagonist turns and rushes toward the stairs.)_
@@ -1572,7 +1572,7 @@ your bread."
 _(Bram plays a short, controlled sequence: a Totem attack, a face-down Ward and a
 counterattack. The protagonist must decide whether to defend, cast a Rite or press
 the advantage.)_
-**[BRAM]:** "Better. Remember what each card is for. Essence keeps you moving.
+**[BRAM]:** "Remember what each card is for. Essence keeps you moving.
 Totems hold the field. Rites change a moment. Wards punish an opening. And power
 means very little if you don't know when to hold it back."
 **[BRAM] (new, if you win):** "Hm." _(He studies the cards a while.)_ "Not bad."

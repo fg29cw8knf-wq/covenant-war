@@ -256,7 +256,7 @@ static func _road(w: World) -> void:
 	ring.queue_free()
 	Cine.look(w, "dask", w.player.global_position)
 	Cine.shot(w, dask_cam, dask_at + Vector3(0.3, 1.25, 0), 30.0)
-	await Cine.say(w, "dask", "My mam's note is with Ironvault. Eleven years. That card was the whole note.")
+	await Cine.say(w, "dask", "My mam's note is with Ironvault. Eleven years. You were the whole note.")
 	# he unbuckles his deck box and sets it at your feet; the Shieldhound whines
 	var feet := w.player.global_position + (dask_at - w.player.global_position).normalized() * 0.7
 	var across := (dask_at - w.player.global_position).normalized().cross(Vector3.UP)
@@ -618,8 +618,8 @@ static func _road_meeting(w: World, r: Vector3, dask_at: Vector3, dask_cam: Vect
 	Cine.shot(w, dask_cam, dask_at + Vector3(0.3, 1.25, 0), 34.0)
 	_tremble(w, "dask", 2.4, 0.01)   # his hands aren't steady
 	_crossbow(w)
-	await Cine.say(w, "dask", "Stop right there! Krell put a bounty on you both. I stake every card I own on this duel.")
-	await Cine.say(w, "dask", "If I bring you in, she clears my mother's note. If I don't... well, I'm not going back without trying!")
+	await Cine.say(w, "dask", "Stay there! Krell's put a price on the pair of you. I stake every card I own on this.")
+	await Cine.say(w, "dask", "Bring you in and she clears my mam's note. And I'm not going home to Mam without trying.")
 	# the oath: the air closes round the words like a lock, a ring of light
 	await _oath(w, mid)
 	await Cine.fade(w, 1.0, 0.5)

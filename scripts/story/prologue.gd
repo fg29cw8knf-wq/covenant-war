@@ -135,6 +135,11 @@ static func road_duel_spec() -> Dictionary:
 		"story": true,
 		"retry": true,
 		"lessons": true,
+		# (3 December, the critic's 6 and 27: the stakes, moved here from the
+		# Lantern Duel: the first duel where they're real)
+		"tutorial": {"events": {"intro": [
+			{"say": "Every duel has its stakes. Some are played for pride. Some for cards. Some for a good deal worse.", "learn": "stakes"},
+		]}},
 		"story_rules": {"run_to_ground": 1},
 		"rule": RUN_TO_GROUND,
 		"bark_on": {

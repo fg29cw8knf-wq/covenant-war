@@ -155,6 +155,13 @@ func _run(name: String) -> void:
 		while not p.is_ready() and not p.has_failed() and waited < READY_SECS and not _done:
 			await get_tree().process_frame
 			waited += get_process_delta_time()
+		# (3 December, the critic's 2: a film that hasn't started in a few
+		# seconds, on a bad connection, is let go and the duel carries on)
+		if not p.is_ready() and not _done:
+			p.stop()
+			if p is Node:
+				(p as Node).queue_free()
+			return
 		Music.duck(maxf(float(p.get_length()), 2.0))
 		while not _done and not p.has_failed():
 			var ev: int = p.poll()
@@ -188,6 +195,20 @@ func _run(name: String) -> void:
 	Music.duck(maxf(vp.get_stream_length(), 2.0))
 	# (a frame for it to start, so is_playing() is true)
 	await get_tree().process_frame
+	# (the critic's 2: if the picture stops moving for a few seconds, or never
+	# starts, the duel carries on without it; and never past its length by more
+	# than a few seconds, whatever the clock's doing)
+	var last := -1.0
+	var still := 0.0
+	var ran := 0.0
+	var cap := maxf(vp.get_stream_length(), 1.0) + READY_SECS
 	while not _done and vp.is_playing():
 		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		ran += dt
+		var at := vp.stream_position
+		still = still + dt if at <= last else 0.0
+		last = maxf(last, at)
+		if still > READY_SECS or ran > cap:
+			break
 	vp.stop()

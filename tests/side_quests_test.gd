@@ -99,6 +99,12 @@ func _talk(id: String) -> void:
 	await world._talk(nn)
 	await _wait(0.6)
 	await _shot("after_" + id)
+	# (3 December, the critic's 38: "Don't. I'll find another way." sends the
+	# player to walk to the lane off the square; walked there, the story goes on)
+	if id in ["ysa", "ysa_gate"] and Game.flag("mercy_seek"):
+		_check(world._npc_by_id("dyers_bridge") != null, "%s: the way to the dyers' bridge is marked" % scenario)
+		_check(String(Game.flag("objective", "")).contains("dyers' bridge"), "%s: the objective names the dyers' bridge" % scenario)
+		await _talk("dyers_bridge")
 
 
 func _want(flag: String, value) -> void:

@@ -53,7 +53,7 @@ _Solhaven revealed: white walls, gold domes, and the Sunspire, a tower crowned w
 
 **Narration:** Three days after the fire, you reach Solhaven with the smoke still in your clothes. So does everyone else on the road.
 
-**Refugee (a woman with a sleeping boy across her lap):** Three days we've waited. They let the pilgrims through. Not us.
+**Refugee (a woman with a sleeping boy across her lap):** Two days we've waited at this gate. They let the pilgrims through. Not us.
 
 **Refugee:** We pray to the Rootmother where we're from. Seems that's the wrong god this year.
 
@@ -61,7 +61,7 @@ _The gate is shut. In front of it stands Warden Hale in white and gold, with a l
 
 **Hale:** Gate's closed. During the Turning, by the Hierarch's order, Solhaven admits sun-marked pilgrims and nobody else.
 
-**Bram:** We're not pilgrims. Show him, Sprout.
+**Bram:** We're not pilgrims." / "Collar, Sprout. I know what I've always said. Show him.
 
 **Narration:** You raise your hand. The white mark glows.
 
@@ -292,7 +292,7 @@ _Bram comes round the end of the alley, out of breath, and stops where he can se
 
 **Wren:** Ten thousand crowns. Posted this morning in every black market from here to the Shards, for a blank Sigil and the hand that holds it. Sealed with this.
 
-**Narration:** She flicks you a wax seal: a coin crossed with a key. The same seal as the notes on Ashford's chapel door.
+**Narration:** She flicks you a wax seal: a coin crossed with a key. The same seal as on Tam's letter.
 
 **Bram:** Ironvault.
 
@@ -492,7 +492,7 @@ _(If you left the gate shut.) A single coin spins down from the stands and rings
 
 _(New, 24 October: the writ.)_
 
-**Aldric:** _(Looking at the empty box.)_ He's gone without entering you. He'd rather the Herald's word stood on its own, with nothing written beside it.
+**Aldric:** _(Looking at the empty box.)_ He's gone without entering you. He'd rather you stayed a rumour than became a claimant.
 
 **Aldric:** A Champion of the Court can enter a name as well as a Hierarch can.
 
@@ -532,7 +532,7 @@ _Night. The wagon in a field outside Solhaven's walls; Turnip asleep. Bram sits 
 
 **Bram:** _(Whispering, to the card.)_ I burned every word about you. Every word.
 
-**Narration:** He puts the card in his coat and stares into the dark for a long time. In the shadow of the wagon wheel, Wren is awake. She heard. She says nothing.
+**Narration:** He tucks the card back into your coat and stares into the dark for a long time. In the shadow of the wagon wheel, Wren is awake. She heard. She says nothing.
 
 _Ironvault. The vault from the opening movie: iron racks of glowing cards climbing into the dark, a ledger desk, a gold case with eight empty slots. For the first time we see the face: Caldus Morne, silver-gold hair, black velvet, rings on every finger, reading glasses he takes off when he listens. Huntmaster Krell stands before the desk._
 

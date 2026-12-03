@@ -3154,8 +3154,11 @@ func lessons_at_main() -> void:
 	for c in game.players[me].hand:
 		var card: DuelCard = c
 		if card.tier() >= 2 and card.tier() < Lore.TIER_NAMES.size() and not Game.learned("tier"):
-			await tutor.lesson("tier", "That %s is a %s: the %s of seven tiers, Spark to Divine. Each tier up costs more to call and hits harder, and a deck carries fewer of them: four Sparks of a kind, one Relic. The high ones aren't better. They're later." % [
-				card.card_name(), Lore.TIER_NAMES[card.tier()], ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][card.tier()]], "Tiers", "card:" + card.id)
+			# (3 December, the critic's 27: no word the player hasn't met ("Relic"),
+			# fits a Rite as well as a Totem, and two boxes)
+			await tutor.lesson("tier", ["That %s's a %s: %s of seven tiers, Spark up to Divine. Each tier costs more and does more, and a deck carries fewer of them." % [
+				card.card_name(), Lore.TIER_NAMES[card.tier()], ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][card.tier()]],
+				"The high ones aren't better. They're later."], "Tiers", "card:" + card.id)
 			break
 	for c in game.players[me].hand:
 		var card: DuelCard = c
@@ -3363,8 +3366,8 @@ func _ground_lesson() -> void:
 			"Before you play a card, know whose ground you're standing on. Nobody told me that when I started, and it cost me a good few games.",
 			"Every Circle stands on some god's ground. %s. Every card answers to a god too: it says which at the foot of the card." % _ground_whose(gg),
 			"On its own god's ground a card does better than it says. Graced, we call it: a Totem hits %d harder, any other card costs %d less to play." % [DuelSynergy.GRACE_DAMAGE, DuelSynergy.GRACE_COST],
-			("Take a card onto the ground of a god who quarrels with its own, %s's here, and it does less than it says: Shunned. Look at the foot of a card before you play it, and look in the corner for whose ground it is." % DuelSynergy.god_name(rv)) if rv != ""
-				else "Take a card onto the ground of a god who quarrels with its own and it does less than it says: Shunned. Look at the foot of a card before you play it, and look in the corner for whose ground it is.",
+			# (3 December, the critic's 30: no god's name the player hasn't met)
+			"Take a card onto the ground of a god who quarrels with its own, and it does less than it says: Shunned. Look at the foot of a card before you play it, and look in the corner for whose ground it is.",
 		]
 		await tutor.lesson("ground", lines, "The gods' grace", "")
 
@@ -4065,7 +4068,7 @@ func fx_rite(pi: int, card: DuelCard, target) -> void:
 		DuelFX.flash(fx_layer, c, col, 260.0, 0.45 / speed)
 		await pause(maxf(0.1, minf(hold2, 1.6) / speed))
 		if tutor != null:
-			await tutor.lesson("rite", RITE_LESSON, "Rites")
+			await tutor.lesson("rite", RITE_SHORT if tutor.data.has("turns") else RITE_LESSON, "Rites")
 		if tutor != null and pi == rival:
 			await tutor.event("rival_rite")
 		return
@@ -4100,7 +4103,7 @@ func fx_rite(pi: int, card: DuelCard, target) -> void:
 			hold = field.rite_motif(card, field.plate_world(pi), field.ahead_of(pi), col)
 	await pause(maxf(0.1, minf(hold, 1.6) / speed))
 	if tutor != null:
-		await tutor.lesson("rite", RITE_LESSON, "Rites")
+		await tutor.lesson("rite", RITE_SHORT if tutor.data.has("turns") else RITE_LESSON, "Rites")
 	if tutor != null and pi == rival:
 		await tutor.event("rival_rite")
 
@@ -5560,6 +5563,9 @@ func fx_summon_away(_pi: int, _card: DuelCard) -> void:
 ## Then his one-off lines are about his own cards.
 ## A Rite, the first time one is cast (2 November: a memory of Bram, the
 ## same words whoever cast it).
+## (3 December, the critic's 6: in the Lantern Duel, where Bram's memory
+## has said what a Rite is a moment before, only the advice)
+const RITE_SHORT := "Spend a Rite when the board asks for it, not because it's in your hand."
 const RITE_LESSON := "That was a Rite: magic you cast once, straight from the hand, and then it's gone to the discard. It answers at once, the moment it's cast: a wall of stone, a draught of healing, a bolt of fire. The Essence it costs is Essence you're not calling a Totem with, so spend it when the board asks for it, not because it's in your hand."
 
 

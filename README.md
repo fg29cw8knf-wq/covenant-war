@@ -18,6 +18,74 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "apply all the critics suggestions" (3 December, 11:26)
+
+Every open suggestion of the critic's first review (`docs/critic/reviews/2026-12-03.md`,
+47 numbered; 1 and 3 were built that morning) is in, the "needs your say" ones as
+the critic voted; what needs Gary (two recordings, his films, a glass Hour) is on
+Still to Make. Settled lore and choices are in `docs/critic/decisions.md`. By number:
+
+- **1** A note once, the first time Solhaven's reached ("That's the Prologue...
+  tell Gary"), held till the first scene ends (`main.gd`, `World.held_notes`).
+- **2** A Summon film that won't start in 4 s, or stops moving for 4 s, is let go
+  (`summon_video.gd`). This also ends the headless White Sky's 11-minute wait.
+- **4** "The Crooked Lantern / Bram's inn" caption as the player comes down to
+  the taproom; Krell: "Start with the Crooked Lantern."
+- **5, 11, 14, 18, 22, 25, 26, 27, 30, 32, 33, 36, 43** the script notes, word for
+  word. Recorded lines kept their voices: "pilot" was cut out of Bram's 0022
+  take (`/home/claude/work/cut_words.py`, at the quietest points, 12 ms
+  crossfades; new id 5b7988cf) and "blood of the" out of the Herald's herald_21.
+- **6-10** The Lantern Duel: about 450 words (was 791); stances and the Fate bands
+  left for Bram's lesson (`"skip"` in the tutorial spec; `DuelTutor.lesson`
+  returns without learning them); the stakes moved to Dask's duel (its spec's
+  `tutorial.events.intro`); every instruction a bracket ("(Tap Splash, then the
+  Cinderpup.)", repeated on each step of one bracket so the box stays); the
+  second Rite box one line (`RITE_SHORT`); the last turn the player's: "You know
+  the rest.", and Corin starts on 10 Life (`CORIN_LIFE`, spec `lives`) so either
+  move wins; after the duel, one line per skill note, the mill directions gone,
+  skills explained on the Deck page in the shelter (`pack_tour.gd`); Standing
+  explained after Corin's yield, and one toast a person a moment (`world_hud.gd`).
+  `lantern_tutorial_test` plays the free last turn.
+- **12** `"say_leave": true` on an ask: the hero says the leave line when the
+  questions run out (Tam's promise).
+- **13, 15** "Nell Hayes" on her plate; "Forty years married...".
+- **16** The player lights the Lantern: a `{"press": ...}` step in a film holds it
+  on a still (`midnight_light.jpg`, Gary's frame at 4.4 s) for `CineOverlay.press`;
+  the 3D midnight has the same press.
+- **17** `Cine.note`: a bracketed note during a scene waits in `World.held_notes`
+  (static, so it carries to the next area) until the player can move.
+- **19** That Day: the bread, flint, shirt and white card tapped into the satchel
+  (`_pack_satchel`), and the last Ward mark the player's, kneeling on the cask's
+  other side (`MARK_MINE_*`); dawn: the player walks out onto the green from the
+  inn's side (`_dawn_walk_out`), the villagers stepping back.
+- **20** The one-answer choice is the hero's own line.
+- **21** "Twenty-two marks. One for every roof in Ashford."
+- **23** `AshfordVillage.char_roofs()`: three cottages' roofs charred from the
+  eaves up (an overlay shader) with smoke, from dawn on; "No Roof Burns" film
+  retitled "Nothing More Burns".
+- **24** The gate and the crowns twenty years ago in the 3D Reckoning
+  (`_crowns_flash`): a white memory, a trestle, stacks counted out, a page sealed.
+- **28** One new memory of Bram a turn outside the Lantern Duel; the rest wait
+  (`DuelTutor._later`, shown at the next turn's start).
+- **29** Hale's test ends when his Guardian breaks (story rule `break_the_guard`).
+- **31** Bram's reason to register: "From here you're either hunted, or you're entered."
+- **34** "End of Chapter One" as the wagon leaves at dawn.
+- **35** The ledger page held longer, Morne reads it (morne_09, to record).
+- **37** Anselm: "Your Lantern Night was hers, once. Ellowen has it now."
+- **38** "Don't. I'll find another way." now sends the player to walk to the lane
+  off the square's east side (a way marker; hidden hub `dyers_bridge`).
+- **39** Paying answers the purse can't cover are hidden, not greyed (`"hidden"`).
+- **40** Mr Pell's note in the critic's words (the record now keeps a note's text).
+- **41** Pip met again before the Trial: "Can't stop. Work."
+- **42** A won side duel pays 5 Shards more than its quest, a lost one 5 fewer.
+- **44** Wren on the wagon roof (0479, to record).
+- **45** Tamsin is Bess, Father Corvin is Father Aubrey, Tobin is Kit (on screen; ids unchanged).
+- **46** The British spelling pass found only draught/realise/all right.
+- **47** `tests/story_duels_test`: Tam's and Nell's games, Bram's lesson and the four
+  side duels played out on the duel screen with their turn counts, now a bot part
+  (`story_duels`). First counts: Tam 7, Nell 9, Bram's lesson 33, the Sergeant 44,
+  Fen 34, Pip's runner 21, Hale's stand-in 33 (computer on both sides).
+
 ## Gary's yes to all sixteen of the story critic's suggestions for Bram's duel (3 December, morning)
 
 Gary, 10:24: "yes to all 16 points"; and to the critic's question whether

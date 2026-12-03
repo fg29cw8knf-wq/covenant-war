@@ -56,6 +56,15 @@ static func fade(w: World, to_alpha: float, secs := 0.8) -> void:
 	await overlay(w).fade(to_alpha, secs)
 
 
+## The game's own bracketed note: said now if the player's free, or held
+## until the scene they're in ends (World.held_notes; the critic's 17).
+static func note(w: World, text: String) -> void:
+	if w.cine:
+		World.held_notes.append(text)
+	else:
+		await say(w, "", text)
+
+
 static func caption(w: World, text: String, sub := "", secs := 2.6, timed := false) -> void:
 	await overlay(w).caption(text, sub, secs, timed)
 

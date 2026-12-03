@@ -433,8 +433,8 @@ static func night(w: World) -> void:
 	await Cine.fade(w, 0.0, 0.5)
 	await Cine.wait(w, 0.8)
 	Cine.shot(w, tm + Vector3(0.5, 0.65, -1.4), (r.player_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
-	await Cine.say(w, "player", "Bram... what happened to Tam? Did you know Krell was coming? Why did you have a tunnel, and this place, ready?")
-	await Cine.say(w, "player", "What are you hiding from me? What am I? And that white card... what has it done to me?")
+	await Cine.say(w, "player", "Bram... what happened to Tam?")
+	await Cine.say(w, "player", "And a tunnel, and this place, all ready and waiting. What else haven't you told me?")
 	# he lowers his food and lets the questions hang in the dark
 	Cine.shot(w, tm + Vector3(-0.4, 0.65, 1.4), (r.bram_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
 	await Cine.wait(w, 1.4)
@@ -484,7 +484,7 @@ static func night(w: World) -> void:
 	# (2 December: his face and the boxes together while he talks; the boxes'
 	# own shot had his head out of the top for all three lines)
 	_boxes_and_bram(w, r.table, 0.8)
-	await Cine.say(w, "bram", "I wasn't always an innkeeper. There was a time I travelled this kingdom and survived by my deck. I'm not proud of everything I did.")
+	await Cine.say(w, "bram", "I wasn't always an innkeeper. There was a time I travelled the kingdoms and lived by my deck. I'm not proud of everything I did.")
 	await Cine.say(w, "bram", "The one I lent you for the Lantern Duel was only a start. Now you need a hand you can trust when I'm not there to tell you what to do.")
 	await Cine.say(w, "bram", "Choose one. I'll teach you what matters.")
 	w.hud.set_objective("Choose your starting class deck: Scrivener, Mercenary, Ferryman or Unsworn.")
@@ -629,7 +629,7 @@ static func lesson(w: World, r: Dictionary, boxes: Array) -> void:
 		await Cine.say(w, "bram", "Not bad.")
 	else:
 		await Cine.say(w, "bram", "I said I'd teach you. I never said I'd be soft about it.")
-	await Cine.say(w, "bram", "Better. Remember what each card is for. Essence keeps you moving. Totems hold the field. Rites change a moment. Wards punish an opening.")
+	await Cine.say(w, "bram", "Remember what each card is for. Essence keeps you moving. Totems hold the field. Rites change a moment. Wards punish an opening.")
 	await Cine.say(w, "bram", "And power means very little if you don't know when to hold it back.")
 
 

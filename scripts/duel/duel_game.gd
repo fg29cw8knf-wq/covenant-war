@@ -3364,6 +3364,13 @@ func _resolve_knockouts() -> void:
 				var fall_draw: int = int(t.relic_def().get("fall_draw", 0))
 				_drop_relic(t, false)
 				_log("%s is knocked out!" % t.card_name(), pi)
+				# (3 December, the critic's 29, Gary's "apply all": Hale's test at
+				# the gate ends when his Guardian breaks: "Break it, or go
+				# nowhere." A puzzle about the place, not a long fight for Life)
+				if story_rules.has("break_the_guard") and int(story_rules.break_the_guard) == pi and t.has_keyword("guardian"):
+					await _fx("fx_ko", [t])
+					_finish(1 - pi, "%s breaks. The gate is yours." % t.card_name())
+					return
 				var killer = t.last_hit_by
 				if killer != null and killer.owner != pi:
 					players[killer.owner].stats.kos += 1

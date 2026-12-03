@@ -1358,7 +1358,7 @@ const REFLECTION := [
 	]},
 ]
 const BRAM_CALLS := [
-	{"who": "bram", "say": "You coming down, Sprout? The draft blew out the pilot lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass."},
+	{"who": "bram", "say": "You coming down, Sprout? The draught blew out the lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass."},
 ]
 ## The taproom (v7): Bram behind the counter with a rag; his hub; the crate
 ## from the corner. Corin's duel comes first (Gary, 24 October), so Tam is
@@ -1371,7 +1371,7 @@ const TAPROOM := [
 		"leave": "I'm ready for the festival prep.", "then": [
 		[
 			{"who": "bram", "say": "They're always early when a note falls due. Caldus Morne doesn't let his clerks sleep when there's interest compounding in the valley."},
-			{"who": "bram", "say": "They've cleared every roof in Ashford except this one."},
+			{"who": "bram", "say": "They hold paper on every roof in Ashford but this one."},
 		],
 		[
 			{"who": "bram", "say": "Tam's down there right now counting flour sacks he hasn't even ground yet."},
@@ -1384,7 +1384,7 @@ const TAPROOM := [
 		],
 	], "follow": {0: ["Is Morne really as dangerous as people say?", [
 		{"who": "bram", "say": "Morne doesn't raise a sword. He takes off his reading glasses, looks at your ledger page, and gives you a price that sounds completely fair..."},
-		{"who": "bram", "say": "...until you realize it costs you everything you own three years down the line."},
+		{"who": "bram", "say": "...until you realise it costs you everything you own three years down the line."},
 	]]}},
 	{"who": "bram", "say": "Eat every crumb. Then grab the lantern crate from the corner and take it down to the green."},
 ]
@@ -3097,6 +3097,9 @@ static func _taproom(w: World) -> void:
 	var cam := root.to_global(Vector3(-0.4, 1.7, 2.1))
 	Cine.shot(w, cam, (bram_at + me_at) * 0.5 + Vector3(0, 1.2, 0), 42.0)
 	await Cine.fade(w, 0.0, 0.8)
+	# (3 December, the critic's 4: the inn's name, the first time the player
+	# steps into the taproom, so the wagon named after it in Chapter 1 lands)
+	await Cine.caption(w, "The Crooked Lantern", "Bram's inn", 2.4)
 	# down the last stair and up to the bar
 	await Cine.path(w, "player", [me_at], 1.3)
 	Cine.look(w, "player", bram_at)

@@ -148,7 +148,7 @@ class AdPlaceholder:
 	extends Control
 	signal closed(completed: bool)
 	## What a rewarded advert pays, by the reason it was asked for.
-	const WHY := {"tamsin_crier": "Heard out to the end, it's a sealed cache from Tamsin's stall."}
+	const WHY := {"tamsin_crier": "Heard out to the end, it's a sealed cache from Bess's stall."}
 	var kind := "interstitial"
 	var reason := ""
 	var seconds := 4.0

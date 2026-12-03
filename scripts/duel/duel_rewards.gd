@@ -35,6 +35,13 @@ const SIGILFALL_DAILY_CAP := 12
 const QUEST_SHARDS := {"side_mercy": 20, "side_fen": 15, "side_pip": 15, "side_scar": 20, "side_hale": 25}
 ## The quest flag values that aren't the end yet (any other value is).
 const QUEST_NOT_DONE := {"side_fen": ["pending"], "side_pip": ["seen", "pending"]}
+## (3 December, the critic's 42, Gary's "apply all": a sworn side duel won
+## pays a little more than one lost, so a win's worth fighting for and a loss
+## still pays.) The endings that are the player's duel won, and lost, and
+## how far each moves the quest's Shards.
+const QUEST_WON := {"side_fen": ["beaten"], "side_hale": ["won"], "side_mercy": ["anselm_won"]}
+const QUEST_LOST := {"side_fen": ["won"], "side_hale": ["lost"], "side_mercy": ["anselm_lost"]}
+const QUEST_WIN_MORE := 5
 
 # --- Crowns ---------------------------------------------------------------------------
 ## Crowns are the money in the player's purse (5 November): won story duels
@@ -218,7 +225,12 @@ static func quest_shards(flag: String, value) -> int:
 		return 0
 	if String(value) in QUEST_NOT_DONE.get(flag, []):
 		return 0
-	return int(QUEST_SHARDS[flag])
+	var base := int(QUEST_SHARDS[flag])
+	if String(value) in QUEST_WON.get(flag, []):
+		return base + QUEST_WIN_MORE
+	if String(value) in QUEST_LOST.get(flag, []):
+		return base - QUEST_WIN_MORE
+	return base
 
 
 ## The highest tier that answers a duellist of this Rank.

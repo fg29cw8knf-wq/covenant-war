@@ -87,6 +87,17 @@ func _drive() -> void:
 						problems.append("End Turn worked during an explanation")
 				tu.tap()
 			continue
+		# (3 December, the critic's 8: the last turn is the player's own, with
+		# nothing laid out: Brookfin's free move, Splash, straight at Corin
+		# must win it, as either move should)
+		if ds.mode == "main" and tu.queue.is_empty() and tu.my_turn >= 4 and last != "free:%d" % tu.my_turn:
+			last = "free:%d" % tu.my_turn
+			await get_tree().create_timer(0.6).timeout
+			print("  [free] the player's own move: Brookfin, Splash, at Corin")
+			for d in ["totem:brookfin", "move:0", "target:life"]:
+				_do(d)
+				await get_tree().create_timer(0.4).timeout
+			continue
 		if ds.mode != "main" or tu.queue.is_empty() or not (tu.queue[0] as Dictionary).has("do"):
 			continue
 		var step: Dictionary = tu.queue[0]

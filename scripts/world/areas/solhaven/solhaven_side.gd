@@ -78,7 +78,7 @@ const DECKS := {
 ## file name from "Solhaven: Your Step-by-Step" (characters/<model>.glb).
 const PEOPLE := {
 	"ysa": {"name": "Ysa", "look": "side_ysa", "model": "ysa"},
-	"tobin": {"name": "Tobin", "look": "child_b", "model": "tobin"},
+	"tobin": {"name": "Kit", "look": "child_b", "model": "tobin"},
 	"healer": {"name": "Temple healer", "look": "side_healer", "model": "temple_healer"},
 	"anselm": {"name": "Brother Anselm", "look": "side_anselm", "model": "anselm"},
 	"docker": {"name": "Docker", "look": "farmer", "model": ""},
@@ -106,7 +106,7 @@ const PEOPLE := {
 	"yard_2": {"name": "Onlooker", "look": "farmer", "model": ""},
 	"yard_3": {"name": "Onlooker", "look": "child_c", "model": ""},
 	"pell": {"name": "Mr Pell", "look": "side_pell", "model": "pell"},
-	"corvin": {"name": "Father Corvin", "look": "side_corvin", "model": "corvin"},
+	"corvin": {"name": "Father Aubrey", "look": "side_corvin", "model": "corvin"},
 	"captain": {"name": "The Captain", "look": "side_captain", "model": "captain"},
 	"hale_yard": {"name": "Hale", "look": "side_hale", "model": "hale"},
 	"ref_a": {"name": "Refugee", "look": "refugee", "model": ""},
@@ -115,7 +115,9 @@ const PEOPLE := {
 }
 
 ## The note Pip carries, on screen (v3).
-const NOTE := "To His Grace the Hierarch.\n\nIronvault acknowledges a further three thousand crowns drawn against the Temple roofs, for the Bread of Dawn. Interest as before.\n\nWith respect, Ironvault."
+## (3 December, the critic's 40: shown as a letter, as Tam's was, and in the
+## critic's words: the player can judge where it should go)
+const NOTE := "To His Grace's almoner.\n\nThe Bread of Dawn: the Temple's flour for the winter, advanced by the House. Terms as before.\n\nPell, for Ironvault."
 
 ## The spots in the square and the hub's marks, for the square this world
 ## has (setup() picks them: Places.square(), Places.hubs()).
@@ -142,6 +144,9 @@ static func npcs(_w = null) -> Array:
 				"talk": [{"call": _fn("talk_ysa")}]})
 			out.append({"id": "ysa_gate", "look": "refugee", "name": "The camp outside the gate", "pos": SQ.ysa_gate,
 				"talk": [{"call": _fn("talk_ysa")}], "hidden": true})
+	if Game.flag("mercy_seek") and String(Game.flag("side_mercy", "")) == "":
+		out.append({"id": "dyers_bridge", "look": "refugee", "name": "The lane to the dyers' bridge", "pos": BRIDGE_WAY,
+			"talk": [{"call": _fn("talk_bridge")}], "hidden": true})
 	if fen_open():
 		out.append({"id": "fen", "look": "side_fen", "name": "Fen", "pos": SQ.fen, "talk": [{"call": _fn("talk_fen")}],
 			"duel_flag": "side_fen_settled", "duel_needs": "side_fen_pending"})
@@ -178,6 +183,9 @@ static func _spawn_people(w: World) -> void:
 			n.doll.visible = false
 	_ambient(w)
 	_patch_pip(w)
+	# (the critic's 38: the way to the dyers' bridge marked on the square)
+	if Game.flag("mercy_seek") and String(Game.flag("side_mercy", "")) == "" and w.hud != null:
+		w.hud.set_way(w.cam, BRIDGE_WAY + Vector3(0, 0.3, 0), "The dyers' bridge")
 	w._refresh_markers()
 	if String(Game.flag("side_duel_on", "")) != "":
 		_resume_duel(w)
@@ -505,11 +513,22 @@ static func _see(w: World, text: String) -> void:
 
 
 static func _choose(w: World, options: Array) -> int:
+	# (3 December, the critic's 39: an answer the purse can't pay for isn't
+	# shown at all, rather than greyed as a tease: {"hidden": true}; the
+	# index handed back is still the answer's place in `options`)
+	var shown: Array = []
+	var index: Array = []
+	for k in options.size():
+		var o = options[k]
+		if o is Dictionary and bool(o.get("hidden", false)):
+			continue
+		shown.append(o)
+		index.append(k)
 	while true:
-		var i: int = await w.hud.dialogue.choose(options)
+		var i: int = await w.hud.dialogue.choose(shown)
 		# (a greyed answer can't be tapped; anything that picks one anyway is asked again)
-		if not (i < options.size() and options[i] is Dictionary and bool(options[i].get("off", false))):
-			return i
+		if not (i < shown.size() and shown[i] is Dictionary and bool(shown[i].get("off", false))):
+			return int(index[i]) if i < index.size() else i
 	return 0
 
 
@@ -523,7 +542,7 @@ const PRICE := 40
 static func _pay_option(words: String) -> Variant:
 	if Game.crowns() >= PRICE:
 		return "%s (%d crowns)" % [words, PRICE]
-	return {"text": "%s (%d crowns — you have %d)" % [words, PRICE, Game.crowns()], "off": true}
+	return {"text": "%s (%d crowns)" % [words, PRICE], "hidden": true}
 
 
 static func _pay() -> void:
@@ -689,7 +708,7 @@ static func talk_ysa(w: World, _npc = null) -> void:
 			"ref_b": [Places.spot("camp", "ref_b"), Places.spot("camp", "ysa")], "ref_c": [Places.spot("camp", "ref_c"), Places.spot("camp", "ysa")]},
 			Places.spot("camp", "ysa") + Vector3(0.9, 1.8, 5.6), Places.spot("camp", "ysa") + Vector3(0.85, 0.95, 0.35), 36.0, "camp")
 		_tobin(w, Places.spot("camp", "tobin"), 0.2)
-	await _see(w, "Tobin lies on a blanket with a burn fever from the night the sky fell. A Temple healer in white is packing up her bag.")
+	await _see(w, "Kit lies on a blanket with a burn fever from the night the sky fell. His mother, Ysa, kneels by him, a green leaf on a string at her throat.")
 	await _say(w, "healer", "Forty crowns, or swear to the Goddess and it's a copper. I don't set the price.")
 	await _see(w, "She leaves. Ysa looks at you.")
 	var healer := Cine.body(w, "healer")
@@ -717,11 +736,18 @@ static func talk_ysa(w: World, _npc = null) -> void:
 			Game.set_flag("ilvane", "none")
 			Game.set_flag("ysa_leaf", "kept")
 			Game.set_flag("side_mercy", "paid")
-			_remember("ysa", 2, "You paid the Temple's forty crowns for Tobin.")
+			_remember("ysa", 2, "You paid the Temple's forty crowns for Kit.")
 			await _mercy_close(w)
 		2:
 			await _say(w, "ysa", "There isn't one. | Is there?")
-			await _anselm(w)
+			# (3 December, the critic's 38: the first time, the player walks to
+			# the dyers' bridge themselves, a mark at the lane off the square,
+			# instead of reading their way there)
+			await _see(w, "In the square, they say there's a man under the dyers' bridge who heals for nothing, and the Sun Guard are looking for him.")
+			Game.set_flag("mercy_seek")
+			Game.set_flag("objective", BRIDGE_OBJECTIVE)
+			w.hud.set_objective(BRIDGE_OBJECTIVE)
+			_spawn_people(w)
 
 
 ## She swore (on your word, or her own): next day the boy is well.
@@ -735,7 +761,7 @@ static func _mercy_sworn(w: World, how: String) -> void:
 		healer.visible = false
 	await w.get_tree().create_timer(0.3, false).timeout
 	await w.hud.fade(0.0, 0.6)
-	await _see(w, "Next day Tobin is well and Ysa wears a sun disc. She thanks you, and doesn't look you in the eye.")
+	await _see(w, "Next day Kit is well and Ysa wears a sun disc. She thanks you, and doesn't look you in the eye.")
 	Game.set_flag("ilvane", "none")
 	Game.set_flag("ysa_leaf", "pocket")
 	Game.set_flag("side_mercy", how)
@@ -758,12 +784,34 @@ static func _mercy_close(w: World) -> void:
 	Game.save_game()
 
 
+## The way to the dyers' bridge, once Ysa's been told there's another way:
+## the lane off the square's east side (the critic's 38).
+## (the set's lane_start: the mouth of the lane off the square's east side)
+const BRIDGE_WAY := Vector3(14.0, 0, 13.6)
+const BRIDGE_OBJECTIVE := "Find the healer under the dyers' bridge. (Down the lane off the square's east side.)"
+
+
+## The lane's mouth, walked up to and tapped: down to the dyers' bridge.
+static func talk_bridge(w: World, _npc = null) -> void:
+	if not Game.flag("mercy_seek") or String(Game.flag("side_mercy", "")) != "":
+		return
+	Game.set_flag("mercy_seek", false)
+	Game.set_flag("objective", "")
+	w.hud.set_objective("")
+	w.hud.set_way(w.cam, null)
+	var n = w._npc_by_id("dyers_bridge")
+	if n != null:
+		w.npcs.erase(n)
+		if is_instance_valid(n.body):
+			(n.body as Node3D).queue_free()
+	await _anselm(w)
+
+
 ## "Don't. I'll find another way." The lower town, the dyers' bridge, and
 ## Brother Anselm, who heals for one word.
 static func _anselm(w: World) -> void:
 	w.hud.dialogue.close()
 	await w.hud.fade(1.0, 0.6)
-	await _see(w, "In the lower town, a woman selling candles tells you there's a man under the dyers' bridge who heals for nothing, and the Sun Guard are looking for him.")
 	await _anselm_room(w, false)
 	await _see(w, "Under the bridge, in a room that smells of lamp oil: Brother Anselm, grey and thin, binding a docker's hand. A shrine in the corner holds one small lantern, and it is barely lit.")
 	await _say(w, "anselm", "If you're the Guard, I'm nearly done. If you're not, sit down, you're in my light.")
@@ -772,6 +820,9 @@ static func _anselm(w: World) -> void:
 		_walk(w, "docker", docker.global_position + Vector3(1.0, 0, 5.5), 1.3)
 	_face(w, "anselm", "player")
 	await _say(w, "anselm", "I keep Ilvane. You won't have heard of her. She was the god of people on the road at night. Carters, travellers, the lost. Four hundred years ago she had a shrine in every town.")
+	# (3 December, the critic's 37, Gary's "apply all": Ilvane and Ellowen are
+	# one story: a dying god whose feast a stronger one took)
+	await _say(w, "anselm", "Your Lantern Night was hers, once. Ellowen has it now.")
 	await _say(w, "anselm", "Now she has me, and about three hundred people who still say her name. When nobody says it, she's gone.")
 	await _say(w, "anselm", "So I heal for free, and all I ask is that they say her name once. It keeps her alive another day.")
 	var c := await _choose(w, ["That's buying faith.", "Will you heal a boy?"])
@@ -798,7 +849,7 @@ static func _anselm(w: World) -> void:
 	await _see(w, "At Anselm's, Ysa says the name once, quietly. Then she unties her green leaf and loops it on the handle of the shrine lantern.")
 	Places.hang_leaf(w)
 	Game.set_flag("ysa_leaf", "lantern")
-	_remember("ysa", 1, "You found Tobin a healer who asked one word.")
+	_remember("ysa", 1, "You found Kit a healer who asked one word.")
 	await _say(w, "ysa", "So she knows who's asking.")
 	await _sergeant_arrives(w)
 	await _sergeant_choice(w)
@@ -834,7 +885,7 @@ static func _sergeant_arrives(w: World) -> void:
 	var down := _descend(w, "sergeant", top, at.call("sergeant"), 2.4)
 	_descend(w, "guard_a", top, at.call("guard_a"), 2.8)
 	_descend(w, "guard_b", top, at.call("guard_b"), 3.2)
-	await _see(w, "As Tobin's fever breaks, a Sun Guard sergeant and two guards come down the steps.")
+	await _see(w, "As Kit's fever breaks, a Sun Guard sergeant and two guards come down the steps.")
 	await down
 	_face(w, "anselm", "sergeant")
 	_shot(w, Places.ORIGIN.anselm + Vector3(1.4, 1.9, 2.6), Places.ORIGIN.anselm + Vector3(-1.2, 1.0, -1.8), 40.0)
@@ -842,7 +893,7 @@ static func _sergeant_arrives(w: World) -> void:
 	await _say(w, "anselm", "A boy who'll live.")
 	await _say(w, "sergeant", "It's heresy.")
 	_face(w, "sergeant", "player")
-	await _see(w, "He sees you, and your hand.")
+	await _see(w, "He sees you, and the mark at your collar.")
 	await _say(w, "sergeant", "And you'll be the Unsworn. Step aside.")
 
 
@@ -959,7 +1010,7 @@ static func talk_fen(w: World, _npc = null) -> void:
 	if s("side_fen") == "pending":
 		# back after "Not yet": the Circle's still waiting
 		await _fen_stage(w)
-		await _say(w, "fen", "In the Circle, then. If you win, I wash my hand. If I win, I keep the name.")
+		await _say(w, "fen", "In the Circle, then. If you win, the paint comes off. If I win, I keep the name.")
 		await _fen_wager(w)
 		return
 	await _cut(w, {"player": [SQ.fen_player, "fen"]}, SQ.fen_cam, SQ.fen_look, 38.0)
@@ -996,7 +1047,7 @@ static func talk_fen(w: World, _npc = null) -> void:
 	var c2 := await _choose(w, ["Stop, or I'll stop you.", "Tell them the truth: owe nobody. Don't sell it.", "Carry on."])
 	match c2:
 		0:
-			await _say(w, "fen", "In the Circle, then. If you win, I wash my hand. If I win, I keep the name.")
+			await _say(w, "fen", "In the Circle, then. If you win, the paint comes off. If I win, I keep the name.")
 			await _fen_wager(w)
 			return
 		1:
@@ -1054,11 +1105,11 @@ static func _fen_after(w: World, won: bool) -> void:
 		_put(w, "fen", SQ.fen_wash, Vector3(0, 0, -3.5))
 		await _see(w, "He washes the paint off in the fountain.")
 		_face(w, "fen", "player")
-		await _say(w, "fen", "There. Just a hand. | You'll find there are others. There's always others.")
+		await _say(w, "fen", "There. Just Fen. | You'll find there are others. There's always others.")
 		Game.set_flag("side_fen", "beaten")
 		_remember("fen", -1, "You beat him in the Circle, and he washed his hand.")
 	else:
-		await _see(w, "He holds up his white hand to the crowd.")
+		await _see(w, "He pulls his collar wide for the crowd.")
 		await _beat(w, "fen", "cheer")
 		await _say(w, "fen", "The Unsworn's own blessing! Witnessed!")
 		Game.set_flag("side_fen", "won")
@@ -1326,7 +1377,7 @@ static func _pip_note(w: World) -> void:
 		_extra(w, "aldric", at, null)
 	var you := at + Vector3(1.4, 0, 0.6)   # beside him, the camera side on
 	await _cut(w, {"player": [you, "aldric"], "aldric": [at, "player"]}, at + Vector3(-0.7, 1.5, 3.6), (at + you) * 0.5 + Vector3(0, 1.0, 0), 36.0)
-	await _see(w, "He reads it twice.")
+	await _see(w, "Aldric reads it twice.")
 	await _say(w, "aldric", "The Bread of Dawn feeds three thousand people a morning. His Grace would never put the Temple in that man's debt.")
 	await _see(w, "He folds it and keeps it.")
 	await _say(w, "aldric", "I'll ask him.")
@@ -1363,7 +1414,7 @@ static func _pip_place(w: World) -> void:
 		ids.append("hale")
 	opts.append("Aldric's stable needs a boy.")
 	ids.append("aldric")
-	opts.append("Tamsin needs someone who can count.")
+	opts.append("Bess needs someone who can count.")
 	ids.append("tamsin")
 	opts.append("Not now")
 	ids.append("")
@@ -1413,7 +1464,7 @@ static func talk_sundial(w: World, _npc = null) -> void:
 	var c := await _choose(w, ["I saw nothing.", "Somebody recut these lines."])
 	if c == 0:
 		await _say(w, "corvin", "Good.")
-		await _see(w, "He blesses you, and you let him, or you don't.")
+		await _see(w, "He lifts a hand to bless you.")
 		var b := await _choose(w, ["Let him.", "Don't."])
 		if b == 0:
 			Game.set_flag("corvin_blessed")
@@ -1446,12 +1497,12 @@ static func talk_sundial(w: World, _npc = null) -> void:
 		await _see(w, "She looks at you a long while.")
 		await _say(w, "maren", "Wait there.")
 		await _see(w, "She goes inside and comes back with a bread tin. Inside, wrapped in oilcloth, are forty pages in a neat Temple hand.")
-		await _say(w, "maren", "The old readings. I copied them the week before they threw me out. Thirty years they've been in my bread tin.")
+		await _say(w, "maren", "The old readings. I copied them the week before they threw me out. Twenty years they've been in my bread tin.")
 		await _say(w, "maren", "I'm too old to be brave on my own. Take them, and send for me when it's time.")
 		Game.set_flag("maren_pages")
 		Game.set_flag("side_scar", "told")
 		w.hud.toast("Got: %s" % Items.ITEMS.get("maren_pages", {}).get("name", "Maren's pages"))
-		_remember("maren", 2, "You told Father Corvin what you saw, to his face.")
+		_remember("maren", 2, "You told Father Aubrey what you saw, to his face.")
 	await _end(w)
 	_remove_npc(w, "sundial")
 	Game.save_game()
@@ -1609,6 +1660,7 @@ class NoteView:
 		var v := NoteView.new()
 		v.name = "NoteView"
 		v.body = text
+		PlayRecord.note("letter", "", text)
 		layer.add_child(v)
 		await v.closed
 		var tw := v.create_tween()

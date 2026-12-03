@@ -181,7 +181,7 @@ static func awakening(w: World) -> void:
 	var bh := Cine.head(w, "bram")
 	var foot_a := lie + Vector3(2.0, 1.15, 0.85)
 	Cine.drift(w, foot_a, foot_a + Vector3(-0.45, -0.08, -0.12), (bh + lie + Vector3(0, 0.6, 0)) * 0.5, bh + Vector3(0, -0.08, 0), 5.0, 40.0)
-	await Cine.say(w, "bram", "Thank the Courts. You gave me quite a scare out there, Sprout.")
+	await Cine.say(w, "bram", "Thank the Courts. I've sat here counting your breaths since midnight.")
 	# the blanket thrown back (his own hand takes its hem and throws it to
 	# the wall), and up onto an elbow, sat up in the bed, Bram leaning in
 	# (6 November, Gary: "When you wake up in bed after the white card you're
@@ -293,16 +293,16 @@ static func awakening(w: World) -> void:
 	var across := to_me.cross(Vector3.UP)
 	var over := bp + to_me * 0.35 + across * 0.75 + Vector3(0, 1.55, 0)
 	Cine.drift(w, over, over + to_me * 0.15, ph + Vector3(0, -0.05, 0), ph, 7.0, 36.0)
-	await Cine.say(w, "player", "Looking for me? Who? Bram, you're not making any sense.")
-	await Cine.say(w, "player", "And last night... the sky tore open. I remember the cart, and then that light... what happened to me out there? What was that card?")
+	await Cine.say(w, "player", "Looking for me. Who'd come looking for me?")
+	await Cine.say(w, "player", "And last night... the cart, the light... What happened to me out there?")
 	# Bram, from behind the player's shoulder, the window's grey light on him
 	bh2 = Cine.head(w, "bram")
 	# (2 December: 0.85 back, not 0.5: nearer, the lens was in the hero's
 	# hair, which showed as black strands down the left of the picture)
 	var behind := w.player.global_position + (w.player.global_position - bp).normalized() * 0.85 + Vector3(0, 1.32, 0) - side * 0.45
 	Cine.drift(w, behind, behind + (bp - w.player.global_position).normalized() * 0.15, bh2 + Vector3(0, -0.06, 0), bh2 + Vector3(0, -0.04, 0), 8.0, 34.0)
-	await Cine.say(w, "bram", "The inn was a lie. My name is a lie. But keeping you safe... that was the truest thing I've ever done.")
-	await Cine.say(w, "bram", "I can't tell you everything yet. I've seen too many kingdoms burn because of the powers I used to serve. I just wanted to stop. I wanted you to just be a boy.")
+	await Cine.say(w, "bram", "Innkeeping was a coat I put on. So's the name. But keeping you safe... that was the truest thing I've ever done.")
+	await Cine.say(w, "bram", "I can't tell you all of it yet. The powers I served burned kingdoms. I wanted to stop. And I wanted you to just be a boy.")
 	# he looks down at his scarred hands
 	if bf is Figure3D:
 		(bf as Figure3D).pose("play_card", 0.35, 0.5)
@@ -346,13 +346,14 @@ static func awakening(w: World) -> void:
 	Cine.drift(w, front + Vector3(0.2, 1.05, 0.95), front + Vector3(-0.1, 1.08, 0.75), two + Vector3(0, 0.95, 0), two + Vector3(0, 0.98, 0), 9.0, 40.0)
 	await Cine.say(w, "bram", "But the dreams started again. Visions from an old master I haven't heard from in a very long time. I was going to train you slowly, but that card falling forced my hand.")
 	# the Artifact
-	var asked := [false]
-	await Cine.ask(w, ["What exactly did I catch out there? What is that card?"], func(_q: int) -> void:
-		var bh3 := Cine.head(w, "bram")
-		Cine.drift(w, bh3 + Vector3(-0.35, -0.05, 1.25), bh3 + Vector3(-0.3, -0.04, 1.1), bh3, bh3, 6.0, 34.0)
-		await Cine.say(w, "bram", "The most dangerous thing in Veyl. A blank space at the bottom of the Covenant. The Last Seal.")
-		await Cine.say(w, "bram", "The gods didn't create this world, they borrowed it, and the Covenant is the loan agreement.")
-		asked[0] = true, "")
+	# (3 December, the critic's 20: a choice with one answer isn't one; it's
+	# the hero's own line now)
+	var asked := [true]
+	await Cine.say(w, "player", "What exactly did I catch out there? What is that card?")
+	var bh3 := Cine.head(w, "bram")
+	Cine.drift(w, bh3 + Vector3(-0.35, -0.05, 1.25), bh3 + Vector3(-0.3, -0.04, 1.1), bh3, bh3, 6.0, 34.0)
+	await Cine.say(w, "bram", "The most dangerous thing in Veyl. A blank space at the bottom of the Covenant. The Last Seal.")
+	await Cine.say(w, "bram", "The gods didn't make this world. They borrowed it. The Covenant's the loan.")
 	if asked[0]:
 		var more := await Cine.choose(w, ["And what does a blank space at the bottom of a loan do?", "But the mark burned like fire. I thought it was going to kill me."])
 		if more == 0:
@@ -367,7 +368,7 @@ static func awakening(w: World) -> void:
 	else:
 		await Cine.say(w, "player", "But the mark burned like fire. I thought it was going to kill me.")
 	Cine.drift(w, front + Vector3(0.2, 1.05, 0.95), front + Vector3(0.35, 1.0, 0.85), two + Vector3(0, 0.95, 0), two + Vector3(0, 0.95, 0), 6.0, 40.0)
-	await Cine.say(w, "bram", "I thought so too. The resonance should have stopped your heart, but it didn't. Tell me, how do you feel now? Is the mark burning?")
+	await Cine.say(w, "bram", "I thought so too. That card should have stopped your heart, but it didn't. Tell me, how do you feel now? Is the mark burning?")
 	await Cine.say(w, "player", "No... I feel fine. Actually... I feel better than I ever have.")
 	# they look at their hands: the exhaustion gone, a strange vitality, the
 	# mark on their neck (his hand comes off their shoulder, up and out
@@ -561,6 +562,13 @@ const PACK_HANDS := [Vector3(0.06, 0.3, 0.0), Vector3(-0.06, 0.3, 0.0)]
 const PACK_FLAP := 0.30
 const PACK_ELBOW := Vector3(0.42, 0.55, 0.25)
 const MARKS_KNEEL := Vector3(-0.17, 0, 0.61)
+## The player at the last mark (the critic's 19): kneeling on the cask's other
+## side from Bram, the mark nearest a kneeling shoulder's height there theirs;
+## the shot that sees the two of them at the timber.
+const MARK_MINE_KNEEL := Vector3(-0.12, 0, -0.62)
+const MARK_MINE_H := 0.95
+const MARK_MINE_CAM := Vector3(2.0, 1.2, -1.1)
+const MARK_MINE_LOOK := Vector3(-0.15, 0.75, -0.35)
 const MARKS_LEAN := 0.25
 const MARKS_PRESSED := 3
 ## His hand at the marks (11 November, Gary: "When Bram opens his vault after
@@ -916,6 +924,9 @@ static func that_day(w: World) -> void:
 		fig.press("left", sat.global_position.y + PACK_FLAP)
 		fig.press("right", sat.global_position.y + PACK_FLAP)
 	await Cine.wait(w, 0.7)
+	# (3 December, the critic's 19: the packing is the player's: each thing
+	# laid out beside the satchel is tapped and goes in, the white card last)
+	await _pack_satchel(w, v, sat)
 	await Cine.say(w, "", "[i]Bread, a flint, a spare shirt. The white card, wrapped in a handkerchief and buttoned into the inside pocket.[/i]")
 	if pf is Figure3D:
 		var fig := pf as Figure3D
@@ -933,21 +944,41 @@ static func that_day(w: World) -> void:
 	# all; turned right round to the player, his feet went into the timber)
 	Cine.look(w, "bram", kneel_at + Vector3(-1, 0, 0).rotated(Vector3.UP, -MARKS_TURN))
 	Cine.shot(w, wall + Vector3(-0.15, 1.3, -1.3), kneel_at + Vector3(0, 0.9, 0), 36.0)
-	await Cine.say(w, "bram", "Twenty-two marks. I cut them the year we came and I've never once had to use them.")
+	# (3 December, the critic's 21: the twenty-two mean something: a mark for
+	# every roof in Ashford, which Krell's twenty-two notes echo at dusk)
+	await Cine.say(w, "bram", "Twenty-two marks. One for every roof in Ashford. I cut them the year we came, and I've never once had to use them.")
 	for pt in pack_pts:   # (the player's hands are off the satchel by now)
 		(pt as Node).queue_free()
-	# he presses the last
-	Cine.shot(w, wall + Vector3(-0.15, 1.3, -1.15), wall + Vector3(-0.3, 1.0, 0.5), 42.0)
-	if bf is Figure3D:
-		# (back round to the timber first: reached for while he turned, the
-		# hand came to the mark edge on)
-		Cine.look(w, "bram", kneel_at + Vector3(-1, 0, 0))
+	# (3 December, the critic's 19: the last mark is the player's: it glows
+	# until tapped, then they go over and kneel beside him at the timber and
+	# press it themselves, on the cask's other side from him)
+	Cine.look(w, "bram", kneel_at + Vector3(-1, 0, 0))
+	var mine_at := wall + MARK_MINE_KNEEL
+	var mine := _mark_nearest(marks, mine_at + Vector3(0, MARK_MINE_H, 0), press + [last])
+	Cine.shot(w, wall + MARK_MINE_CAM, wall + MARK_MINE_LOOK, 40.0)
+	await AshfordP1.use(w, mine, "ward_mark", 0.0, Vector3.INF, 0.3)
+	if pf is Figure3D:
+		await Cine.path(w, "player", [pack + Vector3(0.0, 0, -0.35), mine_at], 1.1)
+		Cine.look(w, "player", mine_at + Vector3(-1, 0, 0))
+		await Cine.wait(w, 0.3)
+		var fig := pf as Figure3D
+		fig.kneel(0.6, MARKS_LEAN, true)
+		await Cine.wait(w, 0.5)
+		var tip := Node3D.new()
+		mine.get_parent().add_child(tip)
+		tip.global_position = mine.global_position + mine.global_transform.basis.z.normalized() * MARKS_OFF
+		fig.reach(null, tip, 0.6)
+		fig.palm("right", (mine.global_position - tip.global_position).normalized(), 0.6, 0.0, false, Vector3.UP)
+		await Cine.wait(w, 0.65)
+		_mark_glow(w, mine, 1.2)
+		await Cine.wait(w, 0.9)
+		fig.let_go(0.4)
+		fig.palm("right", Vector3.ZERO, 0.4)
 		await Cine.wait(w, 0.4)
-		await _press_mark(w, bf as Figure3D, last, 0.7)
-	_mark_glow(w, last, 1.2)
-	await Cine.wait(w, 0.8)
-	if bf is Figure3D:
-		await _marks_done(w, bf as Figure3D)
+		tip.queue_free()
+	else:
+		_mark_glow(w, mine, 1.2)
+		await Cine.wait(w, 0.8)
 	await Cine.say(w, "bram", "Sundown. We go at sundown.")
 	var c := await Cine.choose(w, ["Where does it come out?", "Will they be all right? Tam, Nell, Tilly..."])
 	if c == 0:
@@ -1026,6 +1057,20 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 	return r
 
 
+## The mark nearest `to` that isn't in `skip`.
+static func _mark_nearest(marks: Array, to: Vector3, skip: Array) -> MeshInstance3D:
+	var best: MeshInstance3D = null
+	var bd := INF
+	for m: MeshInstance3D in marks:
+		if skip.has(m):
+			continue
+		var d := m.global_position.distance_to(to)
+		if d < bd:
+			bd = d
+			best = m
+	return best
+
+
 ## A Ward mark lights up and goes dark (`peak` how bright it gets).
 static func _mark_glow(w: World, m: MeshInstance3D, peak: float) -> void:
 	var mat := m.material_override as StandardMaterial3D
@@ -1039,6 +1084,80 @@ static func _mark_glow(w: World, m: MeshInstance3D, peak: float) -> void:
 
 
 ## The satchel the player packs: rough leather, a flap and a strap.
+## What goes in the satchel, laid out on the flags beside it (satchel's own
+## frame: along it, up, out), each [name, size, colour, offset].
+## (the satchel lies turned a quarter: its own -z is the side away from the
+## player, where they're laid out, in front of them)
+const PACK_THINGS := [
+	["bread", Vector3(0.17, 0.08, 0.1), Color(0.62, 0.42, 0.22), Vector3(-0.26, 0.04, -0.3)],
+	["flint", Vector3(0.05, 0.03, 0.04), Color(0.3, 0.3, 0.32), Vector3(-0.03, 0.015, -0.32)],
+	["shirt", Vector3(0.22, 0.04, 0.16), Color(0.82, 0.78, 0.68), Vector3(0.22, 0.02, -0.3)],
+	["card", Vector3(0.09, 0.012, 0.075), Color(0.97, 0.97, 0.95), Vector3(0.02, 0.006, -0.46)],
+]
+
+
+## The camera while they pack: high over the right shoulder, looking down.
+const PACK_CAM := Vector3(0.75, 1.35, 0.55)
+const PACK_LOOK := Vector3(-0.25, 0.05, -0.05)
+
+
+## That Day, the critic's 19: the bread, the flint, the shirt and the white
+## card in its handkerchief, laid out by the satchel; each is tapped (it
+## glows until it is) and goes in, the bag giving a little as it does.
+static func _pack_satchel(w: World, v: AshfordVillage, sat: Node3D) -> void:
+	var things: Array = []
+	for t in PACK_THINGS:
+		var n := Node3D.new()
+		n.name = "Pack_" + String(t[0])
+		sat.add_child(n)
+		n.position = t[3]
+		var m := StandardMaterial3D.new()
+		m.albedo_color = t[2]
+		m.roughness = 0.85
+		if t[0] == "card":
+			# (the card's own white, faintly lit through the cloth)
+			m.emission_enabled = true
+			m.emission = Color(0.85, 0.9, 1.0)
+			m.emission_energy_multiplier = 0.35
+		var mi := MeshInstance3D.new()
+		if t[0] == "bread":
+			var cm := CapsuleMesh.new()
+			cm.radius = 0.05
+			cm.height = 0.18
+			mi.mesh = cm
+			mi.rotation = Vector3(0, 0, PI * 0.5)
+			mi.scale = Vector3(1.0, 1.0, 0.8)
+		else:
+			var bm := BoxMesh.new()
+			bm.size = t[1]
+			mi.mesh = bm
+		mi.material_override = m
+		n.add_child(mi)
+		n.rotation.y = randf_range(-0.3, 0.3)
+		things.append(n)
+	# over their right shoulder, looking down onto the bag and what's laid
+	# out beyond it
+	var sp := sat.global_position
+	Cine.shot(w, sp + PACK_CAM, sp + PACK_LOOK, 40.0)
+	await Cine.wait(w, 0.3)
+	for n in things:
+		var nd := n as Node3D
+		if not is_instance_valid(nd):
+			continue
+		await AshfordP1.use(w, nd, "pack_satchel", 0.0, Vector3.INF, 0.22)
+		if not is_instance_valid(nd):
+			continue
+		var tw := nd.create_tween().set_parallel(true)
+		tw.tween_property(nd, "position", Vector3(0, 0.22, 0), 0.35).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(nd, "scale", Vector3.ONE * 0.4, 0.35).set_delay(0.1)
+		await tw.finished
+		nd.queue_free()
+		var bt := sat.create_tween()
+		bt.tween_property(sat, "scale", Vector3(1.0, 0.96, 1.02), 0.08)
+		bt.tween_property(sat, "scale", Vector3.ONE, 0.12)
+		await Cine.wait(w, 0.15)
+
+
 static func satchel(v: AshfordVillage) -> Node3D:
 	if v.has_meta("satchel"):
 		return v.get_meta("satchel")
@@ -1113,6 +1232,7 @@ static func reckoning(w: World) -> void:
 	await Cine.begin(w)
 	await Cine.fade(w, 1.0, 0.01)
 	v.set_daylight(0.16)
+	v.char_roofs()   # (the critic's 23: the roofs that burned at midnight)
 	v.set_cart_tip(1.0)
 	w.area.call("_clear_crowd", w)
 	_all_seen(w)
@@ -1184,7 +1304,7 @@ static func reckoning(w: World) -> void:
 	# step (STAIRS_FOOT), and that's where Bram catches them.)
 	Cine.path(w, "player", [r.stairs + RK_RUN_VIA, r.stairs + STAIRS_FOOT], 3.2, "run")
 	await Cine.wait(w, 0.3)
-	await Cine.say(w, "player", "He's going to get himself killed for me! Bram, we have to help him. We can't just leave him out there!")
+	await Cine.say(w, "player", "Bram, he can't win that. He knows he can't win that. Let me go.")
 	# Bram catches him by the arm before the stairs; for a moment he looks as
 	# though he might go back himself
 	Cine.place(w, "player", r.stairs + STAIRS_FOOT, r.stairs + Vector3(0, 0, -0.4))
@@ -1240,7 +1360,7 @@ static func reckoning(w: World) -> void:
 		await _tam_falls(w, KRELL_AT, stand)
 		var kc := _krell_cam(w, KRELL_AT, krell_cam)
 		Cine.shot(w, kc[0], kc[1], 34.0)
-		await Cine.say(w, "krell", "The debt is settled. Search every building. Start with the inn. Keep the houses intact; they're worth more standing.")
+		await Cine.say(w, "krell", "The debt is settled. Search every building. Start with the Crooked Lantern. Whatever's still standing stays standing; it's worth more that way.")
 		# (2 December) and Morrowen's answer to it, over Tam where he fell
 		await _tam_paid(w, stand)
 		Cine.shot(w, kc[0], kc[1], 34.0)
@@ -1267,6 +1387,148 @@ static func reckoning(w: World) -> void:
 	A.call("_drop_box", w, "tam")
 	if cb != null:
 		Cine.fig(w, "corin").visible = true
+
+
+# ================================================ the crowns, twenty years ago ===
+
+## Where the memory's built: well away from the village, in a white of its own.
+const CROWNS_AT := Vector3(0.0, 0.0, -420.0)
+const COIN_GOLD := Color(0.95, 0.74, 0.3)
+
+
+## Twenty years ago at Ashford's gate (the Reckoning film's rk_02b, Gary's
+## words): snow, a trestle, a heavy purse set down, four thousand crowns
+## counted out into stacks and a single page sealed; the clerk's line over
+## it. A flash of white in and out, in a pale memory-white of its own, close
+## on the table, so nobody's face is seen.
+static func _crowns_flash(w: World) -> void:
+	var v := village(w)
+	w.flash(Color(1, 1, 1), 0.25, 0.7)
+	await Cine.wait(w, 0.25)
+	var root := Node3D.new()
+	root.name = "CrownsMemory"
+	v.add_child(root)
+	root.global_position = CROWNS_AT
+	# the white all round (unshaded, warm at the bottom, cold at the top)
+	var dome := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 7.0
+	sm.height = 14.0
+	dome.mesh = sm
+	var dm := StandardMaterial3D.new()
+	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dm.cull_mode = BaseMaterial3D.CULL_FRONT
+	dm.albedo_color = Color(0.9, 0.9, 0.93)
+	dome.material_override = dm
+	dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(dome)
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.93, 0.82)
+	lamp.light_energy = 2.2
+	lamp.omni_range = 6.0
+	lamp.position = Vector3(-0.8, 2.2, 1.2)
+	root.add_child(lamp)
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.36, 0.26, 0.18)
+	wood.roughness = 0.9
+	var snow := StandardMaterial3D.new()
+	snow.albedo_color = Color(0.95, 0.96, 1.0)
+	snow.roughness = 0.7
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = COIN_GOLD
+	gold.metallic = 0.9
+	gold.roughness = 0.3
+	var leather := StandardMaterial3D.new()
+	leather.albedo_color = Color(0.3, 0.18, 0.1)
+	leather.roughness = 0.75
+	var paper := StandardMaterial3D.new()
+	paper.albedo_color = Color(0.93, 0.89, 0.78)
+	paper.roughness = 0.9
+	var wax := StandardMaterial3D.new()
+	wax.albedo_color = Color(0.55, 0.06, 0.05)
+	wax.roughness = 0.4
+	# the snowy ground and the trestle (its top, and a dusting of snow at the ends)
+	v.box(root, Vector3(6.0, 0.04, 6.0), Vector3(0, -0.02, 0), snow)
+	v.box(root, Vector3(1.3, 0.05, 0.62), Vector3(0, 0.78, 0), wood)
+	v.box(root, Vector3(0.3, 0.012, 0.6), Vector3(-0.52, 0.81, 0), snow)
+	for sx in [-0.5, 0.5]:
+		v.box(root, Vector3(0.05, 0.8, 0.5), Vector3(sx, 0.38, 0), wood, Vector3(0, 0, 0.06 * sign(sx)))
+	# the purse, heavy, set down at the near end
+	var purse := MeshInstance3D.new()
+	var pm := SphereMesh.new()
+	pm.radius = 0.11
+	pm.height = 0.2
+	purse.mesh = pm
+	purse.material_override = leather
+	purse.position = Vector3(-0.38, 0.88, 0.12)
+	purse.scale = Vector3(1.0, 0.8, 0.9)
+	root.add_child(purse)
+	# the stacks, counted out one after another, and the page at the far end
+	var stacks: Array = []
+	for i in 10:
+		var c := MeshInstance3D.new()
+		var cy := CylinderMesh.new()
+		cy.top_radius = 0.022
+		cy.bottom_radius = 0.022
+		cy.height = 0.09
+		cy.radial_segments = 14
+		c.mesh = cy
+		c.material_override = gold
+		c.position = Vector3(-0.15 + (i % 5) * 0.065, 0.805, -0.08 + (i / 5) * 0.07)
+		c.scale = Vector3(1.0, 0.01, 1.0)
+		root.add_child(c)
+		stacks.append(c)
+	var page := v.box(root, Vector3(0.21, 0.003, 0.29), Vector3(0.36, 0.807, 0.02), paper, Vector3(0, 0.12, 0))
+	var seal := MeshInstance3D.new()
+	var sc := CylinderMesh.new()
+	sc.top_radius = 0.026
+	sc.bottom_radius = 0.028
+	sc.height = 0.008
+	seal.mesh = sc
+	seal.material_override = wax
+	seal.position = Vector3(0.38, 0.813, -0.08)
+	seal.scale = Vector3.ONE * 0.01
+	root.add_child(seal)
+	# snow coming down
+	var fall := GPUParticles3D.new()
+	fall.amount = [40, 70, 110][clampi(v.quality, 0, 2)]
+	fall.lifetime = 5.0
+	fall.preprocess = 5.0
+	var fm := ParticleProcessMaterial.new()
+	fm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	fm.emission_box_extents = Vector3(2.0, 0.1, 2.0)
+	fm.direction = Vector3.DOWN
+	fm.initial_velocity_min = 0.3
+	fm.initial_velocity_max = 0.5
+	fm.gravity = Vector3(0, -0.2, 0)
+	fall.process_material = fm
+	var fq := QuadMesh.new()
+	fq.size = Vector2(0.018, 0.018)
+	var fmat := StandardMaterial3D.new()
+	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fmat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	fmat.albedo_color = Color(1, 1, 1)
+	fq.material = fmat
+	fall.draw_pass_1 = fq
+	fall.position = Vector3(0, 2.6, 0)
+	fall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(fall)
+	var t0 := root.global_position
+	Cine.drift(w, t0 + Vector3(-0.1, 1.55, 1.15), t0 + Vector3(0.08, 1.35, 0.85), t0 + Vector3(-0.05, 0.8, 0.0), t0 + Vector3(0.12, 0.8, -0.02), 6.5, 40.0)
+	# counted out, a stack at a time
+	var tw := root.create_tween()
+	for c in stacks:
+		tw.tween_property(c, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(0.3)
+	tw.tween_property(seal, "scale", Vector3(1.25, 1.0, 1.25), 0.14)
+	tw.tween_property(seal, "scale", Vector3.ONE, 0.12)
+	await Cine.say(w, "clerk", "Four thousand crowns. Paid in full, and sealed.")
+	while tw.is_running():
+		await Cine.wait(w, 0.1)
+	await Cine.wait(w, 0.6)
+	w.flash(Color(1, 1, 1), 0.25, 0.7)
+	await Cine.wait(w, 0.25)
+	root.queue_free()
 
 
 # ======================================================= Krell's warhorse ===
@@ -1509,6 +1771,9 @@ static func _krell_arrives(w: World, hunters: Array, KRELL_AT: Vector3, stand: V
 	await Cine.say(w, "krell", "Good evening. I hold the foreclosure notes for twenty-two properties in this valley.")
 	await Cine.say(w, "krell", "By the authority of Caldus Morne and the House of Ironvault, the terms are as follows. Every roof but the inn's is forfeit tonight.")
 	await Cine.say(w, "krell", "Alternatively, you may surrender one card, the white one, and the notes are burned. I will wait five minutes.")
+	# (3 December, the critic's 24: the gate and the crowns, twenty years ago,
+	# in the 3D until Gary's film is in: Morne's ledger in Chapter 1 hangs on it)
+	await _crowns_flash(w)
 	# nobody speaks; the silence stretches
 	Music.stop(1.0)
 	var np := Cine.body(w, "nell").global_position
@@ -1558,8 +1823,8 @@ static func _krell_arrives(w: World, hunters: Array, KRELL_AT: Vector3, stand: V
 	await Cine.say(w, "tam", "I challenge the debt, Huntmaster! Under the Covenant, you cannot refuse a drawn hand.")
 	kc = _krell_cam(w, KRELL_AT, krell_cam)
 	Cine.shot(w, kc[0], kc[1], 34.0)
-	await Cine.say(w, "krell", "Fair enough, Miller. The law states I cannot refuse a duel. But if you wish to go ahead with this, I have the right to set the stakes.")
-	await Cine.say(w, "krell", "And to deter anyone else from trying it... we fight to the death. Draw your Essence.")
+	await Cine.say(w, "krell", "Fair enough, Miller. I can't refuse you. But the stakes are mine to set.")
+	await Cine.say(w, "krell", "And I'd rather nobody else in this valley tried it. So: your life. Draw your Essence.")
 	A.call("_close_ledger", w, ledger)
 	return props
 
@@ -2042,6 +2307,7 @@ static func look_back(w: World) -> void:
 	await Cine.begin(w)
 	await Cine.fade(w, 1.0, 0.01)
 	v.set_daylight(0.0)
+	v.char_roofs()   # (the look back: the gaps in the roofline)
 	Music.stop(0.5)
 	var A = _area(w)
 	A.call("_clear_crowd", w)
@@ -2171,7 +2437,7 @@ static func look_back(w: World) -> void:
 		await Cine.wait(w, 0.6)
 		Cine.look(w, "corin", w.player.global_position)
 		await Cine.say(w, "corin", "I'm staying, Sprout. My mam's still down there. Nell and Tilly need someone too. We all swore to keep you hidden, and I'm not walking away now.")
-		await Cine.say(w, "corin", "And I'd only slow you down. That cart crushed my knee. Mam's used some of her old healing magic on it, but I won't get far on it till it's fully healed.")
+		await Cine.say(w, "corin", "And I'd only slow you down on that. Mam's patched it. It'll mend. Just not by tonight.")
 		await Cine.say(w, "corin", "That clerkship Ironvault offered me... maybe I can use it to find out how to make the House answer for this. You get clear. I'll see you in the city.")
 		if Game.flag("corin_button"):
 			# he sees it in the player's hand

@@ -67,6 +67,13 @@ var cine := false:         # a cutscene is driving the camera
 			PlayRecord.note("cutscene" if v else "cutscene ends")
 		if was and not v and is_inside_tree():
 			_refresh_markers.call_deferred()
+			if not held_notes.is_empty():
+				_held_notes_out.call_deferred()
+## (3 December, the critic's 17) The game's bracketed notes that came in a
+## scene, held until it ends and the player can move again (Cine.note), so
+## none lands over the scene's own moment ("The white card is in your Items"
+## between "Hide it. Now." and the faint).
+static var held_notes: Array = []   # (static: a note held at the end of one area shows in the next)
 var _shake := 0.0
 var _shake_goal := 0.0
 var music: Array = []      # the area's tracks (set by its build()), resumed after a duel
@@ -1007,6 +1014,10 @@ func _ask(st: Dictionary, npc) -> void:
 			qs.append(f[0])
 			branches.append(f[1])
 			left.append(qs.size() - 1)
+	# (3 December, the critic's 12: when the questions run out, a leave line
+	# that's a promise ("say_leave") is still said: Tam's thanks lean on it)
+	if leave != "" and bool(st.get("say_leave", false)) and is_inside_tree():
+		await run_steps([{"who": "player", "say": leave}], npc)
 
 
 ## The player's figure made again for the look chosen in the attic mirror:
@@ -1245,3 +1256,13 @@ func flash(col: Color, t_in: float, t_out: float) -> void:
 	tw.tween_property(r, "color:a", 0.0, t_out)
 	await tw.finished
 	layer.queue_free()
+
+
+## The held notes, now the scene's over (one at a time, each waiting for a tap).
+func _held_notes_out() -> void:
+	if cine or held_notes.is_empty() or not is_inside_tree():
+		return
+	var notes := held_notes.duplicate()
+	held_notes.clear()
+	for t in notes:
+		await Cine.say(self, "", String(t))

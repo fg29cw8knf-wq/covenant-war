@@ -13,7 +13,7 @@ extends RefCounted
 ## Loaded by path (it travels in the web build's Solhaven pack):
 ##   const Duels := preload("res://scripts/world/solhaven/duels.gd")
 
-const HOLD_THE_GATE := ["Hold the Gate", "While Hale's Guardian stands, he never attacks your Life; he's there to hold, not to win."]
+const HOLD_THE_GATE := ["Hold the Gate", "While Hale's Guardian stands, he never attacks your Life; he's there to hold, not to win. Break his Guardian and you're through."]
 const LIGHT_FINGERS := ["Light Fingers", "Once per duel, Wren takes a card from your hand and plays it as her own."]
 const SUNSPIRE_MIRROR := ["The Sunspire's Mirror", "At half Life, the great mirror swings to Aldric's side and his Radiant cards cost one less for the rest of the duel."]
 const TRIAL_OF_LIGHT := ["The Trial of Light", "The mirrors set the board. Win within three turns; a mistake resets it."]
@@ -39,14 +39,15 @@ static func hale_spec() -> Dictionary:
 		"names": [Game.player_name, "Warden Hale"],
 		"profiles": [Game.profile, hale],
 		"ai": [false, true],
-		"difficulty": 0.5,
+		"difficulty": 0.4,   # (3 December: with the Guardian ending, 78% for a plain player in tests/hale_sim, from 59%; median 15 turns, from 24)
 		"arena": "solhaven",
 		"music": [],
 		"story": true,
 		"retry": true,
 		"lessons": true,
 		"life_scale": 0.5,
-		"story_rules": {"hold_the_gate": 1},
+		# (3 December, the critic's 29: the test is over when his Guardian breaks)
+		"story_rules": {"hold_the_gate": 1, "break_the_guard": 1},
 		"rule": HOLD_THE_GATE,
 		"bark_on": {
 			# 28 October (synergy)

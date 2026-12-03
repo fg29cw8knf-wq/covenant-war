@@ -112,7 +112,7 @@ The times below are where each shot and line falls in its own part.
 | her_03 | 0:14.0 | 7 s |  | Hob with a fan of glowing cards in his big hands, showing Bram. | 0:14.5 Hob: "Lost half the barley. Found nine cards in the cabbages. Can't tell if that's a good trade." |
 | her_04 | 0:21.0 | 6 s |  | The temperature drops. No sound of arrival: it is simply there, hovering inches above the crushed grass, a towering, shifting mass of grey burial cloth and rusted iron chains. The village draws back into a wide, terrified ring. |  |
 | her_05 | 0:27.0 | 6 s | yes | Bram's hand comes down on his shoulder (from behind the pair). | 0:28.4 Bram: "A Pale Herald. Morrowen's own. Head down. Hand in your pocket." |
-| her_06 | 0:33.0 | 16 s |  | The Herald's empty hood; the pale light in its mist on Ashford's frightened faces. | 0:33.3 Herald: "The Age is turned. The Turning year begins. I am the witness. I record the current holders of the seven Dominion Seats, subject to open challenge. Let the blood of the contenders be counted." |
+| her_06 | 0:33.0 | 16 s |  | The Herald's empty hood; the pale light in its mist on Ashford's frightened faces. | 0:33.3 Herald: "The Age is turned. The Turning year begins. I am the witness. I record the current holders of the seven Dominion Seats, subject to open challenge. Let the contenders be counted." |
 | her_07 | 0:49.0 | 6 s |  | In its mist, a knight kneeling in a sun chapel (Ser Aldric Vane). | 0:49.3 Herald: "Solhaven, for Solmaris: Ser Aldric Vane." |
 | her_08 | 0:55.0 | 6 s | yes | A grey scholar's face in the mist (Magister Tobias Crane); at the name, Bram's hand tightens on his shoulder. | 0:55.3 Herald: "Glyphmere, for Aldrith: Magister Tobias Crane." |
 | her_09 | 1:01.0 | 5 s |  | Five more faces in the mist, too quick to hold: a scarred warlord, a young king on an ice throne, a grinning captain, a silk mask in the dark, a blindfolded priestess. The camera stays on Ashford's faces. |  |
@@ -132,7 +132,7 @@ The times below are where each shot and line falls in its own part.
 | rk_04 | 0:37.0 | 12 s |  | Tam steps forward, between her horse and the path up to the inn, and slaps his note down on a rain barrel. | 0:39.0 Tam: "The note says midnight. Take the mill, Huntmaster. It's yours. But you leave the people out of this."<br>0:44.4 Tam: "The one you're looking for, the Unsworn, they fled over the northern ridge hours ago." |
 | rk_05 | 0:49.0 | 15 s |  | Krell looks down at the note, then at Tam, and leans from the saddle with a cold, almost sympathetic smile, her eyes on where he's planted his boots. | 0:50.6 Krell: "A brave lie, Miller. But you're a terrible card player."<br>0:54.4 Krell: "You put your body between my hounds and the inn before you even opened your mouth."<br>0:58.6 Krell: "Guards, search every building. Collect every note. If they don't have the coin, take the property." |
 | rk_06 | 1:04.0 | 6 s |  | Tam reaches into his coat: not for another note. A worn deck. The crowd gasps. | 1:05.2 Tam: "I challenge the debt, Huntmaster! Under the Covenant, you cannot refuse a drawn hand." |
-| rk_07 | 1:10.0 | 11 s |  | Krell, unhurried, closing her ledger. (The game takes over: the cellar.) | 1:10.3 Krell: "Fair enough, Miller. The law states I cannot refuse a duel. But if you wish to go ahead with this, I have the right to set the stakes."<br>1:16.0 Krell: "And to deter anyone else from trying it... we fight to the death. Draw your Essence." |
+| rk_07 | 1:10.0 | 11 s |  | Krell, unhurried, closing her ledger. (The game takes over: the cellar.) | 1:10.3 Krell: "Fair enough, Miller. I can't refuse you. But the stakes are mine to set."<br>1:16.0 Krell: "And I'd rather nobody else in this valley tried it. So: your life. Draw your Essence." |
 
 ## 5. Tam's Hand (`tams_hand`), about 33 s
 
@@ -142,7 +142,7 @@ The times below are where each shot and line falls in its own part.
 | th_02 | 0:06.0 | 4 s |  | The shadow hound tears through the River Hound, and she bursts into blue light. |  |
 | th_03 | 0:10.0 | 5 s |  | The feedback shatters Tam's Ward. He clutches his chest and goes down, his life drawn out of him by the duel. No blood. |  |
 | th_04 | 0:15.0 | 5 s |  | Nell screams, and drops to her knees. | 0:15.6 Nell: "Tam!" |
-| th_05 | 0:20.0 | 13 s |  | Krell, giving her orders without looking at him. | 0:20.4 Krell: "The debt is settled. Search every building. Start with the inn. Keep the houses intact; they're worth more standing."<br>0:27.0 Krell: "If anyone interferes, subdue them. I want the white card, not a heap of ashes." |
+| th_05 | 0:20.0 | 13 s |  | Krell, giving her orders without looking at him. | 0:20.4 Krell: "The debt is settled. Search every building. Start with the Crooked Lantern. Whatever's still standing stays standing; it's worth more that way."<br>0:27.0 Krell: "If anyone interferes, subdue them. I want the white card, not a heap of ashes." |
 
 ## 6. No Roof Burns (`no_roof`), about 12 s
 

@@ -99,6 +99,10 @@ const FILMS := {
 			{"file": "midnight_1", "voiced": true, "steps": [
 				{"id": "mid_01", "len": 4.5, "see": "Midnight on the packed green, every face turned up to the unlit Great Lantern; the chapel tower, its bell swinging.",
 					"lines": [{"at": 0.6, "who": "", "say": "Midnight. The chapel bell counts twelve, and all of Ashford counts with it."}]},
+				# (3 December, the critic's 16, Gary's "apply all": lighting the
+				# Lantern is the player's: the film holds on the bell's last
+				# frame for their press, then he climbs and lights it)
+				{"press": "Light the Lantern.", "hold": "midnight_light"},
 				{"id": "mid_02", "len": 5.5, "player": true, "see": "From behind: he climbs the Lantern's steps with a lit taper and touches it to the wick. The Great Lantern burns with a rich, golden flame, and the whole green roars."},
 				{"id": "mid_03", "len": 3.5, "see": "Little Tilly steps back from the Lantern, her face glowing gold. Behind her, Tam dances with Nell, badly; Ned's fiddle."},
 				{"id": "mid_04", "len": 4.583, "player": true, "see": "Corin beside him, both of them watching the crowd; he says it without looking over.",
@@ -159,7 +163,7 @@ const FILMS := {
 			{"id": "her_05", "len": 6.0, "player": true, "see": "Bram's hand comes down on his shoulder (from behind the pair).",
 				"lines": [{"at": 1.4, "who": "bram", "say": "A Pale Herald. Morrowen's own. Head down. Hand in your pocket."}]},
 			{"id": "her_06", "len": 16.0, "see": "The Herald's empty hood; the pale light in its mist on Ashford's frightened faces.",
-				"lines": [{"at": 0.3, "who": "herald", "say": "The Age is turned. The Turning year begins. I am the witness. I record the current holders of the seven Dominion Seats, subject to open challenge. Let the blood of the contenders be counted.", "vo": "herald_21"}]},
+				"lines": [{"at": 0.3, "who": "herald", "say": "The Age is turned. The Turning year begins. I am the witness. I record the current holders of the seven Dominion Seats, subject to open challenge. Let the contenders be counted.", "vo": "herald_21"}]},
 			{"id": "her_07", "len": 6.0, "see": "In its mist, a knight kneeling in a sun chapel (Ser Aldric Vane).",
 				"lines": [{"at": 0.3, "who": "herald", "say": "Solhaven, for Solmaris: Ser Aldric Vane.", "vo": "herald_03"}]},
 			{"id": "her_08", "len": 6.0, "player": true, "see": "A grey scholar's face in the mist (Magister Tobias Crane); at the name, Bram's hand tightens on his shoulder.",
@@ -197,8 +201,8 @@ const FILMS := {
 			{"id": "rk_06", "len": 6.0, "see": "Tam reaches into his coat: not for another note. A worn deck. The crowd gasps.",
 				"lines": [{"at": 1.2, "who": "tam", "say": "I challenge the debt, Huntmaster! Under the Covenant, you cannot refuse a drawn hand."}]},
 			{"id": "rk_07", "len": 11.0, "see": "Krell, unhurried, closing her ledger. (The game takes over: the cellar.)",
-				"lines": [{"at": 0.3, "who": "krell", "say": "Fair enough, Miller. The law states I cannot refuse a duel. But if you wish to go ahead with this, I have the right to set the stakes."},
-					{"at": 6.0, "who": "krell", "say": "And to deter anyone else from trying it... we fight to the death. Draw your Essence."}]},
+				"lines": [{"at": 0.3, "who": "krell", "say": "Fair enough, Miller. I can't refuse you. But the stakes are mine to set."},
+					{"at": 6.0, "who": "krell", "say": "And I'd rather nobody else in this valley tried it. So: your life. Draw your Essence."}]},
 		],
 	},
 	"tams_hand": {
@@ -215,13 +219,15 @@ const FILMS := {
 			# settled." over Tam where he fell, AshfordNight._tam_paid; the
 			# shot 6 s longer for it, 13 s until then)
 			{"id": "th_05", "len": 19.0, "see": "Krell, giving her orders without looking at him. As Morrowen speaks, back to Tam where he fell, Nell on her knees by him; then Krell again for her last order.",
-				"lines": [{"at": 0.4, "who": "krell", "say": "The debt is settled. Search every building. Start with the inn. Keep the houses intact; they're worth more standing."},
+				"lines": [{"at": 0.4, "who": "krell", "say": "The debt is settled. Search every building. Start with the Crooked Lantern. Whatever's still standing stays standing; it's worth more that way."},
 					{"at": 7.0, "who": "morrowen", "say": "But a borrowed death is never paid in full. It gathers interest."},
 					{"at": 13.0, "who": "krell", "say": "If anyone interferes, subdue them. I want the white card, not a heap of ashes."}]},
 		],
 	},
 	"no_roof": {
-		"title": "No Roof Burns",
+		# (3 December, the critic's 23: Ashford's edges burned at midnight, so
+		# the film keeps its picture, Krell's men burning nothing, under a new name)
+		"title": "Nothing More Burns",
 		"steps": [
 			{"id": "nr_01", "len": 12.0, "see": "From a distant ridge, the moonlit green: two enforcers draw cards. One summons a controlled line of fire that stops the villagers passing and touches no house; the other binds a resisting villager in glowing strands and forces them to their knees. Behind them, soldiers search the houses."},
 		],
@@ -903,7 +909,7 @@ func _play_native(steps: Array, file := "", first := true) -> bool:
 				var c: float = watch.call()
 				return length if ended[0] else c - start)
 			at += length
-		elif st.has("choice") or st.has("name"):
+		elif st.has("choice") or st.has("name") or st.has("press"):
 			# the film pauses and steps aside: the game's buttons over black
 			p.pause()
 			_native_sub("")
@@ -1078,7 +1084,9 @@ func _say(ln: Dictionary) -> void:
 
 ## A choice, the name, a caption or the music, between shots.
 func _between(st: Dictionary, ov: CineOverlay) -> void:
-	if _hs != null and (st.has("choice") or st.has("name")):
+	if st.has("press") and _skipping:
+		return   # (skipped: nothing to press)
+	if _hs != null and (st.has("choice") or st.has("name") or st.has("press")):
 		# (the skip lets go under the buttons, and comes back after)
 		_hs.on = false
 		await _between_ask(st, ov)
@@ -1117,6 +1125,24 @@ func _between_ask(st: Dictionary, ov: CineOverlay) -> void:
 		if flag != "":
 			_picks[flag] = pick
 			Game.set_flag(flag, pick)
+		_video.paused = false
+	elif st.has("press"):
+		# (3 December, the critic's 16: the player's own press, the film held
+		# on its frame meanwhile: "Light the Lantern.")
+		_video.paused = true
+		var still := still_path(film, String(st.hold)) if st.has("hold") else ""
+		if still != "":
+			_hold.texture = load(still)
+			_hold.visible = true
+		if _native != null:
+			_native_sub("")
+			if still != "":
+				_hold_whole(true, ov)
+				await get_tree().process_frame
+				await get_tree().process_frame
+			_native.set_visible(false)
+		await ov.press(String(st.press))
+		_hold.visible = false
 		_video.paused = false
 	elif st.has("name"):
 		_video.paused = true

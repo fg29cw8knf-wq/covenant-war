@@ -84,7 +84,13 @@ game and the script, and the line here can go.
   card the baby catches stays in the baby's hand as Bram walks away; the
   hooded figure is seen as Bram walks away; the Last Page is signed by
   press and hold.
-- Ashford burns at midnight when the sky breaks open (Gary's own film).
+- Ashford burns at midnight when the sky breaks open (Gary's own film): the
+  sky's fire takes the edges, the fields (Hob's "half the barley"), the carts
+  and a few roofs. Ashford is scarred but standing (3 Dec 2026, the critic's
+  23, Gary's "apply all the critics suggestions"): the dawn shows burnt
+  roofs, Krell's men burn nothing more ("Whatever's still standing stays
+  standing"), the film once called "No Roof Burns" is "Nothing More Burns",
+  and the look back shows the gaps. Chapter 1's "the fire" stands as it is.
 - In the taproom: the porridge can be eaten; no bench in front of the inn's
   fireplace; the open doorways stop the player with a message; prices on
   the wall in plain words.
@@ -98,8 +104,37 @@ game and the script, and the line here can go.
 
 - Bram's signature on the Last Page reads as no name (3 Dec 2026, Gary: "lets
   have him do a signature that doesnt give away what the name is"), because
-  later he says "My name is a lie." Which name the debt was written in is his
+  later he says his name is a lie ("Innkeeping was a coat I put on. So's the
+  name.", since 3 Dec). Which name the debt was written in is his
   secret, to be told later.
+
+- Gary's "apply all the critics suggestions" (3 Dec 2026, every open
+  suggestion of both reviews that day), settled with them:
+  - The book in the sky in Gary's Orlanthe film is Morrowen's book of the
+    dead, and Orlanthe comes down as its last page. The stone circle in it is
+    Kaethis's, where Bram served; the hero walks into it much later.
+  - Bram's twenty-two Ward marks are one for every roof in Ashford; Krell's
+    notes on twenty-two properties echo them.
+  - Registering at a Sun Court has a reason: an entered claimant can only be
+    taken in a Circle, under a Herald's eye; anyone unentered can be taken
+    anywhere. Morne moves the price from the Unsworn (entered) to Holloway
+    (not), "Alive."
+  - Hale's test at the gate ends when his Guardian breaks ("Break it, or go
+    nowhere"); Life still decides every other duel.
+  - Lantern Night was Ilvane's festival once; Ellowen has it now.
+  - A sworn side duel won pays 5 Shards more than its quest's size, one lost
+    5 fewer.
+  - The player lights the Great Lantern (a press, the film held on the bell's
+    last frame); packs the satchel and presses the last Ward mark That Day;
+    walks out onto the green at dawn.
+  - The Lantern Duel teaches less (about 450 words): stances and the Fate
+    bands are Bram's lesson's, the stakes Dask's; every instruction is in
+    brackets; the last turn is the player's own.
+  - One new memory of Bram a turn at most, outside the Lantern Duel.
+  - Names: Nell Hayes (Tam's wife); Tamsin is Bess, Father Corvin is Father
+    Aubrey, Tobin is Kit. Aldric/Aldrith and Morne/Morrowen stay as they are
+    until Gary says (the critic's question 2).
+  - "End of Chapter One" comes as the wagon leaves Solhaven at dawn.
 
 ## Turned down (don't offer again)
 
@@ -116,7 +151,6 @@ game and the script, and the line here can go.
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
 - The attic waking's length (8.7 s before he starts to get up).
 - The hooded figure's god's name; whether Solmaris knows.
-- Whether the book in the sky in Gary's Summon film is Morrowen's book of the
-  dead (Orlanthe coming down as its last page), and the stone circle in it
-  Kaethis's, a place the hero walks into much later. Claude has said yes to
-  both as best for the story (3 Dec 2026); Gary to decide.
+- Morne and Morrowen, Aldric and Aldrith (the critic's question 2): two
+  "Mor-" names with a book of debts each, and a knight beside a god of nearly
+  the same name. On purpose (the banker named for the god, say), or rename?

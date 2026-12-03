@@ -40,7 +40,7 @@ const ACCOUNTS := [
 		]]},
 	{"id": "a_nell", "title": "The Night Bram Came", "place": "Ashford", "kind": "side", "when": "ash_nell", "open": "!ash_nell",
 		"parts": [[
-			["", "Old Nell remembered the night Bram walked out of the Shardlands with you tucked inside his coat, the sky burning white. He paid for the inn in gold that smelled of ash. She has never asked him where he found you."],
+			["", "Nell remembered the night Bram walked in off the Shards with you tucked inside his coat, the sky burning white. He paid for the inn in gold that smelled of ash. She has never asked him where he found you."],
 		]]},
 	{"id": "a_tilly", "title": "Tilly's Moth", "place": "Ashford", "kind": "side", "when": "ash_tilly", "open": "!tilly_thanks",
 		"parts": [[
@@ -127,8 +127,8 @@ const ACCOUNTS := [
 		"when": "met_maren | side_started_sundial_scar | side_scar", "open": "!side_scar",
 		"parts": [[
 			["", "Old Maren, thirty years a Temple scribe, said the Great Sundial's shadows were nine days wrong, and that somebody had slowed the sun. She told you to look at the oldest stone, under the steps, at dawn."],
-			["side_scar=nothing", "At dawn you found the Great Sundial's lines cut twice, nine days apart, and Father Corvin found you. You told him you'd seen nothing, and Maren said you had sense."],
-			["side_scar=told", "At dawn you found the Great Sundial's lines cut twice, nine days apart, and told Father Corvin so to his face. Maren gave you forty pages from her bread tin, and asked you to send for her when it's time."],
+			["side_scar=nothing", "At dawn you found the Great Sundial's lines cut twice, nine days apart, and Father Aubrey found you. You told him you'd seen nothing, and Maren said you had sense."],
+			["side_scar=told", "At dawn you found the Great Sundial's lines cut twice, nine days apart, and told Father Aubrey so to his face. Maren gave you forty pages from her bread tin, and asked you to send for her when it's time."],
 		]]},
 	{"id": "s_hale", "title": "Hale's Orders", "place": "Solhaven", "kind": "side",
 		"when": "side_hale | side_duel_on=hale | side_started_hales_orders | beat_aldric & let_refugees_in & !c6_done",
@@ -160,8 +160,8 @@ const PEOPLE := [
 		["pro_part=cellar,tunnel | pro_tunnel_done | arrived_thornwood", "Tam Hayes. Miller of Ashford. A terrible card player, Krell said. She was wrong. Seventy crowns borrowed. Paid in full."],
 	]},
 	{"id": "nell", "look": "elder", "place": "Ashford", "met": "met_nell | ash_nell", "lines": [
-		["", "Old Nell. Tam's wife, and the first through the Crooked Lantern's door."],
-		["pro_part=cellar,tunnel | pro_tunnel_done | arrived_thornwood", "Old Nell. I heard her from the hill, under the bell."],
+		["", "Nell Hayes. Tam's wife, and the first through the Crooked Lantern's door."],
+		["pro_part=cellar,tunnel | pro_tunnel_done | arrived_thornwood", "Nell. I heard her from the hill, under the bell."],
 	]},
 	{"id": "tilly", "look": "child", "place": "Ashford", "met": "met_tilly | ash_tilly_seen | ash_tilly | has_lantern_moth", "lines": [
 		["", "Tilly. Seven. Her Lantern Moth wouldn't wake for her."],
@@ -215,7 +215,7 @@ const PEOPLE := [
 		["side_scar=told", "Old Maren. Kept forty pages in a bread tin for thirty years, and gave them to you."],
 	]},
 	{"id": "tamsin", "look": "merchant", "place": "Solhaven", "met": "met_tamsin", "lines": [
-		["", "Tamsin. Sells Sigil caches out of the Shardlands, sealed, if not quite certified."],
+		["", "Bess. Sells Sigil caches out of the Shardlands, sealed, if not quite certified."],
 	]},
 	{"id": "liora", "look": "acolyte", "place": "Solhaven", "met": "met_liora | trial_light_passed | c5_done", "lines": [
 		["", "Acolyte Liora. Keeps the Trial of Light, and the mirrors that set it."],
@@ -236,7 +236,7 @@ const PEOPLE := [
 		["side_mercy=anselm_won,anselm_lost,anselm_fine", "Ysa. Said a forgotten god's name once, and hung her green leaf on the lantern, so she'd know who was asking."],
 	]},
 	{"id": "tobin", "look": "child_b", "place": "Solhaven", "met": "side_mercy", "lines": [
-		["", "Tobin. Six. Had a burn fever from the night the sky fell, and lived."],
+		["", "Kit. Six. Had a burn fever from the night the sky fell, and lived."],
 	]},
 	{"id": "anselm", "look": "side_anselm", "place": "Solhaven", "met": "side_mercy=anselm_won,anselm_lost,anselm_fine | side_duel_on=mercy", "lines": [
 		["", "Brother Anselm. Keeps Ilvane, the god of people on the road at night, alive one word at a time."],
@@ -259,7 +259,7 @@ const PEOPLE := [
 		["", "Mr Pell. Ironvault's counting house. Pays on time, according to Pip."],
 	]},
 	{"id": "corvin", "look": "side_corvin", "place": "Solhaven", "met": "side_scar", "lines": [
-		["", "Father Corvin. A priest of the Sun Temple. Smiles the whole time he's warning you."],
+		["", "Father Aubrey. A priest of the Sun Temple. Smiles the whole time he's warning you."],
 	]},
 	{"id": "captain", "look": "side_captain", "place": "Solhaven", "met": "side_hale | side_duel_on=hale", "lines": [
 		["", "The Captain of the Sun Guard. Plays by the book, because the book is all she has."],

@@ -501,7 +501,7 @@ static func _gate_meeting(w: World) -> void:
 	Cine.walk(w, "player", STOP_P, 1.2)
 	var ysa := Cine.body(w, "gate_ysa").global_position
 	Cine.shot(w, ysa + Vector3(2.4, 1.3, 1.6), ysa + Vector3(0, 0.8, 0), 34.0)
-	await Cine.say(w, "gate_ysa", "Three days we've waited. They let the pilgrims through. Not us.")
+	await Cine.say(w, "gate_ysa", "Two days we've waited at this gate. They let the pilgrims through. Not us.")
 	Cine.look(w, "refugee_b", w.player.global_position)
 	_front(w, "refugee_b", w.player.global_position, 30.0)
 	await Cine.say(w, "refugee_b", "We pray to the Rootmother where we're from. Seems that's the wrong god this year.")
@@ -515,7 +515,10 @@ static func _gate_meeting(w: World) -> void:
 	await Cine.say(w, "hale_gate", "Gate's closed. During the Turning, by the Hierarch's order, Solhaven admits sun-marked pilgrims and nobody else.")
 	_ots(w, "player", "bram", -1.0, 30.0)
 	Cine.look(w, "bram", w.player.global_position)
-	await Cine.say(w, "bram", "We're not pilgrims. Show him, Sprout.")
+	await Cine.say(w, "bram", "We're not pilgrims.")
+	# (3 December, the critic's 30, Gary's "apply all": twenty years of
+	# "keep your head down" cost him a beat before he drops it)
+	await Cine.say(w, "bram", "Collar, Sprout. I know what I've always said. Show him.")
 	Cine.look(w, "player", HALE_AT)
 	Cine.look(w, "bram", HALE_AT)
 	var mark := _raise_mark(w)
@@ -739,8 +742,14 @@ static func _wagon(w: World) -> void:
 	Cine.look(w, "player", Cine.body(w, "bram").global_position)
 	_ots(w, "player", "bram", -1.0, 30.0)
 	await Cine.say(w, "bram", "In the morning, the Sun Court.")
-	await Cine.say(w, "bram", "The Herald named you, so the Covenant knows your name. That isn't a claim on the Throne. A claim's only true once a Sun Court has entered it: your name, beside your mark, in their book.")
-	await Cine.say(w, "bram", "Once it's entered, every Seat has to take your challenge, and anyone in Veyl can challenge you for that mark. And when the Turning ends, they'll want the Court's writ before they let you anywhere near the Throne.")
+	# (3 December, the critic's 31, Gary's "apply all": registration has a
+	# reason. An entered claimant can only be taken in a Circle, under a
+	# Herald's eye; anyone unentered can be taken anywhere. It gives Chapter 1
+	# its want, explains Bram taking the boy to a public book, and makes
+	# Morne's last move follow: the price off the Unsworn, who's entered now,
+	# and onto Holloway, who isn't. Aldric's writ gives the rules.)
+	await Cine.say(w, "bram", "Hiding's done, Sprout. The Herald saw to that. From here you're either hunted, or you're entered.")
+	await Cine.say(w, "bram", "Entered, nobody can touch you but in a Circle, with a Herald watching. Hunted, anybody can, anywhere.")
 	await Cine.say(w, "bram", "So we go up the hill, you show them your collar, and you let the Hierarch talk.")
 	Game.set_flag("objective", "Register your mark at the Sun Court. (The gold building up the hill.)")
 	w.hud.set_objective("Register your mark at the Sun Court. (The gold building up the hill.)")
@@ -909,7 +918,7 @@ static func _alley_after(w: World, me_at: Vector3, wren_at: Vector3, bram_at: Ve
 	var tw := w.create_tween()
 	tw.tween_property(seal, "global_position", me_at + Vector3(0.25, 1.05, -0.25), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(seal, "rotation", Vector3(TAU * 3.0, 0, 0), 0.55)
-	await _narrate(w, "She flicks you a wax seal: a coin crossed with a key. The same seal as the notes on Ashford's chapel door.")
+	await _narrate(w, "She flicks you a wax seal: a coin crossed with a key. The same seal as on Tam's letter.")
 	seal.queue_free()
 	_ots(w, "player", "bram", -1.0, 30.0)
 	await Cine.say(w, "bram", "Ironvault.")
@@ -929,12 +938,13 @@ static func _alley_after(w: World, me_at: Vector3, wren_at: Vector3, bram_at: Ve
 	await Cine.say(w, "film_wren", "So. You need someone who knows where hunters drink.")
 	await Cine.say(w, "film_wren", "I need someone they're more interested in than me.")
 	Cine.shot(w, me_at + Vector3(-1.4, 1.7, 1.6), Cine.head(w, "film_wren"), 32.0)
-	var k := await Cine.choose(w, ["Prove it's real.", "Why should we trust a thief?"])
+	var k := await Cine.choose(w, ["Prove you know these people.", "Why should we trust a thief?"])
 	if k == 0:
 		# she tosses you the tag: real tin, a real stamp, a Shardlands fence's mark
+		# (3 December, the critic's 32: said, so "it" is something)
 		Game.set_flag("wren_tag")
 		Cine.shot(w, me_at + Vector3(0.9, 1.4, 1.0), me_at + Vector3(0.2, 1.1, -0.2), 30.0)
-		await Cine.wait(w, 1.2)
+		await _narrate(w, "She tosses you a tin tag on a cord: her name, stamped, under a Shardlands fence's mark.")
 		_front(w, "film_wren", me_at, 30.0)
 		await Cine.say(w, "film_wren", "Keep it if you like. I've another.")
 	else:
@@ -1679,7 +1689,7 @@ static func _the_writ(w: World, top: Vector3, me_at: Vector3) -> void:
 	_front(w, "aldric_roof", me_at, 30.0)
 	await Cine.wait(w, 0.8)
 	Cine.look(w, "aldric_roof", me_at)
-	await Cine.say(w, "aldric_roof", "He's gone without entering you. He'd rather the Herald's word stood on its own, with nothing written beside it.")
+	await Cine.say(w, "aldric_roof", "He's gone without entering you. He'd rather you stayed a rumour than became a claimant.")
 	await Cine.say(w, "aldric_roof", "A Champion of the Court can enter a name as well as a Hierarch can.")
 	# the seal: a gold disc stamped with the sun, on a strip of white silk
 	var writ := Node3D.new()
@@ -1872,6 +1882,8 @@ static func _vault(w: World) -> void:
 	# the faint image comes back: a white eye inside a ring of runes
 	var eye := _eye_on(card)
 	await Cine.wait(w, 1.6)
+	# (3 December, the critic's 36: whose card it is, and what he's looking at)
+	await _narrate(w, "By the lamp, Bram has your white card out of your coat. On its blank face, faint, an eye in a ring of runes.")
 	Cine.shot(w, Cine.head(w, "bram") + Vector3(1.0, 0.0, 1.0), Cine.head(w, "bram") + Vector3(0, -0.05, 0), 26.0)
 	await Cine.say(w, "bram", "I burned every word about you. Every word.")
 	if is_instance_valid(eye):
@@ -1880,7 +1892,7 @@ static func _vault(w: World) -> void:
 		(bf as Figure3D).hand_light(null)
 		(bf as Figure3D).release(0.6)
 	Cine.shot(w, f + Vector3(-5.0, 1.5, 5.0), v.wagon.global_position + Vector3(0, 1.0, 0), 38.0)
-	await _narrate(w, "He puts the card in his coat and stares into the dark for a long time.")
+	await _narrate(w, "He tucks the card back into your coat and stares into the dark for a long time.")
 	Cine.shot(w, under_cam, under_at, 28.0)
 	if eyes != null:
 		eyes.visible = true   # her eyes open, catching the lamp
@@ -1898,7 +1910,8 @@ static func _vault(w: World) -> void:
 	Game.set_flag("ch1_done")
 	Game.set_flag("objective", "")
 	w.hud.set_objective("")
-	await Cine.caption(w, "End of Chapter One: The Sun's Court.", "", 3.6)
+	# (3 December, the critic's 34: the caption waits for the wagon leaving at
+	# dawn, so the free afternoon and the side stories sit inside the chapter)
 	_clear(w)
 	v.set_scene("day")
 	v.wagon_to("wagon")
@@ -2022,7 +2035,11 @@ static func _morne(w: World) -> void:
 	v.old_ledger(true)
 	v.ledger_label.text = "HOLLOWAY, B. · 4,000 cr. · outstanding."
 	Cine.shot(w, c + Vector3(0.95, 1.55, 0.55), c + Vector3(0.95, 1.05, 0.1), 24.0)
-	await Cine.wait(w, 2.6)
+	# (3 December, the critic's 35: long enough to read on a phone, and Morne
+	# reads it under his breath over the page; morne_09, when Gary records it)
+	await Cine.wait(w, 2.0)
+	await _voice(w, "morne_09", "morne", ["Holloway, B. Four thousand. Outstanding."])
+	await Cine.wait(w, 1.6)
 	_close(w, "morne", c + Vector3(-1.2, 1.4, 1.6), 28.0)
 	await _voice(w, "morne_07", "morne", ["Take the price off the Unsworn. Let them win."])
 	# he dips the pen
@@ -2149,11 +2166,18 @@ static func dawn(w: World) -> void:
 	await Cine.fade(w, 1.0, 1.4)
 	if tw.is_valid():
 		tw.kill()
+	# (the critic's 34: the chapter ends here, as the wagon leaves Solhaven)
+	await Cine.caption(w, "End of Chapter One: The Sun's Court.", "", 3.6)
 	# the map of Veyl opens on six kingdoms, a Champion's banner over each
 	var map := VeylMap.open_on(w)
 	await Cine.wait(w, 0.5)
 	await Cine.fade(w, 0.0, 1.2)
 	map.stir("pyreholt")
+	# (3 December, the critic's 44: the new party's first morning gets a
+	# moment together; Bram's line becomes his dry answer to hers)
+	if Game.flag("wren_joined"):
+		Cine.call_by(w, "film_wren", "Wren")
+		await Cine.say(w, "film_wren", "So. Six kingdoms, six Champions, one mule. Which are we losing to first?")
 	await Cine.say(w, "bram", "Pyreholt's nearest.")
 	Game.set_flag("veyl_dawn")
 	Game.set_flag("objective", VeylMap.OBJECTIVE)

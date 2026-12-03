@@ -438,7 +438,7 @@ func _duel(spec: Dictionary) -> bool:
 	var full: Dictionary = world.area.duel_spec(spec) if spec.get("v1", false) else spec
 	# (World hands the handler the full spec: its rival's name says which duel)
 	var rival := String((full.get("names", ["", ""]) as Array)[1])
-	var id: String = {"Corin": "corin_lantern", "Tam": "tam_friendly", "Old Nell": "nell_friendly"}.get(rival, rival)
+	var id: String = {"Corin": "corin_lantern", "Tam": "tam_friendly", "Nell Hayes": "nell_friendly"}.get(rival, rival)
 	duels.append(id)
 	print("  [duel] %s: practice %s, life %s, decks %s / %s" % [id, full.get("practice", false), full.get("life", 0), full.decks[0].size(), full.decks[1].size()])
 	_expect(full.get("practice", false), "%s gives experience (v7: none until Dask)" % id)

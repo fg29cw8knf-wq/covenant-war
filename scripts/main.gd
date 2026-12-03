@@ -226,6 +226,9 @@ func show_puzzles() -> void:
 # ---------------------------------------------------------------- world ---
 
 func go_world(area: String, spawn: String) -> void:
+	# (3 December, the critic's 1: the ask for reports, once more, when the
+	# Prologue's first finished: a player who's enjoyed it is glad to help)
+	var first_done := area == "solhaven" and not Game.prologue_finished()
 	if area == "solhaven":
 		# (3 December) the Prologue's been finished: from now on, in any save,
 		# the White Sky and the Prologue's cutscenes and films can be skipped
@@ -239,6 +242,8 @@ func go_world(area: String, spawn: String) -> void:
 	else:
 		Packs.want("looks")
 	var w := World.new().setup(area, spawn)
+	if first_done:
+		World.held_notes.append("[i](That's the Prologue. Thank you for playing it. If anything didn't work or look right, tell Gary: %s. It's on the Options page too.)[/i]" % NoticeScreen.CONTACT)
 	w.duel_handler = run_duel
 	w.exit_to_title.connect(show_title)
 	w.story_next.connect(_on_story_next)

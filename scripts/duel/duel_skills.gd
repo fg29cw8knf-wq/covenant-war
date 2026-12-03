@@ -19,7 +19,7 @@ const SKILLS := {
 		"text": "Your rival's first Ward is set face up, where you can read it."},
 	"loyal_hound": {"name": "Loyal Hound", "from": "Tam",
 		"text": "The first time one of your Totems would be knocked out, it holds on with 10 HP."},
-	"old_wards": {"name": "Old Wards", "from": "Old Nell",
+	"old_wards": {"name": "Old Wards", "from": "Nell",
 		"text": "Your first Ward costs no Essence."},
 	"showman": {"name": "Showman", "from": "Corin",
 		"text": "Your first attack deals 20 more."},

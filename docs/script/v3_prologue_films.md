@@ -442,7 +442,7 @@ _You swear, and the air closes around the words like a lock: a ring of light rou
 
 **Dask (when you've beaten him):** No. _(He stares at the ring of light as it fades.)_ No, that was it. That was all of it.
 
-**Dask:** My mam's note is with Ironvault. Eleven years. That card was the whole note.
+**Dask:** My mam's note is with Ironvault. Eleven years. You were the whole note.
 
 _He unbuckles his deck box and sets it at your feet. The Shieldhound whines._
 

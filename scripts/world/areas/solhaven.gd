@@ -73,7 +73,7 @@ static func side_event(w: World, name: String) -> void:
 static func npcs() -> Array:
 	var out := [
 		{"id": "bram", "look": "bram", "name": "Bram", "pos": Vector3(10.6, 0, -1.6), "talk": _bram()},
-		{"id": "tamsin", "look": "merchant", "name": "Tamsin", "pos": Vector3(11.5, 0, 6.4), "talk": _tamsin()},
+		{"id": "tamsin", "look": "merchant", "name": "Bess", "pos": Vector3(11.5, 0, 6.4), "talk": _tamsin()},
 		{"id": "pip", "look": "child", "name": "Pip", "pos": Vector3(-3.4, 0, -1.4), "talk": _pip()},
 		{"id": "maren", "look": "elder", "name": "Old Maren", "pos": Vector3(-6.4, 0, -17.5), "talk": _maren()},
 		{"id": "board", "look": "courtier", "name": "The notice board", "pos": Vector3(-12.6, 0, 2.0), "talk": _board()},
@@ -421,7 +421,7 @@ static func _tamsin() -> Array:
 		]},
 		# the game's note, once (the bracket rule)
 		{"if": "!stall_taught", "then": [
-			{"say": "(Tamsin's stall sells sealed caches for crowns.)"},
+			{"say": "(Bess's stall sells sealed caches for crowns.)"},
 			{"set": "stall_taught"},
 		]},
 		{"if": "crier_offer", "then": [
@@ -440,6 +440,10 @@ static func _pip() -> Array:
 		{"if": "c6_done", "then": [
 			{"say": "You beat him.", "who": "pip"},
 			{"say": "He's still the best. You just beat him, that's all.", "who": "pip"},
+		# (3 December, the critic's 41: met again before the Trial, he doesn't
+		# meet you for the first time all over again)
+		], "else": [{"if": "pip_errands_begun", "then": [
+			{"say": "Can't stop. Work.", "who": "pip"},
 		], "else": [
 			{"say": "You're the Unsworn. Everyone says.", "who": "pip"},
 			{"say": "Doesn't look like much.", "who": "pip"},
@@ -452,7 +456,7 @@ static func _pip() -> Array:
 				{"set": "pip_errands_begun"},
 				{"scene": "side:pips_errands"},
 			]},
-		]},
+		]}]},
 	]
 
 

@@ -167,6 +167,12 @@ func _process(_d: float) -> void:
 			ov._chosen.emit(mini(choice, ov._choices.get_child_count() - 1))
 	if world.hud != null and world.hud.dialogue._waiting and not _busy:
 		world.hud.dialogue._advance.emit()
+	# (3 December, the critic's 19: That Day's things to tap, the satchel's
+	# and the last Ward mark: tapped a moment after they light up)
+	for u in world.get_children():
+		if u is AshfordP1.Use and not u.has_meta("shot_tapped") and not u._done:
+			u.set_meta("shot_tapped", true)
+			_use_later(u)
 	if _frame > 30 and String(Game.flag("pro_part")) != _start_part:
 		_finish()
 		return
@@ -1150,3 +1156,18 @@ func _sum_cellar() -> void:
 	if cr.knee_timber > 0.01:
 		problems.append("Bram's %s went %.1f cm into the timber" % [cr.knee_timber_bone, cr.knee_timber * 100.0])
 
+
+## A glowing thing tapped (E, as the film test does it), a few frames after it lights.
+func _use_later(u) -> void:
+	for i in 10:
+		await get_tree().process_frame
+	if is_instance_valid(u) and not u._done:
+		var down := InputEventAction.new()
+		down.action = "interact"
+		down.pressed = true
+		Input.parse_input_event(down)
+		await get_tree().process_frame
+		var up := InputEventAction.new()
+		up.action = "interact"
+		up.pressed = false
+		Input.parse_input_event(up)

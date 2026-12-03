@@ -22,6 +22,13 @@ const OBJECTIVES := {
 		"controller": "(Left stick to walk.)"}],
 	"mirror": ["Look in the mirror.", {"phone": "(Tap the mirror.)", "tablet": "(Tap the mirror.)",
 		"computer": "(Press E, or click the mirror.)", "controller": "(Press A.)"}],
+	# (3 December, the critic's 19: That Day's packing, and the last Ward mark)
+	"dawn_green": ["Walk out onto the green.", {"phone": "(Tap the ground to walk.)", "tablet": "(Tap the ground, or drag, to walk.)",
+		"computer": "(W A S D or the arrow keys to walk, or click the ground.)", "controller": "(Left stick to walk.)"}],
+	"pack_satchel": ["Pack the satchel.", {"phone": "(Tap each thing to pack it.)", "tablet": "(Tap each thing to pack it.)",
+		"computer": "(Click each thing, or press E, to pack it.)", "controller": "(Press A to pack each thing.)"}],
+	"ward_mark": ["Press the last Ward mark.", {"phone": "(Tap the mark.)", "tablet": "(Tap the mark.)",
+		"computer": "(Click the mark, or press E.)", "controller": "(Press A.)"}],
 	"take_crate": ["Take the lantern crate.", {"phone": "(Walk up to it and tap it.)", "tablet": "(Walk up to it and tap it.)",
 		"computer": "(Walk up to it and press E, or click it.)", "controller": "(Walk up to it and press A.)"}],
 	# (2 November, Gary: the porridge can be eaten first)

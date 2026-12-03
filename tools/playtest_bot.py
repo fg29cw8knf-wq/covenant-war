@@ -110,6 +110,12 @@ PARTS = [
     dict(name="side_stories", title="Solhaven's five side stories, every branch",
          scene="side_quests_test", args=[], fps=0, timeout=2700,
          ok=r"SIDE QUESTS: PASS", bad=[r"SIDE QUESTS: \d+ FAILED", r"SIDE QUESTS FAIL"]),
+    # (3 December, the story critic's 47, Gary's "apply all": the duels the
+    # play-through used to settle by itself, played out on the duel screen,
+    # each with its turn count, so the critic can judge them too)
+    dict(name="story_duels", title="Tam's and Nell's games, Bram's lesson and the four side duels, played out on the duel screen (turns counted)",
+         scene="story_duels_test", args=[], fps=0, timeout=3600,
+         ok=r"STORY DUELS: PASS", bad=[r"STORY DUELS: \d+ FAILED", r"STORY DUELS FAIL"]),
     dict(name="veyl_dawn", title="The end of Chapter 1: the dawn and the map of Veyl",
          scene="veyl_dawn_test", args=[], fps=10, timeout=900,
          ok=r"VEYL DAWN TEST: PASS", bad=[r"VEYL DAWN TEST: \d+ FAILED", r"VEYL DAWN FAIL"]),

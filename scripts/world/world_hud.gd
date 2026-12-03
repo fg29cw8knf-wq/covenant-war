@@ -39,6 +39,9 @@ var _hint_text := ""       # the current first-steps hint; hidden while the cont
 var way: WayMarker
 
 
+## When each person last had a "will remember that" (ms), so one moment gives one.
+var _toasted := {}
+
 func _ready() -> void:
 	layer = 10
 	# Shards from a side quest finished or a Sigilfall shard picked up
@@ -175,8 +178,12 @@ func _ready() -> void:
 	_menu.action.connect(func(what: String) -> void: menu_action.emit(what))
 	_root.add_child(_menu)
 	# "Tilly will remember that."
+	# (3 December, the critic's 10: one toast a moment, however many ways the
+	# moment moved them: Tilly's showed twice, for the line and the flag)
 	Game.standing_changed.connect(func(who: String, by: int, _why: String) -> void:
-		if by != 0:
+		var now := Time.get_ticks_msec()
+		if by != 0 and now - int(_toasted.get(who, -100000)) > 4000:
+			_toasted[who] = now
 			toast("%s will remember that." % Standing.display_name(who)))
 	# "New in your pack: Deck and Codex"
 	Game.feature_unlocked.connect(_on_feature_unlocked)

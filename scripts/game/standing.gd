@@ -21,7 +21,7 @@ const PEOPLE := {
 	"corin": {"name": "Corin", "role": "Ashford's self-declared best duellist.", "look": "corin"},
 	"tam": {"name": "Tam", "role": "Ashford farmer. Generous with the cider.", "look": "farmer"},
 	"tilly": {"name": "Tilly", "role": "Tam's daughter. Owner of one Lantern Moth.", "look": "child"},
-	"nell": {"name": "Old Nell", "role": "Ashford's oldest memory.", "look": "elder"},
+	"nell": {"name": "Nell Hayes", "role": "Ashford's oldest memory.", "look": "elder"},
 	"ned": {"name": "Ned", "role": "Fiddler. Knows one reel, three ways.", "look": "fiddler"},
 	"hob": {"name": "Hob", "role": "Miller. Grows suspiciously early cabbages.", "look": "hob"},
 	"hale": {"name": "Warden Hale", "role": "Keeps Solhaven's Golden Gate.", "look": "guard"},
@@ -29,10 +29,10 @@ const PEOPLE := {
 	"refugees": {"name": "The refugees", "role": "Families from the burned villages, at Solhaven's gate.", "look": "farmer"},
 	"aldric": {"name": "Ser Aldric Vane", "role": "Solhaven's Champion.", "look": "aldric"},
 	# Solhaven's side stories (scripts/world/areas/solhaven/solhaven_side.gd)
-	"ysa": {"name": "Ysa", "role": "From the gate, with her son Tobin. Prays to the Rootmother.", "look": "side_ysa"},
+	"ysa": {"name": "Ysa", "role": "From the gate, with her son Kit. Prays to the Rootmother.", "look": "side_ysa"},
 	"anselm": {"name": "Brother Anselm", "role": "Heals under the dyers' bridge, for one word.", "look": "side_anselm"},
 	"fen": {"name": "Fen", "role": "Sold the Unsworn's blessing at the fountain.", "look": "side_fen"},
-	"corvin": {"name": "Father Corvin", "role": "A priest of the Sun Temple. Smiles a great deal.", "look": "side_corvin"},
+	"corvin": {"name": "Father Aubrey", "role": "A priest of the Sun Temple. Smiles a great deal.", "look": "side_corvin"},
 }
 
 ## Old ids a person's standing was once kept under (Ned the fiddler was
@@ -44,7 +44,7 @@ const OLD_IDS := {"ned": ["seamus"]}
 const FLAG_EFFECTS := [
 	{"flag": "ash_tam", "who": "tam", "by": 1, "why": "You gave Tam a hand with the cider barrel."},
 	{"flag": "ash_tilly", "who": "tilly", "by": 2, "why": "You woke Tilly's Lantern Moth for her."},
-	{"flag": "ash_nell", "who": "nell", "by": 1, "why": "You sat with Old Nell while the village danced."},
+	{"flag": "ash_nell", "who": "nell", "by": 1, "why": "You sat with Nell while the village danced."},
 	{"flag": "ash_won_lantern", "who": "corin", "by": 1, "why": "You beat Corin in the Lantern Duel, fair and square."},
 	{"flag": "let_refugees_in", "who": "refugees", "by": 3, "why": "You got the refugees through Solhaven's gate."},
 	{"flag": "beat_wren", "who": "wren", "by": 1, "why": "You beat Wren, and she keeps her deals."},

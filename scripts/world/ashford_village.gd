@@ -2994,6 +2994,106 @@ func burn_house(i: int, grow := true) -> void:
 	fire_at(at, Vector3(float(h.L) * 0.32, 0.4, float(h.D) * 0.3), [20, 32, 46][quality], 1.15 if h.inn else 1.0, grow)
 
 
+## (3 December, the critic's 23, Gary's "apply all": at midnight the sky's
+## fire took Ashford's edges, the fields, the carts and a few roofs; the
+## village is scarred but standing.) The cottages whose roofs burned (indexes
+## into the ring; never the inn), charred from the eaves up from dawn on, a
+## thin smoke still off each.
+const CHARRED := [1, 6, 9]
+const CHAR_SHADER := """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_back, unshaded;
+uniform float eave = 2.0;
+uniform float top = 4.0;
+varying float wy;
+void vertex() { wy = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y; }
+void fragment() {
+	float k = smoothstep(eave - 0.15, eave + 0.35, wy);
+	float n = fract(sin(dot(floor(wy * 9.0) + FRAGCOORD.xy * 0.013, vec2(12.9898, 78.233))) * 43758.5453);
+	ALBEDO = mix(vec3(0.035, 0.028, 0.024), vec3(0.09, 0.06, 0.045), n * 0.5);
+	ALPHA = k * (0.78 + 0.12 * n);
+}
+"""
+var charred := false
+
+
+## The roofs that burned at midnight, charred, from dawn on.
+func char_roofs() -> void:
+	if charred:
+		return
+	charred = true
+	var sh := Shader.new()
+	sh.code = CHAR_SHADER
+	for i in CHARRED:
+		if i < 0 or i >= houses.size() or houses[i].get("inn", false):
+			continue
+		var h: Dictionary = houses[i]
+		var root: Node3D = h.root
+		var base := root.global_position.y
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("eave", base + float(h.top) * 0.55)
+		m.set_shader_parameter("top", base + float(h.top))
+		for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+			if mi.material_overlay == null:
+				mi.material_overlay = m
+		h["charred"] = true
+		# a thin smoke still going up off it
+		smoke_wisp(root.to_global(Vector3(0.0, float(h.top) * 0.9, 0.0)))
+
+
+## A thin grey smoke going up from a burnt-out roof.
+func smoke_wisp(at: Vector3) -> void:
+	var sp := GPUParticles3D.new()
+	sp.amount = [10, 16, 24][quality]
+	sp.lifetime = 6.0
+	sp.preprocess = 6.0
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = Vector3(0.15, 1, 0)
+	pm.spread = 8.0
+	pm.initial_velocity_min = 0.5
+	pm.initial_velocity_max = 0.9
+	pm.gravity = Vector3(0.12, 0.05, 0)
+	pm.scale_min = 0.8
+	pm.scale_max = 1.6
+	var sc := Curve.new()
+	sc.add_point(Vector2(0, 0.4))
+	sc.add_point(Vector2(1, 2.2))
+	var sct := CurveTexture.new()
+	sct.curve = sc
+	pm.scale_curve = sct
+	var g := Gradient.new()
+	g.set_color(0, Color(0.32, 0.3, 0.3, 0.0))
+	g.add_point(0.15, Color(0.32, 0.3, 0.3, 0.32))
+	g.set_color(1, Color(0.45, 0.44, 0.44, 0.0))
+	var gt := GradientTexture1D.new()
+	gt.gradient = g
+	pm.color_ramp = gt
+	sp.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(1.2, 1.2)
+	var mm := StandardMaterial3D.new()
+	mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mm.vertex_color_use_as_albedo = true
+	mm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	var rg := Gradient.new()
+	rg.set_color(0, Color(1, 1, 1, 1))
+	rg.set_color(1, Color(1, 1, 1, 0))
+	var rt := GradientTexture2D.new()
+	rt.gradient = rg
+	rt.fill = GradientTexture2D.FILL_RADIAL
+	rt.fill_from = Vector2(0.5, 0.5)
+	rt.fill_to = Vector2(0.5, 0.0)
+	mm.albedo_texture = rt
+	q.material = mm
+	sp.draw_pass_1 = q
+	sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sp.visibility_aabb = AABB(Vector3(-6, -1, -6), Vector3(12, 16, 12))
+	add_child(sp)
+	sp.global_position = at
+
+
 func inn_index() -> int:
 	for i in houses.size():
 		if houses[i].inn:
