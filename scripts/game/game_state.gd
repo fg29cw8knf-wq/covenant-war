@@ -388,7 +388,7 @@ func sigilfall_here(spot: String, today := "") -> bool:
 
 ## A side quest's flag has moved: if it just finished, its Shards (once).
 func _quest_shards(key: String, value) -> void:
-	var n := DuelRewards.quest_shards(key, value)
+	var n := DuelRewards.quest_shards(key, value, String(flags.get("wager_" + key.trim_prefix("side_"), "")))
 	if n <= 0:
 		return
 	var v := _v2()

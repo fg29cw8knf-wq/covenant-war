@@ -61,7 +61,9 @@ _The gate is shut. In front of it stands Warden Hale in white and gold, with a l
 
 **Hale:** Gate's closed. During the Turning, by the Hierarch's order, Solhaven admits sun-marked pilgrims and nobody else.
 
-**Bram:** We're not pilgrims." / "Collar, Sprout. I know what I've always said. Show him.
+**Bram:** We're not pilgrims.
+
+**Bram:** Collar, Sprout. I know what I've always said. Show him.
 
 **Narration:** You raise your hand. The white mark glows.
 
@@ -140,9 +142,9 @@ _(New, 24 October: why the Sun Court. Gary: a claim on the Throne is only true o
 
 **Bram:** In the morning, the Sun Court.
 
-**Bram:** The Herald named you, so the Covenant knows your name. That isn't a claim on the Throne. A claim's only true once a Sun Court has entered it: your name, beside your mark, in their book.
+**Bram:** Hiding's done, Sprout. The Herald saw to that. From here you're either hunted, or you're entered.
 
-**Bram:** Once it's entered, every Seat has to take your challenge, and anyone in Veyl can challenge you for that mark. And when the Turning ends, they'll want the Court's writ before they let you anywhere near the Throne.
+**Bram:** Entered, nobody can touch you but in a Circle, with a Herald watching. Hunted, anybody can, anywhere.
 
 **Bram:** So we go up the hill, you show them your collar, and you let the Hierarch talk.
 
@@ -184,17 +186,17 @@ _(New, 24 October: why the Sun Court. Gary: a claim on the Throne is only true o
 **Bram (once, after the Trial):** You beat their champion in front of the whole city. By nightfall half of Veyl will know your name. _(beat)_ I liked it better when nobody did.
 
 
-### C2 · Tamsin's card stall
+### C2 · Bess's card stall
 
-**Tamsin:** Sigil caches! Fresh out of the Shardlands, sealed and certified! _(Lower.)_ Sealed, anyway.
+**Bess:** Sigil caches! Fresh out of the Shardlands, sealed and certified! _(Lower.)_ Sealed, anyway.
 
-**Tamsin:** Crowns for caches. Win duels, earn crowns, come back. That's the whole of it.
+**Bess:** Crowns for caches. Win duels, earn crowns, come back. That's the whole of it.
 
-**Tamsin:** Hrimmark caravan's a week late. Snow, at harvest. They say the boy-king's goddess has stopped minding the calendar.
+**Bess:** Hrimmark caravan's a week late. Snow, at harvest. They say the boy-king's goddess has stopped minding the calendar.
 
-**Tamsin (once a day):** There's a crier pays me to let him talk at my customers. Stand and hear him out, and there's a cache in it for you.
+**Bess (once a day):** There's a crier pays me to let him talk at my customers. Stand and hear him out, and there's a cache in it for you.
 
-**Tamsin (after the Trial):** The Unsworn, at my stall. Everything's dearer today, love. Fame has a price, and I've just set it.
+**Bess (after the Trial):** The Unsworn, at my stall. Everything's dearer today, love. Fame has a price, and I've just set it.
 
 
 ### C2 · Pip at the fountain
@@ -304,9 +306,9 @@ _She tugs back her sleeve. On a cord round her wrist hangs a black-market marker
 
 **Wren:** So. You need someone who knows where hunters drink. I need someone they're more interested in than me.
 
-**The player's choice:** Prove it's real. / Why should we trust a thief?
+**The player's choice:** Prove you know these people. / Why should we trust a thief?
 
-_(Prove it's real.) She tosses you the tag. Real tin, a real stamp, a Shardlands fence's mark._
+_(Prove you know these people.) She tosses you the tag. Real tin, a real stamp, a Shardlands fence's mark._
 
 **Wren (prove it):** Keep it if you like. I've another.
 
@@ -530,6 +532,8 @@ _Pip, on someone's shoulders, is crying, and furious about it._
 
 _Night. The wagon in a field outside Solhaven's walls; Turnip asleep. Bram sits on the tailboard turning the blank card under the lamp. The faint image comes back: a white eye inside a ring of runes._
 
+**Narration:** By the lamp, Bram has your white card out of your coat. On its blank face, faint, an eye in a ring of runes.
+
 **Bram:** _(Whispering, to the card.)_ I burned every word about you. Every word.
 
 **Narration:** He tucks the card back into your coat and stares into the dark for a long time. In the shadow of the wagon wheel, Wren is awake. She heard. She says nothing.
@@ -562,7 +566,9 @@ _Morne's pen stops._
 
 **Morne (V):** He has an account with us.
 
-_He crosses to a shelf of old ledgers, takes one down, thirty years of dust on it, and opens it on the desk beside today's. On the open page, one line has never been closed:_ HOLLOWAY, B. · 4,000 cr. · outstanding.
+_He crosses to a shelf of old ledgers, takes one down, thirty years of dust on it, and opens it on the desk beside today's. On the open page, one line has never been closed:_ HOLLOWAY, B. · 4,000 cr. · outstanding. _(The page held long enough to read on a phone.)_
+
+**Morne (V):** _(Under his breath.)_ Holloway, B. Four thousand. Outstanding.
 
 **Morne (V):** Take the price off the Unsworn. Let them win.
 
@@ -572,9 +578,13 @@ _He dips the pen._
 
 _He writes today's date beside the old line._
 
-**Caption:** End of Chapter One: The Sun's Court.
+_Next time the game opens: dawn. The wagon rolls out of Solhaven, Turnip in front, Bram at the reins, you beside him, Wren on the roof._
 
-_Next time the game opens: dawn. The wagon rolls out of Solhaven, Turnip in front, Bram at the reins, you beside him, Wren on the roof. The map of Veyl opens on six kingdoms, a Champion's banner flying over each._
+**Caption:** End of Chapter One: The Sun's Court. _(3 December: as the wagon leaves, so the free afternoon and the side stories are inside the chapter.)_
+
+_The map of Veyl opens on six kingdoms, a Champion's banner flying over each._
+
+**Wren (if she's with you):** So. Six kingdoms, six Champions, one mule. Which are we losing to first?
 
 **Bram:** Pyreholt's nearest.
 

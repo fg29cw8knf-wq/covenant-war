@@ -1741,7 +1741,8 @@ static func _the_writ(w: World, top: Vector3, me_at: Vector3) -> void:
 	if pf is Figure3D:
 		(pf as Figure3D).release(0.4)
 	Game.set_flag("sun_writ")
-	await _narrate(w, "(The Sun Court's writ is in your Items. Every Seat must take your challenge now, and anyone may challenge you for your mark. You'll show it at the Throne when the Turning ends.)")
+	# (the critic's 17: the game's note waits for the scene's end)
+	await Cine.note(w, "[i](The Sun Court's writ is in your Items. Every Seat must take your challenge now, and anyone may challenge you for your mark. You'll show it at the Throne when the Turning ends.)[/i]")
 	if is_instance_valid(writ):
 		writ.queue_free()
 

@@ -6465,6 +6465,11 @@ func _on_hunter(fov := 19.0, near := 0.0) -> Array:
 	# (high enough to look over its pack: from lower the hounds' flames and
 	# cards stood between)
 	var off := Vector3(1.5, 1.2, 7.6).lerp(Vector3(1.1, 0.9, 4.6), near)
+	# (3 December, the critic's third review: with the hunter moved out to
+	# its right, HUNTER_AT, the Veilfox at its side stood across this shot
+	# from the right: from its other side, as FIN_ON_HUNTER is)
+	if _hunter_at.x > 0.3:
+		off.x = -off.x
 	return [h + off, h + Vector3(0, 0.15, 0), fov]
 
 

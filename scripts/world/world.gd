@@ -873,6 +873,9 @@ func _talk(n: Dictionary) -> void:
 	if PlayRecord.on():
 		PlayRecord.note("talk", str(n.def.get("name", n.def.get("id", ""))))
 	await run_steps(n.def.talk, n)
+	# (the critic's 17: a note given during the talk, {"note": ...}, said now
+	# it's over, before the player walks on)
+	await notes_now()
 	hud.dialogue.close()
 	hud.set_controls_visible(true)
 	busy = false
@@ -885,7 +888,10 @@ func run_steps(steps: Array, npc) -> void:
 	for st in steps:
 		if not is_inside_tree():
 			return
-		if st.has("say"):
+		if st.has("note"):
+			# the game's own bracketed note, held till the talk or scene ends
+			held_notes.append(_fmt(String(st.note)))
+		elif st.has("say"):
 			var who: String = st.get("who", "narrator")
 			if director.is_valid():
 				director.call(who)

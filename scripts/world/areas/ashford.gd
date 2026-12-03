@@ -438,7 +438,7 @@ static func _tam_mill() -> Array:
 		{"set": "ash_tam"},
 		{"theme": "back"},
 		{"if": "tam_letter_seen", "then": [
-			{"say": "[i](Tam's letter has gone into Morrowen's Ledger, with every account you open from now on. Open the menu and choose Ledger.)[/i]"},
+			{"note": "[i](Tam's letter has gone into Morrowen's Ledger, with every account you open from now on. Open the menu and choose Ledger.)[/i]"},
 		]},
 	]
 
@@ -797,7 +797,7 @@ static func _corin_evening() -> Array:
 			{"who": "corin", "say": "Wait—"},
 			{"scene": "corin_button"},
 			{"who": "corin", "say": "Here. Best button in Ashford. When I'm rich and horrible in the city, you can sell it and buy a cow."},
-			{"say": "[i](Corin's button has gone into your Items. Things people give you are kept in the menu, under Items.)[/i]"},
+			{"note": "[i](Corin's button has gone into your Items. Things people give you are kept in the menu, under Items.)[/i]"},
 			{"choice": ["I'll miss you, you know.", "You'll hate the city."], "then": [
 				[{"who": "corin", "say": "Course you will. I'm wonderful."}, {"scene": "beat"}, {"who": "corin", "say": "...Me too. Shut up."}],
 				[{"who": "corin", "say": "I'll hate it in a warm room, with dinner. You'll hate it here, in the cold, with Bram."}],

@@ -630,8 +630,7 @@ v6's, unchanged.)_
 
 **Option 3:** Step away from the glass. _(Progresses, once the name is written.)_
 
-**[BRAM] (calling up through the floorboards):** "You coming down, Sprout? The
-draft blew out the pilot lamp, the porridge is getting cold, and Ironvault's
+**[BRAM] (calling up through the floorboards):** "You coming down, Sprout? The draught blew out the lamp, the porridge is getting cold, and Ironvault's
 bailiffs don't wait for the sun to clear the pass."
 
 ---
@@ -651,8 +650,7 @@ having you walking down to the green on an empty stomach."
 
 **Q1:** "Ironvault's bailiffs are on the road early today."
 **[BRAM]:** "They're always early when a note falls due. Caldus Morne doesn't let
-his clerks sleep when there's interest compounding in the valley. They've cleared
-every roof in Ashford except this one."
+his clerks sleep when there's interest compounding in the valley. They hold paper on every roof in Ashford but this one."
 ↳ **Sub-node:** "Is Morne really as dangerous as people say?"
 **[BRAM]:** "Morne doesn't raise a sword. He takes off his reading glasses, looks
 at your ledger page, and gives you a price that sounds completely fair until you
@@ -711,8 +709,7 @@ sense from a player who knows he has no cards):** "You were serious about the
 Lantern Duel?" _(Progress)_
 **[CORIN] (new, 8 November; also said if the questions run out first):** "Last
 Lantern Night before I'm off to the city, and I'm not going out on a win over Hob
-and his cabbage-patch Sparks. You and me, in front of the whole green. Deck out,
-Sprout."
+and his cabbage-patch Sparks. You and me, in front of the whole green. Cards out, Sprout."
 **[PROTAGONIST]:** "I would, but I don't have a deck."
 _(A heavy hand lands on the protagonist's shoulder. Bram steps into the lantern
 light, pulling a worn leather deck-box from his coat.)_
@@ -753,8 +750,7 @@ Bram's teaching is kept in the menu, under How to Duel.)
 _(The Lantern Duel ends with a cheer from the village. Corin laughs, catching his
 breath and brushing off his new coat.)_
 
-**[CORIN]:** "Alright, I yield! You win this year, Sprout. I'll be over by the
-merchant carts if anyone wants a signed card before I leave for the city!"
+**[CORIN]:** "All right, all right! Your year, Sprout. Signed cards by the merchant carts, everyone, while I'm still cheap!"
 
 _(Corin wades away into the bustling crowd.)_
 
@@ -768,8 +764,7 @@ few folk around the village willing to give you a friendly game. Tam's always up
 for a duel when the mill isn't keeping him busy. And don't underestimate old Nell.
 She's been playing cards since before I knew which end of a deck to hold."
 _(He gives you a knowing smile.)_
-**[BRAM] (new, Gary's):** "Go on, get some practice in. No harm in learning a few
-tricks before tonight's festivities."
+**[BRAM] (new, Gary's):** "Go on. Lose a game or two. It's cheaper today than it'll ever be again."
 
 **[NEW OBJECTIVE] (Gary's)** Explore Ashford and help prepare for the festival.
 **[OPTIONAL OBJECTIVE] (Gary's)** Challenge villagers to friendly card duels.
@@ -850,10 +845,7 @@ grey crystal surface flares with warm amber light. A spectral Lantern Moth
 flutters up from the card, circling Tilly's head.)_
 **[TILLY]:** "It flew! Why does it only fly for you?"
 **[INNER VOICE]** _(a thought, in brackets and italics; 1 November; in "I", 28
-November)_: "(I don't know why. Anyone in Ashford can wake a common Spark, but
-the magic in this valley has always leaned towards me. I've never asked it
-to.)" / "(A quiet, frightening habit, and one I learned to hide a long time
-ago.)"
+November)_: "(I don't know why. Anyone can wake a Spark with some life left in it. That one had none, and it woke for me anyway.)" / "(The magic in this valley has always leaned towards me. I learned to hide it a long time ago.)"
 [GAME] "Tilly will remember that." (What people think of you is kept in the menu,
 under Standing.)
 
@@ -861,8 +853,7 @@ under Standing.)
 **[NELL]:** "I'm waiting for Tam to come up from the mill. He thinks I don't know
 about the bank's letter. A man's pride is a heavy thing to carry on festival night."
 ↳ **Sub-node:** "How long have you and Tam lived in Ashford?"
-**[NELL]:** "Long enough to remember the night Bram walked out of the Shardlands
-with you tucked inside his coat. The sky was burning white, and he paid for the
+**[NELL]:** "Long enough to remember the night Bram walked in off the Shards with you tucked inside his coat. The sky was burning white, and he paid for the
 inn with gold that smelled of ash. I've never asked him where he found you."
 
 ↳ **Sub-node (new: Gary's friendly game):** "Bram says not to underestimate you."
@@ -939,8 +930,7 @@ the year's for."
 
 ### Nell's dance (new, optional)
 
-**[NELL]:** "Forty years I've watched that man pretend he can't dance. Go and tell
-him I'm waiting, and that I've no intention of waiting long."
+**[NELL]:** "Forty years married, and that man still pretends he can't dance. Go and tell him I'm waiting, and I've no intention of waiting long."
 _(If the player tells Tam:)_ **[TAM]:** "She said that? _(He wipes his hands on
 his apron, twice.)_ Hold the stall."
 [GAME] At midnight Tam is dancing with Nell, badly.
@@ -1102,10 +1092,7 @@ hoped it'd be about the inn."
 what?" and "What do you mean you aren't who I think you are?"):** "Looking for
 me? Who?"
 **[PROTAGONIST]:** _(You stare at him, the ringing in your ears slowly fading as
-you try to piece his disjointed words together.)_ "Looking for me? Who? Bram,
-you're not making any sense. And
-last night... the sky tore open. I remember the cart, and then that light... what
-happened to me out there? What was that card?"
+you try to piece his disjointed words together.)_ "Looking for me. Who'd come looking for me? And last night... the cart, the light... What happened to me out there?"
 
 ## Prologue P3 · The Awakening (Part 2)
 
@@ -1114,10 +1101,7 @@ protagonist what is strictly necessary for survival, fearing his history will
 unfairly influence their choices. The full truth of his age and former master
 will come much later from other gods and quests.]_
 
-**[BRAM]:** "The inn was a lie. My name is a lie. But keeping you safe... that was
-the truest thing I've ever done. I can't tell you everything yet. I've seen too
-many kingdoms burn because of the powers I used to serve. I just wanted to stop.
-I wanted you to just be a boy."
+**[BRAM]:** "Innkeeping was a coat I put on. So's the name. But keeping you safe... that was the truest thing I've ever done. I can't tell you all of it yet. The powers I served burned kingdoms. I wanted to stop. And I wanted you to just be a boy."
 
 _(He looks down at his scarred hands.)_
 
@@ -1142,8 +1126,7 @@ in Veyl will want it, and every bank that lends to them. That's all you need
 tonight." [GAME] (Morrowen's Ledger: "Bram knows more than he is saying.")
 
 **Option 3:** "But the mark burned like fire. I thought it was going to kill me." _(Progress)_
-**[BRAM] (changed: Gary's line, 24 October):** "I thought so too. The resonance
-should have stopped your heart, but it didn't. Tell me, how do you feel now? Is
+**[BRAM] (changed: Gary's line, 24 October):** "I thought so too. That card should have stopped your heart, but it didn't. Tell me, how do you feel now? Is
 the mark burning?"
 **[PROTAGONIST]:** "No... I feel fine. Actually... I feel better than I ever have."
 _(You look at your hands. The exhaustion is gone. A strange vitality courses
@@ -1225,8 +1208,7 @@ knife and pressing his thumb into each. Each one glows for a moment and goes
 dark. The protagonist packs a satchel by the steps: bread, a flint, a spare shirt,
 the white card wrapped in a handkerchief and buttoned into the inside pocket.)_
 
-**[BRAM]:** "Twenty-two marks. I cut them the year we came and I've never once had
-to use them." _(He presses the last.)_ "Sundown. We go at sundown."
+**[BRAM]:** "Twenty-two marks. One for every roof in Ashford. I cut them the year we came, and I've never once had to use them." _(He presses the last.)_ "Sundown. We go at sundown."
 
 **Choice (new):** "Where does it come out?" / "Will they be all right? Tam, Nell, Tilly..."
 **[BRAM] (where):** "The far side of the hill, under the thorn trees. Nobody's
@@ -1299,15 +1281,13 @@ _[LORE RULE: The Law of Challenge. By the ancient rules of the Covenant, an
 official representative of a Dominion Seat or recognized House cannot refuse a
 formal duel if challenged, but the challenged party has the right to set the stakes.]_
 
-**[HUNTMASTER KRELL]:** "Fair enough, Miller. The law states I cannot refuse a
-duel. But if you wish to go ahead with this, I have the right to set the stakes.
+**[HUNTMASTER KRELL]:** "Fair enough, Miller. I can't refuse you. But the stakes are mine to set.
 And I'd rather nobody else in this valley tried it. So: your life. Draw your Essence."
 
 _(Cut to: Inside the Crooked Lantern's cellar. Krell's words carry across the
 green. The protagonist turns and rushes toward the stairs.)_
 
-**[PROTAGONIST]:** "He's going to get himself killed for me! Bram, we have to help
-him. We can't just leave him out there!"
+**[PROTAGONIST]:** "Bram, he can't win that. He knows he can't win that. Let me go."
 
 _(Bram catches the protagonist by the arm before they reach the stairs. For a
 moment he looks as though he might go back himself. Then he pulls them toward a
@@ -1327,8 +1307,7 @@ Tam's spectral River Hound. The magical feedback shatters Tam's Ward. He collaps
 into the dirt, clutching his chest as the last of his life force is drained away.
 Nell screams, dropping to her knees.)_
 
-**[HUNTMASTER KRELL]:** "The debt is settled. Search every building. Start with
-the inn. Keep the houses intact; they're worth more standing."
+**[HUNTMASTER KRELL]:** "The debt is settled. Search every building. Start with the Crooked Lantern. Whatever's still standing stays standing; it's worth more that way."
 
 _(new, 2 December; Gary's "3 yes" to "'It gathers interest' moved to the
 moment Tam dies on Lantern Night: shown, then named". Back to Tam where he fell,
@@ -1380,9 +1359,7 @@ torn new coat over his arm.)_ (changed: he's limping, to fit Gary's knee line)
 
 **[CORIN] (changed: Gary's addition, 24 October):** "I'm staying, Sprout. My mam's
 still down there. Nell and Tilly need someone too. We all swore to keep you hidden,
-and I'm not walking away now. And I'd only slow you down. That cart crushed my
-knee. Mam's used some of her old healing magic on it, but I won't get far on it
-till it's fully healed. That clerkship Ironvault offered me... maybe I can use it to find out how to make the
+and I'm not walking away now. And I'd only slow you down on that. Mam's patched it. It'll mend. Just not by tonight. That clerkship Ironvault offered me... maybe I can use it to find out how to make the
 House answer for this. You get clear. I'll see you in the city."
 
 **[CORIN] (new, if the player still has his button, which they always do):** _(He
@@ -1438,8 +1415,7 @@ before it goes cold."
 _(They sit on opposite sides of a small table and begin to eat. The silence only
 lasts a moment.)_
 
-**[PROTAGONIST]:** "Bram... what happened to Tam? Did you know Krell was coming?
-Why did you have a tunnel, and this place, ready? What are you hiding from me?
+**[PROTAGONIST]:** "Bram... what happened to Tam? What are you hiding from me?
 What am I? And that white card - what has it done to me?"
 
 _(Bram lowers his food. He lets the questions hang in the dark.)_
@@ -1477,8 +1453,7 @@ years. It can wait one more night."
 _(changed: four boxes, not three) (Bram reaches into his coat and sets four worn
 deck-boxes on the table.)_
 
-**[BRAM]:** "I wasn't always an innkeeper. There was a time I travelled this
-kingdom and survived by my deck. I'm not proud of everything I did. The one I lent
+**[BRAM]:** "I wasn't always an innkeeper. There was a time I travelled the kingdoms and lived by my deck. I'm not proud of everything I did. The one I lent
 you for the Lantern Duel was only a start. Now you need a hand you can trust when
 I'm not there to tell you what to do. Choose one. I'll teach you what matters."
 
@@ -1633,9 +1608,7 @@ _(Further down the road, a young man steps out from the treeline. Dask, Krell's
 tracker, holds a heavy crossbow and is flanked by a snarling hound. He looks
 terrified but determined.)_
 
-**[DASK]:** "Stop right there! Krell put a bounty on you both. I stake every card I
-own on this duel. If I bring you in, she clears my mother's note. If I don't...
-well, I'm not going back without trying!"
+**[DASK]:** "Stay there! Krell's put a price on the pair of you. I stake every card I own on this. Bring you in and she clears my mam's note. And I'm not going home to Mam without trying."
 
 **Encounter: The Bounty Hunter** · Dask (19) · _Special rule:_ **Run to Ground.**
 Dask's hound Totem gains +2 Attack for every turn that passes.

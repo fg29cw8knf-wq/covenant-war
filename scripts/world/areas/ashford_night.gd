@@ -363,7 +363,7 @@ static func awakening(w: World) -> void:
 			await Cine.wait(w, 1.2)
 			await Cine.say(w, "bram", "Enough that every god in Veyl will want it, and every bank that lends to them. That's all you need tonight.")
 			Game.set_flag("bram_holds_back")
-			await Cine.say(w, "", "[i](Morrowen's Ledger: Bram knows more than he is saying.)[/i]")
+			await Cine.note(w, "[i](Morrowen's Ledger: Bram knows more than he is saying.)[/i]")
 			await Cine.say(w, "player", "But the mark burned like fire. I thought it was going to kill me.")
 	else:
 		await Cine.say(w, "player", "But the mark burned like fire. I thought it was going to kill me.")
@@ -566,10 +566,10 @@ const MARKS_KNEEL := Vector3(-0.17, 0, 0.61)
 ## side from Bram, the mark nearest a kneeling shoulder's height there theirs;
 ## the shot that sees the two of them at the timber.
 const MARK_MINE_KNEEL := Vector3(-0.12, 0, -0.62)
-const MARK_MINE_H := 0.95
 const MARK_MINE_CAM := Vector3(2.6, 1.3, -1.6)
 const MARK_MINE_LOOK := Vector3(0.2, 0.72, 0.0)
-const MARK_MINE_CLOSE := Vector3(0.35, 1.45, 0.05)
+## The mark that's theirs: between them and the cask, over its top.
+const MARK_MINE_AT := Vector3(-0.35, 1.15, -0.32)
 const MARKS_LEAN := 0.25
 const MARKS_PRESSED := 3
 ## His hand at the marks (11 November, Gary: "When Bram opens his vault after
@@ -955,7 +955,8 @@ static func that_day(w: World) -> void:
 	# press it themselves, on the cask's other side from him)
 	Cine.look(w, "bram", kneel_at + Vector3(-1, 0, 0))
 	var mine_at := wall + MARK_MINE_KNEEL
-	var mine := _mark_nearest(marks, mine_at + Vector3(0, MARK_MINE_H, 0), press + [last])
+	# (the one between them, over the cask's top, where the wide shot sees it)
+	var mine := _mark_nearest(marks, wall + MARK_MINE_AT, press + [last])
 	Cine.shot(w, wall + MARK_MINE_CAM, wall + MARK_MINE_LOOK, 36.0)
 	await AshfordP1.use(w, mine, "ward_mark", 0.0, Vector3.INF, 0.3)
 	if pf is Figure3D:
@@ -968,18 +969,16 @@ static func that_day(w: World) -> void:
 		var tip := Node3D.new()
 		mine.get_parent().add_child(tip)
 		tip.global_position = mine.global_position + mine.global_transform.basis.z.normalized() * MARKS_OFF
-		fig.reach(null, tip, 0.6)
-		fig.palm("right", (mine.global_position - tip.global_position).normalized(), 0.6, 0.0, false, Vector3.UP)
+		# (their left hand: the mark is on Bram's side of them)
+		fig.reach(tip, null, 0.6)
+		fig.palm("left", (mine.global_position - tip.global_position).normalized(), 0.6, 0.0, false, Vector3.UP)
 		await Cine.wait(w, 0.65)
-		# close, over the cask between them: their hand on the mark as it lights
-		Cine.shot(w, wall + MARK_MINE_CLOSE, mine.global_position + Vector3(0, -0.05, 0), 40.0)
-		_mark_glow(w, mine, 1.2)
+		_mark_glow(w, mine, 1.6)
 		await Cine.wait(w, 1.3)
 		fig.let_go(0.4)
-		fig.palm("right", Vector3.ZERO, 0.4)
+		fig.palm("left", Vector3.ZERO, 0.4)
 		await Cine.wait(w, 0.4)
 		tip.queue_free()
-		Cine.shot(w, wall + MARK_MINE_CAM, wall + MARK_MINE_LOOK, 36.0)
 	else:
 		_mark_glow(w, mine, 1.2)
 		await Cine.wait(w, 0.8)

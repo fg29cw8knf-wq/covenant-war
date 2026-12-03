@@ -154,3 +154,6 @@ game and the script, and the line here can go.
 - Morne and Morrowen, Aldric and Aldrith (the critic's question 2): two
   "Mor-" names with a book of debts each, and a knight beside a god of nearly
   the same name. On purpose (the banker named for the god, say), or rename?
+- The twenty-twos (the critic's third review): Bram's "one for every roof in
+  Ashford" against Krell's twenty-two notes, "every roof but the inn's": an
+  echo (the critic's vote), an exact count, or a plant for Holloway's account?

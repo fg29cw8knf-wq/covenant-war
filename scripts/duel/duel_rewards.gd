@@ -218,7 +218,7 @@ static func copy_shards(id: String) -> int:
 
 
 ## The Shards a finished side quest gives (0 if it isn't one, or isn't done).
-static func quest_shards(flag: String, value) -> int:
+static func quest_shards(flag: String, value, wager := "") -> int:
 	if not QUEST_SHARDS.has(flag):
 		return 0
 	if value == null or value is bool or String(value) == "":
@@ -226,6 +226,12 @@ static func quest_shards(flag: String, value) -> int:
 	if String(value) in QUEST_NOT_DONE.get(flag, []):
 		return 0
 	var base := int(QUEST_SHARDS[flag])
+	# (the quest's sworn duel, wager_<id>, when it had one: Pip's ends in
+	# "delivered" or "kept" either way, so the wager says how it went)
+	if wager == "won":
+		return base + QUEST_WIN_MORE
+	if wager == "lost":
+		return base - QUEST_WIN_MORE
 	if String(value) in QUEST_WON.get(flag, []):
 		return base + QUEST_WIN_MORE
 	if String(value) in QUEST_LOST.get(flag, []):

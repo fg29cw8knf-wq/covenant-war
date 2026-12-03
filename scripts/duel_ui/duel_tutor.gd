@@ -161,6 +161,11 @@ func event(name: String) -> void:
 	if _shown.has(name):
 		return
 	var lines: Array = data.get("events", {}).get(name, [])
+	# (outside the Lantern Duel, a line that teaches something already learned
+	# isn't said again: Dask's stakes on every retry, the critic found)
+	if not data.has("turns"):
+		lines = lines.filter(func(st) -> bool:
+			return not ((st as Dictionary).has("learn") and Game.learned(String(st.learn))))
 	if lines.is_empty():
 		return
 	_shown[name] = true
@@ -446,7 +451,7 @@ func _show_box(step: Dictionary, footer: String) -> void:
 		PlayRecord.note("duel lesson", who, str(step.get("say", "")), {"footer": footer} if footer != "" else {})
 	who_label.text = HEAD if who == WHO else who.to_upper()
 	who_label.visible = who != ""
-	text_label.text = String(step.get("say", ""))
+	text_label.text = said_here(String(step.get("say", "")))
 	foot_label.text = footer
 	var look := String(step.get("look", "")) if String(step.get("look", "")) != "" else who.to_lower()
 	portrait.texture = DollArt.portrait(look) if who != "" and (DollArt.has_portrait(look) or DollArt.LOOKS.has(look)) else null
@@ -464,6 +469,15 @@ func _show_box(step: Dictionary, footer: String) -> void:
 		box.create_tween().tween_property(box, "modulate:a", 1.0, 0.18)
 	_place_box()
 	_keep(step, who)
+
+
+## The bracketed instructions in the words of the device in hand: "Tap" on a
+## phone or tablet, "Click" on a computer (the critic found the Lantern Duel
+## saying "Tap" on the Mac, where the White Sky says "Click").
+static func said_here(text: String) -> String:
+	if DisplayServer.is_touchscreen_available():
+		return text
+	return text.replace("(Tap ", "(Click ").replace(", then tap ", ", then click ")
 
 
 ## Every scripted line goes on the How to Duel page, in the order it was said.

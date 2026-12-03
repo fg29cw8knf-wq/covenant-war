@@ -123,11 +123,11 @@ _(This starts The Sundial's Scar.)_
 
 ### The Price of Mercy
 
-_Who: Ysa, the woman from the gate, and her son Tobin, six. When: after the gate, inside the walls if you let her in, in the camp outside if not._
+_Who: Ysa, the woman from the gate, and her son Kit, six. When: after the gate, inside the walls if you let her in, in the camp outside if not._
 
 **What it's about:** the Temple of Dawn heals Solmaris's faithful for a copper and everyone else for forty crowns, or an oath. Mercy, rationed by faith.
 
-_Tobin lies on a blanket with a burn fever from the night the sky fell. A Temple healer in white is packing up her bag._
+_Kit lies on a blanket with a burn fever from the night the sky fell. His mother, Ysa, kneels by him, a green leaf on a string at her throat._
 
 **Temple healer:** Forty crowns, or swear to the Goddess and it's a copper. I don't set the price.
 
@@ -139,9 +139,9 @@ _She leaves. Ysa looks at you._
 
 **Ysa (swear):** _(She nods slowly.)_ Yes. Course. _(She takes off the little green leaf she wears on a string, and holds it a long time before she puts it in her pocket.)_
 
-**Ysa (yours to decide):** That's what I thought you'd say. _(She looks at Tobin.)_ Then I've decided.
+**Ysa (yours to decide):** That's what I thought you'd say. _(She looks at Kit.)_ Then I've decided.
 
-_(Swear, or yours to decide.) Next day Tobin is well and Ysa wears a sun disc. She thanks you, and doesn't look you in the eye._
+_(Swear, or yours to decide.) Next day Kit is well and Ysa wears a sun disc. She thanks you, and doesn't look you in the eye._
 
 **Ysa (you pay):** _(She stares at the purse.)_ I can't pay you back.
 
@@ -158,6 +158,8 @@ _Under the bridge, in a room that smells of lamp oil: Brother Anselm, grey and t
 **Anselm:** If you're the Guard, I'm nearly done. If you're not, sit down, you're in my light.
 
 **Anselm:** I keep Ilvane. You won't have heard of her. She was the god of people on the road at night. Carters, travellers, the lost. Four hundred years ago she had a shrine in every town.
+
+**Anselm:** Your Lantern Night was hers, once. Ellowen has it now.
 
 **Anselm:** Now she has me, and about three hundred people who still say her name. When nobody says it, she's gone.
 
@@ -177,13 +179,13 @@ _At Anselm's, Ysa says the name once, quietly. Then she unties her green leaf an
 
 **Ysa:** So she knows who's asking.
 
-_As Tobin's fever breaks, a Sun Guard sergeant and two guards come down the steps._
+_As Kit's fever breaks, a Sun Guard sergeant and two guards come down the steps._
 
 **Sergeant:** Unlicensed healing during the Turning. In the Goddess's own city. You know what that is, Brother.
 
 **Anselm:** A boy who'll live.
 
-**Sergeant:** It's heresy. _(He sees you, and your hand.)_ And you'll be the Unsworn. Step aside.
+**Sergeant:** It's heresy. _(He sees you, and the mark at your collar.)_ And you'll be the Unsworn. Step aside.
 
 **The player's choice:** Then we settle it in the Circle. / Pay his fine. (40 crowns)
 
@@ -229,13 +231,13 @@ _Behind the fountain, he tips most of the day's takings into the pot of a woman 
 
 **The player's choice:** Stop, or I'll stop you. / Tell them the truth: owe nobody. Don't sell it. / Carry on.
 
-**Fen (stop):** In the Circle, then. If you win, I wash my hand. If I win, I keep the name.
+**Fen (stop):** In the Circle, then. If you win, the paint comes off. If I win, I keep the name.
 
 **DUEL · The Fountain** · Fen · The Painted Hand. _A sworn wager, played once. Duel rule: Patter. Fen's Wards are face up, but once a turn he can swap one for a card in his hand: he talks too much to keep a secret._
 
-**Fen (if you win):** _(He washes the paint off in the fountain.)_ There. Just a hand. _(beat)_ You'll find there are others. There's always others.
+**Fen (if you win):** _(He washes the paint off in the fountain.)_ There. Just Fen. _(beat)_ You'll find there are others. There's always others.
 
-**Fen (if he wins):** _(He holds up his white hand to the crowd.)_ The Unsworn's own blessing! Witnessed!
+**Fen (if he wins):** _(He pulls his collar wide for the crowd.)_ The Unsworn's own blessing! Witnessed!
 
 **Fen (tell the truth):** Owe nobody. _(He tries it out.)_ Owe nobody. No copper. _(beat)_ It's a worse business. It's a better sermon.
 
@@ -279,7 +281,7 @@ _(If you win, or if Wren is with you and you ask her, she lifts one in the crowd
 
 **Aldric (take it to Aldric):** _(He reads it twice.)_ The Bread of Dawn feeds three thousand people a morning. His Grace would never put the Temple in that man's debt. _(He folds it and keeps it.)_ I'll ask him.
 
-**And Pip:** whatever you did with the note, you can ask someone to take Pip on. Hale (if he still has a post) needs a runner; Aldric's stable needs a boy; Tamsin needs someone who can count.
+**And Pip:** whatever you did with the note, you can ask someone to take Pip on. Hale (if he still has a post) needs a runner; Aldric's stable needs a boy; Bess needs someone who can count.
 
 **Pip (if you find him a place):** _(Suspicious.)_ What's the pay? _(beat)_ ...Does Ser Aldric go past the stables?
 
@@ -287,7 +289,7 @@ _(If you win, or if Wren is with you and you ask her, she lifts one in the crowd
 
 ### The Sundial's Scar
 
-_Who: Old Maren, and Father Corvin of the Temple. When: after Maren's talk on the steps; at dawn._
+_Who: Old Maren, and Father Aubrey of the Temple. When: after Maren's talk on the steps; at dawn._
 
 **What it's about:** the first proof that the sun goddess cheated, and what it costs the person who kept it.
 
@@ -297,29 +299,29 @@ _Dawn at the Great Sundial. Under the oldest steps, where the stone is worn smoo
 
 _A priest in white comes down the steps, smiling._
 
-**Father Corvin:** Up early for a pilgrim. The Sundial's beautiful at dawn, isn't it? People come from all over.
+**Father Aubrey:** Up early for a pilgrim. The Sundial's beautiful at dawn, isn't it? People come from all over.
 
-**Father Corvin:** Old Maren sent you, I expect. She's had a hard life. It would be such a shame to make it harder.
+**Father Aubrey:** Old Maren sent you, I expect. She's had a hard life. It would be such a shame to make it harder.
 
 **The player's choice:** I saw nothing. / Somebody recut these lines.
 
-**Father Corvin (nothing):** Good. _(He blesses you, and you let him, or you don't.)_
+**Father Aubrey (nothing):** Good. _(He lifts a hand to bless you.)_
 
-**Father Corvin (recut):** Two thousand years of pilgrims' feet. Stone wears. _(He keeps smiling.)_ Go and tell Maren that.
+**Father Aubrey (recut):** Two thousand years of pilgrims' feet. Stone wears. _(He keeps smiling.)_ Go and tell Maren that.
 
 _Back on the temple steps._
 
-**Maren (if you told Corvin you saw nothing):** He came, didn't he. Smiling. _(beat)_ Well. You've got sense. More than I had.
+**Maren (if you told Aubrey you saw nothing):** He came, didn't he. Smiling. _(beat)_ Well. You've got sense. More than I had.
 
-**Maren (if you told Corvin what you saw):** He came, didn't he. And you said it to his face. _(She looks at you a long while.)_ Wait there.
+**Maren (if you told Aubrey what you saw):** He came, didn't he. And you said it to his face. _(She looks at you a long while.)_ Wait there.
 
 _She goes inside and comes back with a bread tin. Inside, wrapped in oilcloth, are forty pages in a neat Temple hand._
 
-**Maren:** The old readings. I copied them the week before they threw me out. Thirty years they've been in my bread tin.
+**Maren:** The old readings. I copied them the week before they threw me out. Twenty years they've been in my bread tin.
 
 **Maren:** I'm too old to be brave on my own. Take them, and send for me when it's time.
 
-**Where it comes back:** in Chapter 10, when the Hierarch calls the Ledger of Shadows Glyphmere's forgery, Maren stands up in the Sun Court with her forty pages, in his own Temple's hand: "Nine days, Your Grace. I've waited thirty years to say it in this room." Without her pages the Hierarch makes the charge stick, and Aldric needs a second duel to be persuaded. Either way, Father Corvin's people find out what she kept; she is turned out of her room, and Tamsin takes her in.
+**Where it comes back:** in Chapter 10, when the Hierarch calls the Ledger of Shadows Glyphmere's forgery, Maren stands up in the Sun Court with her forty pages, in his own Temple's hand: "Nine days, Your Grace. I've waited thirty years to say it in this room." Without her pages the Hierarch makes the charge stick, and Aldric needs a second duel to be persuaded. Either way, Father Aubrey's people find out what she kept; she is turned out of her room, and Bess takes her in.
 
 ### Hale's Orders
 
@@ -366,8 +368,8 @@ same voices. Change any of them and the game follows.
 ### Choices the game adds
 
 - **Pip's Errands:** after "Who's the man in grey?", the choice comes back with **Not now** (so you can walk away without duelling). With Wren beside you, a third answer: **Ask Wren to lift one.**
-- **The Sundial's Scar:** "_He blesses you, and you let him, or you don't._" is a choice: **Let him.** / **Don't.**
-- **Pip's place** (after the note, whatever you did with it), told to Pip: **Hale needs a runner.** (only if Hale still has a post) / **Aldric's stable needs a boy.** / **Tamsin needs someone who can count.** / **Not now**. Pip answers with v3's line.
+- **The Sundial's Scar:** "_He lifts a hand to bless you._" is a choice: **Let him.** / **Don't.**
+- **Pip's place** (after the note, whatever you did with it), told to Pip: **Hale needs a runner.** (only if Hale still has a post) / **Aldric's stable needs a boy.** / **Bess needs someone who can count.** / **Not now**. Pip answers with v3's line.
 - **Not yet** on the swear screen: for the Sergeant and the Captain the scene waits and asks again ("And you'll be the Unsworn. Step aside." / "Still want it?"); for Fen and Pip you can walk away, and they wait for you (Fen opens with "In the Circle, then...", Pip with "And I don't open them...").
 
 ### The wagers, on the swear screen
@@ -408,7 +410,7 @@ People, one line each, with their face and how they stand with you. v3's own lin
 - Old Nell. Said Tam's name once, the way she'd call him in for supper.
 - My Herald. It says what the Covenant gives it to say, and nothing else.
 - Fen. Gives your blessing away now, and calls it a worse business and a better sermon.
-- Father Corvin. A priest of the Sun Temple. Smiles the whole time he's warning you.
+- Father Aubrey. A priest of the Sun Temple. Smiles the whole time he's warning you.
 
 ### Items
 

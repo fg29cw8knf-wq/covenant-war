@@ -86,6 +86,24 @@ Still to Make. Settled lore and choices are in `docs/critic/decisions.md`. By nu
   (`story_duels`). First counts: Tam 7, Nell 9, Bram's lesson 33, the Sergeant 44,
   Fen 34, Pip's runner 21, Hale's stand-in 33 (computer on both sides).
 
+### The critic's third review (3 December, afternoon), and what was fixed straight away
+
+`docs/critic/reviews/2026-12-03-3.md`, on the whole game played after the above
+(`/tmp/playtest/all1`): 41 of review 1's 47 and 13 of review 2's 16 landed in
+full. Its catches that were glitches in what Gary had already said yes to were
+fixed without asking: its 1 (the fox across "The child is owed.": `_on_hunter`
+looks from the hunter's other side when it stands out to its right), 3 (the
+signature's opening read as a capital R: a lead-in and a tall narrow loop now),
+11 (four notes still came mid-scene: Tam's letter, Corin's button, the Ledger
+note, the writ, now `{"note": ...}` steps or `Cine.note`, said when the talk
+or scene ends; a note held through a scene is said before the player's next tap,
+`World.notes_now()` in `AshfordP1.use`, so the Unsworn note comes back at the
+first thing packed), 17 (the stakes said again on every retry against Dask: an
+event's line that teaches something learned isn't said again), 25 (Pip's duel
+paid the same won or lost: a quest's sworn duel, `wager_<id>`, now decides it),
+26 ("Tap" on a computer: `DuelTutor.said_here`), 28 (the master scripts brought
+up to date). Its other suggestions wait for Gary.
+
 ## Gary's yes to all sixteen of the story critic's suggestions for Bram's duel (3 December, morning)
 
 Gary, 10:24: "yes to all 16 points"; and to the critic's question whether

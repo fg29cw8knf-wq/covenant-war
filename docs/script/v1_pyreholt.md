@@ -26,7 +26,7 @@ Pyreholt is a forge-fortress in a dead volcano that grows nothing and eats very 
 |---|---|---|
 | **Day one** | PY1 · The Ash Road | Across the badlands; the first sight of Pyreholt; the cold Pyre |
 | | PY2 · The Cold Waystone | Kaela and the Ashborn exiles. **Duel 1: Kaela** (Open Hand) |
-| | PY3 · The Cinder Gate | The city opens: the forges, the Bread Stair, the Slag, Tamsin |
+| | PY3 · The Cinder Gate | The city opens: the forges, the Bread Stair, the Slag, Bess |
 | | PY4 · The Moot Roll | Sarn the Tallyman; why the Moot and not the writ |
 | | PY5 · The Warlord's Table | Vorn feeds the city and the player; the war-buyers; his collar and his terms |
 | | PY6 · The wagon, night one | Bram on bread; Wren: "Your price is gone." |
@@ -238,11 +238,11 @@ _The gate in the crater's rim: two iron doors forty feet high, standing open. A 
 
 **Thought:** _(A god's own temple, with a chain across the door.)_
 
-**Tamsin** _(her stall, under the Crucible's wall, the same striped awning as in Solhaven):_ You again. _(She doesn't sound sorry.)_ I follow the money, love, and three days a year the money comes to the Moot.
+**Bess** _(her stall, under the Crucible's wall, the same striped awning as in Solhaven):_ You again. _(She doesn't sound sorry.)_ I follow the money, love, and three days a year the money comes to the Moot.
 
-**Tamsin:** Pyreholt war-Sigils, at Pyreholt prices. I sell them to people who sell them to people who use them, and I sleep fine. _(beat)_ Mostly.
+**Bess:** Pyreholt war-Sigils, at Pyreholt prices. I sell them to people who sell them to people who use them, and I sleep fine. _(beat)_ Mostly.
 
-[GAME] Tamsin sells caches as in Solhaven, from the pools the story has opened, with Pyreholt's Metal and Fire weighted heavier.
+[GAME] Bess sells caches as in Solhaven, from the pools the story has opened, with Pyreholt's Metal and Fire weighted heavier.
 
 **Wren:** I'm going to the Slag. _(The player looks at her.)_ The black market. They keep it in the slag heaps, which is honest of them.
 
@@ -503,13 +503,13 @@ _(This starts The Ember Urn.)_
 
 **Caption:** Noon
 
-[GAME] The Moot stops till the third bell. The city's open, and marked: the Cinder Steps (The Grain Road, at noon), Marda's forge in the Lower Forges (Untested Steel), Dagny at the Crucible's gate (The Ember Urn), Tamsin's stall, the wagon. **Objective:** The semi-finals, at the third bell.
+[GAME] The Moot stops till the third bell. The city's open, and marked: the Cinder Steps (The Grain Road, at noon), Marda's forge in the Lower Forges (Untested Steel), Dagny at the Crucible's gate (The Ember Urn), Bess's stall, the wagon. **Objective:** The semi-finals, at the third bell.
 
 **The forge-hand on the chain-bridge:** You beat Dagny. _(He shrugs.)_ Everyone beats Dagny. She's got six kids.
 
 **The woman on the Bread Stair:** The Ashborn girl won her round. My mam says her father let the whole city starve for his god. _(She looks up at the dark Pyre.)_ Fat lot of good it did him.
 
-**Tamsin:** Two hundred crowns went through the Gallery on your first round, love. None of it was mine.
+**Bess:** Two hundred crowns went through the Gallery on your first round, love. None of it was mine.
 
 ---
 
@@ -1419,7 +1419,7 @@ _Dawn at the Cinder Gate. The Pyre burns over the city and the path to it is ful
 
 **The woman on the Bread Stair:** _(Her token in her fist, her face turned up to the Pyre.)_ Two loaves. _(beat)_ I'd forgotten you could see it from down here.
 
-**Tamsin:** Pyreholt steel's gone dear overnight, love. I'm rich, and nobody's buying.
+**Bess:** Pyreholt steel's gone dear overnight, love. I'm rich, and nobody's buying.
 
 **Garr (if Vorn left):** _(At a forge by the gate, hammer in hand.)_ I walked him to the edge of the badlands. He told me to come back and make something. _(beat)_ A forge that doesn't sell still has to make something.
 
@@ -1449,7 +1449,7 @@ _Dawn at the Cinder Gate. Every forge in the city roaring. Buyers' wagons roll o
 
 **The woman on the Bread Stair:** _(Her token in her fist.)_ He's never once been late. _(She doesn't look up the hill.)_
 
-**Tamsin:** Business as usual, love. Business as usual is the best kind.
+**Bess:** Business as usual, love. Business as usual is the best kind.
 
 **Vorn:** _(At the gate, in his apron, as the wagon reaches it.)_ Come and eat at my Table, any time you're passing. _(beat)_ Bring her, if she'll sit down.
 
@@ -1798,7 +1798,7 @@ Old Smoke, Kaela's Warg, is an Infernal Warg: its own model (still a stand-in in
 - **Pyreholt from the rim:** the caldera city in terraces of black stone, chimneys and chain-bridges, a hundred furnace-mouths, the Pyre on its crag (cold, then lit).
 - **The Cold Waystone and the Ashborn camp:** a standing stone carved with worn flames, a clean Circle cut at its foot with Pyrrhane's crown of flame round the rim; red tents and cookfires; the Ashborn banner (an open hand in flame) upside down, and in branch A the right way up.
 - **The Cinder Gate:** two forty-foot iron doors, a toll-house, buyers' wagons with crate seals (an anvil over a white wolf; over a ship).
-- **The city:** the Lower Forges and chain-bridges; the Bread Stair up to the granary, with its queue; the Bread Board (a slate, four versions of its chalk); the Slag; Tamsin's stall; the Pyre path with its chain and painted sign; Ember Lane and Sarn's cottage with the great pot; Marda's forge with a proving-Circle cut in the floor (Hethrin's marks).
+- **The city:** the Lower Forges and chain-bridges; the Bread Stair up to the granary, with its queue; the Bread Board (a slate, four versions of its chalk); the Slag; Bess's stall; the Pyre path with its chain and painted sign; Ember Lane and Sarn's cottage with the great pot; Marda's forge with a proving-Circle cut in the floor (Hethrin's marks).
 - **The Crucible:** a small crater arena, stands cut into its walls, heat vents, the Buyers' Gallery behind glass; the Circle in four states: under raked black sand; swept back to show Pyrrhane's flames with Vexa's serpent-and-censer cut across them; glowing up through the sand at dawn; cut clean back to Pyrrhane's. The Clanstone by the gate, ASHBORN with a flame cut through it sideways. The Ember Urn (an iron pot of coals on a stand, eight stamped iron tokens).
 - **The Anvil Hall:** a forge-hall the length of a street, a fire-trench down the middle, long tables and iron bowls, Vorn's working forge at the head, and the Anvil, a duelling Circle of black iron set into the floor.
 - **The Pyre:** a roofless temple of black stone round a house-sized brazier; the coal-walk; Odra's bellows; cold and banked, then a forty-foot column of fire.

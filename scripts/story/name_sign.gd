@@ -29,8 +29,10 @@ const BOX := Vector2(4.14, 1.5)
 ## name was shown it's this: written on the Last Page as it's held, and the
 ## page in his hand at first light (ink(), held()). NAME_WAS: the "Bram" it
 ## was (30 November).
-const NAME := [Vector2(0.260, 0.34), Vector2(0.420, 0.86), Vector2(0.560, 1.30), Vector2(0.760, 1.40), Vector2(0.860, 1.16),
-	Vector2(0.700, 0.84), Vector2(0.480, 0.64), Vector2(0.440, 0.50), Vector2(0.700, 0.58), Vector2(0.920, 0.80),
+## (3 December, the critic's third review: the opening used to read as a capital
+## R, "Rner" half written, and a player called Rowan might read his own name
+## in it: now a lead-in and a tall narrow loop, a flourish and no letter)
+const NAME := [Vector2(0.200, 0.46), Vector2(0.360, 0.58), Vector2(0.500, 0.98), Vector2(0.580, 1.30), Vector2(0.640, 1.40), Vector2(0.680, 1.30), Vector2(0.620, 0.98), Vector2(0.540, 0.60), Vector2(0.600, 0.48), Vector2(0.760, 0.60), Vector2(0.920, 0.80),
 	Vector2(1.000, 0.60), Vector2(1.050, 0.44), Vector2(1.120, 0.62), Vector2(1.200, 0.72), Vector2(1.280, 0.62),
 	Vector2(1.300, 0.44), Vector2(1.380, 0.50), Vector2(1.480, 0.70), Vector2(1.420, 0.78), Vector2(1.360, 0.66),
 	Vector2(1.460, 0.48), Vector2(1.560, 0.42), Vector2(1.660, 0.58), Vector2(1.740, 0.66), Vector2(1.800, 0.54),
