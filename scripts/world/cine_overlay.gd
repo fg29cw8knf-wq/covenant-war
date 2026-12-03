@@ -426,11 +426,13 @@ func fade(to_alpha: float, secs := 0.8) -> void:
 ## line itself (line_rect) or the interact key still moves it on, and the
 ## walk has the rest of the screen: whoever plays under it sends taps on the
 ## line here (tap()).)
-func say(who: String, text: String, hold := -1.0, timed := false, catch := true) -> void:
+func say(who: String, text: String, hold := -1.0, timed := false, catch := true, voiced := -1) -> void:
 	if _pass_out != null:
 		_pass_out.kill()   # (a say_over's line going out as this one comes)
 		_pass_out = null
-	PlayRecord.note("subtitle", who, text, {"voiced": true} if hold > 0.0 else {})
+	# (`voiced` 1 or 0 when the caller knows: a timed line isn't always a
+	# recording; -1, a hold means one. For the play-through's record only.)
+	PlayRecord.note("subtitle", who, text, {"voiced": true} if (voiced == 1 or (voiced < 0 and hold > 0.0)) else {})
 	_who.text = who.to_upper()
 	_who.visible = who != ""
 	_line.text = "[center]%s[/center]" % (text if who != "" else "[i]%s[/i]" % text)
@@ -440,6 +442,7 @@ func say(who: String, text: String, hold := -1.0, timed := false, catch := true)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_line, "modulate:a", 1.0, 0.25)
 	tw.tween_property(_who, "modulate:a", 1.0, 0.25)
+	_line_in = tw
 	_waiting = true
 	_shown_at = Time.get_ticks_msec()
 	_catch.mouse_filter = Control.MOUSE_FILTER_STOP if catch else Control.MOUSE_FILTER_IGNORE
@@ -476,8 +479,11 @@ var passing := false
 var _pass_no := 0
 var _pass_out: Tween
 
-func say_over(who: String, text: String, secs: float) -> void:
-	PlayRecord.note("subtitle", who, text, {"over_play": true})
+func say_over(who: String, text: String, secs: float, voiced := false) -> void:
+	# (`voiced`: the caller is playing its recording; for the play-through's
+	# record only, 3 December: the White Sky's voiced lines over play were
+	# written down as if they had none)
+	PlayRecord.note("subtitle", who, text, {"over_play": true, "voiced": true} if voiced else {"over_play": true})
 	if _pass_out != null:
 		_pass_out.kill()
 		_pass_out = null
@@ -491,6 +497,7 @@ func say_over(who: String, text: String, secs: float) -> void:
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_line, "modulate:a", 1.0, 0.25)
 	tw.tween_property(_who, "modulate:a", 1.0, 0.25)
+	_line_in = tw
 	_line_no += 1
 	var this_line := _line_no
 	_pass_no = this_line
@@ -530,7 +537,17 @@ func _place_line() -> void:
 	_who.offset_top = _who.offset_bottom - 44.0 * SafeArea.ui_scale()
 
 
+## (3 December, the playtest's stills of Bram's duel: "Get back from him."
+## tapped on within a quarter of a second of coming up stayed on the screen
+## for eight seconds, over the pack's whole turn and onto his knee: its fade
+## in was still running, and brought it back after it was taken down.) The
+## line's fade in, stopped when the line goes.
+var _line_in: Tween
+
 func _hide_line() -> void:
+	if _line_in != null and _line_in.is_valid():
+		_line_in.kill()
+	_line_in = null
 	_line.modulate.a = 0.0
 	_who.modulate.a = 0.0
 	_hint.modulate.a = 0.0

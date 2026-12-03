@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 625 lines, 37 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-02 (ab9e03f); run it again after the words change.
+Every line the game speaks, in the order it's played: 625 lines, 40 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-03 (02ddbc8); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves: say "you", or leave that line out. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -1098,16 +1098,16 @@ Every line the game speaks, in the order it's played: 625 lines, 37 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0623 | Bram | Hour. Stand. | `9c753499` |
+| 0623 | Bram | Hour. Stand. *(recorded already)* | `9c753499` |
 
 ### The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; then "Hold them off.") (2 December)
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0624 | Bram | Serpent. Stand. | `cc72a1bf` |
+| 0624 | Bram | Serpent. Stand. *(recorded already)* | `cc72a1bf` |
 
 ### The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth; then "Get back from him.") (2 December)
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0625 | Bram | Break it. | `d3553f27` |
+| 0625 | Bram | Break it. *(recorded already)* | `d3553f27` |

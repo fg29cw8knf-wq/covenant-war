@@ -168,6 +168,11 @@ const SHOUT_HOUR := "Hour. Stand."
 const SHOUT_SERPENT := "Serpent. Stand."
 const SHOUT_ATTACK := "Break it."
 const SHOUT_SECS := 1.0
+## (3 December, the playtest's stills: at 0.1 s his call's subtitle came up
+## over his hand as it went, the card just played still rising off it and the
+## instruction still fading. His hand is off the picture in 0.4 s, the card
+## gone in 0.32 (_play_hand): the call as it goes.)
+const SHOUT_AT := 0.3
 var calls_said: Array = []
 ## (15 November, Gary's yes to 16, 17 and 18; he'd asked "is it worth adding
 ## dialogue during the duel to make it more action and story led?") His
@@ -838,7 +843,7 @@ func _say_passing(line: Dictionary, brisk := false) -> float:
 	if brisk:
 		read = (1.2 + text.length() * 0.045) / speed   # (a word in a fight: as the moves' lines, _move_line)
 	_mouth(who, secs, text)
-	await _ov.say_over(nm, text, secs if secs > 0.0 else read)
+	await _ov.say_over(nm, text, secs if secs > 0.0 else read, secs > 0.0)
 	_mouth(who, 0.0, "")
 	return maxf(secs, 0.0)
 
@@ -5200,7 +5205,7 @@ func _hunter_claims() -> void:
 		var text := CLAIM_SAY
 		var secs := VoiceLines.play(host, CLAIM_WHO, text)
 		claim_voice = secs
-		await _ov.say("", text, secs if secs > 0.0 else CLAIM_MIN, true)
+		await _ov.say("", text, secs if secs > 0.0 else CLAIM_MIN, true, true, 1 if secs > 0.0 else 0)
 		if secs > 0.0:
 			VoiceLines.stop(host)
 			if not _skipping:
@@ -5778,7 +5783,7 @@ func _move_line(gate: String) -> void:
 			shout = SHOUT_ATTACK
 	if shout != "":
 		lines.push_front({"who": "bram", "say": shout, "shout": true})
-		first = 0.1
+		first = SHOUT_AT
 	if gate == WhiteSkyDuel.PLAY_GATES[-1]:
 		# (15 November) at the Last Page he has a word for the hunter
 		# first, as he comes up off his knee; the move's own line is said
@@ -5803,7 +5808,7 @@ func _move_line(gate: String) -> void:
 			if secs <= 0.0:
 				hold = SHOUT_SECS
 		_mouth(who, secs, text)
-		await _ov.say(nm, text, hold, true)
+		await _ov.say(nm, text, hold, true, true, 1 if secs > 0.0 else 0)
 		_mouth(who, 0.0, "")
 		if secs > 0.0:
 			VoiceLines.stop(host)

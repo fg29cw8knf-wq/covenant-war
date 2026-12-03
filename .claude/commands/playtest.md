@@ -31,6 +31,12 @@ changed duel tested to its win-rate band.
    session (a repo attached mid-session doesn't load it), run a
    general-purpose agent told to read `.claude/agents/story-critic.md` and
    follow it as its instructions: the same critic.
+   When Gary asks how something looks (3 December: "does the battle look
+   ok"), the headless run has no pictures: draw stills of that part first
+   (Forward+ on lavapipe, its test's `keys` mode; Bram's duel:
+   `white_sky_test -- <dir> 2.0 duel keys`, about an hour here), put them in
+   `<run>/runs/<part>/`, look at them yourself for glitches (fix those, as
+   in 3), and tell the critic where they are and what's already fixed.
 5. **Tell Gary.** In plain words: what the bot found and what was fixed; then
    the critic's verdict, the panel's scores and its numbered suggestions
    (he answers "1 yes 2 no..."). Nothing the critic suggests is built until

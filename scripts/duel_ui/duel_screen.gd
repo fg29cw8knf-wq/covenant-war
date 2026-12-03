@@ -3922,7 +3922,15 @@ func fx_call(t: DuelTotem) -> void:
 	var hero := _cine() and not hidden and t.tier() >= HERO_TIER
 	if field != null:
 		field.cam_focus(_foot3(t), 0.3, 0.4 / speed)
-	await _fly_card("" if hidden else t.id(), from, foot - Vector2(0, 30), 0.3 / speed)
+	if _filmed():
+		# (3 December, the playtest's stills of Bram's duel: a film's hand is
+		# its own, paintings with no words or numbers (WhiteSky._show_hand), and
+		# its card goes up off it; this one, the whole card face with its
+		# numbers, flew down onto the snow under it, squashed flat and a
+		# screen wide in the low shot. The beat kept, the card not.)
+		await pause(0.3)
+	else:
+		await _fly_card("" if hidden else t.id(), from, foot - Vector2(0, 30), 0.3 / speed)
 	sfx.play("call_totem")
 	if not hidden:
 		_cry(t, "call", CRY_AFTER_CALL)   # (as it stands up out of the light)

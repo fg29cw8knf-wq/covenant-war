@@ -18,6 +18,51 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's four sounds of 3 December, and what the playtest's stills of Bram's duel found
+
+Gary sent, with "do the playtest just up to the attic ... does the battle look
+ok": Bram's three calls in his duel (0623, 0624, 0625, on Still to Make since
+2 December) and the hero's gasp as he wakes (`hero_gasp`).
+
+- **The calls** (`tools/vo_master.py --lines`, each take heard word by word
+  first by Whisper): his 0623 said "Hour" twice ("Hour... Hour... Stand."):
+  the first is cut out in the silence before the second (at 1.37 s of his
+  take), so the line keeps his own pause before "Stand". The two "Stand"
+  takes came in loud and peaky: levelled by integrated loudness they lost 6 dB
+  to the limiter over the whole word, so they're levelled by hand instead
+  (+3.5 dB and +4.0 dB, at most 3.7 dB off the top of the shout), which puts
+  the three calls' loudest moments within 2 dB of each other (momentary
+  loudness -16.2, -15.5 and -14.5 LUFS). 0625 is as `vo_master` made it.
+  His untouched takes: `assets/audio/source/vo/0623.mp3` to `0625.mp3`.
+- **The gasp** (`tools/sfx_master.py`): 4.3 s once trimmed; the sharp breath
+  0.2 s in, then a shaky breath out about 2.7 s later, under his heaving
+  chest. `AshfordP1.JOLT_GASP` plays it as before (`mark_wake_test`: "the gasp
+  1 time(s) (hero_gasp there: true)").
+- **Imported without the editor's whole import** (none here; the Mac build's
+  imports are borrowed): the five new files imported in a small project of
+  their own at the same `res://` paths, and their `.import` files and imported
+  files copied in.
+
+Glitches found in the stills of Bram's duel (drawn in Forward+ on lavapipe,
+`white_sky_test -- <dir> 2.0 duel keys`), all fixed:
+
+- **The whole card, numbers and all, flew down onto the snow** as each Totem
+  was called: `DuelScreen.fx_call`'s `_fly_card` (a flat card face, squashed,
+  a screen wide in the low shot) under the White Sky's own hand of paintings,
+  which has no words or numbers by Gary's rule. A film (`_filmed()`) keeps the
+  beat and flies no card.
+- **His call came up over his hand as it went**: "Hour. Stand." 0.1 s after
+  the tap, over the card still rising off the hand and the instruction still
+  fading. `WhiteSky.SHOUT_AT` 0.3 s: as the hand goes.
+- **A line tapped on within a quarter of a second stayed up**: its fade in
+  (0.25 s) was still running and brought it back after `_hide_line`. "Get
+  back from him." stayed on for eight seconds, over the pack's whole turn and
+  onto his knee. `CineOverlay._line_in` is stopped when a line goes. (Any
+  quick double tap through the cutscenes' lines did the same.)
+- **The play-through's record** marked the White Sky's voiced lines said
+  over play (`say_over`) as unvoiced, and his calls as voiced when they
+  weren't recorded: `say_over(..., voiced)` and `say(..., voiced)` tell it.
+
 ## Skipping the Prologue once it's been finished (3 December)
 
 Gary's yes to the story critic's Revisit (suggestion 3 of its first
