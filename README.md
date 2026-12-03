@@ -5066,6 +5066,39 @@ camera three quarters round on their left); `tests/clear_debug.tscn --
 <model> [walk] [frames=N]` logs each hand point found inside and the turn
 it gets.
 
+### Gary's "1 yes 2 yes 3 yes" of 2 December, late (his breathing, the sunrise, the walk to the window)
+
+- **1. Breathing hard as he sits holding his neck** (`Figure3D.pant`,
+  `Heave`, `HEAVE`, `pant_now`; `AshfordP1.JOLT_PANT_*`). A modifier of its
+  own clock (a held clip still breathes): each breath in lifts the chest and
+  upper back and raises the shoulders a little (`LeftShoulder` +z,
+  `RightShoulder` -z lift the arm on his rig), the neck easing forward so the
+  face stays put; in quicker than out. 1.25 breaths a second, hard, slowing to
+  0.6 and easing to 0.4 over the hold, gone as he gets up. His neck rises and
+  falls 1.2 cm over his hips (`mark_wake_test` checks it); drawn by
+  `rub_neck_peek ... pant` (a breath in and out, side and front).
+- **2. The sun comes up ahead of him on the walk off** (`WhiteSky._sunrise`,
+  `sunrise`, `SUN_UP` 6.6 degrees, `SUN_DAWN`, `SUN_HAZE`; `sun_up` for the
+  tests). From just under the horizon to clear of the far hills (20 m high,
+  190 m out: about 6 degrees), straight ahead of him, over the walk off and
+  into the black, on the line from where the camera stops to where he'll be,
+  so it stands over him as the picture comes to rest; the sky's own sun disc
+  blooms past the glow's threshold, with a warm halo round it (the sky
+  shader's new `sun_glow`, 0 everywhere else, `SUN_GLOW` here: drawn without
+  it the sun was a small bright spot, easy to miss), the sky warms (`dawn`
+  0.4 to 0.72), the haze with it.
+- **3. Over to the window, the camera with him** (`AshfordP1._to_the_window`,
+  `to_window`, `WIN_SPOT`, `WIN_CAM`, `WIN_LOOK`, `WIN_LENS`, `WIN_PACE`;
+  `at_window`). Up out of bed he walks the two metres to the window (where he
+  stands beside Bram at midnight); the camera goes with him in one move from
+  the bed's shot, on a curve a little out over the room, its eyes on his head
+  and coming round to the window, settling over his right shoulder; he rubs
+  his neck there, and the washbasin's walk is handed over from there (its own
+  camera eases over from this one).
+
+`mark_wake_test` headless at 30 fps with the body check: PASS, nothing found.
+`white_sky_test` headless: PASS (the sun to 6.6 degrees).
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

@@ -974,6 +974,10 @@ func _third_pass(skipped: bool) -> bool:
 					fails.append("on her last line he walked %.1f m and the picture came back %.1f m (wanted 3 and 8 at least)" % [m.off_walked, m.off_back])
 				elif m.off_mark_at.y < 0.2 or m.off_mark_at.y > 0.43 or absf(m.off_mark_at.x - 0.5) > 0.08:
 					fails.append("he wasn't where the mark is left on the black as it came down (%s)" % str(m.off_mark_at))
+				# (2 December, night, Gary's "2 yes": the sun up ahead of him)
+				print("white_sky_test: the sun rose to %.1f degrees over the horizon as he walked off" % rad_to_deg(m.sun_up))
+				if WhiteSky.sunrise and m.sun_up < 0.0:
+					fails.append("the sun didn't come up as he walked off (%.1f degrees)" % rad_to_deg(m.sun_up))
 			# (2 December, Gary's "1 yes 3 yes": the wind kept down under his
 			# music for the quiet after until it fades; the five high notes
 			# once more as his mark answers)

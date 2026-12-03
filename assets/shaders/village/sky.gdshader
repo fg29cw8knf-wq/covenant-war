@@ -16,6 +16,10 @@ uniform float sky_dim : hint_range(0.0, 1.0) = 1.0;
 // 0 = night, 1 = the dawn after the Sigilfall: a low sun in the east, smoke-hazed
 uniform float dawn : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 sun_dir = vec3(0.86, 0.10, -0.50);
+// (2 December, night: the sun coming up ahead of Bram at the end of the Night
+// of the White Sky) a warm halo round the dawn's sun, 0 (none, as it always
+// was) to 1, so the sunrise reads from far off; the disc blooms past the glow
+uniform float sun_glow : hint_range(0.0, 1.5) = 0.0;
 // 0 = night, 1 = full day (Master Script v7: the Prologue's morning and
 // afternoon, before the festival evening): a clear northern-English sky,
 // pale at the horizon, with white clouds and the sun where sun_dir says
@@ -152,6 +156,10 @@ void sky() {
 		dc += vec3(0.9, 0.42, 0.18) * east * exp(-max(h, 0.0) * 6.0) * 0.55;
 		dc += vec3(1.0, 0.72, 0.42) * pow(s, 9.0) * 0.9;
 		dc += vec3(1.0, 0.92, 0.75) * (smoothstep(0.9993, 0.9996, s) * 7.0 + pow(s, 600.0) * 3.0);
+		if (sun_glow > 0.001) {
+			dc += (vec3(1.0, 0.74, 0.44) * pow(s, 28.0) * 1.6 + vec3(1.0, 0.58, 0.32) * pow(s, 5.0) * 0.35
+				+ vec3(1.0, 0.95, 0.85) * pow(s, 160.0) * 2.5) * sun_glow;
+		}
 		if (h > -0.05 && !CUBEPASS) {
 			vec2 cuv = d.xz / (h + 0.12) * 0.55;
 			float cl = fbm(cuv * 1.3 + vec2(TIME * 0.004, 0.0));

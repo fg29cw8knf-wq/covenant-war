@@ -7420,6 +7420,47 @@ func _walk_out() -> void:
 		halo.queue_free()
 
 
+## The sun coming up where he's walking (2 December, night, Gary's "2 yes" to
+## "a soft glow where the sun is coming up, in the direction Bram walks, so it
+## reads as sunrise"). First light had the sun just under the horizon behind
+## the far hills, and the sky a flat pale wash over them in the last picture.
+## Over his walk off and on into the black the sun rises, straight ahead of
+## him, to SUN_UP over the horizon: it clears the hills (about 6 degrees up,
+## 20 m high and 190 m off) and stands over him in the picture, its disc
+## blooming (the sky's own sun, over the glow's threshold), the sky warming
+## round it (the sky's `dawn`, DAWN_K to SUN_DAWN) and the haze with it
+## (SUN_HAZE). `sunrise` false: as it was. `sun_up`: how high it got (rad, the
+## tests').
+static var sunrise := true
+const SUN_UP := 0.115
+const SUN_DAWN := 0.72
+const SUN_HAZE := Color(0.34, 0.26, 0.26)
+## (and its halo, the sky's `sun_glow`: drawn, the sun alone was a small
+## bright spot over the hills, easy to miss)
+const SUN_GLOW := 1.0
+var sun_up := -1.0
+
+func _sunrise(f: Vector3, secs: float) -> void:
+	if not sunrise or _sky == null:
+		return
+	var s0 = _sky.get_shader_parameter("sun_dir")
+	var from: Vector3 = (s0 as Vector3).normalized() if s0 is Vector3 else Vector3(f.x, -0.04, f.z).normalized()
+	var flat := Vector3(f.x, 0.0, f.z).normalized()
+	var to := (flat * cos(SUN_UP) + Vector3.UP * sin(SUN_UP)).normalized()
+	var haze0: Color = _env.fog_light_color if _env != null else SUN_HAZE
+	var tw := create_tween()
+	tw.tween_method(func(u: float) -> void:
+		if _sky == null:
+			return
+		var d := from.slerp(to, u).normalized()
+		_sky.set_shader_parameter("sun_dir", d)
+		_sky.set_shader_parameter("dawn", lerpf(DAWN_K, SUN_DAWN, u))
+		_sky.set_shader_parameter("sun_glow", SUN_GLOW * smoothstep(0.0, 0.6, u))
+		if _env != null:
+			_env.fog_light_color = haze0.lerp(SUN_HAZE, u)
+		sun_up = asin(clampf(d.y, -1.0, 1.0)), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
 ## He walks on, the picture pulling right back (2 December, night, Gary's "have
 ## camera zoom right back as Bram walks off", over OUT_DEBT). From close
 ## behind him (where the push-in left it) the camera goes back and up from
@@ -7512,6 +7553,10 @@ func _walk_off(on: Vector3, halo: MeshInstance3D) -> void:
 	# off he goes
 	_auto = f
 	_auto_on = true
+	# (the sun straight over him as the picture comes to rest: on the line
+	# from where the camera stops to where he'll be)
+	var sun_way := Vector3(him_end.x - end.x, 0.0, him_end.z - end.z)
+	_sunrise(sun_way if sun_way.length() > 0.5 else f, secs)
 	var lens0 := _cam.fov
 	var chest_up := Vector3(0, 1.3, 0)
 	_cam_mode = "drift"   # (the push-in's drift let go of: this one has the camera)

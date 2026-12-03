@@ -42,6 +42,30 @@ func _ready() -> void:
 	add_child(f)
 	f.position = Vector3.ZERO
 	await _frames(6)
+	if args.has("pant"):
+		# (2 December, night: his hard breathing, Figure3D.pant, from his side:
+		# a breath in and a breath out, and from the front)
+		f.pant(1.0, 1.0, 0.01)
+		var nk := f.bone_pos("Neck")
+		var fw := f.facing()
+		var rt := fw.cross(Vector3.UP).normalized()
+		for v in [["side", nk + rt * 1.1 + Vector3(0, -0.1, 0)], ["front", nk + fw * 1.2 + Vector3(0, -0.1, 0)]]:
+			cam.global_position = v[1]
+			cam.look_at(nk + Vector3(0, -0.2, 0), Vector3.UP)
+			cam.fov = 34.0
+			var hm = f._skel.get_node("Heave")
+			for want in [["out", 0.0], ["in", PI]]:
+				hm.phase = float(want[1]) - 1.0 / 30.0 * TAU * hm.rate
+				await _frames(2)
+				hm.phase = float(want[1])
+				hm.rate = 0.0
+				await _frames(2)
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(out.path_join("pant_%s_%s.png" % [v[0], want[0]]))
+				hm.rate = 1.0
+		print("rub_neck_peek: done in ", out)
+		get_tree().quit()
+		return
 	var mi := SealMark.mark_on(f)
 	await _frames(3)
 	var n := mi.global_transform.basis.z.normalized()

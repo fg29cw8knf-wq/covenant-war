@@ -80,6 +80,7 @@ func _ready() -> void:
 	AshfordP1.jolted = 0
 	AshfordP1.jolt_sat = false
 	AshfordP1.rubbed = 0
+	AshfordP1.at_window = 0
 	AshfordP1.gasped = 0
 	world = World.new().setup("ashford", "green")
 	add_child(world)
@@ -300,6 +301,12 @@ func _process(delta: float) -> void:
 					if _t - _jolt_t > AshfordP1.JOLT_LIE + 2.5:
 						return
 					var hp := fg3.bone_pos("Hips")
+					# (2 December, night: his chest heaving as he sits there)
+					if AshfordP1.jolt_sat and fg3.anim != null and fg3.anim.speed_scale == 0.0:
+						var ch := fg3.bone_pos("Neck").y - hp.y
+						_chest_lo = minf(_chest_lo, ch)
+						_chest_hi = maxf(_chest_hi, ch)
+						_pant_most = maxf(_pant_most, fg3.pant_now())
 					if _hips_last != Vector3.INF:
 						_hips_jump = maxf(_hips_jump, hp.distance_to(_hips_last))
 					_hips_last = hp
@@ -321,6 +328,9 @@ func _process(delta: float) -> void:
 
 
 var _cloth_in := 0
+var _chest_lo := INF
+var _chest_hi := -INF
+var _pant_most := 0.0
 var _hips_last := Vector3.INF
 var _hips_jump := 0.0
 var _cloth_lying := -1
@@ -457,6 +467,12 @@ func _finish() -> void:
 		fails.append("his eyes weren't shut as he lay asleep (lids %.2f)" % _lids_asleep)
 	print("mark_wake_test: the blanket's points inside his body as he came up: %d at most (lying still: %d); by time from the start:%s" % [_cloth_in, _cloth_lying, _cloth_trace])
 	print("mark_wake_test: his hips moved at most %.1f cm in a frame as he started up; stood, he rubbed his neck %d time(s); the gasp %d time(s) (hero_gasp there: %s)" % [_hips_jump * 100.0, AshfordP1.rubbed, AshfordP1.gasped, str(Sfx.has_file(AshfordP1.JOLT_GASP))])
+	print("mark_wake_test: sat holding his neck, he breathed hard at most %.2f; his neck rose and fell %.1f cm over his hips" % [_pant_most, (_chest_hi - _chest_lo) * 100.0 if _chest_hi > -INF else -1.0])
+	if AshfordP1.jolt_wake and (_pant_most < 0.5 or _chest_hi - _chest_lo < 0.008):
+		fails.append("he sat stock still holding his neck (breathing %.2f, his chest moved %.1f cm)" % [_pant_most, (_chest_hi - _chest_lo) * 100.0])
+	print("mark_wake_test: over to the window %d time(s)" % AshfordP1.at_window)
+	if AshfordP1.jolt_wake and AshfordP1.to_window and AshfordP1.at_window != 1:
+		fails.append("he didn't go over to the window once he was up (%d)" % AshfordP1.at_window)
 	if AshfordP1.jolt_wake and AshfordP1.rubbed != 1:
 		fails.append("he didn't rub his neck once he was up (%d)" % AshfordP1.rubbed)
 	if AshfordP1.jolt_wake:

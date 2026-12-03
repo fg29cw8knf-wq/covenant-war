@@ -1598,10 +1598,15 @@ static func _attic(w: World) -> void:
 		await _jolt_awake(w, pf as Figure3D, a, root)
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
-		# a step on from the bed, to where he turns to the window
-		var step0 := w.player.global_position.lerp(side, 0.5)
-		step0.y = (a.bed_side as Vector3).y
-		await Cine.path(w, "player", [step0], RISE_STEP)
+		# (2 December, night, Gary's "3 yes") over to the window, the picture
+		# going with him in one move: _to_the_window
+		if to_window:
+			await _to_the_window(w, a, root)
+		else:
+			# a step on from the bed, to where he turns to the window
+			var step0 := w.player.global_position.lerp(side, 0.5)
+			step0.y = (a.bed_side as Vector3).y
+			await Cine.path(w, "player", [step0], RISE_STEP)
 	elif not whole_shot.is_empty():
 		# (woken on the mark: the first thing he does is put his hand to his
 		# neck, where it was, _hand_to_neck; then from the whole of him the
@@ -2050,6 +2055,13 @@ const JOLT_GASP_AT := 0.12
 const JOLT_GASP_DB := -3.0
 static var gasped := 0
 const JOLT_KNEES := 0.04
+## His breathing as he sits there (Figure3D.pant): hard at first, JOLT_PANT_RATE
+## breaths a second, slowing to JOLT_PANT_SLOW and easing to JOLT_PANT_END of
+## hard over the hold, gone over JOLT_PANT_OUT as he gets up.
+const JOLT_PANT_RATE := 1.25
+const JOLT_PANT_SLOW := 0.6
+const JOLT_PANT_END := 0.4
+const JOLT_PANT_OUT := 1.6
 const JOLT_SAT := 1.42
 const JOLT_PACE := 3.6
 const JOLT_BLEND := 0.0
@@ -2152,6 +2164,12 @@ static func _jolt_awake(w: World, fig: Figure3D, a: Dictionary, root: Node3D) ->
 		sat_wait += w.get_process_delta_time()
 	if mi != null and is_instance_valid(mi):
 		elbow_now.call()
+	# (2 December, night, Gary's "1 yes") breathing hard as he sits there, his
+	# chest heaving, the breaths slowing and easing as he comes to himself
+	fig.pant(1.0, JOLT_PANT_RATE, 0.15)
+	w.get_tree().create_timer(0.3, false).timeout.connect(func() -> void:
+		if is_instance_valid(fig):
+			fig.pant(JOLT_PANT_END, JOLT_PANT_SLOW, JOLT_HOLD))
 	await Cine.wait(w, maxf(0.0, JOLT_HAND_UP + JOLT_HOLD - sat_wait))
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
@@ -2168,9 +2186,63 @@ static func _jolt_awake(w: World, fig: Figure3D, a: Dictionary, root: Node3D) ->
 	if is_instance_valid(t):
 		t.queue_free()
 	hold[0] = false
+	# (his breath settling as he gets up)
+	fig.pant(0.0, 0.5, JOLT_PANT_OUT)
 	while not rose[0] and is_instance_valid(w) and w.is_inside_tree():
 		await w.get_tree().process_frame
 	whole_shot = []
+
+
+## Up out of bed, over to the window (2 December, night, Gary's "3 yes" to
+## "when he gets up from the bed, the camera could follow him to the window in
+## one smooth move instead of holding on the bed shot"). He took a step from
+## the bed and turned to the window where he stood, the picture held on the
+## bed. Now he walks the two metres to the window, where he stands beside
+## Bram at midnight (WIN_SPOT, the room's own), and the camera goes with him
+## in one unbroken move from the bed's shot, eased out and in, its eyes on
+## him all the way and settling over his right shoulder on the window and
+## the morning through it (WIN_CAM, WIN_LOOK, WIN_LENS); there he rubs his
+## neck (_rub_neck) and the walk to the washbasin is handed over from there.
+## `to_window` false: the step by the bed, as it was (the tests' before).
+## `at_window`: that he got there (the tests').
+const WIN_SPOT := Vector3(-2.15, 0.0, 0.3)
+const WIN_CAM := Vector3(-1.2, 1.64, -0.32)
+const WIN_LOOK := Vector3(-2.75, 1.42, 0.12)
+const WIN_LENS := 44.0
+const WIN_PACE := 1.05
+static var to_window := true
+static var at_window := 0
+
+static func _to_the_window(w: World, a: Dictionary, root: Node3D) -> void:
+	var spot := root.to_global(WIN_SPOT)
+	spot.y = (a.bed_side as Vector3).y
+	var from: Vector3 = w.player.global_position
+	var dist := Vector2(spot.x - from.x, spot.z - from.z).length()
+	var secs := dist / WIN_PACE + 0.5
+	var token := Cine.take_camera(w)
+	var c0 := w.cam.global_position
+	var l0 := c0 + (-w.cam.global_transform.basis.z) * 2.0
+	var f0 := w.cam.fov
+	var c1 := root.to_global(WIN_CAM)
+	var l1 := root.to_global(WIN_LOOK)
+	# (a little out over the room on the way, so it never passes close by him)
+	var mid := (c0 + c1) * 0.5 + root.global_basis * Vector3(0.0, 0.05, 0.35)
+	w.create_tween().tween_method(func(u: float) -> void:
+		if not Cine.has_camera(w, token) or not is_instance_valid(w.player):
+			return
+		var v := 1.0 - u
+		var pos := c0 * v * v + mid * 2.0 * v * u + c1 * u * u
+		# its eyes on his head as he goes, coming round to the window as he gets there
+		var head := Cine.head(w, "player") + Vector3(0, -0.1, 0)
+		var look := l0.lerp(head, smoothstep(0.0, 0.25, u)).lerp(l1, smoothstep(0.55, 1.0, u))
+		var fwd := (look - pos).normalized()
+		w.cam.global_transform = Transform3D(Basis.looking_at(fwd, Vector3.UP), pos)
+		w.cam.fov = lerpf(f0, WIN_LENS, u)
+		Cine.light_shot(w, look), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await Cine.path(w, "player", [spot], WIN_PACE)
+	Cine.look(w, "player", a.window)
+	at_window += 1
+	await Cine.wait(w, maxf(0.0, secs - dist / WIN_PACE))
 
 
 ## Stood by the bed after waking with a start (2 December, night, Gary's "1

@@ -809,6 +809,81 @@ class Bend:
 			sk.set_bone_pose_rotation(b, Quaternion.IDENTITY.slerp(t[1] as Quaternion, amount) * sk.get_bone_pose_rotation(b))
 
 
+## Breathing hard (2 December, night, Gary's "1 yes": woken with a start in
+## the attic, sat bolt upright with his hand on his burning neck, he was held
+## stock still for a second and a half). Each breath in lifts the chest and
+## draws the upper back up (HEAVE, degrees about each bone's own x at a full
+## breath: the other way from BEND), the neck easing forward so the face
+## stays where it was; out, back down. `amount` 0 (none) to 1 (hard), `rate`
+## breaths a second; its own clock, so a held clip still breathes. After the
+## posture, before the arms reach (a hand on the neck stays on it).
+class Heave:
+	extends SkeletonModifier3D
+	var turns: Array = []   # [bone index, Quaternion at a full breath in]
+	var amount := 0.0
+	var rate := 1.0
+	var phase := 0.0
+
+	func _process_modification_with_delta(delta: float) -> void:
+		var sk := get_skeleton()
+		phase += delta * rate * TAU
+		if sk == null or amount <= 0.001:
+			return
+		# in quicker than out, as a hard breath is: a sine pushed towards its top
+		var s := 0.5 - 0.5 * cos(phase)
+		var k := pow(s, 0.7) * amount
+		for t in turns:
+			var b: int = t[0]
+			sk.set_bone_pose_rotation(b, Quaternion.IDENTITY.slerp(t[1] as Quaternion, k) * sk.get_bone_pose_rotation(b))
+
+
+## (the shoulders up a little with it: about each one's own z, its arm lifting
+## 1.3 cm; read off his rig's rest, where +z on the left and -z on the right
+## lift the arm)
+const HEAVE := {"Spine1": Vector3(-3.0, 0, 0), "Spine2": Vector3(-5.5, 0, 0), "Neck": Vector3(3.5, 0, 0),
+	"LeftShoulder": Vector3(0, 0, 6.0), "RightShoulder": Vector3(0, 0, -6.0)}
+
+## Breathing `amount` hard at `rate` breaths a second, eased there over
+## `secs` (amount 0: breathing as the clip has it again).
+func pant(amount: float, rate := 1.0, secs := 0.4) -> void:
+	if _skel == null:
+		return
+	var hm := _skel.get_node_or_null("Heave") as Heave
+	if hm == null:
+		if amount <= 0.0:
+			return
+		hm = Heave.new()
+		hm.name = "Heave"
+		for bone: String in HEAVE:
+			var i := _skel.find_bone(bone)
+			if i >= 0:
+				var e: Vector3 = HEAVE[bone]
+				hm.turns.append([i, Quaternion.from_euler(Vector3(deg_to_rad(e.x), deg_to_rad(e.y), deg_to_rad(e.z)))])
+		_skel.add_child(hm)
+		var at := hm.get_index()
+		for c in _skel.get_children():
+			if c is TwoBoneIK3D or c.name == "HandTurn" or c.name == "HandsOff" or c.name == "Carry" or c.name == "KeepTargets":
+				at = mini(at, c.get_index())
+		_skel.move_child(hm, at)
+		if _skel.has_node("Posture"):
+			_skel.move_child(_skel.get_node("Posture"), 0)
+	if hm.has_meta("tween"):
+		var old = hm.get_meta("tween")
+		if old is Tween and (old as Tween).is_valid():
+			(old as Tween).kill()
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(hm, "amount", clampf(amount, 0.0, 1.0), maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE)
+	if amount > 0.0:
+		tw.tween_property(hm, "rate", maxf(rate, 0.05), maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE)
+	hm.set_meta("tween", tw)
+
+
+## How hard they're breathing now (0..1).
+func pant_now() -> float:
+	var hm := _skel.get_node_or_null("Heave") as Heave if _skel != null else null
+	return hm.amount if hm != null else 0.0
+
+
 ## Up on the toes (18 November, Gary's yes: Tilly "up on her toes" as the
 ## moth comes out of her card): the hips lifted `lift` (m, in the
 ## skeleton's own space) times `amount`, and each foot pitched down at the
