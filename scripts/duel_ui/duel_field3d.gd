@@ -944,10 +944,13 @@ static func _dress_model(inst: Node3D) -> void:
 ## the camera than where they are, so the model's own glass doesn't hide
 ## them (SAND_SHADER). `hour_sand` false: none.)
 static var hour_sand := true
-const HOUR_NECK_BONE := "bone_5"
+## (3 December, night: Gary's new model, made as clear glass from his own
+## pictures, a 62-joint rig. The waist is held by bone_4, the trunk up into
+## the upper bulb; the old model's was bone_5.)
+const HOUR_NECK_BONE := "bone_4"
 ## the neck from that bone, and the glass's half-width there (model's units)
-const HOUR_NECK := Vector3(0.006, -0.005, -0.024)
-const HOUR_NECK_R := 0.07
+const HOUR_NECK := Vector3(0.011, 0.022, 0.027)
+const HOUR_NECK_R := 0.045
 const SAND_SHADER := """
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, skip_vertex_transform;
@@ -979,14 +982,22 @@ void fragment() {
 ## glass at half: tools/silver_texture.py's notes), at GLOW_E0 rather than
 ## the others' 0.35. On the model's own material (_dress_model's, which every
 ## Hour shares), as _tint_model takes that as its base each frame.
-const HOUR_ROUGH := 0.18
-const GLOW_E0 := {"unspent_hour": 0.85}
+## (3 December, night) Gary's new model is clear glass in his pictures, the
+## sky seen through it; Tripo's file says so (KHR_materials_volume), which
+## Godot doesn't read, so it came in as white porcelain. Now it's drawn
+## see-through (HOUR_ALPHA; a depth pre-pass so its own far side doesn't
+## show through its near side), glossy, and still lit faintly from within.
+const HOUR_ROUGH := 0.08
+const HOUR_ALPHA := 0.5
+const HOUR_SPECULAR := 0.85
+const GLOW_E0 := {"unspent_hour": 0.6}
 
 func _hour_glass(inst: Node3D) -> void:
 	for node in inst.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi.mesh == null:
 			continue
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for i in mi.mesh.get_surface_count():
 			var mat = mi.get_meta("_base_%d" % i) if mi.has_meta("_base_%d" % i) else mi.mesh.surface_get_material(i)
 			if not mat is BaseMaterial3D:
@@ -996,6 +1007,15 @@ func _hour_glass(inst: Node3D) -> void:
 			m2.metallic_texture = null
 			m2.roughness = HOUR_ROUGH
 			m2.roughness_texture = null
+			m2.metallic_specular = HOUR_SPECULAR
+			m2.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+			m2.albedo_color.a = HOUR_ALPHA
+			m2.rim_enabled = true
+			m2.rim = 0.6
+			m2.rim_tint = 0.3
+			# (its wings are single sheets: from in front they were only their
+			# edges and veins, their faces turned away and not drawn)
+			m2.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 
 func _hour_sand(inst: Node3D) -> void:

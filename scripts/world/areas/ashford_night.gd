@@ -545,8 +545,10 @@ const RK_PLAYER_2 := Vector3(-1.0, 0, 0.0)
 const RK_BRAM_2 := Vector3(-1.8, 0, -0.5)
 const RK_RUN_VIA := Vector3(-0.95, 0, 0.9)
 const RK_BRAM_CATCH := Vector3(-0.82, 0, 0.82)
-const PACK_AT := Vector3(-1.33, 0, 0.25)
-const SATCHEL_AT := Vector3(-1.8, 0, 0.25)
+## (3 December, evening: kneeling upright at the bench, their feet reach
+## back 0.7 m; at x -1.33 their toes were 5 cm into the steps' side)
+const PACK_AT := Vector3(-1.45, 0, 0.25)
+const SATCHEL_AT := Vector3(-1.92, 0, 0.25)
 ## Packing: the player on both knees at the bench the satchel's on
 ## (Figure3D.kneel with `both`), leaning to it PACK_LEAN (_pack_satchel: a
 ## hand to each thing). (3 December, evening: on the floor they bent double
@@ -1371,7 +1373,7 @@ const PACK_THINGS := [
 ## camera and its mouth and the player was cut off at the chest; from the
 ## north, end on, the bag was a box and the things were out of the frame.)
 const PACK_CAM := Vector3(-1.0, 0.63, -0.78)
-const PACK_LOOK := Vector3(0.25, 0.2, 0.0)
+const PACK_LOOK := Vector3(0.25, 0.3, 0.0)
 const PACK_LENS := 44.0
 ## The hand to a thing (s), how far over it the hand closes (m), the lift
 ## into the bag (s), how high the thing goes on its way (m), and where the

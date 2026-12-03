@@ -18,6 +18,32 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's glass Unspent Hour (3 December, 22:20)
+
+Gary's remake of the Unspent Hour as clear glass (`UnspentHour_Expanded.glb`,
+Tripo3D: 110,000 vertices, 62 joints, 71 clips), with three pictures of the
+look he wants (`docs/reference/unspent_hour/`: clear glass, a child's face in
+the upper bulb, glass arms, pale veined wings, a little heap of bright sand in
+the lower bulb).
+
+- Readied as the others: `tools/glb_bake_turn.py`, `tools/glb_flatten_rig.py`,
+  `tools/glb_rename_clips.py time_shield=guard`, `tools/split_creature.py`,
+  `tools/glb_compact.py`; imported in the side project and the imports copied
+  in (the `.import` files and their uids kept). A new glow map from its own
+  colours (the glass at about half, the sand's specks and brightest
+  highlights at full). It is no longer silvered: it came white.
+- Drawn as glass in the duel (`DuelField3D._hour_glass`): Tripo marks it as
+  glass (`KHR_materials_volume`), which Godot doesn't read, so it came in as
+  white porcelain. Now see-through (`HOUR_ALPHA` 0.5, a depth pre-pass so its
+  far side doesn't show through its near side), glossy (`HOUR_ROUGH` 0.08,
+  `HOUR_SPECULAR`), a rim of light, both faces drawn (its wings are single
+  sheets: from in front only their edges showed).
+- The starlit sand still runs up through its neck, the wrong way, as its lore
+  has it ("a glass spirit with the sand running the wrong way"), from the
+  heap in the lower bulb: on the new rig's waist bone (`HOUR_NECK_BONE`
+  bone_4, `HOUR_NECK`, `HOUR_NECK_R`). Gary's pictures show it falling; that
+  is his to say.
+
 ## Gary's "Yes to all points - make the counts match - and rename" (3 December, 19:21)
 
 To the critic's third review (`docs/critic/reviews/2026-12-03-3.md`): every
@@ -142,7 +168,7 @@ Still to Make. Settled lore and choices are in `docs/critic/decisions.md`. By nu
 - **40** Mr Pell's note in the critic's words (the record now keeps a note's text).
 - **41** Pip met again before the Trial: "Can't stop. Work."
 - **42** A won side duel pays 5 Shards more than its quest, a lost one 5 fewer.
-- **44** Wren on the wagon roof (0479, to record).
+- **44** Wren on the wagon roof (0476 on the sheet since the evening's renames, to record).
 - **45** Tamsin is Bess, Father Corvin is Father Aubrey, Tobin is Kit (on screen; ids unchanged).
 - **46** The British spelling pass found only draught/realise/all right.
 - **47** `tests/story_duels_test`: Tam's and Nell's games, Bram's lesson and the four
