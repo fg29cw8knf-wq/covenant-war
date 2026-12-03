@@ -3544,6 +3544,9 @@ const CHARGE_HOLD := 1.9
 const CLUTCH_BY := Vector3(0.0, 0.025, -0.025)
 const CLUTCH_HOLD := 1.6
 var charge_on_him := false
+## While his line plays over him, the blow's landing and anything it spills
+## onto him shake the shot rather than cut away from it (_beat_hit, _beat_life).
+var _on_him_until := -1.0
 
 func _charge_shots(to3: Vector3) -> Array:
 	var head := _bram_head()
@@ -3769,12 +3772,9 @@ const HUNTER_BURN_DB := -1.0
 const FIN_OVER := [Vector3(0.4, 6.2, -3.9), Vector3(0.0, 2.2, -1.5), 50.0]
 ## (the tests: that shot was the one used)
 var wide_over := false
-## (3 December, the critic's third review, 4: the first two pulled back half
-## a step and turned a little towards her, so Orlanthe stands whole and the
-## beast breaks in front of her: she was cut by the frame's edge)
 const FIN_WIDE := [
-	[Vector3(10.0, 1.7, -1.7), Vector3(-0.3, 2.5, -3.1), 46.0],
-	[Vector3(-10.0, 1.7, -1.7), Vector3(0.3, 2.5, -3.1), 46.0],
+	[Vector3(8.6, 1.5, -2.2), Vector3(-0.6, 2.9, -5.4), 46.0],
+	[Vector3(-8.6, 1.5, -2.2), Vector3(0.6, 2.9, -5.4), 46.0],
 	[Vector3(9.4, 4.6, 4.6), Vector3(-1.3, 0.9, -4.6), 40.0],
 	[Vector3(-7.6, 3.6, 2.2), Vector3(1.0, 0.9, -4.4), 46.0],
 	[Vector3(3.0, 7.5, 12.0), Vector3(0.0, 0.6, -4.2), 44.0],
@@ -3823,9 +3823,22 @@ static var blow_wide := true
 const BLOW_WIDE_SECS := 1.2
 var blow_wide_taken := false
 
+## The blow's own wides, first (3 December, the critic's third review, 4:
+## "pulled back half a step, so Orlanthe stands whole in the frame and the
+## fox breaks in front of her, not over her"). FIN_WIDE's two from the
+## Circle's flank have Bram's face in them, so the high one from behind his
+## right was the one taken, close on her: she was cut off at the head and
+## the beasts broke across her robe. These are from well behind Bram's
+## shoulder line and out to the side, 14 m off: she stands whole, the pack
+## beyond her to one side, the fox clear of her.
+const BLOW_WIDE := [
+	[Vector3(9.0, 3.5, 10.5), Vector3(1.2, 2.8, -2.5), 42.0],
+	[Vector3(-9.0, 3.5, 10.5), Vector3(-1.2, 2.8, -2.5), 42.0],
+]
+
 ## The wide from the Circle's flank towards which Orlanthe is turned (her
 ## face and the pack across the middle of the picture), or the next of
-## FIN_WIDE that keeps Bram's face out; empty if none.
+## BLOW_WIDE and FIN_WIDE that keeps Bram's face out; empty if none.
 func _flank_wide(f: DuelField3D) -> Array:
 	var towards := 0.0
 	var page0 := f.summon_standing
@@ -3834,11 +3847,12 @@ func _flank_wide(f: DuelField3D) -> Array:
 			var sl = f.slots[1][i]
 			if sl != null and String(sl.card_id) != "" and sl.model != null and is_instance_valid(sl.model) and sl.model.visible:
 				towards += f.foot_world(1, i).x - page0.position.x
-	var order: Array = [0, 1, 2, 3, 4] if towards >= 0.0 else [1, 0, 2, 3, 4]
+	var cands: Array = BLOW_WIDE + FIN_WIDE
+	var order: Array = [0, 1, 2, 3, 4, 5, 6] if towards >= 0.0 else [1, 0, 3, 2, 4, 5, 6]
 	for ci: int in order:
-		if ci >= FIN_WIDE.size():
+		if ci >= cands.size():
 			continue
-		var c: Array = FIN_WIDE[ci]
+		var c: Array = cands[ci]
 		if not _face_seen(c[0], c[1], float(c[2])) and not _in_the_way(c[0]):
 			return c
 	return []
@@ -6783,6 +6797,7 @@ func _on_strike_goes(att: DuelTotem, to3: Vector3, melee: bool) -> void:
 			_take(cs, 0.0, CHARGE_HOLD)
 			_clutch()
 			charge_on_him = true
+			_on_him_until = _t + CHARGE_HOLD
 			_slow(CROSS_SLOW, CROSS_HOLD, CROSS_RAMP)
 			strikes_seen += 1
 			return
@@ -6831,6 +6846,9 @@ func _beat_hit(t: DuelTotem, amount: int, landed := false) -> void:
 	if (amount < BIG_BLOW and not (landed and amount > 0)) or _struck:
 		f.cam_shake(4.5)
 		return
+	if _t < _on_him_until:
+		f.cam_shake(7.0)
+		return
 	_struck = true
 	var land := _body(t)
 	var from := _body(_attacker) if _attacker != null and is_instance_valid(_attacker) and _attacker.owner != t.owner else land - f.ahead_of(t.owner) * 5.0
@@ -6866,6 +6884,9 @@ func _beat_hit(t: DuelTotem, amount: int, landed := false) -> void:
 ## flinches); on the hunter, the hunter close.
 func _beat_life(pi: int, amount: int) -> void:
 	var f := _dir_f
+	if _t < _on_him_until:
+		f.cam_shake(7.0)
+		return
 	var c: Array
 	if pi == 0:
 		var from := _body(_attacker) if _attacker != null and is_instance_valid(_attacker) else _hunter_at
@@ -11127,7 +11148,7 @@ static func _plume_lit(m: StandardMaterial3D, tint: Color, k: float) -> void:
 
 
 ## How much of the plumes shows (1 all; PLUME_HER from Orlanthe's arrival on).
-const PLUME_HER := 0.15
+const PLUME_HER := 0.06
 static var _plume_k := 1.0
 
 func _plume_fade(to: float, secs: float) -> void:

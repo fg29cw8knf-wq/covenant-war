@@ -18,6 +18,70 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "Yes to all points - make the counts match - and rename" (3 December, 19:21)
+
+To the critic's third review (`docs/critic/reviews/2026-12-03-3.md`): every
+suggestion built, the counts made to match, the sound-alike names renamed.
+
+- **Names**: the Ironvault banker Morne is **Caldus Sterne** (his father Aurex
+  Sterne); Glyphmere's Aldrith is **Ulmeth, the Runeweaver**. Morrowen and
+  Aldric stay (both recorded). The Herald's take that named Aldrith
+  (`herald_09`) is cut to "Glyphmere: Magister Tobias Crane." until Gary
+  records it with Ulmeth (voice 0177, on Still to Make). Speaker ids in the
+  voice sheet (`morne`, `tamsin`, `corvin`) are unchanged.
+- **The twenty-twos**: Bram's twenty-two marks, one for every roof; Krell
+  holds notes on twenty-one, every roof but the inn's.
+- **Duel lengths** (the critic's 21): every street and side duel tuned to 15
+  to 20 turns (computer on both sides) by its starting Life (`life` in
+  `SolhavenSide.DECKS`, `life_scale` in `SolhavenDuels`), measured with
+  `tests/story_sim`; Bram's lesson on half Life both sides, and a Life of
+  its own per element for Bram (`Prologue.BRAM_LIFE`, `life_scales`).
+- **Bram's duel** (`scripts/story/white_sky.gd`):
+  - 2: "Get back from him." plays over Bram (`_charge_shots`): close behind
+    his shoulder on the child's side, the loom and the Warg past him; he draws
+    the child in as he says it (`_clutch`), and the blow's landing shakes
+    that shot instead of cutting away from it (`_on_him_until`).
+  - 4: Orlanthe's arrival: the crystals' snow plumes thinned to a breath from
+    her coming (`_plume_fade`, `PLUME_HER`); the seal's rings held down
+    (`SEAL_GREAT_A`, `SEAL_SMALL_A`); the blow has two wides of its own ahead
+    of `FIN_WIDE` (`BLOW_WIDE`): from well behind Bram's shoulder line and out
+    to the side, 14 m off, so she stands whole and the fox breaks clear of
+    her (`FIN_WIDE`'s flank wides always had Bram's face in them, so the
+    close high one was taken). The pages glow less (`PAGE_GLOW` 1.15): at 2.1
+    they burned out to cream cards.
+  - 5: the flying pages are light (`PageSwirl`'s shader): runes, not ruled
+    lines (`_lit_glyph`), see-through, the writing breathing and brightest
+    face-on; the page at first light is an old vellum leaf, mottled, its
+    edges worn ragged, a little bowed (`NameSign._paper`).
+  - 6: the snow lumps on the bundle are taken off at first light
+    (`_first_light`): a skipped night left them there.
+  - 7: the child's mark answers his whisper at the knee: a small warm light
+    by the mark (`MarkAnswer`, `MARK_ANSWER_*`) on its cheek and throat cloth.
+- **That Day finished** (the critic's 13; `scripts/world/areas/ashford_night.gd`,
+  `scripts/world/inn_rooms.gd`):
+  - The packing: a soft-cornered leather satchel (`satchel()`, `_soft_box`,
+    `_flap_mesh`) on a low bench by the steps (`BENCH_H`), the player
+    kneeling upright at it (`PACK_LEAN` 0.4), the camera across the bench at
+    their face (`PACK_CAM`); its flap thrown back towards them; Tam's loaf (Gary's festival loaf,
+    small), a folded shirt, a flint and steel, the white card in a
+    handkerchief. Each is tapped and the player's nearer hand goes to it and
+    lifts it in (`_pack_one`); the card goes in under the coat. The
+    objective counts: "Pack the satchel. (1 of 4)" (a key with a count,
+    `"pack_satchel|1/4"`, `WorldCoach.text_for`). The flap comes down at the end.
+  - The marks: twenty-two ward runes cut into the timber (`_mark_cut_tex`),
+    always there, with their glow over them (`_mark_glow_tex`); a lantern on
+    the cask's head lights the wood (`_hand_lamp`, That Day only). The last
+    pressed, all twenty-two glow together for a breath (`_marks_breathe`).
+    The player's mark is the one level with the lamp, the hand flat to it.
+  - Bram cuts with a knife in his left hand (`_knife`, `_in_hand`); for the
+    choice the two of them kneel turned to each other across the cask and its
+    lamp, a two-shot from the room's side (`TALK_*`), Bram at a peg with his
+    knife (`_whittle`); asked "Will they be all right?", the knife stops
+    (`knife_stopped`).
+  - The cellar's walls and floor laid close: the stone shader's new
+    `mortar_w`, `bump_k`, `ao_min` (defaults as before elsewhere); the
+    trapdoor five boards, two battens and an iron ring (the rug is gone).
+
 ## Gary's "apply all the critics suggestions" (3 December, 11:26)
 
 Every open suggestion of the critic's first review (`docs/critic/reviews/2026-12-03.md`,

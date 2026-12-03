@@ -41,6 +41,14 @@ var every := 10
 var choice := 0
 var mesh_check := true
 var warm_only := false   # dawn: stop once the "Dawn" caption is up (the warm-up checked, a minute's run)
+## (3 December, evening: the critic's third review, 27, stills for its next
+## look) "stills": the game's picture every `every` frames, whatever the part;
+## "stop=<n>": finish after n frames. Two more parts, stills only: "midnight"
+## (the Lantern lit, the white card: the night before ash_marked) and
+## "reckoning" (dusk, Krell, the crowns twenty years ago, the cellar, the
+## tunnel).
+var stills := false
+var stop_frame := 0
 var world: World
 var cam: Camera3D
 var problems: Array = []
@@ -84,14 +92,22 @@ func _ready() -> void:
 			mesh_check = false
 		elif s == "warmonly":
 			warm_only = true
+		elif s == "stills":
+			stills = true
+		elif s.begins_with("stop="):
+			stop_frame = int(s.substr(5))
 	DirAccess.make_dir_recursive_absolute(out)
 	Game.new_game("Rowan", "")
 	Game.settings["first_steps"] = 2
 	for f in ["arrived_ashford", "ash_started", "ash_tam", "ash_tilly", "ash_nell", "ash_ready", "tilly_talked", "ash_evening",
 			"first_deck", "has_lantern_moth", "moth_given", "ash_lantern_duel", "ash_won_lantern", "ash_marked"]:
+		if f == "ash_marked" and part == "midnight":
+			continue
 		Game.set_flag(f)
 	Game.set_flag("p1_stage", "done")
-	Game.set_flag("pro_part", {"bed": "awakening", "dawn": "dawn", "cellar": "that_day"}.get(part, "awakening"))
+	Game.set_flag("pro_part", {"bed": "awakening", "dawn": "dawn", "cellar": "that_day", "reckoning": "reckoning"}.get(part, "awakening"))
+	if part in ["midnight", "reckoning"]:
+		stills = true
 	_start_part = String(Game.flag("pro_part"))
 	world = World.new().setup("ashford", "green")
 	world.story_next.connect(func(_w: String) -> void: _finish())
@@ -173,6 +189,15 @@ func _process(_d: float) -> void:
 		if u is AshfordP1.Use and not u.has_meta("shot_tapped") and not u._done:
 			u.set_meta("shot_tapped", true)
 			_use_later(u)
+	if stills and _frame % every == 0 and not _busy:
+		_mark_still("f%05d_still" % _frame)
+	if stop_frame > 0 and _frame >= stop_frame:
+		_finish()
+		return
+	if part == "midnight":
+		if _frame > 30 and Game.flag("ash_marked"):
+			_finish()
+		return
 	if _frame > 30 and String(Game.flag("pro_part")) != _start_part:
 		_finish()
 		return

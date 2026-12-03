@@ -545,11 +545,15 @@ const RK_PLAYER_2 := Vector3(-1.0, 0, 0.0)
 const RK_BRAM_2 := Vector3(-1.8, 0, -0.5)
 const RK_RUN_VIA := Vector3(-0.95, 0, 0.9)
 const RK_BRAM_CATCH := Vector3(-0.82, 0, 0.82)
-const PACK_AT := Vector3(-1.5, 0, 0.25)
+const PACK_AT := Vector3(-1.33, 0, 0.25)
 const SATCHEL_AT := Vector3(-1.8, 0, 0.25)
-## Packing: the player on both knees over the satchel (Figure3D.kneel with
-## `both`), bent over it PACK_LEAN (_pack_satchel: a hand to each thing).
-const PACK_LEAN := 1.0
+## Packing: the player on both knees at the bench the satchel's on
+## (Figure3D.kneel with `both`), leaning to it PACK_LEAN (_pack_satchel: a
+## hand to each thing). (3 December, evening: on the floor they bent double
+## over it, their face hidden and the things out of reach.)
+const PACK_LEAN := 0.4
+## The bench by the steps (satchel(): under the bag, its top BENCH_H up).
+const BENCH_H := 0.42
 const MARKS_KNEEL := Vector3(-0.17, 0, 0.61)
 ## The player at the last mark (the critic's 19): kneeling on the cask's other
 ## side from Bram, the mark nearest a kneeling shoulder's height there theirs;
@@ -890,10 +894,15 @@ static func that_day(w: World) -> void:
 	# fingers to each (8 November: he reached for the last five cut, a metre
 	# off, through the cask, his arm locked straight at them; 11 November:
 	# his fingers, not his palm laid flat, the note over MARKS_ELBOW_WAY).
+	# (the player's own mark, the last, chosen first and kept out of his:
+	# 3 December, evening, he had taken the one level with the lamp on their
+	# side of the cask, and theirs went up to the one over it)
+	var mine := _mark_nearest(marks, wall + MARK_MINE_AT, [])
 	var press: Array = marks.slice(0, MARKS_PRESSED)
 	var last: MeshInstance3D = marks[marks.size() - 1]   # (pressed after the line)
 	if bf is Figure3D:
 		var easy := _marks_for(bf as Figure3D, marks, r.get("cask") as Node3D)
+		easy.erase(mine)
 		if easy.size() > MARKS_PRESSED:
 			last = easy[0]
 			press = easy.slice(1, 1 + MARKS_PRESSED)
@@ -914,8 +923,11 @@ static func that_day(w: World) -> void:
 	# of their coat. From the south, low, the two of them and the steps'
 	# foot behind.
 	var sat := satchel(v)
-	sat.global_position = r.stairs + SATCHEL_AT
-	sat.rotation = Vector3(0, PI * 0.5, 0)   # (lying across in front of them, its flap towards them)
+	sat.global_position = r.stairs + SATCHEL_AT + Vector3(0, BENCH_H, 0)
+	# (lying across in front of them, its hinge on their side, so the flap
+	# opens towards them and the camera across the bench sees into its mouth;
+	# turned the other way the open flap stood up between them)
+	sat.rotation = Vector3(0, -PI * 0.5, 0)
 	sat.visible = true
 	_flap(w, sat, true, 0.01)
 	var things := _pack_things(v, sat)
@@ -942,12 +954,12 @@ static func that_day(w: World) -> void:
 	# press it themselves, on the cask's other side from him)
 	Cine.look(w, "bram", kneel_at + Vector3(-1, 0, 0))
 	var mine_at := wall + MARK_MINE_KNEEL
-	# (the one between them, over the cask's top, where the wide shot sees it)
-	var mine := _mark_nearest(marks, wall + MARK_MINE_AT, press + [last])
+	# (theirs, chosen before his: by the cask on their side, level with its lamp)
 	Cine.shot(w, wall + MARK_MINE_CAM, wall + MARK_MINE_LOOK, 36.0)
 	await AshfordP1.use(w, mine, "ward_mark", 0.0, Vector3.INF, 0.3)
 	if pf is Figure3D:
-		await Cine.path(w, "player", [pack + Vector3(0.0, 0, -0.35), mine_at], 1.1)
+		# (round the bench's end, not through it)
+		await Cine.path(w, "player", [pack + Vector3(0.0, 0, -0.75), mine_at], 1.1)
 		Cine.look(w, "player", mine_at + Vector3(-1, 0, 0))
 		await Cine.wait(w, 0.3)
 		var fig := pf as Figure3D
@@ -1021,6 +1033,7 @@ static func that_day(w: World) -> void:
 		lamp.visible = false
 	sat.visible = false
 	w.area.call("_stand", w, "bram", 0.01)
+	w.area.call("_stand", w, "player", 0.01)   # (off their knees before dusk)
 	await Cine.caption(w, "Dusk")
 
 
@@ -1343,19 +1356,22 @@ const HAND_LAMP_E := 1.5
 ## buttoned in. The objective counts"). Laid out beside the satchel, in its
 ## own frame (it lies turned a quarter, so its x runs across in front of the
 ## player and its +z is towards them): [name, where].
+## (Beside its two ends, a little out from them: towards the player, +z,
+## they were under the player's knees.)
 const PACK_THINGS := [
-	["bread", Vector3(-0.34, 0.0, 0.02)],
-	["flint", Vector3(-0.24, 0.0, 0.2)],
-	["shirt", Vector3(0.35, 0.0, 0.02)],
-	["card", Vector3(0.22, 0.0, 0.22)],
+	["bread", Vector3(-0.4, 0.0, 0.06)],
+	["flint", Vector3(-0.32, 0.0, -0.17)],
+	["shirt", Vector3(0.4, 0.0, 0.05)],
+	["card", Vector3(0.31, 0.0, -0.17)],
 ]
-## The camera while they pack: from the north, along the bag, a little
-## high: the player on their knees over it side on, the bag's mouth open
-## below their hands with its flap thrown back beyond it, and the things laid
-## out either side of it (from the bag's far side the flap stood up between
-## the camera and its mouth, and the player was cut off at the chest).
-const PACK_CAM := Vector3(0.15, 1.25, -1.25)
-const PACK_LOOK := Vector3(0.2, 0.42, 0.0)
+## The camera while they pack: in front of the player and off to the side
+## (north-west of the bag), a little high: their face as they bend to it,
+## the bag along the frame with its flap thrown back, and the things laid out
+## at its ends. (From the bag's far side the flap stood up between the
+## camera and its mouth and the player was cut off at the chest; from the
+## north, end on, the bag was a box and the things were out of the frame.)
+const PACK_CAM := Vector3(-1.0, 0.63, -0.78)
+const PACK_LOOK := Vector3(0.25, 0.2, 0.0)
 const PACK_LENS := 44.0
 ## The hand to a thing (s), how far over it the hand closes (m), the lift
 ## into the bag (s), how high the thing goes on its way (m), and where the
@@ -1368,7 +1384,7 @@ const PACK_MOUTH := 0.3
 ## The satchel (m): its body's length, height and depth; and its flap,
 ## thrown back over its hinge while it's packed (radians).
 const SAT_SIZE := Vector3(0.36, 0.25, 0.13)
-const FLAP_OPEN := -2.45
+const FLAP_OPEN := -1.75
 static var knife_stopped := false   # (the tests read it)
 
 
@@ -1562,7 +1578,7 @@ static func _flint(n: Node3D) -> void:
 ## edge showing.
 static func _shirt(n: Node3D) -> void:
 	var lin := StandardMaterial3D.new()
-	lin.albedo_color = Color(0.84, 0.8, 0.7)
+	lin.albedo_color = Color(0.64, 0.58, 0.47)
 	lin.roughness = 0.95
 	var under := MeshInstance3D.new()
 	under.mesh = _soft_box(Vector3(0.24, 0.032, 0.17), 0.4)
@@ -1577,7 +1593,7 @@ static func _shirt(n: Node3D) -> void:
 	var collar := MeshInstance3D.new()
 	collar.mesh = _soft_box(Vector3(0.12, 0.012, 0.035), 0.45)
 	var cm := StandardMaterial3D.new()
-	cm.albedo_color = Color(0.74, 0.7, 0.6)
+	cm.albedo_color = Color(0.55, 0.5, 0.41)
 	cm.roughness = 0.95
 	collar.material_override = cm
 	collar.position = Vector3(0.02, 0.058, 0.06)
@@ -1732,6 +1748,28 @@ static func satchel(v: AshfordVillage) -> Node3D:
 	strap.material_override = dark
 	strap.position = Vector3(0, -h * 0.5 - 0.02, d + 0.012)
 	flap.add_child(strap)
+	# the bench it stands on, by the steps: an old plank top on four legs,
+	# along it (it goes with the satchel: That Day only)
+	var bench := Node3D.new()
+	bench.name = "Bench"
+	s.add_child(bench)
+	var bw := StandardMaterial3D.new()
+	bw.albedo_color = Color(0.3, 0.2, 0.12)
+	bw.roughness = 0.85
+	var top := MeshInstance3D.new()
+	top.mesh = _soft_box(Vector3(1.05, 0.05, 0.42), 0.2, 16, 8)
+	top.material_override = bw
+	top.position = Vector3(0, -0.025, 0)
+	bench.add_child(top)
+	for lx in [-0.44, 0.44]:
+		for lz in [-0.15, 0.15]:
+			var leg := MeshInstance3D.new()
+			var lb := BoxMesh.new()
+			lb.size = Vector3(0.05, BENCH_H - 0.05, 0.05)
+			leg.mesh = lb
+			leg.material_override = bw
+			leg.position = Vector3(lx, -0.05 - (BENCH_H - 0.05) * 0.5, lz)
+			bench.add_child(leg)
 	# the shoulder strap's ends, stitched to its sides (the strap itself
 	# lay on the flags in a loop, which read as a red ring on the floor)
 	for sx in [-1.0, 1.0]:
