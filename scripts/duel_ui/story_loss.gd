@@ -98,6 +98,7 @@ static func pick_line() -> int:
 ## A line in the middle of the screen, under who says it; it stays until it's
 ## been read (or `hold` seconds), or a tap.
 func _line(who: String, text: String, who_col: Color, col: Color, font: String, size_px: int, hold: float) -> void:
+	PlayRecord.note("loss line", who, text)
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	box.offset_left = -820

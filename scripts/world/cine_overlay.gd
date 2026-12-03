@@ -427,6 +427,7 @@ func say(who: String, text: String, hold := -1.0, timed := false, catch := true)
 	if _pass_out != null:
 		_pass_out.kill()   # (a say_over's line going out as this one comes)
 		_pass_out = null
+	PlayRecord.note("subtitle", who, text, {"voiced": true} if hold > 0.0 else {})
 	_who.text = who.to_upper()
 	_who.visible = who != ""
 	_line.text = "[center]%s[/center]" % (text if who != "" else "[i]%s[/i]" % text)
@@ -473,6 +474,7 @@ var _pass_no := 0
 var _pass_out: Tween
 
 func say_over(who: String, text: String, secs: float) -> void:
+	PlayRecord.note("subtitle", who, text, {"over_play": true})
 	if _pass_out != null:
 		_pass_out.kill()
 		_pass_out = null
@@ -553,10 +555,14 @@ func choose(options: Array) -> int:
 	_layout.call_deferred()
 	if _choices.get_child_count() > 0:
 		(_choices.get_child(0) as Button).grab_focus.call_deferred()
+	if PlayRecord.on():
+		PlayRecord.note("choice", "", "", {"options": PlayRecord.options(options)})
 	var idx: int = await _chosen
 	_choices.visible = false
 	for c in _choices.get_children():
 		c.queue_free()
+	if PlayRecord.on() and idx >= 0 and idx < options.size():
+		PlayRecord.note("picked", "", PlayRecord.options([options[idx]])[0])
 	return idx
 
 
@@ -568,6 +574,7 @@ func choose(options: Array) -> int:
 ## would know to tap a title). `timed` is kept for callers that pass it and
 ## means the same thing.
 func caption(text: String, sub := "", secs := 2.6, timed := false) -> void:
+	PlayRecord.note("title card", "", text + (" / " + sub if sub != "" else ""))
 	_cap.text = text
 	_cap_sub.text = sub
 	var tw := create_tween().set_parallel(true)
@@ -636,6 +643,7 @@ func ask_name(question: String, default_name: String) -> String:
 		await get_tree().process_frame
 	var n := edit.text.strip_edges()
 	panel.queue_free()
+	PlayRecord.note("name asked", "", question, {"answer": n if n != "" else default_name})
 	return n if n != "" else default_name
 
 
@@ -705,6 +713,8 @@ func choose_deck(heading: String) -> String:
 	while chosen[0] == "":
 		await get_tree().process_frame
 	holder.queue_free()
+	if PlayRecord.on():
+		PlayRecord.note("deck chosen", "", heading, {"answer": str(chosen[0])})
 	return chosen[0]
 
 

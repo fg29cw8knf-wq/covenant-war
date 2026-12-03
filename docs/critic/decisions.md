@@ -1,0 +1,101 @@
+# Gary's settled decisions (for the story critic)
+
+The critic reads this before every review. These are choices Gary has made
+about the game and its story. The critic doesn't re-suggest what's settled
+here as if it were new. Where it believes a settled choice is still hurting
+the game, it may say so once, marked **Revisit** with its reason, so Gary can
+decide again with his eyes open (he has said the story should change "even
+if that means changing what happens" when it would be better).
+
+When Gary turns down a critic's suggestion, add it under "Turned down" with
+the date, so it isn't offered again. When he says yes, it goes into the
+game and the script, and the line here can go.
+
+## The game
+
+- Not 18+: no blood or gore anywhere ("blood off", 24 Oct 2026).
+- Yu-Gi-Oh is the model for the gameplay; Life points win; Fate dice.
+- The duel turn is not split into phases (27 Oct 2026: back to one turn).
+- Duels can be longer and deeper as long as they stay fun and never
+  repetitive; the depth ideas are all wanted (Bonds, Stances, Counter Rites
+  and chains, Relics, arena rules and Terrain Rites, the Favour meter, Veiled
+  calls, Tempering, two-stage Ascension, mid-duel Oaths).
+- Win-rate bands (3 Nov 2026): lessons 100%, early story 85-90%, normal
+  70-80%, big moments and bosses 55-65% first try, optional challenges
+  40-60%, PvP 50%.
+- Winning makes magical energy that crystallises into a card; the loser's
+  card is never taken. Duplicates are re-absorbed into upgrades. Cards also
+  come from Shards (wins, daily Sigilfalls, side quests, spare copies, an
+  optional advert), spent by the player from the menu, never too quickly.
+- Every line of text waits for a tap; cutscenes are voiced and a tap skips.
+- Summon videos: a long one the first time, a short one after, with a
+  full / short / none switch.
+- Losing a story duel means trying again; the harsh Covenant rule is an
+  optional hard mode.
+- Tutorials are gated: each instruction must be done before the next, and
+  nothing else can be done meanwhile. The first duel can't be lost.
+- Duel teaching is Bram's memories (2 Nov 2026), not different teachers;
+  any new thing in a duel brings up his memory teaching it.
+- Instructions to the player go in brackets, never in a character's voice.
+- In a conversation the player can ask several questions (the unasked come
+  back after each answer), except when simply asked something with two
+  answers.
+- Attacks are staged in three shots (gathers, crosses, lands) in every
+  duel, with a switch in Options to turn them off.
+- Only Player A matters for now (25 Nov 2026); looks B, C and D come later.
+
+## The story
+
+- Story mode first, then PvP. Story as long and RPG as Final Fantasy:
+  hundreds of gods (many backing another rather than seeking the throne),
+  seven kingdoms, champions who rule kingdoms and can be challenged, quests
+  from gods; part 2 a tournament of champions, part 3 the ascension.
+- To be a true claimant you register with the Sun Court and present
+  something from them at the final duel (24 Oct 2026).
+- Magic leaks into the world constantly and forms Sigils (not once every
+  2,000 years).
+- Pyrrhane, the fire god (the Burning Crown), is male.
+- The hero's mark is on his neck. At the start he mustn't seem to know he's
+  the only one of his kind (unbound).
+- The Night of the White Sky: played as Bram twenty years ago; can't be
+  skipped at all, even after it's been seen (16 Nov 2026). The opening movie
+  plays as a skippable intro every launch, then the title; New Game goes
+  straight to the snow.
+- Bram served Kaethis, the Hand Before (fate and destiny), and fights the
+  hooded figure with high-tier cards only; his Summon is Orlanthe.
+- Bram's debt: the child's death moved into his own name, due when the Age
+  ends, the hooded figure its collector; a moved death that gathers
+  interest, so others near the boy pay too; Bram dies later in a last duel
+  the player plays as Bram.
+- The hooded figure's master is a new god trying to get into Solmaris's
+  good graces (name proposed: Vharos, the Upturned Crown; not yet agreed).
+- Morrowen's last line in the White Sky: "...and this debt came due."
+- "But a borrowed death is never paid in full. It gathers interest." is said
+  over Tam's fall on Lantern Night, not at the end of the memory.
+- In the White Sky: no paper on the ground; the card Bram summoned with
+  turns into the page with his name in his hand and he puts it away; the
+  card the baby catches stays in the baby's hand as Bram walks away; the
+  hooded figure is seen as Bram walks away; the Last Page is signed by
+  press and hold.
+- Ashford burns at midnight when the sky breaks open (Gary's own film).
+- In the taproom: the porridge can be eaten; no bench in front of the inn's
+  fireplace; the open doorways stop the player with a message; prices on
+  the wall in plain words.
+- The game's story films are Gary's own (the opening; the Prologue's films
+  he is making).
+
+## Turned down (don't offer again)
+
+- Orlanthe's Summon cut-out and sky scene; three short films for the three
+  taps in Bram's duel (18 Nov 2026).
+- The page going into Bram's coat seen over his shoulder for longer (2 Dec
+  2026, "2 no").
+- The snow settling with the music as it fades (2 Dec 2026, not taken).
+- The signed page kept in a chest twenty years on (1 Dec 2026, not taken).
+- Snow on Bram's coat; a cutaway of Tilly (2 Nov 2026, not taken).
+
+## Waiting on Gary
+
+- Old Bram's walk (a new walking clip, if the hands don't settle it).
+- The attic waking's length (8.7 s before he starts to get up).
+- The hooded figure's god's name; whether Solmaris knows.

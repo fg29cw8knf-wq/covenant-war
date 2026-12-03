@@ -9367,6 +9367,75 @@ xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolu
 #   mercy_swore fen_won fen_lost resume pip_aldric pip_lost pip_wren scar_told scar_nothing hale_won hale_lost hale_stood noon ledger)
 ```
 
+## The playtest bot and the story critic (3 December)
+
+Gary, 2 December, late: asked whether an AI tester (Aura Autopilot) could find
+bugs better than Claude, then "do the bot"; and "i also want you to create a
+bot who has all the knowledge about these types of games and stories and every
+playthrough i want it to look at what is working in the story whats not
+working - if the game is perfect to them or what would of made that part of
+the game/story better", and "proficient in script so it knows if the dialogue
+works or if different dialogue would work much better".
+
+**The bot** (`tools/playtest_bot.py`) plays the whole game in story order, one
+Godot run a part (a crash or a hang in one loses nothing else): the opening,
+the White Sky, the waking, the Prologue's day, the Lantern Duel on the duel
+screen, the evening's order, Lantern Night, the Thornwood, Dask's duel,
+Chapter 1, its duels, the side stories, the Veyl dawn, the story films, the
+controls, duels with random taps, and the early duels' win rates against
+Gary's bands (`--list` for the names). Each part is the play-through test
+that already knows it, with the mischief round where the walk is the
+player's and the glitch watch (QA) over the films. It writes, in `--out`
+(default `/tmp/playtest/<date>`):
+
+- `report.md`: what went wrong, part by part, worst first: the tests' own
+  failures, every script error (once each, with a count and where), parts
+  that got stuck (and the last thing the player was shown there), the glitch
+  watch's flags, the mischief round, the win rates against their bands.
+- `playthrough.md`: the game as the player was shown it, every line,
+  subtitle, title card, choice and answer, objective, hint, letter, talk,
+  film and duel, in order, with game time. The critic's reading copy.
+- `logs/<part>.txt` and `record/<part>.jsonl`.
+
+```sh
+python3 tools/playtest_bot.py --out /tmp/playtest/run          # the whole game: about half an hour here
+python3 tools/playtest_bot.py --only white_sky,prologue_day    # some parts
+python3 tools/playtest_bot.py --quick                          # no mischief, no sims, no random taps
+python3 tools/playtest_bot.py --godot "/Applications/Godot.app/Contents/MacOS/Godot"   # on a Mac
+```
+
+**The recorder** (`scripts/game/play_record.gd`, `PlayRecord`) is what writes
+the play-through down: off unless `COVENANT_RECORD=<file>` is in the
+environment (the bot sets it; `COVENANT_RECORD_FPS` gives game time with
+`--fixed-fps`). Its calls are in the dialogue box (lines, passing remarks,
+choices and the answer), the film overlay (subtitles, title cards, choices,
+the name and the deck chosen), the HUD (objectives, hints, toasts, place
+names, cards given, the player free to move), the duel tutor (Bram's lessons),
+the duel screen (rivals' remarks), the loss screen, letters, the notice,
+and World (talks, cutscenes starting and ending, every duel and how it
+ended). With recording off each is one check and nothing else. **A
+`class_name` added since the Mac build** (PlayRecord is one) must be put in
+`.godot/global_script_class_cache.cfg` by hand when running on the Mac build's
+imports, or every script that names it fails to compile. Anything new that
+shows the player words should call `PlayRecord.note(kind, who, text)`.
+
+**The critic** (`.claude/agents/story-critic.md`) is a Claude agent that
+reads a run's `playthrough.md` and judges every part of the story, the duels
+and the dialogue as a panel of five (a newcomer to card games, a Yu-Gi-Oh
+veteran, a Final Fantasy story fan, a games reviewer and a script editor):
+what works, what doesn't, whether it's perfect to each, what would have made
+it better, and a table of lines that don't work with better ones written out
+in full for ElevenLabs. Its standard is `docs/critic/knowledge.md` (the
+genre, story and script craft, teaching, duels, Gary's goals and rules);
+`docs/critic/decisions.md` holds what Gary has settled or turned down, so it
+isn't offered again (add to "Turned down" whenever he says no). Its reviews
+go in `docs/critic/reviews/`, suggestions numbered for "1 yes 2 no".
+
+`/playtest` (`.claude/commands/playtest.md`) does the lot: the bot, the
+glitches it finds fixed (Gary's standing rule), the critic, and the summary
+for Gary. (`.claude/` was ignored whole for worktrees; `.gitignore` now keeps
+`agents/` and `commands/`.)
+
 ## Running the tests
 
 ```sh

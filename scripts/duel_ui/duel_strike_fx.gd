@@ -857,15 +857,17 @@ static func fissure(f: DuelField3D, a: Vector3, b: Vector3, col: Color, stone: C
 	var dust := Color(stone.lightened(0.25), 0.6)
 	for i in n:
 		var p := from.lerp(to, float(i + 1) / float(n + 1))
-		var tree := f.get_tree()
-		tree.create_timer(step * i).timeout.connect(func() -> void:
+		# (3 December: a tween on the field, not a timer: a timer's callback held
+		# the field, and a duel ended (a loss, "again") before it fired printed
+		# "Lambda capture at index 0 was freed"; a tween dies with its node)
+		f.create_tween().tween_callback(func() -> void:
 			if not is_instance_valid(f):
 				return
 			for j in 2:
 				var side := d.cross(Vector3.UP).normalized() * randf_range(-0.3, 0.3)
 				_spike(f, p + side, stone, 0.7 + 0.4 * float(i) / n, 0.12 * k, 0.14 / spd)
 			emit(f, p + Vector3(0, 0.05, 0), {"amount": 6, "life": 0.45, "speed": 1.4, "spread": 50.0, "gravity": Vector3(0, -4.0, 0),
-				"tex": "glow", "blend": "mix", "size": 0.32, "cols": [dust], "grow": "grow"}))
+				"tex": "glow", "blend": "mix", "size": 0.32, "cols": [dust], "grow": "grow"})).set_delay(step * i)
 	await f.get_tree().create_timer(step * n).timeout
 	for j in 6:
 		var side2 := Vector3(randf_range(-0.7, 0.7), 0, randf_range(-0.6, 0.6))
@@ -919,9 +921,9 @@ static func impact(f: DuelField3D, st: Dictionary, body: Vector3, big: bool, k: 
 			emit(f, body, {"amount": 10, "life": 0.5, "speed": 1.0, "gravity": Vector3.ZERO, "tex": "glow", "size": 1.0 * s,
 				"cols": [Color(hot, 0.5)], "grow": "grow"})
 			f.floor_wave(foot, col, 2.4 * s, 0.45)
-			f.get_tree().create_timer(0.12).timeout.connect(func() -> void:
+			f.create_tween().tween_callback(func() -> void:
 				if is_instance_valid(f):
-					f.floor_wave(foot, hot, 3.2 * s, 0.55))
+					f.floor_wave(foot, hot, 3.2 * s, 0.55)).set_delay(0.12)   # (a tween: see fissure)
 		"rock_burst":
 			rocks(f, body, Color(0.5, 0.45, 0.38), int(7 * s), 1.0 * s)
 			emit(f, foot + Vector3(0, 0.15, 0), {"amount": 16, "life": 0.9, "speed": [0.6, 1.8], "spread": 70.0, "gravity": Vector3(0, 0.3, 0),
@@ -1344,9 +1346,9 @@ static func landing(f: DuelField3D, at: Vector3, col: Color) -> void:
 		"shape": "ring", "radius": 1.2, "gravity": Vector3(0, 0.4, 0), "damp": [2.0, 4.0], "radial": [6.0, 9.0],
 		"tex": "glow", "blend": "mix", "size": 1.1, "cols": [Color(0.55, 0.5, 0.42, 0.6), Color(0.4, 0.37, 0.32, 0.3)], "grow": "grow"})
 	rocks(f, at + Vector3(0, 0.3, 0), Color(0.42, 0.38, 0.33), int(LAND_STONES * sc), 1.6)
-	f.get_tree().create_timer(LAND_SECOND_WAVE).timeout.connect(func() -> void:
+	f.create_tween().tween_callback(func() -> void:
 		if is_instance_valid(f):
-			f.floor_wave(foot, hot, 11.0, 0.8))
+			f.floor_wave(foot, hot, 11.0, 0.8)).set_delay(LAND_SECOND_WAVE)   # (a tween: see fissure)
 
 
 ## A blow's mark on the striker itself as it lunges (a melee move): its
@@ -1455,12 +1457,12 @@ static func blessing(f: DuelField3D, foot: Vector3, col: Color) -> float:
 static func revival(f: DuelField3D, foot: Vector3, col: Color) -> float:
 	emit(f, foot + Vector3(0, 1.2, 0), {"amount": 40, "life": 0.7, "speed": [0.0, 0.3], "shape": "sphere", "radius": 1.8,
 		"gravity": Vector3.ZERO, "radial": [-10.0, -7.0], "tex": "star", "size": 0.16, "grow": "grow", "cols": [Color(col, 0.3), col.lightened(0.5)]})
-	f.get_tree().create_timer(0.55).timeout.connect(func() -> void:
+	f.create_tween().tween_callback(func() -> void:
 		if not is_instance_valid(f):
 			return
 		f.pillar(foot, col, 5.0, 1.6, 0.9)
 		f.rise(foot, col, 36, 1.2, 1.2)
-		f.flash_sprite(foot + Vector3(0, 1.0, 0), col.lightened(0.4), 2.6, 0.4))
+		f.flash_sprite(foot + Vector3(0, 1.0, 0), col.lightened(0.4), 2.6, 0.4)).set_delay(0.55)   # (a tween: see fissure)
 	return 1.1
 
 
@@ -1554,9 +1556,9 @@ static func ash_storm(f: DuelField3D, foot: Vector3, col: Color) -> float:
 	emit(f, foot + Vector3(0, 3.2, 0), {"amount": 40, "life": 0.9, "dir": Vector3.DOWN, "spread": 15.0, "speed": [2.0, 3.5],
 		"shape": "box", "box": Vector3(0.9, 0.2, 0.7), "gravity": Vector3(0, -2.0, 0), "tex": "glow", "blend": "mix",
 		"size": 0.25, "cols": [Color(0.3, 0.28, 0.26, 0.8), Color(0.2, 0.18, 0.17, 0.5)], "grow": "flat"})
-	f.get_tree().create_timer(0.35).timeout.connect(func() -> void:
+	f.create_tween().tween_callback(func() -> void:
 		if is_instance_valid(f):
-			impact(f, {"impact": "flare", "col": col, "hot": col.lightened(0.5)}, foot + Vector3(0, 0.9, 0), true))
+			impact(f, {"impact": "flare", "col": col, "hot": col.lightened(0.5)}, foot + Vector3(0, 0.9, 0), true)).set_delay(0.35)   # (a tween: see fissure)
 	return 0.9
 
 
@@ -1575,7 +1577,7 @@ static func drain(f: DuelField3D, from_body: Vector3, to: Vector3, col: Color) -
 		glow(m, col, 0.5, 1.8)
 		emit(f, Vector3.ZERO, {"parent": m, "emit_for": 99.0, "amount": 12, "life": 0.35, "speed": 0.2, "gravity": Vector3.ZERO,
 			"size": 0.1, "cols": [col.lightened(0.4), col], "explode": 0.0})
-	f.get_tree().create_timer(0.55).timeout.connect(func() -> void:
+	f.create_tween().tween_callback(func() -> void:
 		if is_instance_valid(f):
-			f.mend(Vector3(to.x, 0.0, to.z), col))
+			f.mend(Vector3(to.x, 0.0, to.z), col)).set_delay(0.55)   # (a tween: see fissure)
 	return 0.8

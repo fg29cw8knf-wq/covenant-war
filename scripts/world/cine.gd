@@ -743,12 +743,19 @@ static func path(w: World, who: String, points: Array, speed := 1.5, gait := "wa
 				continue
 			f.face(to - from, w.cam)
 			var tw := w.create_tween()
+			# (3 December: the walker held by a weak reference, not captured:
+			# someone taken away mid-walk (Cine.despawn, the Reckoning's
+			# hunters) left the lambda printing "Lambda capture at index 0
+			# was freed" every frame to the walk's end; the playtest bot
+			# found twelve on Lantern Night)
+			var wb: WeakRef = weakref(b)
 			tw.tween_method(func(u: float) -> void:
-				if is_instance_valid(b) and b.get_meta("cine_path", 0) == token:
+				var bb = wb.get_ref()
+				if bb != null and (bb as Node3D).get_meta("cine_path", 0) == token:
 					var at := from.lerp(to, u)
 					if follow:
 						at.y = ground(w, at)
-					b.global_position = at, 0.0, 1.0, dist / maxf(speed, 0.1))
+					(bb as Node3D).global_position = at, 0.0, 1.0, dist / maxf(speed, 0.1))
 			await tw.finished
 			if not is_instance_valid(b) or b.get_meta("cine_path", 0) != token:
 				return
@@ -990,9 +997,11 @@ static func _beast_path(w: World, b: Node3D, points: Array, speed: float) -> voi
 		var d := to - from
 		b.rotation.y = atan2(d.x, d.z)
 		var tw := w.create_tween()
+		var wb: WeakRef = weakref(b)   # (not captured: see path())
 		tw.tween_method(func(u: float) -> void:
-			if is_instance_valid(b):
-				b.global_position = from.lerp(to, u), 0.0, 1.0, dist / maxf(speed, 0.1))
+			var bb = wb.get_ref()
+			if bb != null:
+				(bb as Node3D).global_position = from.lerp(to, u), 0.0, 1.0, dist / maxf(speed, 0.1))
 		await tw.finished
 	if ap != null and ap.has_animation("idle"):
 		ap.speed_scale = 1.0

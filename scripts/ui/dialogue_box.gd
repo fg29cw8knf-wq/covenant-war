@@ -143,6 +143,7 @@ func say(speaker: String, portrait: Texture2D, text: String, hold := -1.0) -> vo
 	_bark_n += 1   # a line said over a passing remark replaces it
 	_line_no += 1
 	var this_line := _line_no
+	PlayRecord.note("line", speaker, text, {"voiced": true} if hold > 0.0 else {})
 	if hold > 0.0:
 		get_tree().create_timer(hold, false).timeout.connect(func() -> void:
 			if _waiting and _line_no == this_line:
@@ -191,6 +192,7 @@ var _line_no := 0
 func bark(speaker: String, portrait: Texture2D, text: String) -> void:
 	_bark_n += 1
 	var n := _bark_n
+	PlayRecord.note("passing", speaker, text)
 	visible = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_choices.visible = false
@@ -274,8 +276,12 @@ func choose(options: Array) -> int:
 	_layout.call_deferred()
 	if first != null:
 		first.grab_focus.call_deferred()
+	if PlayRecord.on():
+		PlayRecord.note("choice", _name.text, "", {"options": PlayRecord.options(options)})
 	var idx: int = await _chosen
 	_choices.visible = false
+	if PlayRecord.on() and idx >= 0 and idx < options.size():
+		PlayRecord.note("picked", "", PlayRecord.options([options[idx]])[0])
 	return idx
 
 

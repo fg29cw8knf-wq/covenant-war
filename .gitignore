@@ -9,8 +9,11 @@ build/
 # Python
 __pycache__/
 
-# Claude worktrees
-.claude/
+# Claude worktrees (the playtest bot's story critic and its /playtest command
+# in .claude/agents and .claude/commands are kept)
+.claude/*
+!.claude/agents/
+!.claude/commands/
 build_info.cfg
 
 # The native video player: built libraries, the 4K films and godot-cpp are

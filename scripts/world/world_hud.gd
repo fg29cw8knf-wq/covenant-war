@@ -209,6 +209,8 @@ func talk_showing() -> bool:
 
 
 func set_controls_visible(v: bool) -> void:
+	if v and not pad.visible:
+		PlayRecord.note("free to move", "", _objective.text)
 	pad.visible = v
 	_menu_btn.visible = v
 	_zoom_in.visible = v
@@ -230,6 +232,8 @@ func set_controls_visible(v: bool) -> void:
 ## While the controls are hidden (talking, cutscenes) it waits, and
 ## set_controls_visible shows it again.
 func set_objective(text: String) -> void:
+	if text != _objective.text:
+		PlayRecord.note("objective", "", text if text != "" else "(cleared)")
 	if _objective_tw != null and _objective_tw.is_valid():
 		_objective_tw.kill()
 	_objective.text = text
@@ -255,6 +259,7 @@ func set_way(cam: Camera3D, at: Variant, label := "") -> void:
 
 
 func show_area_title(title: String, subtitle: String) -> void:
+	PlayRecord.note("place", "", title + (" / " + subtitle if subtitle != "" else ""))
 	(_title.get_node("T") as Label).text = title.to_upper()
 	(_title.get_node("S") as Label).text = subtitle
 	var tw := create_tween()
@@ -265,6 +270,8 @@ func show_area_title(title: String, subtitle: String) -> void:
 
 ## A standing instruction for new players; "" hides it.
 func show_hint(text: String) -> void:
+	if text != "" and text != _hint_text:
+		PlayRecord.note("hint", "", text)
 	_hint_text = text
 	if text == "":
 		if _hint.visible:
@@ -287,6 +294,7 @@ func _on_crowns(amount: int, _why: String) -> void:
 
 
 func toast(text: String) -> void:
+	PlayRecord.note("toast", "", text)
 	_toast.text = text
 	var tw := create_tween()
 	tw.tween_property(_toast, "modulate:a", 1.0, 0.25)
@@ -303,6 +311,7 @@ func fade(to_alpha: float, duration: float = 0.45) -> void:
 
 ## A big card reveal ("New Sigil!"); returns when the player taps.
 func show_card_reward(card_id: String) -> void:
+	PlayRecord.note("card given", "", card_id)
 	var overlay := CardReveal.new()
 	overlay.card_id = card_id
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

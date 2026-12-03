@@ -1,0 +1,35 @@
+---
+description: Play The Covenant War through with the playtest bot, fix what it finds, then have the story critic review the play-through
+---
+
+Gary's standing rules for every update apply (README, handovers): fix every
+glitch found without asking him; only Player A matters for now; every new or
+changed duel tested to its win-rate band.
+
+1. **Ready to run.** If `.godot/imported` is missing, don't import from
+   nothing (hours here): unpack the `mac` release's `.pck` into `.godot`
+   (`imported`, `global_script_class_cache.cfg`, `uid_cache.bin`; the pack
+   format is in docs/handover/2026-12-02.md). Any `class_name` added since that
+   build must be added to `.godot/global_script_class_cache.cfg` by hand, or
+   every script that names it fails to compile.
+2. **Play it through.** `python3 tools/playtest_bot.py --out /tmp/playtest/<name>`
+   (the whole game, about an hour here; `--only <parts>` for the parts this
+   update touched, `--list` for the names). It writes `report.md` (what broke)
+   and `playthrough.md` (what the player was shown).
+3. **Fix what it found.** Go through `report.md`, worst first. Fix every real
+   glitch in the game. Where the fault is in the play-through test rather than
+   the game, mend the test and say so. Play the affected parts again until
+   they pass.
+4. **The critic.** Run the `story-critic` agent on the run's folder (give it
+   the path; it reads `playthrough.md` and the report, and writes
+   `docs/critic/reviews/<date>.md`). If that agent isn't listed in the
+   session (a repo attached mid-session doesn't load it), run a
+   general-purpose agent told to read `.claude/agents/story-critic.md` and
+   follow it as its instructions: the same critic.
+5. **Tell Gary.** In plain words: what the bot found and what was fixed; then
+   the critic's verdict, the panel's scores and its numbered suggestions
+   (he answers "1 yes 2 no..."). Nothing the critic suggests is built until
+   he says yes. When he turns one down, add it to `docs/critic/decisions.md`
+   under "Turned down".
+
+$ARGUMENTS

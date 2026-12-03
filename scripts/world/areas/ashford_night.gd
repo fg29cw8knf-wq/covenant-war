@@ -1462,9 +1462,16 @@ static func _krell_arrives(w: World, hunters: Array, KRELL_AT: Vector3, stand: V
 	var line := BAILIFF_LINE
 	for i in hunters.size():
 		var start := Vector3(46.0 + i * 3.0, 0, 10.0 + (i % 3) * 1.2)
+		# (3 December: stood on the road, not at 0: the road's over 3 m up
+		# out there, so their run down it didn't follow the ground and they
+		# ran in a metre under the grass at the green's edge; the playtest
+		# bot's glitch watch found all six)
+		start.y = v.height(start.x, start.z)
 		Cine.spawn(w, hunters[i], "hunter", start, "Bailiff")
 		A.call("_torch", v, Cine.body(w, hunters[i]))
-	Cine.spawn(w, "krell", "krell", Vector3(42.0, 0, 11.0), "Krell")
+	var krell_start := Vector3(42.0, 0, 11.0)
+	krell_start.y = v.height(krell_start.x, krell_start.z)
+	Cine.spawn(w, "krell", "krell", krell_start, "Krell")
 	# (v7: she rides in on her heavy warhorse, Gary's model: up the road at a
 	# canter with her bailiffs, then a walk onto the green, and a halt; she
 	# runs in on foot, as before, when it isn't there)

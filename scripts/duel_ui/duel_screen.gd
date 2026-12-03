@@ -5866,6 +5866,7 @@ func story_bark(event: String) -> void:
 	_barked[event] = true
 	var line := DuelBarks.pick(lines, event)
 	if line != "":
+		PlayRecord.note("duel remark", "", line, {"when": event})
 		_show_bark(line)
 
 

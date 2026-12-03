@@ -21,6 +21,7 @@ var _done := false
 
 
 static func read(parent: Control, text: String) -> void:
+	PlayRecord.note("letter", "", text)
 	var lv := LetterView.new()
 	lv.body = text
 	parent.add_child(lv)

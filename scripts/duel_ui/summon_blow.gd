@@ -89,8 +89,10 @@ static func cast(f: DuelField3D, id: String, el: String, aims: Array, mine: bool
 			f.summon_clip(walk, 1.3 * spd, 0.2)
 		f.summon_move(stand, float(b.lift), CROSS_SECS / spd)
 		f.summon_face(stand + (stand - f.summon_feet()), CROSS_SECS * 0.35 / spd)   # (the way it goes...)
-		f.get_tree().create_timer(CROSS_SECS * 0.55 / spd).timeout.connect(func() -> void:
-			f.summon_face(centre, CROSS_SECS * 0.45 / spd))   # (...then round on them)
+		# (a tween on the field, not a timer, so it dies with the duel: see
+		# DuelStrikeFX.fissure)
+		f.create_tween().tween_callback(func() -> void:
+			f.summon_face(centre, CROSS_SECS * 0.45 / spd)).set_delay(CROSS_SECS * 0.55 / spd)   # (...then round on them)
 		if float(b.lift) > 0.0:
 			f.rise(stand, col, int(30 * DuelField3D.fx_scale()), CROSS_SECS / spd + 0.4, 2.0)
 		wide = aims + [stand, stand + Vector3(0, float(b.lift) + DuelField3D.SUMMON_H, 0)]

@@ -404,6 +404,8 @@ func _show_box(step: Dictionary, footer: String) -> void:
 	var who := String(step.get("who", WHO))
 	# (every line a memory of Bram: his face and the heading; a step with
 	# "who": "" is the game's own words, in brackets, with neither)
+	if PlayRecord.on():
+		PlayRecord.note("duel lesson", who, str(step.get("say", "")), {"footer": footer} if footer != "" else {})
 	who_label.text = HEAD if who == WHO else who.to_upper()
 	who_label.visible = who != ""
 	text_label.text = String(step.get("say", ""))

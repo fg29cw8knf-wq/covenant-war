@@ -63,6 +63,8 @@ var cine := false:         # a cutscene is driving the camera
 	set(v):
 		var was := cine
 		cine = v
+		if was != v:
+			PlayRecord.note("cutscene" if v else "cutscene ends")
 		if was and not v and is_inside_tree():
 			_refresh_markers.call_deferred()
 var _shake := 0.0
@@ -851,6 +853,8 @@ func _talk(n: Dictionary) -> void:
 	n.doll.set_marker("")
 	if String(n.def.get("id", "")) != "":
 		Game.flags["met_" + String(n.def.id)] = true
+	if PlayRecord.on():
+		PlayRecord.note("talk", str(n.def.get("name", n.def.get("id", ""))))
 	await run_steps(n.def.talk, n)
 	hud.dialogue.close()
 	hud.set_controls_visible(true)
@@ -1115,10 +1119,19 @@ func _duel(spec: Dictionary) -> bool:
 		spec = area.duel_spec(spec)
 	await hud.fade(1.0, 0.5)
 	var won := false
+	var foe := ""
+	if PlayRecord.on():
+		var names = spec.get("names", [])
+		if names is Array and (names as Array).size() > 1:
+			foe = str(names[1])
+		var rule = spec.get("rule", spec.get("law", ""))
+		PlayRecord.note("duel", foe, str(spec.get("name", spec.get("id", ""))), {"rule": str(rule.get("name", rule.get("id", ""))) if rule is Dictionary else str(rule)})
+	var t0: float = PlayRecord.now()
 	if duel_handler.is_valid():
 		won = await duel_handler.call(spec)
 	else:
 		won = await _simulate_duel(spec)
+	PlayRecord.note("duel ends", foe, "won" if won else "lost", {"secs": snappedf(PlayRecord.now() - t0, 0.1)})
 	Game.save_game()
 	await hud.fade(0.0, 0.5)
 	return won

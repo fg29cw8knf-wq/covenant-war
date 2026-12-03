@@ -4118,9 +4118,11 @@ func wall_ring(foot: Vector3, ahead: Vector3, el: String) -> float:
 		tw.tween_property(m, "position:y", foot.y - h * 0.5 - 0.05, 0.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		tw.parallel().tween_property(m.material_override, "albedo_color:a", 0.0, 0.5)
 		tw.tween_callback(m.queue_free)
-		get_tree().create_timer(delay + 0.05).timeout.connect(func() -> void:
+		# (a tween on the field, not a timer, so it dies with the duel: see
+		# DuelStrikeFX.fissure)
+		create_tween().tween_callback(func() -> void:
 			if is_instance_valid(m):
-				burst(Vector3(m.position.x, foot.y + 0.05, m.position.z), Color(0.6, 0.52, 0.4), 10, 2.2, 0.5, 0.1, 1.0))
+				burst(Vector3(m.position.x, foot.y + 0.05, m.position.z), Color(0.6, 0.52, 0.4), 10, 2.2, 0.5, 0.1, 1.0)).set_delay(delay + 0.05)
 	cam_shake(0.12)
 	flash_light(foot + Vector3(0, 1.2, 0), DuelFX.light(el) if el != "any" else Color(0.9, 0.8, 0.6), 3.0, 0.6)
 	return 1.4
@@ -4260,9 +4262,9 @@ func rain_sheet(foot: Vector3, col: Color, secs: float) -> float:
 	p.mesh = q
 	p.emitting = true
 	_fx_parent().add_child(p)
-	get_tree().create_timer(secs).timeout.connect(func() -> void:
+	create_tween().tween_callback(func() -> void:   # (dies with the duel: see DuelStrikeFX.fissure)
 		if is_instance_valid(p):
-			p.emitting = false)
+			p.emitting = false).set_delay(secs)
 	get_tree().create_timer(secs + 0.6).timeout.connect(p.queue_free)
 	floor_wave(foot, col, 2.4, secs)
 	return secs + 0.2

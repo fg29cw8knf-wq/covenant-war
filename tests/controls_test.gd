@@ -115,6 +115,13 @@ func check(what: String, ok: bool, why: String = "") -> void:
 func _world() -> void:
 	Game.new_game("Sprout", "emberstorm")
 	Game.set_flag("arrived_ashford")   # no opening flight or welcome: straight to walking about
+	# (3 December, found by the playtest bot: since v7 nobody but Corin
+	# answers until the Lantern Duel is won (Ashford.npcs, `held`), so Ned
+	# never showed the Talk button here and the talking checks all failed:
+	# the test's morning was out of date, not the game. Past the duel, as
+	# the afternoon is, everyone answers.)
+	Game.set_flag("ash_started")
+	Game.set_flag("ash_won_lantern")
 	world = World.new().setup("ashford", "green")
 	# (the game's lines wait for a tap since 23 October; this test is about
 	# the controls, so its few staged lines move on by themselves, as they
@@ -638,6 +645,7 @@ func _title() -> void:
 	var got := [""]
 	title.watch_opening.connect(func() -> void: got[0] = "watch")
 	title.open_lab.connect(func() -> void: got[0] = "lab")
+	title.open_puzzles.connect(func() -> void: got[0] = "riddles")
 	for i in 6:
 		var fo := get_viewport().gui_get_focus_owner()
 		if fo is Button and (fo as Button).text == "Watch the opening":
@@ -646,12 +654,15 @@ func _title() -> void:
 	await press(KEY_ENTER)
 	check("title: the down arrow then Enter", got[0] == "watch")
 	got[0] = ""
+	# (3 December, found by the playtest bot: Bram's Riddles has sat between
+	# the Duel Lab and Watch the opening since 27 October, so up from the
+	# film is the Riddles, not the Lab, as this check still expected)
 	await press(KEY_UP)
 	await press(KEY_SPACE)
-	check("title: the up arrow then Space", got[0] == "lab")
+	check("title: the up arrow then Space", got[0] == "riddles", "got '%s'" % got[0])
 	got[0] = ""
 	await _press(PAD_A)
-	check("title: A presses the button with focus", got[0] == "lab")
+	check("title: A presses the button with focus", got[0] == "riddles", "got '%s'" % got[0])
 	title.queue_free()
 	await frames(3)
 

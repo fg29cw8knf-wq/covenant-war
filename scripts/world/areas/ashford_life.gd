@@ -439,8 +439,35 @@ static func _walk(w: World, id: String, to: Vector3, speed: float, gait := "walk
 		return
 	to.y = Cine.ground(w, to)
 	b.set_meta("life_busy", true)
+	_give_way(w, id, b)
 	await Cine.path(w, id, [to], speed, gait)
 	if is_instance_valid(b):
 		b.remove_meta("life_busy")
 		if then_look != null and is_instance_valid(w):
 			Cine.look(w, id, then_look)
+
+
+## (3 December, found by the playtest bot's mischief round: a child's run went
+## straight through the player, their middles 0.2 m apart. A run is only set
+## off if it doesn't end on the player, but they can step into its way after
+## it starts, and the run moves the child by its place, which nothing stops.)
+## While one of the green's people walks or runs, they stop short and face the
+## player the moment they're about to walk into them, as a child running
+## about would pull up.
+static func _give_way(w: World, id: String, b: Node3D) -> void:
+	var r := KID_BODY_R if id in KIDS else BODY_R
+	var last := b.global_position
+	while is_instance_valid(w) and is_instance_valid(b) and b.has_meta("life_busy"):
+		await w.get_tree().process_frame
+		if not is_instance_valid(w) or not is_instance_valid(b) or not b.has_meta("life_busy"):
+			return
+		var p := b.global_position
+		# where they'll be a few frames on, at the pace they're going
+		var ahead := p + (p - last) * 4.0
+		last = p
+		if _on_player(w, p, r) or _on_player(w, ahead, r):
+			# (stopped where they are, then turned to look, not snapped round)
+			Cine.place(w, id, p)
+			Cine.look(w, id, w.player.global_position)
+			return
+

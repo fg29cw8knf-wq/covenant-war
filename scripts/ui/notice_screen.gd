@@ -81,6 +81,8 @@ func _ready() -> void:
 ## The page's words and its Continue, centred in the safe area.
 func _build_page() -> void:
 	var spec: Dictionary = PAGES[page]
+	if PlayRecord.on():
+		PlayRecord.note("notice", str(spec.get("head", "")), "\n".join(PackedStringArray(spec.get("paras", []))))
 	var col := VBoxContainer.new()
 	col.set_anchors_preset(Control.PRESET_CENTER)
 	col.offset_left = -640
