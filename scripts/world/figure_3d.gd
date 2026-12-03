@@ -217,6 +217,9 @@ var _look_scan := 0.0
 var _look_on := false            # there's something to look at now
 var _look_keep := 0.0            # how much longer it rests on _look_at with nobody talking (s)
 var _glance_t := 0.0             # till their next glance about, standing idle (s)
+var _look_talk := false          # _look_at is someone in their talk (not the hero passing)
+var _body_turn := 0.0            # how far their body is turned to whoever they're talking with (rad)
+var _body_turn_v := 0.0
 var _glance_left := 0.0          # how much longer this one holds (s)
 var _glance_point = null         # where it goes: a Vector3, or a Figure3D's face
 var _head_yaw := 0.0             # the head's turn as drawn (eased: LOOK_SMOOTH)
@@ -2152,7 +2155,8 @@ func _process(delta: float) -> void:
 	_mouth_step(delta)
 	# turn towards where we're facing (easing in, but never faster than a
 	# person turns: a half turn takes a third of a second, not a frame or two)
-	var d := wrapf(_want_yaw - _yaw, -PI, PI)
+	_body_turn_step(delta)
+	var d := wrapf(_want_yaw + _body_turn - _yaw, -PI, PI)
 	_yaw += clampf(d * minf(1.0, delta * TURN_RATE), -delta * MAX_TURN, delta * MAX_TURN)
 	_pivot.rotation = Vector3.ZERO
 	_pivot.position = Vector3.ZERO
@@ -2849,6 +2853,15 @@ const REST_TURN := 22.0
 const REST_LIFT := 0.02
 const REST_PALM := 0.055
 const REST_SECS := 0.6
+const REST_ALONG_LEANT := 0.42
+## (rubbing their hands: RUB_ALONG of the way from the hips to the knees,
+## RUB_UP over their clothes, each palm RUB_GAP out of the middle, sliding
+## RUB_SLIDE either way RUB_HZ times a second)
+const RUB_ALONG := 0.5
+const RUB_UP := 0.035
+const RUB_GAP := 0.016
+const RUB_SLIDE := 0.022
+const RUB_HZ := 1.6
 ## (false: the before)
 static var sit_rest := true
 
@@ -2879,7 +2892,8 @@ func _rest_hand(side: String, w: float) -> void:
 	var thigh_len := _skel.get_bone_global_rest(ul).origin.distance_to(_skel.get_bone_global_rest(lg).origin)
 	# the top of their clothes there (the thigh's map: its forward at rest is
 	# up now, the thigh raised)
-	var ry := -REST_ALONG * thigh_len
+	# (leaning back, the hands come back up the thighs with them)
+	var ry := -lerpf(REST_ALONG, REST_ALONG_LEANT, clampf(float(_sit_k.lean), 0.0, 1.0)) * thigh_len
 	var top := 0.07
 	var maps := _clear_map(_model_name)
 	if maps.size() >= 4:
@@ -2904,6 +2918,27 @@ func _rest_hand(side: String, w: float) -> void:
 	var f_t := (down_thigh * cos(t) - out_t * sin(t)).normalized()
 	var p_t := -up_t
 	p_t = (p_t - f_t * p_t.dot(f_t)).normalized()
+	# rubbing them together: both palms to the middle of the lap, a little
+	# up, facing each other, the fingers forward and up, each sliding along
+	# the other
+	var rub := clampf(float(_sit_k.rub), 0.0, 1.0)
+	if rub > 0.002:
+		var oul := _skel.find_bone(("Right" if side == "left" else "Left") + "UpLeg")
+		var olg := _skel.find_bone(("Right" if side == "left" else "Left") + "Leg")
+		if oul >= 0 and olg >= 0:
+			var hip_mid := (pose.origin + _skel.get_bone_global_pose(oul).origin) * 0.5
+			var knee_mid := (_skel.get_bone_global_pose(lg).origin + _skel.get_bone_global_pose(olg).origin) * 0.5
+			var fwd_lap := (knee_mid - hip_mid).normalized()
+			var mid := hip_mid.lerp(knee_mid, RUB_ALONG) + up_t * (top + RUB_UP)
+			var f_r := (fwd_lap + up_t * 0.3).normalized()
+			var slide := sin(_t * RUB_HZ * TAU + (0.0 if side == "left" else PI)) * RUB_SLIDE
+			var at := mid + out_t * RUB_GAP * stature() / 1.75 + f_r * slide
+			palm = palm.lerp(at, rub)
+			f_t = f_t.slerp(f_r, rub).normalized()
+			var p_r := -out_t
+			p_r = (p_r - f_t * p_r.dot(f_t)).normalized()
+			p_t = p_t.slerp(p_r, rub)
+			p_t = (p_t - f_t * p_t.dot(f_t)).normalized()
 	# the arm brought there, the elbow out and back
 	var own := (_skel.global_transform.basis.inverse() * (global_transform.basis * Basis(Vector3.UP, _yaw))).orthonormalized()
 	var hint := own * Vector3(0.7 if side == "left" else -0.7, -0.2, -0.7)
@@ -2920,7 +2955,7 @@ func _rest_hand(side: String, w: float) -> void:
 	var q := q_was.slerp((mt * mb.transposed()).orthonormalized().get_rotation_quaternion(), clampf(w, 0.0, 1.0))
 	var pb := _skel.get_bone_global_pose(fa).basis.orthonormalized()
 	_skel.set_bone_pose_rotation(h, (pb.inverse() * Basis(q)).get_rotation_quaternion())
-	_curl_fingers(pre, h, p_b, f_b, EASE_CURL * 0.6 * clampf(w, 0.0, 1.0))
+	_curl_fingers(pre, h, p_b, f_b, EASE_CURL * 0.6 * (1.0 - 0.7 * rub) * clampf(w, 0.0, 1.0))
 
 
 ## Standing: the most of `wrist` (the wrist's turn toward the walk's) that
@@ -4001,6 +4036,8 @@ var look_turn := 1.0
 
 
 func _add_head_turn() -> void:
+	if char_id == "player":
+		_hero = self
 	_figures.append(self)
 	tree_exiting.connect(func() -> void: _figures.erase(self))
 	tree_entered.connect(func() -> void:   # (moved from one place to another)
@@ -4061,9 +4098,15 @@ func _look_round(delta: float) -> void:
 	if _look_scan <= 0.0:
 		_look_scan = 0.2 + randf() * 0.15   # (nobody turns in step)
 		var who := _who_to_look_at()
+		var hero := _hero_passing() if who == null else null
 		if who != null:
 			_look_at = who
 			_look_keep = LOOK_LINGER
+			_look_talk = true
+		elif hero != null:
+			_look_at = hero
+			_look_keep = HERO_LINGER
+			_look_talk = false
 		elif _look_keep <= 0.0 or not is_instance_valid(_look_at) or not _still_there(_look_at):
 			# (2 December: valid first: someone gone from the scene can't be
 			# handed to _still_there, which takes a Figure3D; the side
@@ -4256,6 +4299,7 @@ func _shift_wanted() -> bool:
 
 func _shift_step(delta: float) -> void:
 	var dt := clampf(delta, 0.0, 0.1)
+	_sit_life_step(dt)
 	var want := _shift_wanted()
 	if want:
 		_shift_t -= dt
@@ -4322,6 +4366,109 @@ func _lay_shift(v: float) -> void:
 		shift_checked += 1
 
 
+## (3 December, Gary's "1 yes": seated, the cast sat stock still apart from
+## their breath.) Sitting still on an ordinary seat (as for the hands' rest:
+## _rest_wanted), every SIT_REST or so they do something for SIT_HOLD, eased
+## in and out on a spring of SIT_SECS: lean back (the back tipped back
+## LEAN_BACK in all, the neck and head tipping forward to keep the eyes
+## level; the hands on their thighs come back a little with it), cross their
+## ankles (one foot lifted over the other at the ankle, the other drawn in a
+## little to it), or, with both hands free, rub their hands together in
+## their lap (_rest_hand, RUB_*).
+const SIT_REST := Vector2(6.0, 13.0)
+const SIT_HOLD := Vector2(4.0, 8.0)
+const SIT_SECS := 0.45
+const LEAN_BACK := [["Spine", 6.0], ["Spine1", 4.5], ["Spine2", 3.0], ["Neck", -3.0], ["Head", -4.0]]
+const ANKLE_OVER := 0.035   # past the other ankle (m, a grown man's)
+const ANKLE_UP := 0.075
+const ANKLE_IN := 0.03      # the other ankle drawn in to it
+## (false: the before)
+static var sit_life := true
+var _sit_move := ""
+var _sit_t := 0.0
+var _sit_k := {"lean": 0.0, "ankles": 0.0, "rub": 0.0}
+var _sit_v := {"lean": 0.0, "ankles": 0.0, "rub": 0.0}
+var _ankle_side := "Left"
+
+
+func _sit_life_wanted() -> bool:
+	return sit_life and ARM_EASE.has(_model_name) and seat >= 0.0 and _seat_pose == "" and not walking \
+		and _clip.begins_with("sat_idle") and _action == "" and _lying <= 0.001 and _stick.is_empty() \
+		and is_visible_in_tree()
+
+
+func _sit_life_step(dt: float) -> void:
+	var want := _sit_life_wanted()
+	if want:
+		_sit_t -= dt
+		if _sit_t <= 0.0:
+			if _sit_move == "":
+				var moves := ["lean", "ankles"]
+				if _rest_wanted("left") and _rest_wanted("right"):
+					moves.append("rub")
+				_sit_move = moves[randi() % moves.size()]
+				_ankle_side = "Left" if randf() < 0.5 else "Right"
+				_sit_t = randf_range(SIT_HOLD.x, SIT_HOLD.y)
+			else:
+				_sit_move = ""
+				_sit_t = randf_range(SIT_REST.x, SIT_REST.y)
+		# (a hand taken up for something else ends the rubbing)
+		if _sit_move == "rub" and not (_rest_wanted("left") and _rest_wanted("right")):
+			_sit_move = ""
+	else:
+		_sit_move = ""
+		_sit_t = maxf(_sit_t, 3.0)
+	for m: String in _sit_k:
+		var r := _spring(float(_sit_k[m]), 1.0 if want and _sit_move == m else 0.0, float(_sit_v[m]), SIT_SECS, dt)
+		_sit_k[m] = r[0]
+		_sit_v[m] = r[1]
+	if float(_sit_k.lean) > 0.002:
+		_lay_lean(float(_sit_k.lean))
+	if float(_sit_k.ankles) > 0.002:
+		_lay_ankles(clampf(float(_sit_k.ankles), 0.0, 1.0))
+
+
+func _lay_lean(k: float) -> void:
+	var own := (_skel.global_transform.basis.inverse() * (global_transform.basis * Basis(Vector3.UP, _yaw))).orthonormalized()
+	var left := own * Vector3.RIGHT
+	# (a turn about their left by +a tips them forward)
+	for bd: Array in LEAN_BACK:
+		var b := _skel.find_bone(String(bd[0]))
+		if b < 0:
+			continue
+		var g := _skel.get_bone_global_pose(b)
+		g.basis = Basis(left, -deg_to_rad(float(bd[1])) * k) * g.basis
+		_skel.set_bone_global_pose(b, g)
+
+
+func _lay_ankles(k: float) -> void:
+	var over := _ankle_side
+	var under := "Right" if over == "Left" else "Left"
+	var ul := _skel.find_bone(over + "UpLeg")
+	var lg := _skel.find_bone(over + "Leg")
+	var ft := _skel.find_bone(over + "Foot")
+	var oul := _skel.find_bone(under + "UpLeg")
+	var olg := _skel.find_bone(under + "Leg")
+	var oft := _skel.find_bone(under + "Foot")
+	if ul < 0 or lg < 0 or ft < 0 or oul < 0 or olg < 0 or oft < 0:
+		return
+	var own := (_skel.global_transform.basis.inverse() * (global_transform.basis * Basis(Vector3.UP, _yaw))).orthonormalized()
+	var up := own * Vector3.UP
+	var fwd := own * Vector3.BACK
+	var sc := stature() / 1.75
+	var a := _skel.get_bone_global_pose(ft).origin
+	var o := _skel.get_bone_global_pose(oft).origin
+	var across := (o - a) - up * (o - a).dot(up) - fwd * (o - a).dot(fwd)
+	if across.length() < 0.01:
+		return
+	across = across.normalized()
+	# the other ankle in a little, then this one over it
+	_two_bone(oul, olg, oft, o.lerp(o - across * ANKLE_IN * sc, k), fwd + up * 0.3)
+	var o2 := _skel.get_bone_global_pose(oft).origin
+	var over_at := o2 + across * ANKLE_OVER * sc + up * ANKLE_UP * sc + fwd * 0.02 * sc
+	_two_bone(ul, lg, ft, a.lerp(over_at, k), fwd + up * 0.3)
+
+
 ## (for the tests: the furthest a foot was left from where the clip had it,
 ## the most any weight was shifted, how many glances were begun)
 static var shift_foot_err := 0.0
@@ -4329,6 +4476,67 @@ static var shift_most := 0.0
 static var shift_roll_wrong := 0
 static var shift_checked := 0
 static var glances := 0
+
+
+## (3 December, Gary's "2 yes") The hero walking close past draws the
+## cast's eyes: anyone standing or sitting about with nobody near talking
+## turns their head to him while he's within HERO_WATCH and in front of
+## them, and stays on him HERO_LINGER after (through the head turn, so as far
+## round as LOOK_YAW). Not while they walk themselves.
+const HERO_WATCH := 3.5
+const HERO_LINGER := 1.0
+## (false: the before)
+static var hero_watch := true
+static var _hero: Figure3D = null
+
+
+func _hero_passing() -> Figure3D:
+	if not hero_watch or not looking or char_id == "player" or walking or not ARM_EASE.has(_model_name) or not _free_to_look():
+		return null
+	var h := _hero
+	if h == null or not is_instance_valid(h) or not h.is_inside_tree() or not h.is_visible_in_tree() or not h.walking:
+		return null
+	var to := h.global_position - global_position
+	to.y = 0.0
+	var d := to.length()
+	if d < 0.4 or d > HERO_WATCH or absf(facing().signed_angle_to(to / d, Vector3.UP)) > LOOK_FIELD:
+		return null
+	return h
+
+
+## (3 December, Gary's "3 yes") Two of the cast talking turn their bodies a
+## little to each other, not just their heads: standing, not walking, with
+## nothing in their hands and their eyes not put anywhere by the scene, a
+## body turns BODY_TURN_SHARE of the way to whoever it's looking at in the
+## talk, no more than BODY_TURN_MAX, on a spring of BODY_TURN_SECS; the head
+## takes the rest as ever. The facing itself turns (facing(), and with it
+## everything that goes by it), on top of the way the scene faced them, and
+## comes back when the talk ends or anything else is asked of them. A scene
+## keeping a face to its camera (look_turn) keeps the body as much.
+const BODY_TURN_SHARE := 0.45
+const BODY_TURN_MAX := 22.0
+const BODY_TURN_SECS := 0.5
+## (false: the before)
+static var talk_turn := true
+
+
+func _body_turn_step(delta: float) -> void:
+	var goal := 0.0
+	if talk_turn and _look_talk and _look_on and ARM_EASE.has(_model_name) and is_instance_valid(_look_at) \
+			and not walking and seat < 0.0 and _action == "" and _lying <= 0.001 and _eyes_on == null \
+			and _skel != null and _hand_free("left") and _hand_free("right"):
+		var to := _look_at.global_position - global_position
+		to.y = 0.0
+		if to.length() > 0.3:
+			var base := Vector3(sin(_want_yaw), 0.0, cos(_want_yaw))
+			var ang := base.signed_angle_to(to.normalized(), Vector3.UP)
+			goal = clampf(ang * BODY_TURN_SHARE, -deg_to_rad(BODY_TURN_MAX), deg_to_rad(BODY_TURN_MAX)) * clampf(look_turn, 0.0, 1.0)
+	var r := _spring(_body_turn, goal, _body_turn_v, BODY_TURN_SECS, clampf(delta, 0.0, 0.1))
+	_body_turn = r[0]
+	_body_turn_v = r[1]
+	if absf(_body_turn) < 0.0005 and goal == 0.0:
+		_body_turn = 0.0
+		_body_turn_v = 0.0
 
 
 class HeadTurn:

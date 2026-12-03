@@ -5192,6 +5192,43 @@ in the skin's own shader, nothing modelled.
 `mark_wake_test` headless at 30 fps with the body check: PASS, nothing
 found; at 10 fps: PASS. `p1_v7_test stop=street`: ok.
 
+### Gary's "1 yes 2 yes 3 yes" of 3 December, later (seated life, the hero watched, talkers turning to each other)
+
+To the three suggestions after the hands resting as they sit.
+
+- **1. Seated life** (`_sit_life_wanted`, `_sit_life_step`, `_lay_lean`,
+  `_lay_ankles`, `SIT_REST`, `SIT_HOLD`, `SIT_SECS`, `LEAN_BACK`,
+  `ANKLE_OVER`, `ANKLE_UP`, `ANKLE_IN`, `REST_ALONG_LEANT`, `RUB_*`,
+  `sit_life`). Sitting still on an ordinary seat, every 6 to 13 s they do
+  something for 4 to 8 s, eased in and out: lean back (the back tipped back
+  13.5 degrees, the neck and head forward 7 to keep the eyes nearly level,
+  the hands coming back up the thighs with it), cross their ankles (one foot
+  lifted 7.5 cm over the other at the ankle, the other drawn in 3 cm, each
+  leg turned to its foot with `_two_bone`), or, with both hands free, rub
+  their hands together over their lap (palms facing, sliding 2 cm either way
+  1.6 times a second). Run from the Shift modifier, before the hands.
+- **2. The hero watched** (`_hero_passing`, `HERO_WATCH`, `HERO_LINGER`,
+  `hero_watch`; `_hero` is the figure whose id is "player"). Anyone of the
+  cast standing or sitting about, with nobody near talking, turns their head
+  to the hero while he walks within 3.5 m and in front of them, and stays on
+  him a second after. Not while they walk themselves.
+- **3. Talkers turn to each other** (`_body_turn_step`, `BODY_TURN_SHARE`,
+  `BODY_TURN_MAX`, `BODY_TURN_SECS`, `talk_turn`; `_look_talk`). Standing in
+  a talk, with nothing in their hands and their eyes not put anywhere by the
+  scene, a body turns 0.45 of the way to whoever it's looking at in the talk,
+  22 degrees at most, on a spring of half a second; the head takes the rest.
+  The facing itself turns (on top of the way the scene faced them), so
+  everything that goes by `facing()` and `_yaw` stays in line; it comes back
+  when the talk ends or a scene asks anything else of them. A scene keeping
+  a face to its camera (`look_turn`) keeps the body as much. Not sitting
+  (turning would swing their legs through the seat).
+
+`tests/idle_life_test.tscn` now also walks the hero past a villager (watched
+in every close frame, let go after) and has two stand side by side while one
+talks (each turned about 22 degrees to the other, back after);
+`tests/sit_life_peek.tscn` draws the cast sitting at rest, leaning back,
+ankles crossed and rubbing their hands.
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it
