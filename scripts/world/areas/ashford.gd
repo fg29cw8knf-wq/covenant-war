@@ -831,7 +831,11 @@ const NELL_DECK := [
 ## Each has a duel skill of their own (27 October), which the player learns
 ## by beating them (DuelSkills.LEARNED_BY), and says more as it goes.
 const FRIENDLY := {
-	"tam_friendly": {"name": "Tam", "deck": TAM_DECK, "difficulty": 0.75, "skill": "loyal_hound",
+	# (3 December, Gary: "Tune both those matches": the playtest bot found
+	# a new player's plain play winning 74% to 79% at 0.75, under the early
+	# story band, 80-85% for the computer stand-in (85-90% for people); 0.65
+	# wins 82% to 84% over 1,600 games, tests/friendly_sim)
+	"tam_friendly": {"name": "Tam", "deck": TAM_DECK, "difficulty": 0.65, "skill": "loyal_hound",
 		# (28 October: Tam taught the chain and the combo in his own words;
 		# since 2 November every new thing in any story duel comes back as a
 		# memory of Bram, DuelTutor, so his game teaches as the rest do)

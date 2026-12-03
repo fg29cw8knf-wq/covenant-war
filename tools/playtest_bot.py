@@ -119,9 +119,9 @@ PARTS = [
     dict(name="rate_lantern", title="Win rate: the Lantern Duel (a lesson: must be 100%)",
          scene="lantern_sim", args=["0.3", "x", "200"], fps=0, timeout=1800,
          rate=(100, 100), outdir=False, quick=False, record=False),
-    dict(name="rate_rematch", title="Win rate: Corin's rematch (early story: test band 80-85%)",
-         scene="lantern_sim", args=["0.3", "x", "600", "rematch"], fps=0, timeout=1800,
-         rate=(80, 85), outdir=False, quick=False, record=False),
+    # (no rematch with Corin: v7 took it out of the story, and lantern_sim's
+    # "rematch" only plays the Lantern Duel again, which can't be lost; the
+    # first run's "100%, easier than its band" was that, not the game)
     dict(name="rate_tam", title="Win rate: Tam's friendly game (early story: test band 80-85%)",
          scene="friendly_sim", args=["tam_friendly", "0.3", "600"], fps=0, timeout=1800,
          rate=(80, 85), outdir=False, quick=False, record=False),

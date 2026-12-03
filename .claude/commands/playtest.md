@@ -1,6 +1,11 @@
 ---
-description: Play The Covenant War through with the playtest bot, fix what it finds, then have the story critic review the play-through
+description: Play The Covenant War through with the playtest bot, fix what it finds, then have the story critic review the play-through. Run it every time Gary hands over files for the game (once they are in), and whenever he asks.
 ---
+
+**When to run it** (Gary, 3 December: "run the pay test everytime I give you
+files to upload to the game"): every time Gary hands over files for the game
+(models, pictures, music, voices, films, sounds), once they're in, and
+whenever he asks.
 
 Gary's standing rules for every update apply (README, handovers): fix every
 glitch found without asking him; only Player A matters for now; every new or

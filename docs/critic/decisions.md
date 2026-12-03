@@ -27,6 +27,11 @@ game and the script, and the line here can go.
   card is never taken. Duplicates are re-absorbed into upgrades. Cards also
   come from Shards (wins, daily Sigilfalls, side quests, spare copies, an
   optional advert), spent by the player from the menu, never too quickly.
+- The opening is one short note in Gary's voice (3 Dec 2026, his yes to the
+  critic's first review): "I made this game on my own, and I want it free
+  for everyone, so there are a few adverts. Each one helps keep new chapters
+  coming. Thank you for playing." The ask for reports stays on the Options
+  page ("Tell Gary").
 - Every line of text waits for a tap; cutscenes are voiced and a tap skips.
 - Summon videos: a long one the first time, a short one after, with a
   full / short / none switch.
@@ -83,6 +88,11 @@ game and the script, and the line here can go.
   the wall in plain words.
 - The game's story films are Gary's own (the opening; the Prologue's films
   he is making).
+
+- Win-rate checks: Tam's friendly game was tuned into its band on 3 Dec
+  2026 (strength 0.75 to 0.65). Nell's sits a point or two over the top of
+  hers (84-88%) and was left: she was softened on Gary's word on 1 Nov, and
+  her Life is a cliff (50 to 55 takes the player from 86% to 40%).
 
 ## Turned down (don't offer again)
 

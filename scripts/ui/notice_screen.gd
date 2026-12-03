@@ -1,10 +1,15 @@
 class_name NoticeScreen
 extends CanvasLayer
-## The first thing the game shows, in two pages: who made it and owns it,
-## with a word from Gary about why there are adverts; then (since 23
-## October) a word that it's one man's work, and a plea to tell him what's
-## wrong so he can fix it. Each page stays up until Continue is pressed (or
-## the interact key / pad button, which is the same thing): no timer, and a
+## The first thing the game shows: who made it and owns it, with a word
+## from Gary about why there are adverts. (3 December, Gary's yes to the
+## story critic's note: one short note in his voice, where there were two
+## pages, the second, since 23 October, saying it's one man's work and asking
+## for reports. Opening on "there will be things that don't work right" told
+## a new player to look for faults; the ask for reports stays on the Options
+## page, "Found something that doesn't work or look right? Tell Gary".) Still
+## built for more than one page (PAGES), should one come back.
+## Each page stays up until Continue is pressed (or the interact key / pad
+## button, which is the same thing): no timer, and a
 ## tap on the page itself doesn't count, so nobody loses it to a stray thumb.
 ## (Until 20 October it moved on by itself after seven seconds on every
 ## launch but the first, and any tap dismissed it; Gary asked for it to wait.)
@@ -19,16 +24,11 @@ signal finished
 const MIN_SECONDS := 1.2
 
 const OWNERSHIP := "The Covenant War: Throne of Ages, and everything in it (the story, the characters, the artwork, the music and the creatures), was created by and belongs to Gary Mannion."
-const NOTE := "I want this game to stay free for everyone, so it shows a few adverts. I know they can be annoying, which is why I've kept them to a minimum. Every one you see helps fund the game and keeps new chapters coming. Thank you for playing."
+const NOTE := "I made this game on my own, and I want it free for everyone, so there are a few adverts. Each one helps keep new chapters coming. Thank you for playing."
 const SIGN_OFF := "Gary"
 const COPYRIGHT := "© 2026 Gary Mannion. All rights reserved."
 
-## The second page: one man's work, and the plea for reports (Gary, 23
-## October: "this is a one man job - please help by letting me know any
-## errors or something that doesn't work right or look right so I can fix it").
-const ONE_MAN_HEAD := "A one-man job"
-const ONE_MAN := "Everything you're about to play was made by one person: me. That means there will be things that don't work right, or don't look right, and I won't have seen them all.\n\nIf you find one, please tell me, so I can fix it. Every report makes the game better for the next person who plays it."
-## How to reach Gary with what's found (on this page, and on the Options page).
+## How to reach Gary with what's found (on the Options page).
 const CONTACT := "garymannion@123mail.org"
 const CONTACT_LINE := "Tell me at " + CONTACT
 
@@ -36,7 +36,6 @@ const CONTACT_LINE := "Tell me at " + CONTACT
 ## name and the ownership line head the page.
 const PAGES := [
 	{"made_by": true, "head": "A note from Gary", "paras": [NOTE]},
-	{"made_by": false, "head": ONE_MAN_HEAD, "paras": [ONE_MAN]},
 ]
 
 var _root: Control
