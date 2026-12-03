@@ -42,6 +42,48 @@ func _ready() -> void:
 	add_child(f)
 	f.position = Vector3.ZERO
 	await _frames(6)
+	if args.has("sweat"):
+		# (3 December, night, Gary's "3": the sweat on his face and neck,
+		# Figure3D.sweat: dry, damp and soaked, close and at the attic's
+		# distance, in a low warm light from one side as the window's; with
+		# `mask`, where it is painted green)
+		sun.rotation_degrees = Vector3(-12, 65, 0)
+		sun.light_color = Color(1.0, 0.82, 0.62)
+		sun.light_energy = 1.7
+		e.ambient_light_color = Color(0.42, 0.45, 0.55)
+		e.ambient_light_energy = 0.55
+		e.background_color = Color(0.1, 0.1, 0.13)
+		var hd := f.bone_pos("Head")
+		var nk2 := f.bone_pos("Neck")
+		var fw2 := f.facing()
+		fw2.y = 0.0
+		fw2 = fw2.normalized()
+		var rt2 := fw2.cross(Vector3.UP).normalized()
+		var look := hd * 0.6 + nk2 * 0.4
+		var vs := [["close", look + (fw2 * 0.8 - rt2 * 0.6).normalized() * 0.62, 30.0],
+			["front", look + fw2 * 0.75, 30.0],
+			["neck", look + (fw2 * 0.3 - rt2).normalized() * 0.7 + Vector3(0, -0.05, 0), 30.0],
+			["attic", look + (fw2 * 0.6 - rt2).normalized() * 2.2 + Vector3(0, 0.1, 0), 30.0]]
+		var ks := [["0_dry", 0.0], ["1_damp", 0.5], ["2_soaked", 1.0]]
+		if args.has("mask"):
+			ks = [["mask", 1.0]]
+			for pair: Array in f._jaw_mats:
+				(pair[1] as ShaderMaterial).set_shader_parameter("sweat_debug", true)
+		for kk in ks:
+			f.sweat(float(kk[1]))
+			if args.has("mask"):
+				for pair: Array in f._jaw_mats:
+					(pair[1] as ShaderMaterial).set_shader_parameter("sweat_debug", true)
+			for v in vs:
+				cam.global_position = v[1]
+				cam.look_at(look, Vector3.UP)
+				cam.fov = float(v[2])
+				await _frames(3)
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(out.path_join("sweat_%s_%s.png" % [kk[0], v[0]]))
+		print("rub_neck_peek: sweat ", f.sweat_now(), " done in ", out)
+		get_tree().quit()
+		return
 	if args.has("pant"):
 		# (2 December, night: his hard breathing, Figure3D.pant, from his side:
 		# a breath in and a breath out, and from the front)

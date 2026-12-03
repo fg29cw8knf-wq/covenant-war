@@ -1516,6 +1516,11 @@ static func _attic(w: World) -> void:
 	# bed": asleep, they're shut, until he wakes)
 	if pf is Figure3D and eyes_shut_asleep:
 		(pf as Figure3D).eyes_shut(1.0)
+	# (3 December, night, Gary's "3": the nightmare on him, his face and neck
+	# wet with it as he lies there; soaked as he starts up, drying as he gets
+	# his breath back: _jolt_awake, and gone once he's walking)
+	if pf is Figure3D and sweats and jolt_wake:
+		(pf as Figure3D).sweat(SWEAT_ASLEEP)
 	var root: Node3D = a.root
 	Cine.shot(w, root.to_global(Vector3(2.45, 1.6, 1.3)), a.bed + Vector3(0.2, 0.15, 0.0), 46.0)
 	if MEMORY and _memory_wanted(w) and test_no_snow:
@@ -1685,6 +1690,9 @@ static func _attic(w: World) -> void:
 	elif pf is Figure3D:
 		await (pf as Figure3D).stretch(STRETCH_SECS)
 	await Cine.wait(w, 0.2)
+	# (the last of the sweat drying off him as he walks about)
+	if pf is Figure3D and sweats and jolt:
+		(pf as Figure3D).sweat(0.0, SWEAT_GONE)
 	# the first lesson: walking, to the washbasin, on their own feet
 	controls_on(w)
 	w.hud._menu_btn.visible = false   # (the pause square is taught at the door)
@@ -2071,6 +2079,18 @@ const JOLT_HOLD := 1.6
 const JOLT_HAND_DOWN := 0.5
 const JOLT_BURN := 0.8
 static var jolt_wake := true
+## Sweat on his face and neck (3 December, night, Gary's "3", Figure3D.sweat):
+## SWEAT_ASLEEP as he lies there, SWEAT_WOKE over SWEAT_UP s as he starts up,
+## drying to SWEAT_LEFT over SWEAT_DRY s from when he gets up (over the window
+## and the rub), and gone over SWEAT_GONE s once he's walking. (false: dry,
+## as before; the tests' before)
+static var sweats := true
+const SWEAT_ASLEEP := 0.5
+const SWEAT_WOKE := 0.9
+const SWEAT_UP := 0.4
+const SWEAT_LEFT := 0.3
+const SWEAT_DRY := 9.0
+const SWEAT_GONE := 20.0
 static var jolted := 0
 static var jolt_sat := false
 
@@ -2098,6 +2118,8 @@ static func _jolt_awake(w: World, fig: Figure3D, a: Dictionary, root: Node3D) ->
 	Haptics.kind(Haptics.TAP)
 	# and he's awake: eyes open, the blanket flung off, up with a start
 	fig.eyes_shut(0.0, JOLT_EYES)
+	if sweats:
+		fig.sweat(SWEAT_WOKE, SWEAT_UP)
 	var bhand := Node3D.new()
 	bhand.name = "BedHand"
 	w.add_child(bhand)
@@ -2186,8 +2208,10 @@ static func _jolt_awake(w: World, fig: Figure3D, a: Dictionary, root: Node3D) ->
 	if is_instance_valid(t):
 		t.queue_free()
 	hold[0] = false
-	# (his breath settling as he gets up)
+	# (his breath settling as he gets up, and the sweat drying on him)
 	fig.pant(0.0, 0.5, JOLT_PANT_OUT)
+	if sweats:
+		fig.sweat(SWEAT_LEFT, SWEAT_DRY)
 	while not rose[0] and is_instance_valid(w) and w.is_inside_tree():
 		await w.get_tree().process_frame
 	whole_shot = []

@@ -1936,6 +1936,43 @@ func lids_now() -> float:
 	return _lids if not _jaw_mats.is_empty() else 0.0
 
 
+## Sweat on their face and neck (3 December, night, Gary's "3": the hero
+## waking from the nightmare in the attic): 0 dry to 1 soaked, over `secs`
+## (0: at once). The skin's shine and beads standing on it, drawn by
+## jaw.gdshaderinc's sweat_here and sweat_bead in the mouth's frame, so on a
+## face MOUTHS knows; nothing elsewhere.
+var _sweat := 0.0
+var _sweat_tw: Tween
+
+
+func sweat(k: float, secs := 0.0) -> void:
+	if not has_mouth():
+		return
+	if not _jaw_looked:
+		_jaw_lips = (MOUTHS[_model_name] as Array)[0]
+	_own_skin()
+	if _sweat_tw != null and _sweat_tw.is_valid():
+		_sweat_tw.kill()
+	k = clampf(k, 0.0, 1.0)
+	if secs <= 0.0:
+		_set_sweat(k)
+		return
+	_sweat_tw = create_tween()
+	_sweat_tw.tween_method(_set_sweat, _sweat, k, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _set_sweat(k: float) -> void:
+	_sweat = k
+	for pair: Array in _jaw_mats:
+		(pair[1] as ShaderMaterial).set_shader_parameter("sweat", k)
+	if k > 0.0:
+		_set_jaw()
+
+
+func sweat_now() -> float:
+	return _sweat if not _jaw_mats.is_empty() else 0.0
+
+
 ## The character shader on this figure's skin, in materials of its own
 ## (once: the first time its mouth is to move).
 func _own_skin() -> void:
@@ -2009,7 +2046,7 @@ func jaw_now() -> float:
 
 func _set_jaw() -> void:
 	_set_hands()
-	if (_jaw <= 0.0 and _smile <= 0.0 and _lids <= 0.0) or _skel == null:
+	if (_jaw <= 0.0 and _smile <= 0.0 and _lids <= 0.0 and _sweat <= 0.0) or _skel == null:
 		return
 	var hb := _skel.find_bone("Head")
 	if hb < 0:

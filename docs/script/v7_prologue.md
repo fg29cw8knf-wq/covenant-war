@@ -521,7 +521,10 @@ night, Gary: "Players eyes are already open when he is in bed").)_
 
 _(A breath. Then the mark burns on his neck, white, with a hiss, and he wakes
 with a start, a sharp gasp: eyes open, the blanket flung off, bolt upright in
-one movement, his hand clapped to the side of his neck. He sits there a moment,
+one movement, his hand clapped to the side of his neck, his face and neck wet
+with sweat (Gary's "3", 3 December, night: damp with the nightmare as he lay
+there, drying as he gets his breath back and gone once he's walking about).
+He sits there a moment,
 his hand on it, breathing hard, his chest heaving and slowly settling, as its
 fire dies under his palm and Bram's five notes come very faintly (the breathing,
 Gary's "1 yes", 2 December, night). His hand comes down; he swings his legs out, sits a breath on the

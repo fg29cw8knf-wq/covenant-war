@@ -5147,6 +5147,41 @@ mm), the weight fully shifted, the hip over the standing leg lifted in every
 frame, and six glances or more. `tests/shift_peek.tscn` draws the cast
 square and shifted; `cast_arms_peek` takes `sit` and `talk`.
 
+### Gary's "3" of 3 December, night (sweat on his face and neck as he wakes)
+
+Gary: "3 is that possible are the graphics good enough?" (to "his face and
+neck look damp just after he wakes, drying over a few seconds"). Yes: drawn
+in the skin's own shader, nothing modelled.
+
+- **The sweat** (`jaw.gdshaderinc`: `sweat`, `sweat_here`,
+  `sweat_beads_here`, `sweat_bead`, `SWEAT_CELL`; applied in
+  `character_nm.gdshader`). Where: the face, brow and neck in the mouth's
+  frame (as the lids), on the skin's own colour only (warm, neither as dark
+  as hair and brows nor as pale as the eyes' whites; not the shirt), wettest
+  on the brow, the upper lip and down the neck. What: the skin's roughness
+  down to 0.24 (the shine), the skin 12% darker as wet skin is, and on the
+  brow, the temples, over the upper lip and down the neck, beads: low domes
+  about 3 mm across, one to a 6 mm cell at most, each a highlight of its own
+  (roughness 0.1) whose slopes bend the light (a bump from the bead's height
+  as it changes across the pixels, Mikkelsen's way: no tangents). The beads
+  are drawn only where a pixel is smaller than a bead, so they don't flicker
+  further off: there it's the shine. `sweat` 0 (everyone else, always) is
+  dry and costs nothing. `sweat_debug` paints it green (the tests).
+- **`Figure3D.sweat(k, secs)`**, `sweat_now`: on a face `MOUTHS` knows,
+  keeping the mouth's frame up to date while it's on (`_set_jaw`).
+- **In the attic** (`AshfordP1.sweats`, false the before; `SWEAT_*`): 0.5
+  as he lies there (the nightmare on him), 0.9 over 0.4 s as he starts up,
+  drying to 0.3 over 9 s from when he gets up (over the window and the rub),
+  gone over 20 s once he's walking.
+- Drawn by `rub_neck_peek ... sweat` (dry, damp and soaked: close,
+  front, the neck, and at the attic's distance, in a low warm light from one
+  side; `sweat mask` the green); Forward+ and the compatibility renderer
+  both. `mark_wake_test` checks it's on him asleep (0.5), sat up (0.9) and
+  drying as he sets off walking (0.34).
+
+`mark_wake_test` headless at 30 fps with the body check: PASS, nothing
+found; at 10 fps: PASS. `p1_v7_test stop=street`: ok.
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

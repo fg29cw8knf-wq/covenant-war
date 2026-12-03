@@ -63,4 +63,30 @@ void fragment() {
 		nm.xy *= normal_strength * (1.0 - lid);
 		NORMAL = normalize(normalize(t) * sign_t * nm.x + normalize(b) * sign_b * nm.y + n * nm.z);
 	}
+	// (3 December, night: sweat on his face and neck, jaw.gdshaderinc's
+	// sweat_here and sweat_bead: the shine up, the skin a shade darker, and
+	// the beads' domes bending the light, drawn only where a pixel is smaller
+	// than a bead, so they don't flicker far off; there it's the shine)
+	float wet = sweat_here(a.rgb, mouth_h) * (1.0 - lid);
+	if (wet > 0.001) {
+		float px = length(fwidth(mouth_h));
+		float near = 1.0 - smoothstep(SWEAT_CELL * 0.18, SWEAT_CELL * 0.45, px);
+		vec2 bead = sweat_bead(mouth_h, wet) * near;
+		ALBEDO *= 1.0 - 0.12 * wet;
+		ROUGHNESS = mix(ROUGHNESS, 0.24, clamp(wet * 1.15, 0.0, 0.85));
+		ROUGHNESS = mix(ROUGHNESS, 0.1, bead.y);
+		if (near > 0.001) {
+			// (bumped by the bead's height as it changes across the pixels,
+			// Mikkelsen's way: no tangents needed)
+			vec3 sn = NORMAL;
+			vec3 r1 = cross(dp2, sn);
+			vec3 r2 = cross(sn, dp1);
+			float dt = dot(dp1, r1);
+			vec3 grad = sign(dt) * (dFdx(bead.x) * r1 + dFdy(bead.x) * r2);
+			NORMAL = normalize(abs(dt) * sn - grad);
+		}
+		if (sweat_debug) {
+			ALBEDO = mix(ALBEDO, vec3(0.0, 1.0, 0.0), wet);
+		}
+	}
 }

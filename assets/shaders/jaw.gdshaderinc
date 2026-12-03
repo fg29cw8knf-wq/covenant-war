@@ -242,3 +242,79 @@ void hands_move(inout vec3 v, inout vec3 nrm) {
 		hand_curl(v, nrm, hand_frame_r, hand_back_r, grip_r, hand_size_r);
 	}
 }
+
+// Sweat (3 December, night, Gary's "3": his face and neck wet as he wakes
+// from the nightmare in the attic, drying as he gets his breath back). The
+// skin's own shine turned up (its roughness down), the skin a shade darker
+// as wet skin is, and beads of it standing on the skin: drawn, not modelled,
+// as tiny domes whose slopes bend the light (the normal), each with a
+// highlight of its own. Where: the face, brow and neck (in the mouth's
+// frame, as the lids), on the skin's own colour (warm, neither as dark as
+// hair and brows nor as pale as the eyes' whites; not the cloth); wettest
+// on the brow, the upper lip and down the neck. sweat 0 (the default) is
+// dry and costs nothing. sweat_debug paints where it is green (the tests).
+uniform float sweat = 0.0;
+uniform bool sweat_debug = false;
+// (the beads: a few mm across at the hero's size, about one to a cell)
+const float SWEAT_CELL = 0.0062;
+
+// How wet the skin is at the point at h (0..1).
+float sweat_here(vec3 albedo, vec3 h) {
+	if (sweat < 0.001) {
+		return 0.0;
+	}
+	vec3 hd = (h - vec3(0.0, 0.055, -0.1)) / vec3(0.125, 0.175, 0.165);
+	float head = 1.0 - smoothstep(0.82, 1.0, length(hd));
+	vec2 nk = vec2(h.x / 0.09, (h.z + 0.115) / 0.105);
+	float neck = (1.0 - smoothstep(0.8, 1.05, length(nk))) * smoothstep(-0.31, -0.25, h.y) * (1.0 - smoothstep(-0.03, 0.03, h.y));
+	float where = max(head, neck);
+	if (where < 0.001) {
+		return 0.0;
+	}
+	float warm = smoothstep(0.035, 0.1, albedo.r - albedo.b);
+	float lum = dot(albedo, vec3(0.3, 0.59, 0.11));
+	float skin = warm * smoothstep(0.1, 0.17, lum) * (1.0 - smoothstep(0.7, 0.85, lum));
+	float brow = smoothstep(0.1, 0.135, h.y) * smoothstep(-0.06, -0.02, h.z);
+	float lip = (1.0 - smoothstep(0.015, 0.035, abs(h.y - 0.02))) * (1.0 - smoothstep(0.02, 0.045, abs(h.x))) * smoothstep(-0.03, 0.0, h.z);
+	float more = 0.72 + 0.28 * max(max(brow, lip), neck);
+	return clamp(sweat * where * skin * more, 0.0, 1.0);
+}
+
+// Where beads stand (0..1): the brow and the temples, over the upper lip and
+// down the neck; elsewhere (the cheeks, the nose) the shine alone.
+float sweat_beads_here(vec3 h) {
+	float brow = smoothstep(0.095, 0.13, h.y);
+	float lip = (1.0 - smoothstep(0.012, 0.03, abs(h.y - 0.022))) * (1.0 - smoothstep(0.02, 0.04, abs(h.x))) * smoothstep(-0.03, 0.0, h.z);
+	float neck = 1.0 - smoothstep(-0.07, -0.03, h.y);
+	return max(max(brow, lip), neck * 0.7);
+}
+
+float sweat_hash(vec3 p) {
+	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+}
+
+// The beads at h, where it's `wet`: [how high the bead is here (in the
+// mouth frame's metres), how much of a bead this point is on (0..1)].
+vec2 sweat_bead(vec3 h, float wet) {
+	if (wet < 0.02) {
+		return vec2(0.0);
+	}
+	vec3 p = h / SWEAT_CELL;
+	vec3 ip = floor(p);
+	float pick = sweat_hash(ip);
+	// (more of them the wetter it is, and only where they stand)
+	if (pick > wet * 0.5 * sweat_beads_here(h)) {
+		return vec2(0.0);
+	}
+	vec3 c = ip + 0.5 + (vec3(sweat_hash(ip + 3.1), sweat_hash(ip + 7.7), sweat_hash(ip + 11.3)) - 0.5) * 0.3;
+	float r = mix(0.2, 0.38, sweat_hash(ip + 5.3)) * (0.7 + 0.3 * wet);
+	float d = length(p - c);
+	if (d >= r) {
+		return vec2(0.0);
+	}
+	// (a low dome, flattest at its rim, so its edge isn't a dark ring; what
+	// shows of it is its highlight)
+	float u = d / r;
+	float dome = (1.0 - u * u) * (1.0 - u * u) * r;
+	return vec2(dome * SWEAT_CELL * 0.3, 1.0 - smoothstep(0.55, 1.0, u));
+}
