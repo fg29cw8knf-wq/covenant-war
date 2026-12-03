@@ -54,8 +54,11 @@ const CORIN_DECK := [
 	"firebrand", "essence_flask", "healing_draught",
 	"essence_flask", "healing_draught", "essence_flask",
 ]
-## Both start on 25 Life, so Brookfin's Undertow to the Life ends the lesson.
-const LANTERN_LIFE := 25
+## Lantern rules: both start on 10 Life (the critic's third review, 8: it was
+## 25 to Corin's 10, which read as handed over). Corin never reaches the
+## player's Life in his scripted turns, so it still can't be lost, and either
+## of Brookfin's moves wins the last turn.
+const LANTERN_LIFE := 10
 ## (3 December, the critic's 8: the last turn is the player's, and either of
 ## Brookfin's moves wins it, as either card did in the snow: Corin starts on
 ## 10, Splash's worth. He's never hit before then.)
@@ -166,7 +169,9 @@ const CORIN_BARK_ON := {
 }
 ## Corin's duel rule (v3, "DUEL · The Lantern Duel"), named as the duel starts
 ## and played by the rules engine (DuelGame story_rules "showboat").
-const SHOWBOAT := ["Showboat", "Corin's Cinderpup always attacks the moment it can, whatever's in its way."]
+## (3 December, the critic's third review, 8: "Lantern rules", ten Life each, so
+## the first win reads as the village's short festival game, not a handicap)
+const SHOWBOAT := ["Showboat", "Lantern rules: ten Life each. Corin's Cinderpup always attacks the moment it can, whatever's in its way."]
 
 
 ## Who's in Ashford, where they stand and who answers (Master Script v7).
@@ -343,7 +348,7 @@ static func _bram_evening() -> Array:
 			{"set": "bram_lantern"},
 			{"who": "bram", "say": "Look at them."},
 			{"scene": "beat_bram"},
-			{"who": "bram", "say": "Every roof on this green is written down in Morne's book, and not one soul here is thinking about it tonight."},
+			{"who": "bram", "say": "Every roof on this green is written down in Sterne's book, and not one soul here is thinking about it tonight."},
 			{"who": "bram", "say": "That's what a festival's for. One night a year when nobody owes anybody anything."},
 		]},
 		# (8 November, Gary: "You can miss talk with Corin by talking to Bram
@@ -406,7 +411,11 @@ static func _tam_mill() -> Array:
 				{"who": "tam", "say": "Nell's carried enough weight in this valley since the night the sky tore open twenty years back."},
 				{"who": "tam", "say": "If she knows the mill is gone at midnight, she won't dance on the green tonight. I just want her to have one warm evening before the bailiffs come."},
 			]]},
-			"leave": "I won't say a word to Nell until the festival ends.", "say_leave": true, "then": [
+			# (3 December, the critic's third review, 10: the promise is the way
+			# out only once there's something to promise; until the letter's
+			# been read, it's "Later, Tam.")
+			"leave": "I won't say a word to Nell until the festival ends.", "say_leave": true,
+			"leave_until": ["tam_letter_seen", "Later, Tam."], "then": [
 			[
 				{"set": "tam_letter_seen"},
 				{"who": "tam", "say": "Aye. Handed it to me without a word. You know how it is for me with the ink, Sprout."},
@@ -433,12 +442,16 @@ static func _tam_mill() -> Array:
 				{"choice": ["Deal me in.", "Later, Tam."], "then": [_tam_game(), []]},
 			],
 		]},
-		{"who": "tam", "say": "Thank you, Sprout. You're a good lad."},
-		{"who": "tam", "say": "Go on back up to the green. I hear you put Corin on his backside. He'll be telling everyone it was the wind."},
-		{"set": "ash_tam"},
-		{"theme": "back"},
 		{"if": "tam_letter_seen", "then": [
+			{"who": "tam", "say": "Thank you, Sprout. You're a good lad."},
+			{"who": "tam", "say": "Go on back up to the green. I hear you put Corin on his backside. He'll be telling everyone it was the wind."},
+			{"set": "ash_tam"},
+			{"theme": "back"},
 			{"note": "[i](Tam's letter has gone into Morrowen's Ledger, with every account you open from now on. Open the menu and choose Ledger.)[/i]"},
+		], "else": [
+			# (left before the letter: he's still there to come back to)
+			{"who": "tam", "say": "Aye. Go on, then. I'll be here."},
+			{"theme": "back"},
 		]},
 	]
 
@@ -760,7 +773,7 @@ static func _after_the_duel() -> Array:
 		# duel skills (27 October): the first the player hears of them
 		{"if": "told_skills", "then": [], "else": [
 			{"set": "told_skills"},
-			{"say": "[i](You've learned Corin's duel skill, Showman: your first attack each duel hits 20 harder. You'll choose your skill once you have a deck of your own. Until then you duel with Second Wind.)[/i]"},
+			{"say": "[i](You've learned Corin's skill, Showman: your first attack each duel hits 20 harder. Until you've a deck of your own, you duel with Second Wind: at half Life, your Totems each heal 30.)[/i]"},
 		]},
 		{"scene": "afternoon"},
 	]
@@ -4197,7 +4210,7 @@ static func _herald_3d(w: World) -> Dictionary:
 	Cine.shot(w, HERALD_AT + Vector3(-3.6, 0.9, 2.4), herald.hood_pos() + Vector3(0, -0.15, 0), 36.0)
 	var cv := _vision(w, herald, 6)
 	_hand_tightens(w, shoulder, 1.7)
-	await _herald_say(w, 9, "Glyphmere, for Aldrith: Magister Tobias Crane.")
+	await _herald_say(w, 9, "Glyphmere: Magister Tobias Crane.")
 	await _vision_out(w, cv)
 	# then the other five, too quick to hold; the camera on Ashford's faces
 	# (at face height: at 0.85 m they showed chests and legs)

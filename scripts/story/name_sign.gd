@@ -269,13 +269,23 @@ uniform vec3 glow_col : source_color = vec3(1.0, 0.66, 0.26);
 uniform float glow = 1.0;
 uniform float fade = 1.0;
 uniform float lit = 0.04;
+uniform float half_w = 0.125;
+uniform float curl = 0.008;
+void vertex() {
+	// (3 December, the critic's third review, 5: an old vellum leaf, not an
+	// index card) bowed a little, as a leaf off a book's spine is
+	float u = VERTEX.x / half_w;
+	VERTEX.z += curl * (u * u - 0.35);
+}
 void fragment() {
-	vec3 p = texture(paper, UV).rgb * tint;
+	vec4 pa = texture(paper, UV);
+	vec3 p = pa.rgb * tint;
 	float k = texture(ink, UV).r;
 	ALBEDO = mix(p, vec3(0.07, 0.05, 0.06), k);
 	EMISSION = glow_col * k * glow * 3.2 + p * lit * (1.0 - k);
 	ROUGHNESS = 0.92;
-	ALPHA = fade;
+	// (its edges worn ragged: the leaf's own shape in the paper's alpha)
+	ALPHA = fade * step(0.5, pa.a);
 	ALPHA_SCISSOR_THRESHOLD = 0.02;
 }
 """
@@ -293,24 +303,52 @@ void fragment() {
 	m.shader = _leaf_sh
 	m.set_shader_parameter("paper", _held_paper if held else _leaf_paper)
 	m.set_shader_parameter("ink", _held_ink if held else _leaf_ink)
+	m.set_shader_parameter("half_w", size.x * 0.5)
+	m.set_shader_parameter("curl", size.x * 0.035)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
 
 
-## The page's paper: its own lines of writing, ragged at their ends, down to
-## `lines_to` of its height (where his name stands).
+## The page's paper: an old vellum leaf (3 December, the critic's third
+## review, 5: it was an index card, white with ruled lines). Mottled and
+## stained with age, darker towards its worn, ragged edges (alpha: its
+## shape), and on it a faded hand, lines that wander and break into words,
+## down to `lines_to` of its height (where his name stands).
 static func _paper(lines_to: float) -> ImageTexture:
 	var w := 96
 	var h := 134
-	var img := Image.create(w, h, true, Image.FORMAT_RGB8)
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var nz := FastNoiseLite.new()
+	nz.seed = 2031
+	nz.frequency = 0.045
+	var fine := FastNoiseLite.new()
+	fine.seed = 77
+	fine.frequency = 0.3
 	for y in h:
 		for x in w:
-			var edge := minf(minf(x, w - 1 - x), minf(y, h - 1 - y)) / 9.0
-			var v := 0.8 + 0.2 * clampf(edge, 0.0, 1.0)
-			if y > 14 and y < int(h * lines_to) and (y % 9) < 2 and x > 11 and x < w - 12 - ((y * 13) % 17):
-				v *= 0.66
-			img.set_pixel(x, y, Color(v, v * 0.985, v * 0.95))
+			var edge_px := minf(minf(x, w - 1 - x), minf(y, h - 1 - y))
+			var age := clampf(edge_px / 14.0, 0.0, 1.0)
+			var mottle := nz.get_noise_2d(x, y)
+			var v := 0.74 + 0.16 * age + 0.07 * mottle + 0.025 * fine.get_noise_2d(x, y)
+			# (foxing: a few small brown spots)
+			if nz.get_noise_2d(x * 3.7 + 400.0, y * 3.7) > 0.62:
+				v *= 0.86
+			# (the hand: faded, wandering, broken into words)
+			var row := float(y - 16)
+			if y > 15 and y < int(h * lines_to):
+				var line_no := int(row / 9.0)
+				var wob := 1.1 * sin(x * 0.17 + line_no * 2.3)
+				var in_row := fposmod(row - wob, 9.0)
+				var line_end := w - 13 - ((line_no * 29) % 21)
+				if in_row < 1.6 and x > 11 + (line_no * 7) % 6 and x < line_end:
+					var word := int((x + line_no * 11) / 5.5) % 6
+					if word != 5:
+						v *= 0.8 + 0.08 * fine.get_noise_2d(x * 2.0, y * 2.0)
+			# (its edge worn ragged, as an old leaf's is)
+			var ragged := edge_px + 2.6 * nz.get_noise_2d(x * 4.0, y * 4.0) + 1.2 * fine.get_noise_2d(x, y)
+			var a := 1.0 if ragged > 1.4 else 0.0
+			img.set_pixel(x, y, Color(v, v * 0.95, v * 0.82, a))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 

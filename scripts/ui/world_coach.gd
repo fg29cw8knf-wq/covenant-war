@@ -111,11 +111,20 @@ func device() -> String:
 
 
 ## The Objective line for a step, with the button for this device.
+## (3 December, the critic's third review, 13: "Pack the satchel. (1 of 4)")
+## A key can carry a count after a bar, "pack_satchel|1/4": the objective
+## says how many of how many are done.
 static func text_for(key: String, dev: String) -> String:
+	var count := ""
+	if key.contains("|"):
+		var nm := key.get_slice("|", 1)
+		key = key.get_slice("|", 0)
+		if nm.contains("/"):
+			count = " (%s of %s)" % [nm.get_slice("/", 0), nm.get_slice("/", 1)]
 	var o: Array = OBJECTIVES.get(key, [key, {}])
 	var how: Dictionary = o[1]
 	var b := String(how.get(dev, how.get("phone", "")))
-	return String(o[0]) + ((" " + b) if b != "" else "")
+	return String(o[0]) + count + ((" " + b) if b != "" else "")
 
 
 ## The bracketed way to open the menu on the device in hand.

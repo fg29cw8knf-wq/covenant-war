@@ -748,7 +748,7 @@ static func _wagon(w: World) -> void:
 	# its want, explains Bram taking the boy to a public book, and makes
 	# Morne's last move follow: the price off the Unsworn, who's entered now,
 	# and onto Holloway, who isn't. Aldric's writ gives the rules.)
-	await Cine.say(w, "bram", "Hiding's done, Sprout. The Herald saw to that. From here you're either hunted, or you're entered.")
+	await Cine.say(w, "bram", "Hiding's done, Sprout. I saw to that at the gate. From here you're either hunted, or you're entered.")
 	await Cine.say(w, "bram", "Entered, nobody can touch you but in a Circle, with a Herald watching. Hunted, anybody can, anywhere.")
 	await Cine.say(w, "bram", "So we go up the hill, you show them your collar, and you let the Hierarch talk.")
 	Game.set_flag("objective", "Register your mark at the Sun Court. (The gold building up the hill.)")
@@ -1689,7 +1689,7 @@ static func _the_writ(w: World, top: Vector3, me_at: Vector3) -> void:
 	_front(w, "aldric_roof", me_at, 30.0)
 	await Cine.wait(w, 0.8)
 	Cine.look(w, "aldric_roof", me_at)
-	await Cine.say(w, "aldric_roof", "He's gone without entering you. He'd rather you stayed a rumour than became a claimant.")
+	await Cine.say(w, "aldric_roof", "He's gone without entering you. Unentered, you can be taken anywhere. He knows that.")
 	await Cine.say(w, "aldric_roof", "A Champion of the Court can enter a name as well as a Hierarch can.")
 	# the seal: a gold disc stamped with the sun, on a strip of white silk
 	var writ := Node3D.new()
@@ -1742,7 +1742,7 @@ static func _the_writ(w: World, top: Vector3, me_at: Vector3) -> void:
 		(pf as Figure3D).release(0.4)
 	Game.set_flag("sun_writ")
 	# (the critic's 17: the game's note waits for the scene's end)
-	await Cine.note(w, "[i](The Sun Court's writ is in your Items. Every Seat must take your challenge now, and anyone may challenge you for your mark. You'll show it at the Throne when the Turning ends.)[/i]")
+	await Cine.note(w, "[i](The Sun Court's writ is in your Items. You're entered now: nobody can take you outside a Circle, but anyone can challenge you in one.)[/i]")
 	if is_instance_valid(writ):
 		writ.queue_free()
 
@@ -1982,7 +1982,7 @@ static func _morne(w: World) -> void:
 	v.old_ledger(false)
 	v.ledger_label.text = ""
 	var c := SolSet.SPOTS.vault as Vector3
-	_extra(w, "morne", "morne", c + Vector3(0, 0, -0.9), "Morne", "morne")
+	_extra(w, "morne", "morne", c + Vector3(0, 0, -0.9), "Sterne", "morne")
 	Cine.look(w, "morne", c + Vector3(0, 0, 4))
 	_extra(w, "krell", "krell", c + Vector3(0.3, 0, 2.2), "Krell", "krell")
 	Cine.look(w, "krell", c)
@@ -1995,6 +1995,8 @@ static func _morne(w: World) -> void:
 	await Cine.wait(w, 1.2)
 	_front(w, "krell", c, 32.0)
 	await Cine.say(w, "krell", "The Unsworn beat the Sun's knight. On the Sunspire, in front of the whole city.")
+	# (3 December, the critic's third review, 24: Sterne's last move follows from it)
+	await Cine.say(w, "krell", "And Ser Aldric entered them himself, with his own writ.")
 	_close(w, "morne", c + Vector3(-1.2, 1.4, 1.6), 28.0)
 	await _voice(w, "morne_01", "morne", ["Good."])
 	_front(w, "krell", c, 32.0)

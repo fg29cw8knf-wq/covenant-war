@@ -611,7 +611,7 @@ what the answer is. I stopped asking about the time I stopped growing."
 _(v6 had: "Because you are unbound. The gods hold no mortgage on your soul, and
 Ironvault has no receipt for your birth. In a world where every king and
 kingdom is pledged to a patron, a person who owes nothing is a rarity... and a
-threat to Aurex Morne's bank." The hero explaining the world to himself, and
+threat to Aurex Sterne's bank." The hero explaining the world to himself, and
 knowing what only the Herald tells him at dawn. Every thought of his is "I"
 now, as the name in the frost was.)_
 
@@ -649,10 +649,10 @@ having you walking down to the green on an empty stomach."
 ### Interactive dialogue hub: Bram Holloway
 
 **Q1:** "Ironvault's bailiffs are on the road early today."
-**[BRAM]:** "They're always early when a note falls due. Caldus Morne doesn't let
+**[BRAM]:** "They're always early when a note falls due. Caldus Sterne doesn't let
 his clerks sleep when there's interest compounding in the valley. They hold paper on every roof in Ashford but this one."
-↳ **Sub-node:** "Is Morne really as dangerous as people say?"
-**[BRAM]:** "Morne doesn't raise a sword. He takes off his reading glasses, looks
+↳ **Sub-node:** "Is Sterne really as dangerous as people say?"
+**[BRAM]:** "Sterne doesn't raise a sword. He takes off his reading glasses, looks
 at your ledger page, and gives you a price that sounds completely fair until you
 realize it costs you everything you own three years down the line."
 
@@ -665,7 +665,7 @@ have to."
 
 **Q3:** "Why is this inn the only roof Ironvault doesn't own?"
 **[BRAM] (changed: twenty years, not thirty, so it matches the night he came to
-Ashford):** "Because I paid Aurex Morne in full the week I came down off the
+Ashford):** "Because I paid Aurex Sterne in full the week I came down off the
 Shards. Four thousand gold crowns, signed and sealed on a single page before his
 son Caldus took the desk. Gold I bled for. Some debts you pay off in coin,
 Sprout. Some you carry around in your ribs until your knees give out."
@@ -973,7 +973,7 @@ _(Bram has his stool by the Lantern's foot and isn't dancing. He's watching the
 green the way he watches the sky: all of it at once.)_
 
 **[BRAM]:** "Look at them." _(beat)_ "Every roof on this green is written down in
-Morne's book, and not one soul here is thinking about it tonight."
+Sterne's book, and not one soul here is thinking about it tonight."
 **[BRAM]:** "That's what a festival's for. One night a year when nobody owes
 anybody anything."
 
@@ -1156,7 +1156,7 @@ the witness. I record the current holders of the seven Dominion Seats, subject t
 open challenge. Let the contenders be counted."
 
 _(It begins to list the current Champions.)_ [GAME] The seven faces in its mist:
-Ser Aldric Vane for Solmaris, Magister Tobias Crane for Aldrith, and the other five
+Ser Aldric Vane for Solmaris, Magister Tobias Crane for Ulmeth, and the other five
 too quick to hold.
 
 _(Suddenly, a suffocating heat rises in your chest. The Last Seal in your coat
@@ -1233,7 +1233,7 @@ flanked by Ironvault bailiffs bearing torches. She wears the immaculate grey coa
 of the House. She does not shout; her voice is perfectly measured and polite.)_
 
 **[HUNTMASTER KRELL]:** "Good evening. I hold the foreclosure notes for
-twenty-two properties in this valley. By the authority of Caldus Morne and the
+twenty-one properties in this valley. By the authority of Caldus Sterne and the
 House of Ironvault, the terms are as follows. Every roof but the inn's is forfeit
 tonight. Alternatively, you may surrender one card—the white one—and the notes
 are burned. I will wait five minutes."
@@ -1241,7 +1241,7 @@ are burned. I will wait five minutes."
 _(new, 3 November: kept back from the Night of the White Sky. A flash of white,
 then twenty years ago: Ashford's gate at dawn, snow on the ground. Bram, never his
 face, snow on his heavy coat and a baby asleep inside it, sets a heavy purse on a
-trestle. Aurex Morne's clerk counts out four thousand gold crowns, stacks them,
+trestle. Aurex Sterne's clerk counts out four thousand gold crowns, stacks them,
 and seals a single page.)_
 
 **[AUREX MORNE'S CLERK] (new):** "Four thousand crowns. Paid in full, and sealed."
@@ -1632,7 +1632,7 @@ _(Dask looks at him a long moment, takes the card, and backs into the trees.)_
 Sprout. You can't let them all off." _(beat)_ "...Doesn't make you wrong."
 **[BRAM] (Tam):** "He would." _(beat)_ "He'd have sent him off with a loaf as
 well."
-_(Then, either way, looking after Dask: **[BRAM]:** "Morne.")_
+_(Then, either way, looking after Dask: **[BRAM]:** "Sterne.")_
 **Option 2:** Take everything and send him home. _(Dask is humiliated. He will lead
 Krell's ambush against you in Interlude A.)_
 [GAME] Either way his deck is yours by the Covenant (with or without the hound),
@@ -1723,7 +1723,7 @@ thousand years. Wonder who'll be sitting up there tomorrow." and "The Age of
 Solmaris is ending"; it's why the Sun's Court in Solhaven fights so hard later.)
 
 **Bram's timeline.** Came down off the Shards twenty years ago with the baby and a
-coat full of ash-smelling gold; paid Aurex Morne four thousand crowns that same
+coat full of ash-smelling gold; paid Aurex Sterne four thousand crowns that same
 week for the inn outright (the only roof Ironvault doesn't own), cut the tunnel and
 its twenty-two Ward marks that year, and built the Thornwood shelter. Taught the
 boy to duel in the cellar with half-spent Sparks and his own hand over the boy's:
@@ -1764,7 +1764,7 @@ While building v7 the game needed a few short lines the script doesn't have. The
 - **Bram's evening hub** has a way out that isn't midnight: "I'll have a last look round."
 - **On screen:** "Enjoy the festival. Corin's gone off on his own, down by the mill race: find him. (Follow the arrow, or the light: the lane by the signpost, east of the green.) Then, before midnight, find Bram on his stool by the Great Lantern (the tall lantern pole in the middle of the green)." (the evening until Corin's been found; 8 November) / "Find Corin by the mill race." / "The sun's going down. Go back to Bram, on his stool by the Great Lantern (the tall lantern pole in the middle of the green)." / "A friendly game: no experience is won or lost." / "The Lantern Duel is the village's game: nothing is won but the Lantern." / "Bram's lesson: no experience is won or lost." / Run to Ground: "Dask's hounds hit 10 harder for every round that passes."
 
-**Kept from v3 (nothing in v7 clashes):** Corin's "It's a good village, this." and "Bram. Is it meant to do that?", Bram's lantern line and "Two thousand years..." with its choice; Corin's "I'm all right. I'm all right." at the cart and "It came to you. It just came to you."; Bram's "A Pale Herald. Morrowen's own. Head down. Hand in your pocket."; Hob's "Lost half the barley. Found nine cards in the cabbages."; Dask's lines after his duel and Bram's "Morne."; the ridge.
+**Kept from v3 (nothing in v7 clashes):** Corin's "It's a good village, this." and "Bram. Is it meant to do that?", Bram's lantern line and "Two thousand years..." with its choice; Corin's "I'm all right. I'm all right." at the cart and "It came to you. It just came to you."; Bram's "A Pale Herald. Morrowen's own. Head down. Hand in your pocket."; Hob's "Lost half the barley. Found nine cards in the cabbages."; Dask's lines after his duel and Bram's "Sterne."; the ridge.
 
 **Taken out (v7 changed the story):** the mill on fire at midnight, the Herald riding in and asking your name, "Present your mark at the Sun Court", the inn burning, Hob's nine Sparks across the river, v3's campfire talk.
 
@@ -1861,7 +1861,7 @@ they're kept for the Duel Lab's switch only):** "There's more to duelling than o
   Morrowen: "Twenty years later, the debt came due."; then the attic, the player
   waking with the mark fading. Morrowen's first line moves from the attic to the
   start of the memory.
-- **The gate and the crowns (new, P4):** Bram paying Aurex Morne's clerk four
+- **The gate and the crowns (new, P4):** Bram paying Aurex Sterne's clerk four
   thousand crowns at Ashford's gate at dawn, the baby asleep in his coat, is a
   flash in the Reckoning, after Krell's "Every roof but the inn's", not part of
   the opening (so the opening doesn't say where Bram's gold came from).

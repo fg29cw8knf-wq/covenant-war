@@ -74,12 +74,12 @@ SOURCES = [
 NOT_PLAYED = {}
 # the people, as the sheet names them (an id not here is shown capitalised)
 NAMES = {"hunter": "The hooded figure", 
-	"clerk": "Morne's clerk",
+	"clerk": "Sterne's clerk",
 	"narrator": "Narrator", "bram": "Bram", "corin": "Corin", "tilly": "Tilly", "nell": "Nell Hayes", "tam": "Tam",
 	"ned": "Ned", "hob": "Hob", "herald": "The Pale Herald", "solmaris": "Solmaris", "dask": "Dask",
 	"wren": "Wren", "pip": "Pip", "maren": "Old Maren", "tamsin": "Bess", "liora": "Liora", "aldric": "Ser Aldric Vane",
 	"hale": "Warden Hale", "gate_warden": "The gate warden", "hierarch": "The Hierarch", "anselm": "Anselm", "ysa": "Ysa",
-	"krell": "Krell", "fen": "Fen", "morne": "Morne", "morrowen": "Morrowen", "sergeant": "The sergeant",
+	"krell": "Krell", "fen": "Fen", "morne": "Sterne", "morrowen": "Morrowen", "sergeant": "The sergeant",
 	"captain": "The captain", "corvin": "Aubrey", "horse_trader": "The horse-trader", "healer": "The healer",
 	"debtor": "The debtor", "crowd": "The crowd", "children": "The children", "refugees": "The refugees",
 	"refugee": "A refugee", "refugee_b": "Another refugee", "corin_mam": "Corin's mam", "board": "The notice board",
@@ -99,7 +99,7 @@ SCENES = {
 	"_oath": "The oath", "_ridge": "The ridge", "_gate": "The gate", "_gate_meeting": "At the gate", "_gate_after": "Through the gate",
 	"_wagon": "The wagon", "_thief": "The thief", "_alley": "The alley", "_alley_after": "After the alley", "_court": "The Sun Court",
 	"_solmaris": "Solmaris", "_trial": "The trial", "_spire": "The spire", "_climb": "The climb", "_spire_after": "After the spire",
-	"_vault": "The vault", "_morne": "Morne", "_board": "The notice board",
+	"_vault": "The vault", "_morne": "Sterne", "_board": "The notice board",
 }
 
 

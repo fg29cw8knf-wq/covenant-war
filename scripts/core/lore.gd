@@ -70,7 +70,7 @@ const GODS := {
 		"attribute": "cunning", "gift": "whisper"},
 	"oriel": {"name": "Oriel", "title": "the Dreaming Eye", "element": "psychic",
 		"attribute": "insight", "gift": "foresight"},
-	"aldrith": {"name": "Aldrith", "title": "the Runeweaver", "element": "mystic",
+	"aldrith": {"name": "Ulmeth", "title": "the Runeweaver", "element": "mystic",
 		"attribute": "intellect", "gift": "recall"},
 	# challengers' gods (v2 story): they hold no Dominion when the story begins
 	"vexa": {"name": "Vexa", "title": "the Plague Saint", "element": "venom",

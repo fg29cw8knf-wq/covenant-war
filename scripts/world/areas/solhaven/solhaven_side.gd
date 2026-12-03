@@ -53,20 +53,26 @@ const WAGERS := {
 }
 
 ## The opponents' decks: who they are, in cards (30 each, legal by DuelCards).
+## "life": both sides' Life, scaled (3 December, the critic's third review, 21:
+## a street or side duel about 15 to 20 turns with the computer on both sides,
+## 8 to 10 of the player's own; tests/story_sim, 150 games: the Sergeant 40%
+## won in a median 18 turns (was 40% in 23), Fen 43% in 19 (41% in 32), Pip
+## 81% in 20 (87% in 30: his deck's the weakest, and his rule only bites when
+## he's behind), the Captain 52% in 19 (55% in 24).
 const DECKS := {
-	"dawn_watch": {"name": "The Dawn Watch", "patron": "solmaris", "level": 4, "attrs": {"resolve": 1}, "difficulty": 0.5,
+	"dawn_watch": {"name": "The Dawn Watch", "patron": "solmaris", "level": 4, "attrs": {"resolve": 1}, "difficulty": 0.4, "life": 0.6,
 		"cards": {"shieldhound": 3, "brassback": 3, "ironhide": 2, "pebblit": 3, "boulderox": 2, "gilded_sentinel": 1,
 			"burrowmole": 2, "forge_edge": 2, "healing_draught": 2, "sanctify": 2, "blinding_flare": 2, "bulwark": 1,
 			"silence_rune": 1, "essence_flask": 1, "iron_bastion": 2, "counter_rune": 1}},
-	"painted_hand": {"name": "The Painted Hand", "patron": "", "level": 4, "attrs": {"cunning": 2}, "difficulty": 0.55,
+	"painted_hand": {"name": "The Painted Hand", "patron": "", "level": 4, "attrs": {"cunning": 2}, "difficulty": 0.55, "life": 0.3,
 		"cards": {"dreamfox": 3, "veilfox": 2, "somnowl": 2, "thought_eater": 1, "sparkkit": 3, "voltlynx": 2,
 			"thunder_ram": 2, "stormcaller": 1, "mirror_veil": 2, "counter_rune": 1, "ambush_snare": 1, "static_field": 2,
 			"confounding_chime": 2, "shadow_cloak": 1, "mind_fog": 1, "heart_lure": 1, "essence_flask": 2, "quicken": 1}},
-	"street_sparks": {"name": "Street Sparks", "patron": "", "level": 3, "attrs": {"swiftness": 1}, "difficulty": 0.4,
+	"street_sparks": {"name": "Street Sparks", "patron": "", "level": 3, "attrs": {"swiftness": 1}, "difficulty": 0.4, "life": 0.4,
 		"cards": {"cinderpup": 2, "emberwisp": 2, "sparkkit": 2, "pebblit": 2, "brookfin": 2, "mossling": 2,
 			"bloomsprite": 2, "blightrat": 2, "war_paint": 2, "essence_flask": 2, "quicken": 2, "jagged_shards": 2,
 			"gust_shove": 1, "healing_draught": 1, "hunters_mark": 1, "travellers_pack": 1, "ambush_snare": 2}},
-	"sun_guard": {"name": "The Sun Guard", "patron": "solmaris", "level": 5, "attrs": {"resolve": 1}, "difficulty": 0.65,
+	"sun_guard": {"name": "The Sun Guard", "patron": "solmaris", "level": 5, "attrs": {"resolve": 1}, "difficulty": 0.65, "life": 0.55,
 		"cards": {"shieldhound": 3, "brassback": 2, "ironhide": 2, "pebblit": 2, "boulderox": 2, "gilded_sentinel": 1,
 			"quarry_golem": 1, "burrowmole": 1, "bulwark": 2, "forge_edge": 2, "sanctify": 2, "cleansing_bell": 1,
 			"war_paint": 1, "healing_draught": 1, "crystal_vein": 1, "iron_bastion": 2, "last_stand": 1,
@@ -607,6 +613,7 @@ static func duel_spec(id: String) -> Dictionary:
 		"profiles": [Game.profile, prof],
 		"ai": [false, true],
 		"difficulty": float(d.difficulty),
+		"life_scale": float(d.get("life", 1.0)),
 		"arena": "solhaven",
 		"story": true,
 		"once": true,   # a sworn wager: win or lose, it stands

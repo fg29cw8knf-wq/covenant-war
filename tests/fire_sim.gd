@@ -25,6 +25,11 @@ func _ready() -> void:
 				g.place_god = String(spec.get("place_god", ""))
 				g.comeback = false
 				g.arena_events = false
+			g.life_scale = float(spec.get("life_scale", 1.0))   # (3 December: half Life, both sides)
+			g.life_scales = spec.get("life_scales", [])
+			for a2 in OS.get_cmdline_user_args():
+				if String(a2).begins_with("bram_scale="):
+					g.life_scales = [float(spec.get("life_scale", 1.0)), float(String(a2).trim_prefix("bram_scale="))]
 			await g.run()
 			turns.append(g.turn)
 			if g.winner == 0:

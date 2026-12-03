@@ -117,7 +117,7 @@ game and the script, and the line here can go.
     notes on twenty-two properties echo them.
   - Registering at a Sun Court has a reason: an entered claimant can only be
     taken in a Circle, under a Herald's eye; anyone unentered can be taken
-    anywhere. Morne moves the price from the Unsworn (entered) to Holloway
+    anywhere. Sterne (once Morne) moves the price from the Unsworn (entered) to Holloway
     (not), "Alive."
   - Hale's test at the gate ends when his Guardian breaks ("Break it, or go
     nowhere"); Life still decides every other duel.
@@ -132,9 +132,21 @@ game and the script, and the line here can go.
     brackets; the last turn is the player's own.
   - One new memory of Bram a turn at most, outside the Lantern Duel.
   - Names: Nell Hayes (Tam's wife); Tamsin is Bess, Father Corvin is Father
-    Aubrey, Tobin is Kit. Aldric/Aldrith and Morne/Morrowen stay as they are
-    until Gary says (the critic's question 2).
+    Aubrey, Tobin is Kit. Aldrith and Morne renamed that evening (below).
   - "End of Chapter One" comes as the wagon leaves Solhaven at dawn.
+
+- Gary's "Yes to all points - make the counts match - and rename" (3 Dec
+  2026, evening), to the critic's third review:
+  - Renamed, so no two names sound alike: the banker Caldus Morne (and his
+    father Aurex) is **Sterne**; Glyphmere's god Aldrith is **Ulmeth, the
+    Runeweaver**. Morrowen and Aldric keep their names (both are in Gary's
+    recordings). The Herald's "Glyphmere, for Aldrith: ..." take was cut to
+    "Glyphmere: Magister Tobias Crane." until Gary records it with Ulmeth.
+  - The counts match: Bram cut twenty-two marks, one for every roof in
+    Ashford; Krell holds notes on twenty-one, every roof but the inn's.
+  - Every street and side duel aims at 15 to 20 turns with the computer on
+    both sides (about 8 to 10 of the player's own), by its starting Life;
+    Aldric, a boss, stays long.
 
 ## Turned down (don't offer again)
 
@@ -151,9 +163,3 @@ game and the script, and the line here can go.
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
 - The attic waking's length (8.7 s before he starts to get up).
 - The hooded figure's god's name; whether Solmaris knows.
-- Morne and Morrowen, Aldric and Aldrith (the critic's question 2): two
-  "Mor-" names with a book of debts each, and a knight beside a god of nearly
-  the same name. On purpose (the banker named for the god, say), or rename?
-- The twenty-twos (the critic's third review): Bram's "one for every roof in
-  Ashford" against Krell's twenty-two notes, "every roof but the inn's": an
-  echo (the critic's vote), an exact count, or a plant for Holloway's account?

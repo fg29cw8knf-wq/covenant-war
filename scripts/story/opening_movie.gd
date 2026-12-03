@@ -58,7 +58,7 @@ const SHOTS := [
 	{"id": "shot_07c", "len": 2.0, "vo": "", "see": "Ixara, the Storm Herald, bursts through the storm.", "move": "in", "fx": "flash", "god": "ixara"},
 	{"id": "shot_07d", "len": 2.0, "vo": "", "see": "Nocthra, the Veiled Mother, and a thousand moths.", "move": "in", "fx": "moths", "god": "nocthra"},
 	{"id": "shot_07e", "len": 2.0, "vo": "", "see": "Oriel, the Dreaming Eye, opens her many eyes.", "move": "in", "fx": "motes", "god": "oriel"},
-	{"id": "shot_07f", "len": 2.0, "vo": "", "see": "Aldrith, the Runeweaver, locks his rune circles.", "move": "in", "fx": "motes", "god": "aldrith"},
+	{"id": "shot_07f", "len": 2.0, "vo": "", "see": "Ulmeth, the Runeweaver, locks his rune circles.", "move": "in", "fx": "motes", "god": "aldrith"},
 	{"id": "shot_08", "len": 8.0, "vo": "Gods can break the sky, but not each other. So they spend the living instead.", "vo_at": 0.4,
 		"see": "The seven powers collide; the sky shatters like glass.", "move": "in", "fx": "flash"},
 	{"id": "shot_09a", "len": 5.0, "vo": "Their magic has always spilled into the world below,", "vo_at": 0.68,

@@ -294,7 +294,6 @@ static func awakening(w: World) -> void:
 	var over := bp + to_me * 0.35 + across * 0.75 + Vector3(0, 1.55, 0)
 	Cine.drift(w, over, over + to_me * 0.15, ph + Vector3(0, -0.05, 0), ph, 7.0, 36.0)
 	await Cine.say(w, "player", "Looking for me. Who'd come looking for me?")
-	await Cine.say(w, "player", "And last night... the cart, the light... What happened to me out there?")
 	# Bram, from behind the player's shoulder, the window's grey light on him
 	bh2 = Cine.head(w, "bram")
 	# (2 December: 0.85 back, not 0.5: nearer, the lens was in the hero's
@@ -363,7 +362,7 @@ static func awakening(w: World) -> void:
 			await Cine.wait(w, 1.2)
 			await Cine.say(w, "bram", "Enough that every god in Veyl will want it, and every bank that lends to them. That's all you need tonight.")
 			Game.set_flag("bram_holds_back")
-			await Cine.note(w, "[i](Morrowen's Ledger: Bram knows more than he is saying.)[/i]")
+			await Cine.note(w, "[i](Morrowen's Ledger has a new account: the Last Seal.)[/i]")
 			await Cine.say(w, "player", "But the mark burned like fire. I thought it was going to kill me.")
 	else:
 		await Cine.say(w, "player", "But the mark burned like fire. I thought it was going to kill me.")
@@ -549,18 +548,8 @@ const RK_BRAM_CATCH := Vector3(-0.82, 0, 0.82)
 const PACK_AT := Vector3(-1.5, 0, 0.25)
 const SATCHEL_AT := Vector3(-1.8, 0, 0.25)
 ## Packing: the player on both knees over the satchel (Figure3D.kneel with
-## `both`), bent over it PACK_LEAN, both hands flat on its flap, the fingers
-## out along it (PACK_HANDS: where each forearm's line ends, in the satchel's
-## own frame, which lies across in front of them, either side of its middle;
-## the palms' middles are held down to the flap's top, PACK_FLAP over the
-## satchel's spot, Figure3D.press: the fingers forward hung over its far
-## edge onto the floor, the bag being a hand deep), the elbows out
-## (PACK_ELBOW, their own frame). They stood over it bent a little at the
-## waist, the hands at their hips, the satchel on the floor 0.4 m off.
+## `both`), bent over it PACK_LEAN (_pack_satchel: a hand to each thing).
 const PACK_LEAN := 1.0
-const PACK_HANDS := [Vector3(0.06, 0.3, 0.0), Vector3(-0.06, 0.3, 0.0)]
-const PACK_FLAP := 0.30
-const PACK_ELBOW := Vector3(0.42, 0.55, 0.25)
 const MARKS_KNEEL := Vector3(-0.17, 0, 0.61)
 ## The player at the last mark (the critic's 19): kneeling on the cask's other
 ## side from Bram, the mark nearest a kneeling shoulder's height there theirs;
@@ -568,8 +557,19 @@ const MARKS_KNEEL := Vector3(-0.17, 0, 0.61)
 const MARK_MINE_KNEEL := Vector3(-0.12, 0, -0.62)
 const MARK_MINE_CAM := Vector3(2.6, 1.3, -1.6)
 const MARK_MINE_LOOK := Vector3(0.2, 0.72, 0.0)
-## The mark that's theirs: between them and the cask, over its top.
-const MARK_MINE_AT := Vector3(-0.35, 1.15, -0.32)
+## The mark that's theirs: between them and the cask, level with the cask's
+## lamp. (3 December, evening: it was the one over the cask's top, a hand
+## above a kneeling shoulder, and the arm went up to it as if to wave.)
+const MARK_MINE_AT := Vector3(-0.35, 0.88, -0.28)
+## (3 December, the critic's third review, 13) The choice after "Sundown":
+## the two of them on their knees turned to each other across the cask and
+## its lamp, a pace out from the timber, and the camera from the room's side
+## on them both.
+const TALK_BRAM := Vector3(0.22, 0, 0.74)
+const TALK_PLAYER := Vector3(0.22, 0, -0.74)
+const TALK_CAM := Vector3(2.1, 1.1, 0.0)
+const TALK_LOOK := Vector3(0.15, 0.9, 0.0)
+const TALK_LENS := 40.0
 const MARKS_LEAN := 0.25
 const MARKS_PRESSED := 3
 ## His hand at the marks (11 November, Gary: "When Bram opens his vault after
@@ -846,6 +846,7 @@ static func _marks_done(w: World, f: Figure3D) -> void:
 ## into each (each glows and goes dark); the player packing a satchel by the
 ## steps: bread, a flint, a spare shirt, the white card in a handkerchief.
 static func that_day(w: World) -> void:
+	knife_stopped = false
 	var v := village(w)
 	await Cine.begin(w)
 	await Cine.fade(w, 1.0, 0.01)
@@ -865,8 +866,17 @@ static func that_day(w: World) -> void:
 	# down on his knees at the wall (both knees: MARKS_KNEEL), behind the
 	# caption's black
 	var bf = Cine.fig(w, "bram")
+	var held: Array = []   # (what's put in their hands for the scene, taken back at its end)
 	if bf is Figure3D:
 		(bf as Figure3D).kneel(0.8, MARKS_LEAN, true)
+		# (3 December, the critic's third review, 13: the script's knife, in
+		# his left hand; his right thumb presses each mark)
+		held.append(_in_hand(bf as Figure3D, _knife(), "left", KNIFE_IN_PALM))
+		(bf as Figure3D).close_hand("left", 0.75, 0.01)
+	# the lamp down on the cask's head, lit
+	var lamp := r.get("lamp") as Node3D
+	if lamp != null:
+		lamp.visible = true
 	await Cine.caption(w, "That day")
 	Cine.shot(w, r.stairs + Vector3(-1.6, 1.6, 1.0), wall + Vector3(0, 0.8, 0.3), 44.0)
 	Cine.fade(w, 0.0, 1.0)
@@ -896,49 +906,28 @@ static func that_day(w: World) -> void:
 		await Cine.wait(w, 0.5)
 	if bf is Figure3D:
 		await _marks_done(w, bf as Figure3D)
-	# the satchel by the steps: the player down on their knees over it, both
-	# hands on its flap (PACK_LEAN, PACK_HANDS); from the south, low, the two
-	# of them and the steps' foot behind
+	# the satchel by the steps (3 December, the critic's third review, 13):
+	# the player down on both knees over it, bent to it, its flap thrown
+	# back; the bread, the flint and the shirt laid out beside it, and the
+	# white card in its handkerchief. Each is tapped and their hand goes to
+	# it and puts it in (_pack_satchel); the card goes into the inside pocket
+	# of their coat. From the south, low, the two of them and the steps'
+	# foot behind.
 	var sat := satchel(v)
 	sat.global_position = r.stairs + SATCHEL_AT
 	sat.rotation = Vector3(0, PI * 0.5, 0)   # (lying across in front of them, its flap towards them)
-	Cine.shot(w, sat.global_position + Vector3(0.95, 0.95, 1.05), sat.global_position + Vector3(0.12, 0.4, 0.0), 38.0)
+	sat.visible = true
+	_flap(w, sat, true, 0.01)
+	var things := _pack_things(v, sat)
+	Cine.shot(w, sat.global_position + PACK_CAM, sat.global_position + PACK_LOOK, PACK_LENS)
 	var pf = w.player_doll
-	var pack_pts: Array = []
 	if pf is Figure3D:
-		var fig := pf as Figure3D
-		fig.kneel(0.6, PACK_LEAN, true)
-		for k in 2:
-			var pt := Node3D.new()
-			sat.add_child(pt)
-			pt.position = PACK_HANDS[k]
-			pack_pts.append(pt)
-		fig.elbow("left", PACK_ELBOW * fig.stature(), 0.01)
-		fig.elbow("right", PACK_ELBOW * Vector3(-1, 1, 1) * fig.stature(), 0.01)
-		# (each hand to the point on its own side)
-		var l_first := fig.bone_pos("LeftArm").distance_to((pack_pts[0] as Node3D).global_position) < fig.bone_pos("RightArm").distance_to((pack_pts[0] as Node3D).global_position)
-		fig.reach(pack_pts[0] if l_first else pack_pts[1], pack_pts[1] if l_first else pack_pts[0], 0.7)
-		var their_left := Vector3.UP.cross(fig.facing()).normalized()
-		fig.palm("left", Vector3.DOWN, 0.7, 0.5, false, their_left)
-		fig.palm("right", Vector3.DOWN, 0.7, 0.5, false, -their_left)
-		await Cine.wait(w, 0.7)
-		fig.press("left", sat.global_position.y + PACK_FLAP)
-		fig.press("right", sat.global_position.y + PACK_FLAP)
-	await Cine.wait(w, 0.7)
-	# (3 December, the critic's 19: the packing is the player's: each thing
-	# laid out beside the satchel is tapped and goes in, the white card last)
-	await _pack_satchel(w, v, sat)
-	await Cine.say(w, "", "[i]Bread, a flint, a spare shirt. The white card, wrapped in a handkerchief and buttoned into the inside pocket.[/i]")
+		(pf as Figure3D).kneel(0.6, PACK_LEAN, true)
+	await Cine.wait(w, 1.2)
+	await _pack_satchel(w, sat, things)
+	await Cine.say(w, "", "[i]The white card last, wrapped in a handkerchief, buttoned into the inside pocket.[/i]")
 	if pf is Figure3D:
-		var fig := pf as Figure3D
-		fig.press("left", NAN)
-		fig.press("right", NAN)
-		fig.let_go(0.4)
-		fig.palm("left", Vector3.ZERO, 0.4)
-		fig.palm("right", Vector3.ZERO, 0.4)
-		fig.elbow("left", Vector3.INF, 0.4)
-		fig.elbow("right", Vector3.INF, 0.4)
-		fig.release(0.5)
+		(pf as Figure3D).release(0.5)
 	# he turns on his knees from the timber for it, MARKS_TURN to his right,
 	# and the camera in the north-west corner, past the cask, has his face
 	# (from the middle of the room, or behind or beside him, the cask hid it
@@ -948,8 +937,6 @@ static func that_day(w: World) -> void:
 	# (3 December, the critic's 21: the twenty-two mean something: a mark for
 	# every roof in Ashford, which Krell's twenty-two notes echo at dusk)
 	await Cine.say(w, "bram", "Twenty-two marks. One for every roof in Ashford. I cut them the year we came, and I've never once had to use them.")
-	for pt in pack_pts:   # (the player's hands are off the satchel by now)
-		(pt as Node).queue_free()
 	# (3 December, the critic's 19: the last mark is the player's: it glows
 	# until tapped, then they go over and kneel beside him at the timber and
 	# press it themselves, on the cask's other side from him)
@@ -971,28 +958,68 @@ static func that_day(w: World) -> void:
 		tip.global_position = mine.global_position + mine.global_transform.basis.z.normalized() * MARKS_OFF
 		# (their left hand: the mark is on Bram's side of them)
 		fig.reach(tip, null, 0.6)
-		fig.palm("left", (mine.global_position - tip.global_position).normalized(), 0.6, 0.0, false, Vector3.UP)
+		fig.palm("left", (mine.global_position - tip.global_position).normalized(), 0.6, 0.6, false, Vector3.UP)
 		await Cine.wait(w, 0.65)
 		_mark_glow(w, mine, 1.6)
-		await Cine.wait(w, 1.3)
+		# (3 December, the critic's third review, 13: and all twenty-two
+		# glow together for a breath, one small light for every roof, then
+		# go dark)
+		await Cine.wait(w, 0.35)
+		_marks_breathe(w, r)
+		await Cine.wait(w, BREATHE_UP + BREATHE_HOLD + 0.3)
 		fig.let_go(0.4)
 		fig.palm("left", Vector3.ZERO, 0.4)
 		await Cine.wait(w, 0.4)
 		tip.queue_free()
+		# (and stays down on their knees beside him through his line)
 	else:
 		_mark_glow(w, mine, 1.2)
-		await Cine.wait(w, 0.8)
+		await Cine.wait(w, 0.35)
+		_marks_breathe(w, r)
+		await Cine.wait(w, BREATHE_UP + BREATHE_HOLD + 0.3)
 	await Cine.say(w, "bram", "Sundown. We go at sundown.")
+	# (3 December, the critic's third review, 13: the choice as a two-shot
+	# from the side, both faces in the lamplight: the two of them on their
+	# knees turned to each other, the cask and its lamp between them; Bram
+	# at a peg with his knife as he waits for what the player will ask)
+	var whittle: Tween = null
+	var talk_b := wall + TALK_BRAM
+	var talk_p := wall + TALK_PLAYER
+	Cine.place(w, "bram", talk_b, talk_p)
+	Cine.place(w, "player", talk_p, talk_b)
+	Cine.shot(w, wall + TALK_CAM, wall + TALK_LOOK, TALK_LENS)
+	if bf is Figure3D:
+		whittle = _whittle(w, bf as Figure3D, held)
+	await Cine.wait(w, 0.8)
 	var c := await Cine.choose(w, ["Where does it come out?", "Will they be all right? Tam, Nell, Tilly..."])
 	if c == 0:
 		await Cine.say(w, "bram", "The far side of the hill, under the thorn trees. Nobody's walked that bank in a generation.")
 	else:
 		# the knife stops
+		if whittle != null and whittle.is_valid():
+			whittle.kill()
+		knife_stopped = true
+		if bf is Figure3D:
+			(bf as Figure3D).eyes_on(w.player.global_position + Vector3(0, 0.9, 0))
 		await Cine.wait(w, 0.9)
 		await Cine.say(w, "bram", "Ironvault wants roofs and a card. It doesn't want a village full of corpses: corpses don't pay interest.")
 		await Cine.wait(w, 0.6)
 		await Cine.say(w, "bram", "They'll be frightened. They'll be all right.")
 	await Cine.fade(w, 1.0, 1.0)
+	if whittle != null and whittle.is_valid():
+		whittle.kill()
+	for h in held:
+		if is_instance_valid(h):
+			(h as Node).queue_free()
+	if bf is Figure3D:
+		var bfig := bf as Figure3D
+		bfig.let_go(0.01)
+		bfig.close_hand("left", 0.0, 0.01)
+		bfig.close_hand("right", 0.0, 0.01)
+		bfig.eyes_on(null)
+	if lamp != null:
+		lamp.visible = false
+	sat.visible = false
 	w.area.call("_stand", w, "bram", 0.01)
 	await Cine.caption(w, "Dusk")
 
@@ -1029,23 +1056,65 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 	root.add_child(timber)
 	for k in 5:
 		v.box(timber, Vector3(0.08, 1.9, 0.26), Vector3(tx, 0.95, 1.05 + k * 0.28), v.mats.beam_v)
+	# (3 December, the critic's third review, 13: "Bram's marks are small
+	# cuts in the old timber, as the script has them, with the lamp on the
+	# wood so they can be seen". They were his seal's own sign drawn in
+	# light, there only while they glowed. Now each is a small ward rune cut
+	# into the wood, always there: dark in its cut, the fresh wood pale along
+	# its lip (MARK_CUT), each a little askew; and over it the same rune in
+	# light (the mark itself, `marks`), dark until pressed.)
+	var cut_mat := StandardMaterial3D.new()
+	cut_mat.albedo_texture = _mark_cut_tex()
+	cut_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	cut_mat.alpha_scissor_threshold = 0.3
+	cut_mat.roughness = 0.9
 	var mark_mat := StandardMaterial3D.new()
 	mark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mark_mat.albedo_color = Color(0.55, 0.62, 0.9, 0.0)
+	mark_mat.albedo_color = Color(MARK_GLOW_COL.r, MARK_GLOW_COL.g, MARK_GLOW_COL.b, 0.0)
 	mark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mark_mat.albedo_texture = SealMark.texture()
+	mark_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mark_mat.albedo_texture = _mark_glow_tex()
+	var mrng := RandomNumberGenerator.new()
+	mrng.seed = 2222
 	var marks: Array = []
 	for i in 22:
+		var at := Vector3(tx + 0.045, 0.35 + float(i % 6) * 0.26 + mrng.randf_range(-0.03, 0.03), 1.05 + float(i / 6) * 0.3 + 0.04 * float(i % 2))
+		var tilt := mrng.randf_range(-0.14, 0.14)
+		var k := mrng.randf_range(0.85, 1.1)
+		var cut := MeshInstance3D.new()
+		var cq := QuadMesh.new()
+		cq.size = Vector2(MARK_CUT, MARK_CUT) * k
+		cut.mesh = cq
+		cut.material_override = cut_mat
+		cut.position = at
+		cut.rotation = Vector3(0, PI * 0.5, tilt)
+		cut.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		timber.add_child(cut)
 		var mi := MeshInstance3D.new()
 		var q := QuadMesh.new()
-		q.size = Vector2(0.09, 0.09)
+		q.size = Vector2(MARK_CUT, MARK_CUT) * k * 1.6
 		mi.mesh = q
 		mi.material_override = mark_mat.duplicate()
-		mi.position = Vector3(tx + 0.05, 0.35 + float(i % 6) * 0.26, 1.05 + float(i / 6) * 0.3 + 0.04 * float(i % 2))
-		mi.rotation = Vector3(0, PI * 0.5, 0)
+		mi.position = at + Vector3(0.004, 0, 0)
+		mi.rotation = Vector3(0, PI * 0.5, tilt)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		timber.add_child(mi)
 		marks.append(mi)
+	# the lamp set down on the cask's head, on the timber and the marks, and
+	# on the two of them at it (lit for That Day only: `lamp`)
+	var lamp := _hand_lamp(v)
+	lamp.position = Vector3(tx + 0.42, AshfordVillage.BARREL_HALF * 2.0 + 0.012, 1.45)
+	lamp.visible = false
+	root.add_child(lamp)
+	# the glow of the marks together on the wood (_marks_breathe)
+	var all_glow := OmniLight3D.new()
+	all_glow.name = "MarksGlow"
+	all_glow.light_color = MARK_GLOW_COL
+	all_glow.light_energy = 0.0
+	all_glow.omni_range = 1.6
+	all_glow.shadow_enabled = false
+	all_glow.position = Vector3(tx + 0.4, 1.0, 1.55)
+	root.add_child(all_glow)
 	# the cask that stands in front of the tunnel's mouth, and the dark behind it
 	var cask := v.make_barrel()
 	cask.position = Vector3(tx + 0.55, AshfordVillage.BARREL_HALF, 1.6)
@@ -1053,6 +1122,8 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 	var mouth := v.box(root, Vector3(0.06, 1.5, 0.95), Vector3(tx + 0.02, 0.75, 1.6), v.mats.dark)
 	mouth.visible = false
 	r["marks"] = marks
+	r["lamp"] = lamp
+	r["marks_glow"] = all_glow
 	r["marks_at"] = root.to_global(Vector3(tx + 0.4, 0, 1.6))
 	r["cask"] = cask
 	r["mouth"] = mouth
@@ -1074,95 +1145,508 @@ static func _mark_nearest(marks: Array, to: Vector3, skip: Array) -> MeshInstanc
 	return best
 
 
-## A Ward mark lights up and goes dark (`peak` how bright it gets).
-static func _mark_glow(w: World, m: MeshInstance3D, peak: float) -> void:
+## A Ward mark lights up and goes dark (`peak` how bright it gets; `up`,
+## `hold`, `down`: how long it takes to light, stays lit, and dies).
+static func _mark_glow(w: World, m: MeshInstance3D, peak: float, up := 0.18, hold := 0.0, down := 1.1) -> void:
 	var mat := m.material_override as StandardMaterial3D
 	if mat == null:
 		return
+	var c := MARK_GLOW_COL
 	var tw := w.create_tween()
 	tw.tween_method(func(k: float) -> void:
-		mat.albedo_color = Color(0.55, 0.62, 0.9, k), 0.0, peak, 0.18)
+		mat.albedo_color = Color(c.r, c.g, c.b, k), 0.0, peak, up)
+	if hold > 0.0:
+		tw.tween_interval(hold)
 	tw.tween_method(func(k: float) -> void:
-		mat.albedo_color = Color(0.55, 0.62, 0.9, k), peak, 0.0, 1.1)
+		mat.albedo_color = Color(c.r, c.g, c.b, k), peak, 0.0, down)
 
 
-## The satchel the player packs: rough leather, a flap and a strap.
-## What goes in the satchel, laid out on the flags beside it (satchel's own
-## frame: along it, up, out), each [name, size, colour, offset].
-## (the satchel lies turned a quarter: its own -z is the side away from the
-## player, where they're laid out, in front of them)
-const PACK_THINGS := [
-	["bread", Vector3(0.17, 0.08, 0.1), Color(0.62, 0.42, 0.22), Vector3(-0.26, 0.04, -0.3)],
-	["flint", Vector3(0.05, 0.03, 0.04), Color(0.3, 0.3, 0.32), Vector3(-0.03, 0.015, -0.32)],
-	["shirt", Vector3(0.22, 0.04, 0.16), Color(0.82, 0.78, 0.68), Vector3(0.22, 0.02, -0.3)],
-	["card", Vector3(0.09, 0.012, 0.075), Color(0.97, 0.97, 0.95), Vector3(0.02, 0.006, -0.46)],
+## (3 December, the critic's third review, 13) The last mark pressed, and
+## all twenty-two glow together for a breath, one small light for every
+## roof, then go dark: Bram's line, shown.
+const BREATHE_UP := 0.5
+const BREATHE_HOLD := 0.9
+const BREATHE_DOWN := 1.4
+const BREATHE_LIGHT := 1.4
+
+static func _marks_breathe(w: World, r: Dictionary) -> void:
+	for m: MeshInstance3D in r.marks:
+		_mark_glow(w, m, 1.0, BREATHE_UP, BREATHE_HOLD, BREATHE_DOWN)
+	var gl := r.get("marks_glow") as OmniLight3D
+	if gl != null:
+		var tw := w.create_tween()
+		tw.tween_property(gl, "light_energy", BREATHE_LIGHT, BREATHE_UP).set_trans(Tween.TRANS_SINE)
+		tw.tween_interval(BREATHE_HOLD)
+		tw.tween_property(gl, "light_energy", 0.0, BREATHE_DOWN).set_trans(Tween.TRANS_SINE)
+	w.set_meta("marks_breathed", int(w.get_meta("marks_breathed", 0)) + 1)
+
+
+## The marks: the colour they glow, and how big a cut is (m).
+const MARK_GLOW_COL := Color(0.62, 0.7, 1.0)
+const MARK_CUT := 0.06
+
+
+## A ward rune (a stave with two arms raised from its middle, and a short
+## foot) as three strokes in a texture's own 0..1 square: [from, to].
+const MARK_STROKES := [
+	[Vector2(0.5, 0.86), Vector2(0.5, 0.14)],
+	[Vector2(0.5, 0.48), Vector2(0.22, 0.2)],
+	[Vector2(0.5, 0.48), Vector2(0.78, 0.2)],
+	[Vector2(0.4, 0.86), Vector2(0.6, 0.86)],
 ]
 
+static var _cut_tex: Texture2D
+static var _glow_tex: Texture2D
 
-## The camera while they pack: from the far side of the bag, low, the things
-## laid out in front and the player kneeling over it.
-const PACK_CAM := Vector3(-1.15, 1.0, -0.6)
-const PACK_LOOK := Vector3(0.05, 0.2, 0.05)
+static func _stroke_d(p: Vector2) -> float:
+	var best := INF
+	for st in MARK_STROKES:
+		var a: Vector2 = st[0]
+		var b: Vector2 = st[1]
+		var ab := b - a
+		var t := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		best = minf(best, p.distance_to(a + ab * t))
+	return best
 
 
-## That Day, the critic's 19: the bread, the flint, the shirt and the white
-## card in its handkerchief, laid out by the satchel; each is tapped (it
-## glows until it is) and goes in, the bag giving a little as it does.
-static func _pack_satchel(w: World, v: AshfordVillage, sat: Node3D) -> void:
-	var things: Array = []
+## The cut: dark in its groove, the fresh wood pale along its upper lip.
+static func _mark_cut_tex() -> Texture2D:
+	if _cut_tex != null:
+		return _cut_tex
+	var n := 64
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			var p := Vector2((x + 0.5) / n, (y + 0.5) / n)
+			var d := _stroke_d(p)
+			var d_lip := _stroke_d(p + Vector2(0.025, 0.03))
+			var c := Color(0, 0, 0, 0)
+			if d < 0.035:
+				c = Color(0.09, 0.055, 0.03, 1.0)
+			elif d_lip < 0.04:
+				c = Color(0.62, 0.48, 0.32, 0.9)
+			img.set_pixel(x, y, c)
+	img.generate_mipmaps()
+	_cut_tex = ImageTexture.create_from_image(img)
+	return _cut_tex
+
+
+## The rune in light: its strokes bright, a soft glow round them.
+static func _mark_glow_tex() -> Texture2D:
+	if _glow_tex != null:
+		return _glow_tex
+	var n := 96
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			# (the quad is 1.6 times the cut's: the strokes in its middle)
+			var p := (Vector2((x + 0.5) / n, (y + 0.5) / n) - Vector2(0.5, 0.5)) * 1.6 + Vector2(0.5, 0.5)
+			var d := _stroke_d(p)
+			var core := 1.0 - smoothstep(0.02, 0.045, d)
+			var halo := exp(-d * d / (2.0 * 0.09 * 0.09)) * 0.45
+			var a := clampf(core + halo, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	img.generate_mipmaps()
+	_glow_tex = ImageTexture.create_from_image(img)
+	return _glow_tex
+
+
+## A small iron lantern, its glass lit from the candle in it, and the light
+## it throws (a flicker of its own: AshfordVillage.flicker_lights).
+static func _hand_lamp(v: AshfordVillage) -> Node3D:
+	var n := Node3D.new()
+	n.name = "HandLamp"
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.12, 0.11, 0.1)
+	iron.metallic = 0.6
+	iron.roughness = 0.6
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(1.0, 0.78, 0.45, 0.5)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.emission_enabled = true
+	glass.emission = Color(1.0, 0.62, 0.26)
+	glass.emission_energy_multiplier = 0.9
+	glass.roughness = 0.2
+	# base and cap
+	var base := MeshInstance3D.new()
+	var bc := CylinderMesh.new()
+	bc.top_radius = 0.055
+	bc.bottom_radius = 0.06
+	bc.height = 0.025
+	bc.radial_segments = 16
+	base.mesh = bc
+	base.material_override = iron
+	base.position = Vector3(0, 0.0125, 0)
+	n.add_child(base)
+	var cap := MeshInstance3D.new()
+	var cc := CylinderMesh.new()
+	cc.top_radius = 0.018
+	cc.bottom_radius = 0.06
+	cc.height = 0.05
+	cc.radial_segments = 16
+	cap.mesh = cc
+	cap.material_override = iron
+	cap.position = Vector3(0, 0.185, 0)
+	n.add_child(cap)
+	# the glass, and the iron posts at its corners
+	var gl := MeshInstance3D.new()
+	var gc := CylinderMesh.new()
+	gc.top_radius = 0.045
+	gc.bottom_radius = 0.045
+	gc.height = 0.135
+	gc.radial_segments = 6
+	gl.mesh = gc
+	gl.material_override = glass
+	gl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gl.position = Vector3(0, 0.0925, 0)
+	n.add_child(gl)
+	for k in 6:
+		var a := TAU * k / 6.0
+		var post := MeshInstance3D.new()
+		var pm := BoxMesh.new()
+		pm.size = Vector3(0.008, 0.14, 0.008)
+		post.mesh = pm
+		post.material_override = iron
+		post.position = Vector3(cos(a) * 0.047, 0.0925, sin(a) * 0.047)
+		n.add_child(post)
+	# the ring it's carried by
+	var ring := MeshInstance3D.new()
+	var rt := TorusMesh.new()
+	rt.inner_radius = 0.026
+	rt.outer_radius = 0.032
+	rt.rings = 16
+	rt.ring_segments = 6
+	ring.mesh = rt
+	ring.material_override = iron
+	ring.rotation = Vector3(PI * 0.5, 0, 0)
+	ring.position = Vector3(0, 0.235, 0)
+	n.add_child(ring)
+	# the light
+	var l := OmniLight3D.new()
+	l.name = "Light"
+	l.light_color = Color(1.0, 0.68, 0.36)
+	l.light_energy = HAND_LAMP_E
+	l.omni_range = 2.6
+	l.omni_attenuation = 1.2
+	l.shadow_enabled = true
+	l.position = Vector3(0, 0.1, 0)
+	n.add_child(l)
+	v.flicker_lights.append([l, HAND_LAMP_E])
+	return n
+
+const HAND_LAMP_E := 1.5
+
+
+## That Day's packing (3 December, the critic's third review, 13: "A leather
+## satchel, a loaf, a folded shirt and a flint. Each tap lifts the thing into
+## the bag as the hero's hands move. The white card goes last, wrapped and
+## buttoned in. The objective counts"). Laid out beside the satchel, in its
+## own frame (it lies turned a quarter, so its x runs across in front of the
+## player and its +z is towards them): [name, where].
+const PACK_THINGS := [
+	["bread", Vector3(-0.34, 0.0, 0.02)],
+	["flint", Vector3(-0.24, 0.0, 0.2)],
+	["shirt", Vector3(0.35, 0.0, 0.02)],
+	["card", Vector3(0.22, 0.0, 0.22)],
+]
+## The camera while they pack: from the north, along the bag, a little
+## high: the player on their knees over it side on, the bag's mouth open
+## below their hands with its flap thrown back beyond it, and the things laid
+## out either side of it (from the bag's far side the flap stood up between
+## the camera and its mouth, and the player was cut off at the chest).
+const PACK_CAM := Vector3(0.15, 1.25, -1.25)
+const PACK_LOOK := Vector3(0.2, 0.42, 0.0)
+const PACK_LENS := 44.0
+## The hand to a thing (s), how far over it the hand closes (m), the lift
+## into the bag (s), how high the thing goes on its way (m), and where the
+## bag's mouth is over its spot (m).
+const PACK_REACH := 0.45
+const PACK_GRAB_UP := 0.03
+const PACK_LIFT := 0.55
+const PACK_ARC := 0.1
+const PACK_MOUTH := 0.3
+## The satchel (m): its body's length, height and depth; and its flap,
+## thrown back over its hinge while it's packed (radians).
+const SAT_SIZE := Vector3(0.36, 0.25, 0.13)
+const FLAP_OPEN := -2.45
+static var knife_stopped := false   # (the tests read it)
+
+
+## That Day, the critic's third review, 13: each thing tapped, the player's
+## nearer hand goes to it, closes on it and lifts it in, the bag giving a
+## little as it goes; the card goes in under their coat. The objective
+## counts them, "Pack the satchel. (1 of 4)"; and the flap comes down over
+## the bag when it's done.
+static func _pack_satchel(w: World, sat: Node3D, things: Array) -> void:
+	var sp := sat.global_position
+	Cine.shot(w, sp + PACK_CAM, sp + PACK_LOOK, PACK_LENS)
+	await Cine.wait(w, 0.3)
+	var pf = w.player_doll
+	var n := things.size()
+	for i in n:
+		var nd := things[i] as Node3D
+		if not is_instance_valid(nd):
+			continue
+		await AshfordP1.use(w, nd, "pack_satchel|%d/%d" % [i, n], 0.0, Vector3.INF, 0.22)
+		if not is_instance_valid(nd):
+			continue
+		var pocket := String(nd.name) == "Pack_card"
+		if pf is Figure3D:
+			await _pack_one(w, pf as Figure3D, sat, nd, pocket)
+		else:
+			var tw := nd.create_tween().set_parallel(true)
+			tw.tween_property(nd, "global_position", sp + Vector3(0, PACK_MOUTH, 0), 0.35).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(nd, "scale", Vector3.ONE * 0.4, 0.35).set_delay(0.1)
+			await tw.finished
+			nd.queue_free()
+	_flap(w, sat, false, 0.6)
+	await Cine.wait(w, 0.7)
+
+
+static func _pack_one(w: World, fig: Figure3D, sat: Node3D, nd: Node3D, pocket: bool) -> void:
+	var at := nd.global_position
+	var side := "left" if fig.bone_pos("LeftHand").distance_to(at) < fig.bone_pos("RightHand").distance_to(at) else "right"
+	var hold := Node3D.new()
+	hold.name = "PackHold"
+	sat.get_parent().add_child(hold)
+	hold.global_position = at + Vector3(0, PACK_GRAB_UP, 0)
+	fig.reach(hold if side == "left" else null, hold if side == "right" else null, PACK_REACH)
+	fig.palm(side, Vector3.DOWN, PACK_REACH)
+	await Cine.wait(w, PACK_REACH + 0.08)
+	fig.close_hand(side, 0.55, 0.18)
+	await Cine.wait(w, 0.15)
+	var from := hold.global_position
+	var to: Vector3
+	if pocket:
+		# (the inside pocket: under the coat at the left of their chest)
+		var lft := Vector3.UP.cross(fig.facing()).normalized()
+		to = fig.bone_pos("Spine2") + fig.facing() * 0.1 + lft * 0.07 + Vector3(0, -0.04, 0)
+	else:
+		to = sat.global_position + Vector3(0, PACK_MOUTH, 0)
+	var off := nd.global_position - from
+	var tw := w.create_tween()
+	tw.tween_method(func(k: float) -> void:
+		if not is_instance_valid(hold) or not is_instance_valid(nd):
+			return
+		var q := from.lerp(to, k) + Vector3(0, sin(k * PI) * PACK_ARC, 0)
+		hold.global_position = q
+		nd.global_position = q + off * (1.0 - k), 0.0, 1.0, PACK_LIFT).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+	# in: down into the bag, or in under the coat, and gone
+	var down := (-fig.facing() * 0.07) if pocket else Vector3(0, -0.14, 0)
+	if is_instance_valid(nd):
+		var it := w.create_tween().set_parallel(true)
+		it.tween_property(nd, "global_position", nd.global_position + down, 0.22).set_trans(Tween.TRANS_SINE)
+		it.tween_property(nd, "scale", nd.scale * 0.6, 0.22)
+		await it.finished
+		nd.queue_free()
+	if not pocket:
+		var bt := sat.create_tween()
+		bt.tween_property(sat, "scale", Vector3(1.0, 0.96, 1.02), 0.08)
+		bt.tween_property(sat, "scale", Vector3.ONE, 0.12)
+	fig.close_hand(side, 0.0, 0.25)
+	fig.let_go(0.35)
+	fig.palm(side, Vector3.ZERO, 0.35)
+	await Cine.wait(w, 0.3)
+	if is_instance_valid(hold):
+		hold.queue_free()
+
+
+## The satchel's flap thrown back (`open`) or down over it, over `secs`.
+static func _flap(w: World, sat: Node3D, open: bool, secs: float) -> void:
+	var fl := sat.get_node_or_null("Flap") as Node3D
+	if fl == null:
+		return
+	var tw := w.create_tween()
+	tw.tween_property(fl, "rotation:x", FLAP_OPEN if open else 0.0, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## What's laid out to pack (PACK_THINGS), each a node by the satchel named
+## "Pack_<name>".
+static func _pack_things(v: AshfordVillage, sat: Node3D) -> Array:
+	var out: Array = []
 	for t in PACK_THINGS:
 		var n := Node3D.new()
 		n.name = "Pack_" + String(t[0])
 		sat.add_child(n)
-		n.position = t[3]
-		var m := StandardMaterial3D.new()
-		m.albedo_color = t[2]
-		m.roughness = 0.85
-		if t[0] == "card":
-			# (the card's own white, faintly lit through the cloth)
-			m.emission_enabled = true
-			m.emission = Color(0.85, 0.9, 1.0)
-			m.emission_energy_multiplier = 0.35
-		var mi := MeshInstance3D.new()
-		if t[0] == "bread":
-			# (a small round loaf, its crust dark at the top)
-			var cm := SphereMesh.new()
-			cm.radius = 0.08
-			cm.height = 0.16
-			mi.mesh = cm
-			mi.scale = Vector3(1.0, 0.55, 0.75)
-			m.albedo_color = Color(0.5, 0.31, 0.15)
-			m.roughness = 0.95
-		else:
-			var bm := BoxMesh.new()
-			bm.size = t[1]
-			mi.mesh = bm
-		mi.material_override = m
-		n.add_child(mi)
-		n.rotation.y = randf_range(-0.3, 0.3)
-		things.append(n)
-	# from the bag's far side: what's laid out, the bag, and them over it
-	var sp := sat.global_position
-	Cine.shot(w, sp + PACK_CAM, sp + PACK_LOOK, 40.0)
-	await Cine.wait(w, 0.3)
-	for n in things:
-		var nd := n as Node3D
-		if not is_instance_valid(nd):
-			continue
-		await AshfordP1.use(w, nd, "pack_satchel", 0.0, Vector3.INF, 0.22)
-		if not is_instance_valid(nd):
-			continue
-		var tw := nd.create_tween().set_parallel(true)
-		tw.tween_property(nd, "position", Vector3(0, 0.22, 0), 0.35).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(nd, "scale", Vector3.ONE * 0.4, 0.35).set_delay(0.1)
-		await tw.finished
-		nd.queue_free()
-		var bt := sat.create_tween()
-		bt.tween_property(sat, "scale", Vector3(1.0, 0.96, 1.02), 0.08)
-		bt.tween_property(sat, "scale", Vector3.ONE, 0.12)
-		await Cine.wait(w, 0.15)
+		n.position = t[1]
+		match String(t[0]):
+			"bread":
+				_loaf(n)
+			"flint":
+				_flint(n)
+			"shirt":
+				_shirt(n)
+			"card":
+				_card_kerchief(n)
+		out.append(n)
+	return out
 
 
+## Tam's loaf from the bread stall (Gary's festival loaf, small), or a round
+## of crust.
+static func _loaf(n: Node3D) -> void:
+	if ResourceLoader.exists(AshfordDay.LOAF_MODEL):
+		var m: Node3D = (load(AshfordDay.LOAF_MODEL) as PackedScene).instantiate()
+		n.add_child(m)
+		var bb := DuelField3D._merged_aabb(m)
+		var k := 0.19 / maxf(0.01, maxf(bb.size.x, bb.size.z))
+		m.scale = Vector3.ONE * k
+		m.position = Vector3(-bb.get_center().x * k, -bb.position.y * k, -bb.get_center().z * k)
+		m.rotation.y = 0.4
+		return
+	var mi := MeshInstance3D.new()
+	var cm := SphereMesh.new()
+	cm.radius = 0.08
+	cm.height = 0.16
+	mi.mesh = cm
+	mi.scale = Vector3(1.0, 0.55, 0.75)
+	mi.position = Vector3(0, 0.045, 0)
+	var m2 := StandardMaterial3D.new()
+	m2.albedo_color = Color(0.5, 0.31, 0.15)
+	m2.roughness = 0.95
+	mi.material_override = m2
+	n.add_child(mi)
+
+
+## A flint, dark and chipped to facets, and the steel to strike it on.
+static func _flint(n: Node3D) -> void:
+	var sm := SphereMesh.new()
+	sm.radius = 0.024
+	sm.height = 0.034
+	sm.radial_segments = 7
+	sm.rings = 4
+	var arr := sm.get_mesh_arrays()
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var nz := FastNoiseLite.new()
+	nz.seed = 61
+	nz.frequency = 60.0
+	for i in vs.size():
+		var q := vs[i]
+		vs[i] = q * (1.0 + 0.28 * nz.get_noise_3dv(q))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in idx.size():
+		st.set_smooth_group(-1)
+		st.add_vertex(vs[idx[i]])
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var fm := StandardMaterial3D.new()
+	fm.albedo_color = Color(0.16, 0.15, 0.17)
+	fm.roughness = 0.35
+	fm.metallic = 0.1
+	mi.material_override = fm
+	mi.position = Vector3(0, 0.016, 0)
+	mi.rotation = Vector3(0.3, 0.8, 0.1)
+	n.add_child(mi)
+	var steel := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.019
+	tm.outer_radius = 0.026
+	tm.rings = 18
+	tm.ring_segments = 6
+	steel.mesh = tm
+	var smat := StandardMaterial3D.new()
+	smat.albedo_color = Color(0.28, 0.27, 0.26)
+	smat.metallic = 0.85
+	smat.roughness = 0.45
+	steel.material_override = smat
+	steel.scale = Vector3(1.0, 0.35, 0.62)
+	steel.position = Vector3(0.05, 0.005, 0.01)
+	n.add_child(steel)
+
+
+## A spare shirt, folded: linen, a fold over the top of it, the collar's
+## edge showing.
+static func _shirt(n: Node3D) -> void:
+	var lin := StandardMaterial3D.new()
+	lin.albedo_color = Color(0.84, 0.8, 0.7)
+	lin.roughness = 0.95
+	var under := MeshInstance3D.new()
+	under.mesh = _soft_box(Vector3(0.24, 0.032, 0.17), 0.4)
+	under.material_override = lin
+	under.position = Vector3(0, 0.016, 0)
+	n.add_child(under)
+	var fold := MeshInstance3D.new()
+	fold.mesh = _soft_box(Vector3(0.24, 0.026, 0.1), 0.45)
+	fold.material_override = lin
+	fold.position = Vector3(0, 0.042, 0.03)
+	n.add_child(fold)
+	var collar := MeshInstance3D.new()
+	collar.mesh = _soft_box(Vector3(0.12, 0.012, 0.035), 0.45)
+	var cm := StandardMaterial3D.new()
+	cm.albedo_color = Color(0.74, 0.7, 0.6)
+	cm.roughness = 0.95
+	collar.material_override = cm
+	collar.position = Vector3(0.02, 0.058, 0.06)
+	n.add_child(collar)
+	n.rotation.y = 0.2
+
+
+## The white card wrapped in a handkerchief: a small folded packet of cloth,
+## the card's light faint through it.
+static func _card_kerchief(n: Node3D) -> void:
+	var cl := StandardMaterial3D.new()
+	cl.albedo_color = Color(0.92, 0.9, 0.84)
+	cl.roughness = 0.9
+	cl.emission_enabled = true
+	cl.emission = Color(0.85, 0.9, 1.0)
+	cl.emission_energy_multiplier = 0.3
+	var pk := MeshInstance3D.new()
+	pk.mesh = _soft_box(Vector3(0.11, 0.022, 0.085), 0.45)
+	pk.material_override = cl
+	pk.position = Vector3(0, 0.011, 0)
+	n.add_child(pk)
+	# (its corner folded over the top)
+	var corner := MeshInstance3D.new()
+	var pr := PrismMesh.new()
+	pr.size = Vector3(0.07, 0.04, 0.004)
+	corner.mesh = pr
+	corner.material_override = cl
+	corner.rotation = Vector3(-PI * 0.5, 0, 0)
+	corner.position = Vector3(0, 0.0235, 0.012)
+	n.add_child(corner)
+	n.rotation.y = -0.3
+
+
+## A box with its edges and corners rounded off (a superellipsoid: `e` 1 a
+## ball, towards 0 a box), `size` across.
+static func _soft_box(size: Vector3, e := 0.3, nu := 24, nv := 12) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pts: Array = []
+	var uvs: Array = []
+	for j in nv + 1:
+		var phi := lerpf(-PI * 0.5, PI * 0.5, float(j) / nv)
+		for i in nu + 1:
+			var th := lerpf(-PI, PI, float(i) / nu)
+			var cp := cos(phi)
+			pts.append(Vector3(_sp(cp, e) * _sp(cos(th), e) * size.x * 0.5, _sp(sin(phi), e) * size.y * 0.5, _sp(cp, e) * _sp(sin(th), e) * size.z * 0.5))
+			uvs.append(Vector2(float(i) / nu, float(j) / nv))
+	for j in nv:
+		for i in nu:
+			var a := j * (nu + 1) + i
+			var b := a + 1
+			var c := a + nu + 1
+			var d := c + 1
+			for k in [a, c, b, b, c, d]:
+				st.set_uv(uvs[k])
+				st.add_vertex(pts[k])
+	st.generate_normals()
+	return st.commit()
+
+
+static func _sp(x: float, e: float) -> float:
+	return signf(x) * pow(absf(x), e)
+
+
+## The satchel the player packs (3 December, the critic's third review, 13:
+## it was a leather ball with a lid): a soft-cornered leather bag, its
+## mouth dark at the top, a flap on a hinge along its back (Flap: thrown
+## back while it's packed, _flap), a strap and a brass buckle down its
+## front, and its shoulder strap lying in a loop beside it.
 static func satchel(v: AshfordVillage) -> Node3D:
 	if v.has_meta("satchel"):
 		return v.get_meta("satchel")
@@ -1170,45 +1654,228 @@ static func satchel(v: AshfordVillage) -> Node3D:
 	s.name = "Satchel"
 	v.add_child(s)
 	var lm := StandardMaterial3D.new()
-	lm.albedo_color = Color(0.36, 0.24, 0.14)
-	lm.roughness = 0.85
+	lm.albedo_color = Color(0.42, 0.27, 0.15)
+	lm.roughness = 0.72
+	var grain := NoiseTexture2D.new()
+	grain.width = 128
+	grain.height = 128
+	grain.seamless = true
+	var gn := FastNoiseLite.new()
+	gn.frequency = 0.05
+	grain.noise = gn
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.8, 0.8, 0.8))
+	ramp.set_color(1, Color(1.0, 1.0, 1.0))
+	grain.color_ramp = ramp
+	lm.albedo_texture = grain
+	var bumps := NoiseTexture2D.new()
+	bumps.width = 128
+	bumps.height = 128
+	bumps.seamless = true
+	bumps.as_normal_map = true
+	bumps.bump_strength = 1.5
+	var bn := FastNoiseLite.new()
+	bn.frequency = 0.25
+	bumps.noise = bn
+	lm.normal_enabled = true
+	lm.normal_texture = bumps
+	lm.normal_scale = 0.4
+	lm.uv1_scale = Vector3(2, 2, 2)
 	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.22, 0.14, 0.08)
-	dark.roughness = 0.9
+	dark.albedo_color = Color(0.24, 0.15, 0.08)
+	dark.roughness = 0.8
+	var hole := StandardMaterial3D.new()
+	hole.albedo_color = Color(0.04, 0.03, 0.02)
+	hole.roughness = 1.0
 	var brass := StandardMaterial3D.new()
-	brass.albedo_color = Color(0.62, 0.48, 0.22)
-	brass.metallic = 0.7
-	brass.roughness = 0.4
-	# a soft leather bag (a rounded body, not a box), its flap over the
-	# top, a buckle, and the strap lying in a loop beside it
+	brass.albedo_color = Color(0.66, 0.5, 0.24)
+	brass.metallic = 0.75
+	brass.roughness = 0.38
+	var h := SAT_SIZE.y
+	var d := SAT_SIZE.z
 	var body := MeshInstance3D.new()
-	var cm := CapsuleMesh.new()
-	cm.radius = 0.15
-	cm.height = 0.44
-	cm.radial_segments = 20
-	cm.rings = 8
-	body.mesh = cm
+	body.name = "Body"
+	body.mesh = _soft_box(SAT_SIZE, 0.32)
 	body.material_override = lm
-	body.rotation = Vector3(0, 0, PI * 0.5)
-	body.scale = Vector3(0.95, 1.0, 0.55)
-	body.position = Vector3(0, 0.14, 0)
+	body.position = Vector3(0, h * 0.5, 0)
 	s.add_child(body)
-	v.box(s, Vector3(0.36, 0.025, 0.2), Vector3(0, 0.27, 0.0), dark, Vector3(0.12, 0, 0))
-	v.box(s, Vector3(0.34, 0.16, 0.02), Vector3(0, 0.2, 0.085), dark, Vector3(-0.1, 0, 0))
-	v.box(s, Vector3(0.05, 0.04, 0.015), Vector3(0, 0.14, 0.1), brass)
+	# its mouth, dark, at the top
+	var mouth := MeshInstance3D.new()
+	mouth.mesh = _soft_box(Vector3(SAT_SIZE.x * 0.84, 0.01, d * 0.62), 0.35)
+	mouth.material_override = hole
+	mouth.position = Vector3(0, h - 0.002, 0)
+	s.add_child(mouth)
+	# the buckle on its front, and the flap's strap to it
+	var buckle := MeshInstance3D.new()
+	var bt := TorusMesh.new()
+	bt.inner_radius = 0.014
+	bt.outer_radius = 0.02
+	bt.rings = 4
+	bt.ring_segments = 4
+	buckle.mesh = bt
+	buckle.material_override = brass
+	buckle.rotation = Vector3(PI * 0.5, PI * 0.25, 0)
+	buckle.position = Vector3(0, h * 0.38, d * 0.5 + 0.004)
+	s.add_child(buckle)
+	# the flap, on its hinge along the back of the top: over the top and
+	# down the front to the buckle, a strap hanging from its edge
+	var flap := Node3D.new()
+	flap.name = "Flap"
+	flap.position = Vector3(0, h, -d * 0.5)
+	s.add_child(flap)
+	var fm := MeshInstance3D.new()
+	fm.mesh = _flap_mesh(SAT_SIZE.x + 0.012, d, h * 0.5, 0.008)
+	fm.material_override = lm
+	flap.add_child(fm)
 	var strap := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.2
-	tm.outer_radius = 0.225
-	tm.rings = 24
-	tm.ring_segments = 4
-	strap.mesh = tm
+	strap.mesh = _soft_box(Vector3(0.032, 0.075, 0.006), 0.4)
 	strap.material_override = dark
-	strap.scale = Vector3(1.0, 0.3, 0.7)
-	strap.position = Vector3(0.05, 0.012, -0.14)
-	s.add_child(strap)
+	strap.position = Vector3(0, -h * 0.5 - 0.02, d + 0.012)
+	flap.add_child(strap)
+	# the shoulder strap's ends, stitched to its sides (the strap itself
+	# lay on the flags in a loop, which read as a red ring on the floor)
+	for sx in [-1.0, 1.0]:
+		var tab := MeshInstance3D.new()
+		tab.mesh = _soft_box(Vector3(0.008, 0.09, 0.035), 0.4)
+		tab.material_override = dark
+		tab.position = Vector3(sx * (SAT_SIZE.x * 0.5 + 0.002), h * 0.72, 0)
+		s.add_child(tab)
 	v.set_meta("satchel", s)
 	return s
+
+
+## The flap: a band of leather `w` wide and `t` thick, over the top from the
+## hinge (its origin, at the back) to the front, round the corner and `down`
+## the front.
+static func _flap_mesh(w: float, d: float, down: float, t: float) -> ArrayMesh:
+	var r := 0.025
+	var prof: Array = []   # [z, y] along the middle of the leather, from the hinge
+	var n_top := 6
+	for i in n_top + 1:
+		prof.append(Vector2(lerpf(0.0, d - r, float(i) / n_top), t * 0.5))
+	for i in range(1, 7):
+		var a := PI * 0.5 * (1.0 - float(i) / 6.0)
+		prof.append(Vector2(d - r + cos(a) * (r + t * 0.5), -r + sin(a) * (r + t * 0.5)))
+	for i in range(1, 5):
+		prof.append(Vector2(d + t * 0.5, lerpf(-r, -down, float(i) / 4.0)))
+	# each point's outward normal (z, y)
+	var nrm: Array = []
+	for i in prof.size():
+		var a: Vector2 = prof[maxi(i - 1, 0)]
+		var b: Vector2 = prof[mini(i + 1, prof.size() - 1)]
+		var tg := (b - a).normalized()
+		nrm.append(Vector2(tg.y, -tg.x))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hw := w * 0.5
+	for i in prof.size() - 1:
+		for side in [1.0, -1.0]:
+			var p0: Vector2 = prof[i] + (nrm[i] as Vector2) * t * 0.5 * side
+			var p1: Vector2 = prof[i + 1] + (nrm[i + 1] as Vector2) * t * 0.5 * side
+			var a := Vector3(-hw, p0.y, p0.x)
+			var b := Vector3(hw, p0.y, p0.x)
+			var c := Vector3(-hw, p1.y, p1.x)
+			var e := Vector3(hw, p1.y, p1.x)
+			var u0 := float(i) / prof.size()
+			var u1 := float(i + 1) / prof.size()
+			var quad := [[a, Vector2(0, u0)], [c, Vector2(0, u1)], [b, Vector2(1, u0)], [b, Vector2(1, u0)], [c, Vector2(0, u1)], [e, Vector2(1, u1)]]
+			if side < 0.0:
+				quad = [quad[0], quad[2], quad[1], quad[3], quad[5], quad[4]]
+			for q in quad:
+				st.set_uv(q[1])
+				st.add_vertex(q[0])
+	st.generate_normals()
+	var m := st.commit()
+	return m
+
+
+## Something put in a figure's hand for a scene (Figure3D.in_palm holds one
+## thing at a time): `xf` in the palm's own frame (Figure3D.palm_local: up
+## the way the palm faces, front along the fingers). Returns what holds it,
+## to be freed when it's taken back.
+static func _in_hand(f: Figure3D, node: Node3D, side: String, xf := Transform3D.IDENTITY) -> Node3D:
+	if f._skel == null:
+		f.add_child(node)
+		return node
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = ("Left" if side == "left" else "Right") + "Hand"
+	f._skel.add_child(ba)
+	ba.add_child(node)
+	node.transform = f.palm_local(side) * xf
+	return ba
+
+
+## Bram's knife (That Day, the script's): a worn wooden handle across his
+## palm, the blade out past his thumb.
+const KNIFE_IN_PALM := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.016, 0.005))
+
+static func _knife() -> Node3D:
+	var n := Node3D.new()
+	n.name = "Knife"
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.3, 0.19, 0.1)
+	wood.roughness = 0.8
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.62, 0.62, 0.64)
+	steel.metallic = 0.9
+	steel.roughness = 0.3
+	var hm := MeshInstance3D.new()
+	hm.mesh = _soft_box(Vector3(0.095, 0.022, 0.026), 0.5, 16, 8)
+	hm.material_override = wood
+	n.add_child(hm)
+	var bl := MeshInstance3D.new()
+	var pr := PrismMesh.new()
+	pr.size = Vector3(0.018, 0.085, 0.003)
+	pr.left_to_right = 0.15
+	bl.mesh = pr
+	bl.material_override = steel
+	bl.rotation = Vector3(0, 0, -PI * 0.5)
+	bl.position = Vector3(0.09, 0.0, 0.0)
+	n.add_child(bl)
+	return n
+
+
+## A peg of fresh wood he's shaping, in his right hand.
+static func _peg() -> Node3D:
+	var mi := MeshInstance3D.new()
+	mi.name = "Peg"
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.008
+	cm.bottom_radius = 0.012
+	cm.height = 0.13
+	cm.radial_segments = 8
+	mi.mesh = cm
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color(0.74, 0.6, 0.42)
+	pm.roughness = 0.85
+	mi.material_override = pm
+	return mi
+
+
+## (3 December, the critic's third review, 13: "if 'Will they be all right?'
+## is asked, Bram's knife stops") Bram on his knees with a peg in his right
+## hand before him and the knife in his left, taking long strokes down it
+## (WHITTLE_*: where the peg is held, in his own frame from his shoulder;
+## the stroke). Returns the strokes' tween: killing it stops the knife.
+const WHITTLE_AT := Vector3(-0.04, -0.36, 0.18)
+const WHITTLE_FROM := Vector3(0.06, 0.03, -0.03)
+const WHITTLE_TO := Vector3(0.05, 0.012, 0.06)
+const WHITTLE_SECS := 0.55
+
+static func _whittle(w: World, f: Figure3D, held: Array) -> Tween:
+	held.append(_in_hand(f, _peg(), "right", Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0.014, 0.0))))
+	f.close_hand("right", 0.7, 0.3)
+	var sh := f.to_own(f.bone_pos("RightArm"))
+	var at := Vector3(WHITTLE_AT.x, sh.y + WHITTLE_AT.y, WHITTLE_AT.z)
+	var peg_pt := f.carry(Node3D.new(), at)
+	var knife_pt := f.carry(Node3D.new(), at + WHITTLE_FROM)
+	held.append(peg_pt)
+	held.append(knife_pt)
+	f.reach(knife_pt, peg_pt, 0.5)
+	var tw := w.create_tween().set_loops()
+	tw.tween_property(knife_pt, "position", at + WHITTLE_TO, WHITTLE_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(knife_pt, "position", at + WHITTLE_FROM, WHITTLE_SECS * 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	return tw
 
 
 ## Only these people are seen (the rest are hidden: a room below the village).
@@ -1773,8 +2440,8 @@ static func _krell_arrives(w: World, hunters: Array, KRELL_AT: Vector3, stand: V
 	await Cine.wait(w, 0.6)
 	var kc := _krell_cam(w, KRELL_AT, krell_cam)
 	Cine.shot(w, kc[0], kc[1], 34.0)
-	await Cine.say(w, "krell", "Good evening. I hold the foreclosure notes for twenty-two properties in this valley.")
-	await Cine.say(w, "krell", "By the authority of Caldus Morne and the House of Ironvault, the terms are as follows. Every roof but the inn's is forfeit tonight.")
+	await Cine.say(w, "krell", "Good evening. I hold the foreclosure notes for twenty-one properties in this valley.")
+	await Cine.say(w, "krell", "By the authority of Caldus Sterne and the House of Ironvault, the terms are as follows. Every roof but the inn's is forfeit tonight.")
 	await Cine.say(w, "krell", "Alternatively, you may surrender one card, the white one, and the notes are burned. I will wait five minutes.")
 	# (3 December, the critic's 24: the gate and the crowns, twenty years ago,
 	# in the 3D until Gary's film is in: Morne's ledger in Chapter 1 hangs on it)

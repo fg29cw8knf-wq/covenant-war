@@ -9,6 +9,13 @@ uniform float course = 0.22;
 uniform float block = 0.38;
 uniform float whitewash : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 plaster : source_color = vec3(0.78, 0.74, 0.66);
+// (3 December, the critic's third review, 13: the cellar's walls read as
+// stones drawn with thick black outlines) how wide the mortar between the
+// stones is, how deep the joints are pressed into the light, and how dark
+// they go: the cellar's dressed stone sets them fine and shallow
+uniform float mortar_w = 0.16;
+uniform float bump_k = 7.0;
+uniform float ao_min = 0.5;
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -35,7 +42,7 @@ float stone_h(vec2 uv, out vec2 cid) {
 	}
 	cid = best;
 	float edge = f2 - f1;
-	return smoothstep(0.0, 0.16, edge) * (0.85 + 0.15 * vnoise(uv * 9.0 + cid));
+	return smoothstep(0.0, mortar_w, edge) * (0.85 + 0.15 * vnoise(uv * 9.0 + cid));
 }
 void fragment() {
 	vec3 n = normalize(wnrm);
@@ -67,7 +74,7 @@ void fragment() {
 	ALBEDO = col;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.15;
-	vec3 wn = normalize(n - (hx * U + hy * V) * 7.0 * bump);
+	vec3 wn = normalize(n - (hx * U + hy * V) * bump_k * bump);
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
-	AO = mix(mix(0.5, 1.0, h), 1.0, ww);
+	AO = mix(mix(ao_min, 1.0, h), 1.0, ww);
 }

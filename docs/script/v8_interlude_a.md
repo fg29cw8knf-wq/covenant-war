@@ -23,7 +23,7 @@ to go. It's written for Pyreholt as the first kingdom ("Pyreholt's nearest.");
 the one line that changes if it isn't is marked. (v1 Pyreholt had Interlude A
 after the second kingdom: Question 1.)
 
-**What it leans on.** C7: Morne takes the price off the Unsworn ("Let them
+**What it leans on.** C7: Sterne takes the price off the Unsworn ("Let them
 win.") and puts it on Holloway, alive. The Prologue's last choice on the
 Thornwood road, which the game keeps as `dask_kept_hound` or `dask_sent_home`.
 Wren's deal in C3 ("You need someone who knows where hunters drink. I need
@@ -157,7 +157,7 @@ the board on the way out; there were others.)_
 - "Why you?" → **Bram:** I knew his father. _(beat)_ Sons keep their fathers'
   books.
 - "They took it off me." → **Bram:** So you can win for him. Every Champion
-  you beat is one Morne needn't. → **Bram:** Men like that don't want a thing,
+  you beat is one Sterne needn't. → **Bram:** Men like that don't want a thing,
   Sprout. You know the rest.
 - "So what do we do?" → **Bram:** We cross the Wend at first light, before
   that table's finished its breakfast. _(He looks east.)_ The far bank's out
@@ -308,24 +308,24 @@ touch you, or your card.
 
 #### The terms (both ways)
 
-**Krell:** Mr Morne has taken the price off you. It's on Mr Holloway now, and
+**Krell:** Mr Sterne has taken the price off you. It's on Mr Holloway now, and
 it's for him alive.
 
 **Krell:** You're to be let win, Unsworn. Every Champion you beat is one Mr
-Morne needn't.
+Sterne needn't.
 
 **Krell:** I'm not permitted to take your card. _(beat)_ I'd like you to know
 that I mind.
 
 **The player's choice (a menu; the last one moves on):**
 
-- "What does Morne want with him?" → **Krell:** Mr Holloway has an account
-  with the House. Mr Morne would like it closed. → **Bram:** I closed it. At
+- "What does Sterne want with him?" → **Krell:** Mr Holloway has an account
+  with the House. Mr Sterne would like it closed. → **Bram:** I closed it. At
   Ashford's gate, on a trestle, twenty years ago. → **Krell:** Then you'll
   have the page. _(Bram says nothing.)_
 - "Ashford." → **Krell:** Quiet. The House has the farms and the houses,
   under the terms. Mrs Hayes has her mill back, with the note marked paid. Mr
-  Morne thought it looked better. → **Krell:** Your inn, Mr Holloway, I
+  Sterne thought it looked better. → **Krell:** Your inn, Mr Holloway, I
   burned. It was never the House's, so it was worth nothing to us standing.
   _(beat)_ And something to you.
 - "Tam Hayes." → **Krell:** He lied to me, to my face, for you. _(beat)_ I've
@@ -468,7 +468,7 @@ story back._
 **Krell (Dun is knocked out):** _(She looks at the empty place in front of her a
 moment longer than she needs to.)_
 
-**Krell (you have enough on the board to finish her):** Go on. Mr Morne will be
+**Krell (you have enough on the board to finish her):** Go on. Mr Sterne will be
 delighted.
 
 **Krell (if she wins):** Thank you. Mr Holloway, if you'd come.
@@ -488,7 +488,7 @@ report.
 **Krell:** I owe you nothing else.
 
 **Krell:** _(Turning her horse, to the player.)_ Every Champion you beat is one
-Mr Morne needn't. Do beat them.
+Mr Sterne needn't. Do beat them.
 
 _(She rides up the east bank into the willows, Dun at her stirrup. Her people
 come out of the reeds wet to the waist and go after her without a word. Dask
@@ -532,7 +532,7 @@ _(beat)_ In your boots.
 _(If the stake was the hunt.)_
 
 **Krell:** Agreed is agreed. I'll not come for you again, Mr Holloway. I'll tell
-Mr Morne I couldn't, and why.
+Mr Sterne I couldn't, and why.
 
 **Krell:** He'll send someone else. Someone you'll find harder to say no to.
 
@@ -546,7 +546,7 @@ saddle. One catches the Shieldhound's collar.)_
 **Dask:** _(As they lead him off, to the player.)_ Don't look like that. I knew
 what it cost.
 
-**Krell:** _(Turning her horse.)_ Every Champion you beat is one Mr Morne
+**Krell:** _(Turning her horse.)_ Every Champion you beat is one Mr Sterne
 needn't. Do beat them.
 
 _(She rides up the bank, Dun at her stirrup, and her people go after her.)_
@@ -564,7 +564,7 @@ when it was always going to.
 
 **Krell:** _(To Bram.)_ And I'll see you on the road, Mr Holloway. Not today.
 
-**Krell:** _(Turning her horse.)_ Every Champion you beat is one Mr Morne
+**Krell:** _(Turning her horse.)_ Every Champion you beat is one Mr Sterne
 needn't. Do beat them.
 
 _(She rides up the bank, Dun at her stirrup, and her people come up out of the
@@ -719,10 +719,10 @@ Each account is a sentence or two in Morrowen's voice, in the past tense.
 **Why here, and not after the second kingdom.** Dask's choice is the last
 thing the player does in the Prologue; paying it off on the next road, while
 they still remember his face, is worth more than paying it off eight hours
-later. And Krell acting on Morne's order the week he gives it is what Krell
+later. And Krell acting on Sterne's order the week he gives it is what Krell
 would do. The cost is two lines in Pyreholt (below).
 
-**What Krell knows and doesn't.** She knows what Morne's ledger says (an
+**What Krell knows and doesn't.** She knows what Sterne's ledger says (an
 account, open), not why; Interlude B is where that's for. "Then you'll have the
 page" is the only threat she makes, and it's the one that matters: Bram's
 proof that he paid. The return to Ashford picks it up (he goes down to the
@@ -749,7 +749,7 @@ choose; humiliation puts you on someone else's terms. Either way Dask pays: in
 W for warning you, in L because your winning means Krell owes him nothing.
 
 **The choices that matter later.**
-- W: `ia_stake_bram` (Krell is off Bram's hunt for good; Morne sends someone
+- W: `ia_stake_bram` (Krell is off Bram's hunt for good; Sterne sends someone
   harder to say no to, which is Corin, in Corin's return, though he comes for
   the player's signature, not for Bram; Dask is taken back, his mother's roof
   lost; in Part 2 he's a hunter in the House's grey who won't look at you) or

@@ -128,7 +128,7 @@ _A mist comes down the road against the wind. In it walks a grey horse that leav
 
 _The Herald's lantern shows a knight kneeling in a sun chapel. Then five more faces, a name written under each, too quick to hold: a scarred warlord, a boy on an ice throne, a grinning captain, a mask in the dark, a blindfolded priestess. The camera stays mostly on Ashford's faces._
 
-**The Pale Herald (V):** Glyphmere, for Aldrith: Magister Tobias Crane.
+**The Pale Herald (V):** Glyphmere, for Ulmeth: Magister Tobias Crane.
 
 _At the name, Bram's hand tightens on your shoulder._
 
@@ -446,7 +446,7 @@ _You swear, and the air closes around the words like a lock: a ring of light rou
 
 _He unbuckles his deck box and sets it at your feet. The Shieldhound whines._
 
-**Dask:** Caldus Morne wants that card. Do you understand? Everyone on this road's going to know your face.
+**Dask:** Caldus Sterne wants that card. Do you understand? Everyone on this road's going to know your face.
 
 _The cards fan out on screen: DASK'S DECK, thirty cards of hounds, traps and poison, yours by the Covenant._
 
@@ -462,7 +462,7 @@ _He takes it, and backs into the trees without another word._
 
 _He goes into the trees._
 
-**Bram:** _(To himself.)_ Morne.
+**Bram:** _(To himself.)_ Sterne.
 
 _He keeps watch till dawn, and doesn't wake you for your turn._
 

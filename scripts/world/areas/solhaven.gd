@@ -361,7 +361,7 @@ static func _bram_menu() -> Array:
 		{"say": "What do you need?", "who": "bram"},
 		# a menu: each thing asked comes off the list and the rest come back,
 		# until "That's all." (Gary, 20 October)
-		{"ask": ["Any advice?", "Rest and save", "Change my deck", "Tell me about the gods", "About Morne..."], "leave": "That's all.", "then": [
+		{"ask": ["Any advice?", "Rest and save", "Change my deck", "Tell me about the gods", "About Sterne..."], "leave": "That's all.", "then": [
 			[
 				{"say": "Read the sign on a Totem's card before anything else. That's its element, and what it fears.", "who": "bram"},
 				{"say": "Then read yourself. Some cards want a strong arm, some a cool head. Give a card what it wants and it'll wake for you properly.", "who": "bram"},
@@ -380,7 +380,7 @@ static func _bram_menu() -> Array:
 				{"say": "Your choice, when it comes. Don't let anyone hurry it. Least of all a god.", "who": "bram"},
 			],
 			[
-				{"say": "Caldus Morne. Owns Ironvault, and the note on half of everything that isn't Ironvault.", "who": "bram"},
+				{"say": "Caldus Sterne. Owns Ironvault, and the note on half of everything that isn't Ironvault.", "who": "bram"},
 				{"say": "Men like that don't want a thing. They want it owed to them.", "who": "bram"},
 				# (a thing to ask, or leave: an ask list, as Gary wants every
 				# "what shall I ask" to be; the question's answer ends it)
@@ -416,7 +416,7 @@ static func _tamsin() -> Array:
 			{"say": "The Unsworn, at my stall. Everything's dearer today, love. Fame has a price, and I've just set it.", "who": "tamsin"},
 		], "else": [
 			{"say": "Sigil caches! Fresh out of the Shardlands, sealed and certified! Sealed, anyway.", "who": "tamsin"},
-			{"say": "Crowns for caches. Win duels, earn crowns, come back. That's the whole of it.", "who": "tamsin"},
+			{"say": "Crowns for caches. Win, and you'll be back. Lose, and you'll be back sooner.", "who": "tamsin"},
 			{"say": "Hrimmark caravan's a week late. Snow, at harvest. They say the boy-king's goddess has stopped minding the calendar.", "who": "tamsin"},
 		]},
 		# the game's note, once (the bracket rule)

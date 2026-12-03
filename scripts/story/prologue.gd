@@ -71,6 +71,12 @@ const BRAM_PICK_LINES := {
 ## three for the others, and Emberstorm against Tidegrove two in three at
 ## 0.3, so that one is firmer.
 const BRAM_STRENGTH := {"emberstorm": 0.4, "tidegrove": 0.3, "ironstone": 0.3, "veilwild": 0.25}
+## (3 December, the critic's third review, 15: a practice hand, about 15 to 20
+## turns where it was 37) His Life against the player's half Life, by the
+## player's deck (tests/fire_sim): his deck is the one their element fears, so
+## against Veilwild (fire on verdant) he plays with least. tests/fire_sim, 200
+## games a deck: the player wins 64, 63, 64 and 55%, median 15, 22, 16, 15 turns.
+const BRAM_LIFE := {"emberstorm": 0.3, "tidegrove": 0.3, "ironstone": 0.3, "veilwild": 0.1}
 
 
 static func bram_pick(mine: String) -> String:
@@ -102,6 +108,10 @@ static func practice_duel_spec(mine: String) -> Dictionary:
 		"rewards": {"opponent": "village"},
 		# v7: no experience until Dask; and two glimpses of Bram's past
 		"practice": true,
+		# (3 December, the critic's third review, 15: a practice hand, both
+		# sides on half Life, as Hale's test was: about 15 turns, from 37)
+		"life_scale": 0.5,
+		"life_scales": [0.5, float(BRAM_LIFE.get(mine, 0.3))],
 		"practice_line": "Bram's lesson: no experience is won or lost.",
 		"bark_on": {
 			# 28 October (synergy): what he says when the ways cards work together show

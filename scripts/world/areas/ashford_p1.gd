@@ -1373,7 +1373,7 @@ const TAPROOM := [
 	{"ask": ["Ironvault's bailiffs are on the road early today.", "Is Tam Hayes going to lose the mill tonight?", "Why is this inn the only roof Ironvault doesn't own?"],
 		"leave": "I'm ready for the festival prep.", "then": [
 		[
-			{"who": "bram", "say": "They're always early when a note falls due. Caldus Morne doesn't let his clerks sleep when there's interest compounding in the valley."},
+			{"who": "bram", "say": "They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley."},
 			{"who": "bram", "say": "They hold paper on every roof in Ashford but this one."},
 		],
 		[
@@ -1382,11 +1382,11 @@ const TAPROOM := [
 			{"who": "bram", "say": "Look in on him once Corin's had his duel. He won't ask, so you'll have to."},
 		],
 		[
-			{"who": "bram", "say": "Because I paid Aurex Morne in full the week I came down off the Shards. Four thousand gold crowns, signed and sealed on a single page before his son Caldus took the desk."},
+			{"who": "bram", "say": "Because I paid Aurex Sterne in full the week I came down off the Shards. Four thousand gold crowns, signed and sealed on a single page before his son Caldus took the desk."},
 			{"who": "bram", "say": "Gold I bled for. Some debts you pay off in coin, Sprout. Some you carry around in your ribs until your knees give out."},
 		],
-	], "follow": {0: ["Is Morne really as dangerous as people say?", [
-		{"who": "bram", "say": "Morne doesn't raise a sword. He takes off his reading glasses, looks at your ledger page, and gives you a price that sounds completely fair..."},
+	], "follow": {0: ["Is Sterne really as dangerous as people say?", [
+		{"who": "bram", "say": "Sterne doesn't raise a sword. He takes off his reading glasses, looks at your ledger page, and gives you a price that sounds completely fair..."},
 		{"who": "bram", "say": "...until you realise it costs you everything you own three years down the line."},
 	]]}},
 	{"who": "bram", "say": "Eat every crumb. Then grab the lantern crate from the corner and take it down to the green."},

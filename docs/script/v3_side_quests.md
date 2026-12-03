@@ -243,7 +243,7 @@ _Behind the fountain, he tips most of the day's takings into the pot of a woman 
 
 **Fen (carry on):** Bless you. _(He grins.)_ See? It comes naturally.
 
-**Where it comes back:** by the Closing, people in four kingdoms pray to the Unsworn, whatever you chose. What you chose decides what they pray for. Tell the truth, and in Part 2 debtors tear up Ironvault notes in your name, and Ironvault sends Notaries to enforce them. Let him carry on, or lose to him, and Unsworn blessings are sold in every market in Veyl, and Morne buys the trade. Beat him, and the faith goes underground and turns strange: in Somnara, a cult that believes the Unsworn will end the world. In Part 3 the Faded tell you what it adds up to: worship is power, and you have been collecting it.
+**Where it comes back:** by the Closing, people in four kingdoms pray to the Unsworn, whatever you chose. What you chose decides what they pray for. Tell the truth, and in Part 2 debtors tear up Ironvault notes in your name, and Ironvault sends Notaries to enforce them. Let him carry on, or lose to him, and Unsworn blessings are sold in every market in Veyl, and Sterne buys the trade. Beat him, and the faith goes underground and turns strange: in Somnara, a cult that believes the Unsworn will end the world. In Part 3 the Faded tell you what it adds up to: worship is power, and you have been collecting it.
 
 ### Pip's Errands
 
@@ -285,7 +285,7 @@ _(If you win, or if Wren is with you and you ask her, she lifts one in the crowd
 
 **Pip (if you find him a place):** _(Suspicious.)_ What's the pay? _(beat)_ ...Does Ser Aldric go past the stables?
 
-**Where it comes back:** if you took the note (by winning the duel or through Wren) and didn't find Pip a place, Mr Pell's men find him: you meet him in Part 2 with a broken wrist, and he won't take your help. If Pip won and the note went up the hill unopened, Pell leaves him be; in Part 2 he's still running notes ("Three crowns a run now. Told you."), and you can still find him a place then. If you found him a place, he carries Aldric's shield in the epilogue. The note itself: given to Aldric, he remembers it in Chapter 10 and the Hierarch can't pretend he didn't know; kept, you can lay it on Morne's desk at Interlude B ("Yes. I know. His Grace is a very good customer."); given back, it's simply delivered.
+**Where it comes back:** if you took the note (by winning the duel or through Wren) and didn't find Pip a place, Mr Pell's men find him: you meet him in Part 2 with a broken wrist, and he won't take your help. If Pip won and the note went up the hill unopened, Pell leaves him be; in Part 2 he's still running notes ("Three crowns a run now. Told you."), and you can still find him a place then. If you found him a place, he carries Aldric's shield in the epilogue. The note itself: given to Aldric, he remembers it in Chapter 10 and the Hierarch can't pretend he didn't know; kept, you can lay it on Sterne's desk at Interlude B ("Yes. I know. His Grace is a very good customer."); given back, it's simply delivered.
 
 ### The Sundial's Scar
 

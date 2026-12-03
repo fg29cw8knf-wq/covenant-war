@@ -235,7 +235,8 @@ const FIRST_TIME := {
 	"ward_set": "A Ward. It goes down face down, so nobody can read it, and it waits. It springs by itself when the right thing happens: a Totem called, a Rite cast, a hit coming in. Mind what you give it: if you can't tell what it's waiting for, don't do the obvious thing next.",
 	"ward_mine": "Yours is down. It'll spring on its own when its moment comes, and your rival can't see what it is. Set them early, while they're cheap, and let the other side walk into them.",
 	"ward_spring": "There it goes. A Ward springs once and then it's spent: into the discard with it. Next time one's lying face down, think what it's waiting for, and don't give it that.",
-	"summon": "That was a Summon. Not a Totem that stands and fights: a piece of something far bigger, called for one great blow, and then it's gone again. It costs a fortune in Essence, so nobody can do that often. Save yours for when it counts.",
+	# (3 December, the critic's third review, 22: one box)
+	"summon": "That was a Summon: a piece of something far bigger, called for one great blow, then gone. It costs a fortune in Essence. Save yours for when it counts.",
 	"ascend": "That %s is an Ascension: %s, grown up. Play it on your %s and it steps into the same slot, bigger, with everything it had: its wounds, its conditions, its place in the line. It costs Essence, so think about when: a grown Totem with half its Life is still half dead.",
 }
 

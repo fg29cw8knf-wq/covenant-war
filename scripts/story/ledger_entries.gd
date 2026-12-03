@@ -65,7 +65,7 @@ const ACCOUNTS := [
 	{"id": "p_burning", "title": "The Ashford Reckoning", "place": "Ashford", "kind": "story",
 		"when": "pro_part=cellar,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "open": "!ash_marked",
 		"parts": [[
-			["", "Krell came at dusk, hours early, holding the notes for twenty-two roofs, and offered to burn them all for one white card. Nobody pointed. Tam challenged the debt to buy you time, and Bram took you out through his tunnel."],
+			["", "Krell came at dusk, hours early, holding the notes for twenty-one roofs, every one but the inn's, and offered to burn them all for one white card. Nobody pointed. Tam challenged the debt to buy you time, and Bram took you out through his tunnel."],
 			["pro_tunnel_done | arrived_thornwood", "Krell came at dusk, hours early, and offered to burn every note in Ashford for one white card. Nobody pointed. Tam challenged the debt and died for it, and Bram took you out through his tunnel. From the hill, Ashford was still standing. Corin stayed."],
 		]]},
 	# ------------------------------------------------------------ the road

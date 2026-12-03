@@ -797,6 +797,7 @@ func _start() -> void:
 	game.arena = "" if (spec.has("rule") or not game.story_rules.is_empty()) else _arena_name
 	game.ai_oaths = not bool(spec.get("story", false))   # (story rivals don't swear)
 	game.life_scale = float(spec.get("life_scale", 1.0))
+	game.life_scales = spec.get("life_scales", [])
 	game.kept_back = (spec.get("kept_back", [[], []]) as Array).duplicate(true)
 	game.puzzle = spec.get("puzzle", {})
 	# 27 October (Gary: "add all the go battles"): each side's duel skill
@@ -2605,7 +2606,7 @@ func _select_totem(t: DuelTotem) -> void:
 			_add_action(title, sub, 0, true, func() -> void: _respond({"type": "stance", "totem": t, "stance": stance}), "stance:" + stance)
 			offered = true
 		if offered and tutor != null:
-			tutor.lesson("stance", "Every Totem of yours stands in a stance, and you can set it: Strike, Guard or Rest. Strike is the plain one: it fights. Guard turns half of every blow aside, but it makes no attack that turn. Rest mends the Totem a little and pays you an Essence next turn, and it does nothing else. A choice is only a choice when it costs you something, and here it costs the attack.", "Stances", "")
+			tutor.lesson("stance", ["Every Totem stands in a stance, and you set it. Strike fights. Guard turns half of every blow aside, but doesn't attack.", "Rest mends it a little and pays you an Essence next turn. A choice is only a choice when it costs you something."], "Stances", "")
 	if game.phase_problem("shift") == "" and game.shift_problem(me, t, (t.slot + 1) % DuelRules.SLOTS) == "":
 		var sc := game.shift_cost(me)
 		_add_action("Shift", "Move to another slot (swaps if taken).", sc, true, func() -> void:
@@ -3359,17 +3360,32 @@ func _ground_lesson() -> void:
 		(", and %s's, her rival's, Shunned" % DuelSynergy.god_name(rv)).replace("her rival", "the rival") if rv != "" else "",
 		DuelSynergy.GRACE_DAMAGE, DuelSynergy.GRACE_COST]
 	_seen("ground", "The gods' grace", line)
-	if tutor != null:
-		# (2 November: what Bram taught about the grounds, remembered before
-		# the first card's played on one; it was Old Nell's lesson before)
+	# (3 December, the critic's third review, 18: Bram's memory of the grounds
+	# comes when it matters, the first time a card in the player's hand would
+	# be Graced or Shunned here, in three boxes; the numbers stay on the How to
+	# Duel page, above)
+	if tutor != null and not Game.learned("ground") and _hand_feels_ground():
 		var lines := [
-			"Before you play a card, know whose ground you're standing on. Nobody told me that when I started, and it cost me a good few games.",
-			"Every Circle stands on some god's ground. %s. Every card answers to a god too: it says which at the foot of the card." % _ground_whose(gg),
-			"On its own god's ground a card does better than it says. Graced, we call it: a Totem hits %d harder, any other card costs %d less to play." % [DuelSynergy.GRACE_DAMAGE, DuelSynergy.GRACE_COST],
-			# (3 December, the critic's 30: no god's name the player hasn't met)
-			"Take a card onto the ground of a god who quarrels with its own, and it does less than it says: Shunned. Look at the foot of a card before you play it, and look in the corner for whose ground it is.",
+			"Know whose ground you're standing on. Nobody told me that when I started, and it cost me a good few games.",
+			"Every Circle stands on some god's ground; %s. A card on its own god's ground does better than it says. Graced, we call it." % _ground_short(gg),
+			"On the ground of a god who quarrels with its own, it does less: Shunned. (A card's god is at its foot; the ground's is in the corner.)",
 		]
 		await tutor.lesson("ground", lines, "The gods' grace", "")
+
+
+## Is a card in the player's hand Graced or Shunned on this ground?
+func _hand_feels_ground() -> bool:
+	for c in game.players[me].hand:
+		if game.grace_of(me, (c as DuelCard).id) != 0:
+			return true
+	return false
+
+
+## "this one's Solmaris's", for the grounds memory (Ashford's green: Ellowen's).
+func _ground_short(gg: String) -> String:
+	if _arena_name == "ashford":
+		return "this one's Ellowen's, the Lantern Keeper's"
+	return "this one's %s's" % DuelSynergy.god_name(gg)
 
 
 ## Whose ground this Circle is, for the ground lesson: Ashford's green is
@@ -4621,7 +4637,7 @@ func fx_roll(_pi: int, info: Dictionary) -> void:
 		# line, or the one-off lesson in a later duel)
 		await tutor.event("fate" if _pi == me else "rival_fate")
 		await tutor.lesson("fate", "That's a Fate roll. High, and it hits hard; low, nothing. The die doesn't care who you are.", "Fate", "die")
-		await tutor.lesson("fate_bands", "Look at a Fate move up close and you'll see bands under it. They say what the die has to make: roll into the low band and the move does the small thing, into the top band and it does the big one. A move with a wide top band is a gamble that pays. A narrow one is steady money. Read the bands before you trust the die.", "Fate", "detail")
+		await tutor.lesson("fate_bands", ["Look close at a Fate move and you'll see bands: what the die must make for the small thing, and for the big one.", "A wide top band's a gamble that pays. A narrow one's steady money. Read the bands before you trust the die."], "Fate", "detail")
 	_dice_view = null
 	var tw := dv.create_tween()
 	tw.tween_property(dv, "modulate:a", 0.0, 0.15 / speed)

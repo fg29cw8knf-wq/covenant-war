@@ -241,7 +241,7 @@ out. Bram. I copied him to annoy him.
   said it was my fault.
 - "Four thousand crowns." → **Corin:** I'll pay it. → **The player:** You
   can't. → **Corin:** I know the House's books better than anyone alive who
-  isn't a Morne. _(beat)_ I'll pay it.
+  isn't a Sterne. _(beat)_ I'll pay it.
 - "Bram'll be looking for me." (moves on)
 
 _(As the player gets up, the card in Corin's hand warms. A thread of orange
@@ -426,13 +426,13 @@ to his mam yourself. It also puts the House's paper side by side: the player
 has just seen ASHFORD · 20 on a rack in a strongroom, and now sees the twenty
 doors. It's half a year on, long enough for Tilly's "every day" to have been
 broken and for the place to have settled into what it is now. And it comes
-before Interlude B, so when the player stands at Morne's desk they've seen
+before Interlude B, so when the player stands at Sterne's desk they've seen
 what the desk did. (The other way: its own interlude after any kingdom from
 the second on, without Corin. It would need its own reason to come home, and
 loses the bakery: Question 1.)
 
 **What Ashford is now.** Twenty-two roofs, all standing, all the House's but
-two: the mill (Tam's note, sent back marked paid on Morne's word in C7, "Profit
+two: the mill (Tam's note, sent back marked paid on Sterne's word in C7, "Profit
 from a death looks like exactly what it is") and the bakery (deeded back to
 Maudie for Corin's twenty-year bond). The only two free roofs in Ashford were
 paid for with a life and with twenty years of one. The inn burned after the
@@ -463,7 +463,7 @@ whether you let them.
 **Bram's cellar.** In Interlude A Krell says, "Then you'll have the page": the
 page sealed at Ashford's gate twenty years ago, proof that Bram paid. Here he
 goes down for "something with a seal on it", and it's gone: Krell's search
-took it. Interlude B can pick it up (Morne has it), or cut the beat and Bram
+took it. Interlude B can pick it up (Sterne has it), or cut the beat and Bram
 simply stands in his cellar. Only said if the player asks.
 
 **Tilly.** The promise was "every day", and the player couldn't keep it. The

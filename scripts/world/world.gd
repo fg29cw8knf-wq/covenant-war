@@ -998,14 +998,20 @@ func _ask(st: Dictionary, npc) -> void:
 	var branches: Array = (st.get("then", []) as Array).duplicate()
 	var follow: Dictionary = st.get("follow", {})
 	var leave := String(st.get("leave", ""))
+	# ("leave_until": [flag, other words]: until the flag's set, the way out is
+	# the other words, not said aloud, the critic's third review, 10)
+	var until: Array = st.get("leave_until", [])
 	var ends: Array = st.get("ends", [])
 	var left: Array = range(qs.size())   # which questions are still to ask
 	while not left.is_empty() and is_inside_tree():
 		var options: Array = []
 		for i in left:
 			options.append(_fmt(String(qs[i])))
-		if leave != "":
-			options.append(_fmt(leave))
+		var lv := leave
+		if until.size() == 2 and not _check(String(until[0])):
+			lv = String(until[1])
+		if lv != "":
+			options.append(_fmt(lv))
 		var k := await hud.dialogue.choose(options)
 		if k >= left.size():
 			return   # the leave line
@@ -1022,7 +1028,8 @@ func _ask(st: Dictionary, npc) -> void:
 			left.append(qs.size() - 1)
 	# (3 December, the critic's 12: when the questions run out, a leave line
 	# that's a promise ("say_leave") is still said: Tam's thanks lean on it)
-	if leave != "" and bool(st.get("say_leave", false)) and is_inside_tree():
+	if leave != "" and bool(st.get("say_leave", false)) and is_inside_tree() \
+			and (until.size() != 2 or _check(String(until[0]))):
 		await run_steps([{"who": "player", "say": leave}], npc)
 
 

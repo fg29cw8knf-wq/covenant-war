@@ -452,9 +452,9 @@ through. Sephira isn't named in the scene; Bram's hand on the chair is the
 only sign that he knows who keeps those books. The full reveal stays a future
 one, as v7's lore rule wants.
 
-**The trap.** Morne doesn't want the card taken. He wants it owed. The Unsworn
+**The trap.** Sterne doesn't want the card taken. He wants it owed. The Unsworn
 is the one person in Veyl who owes nobody anything (v7: "Ironvault has no
-receipt for your birth ... a threat to Aurex Morne's bank"), and the pantheon
+receipt for your birth ... a threat to Aurex Sterne's bank"), and the pantheon
 gives Sephira one want: a god on the Throne who owes her. Corin is the bait
 for a signature, and the last line of the page makes the Last Seal security
 for it. If the note isn't paid at the Closing, the House has a lawful claim to
@@ -464,9 +464,9 @@ wrote it. "Or give it to me" is the House's first route, which he tries last,
 in the old voice; when it fails he goes back to the page. The trap is the
 player's love for him.
 
-**Four thousand crowns.** Morne set Corin's bond at the sum Bram paid at the
-gate twenty years ago, and which Morne's ledger still shows outstanding. Bram
-hears it. Why Morne chose it is Interlude B's to say.
+**Four thousand crowns.** Sterne set Corin's bond at the sum Bram paid at the
+gate twenty years ago, and which Sterne's ledger still shows outstanding. Bram
+hears it. Why Sterne chose it is Interlude B's to say.
 
 **The duel.** A friendly, Lantern rules, because it's the player who asks for
 it and because it's the same two people across a Circle again. The House's
@@ -480,7 +480,7 @@ The grey Cinderpup is the old Corin's rule surfacing once and being put down.
   The Unsworn owes the House four thousand crowns, payable at the Closing,
   secured against all they hold. Pays off: the return to Ashford (Corin home,
   and the first time he understands what it cost; his Cinderpup wakes for a
-  heartbeat); Interlude B (Morne has the Unsworn's signature on his desk: "Yes.
+  heartbeat); Interlude B (Sterne has the Unsworn's signature on his desk: "Yes.
   I know."); Part 2 (Corin, himself again, knows the House's books from inside
   and means to break the note or pay it; the player can pay it from crowns won
   at the Convocation, or not); Part 3 (if it's unpaid at the Closing, the House
@@ -567,7 +567,7 @@ in the player's name, kept with its terms in Items.
    page.
 2. **The god behind the oath.** It's proposed as Sephira, the Tally, never
    named in the scene. Keep?
-3. **The four thousand.** Corin's bond is Bram's sum, set by Morne on purpose.
+3. **The four thousand.** Corin's bond is Bram's sum, set by Sterne on purpose.
    Keep that rhyme, or a different sum?
 4. **Where.** Gildersgate (new, small, after the third kingdom), or the House's
    counting-house in one of the kingdom cities (Pyreholt already has Notary

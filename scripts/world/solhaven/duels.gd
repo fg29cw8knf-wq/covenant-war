@@ -76,7 +76,10 @@ static func wren_spec() -> Dictionary:
 		"names": [Game.player_name, "Wren"],
 		"profiles": [Game.profile, wren],
 		"ai": [false, true],
-		"difficulty": 0.6,
+		"difficulty": 0.35,
+		# (3 December, the critic's third review, 21: about 20 turns, from 37, by
+		# both sides' Life; tests/story_sim: 66% for a plain player, from 53%)
+		"life_scale": 0.3,
 		"arena": "solhaven",
 		"music": [],
 		"story": true,

@@ -3413,6 +3413,12 @@ const TO_CHILD_CAM := Vector3(-1.15, 0.45, -0.75)
 const TO_CHILD_LOOK := 0.12
 const TO_CHILD_GLOW := 0.6
 const TO_CHILD_MARK := 2.6
+## The mark's answer (the critic's third review, 7): a small warm light just
+## off the mark, on the child's cheek and the cloth at its throat.
+const MARK_ANSWER_COL := Color(1.0, 0.86, 0.62)
+const MARK_ANSWER_E := 1.5
+const MARK_ANSWER_RANGE := 0.28
+const MARK_ANSWER_OFF := Vector3(0.0, 0.05, -0.03)
 ## What the tests read: the shot of him and the child was taken for the line.
 var to_child_shot := false
 
@@ -3451,6 +3457,26 @@ func _to_the_child(f: DuelField3D) -> void:
 		gt.tween_interval(2.6)
 		gt.tween_property(glow, "light_energy", 0.15, 1.2).set_trans(Tween.TRANS_SINE)
 	var mk := _baby.get_node_or_null("Mark") as MeshInstance3D
+	# (3 December, the critic's third review, 7: the mark answering him. The
+	# glow over the bundle was lost in the moonlight; now a small warm light
+	# close by the mark itself, on the child's cheek and the cloth at its
+	# throat, coming up as he bends to it and fading as it settles)
+	if mk != null:
+		var ans := OmniLight3D.new()
+		ans.name = "MarkAnswer"
+		ans.light_color = MARK_ANSWER_COL
+		ans.light_energy = 0.0
+		ans.omni_range = MARK_ANSWER_RANGE
+		ans.omni_attenuation = 1.4
+		ans.shadow_enabled = false
+		ans.light_volumetric_fog_energy = 0.0
+		ans.position = mk.position + MARK_ANSWER_OFF
+		_baby.add_child(ans)
+		var at := create_tween()
+		at.tween_property(ans, "light_energy", MARK_ANSWER_E, 0.9).set_trans(Tween.TRANS_SINE)
+		at.tween_interval(2.4)
+		at.tween_property(ans, "light_energy", 0.0, 2.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		at.tween_callback(ans.queue_free)
 	if mk != null and mk.material_override is StandardMaterial3D:
 		var mm := mk.material_override as StandardMaterial3D
 		var was_e := mm.emission_energy_multiplier
@@ -3504,6 +3530,51 @@ var beat_lines_said: Array = []
 ## Whose charge "Get back from him." is said at, and which of its charges;
 ## said CHARGE_AFTER into it, as it gathers.
 const CHARGE_BY := "infernal_warg"
+## The shot for it (the critic's third review, 2): close behind his
+## shoulder on the side he holds the child, a little low (CHARGE_BACK behind
+## his head, CHARGE_SIDE out, CHARGE_DOWN under it): his arm round the
+## bundle in the near side of the frame, and past him the loom and the
+## Warg's white bulk coming at it. He draws the child in to him as he says it
+## (_clutch: CLUTCH_BY in his own frame, held CLUTCH_HOLD).
+const CHARGE_LENS := 42.0
+const CHARGE_BACK := 0.6
+const CHARGE_SIDE := 0.72
+const CHARGE_DOWN := 0.18
+const CHARGE_HOLD := 1.9
+const CLUTCH_BY := Vector3(0.0, 0.025, -0.025)
+const CLUTCH_HOLD := 1.6
+var charge_on_him := false
+
+func _charge_shots(to3: Vector3) -> Array:
+	var head := _bram_head()
+	var fwd := Vector3.FORWARD
+	if is_instance_valid(_bram) and _bram is PaperDoll:
+		fwd = (_bram as PaperDoll).facing()
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	var lft := Vector3.UP.cross(fwd).normalized()
+	var child := head + fwd * 0.3 + Vector3(0, -0.45, 0)
+	if is_instance_valid(_baby) and _baby.global_position.distance_to(head) < 1.0:
+		child = _baby.global_position
+	var look := child.lerp(Vector3(to3.x, child.y + 0.3, to3.z), 0.4)
+	var out: Array = []
+	# (the child's side first: it's cradled on his left)
+	var child_side := lft if (child - head).dot(lft) >= 0.0 else -lft
+	for side: Vector3 in [child_side, -child_side]:
+		out.append([head - fwd * CHARGE_BACK + side * CHARGE_SIDE + Vector3(0, -CHARGE_DOWN, 0), look, CHARGE_LENS])
+	return out
+
+
+func _clutch() -> void:
+	if not is_instance_valid(_baby) or not (_bram is Figure3D):
+		return
+	if _baby.global_position.distance_to(_bram_head()) > 1.0 or _baby.get_parent() != (_bram as Figure3D)._pivot:
+		return
+	var was := _baby.position
+	var tw := create_tween()
+	tw.tween_property(_baby, "position", was + CLUTCH_BY, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(CLUTCH_HOLD)
+	tw.tween_property(_baby, "position", was, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 const CHARGE_NTH := 2
 const CHARGE_AFTER := 0.1
 var _charges := 0
@@ -3698,9 +3769,12 @@ const HUNTER_BURN_DB := -1.0
 const FIN_OVER := [Vector3(0.4, 6.2, -3.9), Vector3(0.0, 2.2, -1.5), 50.0]
 ## (the tests: that shot was the one used)
 var wide_over := false
+## (3 December, the critic's third review, 4: the first two pulled back half
+## a step and turned a little towards her, so Orlanthe stands whole and the
+## beast breaks in front of her: she was cut by the frame's edge)
 const FIN_WIDE := [
-	[Vector3(8.6, 1.5, -2.2), Vector3(-0.6, 2.9, -5.4), 46.0],
-	[Vector3(-8.6, 1.5, -2.2), Vector3(0.6, 2.9, -5.4), 46.0],
+	[Vector3(10.0, 1.7, -1.7), Vector3(-0.3, 2.5, -3.1), 46.0],
+	[Vector3(-10.0, 1.7, -1.7), Vector3(0.3, 2.5, -3.1), 46.0],
 	[Vector3(9.4, 4.6, 4.6), Vector3(-1.3, 0.9, -4.6), 40.0],
 	[Vector3(-7.6, 3.6, 2.2), Vector3(1.0, 0.9, -4.4), 46.0],
 	[Vector3(3.0, 7.5, 12.0), Vector3(0.0, 0.6, -4.2), 44.0],
@@ -4386,6 +4460,9 @@ func _pale_orlanthe(holder: Node3D) -> void:
 const SEAL_LINE := 0.09
 ## Her seal's picture (DuelStrikeFX's textures).
 const SEAL_TEX := "page_seal"
+## How strong the seal's rings show (were 0.85 and 0.8).
+const SEAL_GREAT_A := 0.5
+const SEAL_SMALL_A := 0.45
 
 func _seal_ring(f: DuelField3D, at: Vector3, axis: Vector3, col: Color, r0: float, r1: float, secs: float) -> void:
 	var r := DuelStrikeFX.ring_mesh(col, 1.0, SEAL_LINE / maxf(r1, 0.1))
@@ -4524,7 +4601,8 @@ func _orlanthe_casts(f: DuelField3D, wide: Array = []) -> void:
 	great_m.albedo_color.a = 0.0
 	var gt := great.create_tween().set_parallel(true)
 	gt.tween_property(great, "scale", Vector3.ONE, FIN_CHARGE * 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	gt.tween_property(great_m, "albedo_color:a", 0.85, FIN_CHARGE * 0.35)
+	# (the critic's third review, 4: held down, so she's seen through her runes)
+	gt.tween_property(great_m, "albedo_color:a", SEAL_GREAT_A, FIN_CHARGE * 0.35)
 	gt.tween_property(great, "rotation:z", 2.4, FIN_CHARGE + 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	var small := DuelStrikeFX.floor_disc(f, Vector3.ZERO, PAGE_LIGHT, SEAL_TEX, SEAL_SMALL)
 	small.position = hands.call() + facing * 0.55
@@ -4534,7 +4612,7 @@ func _orlanthe_casts(f: DuelField3D, wide: Array = []) -> void:
 	small_m.albedo_color.a = 0.0
 	var smt := small.create_tween().set_parallel(true)
 	smt.tween_property(small, "scale", Vector3.ONE, FIN_CHARGE * 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	smt.tween_property(small_m, "albedo_color:a", 0.8, FIN_CHARGE * 0.3)
+	smt.tween_property(small_m, "albedo_color:a", SEAL_SMALL_A, FIN_CHARGE * 0.3)
 	smt.tween_property(small, "rotation:z", -5.0, FIN_CHARGE + 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	# the glyph on the snow, out to the width of the Circle
 	DuelStrikeFX.cast_sigil(f, feet + Vector3(0, 0.05, 0), PAGE_PAPER, 9.5, FIN_CHARGE + 0.9)
@@ -5497,6 +5575,10 @@ func _page_arrives() -> void:
 	if f == null or not is_instance_valid(f) or f.world == null or _skipping:
 		return
 	page_arrived = true
+	# (3 December, the critic's third review, 4: the arrival cleaned up. The
+	# snow streaming off the crystals' points drifted across her close shots
+	# as a puff of smoke by her hand: thinned to a breath for her coming)
+	_plume_fade(PLUME_HER, 0.6)
 	if _page_card != null and is_instance_valid(_page_card):
 		_page_card.queue_free()
 	_page_card = null
@@ -6684,12 +6766,26 @@ func _on_strike_goes(att: DuelTotem, to3: Vector3, melee: bool) -> void:
 	# (3 December, the critic's 13) his shout at the Warg's second charge, at
 	# the Loomwarden between it and the child (its first broke the Scrivener
 	# as the duel began)
+	var on_him := false
 	if att != null and is_instance_valid(att) and att.owner == 1 and att.id() == CHARGE_BY:
 		_charges += 1
 		if _charges == CHARGE_NTH:
 			_beat_line("charge", CHARGE_AFTER)
+			on_him = true
 	if not staged_strikes or _dir_f == null or not is_instance_valid(_dir_f) or _climax or _skipping:
 		return
+	# (3 December, the critic's third review, 2: "Get back from him." is about
+	# the child, so it plays over him: close over Bram's shoulder, the bundle in
+	# his arms at the frame's foot and the Warg's white bulk coming at the loom)
+	if on_him:
+		var cs := _pick(_charge_shots(to3))
+		if not cs.is_empty():
+			_take(cs, 0.0, CHARGE_HOLD)
+			_clutch()
+			charge_on_him = true
+			_slow(CROSS_SLOW, CROSS_HOLD, CROSS_RAMP)
+			strikes_seen += 1
+			return
 	var f := _dir_f
 	var c := _crossing_shot(att, _body(att), to3)
 	var secs := DuelScreen.FILM_LUNGE if melee else 0.32 * DuelScreen.FILM_FLIGHT_K
@@ -8712,6 +8808,14 @@ func _signed_keys(p: Vector3, f: Vector3, r: Vector3) -> Array:
 func _first_light(toward: Vector3) -> void:
 	_calm = true
 	_raining = false
+	# (3 December, the critic's third review, 6: the bundle at first light
+	# with no flat discs on it. Where the night was skipped before his hand
+	# brushed it, the lumps of snow that lay on it in the crater were still
+	# there at dawn; he's carried it inside his coat all night)
+	if is_instance_valid(_baby):
+		var cover := _baby.get_node_or_null("SnowCover")
+		if cover != null:
+			cover.queue_free()
 	_gust_k = 0.0
 	_gust_t = -1.0
 	_gust_next = INF
@@ -10806,6 +10910,7 @@ func _build_spires() -> void:
 	var feet: Array = []   # (29 November: for the drifts at their feet and the snow off their points)
 	_plume_mats.clear()   # (a Night of the White Sky's own, not a last one's)
 	_plume_boost = 1.0
+	_plume_k = 1.0
 	var n: int = [40, 64, 90][clampi(quality, 0, 2)]
 	for i in n:
 		var ang := r.randf() * TAU
@@ -11007,7 +11112,9 @@ func _spindrift_at(parent: Node3D, tip: Vector3, hgt: float) -> GPUParticles3D:
 ## washed with its light, and glows (PLUME_GLOW: over the picture's glow
 ## threshold at the heart of each wisp) and thickens a little.
 const PLUME_NIGHT := Color(0.86, 0.9, 1.0, 0.16)
-const PLUME_TINTS := [Color(0.15, 0.85, 0.95), Color(0.55, 0.25, 1.0), Color(0.15, 0.85, 0.95), Color(1.0, 0.75, 0.3)]
+## (3 December, the critic's third review, 4: the gold one read as brown smoke
+## against the night at Orlanthe's arrival: a pale gold light now)
+const PLUME_TINTS := [Color(0.15, 0.85, 0.95), Color(0.55, 0.25, 1.0), Color(0.15, 0.85, 0.95), Color(1.0, 0.93, 0.72)]
 const PLUME_GLOW := 1.3
 const PLUME_TORN_A := 0.13
 static var _plume_mats: Array = []   # [material, its tint]
@@ -11016,6 +11123,18 @@ static func _plume_lit(m: StandardMaterial3D, tint: Color, k: float) -> void:
 	var c := Color(1, 1, 1).lerp(tint, 0.45) * PLUME_GLOW * _plume_boost
 	var lit := Color(c.r, c.g, c.b, PLUME_TORN_A * minf(_plume_boost, 1.6))
 	m.albedo_color = PLUME_NIGHT.lerp(lit, clampf(k, 0.0, 1.0))
+	m.albedo_color.a *= _plume_k
+
+
+## How much of the plumes shows (1 all; PLUME_HER from Orlanthe's arrival on).
+const PLUME_HER := 0.15
+static var _plume_k := 1.0
+
+func _plume_fade(to: float, secs: float) -> void:
+	create_tween().tween_method(func(v: float) -> void:
+		_plume_k = v
+		for pl in _plume_mats:
+			_plume_lit(pl[0], pl[1], _ice_sky), _plume_k, to, maxf(secs, 0.01))
 
 
 ## The plumes flaring with the sky's answer to the Last Page's calling
@@ -14645,7 +14764,9 @@ class PageSwirl:
 	## writing on it in gold light, and fading as it turns edge-on. `lit_pages`
 	## false: the cards, as before.
 	static var lit_pages := true
-	const PAGE_GLOW := 2.1
+	## (3 December, evening: at 2.1 every page burned out to a flat cream card,
+	## so neither its writing nor the sky behind it showed through)
+	const PAGE_GLOW := 1.15
 	const PAGE_INK := Color(1.0, 0.68, 0.22)
 	const PAGE_CURL := 0.035
 	const PAGE_SHADER := """
@@ -14664,10 +14785,18 @@ void vertex() {
 void fragment() {
 	vec4 p = texture(paper, UV);
 	float face = abs(dot(NORMAL, VIEW));
-	vec3 lit = col.rgb * mix(0.7, 1.15, p.r);
-	vec3 c = mix(lit, ink.rgb * 1.6, p.g);
+	float facing = smoothstep(0.05, 0.6, face);
+	// (3 December, the critic's third review, 5: light, not paper) the
+	// writing glows and fades: brightest as the page turns its face to you,
+	// and breathing on its own clock, each page out of step with the next
+	vec3 w = NODE_POSITION_WORLD;
+	float breath = 0.5 + 0.5 * sin(TIME * 1.9 + w.x * 3.1 + w.y * 1.7 + w.z * 2.3 + UV.y * 2.5);
+	float writ = p.g * facing * mix(0.25, 1.0, breath);
+	vec3 lit = col.rgb * mix(0.75, 1.1, p.r);
+	vec3 c = mix(lit, ink.rgb * 2.6, writ);
 	ALBEDO = c * glow;
-	ALPHA = p.a * mix(0.3, 0.92, smoothstep(0.05, 0.6, face));
+	// (a little see-through: the sky shows through the leaf; its writing less so)
+	ALPHA = clamp(p.a * mix(0.12, 0.46, facing) + p.a * writ * 0.5, 0.0, 0.9);
 }
 """
 
@@ -14872,19 +15001,68 @@ void fragment() {
 				var cx := (x + 0.5) / w * 2.0 - 1.0
 				var cy := (y + 0.5) / h * 2.0 - 1.0
 				var lit := clampf(1.0 - 0.55 * (cx * cx + cy * cy) + 0.18 * nz.get_noise_2d(x, y), 0.0, 1.0)
-				var ink := 0.0
-				var row := (y - 14) % 12
-				if y > 14 and y < h - 14 and row < 4 and x > 11 and x < w - 12 - ((y * 17) % 15):
-					ink = 1.0 if row < 3 else 0.5
-					# (a hand's letters: broken into words)
-					if int((x + (y / 9) * 7) / 6) % 5 == 4:
-						ink = 0.0
 				var edge := minf(minf(x, w - 1 - x), minf(y, h - 1 - y)) / 4.0
 				var a := clampf(edge + 0.25 * nz.get_noise_2d(x * 3.0, y * 3.0), 0.0, 1.0)
-				img.set_pixel(x, y, Color(lit, ink, 0.0, a))
+				img.set_pixel(x, y, Color(lit, 0.0, 0.0, a))
+		# (3 December, the critic's third review, 5: no ruled lines) the
+		# writing as a hand of small runes, loops and strokes, along a few
+		# wandering lines, broken into words, no two lines alike
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 913
+		var base_y := 20.0
+		while base_y < h - 22:
+			var x0 := 12.0 + rng.randf_range(0.0, 8.0)
+			var x_end := w - 12.0 - rng.randf_range(0.0, 22.0)
+			var tilt := rng.randf_range(-0.05, 0.05)
+			var gx := x0
+			while gx < x_end:
+				var gy := base_y + tilt * (gx - x0) + 1.2 * sin(gx * 0.21 + base_y)
+				_lit_glyph(img, Vector2(gx, gy), rng)
+				gx += rng.randf_range(4.5, 6.5)
+				if rng.randf() < 0.22:
+					gx += rng.randf_range(4.0, 7.0)   # between words
+			base_y += rng.randf_range(11.0, 16.0)
 		img.generate_mipmaps()
 		_lit_tex = ImageTexture.create_from_image(img)
 		return _lit_tex
+
+	## One rune of the lit pages' hand at `at` (its foot): a loop, a stroke
+	## or a hook, drawn into the green (ink) channel.
+	static func _lit_glyph(img: Image, at: Vector2, rng: RandomNumberGenerator) -> void:
+		var kind := rng.randi() % 4
+		var pts: Array[Vector2] = []
+		var r := rng.randf_range(1.6, 2.4)
+		match kind:
+			0:   # a loop
+				for i in 14:
+					var t := TAU * i / 13.0
+					pts.append(at + Vector2(cos(t) * r * 0.8, -r - sin(t) * r))
+			1:   # an upright with a hook
+				for i in 8:
+					pts.append(at + Vector2(0.0, -i * 0.7))
+				for i in 5:
+					pts.append(at + Vector2(i * 0.6, -5.0 + i * 0.35))
+			2:   # a slant and a cross-stroke
+				for i in 8:
+					pts.append(at + Vector2(i * 0.45, -i * 0.65))
+				for i in 6:
+					pts.append(at + Vector2(-0.5 + i * 0.7, -2.6))
+			_:   # an arc open at the top
+				for i in 10:
+					var t := PI * i / 9.0
+					pts.append(at + Vector2(-cos(t) * r, -r + sin(t) * r))
+		for q in pts:
+			var ix := int(round(q.x))
+			var iy := int(round(q.y))
+			for dy in 2:
+				for dx in 2:
+					var px := ix + dx
+					var py := iy + dy
+					if px < 0 or py < 0 or px >= img.get_width() or py >= img.get_height():
+						continue
+					var c := img.get_pixel(px, py)
+					c.g = maxf(c.g, 1.0 if dx == 0 and dy == 0 else 0.55)
+					img.set_pixel(px, py, c)
 
 	static func _paper() -> Texture2D:
 		if _paper_tex != null:

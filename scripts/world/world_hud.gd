@@ -294,6 +294,14 @@ func show_hint(text: String) -> void:
 
 func _on_shards(amount: int, _why: String) -> void:
 	toast("+%d Shard%s" % [amount, "" if amount == 1 else "s"])
+	# (3 December, the critic's third review, 20: the first Shards a player
+	# picks up bring one bracket saying what they are, held till they can move)
+	if not Game.flag("told_shards"):
+		Game.set_flag("told_shards")
+		World.held_notes.append("[i](Shards: what's left of a Sigil that's broken. Spend them in the Codex, in the menu, to forge cards of your own.)[/i]")
+		var w := get_parent() as World
+		if w != null and not w.cine and not w.busy:
+			w.notes_now.call_deferred()
 
 
 func _on_crowns(amount: int, _why: String) -> void:

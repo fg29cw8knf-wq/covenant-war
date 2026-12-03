@@ -271,7 +271,7 @@ static func _road(w: World) -> void:
 	await Cine.wait(w, 0.6)
 	_kneel_cutout(w, "dask", false)
 	_front_shot(w, "dask", w.player.global_position, 36.0)
-	await Cine.say(w, "dask", "Caldus Morne wants that card. Do you understand? Everyone on this road's going to know your face.")
+	await Cine.say(w, "dask", "Caldus Sterne wants that card. Do you understand? Everyone on this road's going to know your face.")
 	# the wager: his whole deck
 	for id in DuelCards.card_list("dask_hounds"):
 		Game.v2.collection[id] = int(Game.v2.collection.get(id, 0)) + 1
@@ -364,7 +364,7 @@ static func _road(w: World) -> void:
 			await Cine.wait(w, 1.0)
 			await Cine.say(w, "bram", "He'd have sent him off with a loaf as well.")
 			await Cine.wait(w, 0.8)
-	await Cine.say(w, "bram", "Morne.", 2.0)
+	await Cine.say(w, "bram", "Sterne.", 2.0)
 	await Cine.wait(w, 1.0)
 	await Cine.fade(w, 1.0, 1.2)
 	if is_instance_valid(hound_prints):

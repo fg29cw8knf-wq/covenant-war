@@ -13,7 +13,7 @@ where a (beat) or the sense breaks it.
 
 Seven scenes and about 60 minutes in Solhaven, plus five side stories. The
 player gets a home, a second companion, a god's offer and the first Trial win;
-the chapter ends on Morne. Four duels plus the Trial of Light puzzle. Every
+the chapter ends on Sterne. Four duels plus the Trial of Light puzzle. Every
 story duel has one rule of its own that says something about the person
 across the Circle, and every bark is tied to something on the board, once per
 duel.
@@ -23,7 +23,7 @@ there and what they say, the doors that start each film),
 `scripts/world/solhaven/films.gd` (C1 to C7), `chase.gd` (Wren's chase),
 `duels.gd` (the four duels and the Trial's boards), `solhaven_set.gd` (the
 place); the duel rules are in `scripts/duel/duel_game.gd` (story rules), and
-Morne's, Solmaris's and the Herald's voices play from `assets/audio/vo/`
+Sterne's, Solmaris's and the Herald's voices play from `assets/audio/vo/`
 (`morne_01`..`08`, `solmaris_01`..`09`, `herald_14`..`16`) once recorded.
 
 Two things the doc leaves open and the game decides: the Hall of Mirrors'
@@ -155,7 +155,7 @@ _(New, 24 October: why the Sun Court. Gary: a claim on the Throne is only true o
 
 **Bram:** What do you need?
 
-**The player's choice (a menu: each thing asked comes off the list and the rest come back, with "That's all." to leave; 20 October):** Any advice? / Rest and save / Change my deck / Tell me about the gods / About Morne... / That's all.
+**The player's choice (a menu: each thing asked comes off the list and the rest come back, with "That's all." to leave; 20 October):** Any advice? / Rest and save / Change my deck / Tell me about the gods / About Sterne... / That's all.
 
 **Bram (any advice):** Read the sign on a Totem's card before anything else. That's its element, and what it fears.
 
@@ -171,11 +171,11 @@ _(New, 24 October: why the Sun Court. Gary: a claim on the Throne is only true o
 
 **Bram:** Your choice, when it comes. Don't let anyone hurry it. Least of all a god.
 
-**Bram (about Morne):** Caldus Morne. Owns Ironvault, and the note on half of everything that isn't Ironvault.
+**Bram (about Sterne):** Caldus Sterne. Owns Ironvault, and the note on half of everything that isn't Ironvault.
 
 **Bram:** Men like that don't want a thing. They want it owed to them.
 
-**The player's choice (about Morne):** How do you know him? / Leave it.
+**The player's choice (about Sterne):** How do you know him? / Leave it.
 
 **Bram (how do you know him):** I don't. _(He turns the lamp down.)_ I knew his father. Get some sleep.
 
@@ -538,43 +538,43 @@ _Night. The wagon in a field outside Solhaven's walls; Turnip asleep. Bram sits 
 
 **Narration:** He tucks the card back into your coat and stares into the dark for a long time. In the shadow of the wagon wheel, Wren is awake. She heard. She says nothing.
 
-_Ironvault. The vault from the opening movie: iron racks of glowing cards climbing into the dark, a ledger desk, a gold case with eight empty slots. For the first time we see the face: Caldus Morne, silver-gold hair, black velvet, rings on every finger, reading glasses he takes off when he listens. Huntmaster Krell stands before the desk._
+_Ironvault. The vault from the opening movie: iron racks of glowing cards climbing into the dark, a ledger desk, a gold case with eight empty slots. For the first time we see the face: Caldus Sterne, silver-gold hair, black velvet, rings on every finger, reading glasses he takes off when he listens. Huntmaster Krell stands before the desk._
 
 **Krell:** The Unsworn beat the Sun's knight. On the Sunspire, in front of the whole city.
 
-**Morne (V):** Good.
+**Sterne (V):** Good.
 
 **Krell:** Sir?
 
-**Morne (V):** Every Champion they beat is one we needn't. Let them do the work. _(He turns a page.)_ What else?
+**Sterne (V):** Every Champion they beat is one we needn't. Let them do the work. _(He turns a page.)_ What else?
 
 **Krell:** Ashford's closed. Nobody pointed. We took the mill and the farms under the terms. The inn we burned.
 
-**Morne (V):** And the miller?
+**Sterne (V):** And the miller?
 
 **Krell:** He lied to me.
 
-**Morne (V):** _(He makes a note.)_ Give his widow back the mill, with the note marked paid. Profit from a death looks like exactly what it is.
+**Sterne (V):** _(He makes a note.)_ Give his widow back the mill, with the note marked paid. Profit from a death looks like exactly what it is.
 
 **Krell:** There's an old man travelling with the Unsworn. Sixty or more. Calls himself Bram. His was the only roof in Ashford we never held paper on. He paid for it in gold, twenty years back.
 
-_Morne's pen stops._
+_Sterne's pen stops._
 
-**Morne (V):** Holloway.
+**Sterne (V):** Holloway.
 
 **Krell:** You know him, sir?
 
-**Morne (V):** He has an account with us.
+**Sterne (V):** He has an account with us.
 
 _He crosses to a shelf of old ledgers, takes one down, thirty years of dust on it, and opens it on the desk beside today's. On the open page, one line has never been closed:_ HOLLOWAY, B. · 4,000 cr. · outstanding. _(The page held long enough to read on a phone.)_
 
-**Morne (V):** _(Under his breath.)_ Holloway, B. Four thousand. Outstanding.
+**Sterne (V):** _(Under his breath.)_ Holloway, B. Four thousand. Outstanding.
 
-**Morne (V):** Take the price off the Unsworn. Let them win.
+**Sterne (V):** Take the price off the Unsworn. Let them win.
 
 _He dips the pen._
 
-**Morne (V):** Put it on Holloway. Alive.
+**Sterne (V):** Put it on Holloway. Alive.
 
 _He writes today's date beside the old line._
 

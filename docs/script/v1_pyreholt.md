@@ -12,7 +12,7 @@ _Written 2 November 2026 by Claude for Gary to read before anything is built. No
 
 **Duels.** Every story duel has one rule of its own that says something about the person across the Circle, and every bark is tied to something on the board, once a duel. Anything the player hasn't met before is taught the first time it comes up as **A MEMORY OF BRAM** (his face, his words, what he taught over the years, never a comment on the board), and only if it hasn't been learned already. Losing a main story duel is a retry: the rival's winning line, then Morrowen's line ("No. That isn't how it went." and the others), then Again / Change deck first. Side-story wagers are sworn and played once: "Win or lose, it stands." Winning shakes Resonance loose and it crystallises into a card by its energy; nobody ever takes the loser's card. Damage runs in tens; Life starts at 250 plus 5 for every attribute point.
 
-**What it leans on from before.** The Sun Court's writ (C6: every Seat must take the player's challenge, but the one challenged sets the stakes); the price posted on the player (C3) and Morne moving it (C7), which Pyreholt only hints at so Interlude A can tell it; Corin's button; Bram's four deck boxes (the player chose one; Bram still has the other three, Emberstorm among them unless the player chose it); Old Maren's nine days, if the player heard them; Pyreholt's Law, Forge Heat, and Vexa's, Plague Air, both already in `duel_laws.gd`.
+**What it leans on from before.** The Sun Court's writ (C6: every Seat must take the player's challenge, but the one challenged sets the stakes); the price posted on the player (C3) and Sterne moving it (C7), which Pyreholt only hints at so Interlude A can tell it; Corin's button; Bram's four deck boxes (the player chose one; Bram still has the other three, Emberstorm among them unless the player chose it); Old Maren's nine days, if the player heard them; Pyreholt's Law, Forge Heat, and Vexa's, Plague Air, both already in `duel_laws.gd`.
 
 ---
 
@@ -1845,7 +1845,7 @@ The Crucible's ordinary duels can use the existing `arena_emberforge` loop, and 
 
 ### Voice lines (the Herald and Morrowen)
 
-Of the voices recorded so far, only the Pale Herald and Morrowen speak in Pyreholt; Solmaris and Morne don't appear. Who voices the rest of the cast is still to settle (the synopsis lists it as open); until then everyone else's lines go on the recording sheet the usual way (`tools/vo_sheet.py`) once the chapter is in the game.
+Of the voices recorded so far, only the Pale Herald and Morrowen speak in Pyreholt; Solmaris and Sterne don't appear. Who voices the rest of the cast is still to settle (the synopsis lists it as open); until then everyone else's lines go on the recording sheet the usual way (`tools/vo_sheet.py`) once the chapter is in the game.
 
 | Id | Who | Line | Where |
 |---|---|---|---|

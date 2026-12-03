@@ -162,11 +162,24 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 	var W := 6.5
 	var D := 5.5
 	var H := 2.5
-	v.box(root, Vector3(W, 0.2, D), Vector3(0, -0.1, 0), v.mats.rock)
+	# (the flags underfoot laid close as well: v.mats.rock's, finer joints)
+	var flags := v.shader_mat("stone", {"stone_a": Color(0.25, 0.245, 0.23), "stone_b": Color(0.15, 0.145, 0.14), "course": 0.62, "block": 0.8,
+		"mortar": Color(0.2, 0.19, 0.17), "mortar_w": 0.07, "bump_k": 1.0, "ao_min": 0.8})
+	v.box(root, Vector3(W, 0.2, D), Vector3(0, -0.1, 0), flags)
 	v.box(root, Vector3(W, 0.2, D), Vector3(0, H + 0.1, 0), v.mats.beam)
+	# (3 December, the critic's third review, 13: "stone with fine mortar, not
+	# thick black outlines": the village's rubble walls set their stones in
+	# wide, deep, dark joints, which in the lamplight down here drew every
+	# stone round in black. The cellar's are laid close, the mortar a fine
+	# pale line, the joints shallow)
+	# (the joints' slope pressed into the light, bump_k, kept low: a narrow
+	# joint is a steep one, and at the village's strength each was a dark
+	# line where the stone's edge turned away from the lamp)
+	var cellar_stone := v.shader_mat("stone", {"mortar": Color(0.47, 0.43, 0.37), "mortar_w": 0.05, "bump_k": 0.7, "ao_min": 0.9,
+		"stone_a": Color(0.36, 0.33, 0.29), "stone_b": Color(0.29, 0.26, 0.22), "course": 0.2, "block": 0.34})
 	for side in [[Vector3(W, H, 0.4), Vector3(0, H * 0.5, -D * 0.5 - 0.2)], [Vector3(W, H, 0.4), Vector3(0, H * 0.5, D * 0.5 + 0.2)],
 			[Vector3(0.4, H, D), Vector3(-W * 0.5 - 0.2, H * 0.5, 0)], [Vector3(0.4, H, D), Vector3(W * 0.5 + 0.2, H * 0.5, 0)]]:
-		v.box(root, side[0], side[1], v.mats.stone)
+		v.box(root, side[0], side[1], cellar_stone)
 	for z in [-1.8, -0.6, 0.6, 1.8]:
 		v.box(root, Vector3(W, 0.22, 0.22), Vector3(0, H - 0.11, z), v.mats.beam)
 	# barrels on their sides along the west wall, more stood in the corner
@@ -231,22 +244,41 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 	cl.omni_range = 2.5
 	cl.position = Vector3(0, 0.9, 0.1)
 	chest.add_child(cl)
-	# the rug, and the trapdoor under it
+	# the trapdoor in the floor (3 December, the critic's third review, 13:
+	# "the trapdoor as boards and an iron ring". It lay under a red rug with
+	# a gilt border, which read as a flat red frame on the floor, and was a
+	# single slab of wood with an iron cube for a handle): five old boards
+	# side by side with dark gaps between, two battens across them, and an
+	# iron ring lying flat in its staple. (`rug`: kept, empty, for anything
+	# that still asks for it.)
 	var rug := Node3D.new()
 	rug.position = Vector3(-0.9, 0.0, 0.7)
 	root.add_child(rug)
-	var rm := StandardMaterial3D.new()
-	rm.albedo_color = Color(0.42, 0.1, 0.08)
-	rm.roughness = 1.0
-	v.box(rug, Vector3(1.6, 0.03, 1.1), Vector3(0, 0.015, 0), rm)
-	var rb := StandardMaterial3D.new()
-	rb.albedo_color = Color(0.75, 0.6, 0.3)
-	v.box(rug, Vector3(1.4, 0.035, 0.9), Vector3(0, 0.016, 0), rb).transparency = 0.6
 	var trap := Node3D.new()
 	trap.position = Vector3(-0.9, 0.0, 0.7) + Vector3(0, 0.0, -0.45)
 	root.add_child(trap)
-	v.box(trap, Vector3(0.9, 0.06, 0.9), Vector3(0, 0.03, 0.45), v.mats.wood_h)
-	v.box(trap, Vector3(0.1, 0.07, 0.1), Vector3(0, 0.06, 0.8), v.mats.metal)
+	v.box(trap, Vector3(0.92, 0.02, 0.92), Vector3(0, 0.002, 0.45), v.mats.dark)
+	for k in 5:
+		var bx := -0.36 + k * 0.18
+		var bd := v.box(trap, Vector3(0.165, 0.05, 0.88), Vector3(bx, 0.025 + 0.004 * float(k % 2), 0.45), v.mats.wood)
+		bd.rotation.y = v.rng.randf_range(-0.012, 0.012)
+	for bz in [0.16, 0.74]:
+		v.box(trap, Vector3(0.86, 0.035, 0.1), Vector3(0, 0.066, bz), v.mats.wood_h)
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.16, 0.15, 0.14)
+	iron.metallic = 0.75
+	iron.roughness = 0.55
+	var ring := MeshInstance3D.new()
+	var rt := TorusMesh.new()
+	rt.inner_radius = 0.045
+	rt.outer_radius = 0.058
+	rt.rings = 20
+	rt.ring_segments = 8
+	ring.mesh = rt
+	ring.material_override = iron
+	ring.position = Vector3(0, 0.058, 0.47)
+	trap.add_child(ring)
+	v.box(trap, Vector3(0.03, 0.02, 0.05), Vector3(0, 0.06, 0.41), iron)
 	var hole := v.box(root, Vector3(0.88, 0.02, 0.88), Vector3(-0.9, 0.005, 0.7), v.mats.dark)
 	hole.visible = false
 	# Bram's lantern hangs from a beam

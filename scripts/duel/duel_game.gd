@@ -141,6 +141,8 @@ const FRIENDLY_CLOCK := 10
 ## Both duellists start on this share of their usual Life (Hale's short duel
 ## at the gate is fought at half: "a test, not a fight").
 var life_scale := 1.0
+## Each side's own (a practice hand: Bram's lesson), over life_scale when set.
+var life_scales: Array = []
 ## Cards a story duellist keeps off their deck until a rule brings them out
 ## ([side] -> card ids): Aldric's Dawnmane, for when he's losing.
 var kept_back: Array = [[], []]
@@ -234,8 +236,11 @@ func _setup_phase() -> void:
 		p.max_life = start_life if start_life > 0 else DuelRules.life_for(p.attributes())
 		if start_lives.size() == 2 and int(start_lives[p.index]) > 0:
 			p.max_life = int(start_lives[p.index])
-		if life_scale != 1.0:
-			p.max_life = maxi(10, int(round(p.max_life * life_scale / 10.0)) * 10)
+		var ls := life_scale
+		if life_scales.size() == 2:
+			ls = float(life_scales[p.index])
+		if ls != 1.0:
+			p.max_life = maxi(10, int(round(p.max_life * ls / 10.0)) * 10)
 		p.life = p.max_life
 		p.fortune_left = mini(2, int(p.profile.get("fortune", 0)))
 		if law == "hethrin" and blessed(p.index):
