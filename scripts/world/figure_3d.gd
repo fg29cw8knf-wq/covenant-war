@@ -216,6 +216,9 @@ var _look_w := 0.0               # how far into the turn (0..1, eased)
 var _look_scan := 0.0
 var _look_on := false            # there's something to look at now
 var _look_keep := 0.0            # how much longer it rests on _look_at with nobody talking (s)
+var _glance_t := 0.0             # till their next glance about, standing idle (s)
+var _glance_left := 0.0          # how much longer this one holds (s)
+var _glance_point = null         # where it goes: a Vector3, or a Figure3D's face
 var _head_yaw := 0.0             # the head's turn as drawn (eased: LOOK_SMOOTH)
 var _head_pitch := 0.0
 var _head_yaw_v := 0.0
@@ -366,6 +369,7 @@ func _ready() -> void:
 		anim.seek(randf() * 1.5, true)   # nobody breathes in step
 	_add_posture()
 	_add_hand_ease()
+	_add_shift()
 	_add_head_turn()
 	# a soft round shadow, as the cut-outs have, to sit them on the grass
 	_shadow = MeshInstance3D.new()
@@ -2520,6 +2524,8 @@ class HandEase:
 	# standing, they hardly move, and the search is the dearest part)
 	var room := {"left": STAND_WRIST, "right": STAND_WRIST}
 	var room_age := {"left": 999, "right": 999}
+	var kt := {"left": 0.0, "right": 0.0}   # (talking, hands kept clear)
+	var kr := {"left": 0.0, "right": 0.0}   # (sitting, hands resting)
 
 	func _process_modification_with_delta(delta: float) -> void:
 		if not is_instance_valid(fig):
@@ -2553,6 +2559,13 @@ class HandEase:
 				fig._ease_hand(side, smoothstep(0.0, 1.0, float(k[side])) * hm, wrist)
 			if clear:
 				fig._keep_clear(side, smoothstep(0.0, 1.0, float(ka[side])))
+			var mapped := Figure3D.hand_clear and BodyClear.MAPS.has(fig._model_name)
+			kt[side] = move_toward(float(kt[side]), 1.0 if mapped and fig._talk_clear_wanted(side) else 0.0, delta / EASE_SECS)
+			kr[side] = move_toward(float(kr[side]), 1.0 if mapped and fig._rest_wanted(side) else 0.0, delta / REST_SECS)
+			if float(kr[side]) > 0.001:
+				fig._rest_hand(side, smoothstep(0.0, 1.0, float(kr[side])))
+			if float(kt[side]) > 0.001:
+				fig._keep_clear(side, smoothstep(0.0, 1.0, float(kt[side])))
 
 
 ## (2 December, evening) An arm drawn in to his side, `w` of the way (see
@@ -2773,6 +2786,106 @@ func _keep_clear(side: String, w: float) -> void:
 		_turn_global(ua, Quaternion(axis.normalized(), th * clampf(w, 0.0, 1.0)))
 
 
+## (3 December, Gary's "1 yes": the cast's hands went through their clothes
+## as they talked, the talk clip's gestures laid on their own bodies.)
+## Talking, standing or sitting, with nothing in that hand: it's kept clear
+## as when they walk (_keep_clear), the gestures otherwise as the clip has
+## them.
+func _talk_clear_wanted(side: String) -> bool:
+	if not (_clip == "talk" or _clip.begins_with("sat_talk")) or _action != "" or _lying > 0.001:
+		return false
+	return _hand_free(side)
+
+
+## (3 December, Gary's "2 yes": sitting, the cast kept their standing clip's
+## arms, hanging straight down past the seat: on a bench, into it.) Sitting
+## still on an ordinary seat with nothing in a hand, it rests on the thigh,
+## palm down, REST_ALONG of the way from hip to knee, on top of their clothes
+## as BodyClear has them (REST_LIFT the palm's bone line over them), the
+## fingers turned REST_TURN in from straight down the thigh and loosely
+## curled; the elbow out and back. Eased in over REST_SECS as they settle,
+## and out as they stand or talk (talking, the clip's hands move with the
+## words, kept clear of their clothes).
+const REST_ALONG := 0.55
+const REST_OUT := 0.01
+const REST_TURN := 22.0
+const REST_LIFT := 0.02
+const REST_PALM := 0.055
+const REST_SECS := 0.6
+## (false: the before)
+static var sit_rest := true
+
+
+func _rest_wanted(side: String) -> bool:
+	if not sit_rest or seat < 0.0 or _seat_pose != "" or walking or not _clip.begins_with("sat_idle") \
+			or _action != "" or _lying > 0.001:
+		return false
+	return _hand_free(side)
+
+
+func _rest_hand(side: String, w: float) -> void:
+	if w <= 0.001:
+		return
+	var pre := "Left" if side == "left" else "Right"
+	var ul := _skel.find_bone(pre + "UpLeg")
+	var lg := _skel.find_bone(pre + "Leg")
+	var ua := _skel.find_bone(pre + "Arm")
+	var fa := _skel.find_bone(pre + "ForeArm")
+	var h := _skel.find_bone(pre + "Hand")
+	var pr := _palm_rest(pre)
+	if ul < 0 or lg < 0 or ua < 0 or fa < 0 or h < 0 or pr.is_empty():
+		return
+	var sgn := float(BodyClear.LEFT_SIGN.get(_model_name, 1.0)) * (1.0 if side == "left" else -1.0)
+	var pose := _skel.get_bone_global_pose(ul)
+	var rb := _skel.get_bone_global_rest(ul).basis
+	var to_skel := pose.basis * rb.inverse()
+	var thigh_len := _skel.get_bone_global_rest(ul).origin.distance_to(_skel.get_bone_global_rest(lg).origin)
+	# the top of their clothes there (the thigh's map: its forward at rest is
+	# up now, the thigh raised)
+	var ry := -REST_ALONG * thigh_len
+	var top := 0.07
+	var maps := _clear_map(_model_name)
+	if maps.size() >= 4:
+		var tab: PackedByteArray = maps[2] if side == "left" else maps[3]
+		var yi := floori((ry - BodyClear.Y0) / BodyClear.Y_STEP)
+		var xi := floori((REST_OUT - BodyClear.X0) / BodyClear.X_STEP)
+		if yi >= 0 and yi < BodyClear.Y_N:
+			var hi_most := -1.0
+			for x in range(xi - 1, xi + 2):
+				if x < 0 or x >= BodyClear.X_N:
+					continue
+				var k := (yi * BodyClear.X_N + x) * 2
+				if tab[k + 1] >= tab[k]:
+					hi_most = maxf(hi_most, float(tab[k + 1]))
+			if hi_most > 0.0:
+				top = hi_most * 0.01 - 1.0
+	var up_t := (to_skel * Vector3(0.0, 0.0, 1.0)).normalized()
+	var out_t := (to_skel * Vector3(sgn, 0.0, 0.0)).normalized()
+	var palm := pose * (rb.inverse() * Vector3(REST_OUT * sgn, ry, top + REST_LIFT))
+	var down_thigh := (_skel.get_bone_global_pose(lg).origin - pose.origin).normalized()
+	var t := deg_to_rad(REST_TURN)
+	var f_t := (down_thigh * cos(t) - out_t * sin(t)).normalized()
+	var p_t := -up_t
+	p_t = (p_t - f_t * p_t.dot(f_t)).normalized()
+	# the arm brought there, the elbow out and back
+	var own := (_skel.global_transform.basis.inverse() * (global_transform.basis * Basis(Vector3.UP, _yaw))).orthonormalized()
+	var hint := own * Vector3(0.7 if side == "left" else -0.7, -0.2, -0.7)
+	var wrist := palm - f_t * REST_PALM * stature() / 1.75
+	var w_now := _skel.get_bone_global_pose(h).origin
+	_two_bone(ua, fa, h, w_now.lerp(wrist, clampf(w, 0.0, 1.0)), hint)
+	# the hand palm down along the thigh
+	var f_b: Vector3 = pr[0]
+	var p_b: Vector3 = pr[1]
+	var mb := Basis(f_b, p_b, f_b.cross(p_b)).orthonormalized()
+	var mt := Basis(f_t, p_t, f_t.cross(p_t)).orthonormalized()
+	var gp := _skel.get_bone_global_pose(h)
+	var q_was := gp.basis.orthonormalized().get_rotation_quaternion()
+	var q := q_was.slerp((mt * mb.transposed()).orthonormalized().get_rotation_quaternion(), clampf(w, 0.0, 1.0))
+	var pb := _skel.get_bone_global_pose(fa).basis.orthonormalized()
+	_skel.set_bone_pose_rotation(h, (pb.inverse() * Basis(q)).get_rotation_quaternion())
+	_curl_fingers(pre, h, p_b, f_b, EASE_CURL * 0.6 * clampf(w, 0.0, 1.0))
+
+
 ## Standing: the most of `wrist` (the wrist's turn toward the walk's) that
 ## leaves the hand clear of their clothes, the fingers as yet uncurled. The
 ## hand's own turn is put back as it was.
@@ -2876,19 +2989,13 @@ func _ease_hand(side: String, w: float, wrist := -1.0) -> void:
 	var pre := "Left" if side == "left" else "Right"
 	var h := _skel.find_bone(pre + "Hand")
 	var fa := _skel.find_bone(pre + "ForeArm")
-	var i := _skel.find_bone(pre + "HandIndex1")
-	var p := _skel.find_bone(pre + "HandPinky1")
-	if p < 0:
-		p = _skel.find_bone(pre + "HandRing1")
 	if wrist < 0.0:
 		wrist = w
-	if maxf(w, wrist) <= 0.001 or h < 0 or fa < 0 or i < 0 or p < 0 or _knuckle_rest(pre) == Vector3.INF:
+	var pr := _palm_rest(pre)
+	if maxf(w, wrist) <= 0.001 or h < 0 or fa < 0 or pr.is_empty():
 		return
-	var r0 := _skel.get_bone_global_rest(h).origin
-	var f_b := (_knuckle_rest(pre) - r0).normalized()
-	var across := _skel.get_bone_global_rest(i).origin - _skel.get_bone_global_rest(p).origin
-	var p_b := across.cross(f_b) if side == "right" else f_b.cross(across)
-	p_b = (p_b - f_b * p_b.dot(f_b)).normalized()
+	var f_b: Vector3 = pr[0]
+	var p_b: Vector3 = pr[1]
 	# (the wrist: walking only; standing, the fingers alone, as the
 	# wrist turned along the forearm put the hand into a long coat or apron)
 	if wrist > 0.001:
@@ -3305,6 +3412,43 @@ func _place_held() -> void:
 		last_hold = {"palm": f.origin, "up": up}
 
 
+## A hand at rest (the skeleton's frame): [the way its fingers point, the
+## way its palm faces], or [] if it can't be told. The palm's way from the
+## index and little (or ring) finger's roots; a hand rigged with only a
+## middle finger and a thumb (Tam's, the merchant's, the Sun Guard's) or
+## none at all (Nell's) is taken as every rig here rests, arms hanging with
+## the palm in and the thumb forward. (3 December: until then those hands
+## were never eased, walking, standing or sitting: the easing wanted an
+## index and a little finger.)
+func _palm_rest(pre: String) -> Array:
+	var h := _skel.find_bone(pre + "Hand")
+	if h < 0:
+		return []
+	var r0 := _skel.get_bone_global_rest(h).origin
+	var kn := _knuckle_rest(pre)
+	var f_b: Vector3
+	if kn != Vector3.INF:
+		f_b = (kn - r0).normalized()
+	else:
+		var fa := _skel.find_bone(pre + "ForeArm")
+		if fa < 0:
+			return []
+		f_b = (r0 - _skel.get_bone_global_rest(fa).origin).normalized()
+	var i := _skel.find_bone(pre + "HandIndex1")
+	var p := _skel.find_bone(pre + "HandPinky1")
+	if p < 0:
+		p = _skel.find_bone(pre + "HandRing1")
+	var across := Vector3.BACK   # (their forward: the thumb's side, as they rest)
+	if i >= 0 and p >= 0:
+		across = _skel.get_bone_global_rest(i).origin - _skel.get_bone_global_rest(p).origin
+	across = across - f_b * across.dot(f_b)
+	if across.length() < 0.0001:
+		return []
+	var p_b := across.cross(f_b) if pre == "Right" else f_b.cross(across)
+	p_b = (p_b - f_b * p_b.dot(f_b)).normalized()
+	return [f_b, p_b]
+
+
 ## The middle finger's root at rest (the skeleton's frame), the way the hand
 ## points; a hand rigged without a middle finger (Player C's: index, ring and
 ## thumb) takes the middle of the index's and the ring's. INF: neither.
@@ -3362,7 +3506,14 @@ func _move_wrist(pre: String, by: Vector3) -> void:
 	var h := _skel.find_bone(pre + "Hand")
 	if a < 0 or f < 0 or h < 0:
 		return
-	var d := _skel.global_transform.basis.inverse() * by
+	_two_bone(a, f, h, _skel.get_bone_global_pose(h).origin + _skel.global_transform.basis.inverse() * by)
+
+
+## A limb's two bones (`a` and `f`, an upper arm and forearm or a thigh and
+## shin) turned so the third's joint (`h`'s place) comes to `target` (the
+## skeleton's frame), the middle joint bending the way it was; `h` keeps its
+## own turn in the skeleton's frame.
+func _two_bone(a: int, f: int, h: int, target: Vector3, hint := Vector3.ZERO) -> void:
 	var ga := _skel.get_bone_global_pose(a)
 	var gf := _skel.get_bone_global_pose(f)
 	var gh := _skel.get_bone_global_pose(h)
@@ -3371,13 +3522,19 @@ func _move_wrist(pre: String, by: Vector3) -> void:
 	var W := gh.origin
 	var l1 := S.distance_to(E)
 	var l2 := E.distance_to(W)
-	var T := W + d
+	var T := target
 	var st := T - S
 	if st.length() < 0.001 or l1 < 0.001 or l2 < 0.001:
 		return
 	var dist := clampf(st.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.001)
 	var dir := st.normalized()
 	var bend := (E - S) - dir * (E - S).dot(dir)
+	# (`hint`: the way the middle joint is to bend, where the limb starts too
+	# straight to say: a hanging arm brought to a lap)
+	if hint != Vector3.ZERO:
+		var hb := hint - dir * hint.dot(dir)
+		if hb.length() > 0.0001:
+			bend = bend.normalized() * 0.3 + hb.normalized() if bend.length() > 0.0001 else hb
 	if bend.length() < 0.0001:
 		bend = Vector3.DOWN - dir * Vector3.DOWN.dot(dir)
 	bend = bend.normalized()
@@ -3881,6 +4038,27 @@ func _look_round(delta: float) -> void:
 	if _eyes_on is Vector3 and _free_to_look():
 		on = true
 		_look_point = _eyes_on
+	# (3 December) a glance about, standing or sitting idle with nobody to
+	# look at
+	if not on and _glance_ok():
+		if _glance_left > 0.0:
+			_glance_left -= delta
+			var gp = _glance_point
+			if gp is Figure3D and is_instance_valid(gp) and (gp as Figure3D).is_visible_in_tree():
+				on = true
+				_look_point = (gp as Figure3D).bone_pos("Head") + Vector3(0, 0.06, 0)
+			elif gp is Vector3:
+				on = true
+				_look_point = gp
+		else:
+			_glance_t -= delta
+			if _glance_t <= 0.0:
+				_glance_t = randf_range(GLANCE_EVERY.x, GLANCE_EVERY.y)
+				_glance_left = randf_range(GLANCE_HOLD.x, GLANCE_HOLD.y)
+				_glance_point = _pick_glance()
+				glances += 1
+	else:
+		_glance_left = 0.0
 	_look_on = on
 	_look_w = move_toward(_look_w, 1.0 if on else 0.0, delta * LOOK_EASE)
 
@@ -3944,6 +4122,176 @@ func _turn_head(sk: Skeleton3D, neck: int, head: int, delta := 0.016) -> void:
 		var turn := Basis(Vector3.UP, _head_yaw * k) * Basis(side, -_head_pitch * k)
 		var g := sk.get_bone_global_pose(i)
 		sk.set_bone_global_pose(i, Transform3D(bi * turn * b * g.basis, g.origin))
+
+
+# ============================================================ idle life ===
+
+## (3 December, Gary's "3 yes": the cast stood very still apart from
+## breathing, so a crowd looked frozen.) Standing still in their standing
+## clip, every GLANCE_EVERY seconds or so they glance about for
+## GLANCE_HOLD: at someone near, or off to one side and a little up or down
+## (standing or sitting, never while someone near is talking, which draws
+## their eyes, nor when a scene has put their eyes somewhere). And now and
+## then they shift their weight onto one leg (Shift, below). Only the cast
+## whose arms are drawn in (ARM_EASE: not Player looks B, C and D).
+const GLANCE_EVERY := Vector2(5.0, 12.0)
+const GLANCE_HOLD := Vector2(1.0, 2.4)
+const GLANCE_YAW := Vector2(14.0, 40.0)   # degrees to one side
+## (false: the before)
+static var idle_glance := true
+
+
+func _glance_ok() -> bool:
+	return idle_glance and looking and ARM_EASE.has(_model_name) and not walking and look_turn > 0.0 \
+		and (_clip == "idle" or _clip.begins_with("sat_idle")) and _free_to_look()
+
+
+## Someone near and in front, half the time, else a point off to one side.
+func _pick_glance():
+	if randf() < 0.5:
+		var fwd := facing()
+		var best: Figure3D = null
+		var best_d := LOOK_RANGE
+		for f in _figures:
+			if f == self or not is_instance_valid(f) or not (f as Figure3D).is_visible_in_tree():
+				continue
+			var to: Vector3 = (f as Figure3D).global_position - global_position
+			to.y = 0.0
+			var d := to.length()
+			if d < 0.5 or d > best_d or absf(fwd.signed_angle_to(to / d, Vector3.UP)) > LOOK_FIELD * 0.7:
+				continue
+			best = f
+			best_d = d
+		if best != null:
+			return best
+	var yaw := deg_to_rad(randf_range(GLANCE_YAW.x, GLANCE_YAW.y)) * (1.0 if randf() < 0.5 else -1.0)
+	var dir := facing().rotated(Vector3.UP, yaw)
+	return bone_pos("Head") + dir * 4.0 + Vector3(0.0, randf_range(-0.5, 0.35), 0.0)
+
+
+## The weight shifted, standing still (see GLANCE_EVERY): the hips over one
+## leg SHIFT_SIDE, a little down, the other hip dropped SHIFT_ROLL and the
+## back tipped back the other way a little past it, the feet kept where the
+## clip has them (each leg turned to its foot) and as they were turned. On a
+## spring of SHIFT_SECS; held SHIFT_HOLD, square again for SHIFT_REST, and
+## now and then straight over onto the other leg.
+const SHIFT_SIDE := 0.025
+const SHIFT_DROP := 0.01
+const SHIFT_ROLL := 3.0
+const SHIFT_SECS := 0.7
+const SHIFT_HOLD := Vector2(3.0, 7.0)
+const SHIFT_REST := Vector2(5.0, 11.0)
+## (false: the before)
+static var idle_shift := true
+var _shift := 0.0
+var _shift_v := 0.0
+var _shift_goal := 0.0
+var _shift_t := 0.0
+
+
+class Shift:
+	extends SkeletonModifier3D
+	var fig: Figure3D
+
+	func _process_modification_with_delta(delta: float) -> void:
+		if is_instance_valid(fig):
+			fig._shift_step(delta)
+
+
+func _add_shift() -> void:
+	if _skel == null or not ARM_EASE.has(_model_name) or _skel.has_node("Shift") or _skel.find_bone("Hips") < 0:
+		return
+	var sh := Shift.new()
+	sh.name = "Shift"
+	sh.fig = self
+	_skel.add_child(sh)
+	# (before the arms and hands are eased, which go by the hips and thighs)
+	var at := _skel.get_node("HandEase").get_index() if _skel.has_node("HandEase") else (1 if _skel.has_node("Posture") else 0)
+	_skel.move_child(sh, at)
+	_shift_t = randf_range(1.0, SHIFT_REST.y)
+	_glance_t = randf_range(1.0, GLANCE_EVERY.y)
+
+
+func _shift_wanted() -> bool:
+	return idle_shift and not walking and _clip == "idle" and _action == "" and seat < 0.0 and _lying <= 0.001 \
+		and _stick.is_empty() and is_visible_in_tree()
+
+
+func _shift_step(delta: float) -> void:
+	var dt := clampf(delta, 0.0, 0.1)
+	var want := _shift_wanted()
+	if want:
+		_shift_t -= dt
+		if _shift_t <= 0.0:
+			if _shift_goal == 0.0:
+				_shift_goal = 1.0 if randf() < 0.5 else -1.0
+				_shift_t = randf_range(SHIFT_HOLD.x, SHIFT_HOLD.y)
+			elif randf() < 0.3:
+				_shift_goal = -_shift_goal
+				_shift_t = randf_range(SHIFT_HOLD.x, SHIFT_HOLD.y)
+			else:
+				_shift_goal = 0.0
+				_shift_t = randf_range(SHIFT_REST.x, SHIFT_REST.y)
+	else:
+		_shift_goal = 0.0
+		_shift_t = maxf(_shift_t, 2.0)
+	var r := _spring(_shift, _shift_goal, _shift_v, SHIFT_SECS if want else 0.2, dt)
+	_shift = r[0]
+	_shift_v = r[1]
+	if absf(_shift) > 0.002:
+		_lay_shift(_shift)
+
+
+func _lay_shift(v: float) -> void:
+	var hb := _skel.find_bone("Hips")
+	var legs := []
+	for pre in ["Left", "Right"]:
+		var ul := _skel.find_bone(pre + "UpLeg")
+		var lg := _skel.find_bone(pre + "Leg")
+		var ft := _skel.find_bone(pre + "Foot")
+		if ul < 0 or lg < 0 or ft < 0:
+			return
+		legs.append([ul, lg, ft, _skel.get_bone_global_pose(ft)])
+	var own := (_skel.global_transform.basis.inverse() * (global_transform.basis * Basis(Vector3.UP, _yaw))).orthonormalized()
+	var left := own * Vector3.RIGHT
+	var up := own * Vector3.UP
+	var fwd := own * Vector3.BACK
+	var sc := stature() / 1.75
+	# (a turn about their forward by +roll lifts their left side and drops
+	# their right: weight on the left, the right hip drops)
+	var roll := deg_to_rad(SHIFT_ROLL) * v
+	var tilt_was := (_skel.get_bone_global_pose(int(legs[0][0])).origin - _skel.get_bone_global_pose(int(legs[1][0])).origin).dot(up)
+	var g := _skel.get_bone_global_pose(hb)
+	g.origin += left * SHIFT_SIDE * sc * v - up * SHIFT_DROP * sc * absf(v)
+	g.basis = Basis(fwd, roll) * g.basis
+	_skel.set_bone_global_pose(hb, g)
+	var sp := _skel.find_bone("Spine")
+	if sp >= 0:
+		var gs := _skel.get_bone_global_pose(sp)
+		gs.basis = Basis(fwd, -roll * 1.3) * gs.basis
+		_skel.set_bone_global_pose(sp, gs)
+	for l: Array in legs:
+		var was: Transform3D = l[3]
+		_two_bone(l[0], l[1], l[2], was.origin)
+		var pl := _skel.get_bone_global_pose(int(l[1])).basis.orthonormalized()
+		_skel.set_bone_pose_rotation(int(l[2]), (pl.inverse() * was.basis.orthonormalized()).get_rotation_quaternion())
+		shift_foot_err = maxf(shift_foot_err, _skel.get_bone_global_pose(int(l[2])).origin.distance_to(was.origin))
+	shift_most = maxf(shift_most, absf(v))
+	# (the hip over the leg the weight's on is lifted against the other)
+	if absf(v) > 0.5:
+		var tilt := (_skel.get_bone_global_pose(int(legs[0][0])).origin - _skel.get_bone_global_pose(int(legs[1][0])).origin).dot(up)
+		if signf(tilt - tilt_was) != signf(v):
+			shift_roll_wrong += 1
+		shift_checked += 1
+
+
+## (for the tests: the furthest a foot was left from where the clip had it,
+## the most any weight was shifted, how many glances were begun)
+static var shift_foot_err := 0.0
+static var shift_most := 0.0
+static var shift_roll_wrong := 0
+static var shift_checked := 0
+static var glances := 0
 
 
 class HeadTurn:

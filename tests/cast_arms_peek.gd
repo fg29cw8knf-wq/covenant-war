@@ -10,6 +10,8 @@ extends Node
 var out := "/tmp/cast_arms"
 var view := Vector3(0.0, 1.1, -4.2)
 var near := Vector3(0.0, 0.95, -1.9)
+var sitting := false
+var talking := false
 
 
 func _ready() -> void:
@@ -31,6 +33,14 @@ func _ready() -> void:
 		near = Vector3(-1.35, 0.95, -1.3)
 	# (noclear: hands not kept off their clothes, nor wrists turned in
 	# standing: as before Gary's "1 yes 2 yes 3 yes")
+	# (sit: sat on a seat 0.45 m up, for the hands resting, and no walk)
+	if models.has("sit"):
+		models.erase("sit")
+		sitting = true
+	# (talk: talking as they stand, the before and after shots a second apart)
+	if models.has("talk"):
+		models.erase("talk")
+		talking = true
 	if models.has("noclear"):
 		models.erase("noclear")
 		Figure3D.hand_clear = false
@@ -71,6 +81,13 @@ func _run(models: Array) -> void:
 			continue
 		add_child(f)
 		f.snap_face(Vector3.FORWARD)
+		var keep_clear := Figure3D.hand_clear
+		if sitting:
+			f.sit(0.45, 0.0)
+			Figure3D.hand_clear = false
+		if talking:
+			f.talking = true
+			Figure3D.hand_clear = false
 		# (stood still first: as the clip has it, then drawn in)
 		Figure3D.arm_ease = false
 		Figure3D.hand_ease = false
@@ -87,6 +104,7 @@ func _run(models: Array) -> void:
 		cam.look_at(p0 + Vector3(0, 0.95, 0), Vector3.UP)
 		Figure3D.arm_ease = true
 		Figure3D.hand_ease = true
+		Figure3D.hand_clear = keep_clear
 		for k in 20:
 			await get_tree().process_frame
 		await _shot("%s_stand_after" % m)
@@ -95,6 +113,11 @@ func _run(models: Array) -> void:
 		await _shot("%s_stand_after_close" % m)
 		cam.global_position = p0 + view
 		cam.look_at(p0 + Vector3(0, 0.95, 0), Vector3.UP)
+		if sitting or talking:
+			f.queue_free()
+			await get_tree().process_frame
+			print("cast_arms_peek: ", m)
+			continue
 		Figure3D.arm_ease = false
 		Figure3D.hand_ease = false
 		for k in 20:

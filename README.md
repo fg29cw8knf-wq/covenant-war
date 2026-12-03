@@ -5099,6 +5099,54 @@ it gets.
 `mark_wake_test` headless at 30 fps with the body check: PASS, nothing found.
 `white_sky_test` headless: PASS (the sun to 6.6 degrees).
 
+### Gary's "1 yes 2 yes 3 yes" of 3 December (hands clear as they talk, hands resting as they sit, weight shifts and glances)
+
+To the three suggestions after the hands were kept off the clothes.
+
+- **1. Hands clear as they talk** (`Figure3D._talk_clear_wanted`;
+  `HandEase.kt`). Talking, standing or sitting, with nothing in a hand, the
+  hand is kept off their body and clothes as when they walk (`_keep_clear`
+  and the BodyClear map): the talk clip's hands on the hips no longer sink
+  into Krell's whip, the merchant's jerkin or Hob's trousers. The gestures
+  are otherwise as the clip has them.
+- **2. Hands resting as they sit** (`_rest_wanted`, `_rest_hand`,
+  `REST_ALONG`, `REST_OUT`, `REST_TURN`, `REST_LIFT`, `REST_PALM`,
+  `REST_SECS`, `sit_rest`; `HandEase.kr`). Sitting, they kept their standing
+  clip's arms, hanging straight down past the seat (on a bench, into it).
+  Now, sitting still on an ordinary seat with nothing in a hand, it rests on
+  the thigh, palm down, 0.55 of the way from hip to knee, on top of their
+  clothes as the map has them, fingers turned in a little and loosely curled,
+  the elbow out and back; eased in over 0.6 s as they settle. Talking seated,
+  the clip's hands move with the words (kept clear). Not astride, sat up in
+  bed or lying. `_two_bone` (from `_move_wrist`) now takes a hint for the way
+  the middle joint bends.
+- **3. Weight shifts and glances** (`Shift`, `_shift_step`, `_lay_shift`,
+  `SHIFT_SIDE`, `SHIFT_DROP`, `SHIFT_ROLL`, `SHIFT_SECS`, `SHIFT_HOLD`,
+  `SHIFT_REST`, `idle_shift`; `_glance_ok`, `_pick_glance`, `GLANCE_EVERY`,
+  `GLANCE_HOLD`, `GLANCE_YAW`, `idle_glance`). Standing still in their
+  standing clip, now and then they shift their weight onto one leg (the hips
+  2.5 cm over it and a centimetre down, the other hip dropped 3 degrees and
+  the back tipped the other way a little past it; each leg turned so its
+  foot stays where the clip has it), hold it 3 to 7 s, stand square 5 to 11,
+  and sometimes go straight over onto the other leg. Every 5 to 12 s,
+  standing or sitting idle with nobody near talking, they glance for 1 to
+  2.4 s at someone near or off to one side, a little up or down, through the
+  head turn that looks at whoever's talking. Only the cast on `ARM_EASE` (not
+  Player looks B, C and D).
+- **Found and fixed on the way**: the hand easing (walking, standing,
+  sitting) wanted an index and a little finger to tell which way a palm
+  faces, so models rigged with only a middle finger and a thumb (Hob, Tam,
+  the merchant, the Sun Guard, Tobin) or no finger bones (Nell) were never
+  eased: Hob's hands, eased "as Bram's" on 2 December, never were.
+  `_palm_rest` now takes the palm from the rest pose every rig shares (arms
+  hanging, palm in, thumb forward) where the fingers can't say.
+
+`tests/idle_life_test.tscn` (headless): half a minute of six of the cast
+standing about; PASS needs the feet within a centimetre of the clip's (0.7
+mm), the weight fully shifted, the hip over the standing leg lifted in every
+frame, and six glances or more. `tests/shift_peek.tscn` draws the cast
+square and shifted; `cast_arms_peek` takes `sit` and `talk`.
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it
