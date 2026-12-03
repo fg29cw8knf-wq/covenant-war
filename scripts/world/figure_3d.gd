@@ -4181,6 +4181,8 @@ func _look_round(delta: float) -> void:
 		_look_scan = 0.2 + randf() * 0.15   # (nobody turns in step)
 		var who := _who_to_look_at()
 		var hero := _hero_passing() if who == null else null
+		var passer := _passer() if who == null and hero == null else null
+		var come := _hero_before_me() if who == null and hero == null and passer == null else null
 		if who != null:
 			_look_at = who
 			_look_keep = LOOK_LINGER
@@ -4189,6 +4191,19 @@ func _look_round(delta: float) -> void:
 			_look_at = hero
 			_look_keep = HERO_LINGER
 			_look_talk = false
+			if (hero.global_position - global_position).length() < PASS_NOD_NEAR:
+				_nod_to(hero)
+		elif passer != null:
+			_look_at = passer
+			_look_keep = PASS_LINGER
+			_look_talk = false
+			if (passer.global_position - global_position).length() < PASS_NOD_NEAR:
+				_nod_to(passer)
+		elif come != null:
+			_look_at = come
+			_look_keep = GREET_LINGER
+			_look_talk = false
+			_nod_to(come)
 		elif _look_keep <= 0.0 or not is_instance_valid(_look_at) or not _still_there(_look_at):
 			# (2 December: valid first: someone gone from the scene can't be
 			# handed to _still_there, which takes a Figure3D; the side
@@ -4220,8 +4235,10 @@ func _look_round(delta: float) -> void:
 		else:
 			_glance_t -= delta
 			if _glance_t <= 0.0:
-				_glance_t = randf_range(GLANCE_EVERY.x, GLANCE_EVERY.y)
-				_glance_left = randf_range(GLANCE_HOLD.x, GLANCE_HOLD.y)
+				var ge: Vector2 = GLANCE_EVERY_CHILD if _is_child() else GLANCE_EVERY
+				var gh: Vector2 = GLANCE_HOLD_CHILD if _is_child() else GLANCE_HOLD
+				_glance_t = randf_range(ge.x, ge.y)
+				_glance_left = randf_range(gh.x, gh.y)
 				_glance_point = _pick_glance()
 				glances += 1
 	else:
@@ -4276,7 +4293,8 @@ func _turn_head(sk: Skeleton3D, neck: int, head: int, delta := 0.016) -> void:
 	r = _spring(_head_pitch, pitch_t, _head_pitch_v, LOOK_SMOOTH, clampf(delta, 0.0, 0.1))
 	_head_pitch = r[0]
 	_head_pitch_v = r[1]
-	if absf(_head_yaw) < 0.0005 and absf(_head_pitch) < 0.0005:
+	var nod_p := _nod_pitch(clampf(delta, 0.0, 0.1))
+	if absf(_head_yaw) < 0.0005 and absf(_head_pitch) < 0.0005 and nod_p == 0.0:
 		return
 	var side := Vector3.UP.cross(fwd).normalized()   # their left (a turn about it by -pitch lifts the face)
 	var b := sx.basis.orthonormalized()
@@ -4286,7 +4304,7 @@ func _turn_head(sk: Skeleton3D, neck: int, head: int, delta := 0.016) -> void:
 		if i < 0:
 			continue
 		var k: float = part[1] if neck >= 0 else 1.0
-		var turn := Basis(Vector3.UP, _head_yaw * k) * Basis(side, -_head_pitch * k)
+		var turn := Basis(Vector3.UP, _head_yaw * k) * Basis(side, -(_head_pitch - nod_p) * k)
 		var g := sk.get_bone_global_pose(i)
 		sk.set_bone_global_pose(i, Transform3D(bi * turn * b * g.basis, g.origin))
 
@@ -4331,7 +4349,8 @@ func _pick_glance():
 			best_d = d
 		if best != null:
 			return best
-	var yaw := deg_to_rad(randf_range(GLANCE_YAW.x, GLANCE_YAW.y)) * (1.0 if randf() < 0.5 else -1.0)
+	var gy: Vector2 = GLANCE_YAW_CHILD if _is_child() else GLANCE_YAW
+	var yaw := deg_to_rad(randf_range(gy.x, gy.y)) * (1.0 if randf() < 0.5 else -1.0)
 	var dir := facing().rotated(Vector3.UP, yaw)
 	return bone_pos("Head") + dir * 4.0 + Vector3(0.0, randf_range(-0.5, 0.35), 0.0)
 
@@ -4350,10 +4369,33 @@ const SHIFT_HOLD := Vector2(3.0, 7.0)
 const SHIFT_REST := Vector2(5.0, 11.0)
 ## (false: the before)
 static var idle_shift := true
+## (3 December, later, Gary's "2 yes": the children fidget more than the
+## grown-ups.) A child (CHILDREN) glances about twice as often, further and
+## more briefly, shifts its weight sooner and quicker, and now and then
+## rocks on its heels a while (ROCK_*: the hips forward and back over its
+## planted feet).
+const CHILDREN := {"tilly": true, "child_b": true, "child_c": true, "tobin": true}
+const GLANCE_EVERY_CHILD := Vector2(2.5, 6.0)
+const GLANCE_HOLD_CHILD := Vector2(0.7, 1.6)
+const GLANCE_YAW_CHILD := Vector2(20.0, 55.0)
+const SHIFT_HOLD_CHILD := Vector2(1.5, 3.5)
+const SHIFT_REST_CHILD := Vector2(1.5, 4.5)
+const ROCK_CHANCE := 0.45
+const ROCK_BOUT := Vector2(2.0, 4.5)
+const ROCK_AMP := 0.03
+const ROCK_HZ := 1.1
+const ROCK_RISE := 0.0   # (standing near straight, a lift took the feet off the ground)
+
+
+func _is_child() -> bool:
+	return CHILDREN.has(_model_name)
 var _shift := 0.0
 var _shift_v := 0.0
 var _shift_goal := 0.0
 var _shift_t := 0.0
+var _rock := 0.0
+var _rock_v := 0.0
+var _rock_left := 0.0
 
 
 class Shift:
@@ -4388,29 +4430,42 @@ func _shift_step(delta: float) -> void:
 	var dt := clampf(delta, 0.0, 0.1)
 	_sit_life_step(dt)
 	var want := _shift_wanted()
+	var child := _is_child()
+	var hold: Vector2 = SHIFT_HOLD_CHILD if child else SHIFT_HOLD
+	var rest: Vector2 = SHIFT_REST_CHILD if child else SHIFT_REST
 	if want:
 		_shift_t -= dt
+		_rock_left -= dt
 		if _shift_t <= 0.0:
-			if _shift_goal == 0.0:
+			if child and _shift_goal == 0.0 and randf() < ROCK_CHANCE:
+				# (a child rocking on its heels a while, square)
+				_rock_left = randf_range(ROCK_BOUT.x, ROCK_BOUT.y)
+				_shift_t = _rock_left + randf_range(rest.x, rest.y) * 0.5
+			elif _shift_goal == 0.0:
 				_shift_goal = 1.0 if randf() < 0.5 else -1.0
-				_shift_t = randf_range(SHIFT_HOLD.x, SHIFT_HOLD.y)
+				_shift_t = randf_range(hold.x, hold.y)
 			elif randf() < 0.3:
 				_shift_goal = -_shift_goal
-				_shift_t = randf_range(SHIFT_HOLD.x, SHIFT_HOLD.y)
+				_shift_t = randf_range(hold.x, hold.y)
 			else:
 				_shift_goal = 0.0
-				_shift_t = randf_range(SHIFT_REST.x, SHIFT_REST.y)
+				_shift_t = randf_range(rest.x, rest.y)
 	else:
 		_shift_goal = 0.0
 		_shift_t = maxf(_shift_t, 2.0)
-	var r := _spring(_shift, _shift_goal, _shift_v, SHIFT_SECS if want else 0.2, dt)
+		_rock_left = 0.0
+	var r := _spring(_shift, _shift_goal, _shift_v, (SHIFT_SECS * (0.7 if child else 1.0)) if want else 0.2, dt)
 	_shift = r[0]
 	_shift_v = r[1]
-	if absf(_shift) > 0.002:
-		_lay_shift(_shift)
+	var rr := _spring(_rock, 1.0 if want and _rock_left > 0.0 else 0.0, _rock_v, 0.35, dt)
+	_rock = rr[0]
+	_rock_v = rr[1]
+	var fwd_off := ROCK_AMP * _rock * sin(_t * ROCK_HZ * TAU)
+	if absf(_shift) > 0.002 or absf(fwd_off) > 0.0005:
+		_lay_shift(_shift, fwd_off)
 
 
-func _lay_shift(v: float) -> void:
+func _lay_shift(v: float, fwd_off := 0.0) -> void:
 	var hb := _skel.find_bone("Hips")
 	var legs := []
 	for pre in ["Left", "Right"]:
@@ -4430,7 +4485,8 @@ func _lay_shift(v: float) -> void:
 	var roll := deg_to_rad(SHIFT_ROLL) * v
 	var tilt_was := (_skel.get_bone_global_pose(int(legs[0][0])).origin - _skel.get_bone_global_pose(int(legs[1][0])).origin).dot(up)
 	var g := _skel.get_bone_global_pose(hb)
-	g.origin += left * SHIFT_SIDE * sc * v - up * SHIFT_DROP * sc * absf(v)
+	# (rocking: forward onto the toes lifts them a little, back onto the heels)
+	g.origin += left * SHIFT_SIDE * sc * v - up * SHIFT_DROP * sc * absf(v) + fwd * fwd_off * sc + up * ROCK_RISE * maxf(0.0, fwd_off) * sc
 	g.basis = Basis(fwd, roll) * g.basis
 	_skel.set_bone_global_pose(hb, g)
 	var sp := _skel.find_bone("Spine")
@@ -4589,6 +4645,124 @@ func _hero_passing() -> Figure3D:
 	if d < 0.4 or d > HERO_WATCH or absf(facing().signed_angle_to(to / d, Vector3.UP)) > LOOK_FIELD:
 		return null
 	return h
+
+
+## (3 December, later, Gary's "1 yes" and "3 yes") A small nod: the head
+## dips NOD_DEG and comes back over NOD_SECS, laid on the head turn (the neck
+## and head sharing it as they share a look). Two of the cast walking past
+## each other close (PASS_*) look at each other and, within PASS_NOD_NEAR,
+## nod; so do any of the cast the hero walks close past; and anyone the hero
+## stops in front of, near enough to talk (GREET_NEAR) and facing them, looks
+## at him and greets him with one, before he's said a word. A talk begun with
+## no nod yet opens with one (World._talk, greet()); the first line isn't
+## held for it (held half a second, starting a talk felt slow, and the
+## controls test failed on it). Each nods to the same one once in NOD_AGAIN.
+const NOD_DEG := 12.0
+const NOD_SECS := 0.7
+const NOD_AGAIN := 20.0
+const PASS_RANGE := 4.0
+const PASS_FIELD := deg_to_rad(55.0)
+const PASS_NOD_NEAR := 2.6
+const PASS_LINGER := 1.2
+const GREET_NEAR := 2.4
+const GREET_FACING := deg_to_rad(40.0)
+const GREET_LINGER := 2.5
+## (a talk begun this soon after a nod to him opens without another)
+const GREET_FRESH := 6.0
+## (false: the before)
+static var nods := true
+var _nod_t := -1.0
+var _nodded := {}   # instance id: when (their _t)
+
+
+func nod() -> void:
+	if not nods or not ARM_EASE.has(_model_name):
+		return
+	if _nod_t < 0.0 or _nod_t > NOD_SECS * 0.7:
+		_nod_t = 0.0
+		nods_given += 1
+
+
+## Greets whoever's come to talk (the hero) with a nod, if they're one of
+## the cast and free to and haven't nodded to them in GREET_FRESH; true if
+## they nodded.
+func greet(who: Node3D = null) -> bool:
+	if not nods or not ARM_EASE.has(_model_name) or not _free_to_look() or _skel == null or _skel.find_bone("Head") < 0:
+		return false
+	if who is Figure3D:
+		var id := (who as Figure3D).get_instance_id()
+		if _nodded.has(id) and _t - float(_nodded[id]) < GREET_FRESH:
+			return false
+		_nodded[id] = _t
+	_nod_t = -1.0
+	nod()
+	return true
+
+
+## The hero stood still in front of them, near enough to talk, facing them.
+func _hero_before_me() -> Figure3D:
+	if not nods or not looking or char_id == "player" or walking or not ARM_EASE.has(_model_name) or not _free_to_look():
+		return null
+	var h := _hero
+	if h == null or not is_instance_valid(h) or not h.is_inside_tree() or not h.is_visible_in_tree() or h.walking:
+		return null
+	var to := h.global_position - global_position
+	to.y = 0.0
+	var d := to.length()
+	if d < 0.4 or d > GREET_NEAR or absf(facing().signed_angle_to(to / d, Vector3.UP)) > LOOK_FIELD * 0.6:
+		return null
+	if absf(h.facing().signed_angle_to(-to / d, Vector3.UP)) > GREET_FACING:
+		return null
+	return h
+
+
+func _nod_to(f: Figure3D) -> void:
+	var id := f.get_instance_id()
+	if _nodded.has(id) and _t - float(_nodded[id]) < NOD_AGAIN:
+		return
+	_nodded[id] = _t
+	nod()
+
+
+func _nod_pitch(delta: float) -> float:
+	if _nod_t < 0.0:
+		return 0.0
+	_nod_t += delta
+	if _nod_t >= NOD_SECS:
+		_nod_t = -1.0
+		return 0.0
+	# (down a little quicker than it comes back)
+	return deg_to_rad(NOD_DEG) * sin(PI * pow(_nod_t / NOD_SECS, 0.75))
+
+
+## Someone of the cast walking towards them close, while they walk too:
+## in front of each other and coming on.
+func _passer() -> Figure3D:
+	if not nods or not looking or not walking or not ARM_EASE.has(_model_name) or not _free_to_look():
+		return null
+	var fwd := facing()
+	var best: Figure3D = null
+	var best_d := PASS_RANGE
+	for f in _figures:
+		if f == self or not is_instance_valid(f) or not (f as Figure3D).is_visible_in_tree():
+			continue
+		var o := f as Figure3D
+		if not o.walking or o.char_id == "player" or not ARM_EASE.has(o._model_name):
+			continue
+		var to := o.global_position - global_position
+		to.y = 0.0
+		var d := to.length()
+		if d < 0.4 or d > best_d:
+			continue
+		if absf(fwd.signed_angle_to(to / d, Vector3.UP)) > PASS_FIELD or absf(o.facing().signed_angle_to(-to / d, Vector3.UP)) > PASS_FIELD * 1.4:
+			continue
+		best = o
+		best_d = d
+	return best
+
+
+## (for the tests: how many nods were begun)
+static var nods_given := 0
 
 
 ## (3 December, Gary's "3 yes") Two of the cast talking turn their bodies a

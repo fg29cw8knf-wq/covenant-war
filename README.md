@@ -5319,6 +5319,40 @@ talks (each turned about 22 degrees to the other, back after);
 `tests/sit_life_peek.tscn` draws the cast sitting at rest, leaning back,
 ankles crossed and rubbing their hands.
 
+### Gary's "1 yes 2 yes 3 yes" of 3 December, night (nods in passing, children fidgeting, a greeting nod)
+
+To the three suggestions after the seated life.
+
+- **A nod** (`Figure3D.nod()`, `_nod_pitch`, `NOD_DEG`, `NOD_SECS`,
+  `NOD_AGAIN`, `nods`): the head dips 12 degrees and comes back over 0.7 s,
+  laid on the head turn. Each of the cast nods to the same one once in 20 s.
+- **1. Passing each other** (`_passer`, `PASS_RANGE`, `PASS_FIELD`,
+  `PASS_NOD_NEAR`, `PASS_LINGER`). Two of the cast walking towards each other
+  close, in front of each other, look at each other and, within 2.6 m, nod.
+  The hero walking close past someone (the hero-watching of the day before)
+  gets a nod too.
+- **2. The children fidget more** (`CHILDREN`: Tilly, the two village
+  children, Tobin and the girl in the crowd; `GLANCE_*_CHILD`,
+  `SHIFT_*_CHILD`, `ROCK_*`). A child glances about every 2.5 to 6 s (a
+  grown-up 5 to 12), further and more briefly, shifts its weight sooner and
+  quicker, and now and then rocks on its heels for 2 to 4.5 s: the hips 3 cm
+  forward and back over its planted feet, a little over once a second.
+- **3. A greeting nod** (`_hero_before_me`, `GREET_NEAR`, `GREET_FACING`,
+  `GREET_LINGER`, `GREET_FRESH`, `greet()`; `World._talk`). Anyone the hero
+  stops in front of, within 2.4 m and facing them, looks at him and nods,
+  before a word is said. A talk begun with no nod yet opens with one. The
+  first line isn't held for it: held half a second, starting a talk felt
+  slow, and the controls test's talk checks failed on it.
+
+`tests/idle_life_test.tscn` now also checks the nod to the hero walking past,
+the greeting as he stops in front (and no second nod as the talk opens), two
+walking past each other looking and nodding, and a child glancing more than
+a grown man beside it and rocking; `tests/shift_peek.tscn` draws a nod at its
+lowest and a child rocking forward and back. The controls test passes all
+185 checks run as its notes say (headless, no fixed frame rate; with
+`--fixed-fps 30` 19 of its talk and lesson checks fail before and after
+this).
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

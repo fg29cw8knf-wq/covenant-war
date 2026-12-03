@@ -43,7 +43,7 @@ func _run(models: Array) -> void:
 		var f := Figure3D.make(m, m) as Figure3D
 		add_child(f)
 		f.snap_face(Vector3.FORWARD)
-		cam.global_position = f.position + Vector3(0.0, 1.0, -4.6)
+		cam.global_position = f.position + Vector3(-3.2, 1.0, -3.2)
 		cam.look_at(f.position + Vector3(0, 0.9, 0), Vector3.UP)
 		Figure3D.idle_shift = false
 		for k in 30:
@@ -55,6 +55,27 @@ func _run(models: Array) -> void:
 		for k in 60:
 			await get_tree().process_frame
 		await _shot("%s_shifted" % m)
+		# (a nod, at its lowest; a child rocking, at its furthest forward)
+		f._shift_goal = 0.0
+		for k in 40:
+			await get_tree().process_frame
+		Figure3D.looking = false
+		f.nod()
+		for k in 9:
+			await get_tree().process_frame
+		await _shot("%s_nod" % m)
+		Figure3D.looking = true
+		if f._is_child():
+			f._rock_left = 999.0
+			f._shift_t = 999.0
+			for k in 30:
+				await get_tree().process_frame
+			while sin(f._t * Figure3D.ROCK_HZ * TAU) < 0.97:
+				await get_tree().process_frame
+			await _shot("%s_rock_fwd" % m)
+			while sin(f._t * Figure3D.ROCK_HZ * TAU) > -0.97:
+				await get_tree().process_frame
+			await _shot("%s_rock_back" % m)
 		f.queue_free()
 		await get_tree().process_frame
 		print("shift_peek: ", m)

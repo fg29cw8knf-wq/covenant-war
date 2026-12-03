@@ -857,6 +857,10 @@ func _talk(n: Dictionary) -> void:
 	n.doll.look_toward(player.global_position, cam)
 	player_doll.look_toward(n.body.global_position, cam)
 	n.doll.set_marker("")
+	# (3 December: they greet him with a nod, if they haven't as he came up
+	# to them; the first line isn't held for it, so the talk opens at once)
+	if n.doll is Figure3D:
+		(n.doll as Figure3D).greet(player_doll)
 	if String(n.def.get("id", "")) != "":
 		Game.flags["met_" + String(n.def.id)] = true
 	if PlayRecord.on():
