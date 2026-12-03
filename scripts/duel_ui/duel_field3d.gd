@@ -988,7 +988,7 @@ void fragment() {
 ## see-through (HOUR_ALPHA; a depth pre-pass so its own far side doesn't
 ## show through its near side), glossy, and still lit faintly from within.
 const HOUR_ROUGH := 0.08
-const HOUR_ALPHA := 0.5
+const HOUR_ALPHA := 0.3
 const HOUR_SPECULAR := 0.85
 const GLOW_E0 := {"unspent_hour": 0.6}
 
