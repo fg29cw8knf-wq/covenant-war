@@ -5398,6 +5398,39 @@ lowest and a child rocking forward and back. The controls test passes all
 `--fixed-fps 30` 19 of its talk and lesson checks fail before and after
 this).
 
+### Gary's "yes to all 3" of 3 December, morning (the hero nods back, the older folk slower, the cold)
+
+To the three suggestions after the nods in passing.
+
+- **1. The hero nods back** (`_nod_back`, `NOD_BACK_AFTER`, `NOD_BACK_LOOK`,
+  `_life_tick`). Whoever nods to the hero (walking past him, or as he stops
+  in front of them, or as a talk opens), he nods back 0.35 s later, his head
+  turned to them for a moment as he does. Player look A only (ARM_EASE).
+- **2. The older folk** (`ELDERS`: Nell, the elder, Corin's mam;
+  `ELDER_SLOW`, `GLANCE_*_ELDER`, `SHIFT_*_ELDER`, `SIT_*_ELDER`). They
+  glance about every 9 to 17 s (a grown-up 5 to 12), less far, for longer;
+  their head turns, nods, turns to whoever they're talking with and weight
+  shifts all go 1.6 times slower; they shift less often and hold it longer,
+  and do something sitting less often and for longer.
+- **3. The cold** (`cold_left`, `_cold_wanted`, `_cold_step`, `_lay_hunch`,
+  `_lay_hug`, `COLD_*`, `HUNCH_*`, `HUG_*`, `cold_life`; Breath tops up
+  `cold_left` for everyone under it). Wherever everyone's breath shows (the
+  misty mornings in Ashford), the cast standing or sitting about now and
+  then hunch against it for 3 to 6.5 s (the collarbones up 9 degrees and
+  forward 7, the neck down 7), or, standing with both hands free, hug
+  themselves and rub their arms: each hand on the front and outside of the
+  other upper arm, rubbing up and down it, the forearms crossed in front of
+  the chest, the right over the left (each arm turned to its grip with
+  `_two_bone`, twice round as each moves the other's). Not Bram in his
+  memory of the snow: his breath there is his alone (Breath with `who`) and
+  every moment of his is staged.
+
+`tests/idle_life_test.tscn` now also checks the hero nodding back, Nell
+glancing less than a man beside her, three in the cold hunching and hugging
+themselves, and the misty morning's breath making the village cold where
+Bram's own breath doesn't; `tests/shift_peek.tscn` draws the cold's hug and
+hunch, from the side and the front.
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

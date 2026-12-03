@@ -2238,6 +2238,7 @@ func _process(delta: float) -> void:
 	# turn towards where we're facing (easing in, but never faster than a
 	# person turns: a half turn takes a third of a second, not a frame or two)
 	_body_turn_step(delta)
+	_life_tick(delta)
 	var d := wrapf(_want_yaw + _body_turn - _yaw, -PI, PI)
 	_yaw += clampf(d * minf(1.0, delta * TURN_RATE), -delta * MAX_TURN, delta * MAX_TURN)
 	_pivot.rotation = Vector3.ZERO
@@ -2690,6 +2691,8 @@ class HandEase:
 			if float(kt[side]) > 0.001:
 				fig._keep_clear(side, smoothstep(0.0, 1.0, float(kt[side])))
 
+		if float(fig._cold_k.hug) > 0.002:
+			fig._lay_hug(clampf(float(fig._cold_k.hug), 0.0, 1.0))
 
 ## (2 December, evening) An arm drawn in to his side, `w` of the way (see
 ## ARM_EASE). The skeleton's own frame throughout.
@@ -4235,8 +4238,8 @@ func _look_round(delta: float) -> void:
 		else:
 			_glance_t -= delta
 			if _glance_t <= 0.0:
-				var ge: Vector2 = GLANCE_EVERY_CHILD if _is_child() else GLANCE_EVERY
-				var gh: Vector2 = GLANCE_HOLD_CHILD if _is_child() else GLANCE_HOLD
+				var ge: Vector2 = GLANCE_EVERY_CHILD if _is_child() else (GLANCE_EVERY_ELDER if _is_elder() else GLANCE_EVERY)
+				var gh: Vector2 = GLANCE_HOLD_CHILD if _is_child() else (GLANCE_HOLD_ELDER if _is_elder() else GLANCE_HOLD)
 				_glance_t = randf_range(ge.x, ge.y)
 				_glance_left = randf_range(gh.x, gh.y)
 				_glance_point = _pick_glance()
@@ -4287,10 +4290,11 @@ func _turn_head(sk: Skeleton3D, neck: int, head: int, delta := 0.016) -> void:
 		if flat.length() >= 0.05:
 			yaw_t = clampf(fwd.signed_angle_to(flat.normalized(), Vector3.UP), -LOOK_YAW, LOOK_YAW) * look_turn
 			pitch_t = clampf(atan2(to.y, flat.length()), -LOOK_PITCH, LOOK_PITCH) * look_turn
-	var r := _spring(_head_yaw, yaw_t, _head_yaw_v, LOOK_SMOOTH, clampf(delta, 0.0, 0.1))
+	var ls := LOOK_SMOOTH * (ELDER_SLOW if _is_elder() else 1.0)
+	var r := _spring(_head_yaw, yaw_t, _head_yaw_v, ls, clampf(delta, 0.0, 0.1))
 	_head_yaw = r[0]
 	_head_yaw_v = r[1]
-	r = _spring(_head_pitch, pitch_t, _head_pitch_v, LOOK_SMOOTH, clampf(delta, 0.0, 0.1))
+	r = _spring(_head_pitch, pitch_t, _head_pitch_v, ls, clampf(delta, 0.0, 0.1))
 	_head_pitch = r[0]
 	_head_pitch_v = r[1]
 	var nod_p := _nod_pitch(clampf(delta, 0.0, 0.1))
@@ -4349,7 +4353,7 @@ func _pick_glance():
 			best_d = d
 		if best != null:
 			return best
-	var gy: Vector2 = GLANCE_YAW_CHILD if _is_child() else GLANCE_YAW
+	var gy: Vector2 = GLANCE_YAW_CHILD if _is_child() else (GLANCE_YAW_ELDER if _is_elder() else GLANCE_YAW)
 	var yaw := deg_to_rad(randf_range(gy.x, gy.y)) * (1.0 if randf() < 0.5 else -1.0)
 	var dir := facing().rotated(Vector3.UP, yaw)
 	return bone_pos("Head") + dir * 4.0 + Vector3(0.0, randf_range(-0.5, 0.35), 0.0)
@@ -4389,6 +4393,27 @@ const ROCK_RISE := 0.0   # (standing near straight, a lift took the feet off the
 
 func _is_child() -> bool:
 	return CHILDREN.has(_model_name)
+
+
+## (3 December, Gary's "2 yes": the older folk move more slowly and settle
+## longer.) Nell, the elder and Corin's mam (ELDERS) glance about half as
+## often, less far and for longer, turn their heads, nod, turn to whoever
+## they're talking with and shift their weight ELDER_SLOW slower, shift
+## less often and hold it longer, and do something sitting less often and
+## for longer.
+const ELDERS := {"nell": true, "elder": true, "corin_mam": true}
+const ELDER_SLOW := 1.6
+const GLANCE_EVERY_ELDER := Vector2(9.0, 17.0)
+const GLANCE_HOLD_ELDER := Vector2(1.8, 3.2)
+const GLANCE_YAW_ELDER := Vector2(10.0, 28.0)
+const SHIFT_HOLD_ELDER := Vector2(6.0, 11.0)
+const SHIFT_REST_ELDER := Vector2(9.0, 18.0)
+const SIT_HOLD_ELDER := Vector2(6.0, 11.0)
+const SIT_REST_ELDER := Vector2(10.0, 20.0)
+
+
+func _is_elder() -> bool:
+	return ELDERS.has(_model_name)
 var _shift := 0.0
 var _shift_v := 0.0
 var _shift_goal := 0.0
@@ -4429,10 +4454,12 @@ func _shift_wanted() -> bool:
 func _shift_step(delta: float) -> void:
 	var dt := clampf(delta, 0.0, 0.1)
 	_sit_life_step(dt)
+	_cold_step(dt)
 	var want := _shift_wanted()
 	var child := _is_child()
-	var hold: Vector2 = SHIFT_HOLD_CHILD if child else SHIFT_HOLD
-	var rest: Vector2 = SHIFT_REST_CHILD if child else SHIFT_REST
+	var elder := _is_elder()
+	var hold: Vector2 = SHIFT_HOLD_CHILD if child else (SHIFT_HOLD_ELDER if elder else SHIFT_HOLD)
+	var rest: Vector2 = SHIFT_REST_CHILD if child else (SHIFT_REST_ELDER if elder else SHIFT_REST)
 	if want:
 		_shift_t -= dt
 		_rock_left -= dt
@@ -4454,7 +4481,7 @@ func _shift_step(delta: float) -> void:
 		_shift_goal = 0.0
 		_shift_t = maxf(_shift_t, 2.0)
 		_rock_left = 0.0
-	var r := _spring(_shift, _shift_goal, _shift_v, (SHIFT_SECS * (0.7 if child else 1.0)) if want else 0.2, dt)
+	var r := _spring(_shift, _shift_goal, _shift_v, (SHIFT_SECS * (0.7 if child else (ELDER_SLOW if elder else 1.0))) if want else 0.2, dt)
 	_shift = r[0]
 	_shift_v = r[1]
 	var rr := _spring(_rock, 1.0 if want and _rock_left > 0.0 else 0.0, _rock_v, 0.35, dt)
@@ -4551,10 +4578,12 @@ func _sit_life_step(dt: float) -> void:
 					moves.append("rub")
 				_sit_move = moves[randi() % moves.size()]
 				_ankle_side = "Left" if randf() < 0.5 else "Right"
-				_sit_t = randf_range(SIT_HOLD.x, SIT_HOLD.y)
+				var sh: Vector2 = SIT_HOLD_ELDER if _is_elder() else SIT_HOLD
+				_sit_t = randf_range(sh.x, sh.y)
 			else:
 				_sit_move = ""
-				_sit_t = randf_range(SIT_REST.x, SIT_REST.y)
+				var sr: Vector2 = SIT_REST_ELDER if _is_elder() else SIT_REST
+				_sit_t = randf_range(sr.x, sr.y)
 		# (a hand taken up for something else ends the rubbing)
 		if _sit_move == "rub" and not (_rest_wanted("left") and _rest_wanted("right")):
 			_sit_move = ""
@@ -4562,7 +4591,7 @@ func _sit_life_step(dt: float) -> void:
 		_sit_move = ""
 		_sit_t = maxf(_sit_t, 3.0)
 	for m: String in _sit_k:
-		var r := _spring(float(_sit_k[m]), 1.0 if want and _sit_move == m else 0.0, float(_sit_v[m]), SIT_SECS, dt)
+		var r := _spring(float(_sit_k[m]), 1.0 if want and _sit_move == m else 0.0, float(_sit_v[m]), SIT_SECS * (ELDER_SLOW if _is_elder() else 1.0), dt)
 		_sit_k[m] = r[0]
 		_sit_v[m] = r[1]
 	if float(_sit_k.lean) > 0.002:
@@ -4696,6 +4725,8 @@ func greet(who: Node3D = null) -> bool:
 		_nodded[id] = _t
 	_nod_t = -1.0
 	nod()
+	if who == _hero:
+		(who as Figure3D)._nod_back(self)
 	return true
 
 
@@ -4722,17 +4753,52 @@ func _nod_to(f: Figure3D) -> void:
 		return
 	_nodded[id] = _t
 	nod()
+	if f == _hero:
+		f._nod_back(self)
+
+
+## (3 December, Gary's "1 yes") Nodded to, the hero nods back a moment later
+## (NOD_BACK_AFTER), looking at them as he does.
+const NOD_BACK_AFTER := 0.35
+const NOD_BACK_LOOK := 1.4
+var _nod_back_in := -1.0
+var _nod_back_who: Figure3D = null
+
+
+func _nod_back(who: Figure3D) -> void:
+	if not nods or not ARM_EASE.has(_model_name):
+		return
+	_nod_back_in = NOD_BACK_AFTER * (ELDER_SLOW if who._is_elder() else 1.0)
+	_nod_back_who = who
+
+
+## What's kept up every frame for the cast's life: the hero's nod back, the
+## cold's hold on them (cold_left, which Breath tops up).
+func _life_tick(delta: float) -> void:
+	if cold_left > 0.0:
+		cold_left -= delta
+	if _nod_back_in >= 0.0:
+		_nod_back_in -= delta
+		if _nod_back_in < 0.0:
+			if is_instance_valid(_nod_back_who) and _free_to_look():
+				_look_at = _nod_back_who
+				_look_keep = NOD_BACK_LOOK
+				_look_talk = false
+			nod()
+			nods_back += 1
+			_nod_back_who = null
 
 
 func _nod_pitch(delta: float) -> float:
 	if _nod_t < 0.0:
 		return 0.0
 	_nod_t += delta
-	if _nod_t >= NOD_SECS:
+	var ns := NOD_SECS * (ELDER_SLOW if _is_elder() else 1.0)
+	if _nod_t >= ns:
 		_nod_t = -1.0
 		return 0.0
 	# (down a little quicker than it comes back)
-	return deg_to_rad(NOD_DEG) * sin(PI * pow(_nod_t / NOD_SECS, 0.75))
+	return deg_to_rad(NOD_DEG) * sin(PI * pow(_nod_t / ns, 0.75))
 
 
 ## Someone of the cast walking towards them close, while they walk too:
@@ -4761,8 +4827,138 @@ func _passer() -> Figure3D:
 	return best
 
 
-## (for the tests: how many nods were begun)
+## (3 December, Gary's "3 yes": the cast against the cold.) Wherever it's
+## cold enough for their breath to show for everyone (Breath with `under`:
+## the misty mornings in Ashford; it tops up cold_left), the cast standing or
+## sitting about now and then (COLD_EVERY) hunch against it for COLD_HOLD,
+## the shoulders up and forward and the head down a little, or, standing
+## with both hands free, hug themselves and rub their arms (each hand round
+## the other upper arm, HUG_ALONG of the way down it, rubbing up and down
+## HUG_RUB of it HUG_HZ times a second, the right forearm over the left).
+## Not Bram in his memory of the snow, where his breath is his alone and
+## every moment is staged.
+const COLD_EVERY := Vector2(4.0, 10.0)
+const COLD_HOLD := Vector2(3.0, 6.5)
+const COLD_SECS := 0.4
+const HUNCH_UP := 9.0
+const HUNCH_IN := 7.0
+const HUNCH_HEAD := 7.0
+const HUG_ALONG := 0.55
+const HUG_RUB := 0.12
+const HUG_HZ := 1.7
+const HUG_OUT := 0.02
+const HUG_FWD := 0.14
+## (false: the before)
+static var cold_life := true
+var cold_left := 0.0
+var _cold_move := ""
+var _cold_t := 0.0
+var _cold_k := {"hunch": 0.0, "hug": 0.0}
+var _cold_v := {"hunch": 0.0, "hug": 0.0}
+
+
+func _cold_wanted() -> bool:
+	return cold_life and cold_left > 0.0 and ARM_EASE.has(_model_name) and not walking and _action == "" \
+		and _lying <= 0.001 and (_clip == "idle" or _clip.begins_with("sat_idle")) and is_visible_in_tree()
+
+
+func _cold_step(dt: float) -> void:
+	var want := _cold_wanted()
+	var can_hug := want and _clip == "idle" and _hand_free("left") and _hand_free("right")
+	if want:
+		_cold_t -= dt
+		if _cold_t <= 0.0:
+			if _cold_move == "":
+				_cold_move = "hug" if can_hug and randf() < 0.55 else "hunch"
+				_cold_t = randf_range(COLD_HOLD.x, COLD_HOLD.y)
+			else:
+				_cold_move = ""
+				_cold_t = randf_range(COLD_EVERY.x, COLD_EVERY.y)
+		if _cold_move == "hug" and not can_hug:
+			_cold_move = ""
+	else:
+		_cold_move = ""
+		_cold_t = maxf(_cold_t, randf_range(1.0, COLD_EVERY.x))
+	for m: String in _cold_k:
+		var r := _spring(float(_cold_k[m]), 1.0 if want and _cold_move == m else 0.0, float(_cold_v[m]), COLD_SECS * (ELDER_SLOW if _is_elder() else 1.0), dt)
+		_cold_k[m] = r[0]
+		_cold_v[m] = r[1]
+	if float(_cold_k.hunch) > 0.002:
+		_lay_hunch(clampf(float(_cold_k.hunch), 0.0, 1.0))
+
+
+func _lay_hunch(k: float) -> void:
+	var own := (_skel.global_transform.basis.inverse() * (global_transform.basis * Basis(Vector3.UP, _yaw))).orthonormalized()
+	var left := own * Vector3.RIGHT
+	var up := own * Vector3.UP
+	var fwd := own * Vector3.BACK
+	# (about their forward by +a lifts their left; about up by -a brings their
+	# left forward: the right the other way)
+	for sd: Array in [["Left", 1.0], ["Right", -1.0]]:
+		var b := _skel.find_bone(String(sd[0]) + "Shoulder")
+		if b < 0:
+			continue
+		var sg: float = sd[1]
+		var g := _skel.get_bone_global_pose(b)
+		g.basis = Basis(fwd, deg_to_rad(HUNCH_UP) * k * sg) * Basis(up, -deg_to_rad(HUNCH_IN) * k * sg) * g.basis
+		_skel.set_bone_global_pose(b, g)
+	var nk := _skel.find_bone("Neck")
+	if nk >= 0:
+		var gn := _skel.get_bone_global_pose(nk)
+		gn.basis = Basis(left, deg_to_rad(HUNCH_HEAD) * k) * gn.basis
+		_skel.set_bone_global_pose(nk, gn)
+
+
+func _lay_hug(k: float) -> void:
+	var own := (_skel.global_transform.basis.inverse() * (global_transform.basis * Basis(Vector3.UP, _yaw))).orthonormalized()
+	var left := own * Vector3.RIGHT
+	var up := own * Vector3.UP
+	var fwd := own * Vector3.BACK
+	var sc := stature() / 1.75
+	for pass_i in 2:
+		for side in ["left", "right"]:
+			var pre := "Left" if side == "left" else "Right"
+			var opp := "Right" if side == "left" else "Left"
+			var ua := _skel.find_bone(pre + "Arm")
+			var fa := _skel.find_bone(pre + "ForeArm")
+			var h := _skel.find_bone(pre + "Hand")
+			var oua := _skel.find_bone(opp + "Arm")
+			var ofa := _skel.find_bone(opp + "ForeArm")
+			var pr := _palm_rest(pre)
+			if ua < 0 or fa < 0 or h < 0 or oua < 0 or ofa < 0 or pr.is_empty():
+				return
+			var out_o := -left if opp == "Right" else left
+			var along := HUG_ALONG + HUG_RUB * sin(_t * HUG_HZ * TAU + (0.0 if side == "left" else PI))
+			var on_arm := _skel.get_bone_global_pose(oua).origin.lerp(_skel.get_bone_global_pose(ofa).origin, along)
+			# (the right forearm over the left)
+			# (on the front and outside of the other arm, the forearms across the
+			# chest in front of it, the right over the left)
+			var palm := on_arm + out_o * HUG_OUT * sc + fwd * (HUG_FWD + (0.025 if side == "right" else 0.0)) * sc
+			var f_t := (-fwd * 0.7 + up * 0.15 + out_o * 0.35).normalized()
+			var p_t := (-out_o * 0.6 - fwd * 0.6).normalized()
+			p_t = (p_t - f_t * p_t.dot(f_t)).normalized()
+			var wrist := palm - f_t * REST_PALM * sc
+			var w_now := _skel.get_bone_global_pose(h).origin
+			var own_out := left if side == "left" else -left
+			_two_bone(ua, fa, h, w_now.lerp(wrist, k), fwd - up * 0.8 + own_out * 0.3)
+			if pass_i == 1:
+				var f_b: Vector3 = pr[0]
+				var p_b: Vector3 = pr[1]
+				var mb := Basis(f_b, p_b, f_b.cross(p_b)).orthonormalized()
+				var mt := Basis(f_t, p_t, f_t.cross(p_t)).orthonormalized()
+				var q_was := _skel.get_bone_global_pose(h).basis.orthonormalized().get_rotation_quaternion()
+				var q := q_was.slerp((mt * mb.transposed()).orthonormalized().get_rotation_quaternion(), k)
+				var pb := _skel.get_bone_global_pose(fa).basis.orthonormalized()
+				_skel.set_bone_pose_rotation(h, (pb.inverse() * Basis(q)).get_rotation_quaternion())
+				_curl_fingers(pre, h, p_b, f_b, EASE_CURL * 0.5 * k)
+	cold_hugs_frames += 1
+
+
+## (for the tests: how many nods were begun, how many the hero gave back,
+## how many frames someone was hugging themselves in the cold)
 static var nods_given := 0
+static var nods_back := 0
+static var cold_hugs_frames := 0
 
 
 ## (3 December, Gary's "3 yes") Two of the cast talking turn their bodies a
@@ -4792,7 +4988,7 @@ func _body_turn_step(delta: float) -> void:
 			var base := Vector3(sin(_want_yaw), 0.0, cos(_want_yaw))
 			var ang := base.signed_angle_to(to.normalized(), Vector3.UP)
 			goal = clampf(ang * BODY_TURN_SHARE, -deg_to_rad(BODY_TURN_MAX), deg_to_rad(BODY_TURN_MAX)) * clampf(look_turn, 0.0, 1.0)
-	var r := _spring(_body_turn, goal, _body_turn_v, BODY_TURN_SECS, clampf(delta, 0.0, 0.1))
+	var r := _spring(_body_turn, goal, _body_turn_v, BODY_TURN_SECS * (ELDER_SLOW if _is_elder() else 1.0), clampf(delta, 0.0, 0.1))
 	_body_turn = r[0]
 	_body_turn_v = r[1]
 	if absf(_body_turn) < 0.0005 and goal == 0.0:

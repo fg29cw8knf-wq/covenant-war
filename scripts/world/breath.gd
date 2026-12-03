@@ -63,6 +63,10 @@ func _process(delta: float) -> void:
 		if not is_instance_valid(f) or not (f is Figure3D):
 			continue
 		var fig := f as Figure3D
+		# (3 December) everyone's breath showing: the cast feel the cold
+		# (Figure3D's hunch and hug); not one figure's alone (Bram's memory)
+		if under != null:
+			fig.cold_left = maxf(fig.cold_left, 1.0)
 		var id := fig.get_instance_id()
 		if not _due.has(id):
 			_due[id] = randf_range(0.2, float(EVERY[1]))   # (not everyone at once)

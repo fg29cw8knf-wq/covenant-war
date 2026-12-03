@@ -76,6 +76,23 @@ func _run(models: Array) -> void:
 			while sin(f._t * Figure3D.ROCK_HZ * TAU) > -0.97:
 				await get_tree().process_frame
 			await _shot("%s_rock_back" % m)
+		# (in the cold: hugging themselves, then hunched)
+		f._rock_left = 0.0
+		for mv in ["hug", "hunch"]:
+			f.cold_left = 999.0
+			f._cold_move = mv
+			f._cold_t = 999.0
+			for k in 35:
+				await get_tree().process_frame
+			await _shot("%s_cold_%s" % [m, mv])
+			var keep := cam.global_transform
+			cam.global_position = f.position + Vector3(0.0, 1.3, -2.3)
+			cam.look_at(f.position + Vector3(0, 1.15, 0), Vector3.UP)
+			await _shot("%s_cold_%s_front" % [m, mv])
+			cam.global_transform = keep
+			f._cold_move = ""
+			for k in 30:
+				await get_tree().process_frame
 		f.queue_free()
 		await get_tree().process_frame
 		print("shift_peek: ", m)
