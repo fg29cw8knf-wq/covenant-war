@@ -5024,6 +5024,48 @@ without asking).
 - `rub_neck_peek` drawn: front, three-quarters, his side, the attic's height.
 - `white_sky_test` headless: PASS; `white_sky_look ... out` drawn for the end.
 
+### Gary's "1 yes 2 yes 3 yes" of 2 December, late night (hands kept off their clothes, Krell's whip, Bram's wrists standing)
+
+To the three suggestions after his "1 yes 2 yes": hands brushing their
+clothes as they walk (Tam's apron, the merchant's pouch, Ned's pocket);
+Krell's hand on her whip as she stands; Bram's wrists bent out standing in
+his coat.
+
+- **A map of each model's body and clothes** (`tools/body_clear.gd` writes
+  `scripts/world/body_clear.gd`, which Figure3D preloads as `BodyClear`).
+  Read from each model's mesh in its bind pose, arms and hands left out, for
+  every model on `ARM_EASE`: at each height and each distance out to a side,
+  how far forward and back the body and its clothes reach. The body (hips,
+  spine and what hangs from them: belts, pouches, a coat's skirt) is mapped
+  about the hips; each thigh (and what moves with it: an apron's side,
+  Krell's whip) about that thigh's top, so the legs' spread in the bind pose
+  doesn't count and the map moves with the leg as they walk. Rerun the tool
+  (Forward+ on lavapipe, about 20 seconds) whenever a model on `ARM_EASE` is
+  remade or added.
+- **Hands kept off them** (`Figure3D._clear_need`, `_keep_clear`,
+  `hand_clear`; false is the before). Wherever the arms are drawn in,
+  walking and standing: the wrist, knuckles and middle fingertip are checked
+  against the map, and if any is inside (2 cm to the side, 2 cm forward and
+  back), the arm turns at the shoulder the least way out of it: out to the
+  side (behind an apron's edge, into a hip, on a whip), forward (a hand
+  swinging across a jerkin's front) or back. No more than 10 degrees in all.
+  Krell's right hand now hangs outside her whip; the merchant's clears his
+  jerkin and pouch.
+- **Wrists turned in standing** (`STAND_WRIST`, `_wrist_room`,
+  `stand_wrist`; false is the before). Standing, the wrist turns in 0.6 of
+  the way the walk's does (palm toward the leg, not facing back with the
+  hand bent out), but only as far as keeps the hand off the clothes: Bram's
+  stops short of his coat and his apron. The search is redone every sixth
+  frame (`WRIST_EVERY`).
+- **Cost**: one hand's check about 9 microseconds here, a standing wrist's
+  search about 44 (`tests/clear_bench.tscn`); a dozen figures add well under
+  a millisecond a frame.
+
+`tests/cast_arms_peek.tscn` takes `noclear` (the before) and `side` (the
+camera three quarters round on their left); `tests/clear_debug.tscn --
+<model> [walk] [frames=N]` logs each hand point found inside and the turn
+it gets.
+
 ### The Veilfox's veils are heard (29 November)
 
 Gary: "1 yes" (to "a soft shimmer sound when the Veilfox's veils flare as it

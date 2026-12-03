@@ -2440,6 +2440,11 @@ class HandEase:
 	var k := {"left": 0.0, "right": 0.0}
 	var ka := {"left": 0.0, "right": 0.0}
 	var kw := {"left": 0.0, "right": 0.0}
+	var ws := {"left": STAND_WRIST, "right": STAND_WRIST}
+	# (the standing wrist's room, sought again every WRIST_EVERY frames:
+	# standing, they hardly move, and the search is the dearest part)
+	var room := {"left": STAND_WRIST, "right": STAND_WRIST}
+	var room_age := {"left": 999, "right": 999}
 
 	func _process_modification_with_delta(delta: float) -> void:
 		if not is_instance_valid(fig):
@@ -2448,11 +2453,31 @@ class HandEase:
 			k[side] = move_toward(float(k[side]), 1.0 if fig._hand_wanted(side) else 0.0, delta / EASE_SECS)
 			kw[side] = move_toward(float(kw[side]), 1.0 if fig._ease_wanted(side) else 0.0, delta / EASE_SECS)
 			ka[side] = move_toward(float(ka[side]), 1.0 if fig._arm_wanted(side) else 0.0, delta / EASE_SECS)
-			if float(ka[side]) > 0.001 and Figure3D.arm_ease and ARM_EASE.has(fig._model_name):
+			var arm_on := float(ka[side]) > 0.001 and Figure3D.arm_ease and ARM_EASE.has(fig._model_name)
+			var clear := arm_on and Figure3D.hand_clear and BodyClear.MAPS.has(fig._model_name)
+			if arm_on:
 				fig._ease_arm(side, smoothstep(0.0, 1.0, float(ka[side])))
 			if float(k[side]) > 0.001:
 				var hm := float(HAND_EASE.get(fig._model_name, HAND_ALL if ARM_EASE.has(fig._model_name) else 0.0))
-				fig._ease_hand(side, smoothstep(0.0, 1.0, float(k[side])) * hm, smoothstep(0.0, 1.0, minf(float(kw[side]), float(k[side]))) * hm)
+				var walk_w := smoothstep(0.0, 1.0, minf(float(kw[side]), float(k[side])))
+				var stand_w := STAND_WRIST if Figure3D.stand_wrist else 0.0
+				var wrist := lerpf(stand_w, 1.0, walk_w) * smoothstep(0.0, 1.0, float(k[side])) * hm
+				if clear and not fig.walking and wrist > 0.001:
+					# (standing: the wrist turned in no further than keeps the
+					# hand off their clothes; let in again gently, taken back at once)
+					room_age[side] = int(room_age[side]) + 1
+					if int(room_age[side]) >= WRIST_EVERY:
+						room[side] = fig._wrist_room(side, wrist)
+						room_age[side] = 0
+					var most := minf(wrist, float(room[side]))
+					ws[side] = minf(most, move_toward(float(ws[side]), most, delta / EASE_SECS))
+					wrist = minf(wrist, float(ws[side]))
+				else:
+					ws[side] = wrist
+					room_age[side] = 999
+				fig._ease_hand(side, smoothstep(0.0, 1.0, float(k[side])) * hm, wrist)
+			if clear:
+				fig._keep_clear(side, smoothstep(0.0, 1.0, float(ka[side])))
 
 
 ## (2 December, evening) An arm drawn in to his side, `w` of the way (see
@@ -2512,6 +2537,192 @@ func _ease_arm(side: String, w: float) -> void:
 			best = th
 	if absf(best) > 0.0001:
 		_turn_global(ua, Quaternion(axis, best * clampf(w, 0.0, 1.0)))
+
+
+## (2 December, late night, Gary's "1 yes 2 yes 3 yes": hands brushing into
+## Tam's apron, the merchant's pouch and Ned's hip as they walked, Krell's
+## hand on her whip and Bram's hands into his coat as they stood.) A hand
+## kept HAND_GAP outside its owner's body and clothes, as tools/body_clear.gd
+## measured them (BodyClear): its body about the hips, its thigh about that
+## thigh's top (so it moves with the leg). Wherever the arms are drawn in.
+## Standing, the wrist is turned in STAND_WRIST of the way the walk's is, or
+## as far short of that as keeps the hand clear; walking, or if the wrist
+## alone can't, the whole arm goes out from the shoulder, no more than
+## HAND_PUSH_MAX.
+const BodyClear := preload("res://scripts/world/body_clear.gd")
+const HAND_GAP := 0.02
+const CLEAR_DEPTH := 0.02
+const HAND_PUSH_MAX := 10.0
+const STAND_WRIST := 0.6
+const WRIST_EVERY := 6
+## (false: the before)
+static var hand_clear := true
+static var clear_log := false
+static var stand_wrist := true
+
+
+## How far (m) the hand is inside its owner's body or clothes (HAND_GAP to
+## the side, CLEAR_DEPTH forward and back) at its worst place, that place
+## and the way it must go to be clear (the skeleton's frame): [0.0, ...] if
+## it's clear. A place is inside where, at its height and as far out as it
+## is, the body or its clothes cover its depth; it goes out to the side,
+## forward or back, whichever is least (in front of an apron, or past a
+## jerkin's front as the hand swings, it goes forward; behind an apron's
+## edge, out).
+func _clear_need(side: String) -> Array:
+	var maps := _clear_map(_model_name)
+	if maps.size() < 4:
+		return [0.0, Vector3.ZERO, Vector3.ZERO]
+	var pre := "Left" if side == "left" else "Right"
+	var pts := PackedVector3Array()
+	for b in ["Hand", "HandMiddle1", "HandIndex1", "HandPinky1"]:
+		var i := _skel.find_bone(pre + b)
+		if i >= 0:
+			pts.append(_skel.get_bone_global_pose(i).origin)
+	# (the middle finger's tip: as far again past its last joint)
+	var m2 := _skel.find_bone(pre + "HandMiddle2")
+	var m3 := _skel.find_bone(pre + "HandMiddle3")
+	if m2 >= 0 and m3 >= 0:
+		var a := _skel.get_bone_global_pose(m2).origin
+		var c := _skel.get_bone_global_pose(m3).origin
+		pts.append(c + (c - a))
+	var sgn := float(BodyClear.LEFT_SIGN.get(_model_name, 1.0)) * (1.0 if side == "left" else -1.0)
+	var frames := [[_skel.find_bone("Hips"), maps[0] if side == "left" else maps[1]],
+		[_skel.find_bone(pre + "UpLeg"), maps[2] if side == "left" else maps[3]]]
+	var worst := 0.0
+	var at := Vector3.ZERO
+	var way := Vector3.ZERO
+	var gz := CLEAR_DEPTH * 100.0
+	var xn := BodyClear.X_N
+	for f: Array in frames:
+		var b: int = f[0]
+		if b < 0:
+			continue
+		var tab: PackedByteArray = f[1]
+		var pose := _skel.get_bone_global_pose(b)
+		var inv := pose.affine_inverse()
+		var rb := _skel.get_bone_global_rest(b).basis
+		# (its out, forward and back, in the skeleton's frame now)
+		var to_skel := pose.basis * rb.inverse()
+		for p in pts:
+			var r := rb * (inv * p)
+			var yi := floori((r.y - BodyClear.Y0) / BodyClear.Y_STEP)
+			if yi < 0 or yi >= BodyClear.Y_N:
+				continue
+			var lat := r.x * sgn
+			var zc := r.z * 100.0 + 100.0
+			var x_in := maxi(0, floori((lat - HAND_GAP - BodyClear.X0) / BodyClear.X_STEP))
+			var x_at := floori((lat - BodyClear.X0) / BodyClear.X_STEP)
+			if x_at < 0 or x_in >= xn:
+				continue
+			# inside: its own place (and HAND_GAP in toward the body) covered
+			var front := -1.0
+			var back := 999.0
+			for xi in range(x_in, mini(x_at, xn - 1) + 1):
+				var k := (yi * xn + xi) * 2
+				var lo := float(tab[k])
+				var hi := float(tab[k + 1])
+				if hi >= lo and zc >= lo - gz and zc <= hi + gz:
+					front = maxf(front, hi)
+					back = minf(back, lo)
+			if front < 0.0:
+				continue
+			# out: past every place further out that covers its depth, in a run
+			var reach := lat
+			for xi in range(maxi(x_at, 0), xn):
+				var k := (yi * xn + xi) * 2
+				var lo := float(tab[k])
+				var hi := float(tab[k + 1])
+				if hi >= lo and zc >= lo - gz and zc <= hi + gz:
+					reach = BodyClear.X0 + float(xi + 1) * BodyClear.X_STEP
+				elif xi > x_at:
+					break
+			var ways := [[reach + HAND_GAP - lat, Vector3(sgn, 0.0, 0.0)],
+				[(front + gz - zc) * 0.01, Vector3(0.0, 0.0, 1.0)],
+				[(zc - (back - gz)) * 0.01, Vector3(0.0, 0.0, -1.0)]]
+			var best: Array = ways[0]
+			for w: Array in ways:
+				if float(w[0]) < float(best[0]):
+					best = w
+			var need: float = best[0]
+			if clear_log and need > 0.0:
+				print("  clear %s %s pt %d: out %.1f z %.1f y %.2f; out %.1f, fwd %.1f, back %.1f cm" % [side, _skel.get_bone_name(b), pts.find(p), lat * 100.0, zc - 100.0, r.y, float(ways[0][0]) * 100.0, float(ways[1][0]) * 100.0, float(ways[2][0]) * 100.0])
+			if need > worst:
+				worst = minf(need, 0.15)
+				at = p
+				way = (to_skel * (best[1] as Vector3)).normalized()
+	return [worst, at, way]
+
+
+static var _clear_maps := {}
+
+
+## A model's map (BodyClear.MAPS), unpacked the first time it's asked for.
+static func _clear_map(m: String) -> Array:
+	if not _clear_maps.has(m):
+		var dec := []
+		for s: String in BodyClear.MAPS.get(m, []):
+			dec.append(Marshalls.base64_to_raw(s))
+		_clear_maps[m] = dec
+	return _clear_maps[m]
+
+
+## The arm turned at the shoulder, `w` of what keeps the hand clear, the
+## way _clear_need says (twice, as each turn is reckoned for the worst place
+## alone), no more than HAND_PUSH_MAX in all.
+func _keep_clear(side: String, w: float) -> void:
+	if w <= 0.001:
+		return
+	var pre := "Left" if side == "left" else "Right"
+	var ua := _skel.find_bone(pre + "Arm")
+	if ua < 0:
+		return
+	var turned := 0.0
+	for pass_i in 2:
+		var nd := _clear_need(side)
+		var need: float = nd[0]
+		if need <= 0.001:
+			return
+		var way: Vector3 = nd[2]
+		var d: Vector3 = (nd[1] as Vector3) - _skel.get_bone_global_pose(ua).origin
+		var perp := d - way * d.dot(way)
+		var axis := d.cross(way)
+		if perp.length() < 0.1 or axis.length() < 0.001:
+			return
+		var th := minf(asin(clampf(need / perp.length(), 0.0, 1.0)), deg_to_rad(HAND_PUSH_MAX) - turned)
+		if clear_log:
+			print("keep_clear %s pass %d: need %.1f cm, turn %.1f deg" % [side, pass_i, need * 100.0, rad_to_deg(th)])
+		if th <= 0.0001:
+			return
+		turned += th
+		_turn_global(ua, Quaternion(axis.normalized(), th * clampf(w, 0.0, 1.0)))
+
+
+## Standing: the most of `wrist` (the wrist's turn toward the walk's) that
+## leaves the hand clear of their clothes, the fingers as yet uncurled. The
+## hand's own turn is put back as it was.
+func _wrist_room(side: String, wrist: float) -> float:
+	var pre := "Left" if side == "left" else "Right"
+	var h := _skel.find_bone(pre + "Hand")
+	if h < 0:
+		return wrist
+	var was := _skel.get_bone_pose_rotation(h)
+	_ease_hand(side, 0.0, wrist)
+	var ok: bool = float(_clear_need(side)[0]) <= 0.001
+	_skel.set_bone_pose_rotation(h, was)
+	if ok:
+		return wrist
+	var lo := 0.0
+	var hi := wrist
+	for i in 5:
+		var mid := (lo + hi) * 0.5
+		_ease_hand(side, 0.0, mid)
+		if float(_clear_need(side)[0]) <= 0.001:
+			lo = mid
+		else:
+			hi = mid
+		_skel.set_bone_pose_rotation(h, was)
+	return lo
 
 
 ## A bone turned by `q` in the skeleton's own frame (about its own place),
@@ -2594,13 +2805,13 @@ func _ease_hand(side: String, w: float, wrist := -1.0) -> void:
 	var p := _skel.find_bone(pre + "HandPinky1")
 	if p < 0:
 		p = _skel.find_bone(pre + "HandRing1")
-	if w <= 0.001 or h < 0 or fa < 0 or i < 0 or p < 0 or _knuckle_rest(pre) == Vector3.INF:
+	if wrist < 0.0:
+		wrist = w
+	if maxf(w, wrist) <= 0.001 or h < 0 or fa < 0 or i < 0 or p < 0 or _knuckle_rest(pre) == Vector3.INF:
 		return
 	var r0 := _skel.get_bone_global_rest(h).origin
 	var f_b := (_knuckle_rest(pre) - r0).normalized()
 	var across := _skel.get_bone_global_rest(i).origin - _skel.get_bone_global_rest(p).origin
-	if wrist < 0.0:
-		wrist = w
 	var p_b := across.cross(f_b) if side == "right" else f_b.cross(across)
 	p_b = (p_b - f_b * p_b.dot(f_b)).normalized()
 	# (the wrist: walking only; standing, the fingers alone, as the

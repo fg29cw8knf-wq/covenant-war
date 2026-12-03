@@ -8,6 +8,8 @@ extends Node
 ##       --rendering-driver vulkan --rendering-method forward_plus --resolution 480x540 --fixed-fps 30 \
 ##       --path . res://tests/cast_arms_peek.tscn -- <dir> [model ...]
 var out := "/tmp/cast_arms"
+var view := Vector3(0.0, 1.1, -4.2)
+var near := Vector3(0.0, 0.95, -1.9)
 
 
 func _ready() -> void:
@@ -21,6 +23,18 @@ func _ready() -> void:
 	if models.has("nohandstand"):
 		models.erase("nohandstand")
 		Figure3D.hand_stand = false
+	# (side: the camera off their left, three quarters round, to see a hand
+	# pass behind an apron or into a hip)
+	if models.has("side"):
+		models.erase("side")
+		view = Vector3(-3.0, 1.1, -2.9)
+		near = Vector3(-1.35, 0.95, -1.3)
+	# (noclear: hands not kept off their clothes, nor wrists turned in
+	# standing: as before Gary's "1 yes 2 yes 3 yes")
+	if models.has("noclear"):
+		models.erase("noclear")
+		Figure3D.hand_clear = false
+		Figure3D.stand_wrist = false
 	if models.is_empty():
 		models = Figure3D.ARM_EASE.keys()
 	_run.call_deferred(models)
@@ -63,23 +77,23 @@ func _run(models: Array) -> void:
 		for k in 20:
 			await get_tree().process_frame
 		var p0 := f.position
-		cam.global_position = p0 + Vector3(0.0, 1.1, -4.2)
+		cam.global_position = p0 + view
 		cam.look_at(p0 + Vector3(0, 0.95, 0), Vector3.UP)
 		await _shot("%s_stand_before" % m)
-		cam.global_position = p0 + Vector3(0.0, 0.95, -1.9)
+		cam.global_position = p0 + near
 		cam.look_at(p0 + Vector3(0, 0.88, 0), Vector3.UP)
 		await _shot("%s_stand_before_close" % m)
-		cam.global_position = p0 + Vector3(0.0, 1.1, -4.2)
+		cam.global_position = p0 + view
 		cam.look_at(p0 + Vector3(0, 0.95, 0), Vector3.UP)
 		Figure3D.arm_ease = true
 		Figure3D.hand_ease = true
 		for k in 20:
 			await get_tree().process_frame
 		await _shot("%s_stand_after" % m)
-		cam.global_position = p0 + Vector3(0.0, 0.95, -1.9)
+		cam.global_position = p0 + near
 		cam.look_at(p0 + Vector3(0, 0.88, 0), Vector3.UP)
 		await _shot("%s_stand_after_close" % m)
-		cam.global_position = p0 + Vector3(0.0, 1.1, -4.2)
+		cam.global_position = p0 + view
 		cam.look_at(p0 + Vector3(0, 0.95, 0), Vector3.UP)
 		Figure3D.arm_ease = false
 		Figure3D.hand_ease = false
@@ -96,7 +110,7 @@ func _run(models: Array) -> void:
 				t += dt
 				f.position.z -= 1.4 * dt
 			var p := f.position
-			cam.global_position = p + Vector3(0.0, 1.1, -4.2)
+			cam.global_position = p + view
 			cam.look_at(p + Vector3(0, 0.95, 0), Vector3.UP)
 			await _shot("%s_%s" % [m, st[1]])
 			Figure3D.arm_ease = true
