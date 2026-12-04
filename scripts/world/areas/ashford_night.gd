@@ -2132,8 +2132,8 @@ const COIN_H := 0.0055
 ## pushed to (across, to the page's end).
 const CROWNS_FROM := Vector3(-0.32, 0.805, -0.02)
 const CROWNS_PUSH := Vector3(0.15, 0.0, 0.0)
-const CROWNS_PAGE := Vector3(0.27, 0.807, 0.0)
-const CROWNS_SEAL := Vector3(0.3, 0.81, -0.07)
+const CROWNS_PAGE := Vector3(0.34, 0.807, 0.0)
+const CROWNS_SEAL := Vector3(0.38, 0.81, -0.05)
 ## Where the two stand (the memory's own frame), at the trestle's two ends,
 ## facing along it, and how far each bends over it to reach.
 const CROWNS_BRAM := Vector3(-0.74, 0.0, 0.06)
@@ -2144,7 +2144,7 @@ const CROWNS_BEND_AUREX := 0.95
 ## stacks as they're pushed, then along to the page as the seal's pressed;
 ## both heads well out of it. [camera from, to, looking from, to] each.
 const CROWNS_SHOT_STACKS := [Vector3(-0.22, 1.1, 0.55), Vector3(-0.12, 1.06, 0.5), Vector3(-0.25, 0.83, -0.02), Vector3(-0.15, 0.83, -0.02)]
-const CROWNS_SHOT_SEAL := [Vector3(0.2, 1.08, 0.5), Vector3(0.24, 1.04, 0.44), Vector3(0.27, 0.83, -0.05), Vector3(0.29, 0.83, -0.06)]
+const CROWNS_SHOT_SEAL := [Vector3(0.26, 1.08, 0.5), Vector3(0.3, 1.04, 0.44), Vector3(0.34, 0.83, -0.04), Vector3(0.36, 0.83, -0.05)]
 const CROWNS_LENS := 36.0
 
 static func _crowns_flash(w: World) -> void:
