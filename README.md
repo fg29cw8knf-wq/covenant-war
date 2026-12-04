@@ -18,6 +18,41 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## The critic's fourth review (4 December), and what was fixed straight away
+
+`docs/critic/reviews/2026-12-04.md`, on `/tmp/playtest/all3` (every part
+passed) and stills of everything its third review asked to see. All 28 of
+review 3's points went in. Its catches that were glitches in work Gary had
+already said yes to were fixed without asking:
+
+- **1** Her seal still burned Orlanthe out: the charge's glow at her hands at
+  a third (`SEAL_CHARGE_K`), its light 2.0 (`SEAL_FLASH`), the pillar behind
+  her narrower and dimmer with its own light held to 1.5 (`DuelField3D.pillar`
+  takes a `light` now).
+- **2** The pages read as notepaper in the wides: the leaf fainter, its runes
+  a gold-white light.
+- **3** The White Sky's knockouts threw white diamonds past the lens: in film
+  mode a Totem bursts as snow and fine light (`DuelField3D._snow_burst`). The
+  seam and dashes on the snow in the phone's view: the duel mat's edge cast a
+  shadow onto the snow 3 cm below it; it casts none now.
+- **8** The Great Lantern dark in the 3D after it's lit: its glass is lit
+  from within (`great_lantern_lit`, `LANTERN_GLASS_E`), and the flame's glow
+  in it brighter; its glass no longer shades the flame's own light.
+- **9** Black blobs over the green at dawn were the burnt roofs' smoke, dark
+  and unlit: pale thin wisps now; the char over the roofs darker from above.
+- **10** Red squares on the cellar wall were the stairs: reddish blocks
+  stepping up with nothing under them. Brown treads on two stringers now.
+- **18** Words on words: floaters near one another stack upward
+  (`DuelViews.float_text`); a Circle's rule and a god's word float up above
+  the field (`NOTE_ABOVE_Y`), not across a Totem's plate; a card shown big
+  moves clear of the rival's remark (`_clear_of_bark`).
+- **19** A rival's plate showed his god's face: the face slot is the
+  duellist's first letter ("The" skipped), the god's seal a small medallion
+  at its edge.
+- **20** The master scripts brought up to review 3's lines and the renames.
+
+Its other suggestions (4 to 7, 11 to 17, 21) and its question wait for Gary.
+
 ## Gary's glass Unspent Hour (3 December, 22:20)
 
 Gary's remake of the Unspent Hour as clear glass (`UnspentHour_Expanded.glb`,
