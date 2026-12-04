@@ -1521,7 +1521,10 @@ func _rule_old_hand(t: DuelTotem, att) -> void:
 		return
 	old_hand_stings += 1
 	_log("Old Hand: the blow reaches %s too." % players[t.owner].player_name, t.owner)
-	await _hit_life(t.owner, OLD_HAND, {"no_guard": true, "rule": "old_hand"})
+	await _fx("fx_rule", [bram, "old_hand"])
+	# ("spill": drawn as a blow going on from the Totem into the Life, as an
+	# overflow is)
+	await _hit_life(t.owner, OLD_HAND, {"no_guard": true, "spill": true, "rule": "old_hand"})
 
 
 ## Hold the Gate (Warden Hale, at Solhaven's Golden Gate): while one of his

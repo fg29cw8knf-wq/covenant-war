@@ -134,6 +134,8 @@ static func practice_duel_spec(mine: String) -> Dictionary:
 			"rival_kin": "Two of a kind, on my side. Watch what they do for each other.",
 			"rival_reaction": "Fire and water don't sit quietly together. Remember that.",
 			"rival_ward_springs": "I watched a Ward like that take a man's whole line, once. A pass above Glyphmere, snow to the knees. He never saw it. No. That's not a story for tonight. Again.",
+			# (4 December: the first time Old Hand reaches the player)
+			"rule": "Felt that? What lands on them lands on you. Guard what you can't afford to lose.",
 			"my_ascends": "I raised a Cinderpup once into something you'd not believe. Gave it to a girl in a town that was burning, so she'd have something to hold. Eat your bread.",
 		},
 		"title": "The shelter · Bram",
