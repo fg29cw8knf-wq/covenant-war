@@ -40,7 +40,7 @@ The Lantern Duel teaches only what's on the table that night. Everything else Br
 
 **Bram (the first card taken from your hand):** She's had a card off you. Don't sit on what you can play now.
 
-**Bram (the first time you could Ascend; the game fills in the cards):** That Blazehound is an Ascension: Cinderpup, grown up. Play it on your Cinderpup and it steps into the same slot, bigger, with everything it had. It costs Essence, so think about when.
+**Bram (the first time you could Ascend; the game fills in the cards; changed 4 December, the critic's fourth review, 13: two boxes):** That Blazehound's an Ascension: Cinderpup, grown up. Play it on your Cinderpup and it takes the same slot, bigger, keeping its wounds, its conditions and its place. / It costs Essence, so pick your moment. Grow a Totem that's half dead and it's still half dead.
 
 **Bram (the first time a Summon is in your hand; the game fills in the card and its cost):** That Pyraxis is a Summon. Not a Totem: a piece of something far bigger. It costs 7 Essence, does one great thing, and goes back where it came from. Save it for when it counts.
 

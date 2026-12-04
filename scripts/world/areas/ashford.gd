@@ -119,7 +119,7 @@ const LESSON := {
 			{"say": "Start with your Totem, always. It's what does the fighting.\n(Tap Brookfin.)", "do": "card:brookfin"},
 			{"say": "That's a card up close: its cost, what it is, what its moves do. Look at any card like that before you play it.", "focus": "detail"},
 			{"say": "(Tap the glowing space to call Brookfin into the Circle.)", "who": "", "do": "slot:1"},
-			{"say": "That cost one Essence. You get another every turn, and what you don't spend is gone, so spend it.", "focus": "essence"},
+			{"say": "That cost one Essence. You get one more every turn, and it fills fresh each time. No sense hoarding it.", "focus": "essence"},
 			{"say": "Nobody attacks on the first turn. A Totem that's just been called needs a moment to find its feet."},
 			{"say": "(Tap End Turn.)", "who": "", "do": "end"},
 		],
@@ -134,7 +134,7 @@ const LESSON := {
 			{"say": "(Tap End Turn.)", "who": "", "do": "end"},
 		],
 		[
-			{"say": "A Totem that's hurting, you finish. Leave it standing on ten Life and it still bites."},
+			{"say": "A Totem that's hurting, you finish. Leave it standing on ten and it still bites."},
 			{"say": "(Tap Brookfin, then Undertow, then the Cinderpup.)", "who": "", "do": "totem:brookfin"},
 			{"say": "(Tap Brookfin, then Undertow, then the Cinderpup.)", "who": "", "do": "move:1"},
 			{"say": "(Tap Brookfin, then Undertow, then the Cinderpup.)", "who": "", "do": "target:cinderpup"},

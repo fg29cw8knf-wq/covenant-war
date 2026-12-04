@@ -5,7 +5,7 @@ extends RefCounted
 ## from a low stone door in a bracken-covered rise. Inside, his old shelter:
 ## provisions, a pot he warms without a spark, the player's questions and how
 ## they take his answers, four card boxes out of his coat and one chosen (its
-## class: Mercenary, Scrivener, Ferryman or Unsworn), the Deck and the Codex
+## class: Mercenary, Scrivener, Ferryman or Mummer), the Deck and the Codex
 ## walked round, Bram's lesson duel by no fire at all, and the night. The
 ## morning after, out of the door and on through the trees.
 ##
@@ -23,9 +23,12 @@ const CLASS_LINES := {
 	"emberstorm": "Mercenary. Goes first and goes hardest, and it doesn't much care who's paying. I won a duke's bet with it once. I was sorry by morning.",
 	"ironstone": "Scrivener. Takes every blow, writes it down, and hands it back with interest. The one I'd pick, if I'm honest about myself.",
 	"tidegrove": "Ferryman. Patient. Carries you through anything, mending as it goes, and drowns whatever won't get out of the way.",
-	"veilwild": "Unsworn. Tricks and dreams and nothing anyone can pin down. It's won duels it had no business winning.",
+	# (4 December, the critic's fourth review, 14, Gary's yes: the fourth class
+	# a trade's name like the other three, the masked players of an English
+	# midwinter; "Unsworn" is the hero's title alone)
+	"veilwild": "Mummer. Tricks and dreams and nothing anyone can pin down. It's won duels it had no business winning.",
 }
-const CLASS_NAMES := {"emberstorm": "Mercenary", "ironstone": "Scrivener", "tidegrove": "Ferryman", "veilwild": "Unsworn"}
+const CLASS_NAMES := {"emberstorm": "Mercenary", "ironstone": "Scrivener", "tidegrove": "Ferryman", "veilwild": "Mummer"}
 
 
 static func village(w: World) -> ThornwoodSet:
@@ -487,7 +490,7 @@ static func night(w: World) -> void:
 	await Cine.say(w, "bram", "I wasn't always an innkeeper. There was a time I travelled the kingdoms and lived by my deck. I'm not proud of everything I did.")
 	await Cine.say(w, "bram", "The one I lent you for the Lantern Duel was only a start. Now you need a hand you can trust when I'm not there to tell you what to do.")
 	await Cine.say(w, "bram", "Choose one. I'll teach you what matters.")
-	w.hud.set_objective("Choose your starting class deck: Scrivener, Mercenary, Ferryman or Unsworn.")
+	w.hud.set_objective("Choose your starting class deck: Scrivener, Mercenary, Ferryman or Mummer.")
 	var deck := await _choose(w, boxes, ids, r.table)
 	w.hud.set_objective("")
 	A.call("_take_deck", deck)
@@ -499,7 +502,7 @@ static func night(w: World) -> void:
 	await Cine.say(w, "bram", "Not that one. These walls carry old Wards, enough to keep a practice hand from signalling beyond the hill.")
 	await Cine.say(w, "bram", "My warning on the green still stands: don't reveal your power to anyone hunting us. We practise with ordinary cards tonight.")
 	w.hud.set_objective("Begin Bram's sheltered practice duel.")
-	await Cine.say(w, "bram", "Corin taught you to swing. Tonight you learn to wait. Draw, and watch your Essence: it comes back with every turn, and what you spend carelessly isn't there when you need to defend yourself.")
+	await Cine.say(w, "bram", "Corin taught you to swing. Tonight you learn to wait. Essence you keep back on your turn is still there on theirs, to answer with.")
 	w.hud.set_objective("")
 	await lesson(w, r, boxes)
 	await after_lesson(w, r)
@@ -578,7 +581,9 @@ static func _choose(w: World, boxes: Array, ids: Array, tb: Dictionary) -> Strin
 		await Cine.say(w, "bram", String(CLASS_LINES.get(ids[i], "")))
 		if String(ids[i]) == "veilwild":
 			await Cine.wait(w, 0.6)
-			await Cine.say(w, "bram", "And yes. I know what that thing on the green called you. I named this deck forty years before it did.")
+			# (with the deck the Mummer now, the word is still his from before:
+			# he knew it long before the Herald said it)
+			await Cine.say(w, "bram", "And yes. I know what that thing on the green called you. I heard that word long before it did.")
 		Cine.move(w, row_cam, mid + Vector3(0, 0.05, -0.1), 0.5, 42.0)
 	picker.hide_deck()
 	picker.chosen = true
@@ -629,7 +634,7 @@ static func lesson(w: World, r: Dictionary, boxes: Array) -> void:
 		await Cine.say(w, "bram", "Not bad.")
 	else:
 		await Cine.say(w, "bram", "I said I'd teach you. I never said I'd be soft about it.")
-	await Cine.say(w, "bram", "Remember what each card is for. Essence keeps you moving. Totems hold the field. Rites change a moment. Wards punish an opening.")
+	await Cine.say(w, "bram", "Essence keeps you moving. Totems hold the field. Rites change a moment. Wards punish an opening. Remember what each is for.")
 	await Cine.say(w, "bram", "And power means very little if you don't know when to hold it back.")
 
 

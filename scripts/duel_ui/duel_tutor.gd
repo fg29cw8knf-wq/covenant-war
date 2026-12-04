@@ -209,7 +209,12 @@ func lesson(id: String, text, p_group: String, p_focus: String = "", _who: Strin
 			return
 		_lesson_turn = t
 	_now_later = false
-	var said: Array = (text as Array).duplicate() if text is Array else [first_time_line(id, String(text))]
+	var said: Array = (text as Array).duplicate() if text is Array else first_time_lines(id, String(text))
+	# (4 December, the critic's fourth review, 16: a card named by its name
+	# before the comma, "That Thalassa's a Demigod", not "That Thalassa, the
+	# Deep Mother's a Demigod", which reads as belonging to the Deep Mother)
+	for i in said.size():
+		said[i] = short_names(String(said[i]))
 	Game.learn(id, p_group, WHO, " ".join(PackedStringArray(said)))
 	await _rival_done()
 	for line in said:
@@ -237,19 +242,45 @@ const FIRST_TIME := {
 	"ward_spring": "There it goes. A Ward springs once and then it's spent: into the discard with it. Next time one's lying face down, think what it's waiting for, and don't give it that.",
 	# (3 December, the critic's third review, 22: one box)
 	"summon": "That was a Summon: a piece of something far bigger, called for one great blow, then gone. It costs a fortune in Essence. Save yours for when it counts.",
-	"ascend": "That %s is an Ascension: %s, grown up. Play it on your %s and it steps into the same slot, bigger, with everything it had: its wounds, its conditions, its place in the line. It costs Essence, so think about when: a grown Totem with half its Life is still half dead.",
+	# (4 December, the critic's fourth review, 13: two boxes, not 55 words in
+	# one, and no "half its Life": Life is the duellists')
+	"ascend": ["That %s's an Ascension: %s, grown up. Play it on your %s and it takes the same slot, bigger, keeping its wounds, its conditions and its place.",
+		"It costs Essence, so pick your moment. Grow a Totem that's half dead and it's still half dead."],
 }
 
 
-static func first_time_line(id: String, text: String) -> String:
+## The lines of a first-time memory: v3's (FIRST_TIME) where there are some,
+## with the cards from the Duel screen's own wording filled in.
+static func first_time_lines(id: String, text: String) -> Array:
 	match id:
 		"fate", "ward_mine", "ward_spring", "ward_set", "summon":
-			return FIRST_TIME[id]
+			return [FIRST_TIME[id]]
 		"ascend":
 			var m := RegEx.create_from_string("^That (.+) is an Ascension: (.+), grown up\\.").search(text)
 			if m != null:
-				return FIRST_TIME.ascend % [m.get_string(1), m.get_string(2), m.get_string(2)]
-	return text
+				var two: Array = FIRST_TIME.ascend
+				return [String(two[0]) % [m.get_string(1), m.get_string(2), m.get_string(2)], two[1]]
+	return [text]
+
+
+## Every card's full name that has a comma in it ("Thalassa, the Deep
+## Mother"), longest first, with its name before the comma.
+static var _comma_names: Array = []
+
+## `line` with every card named in it by its name before the comma.
+static func short_names(line: String) -> String:
+	if _comma_names.is_empty():
+		for id in DuelCards.CARDS:
+			var n := String((DuelCards.CARDS[id] as Dictionary).get("name", ""))
+			if n.contains(", "):
+				_comma_names.append(n)
+		_comma_names.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+		if _comma_names.is_empty():
+			_comma_names.append("")
+	for n: String in _comma_names:
+		if n != "" and line.contains(n):
+			line = line.replace(n, n.get_slice(", ", 0))
+	return line
 
 
 ## True while an instruction is waiting to be carried out.

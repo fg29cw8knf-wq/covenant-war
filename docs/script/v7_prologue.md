@@ -1460,7 +1460,7 @@ you for the Lantern Duel was only a start. Now you need a hand you can trust whe
 I'm not there to tell you what to do. Choose one. I'll teach you what matters."
 
 **[OBJECTIVE] (changed: four)** Choose your starting class deck – Scrivener,
-Mercenary, Ferryman or Unsworn. [GAME] (Tap a box to see it. Tap again to choose.)
+Mercenary, Ferryman or Mummer. [GAME] (Tap a box to see it. Tap again to choose.)
 
 **[BRAM] (new, Mercenary · Emberstorm):** "Mercenary. Goes first and goes hardest,
 and it doesn't much care who's paying. I won a duke's bet with it once. I was
@@ -1469,9 +1469,9 @@ sorry by morning."
 down, and hands it back with interest. The one I'd pick, if I'm honest about myself."
 **[BRAM] (new, Ferryman · Tidegrove):** "Ferryman. Patient. Carries you through
 anything, mending as it goes, and drowns whatever won't get out of the way."
-**[BRAM] (new, Unsworn · Veilwild):** "Unsworn. Tricks and dreams and nothing
+**[BRAM] (Mummer · Veilwild; changed 4 December, the critic's fourth review, 14):** "Mummer. Tricks and dreams and nothing
 anyone can pin down. It's won duels it had no business winning." _(beat)_ "And yes.
-I know what that thing on the green called you. I named this deck forty years before it did."
+I know what that thing on the green called you. I heard that word long before it did."
 **[BRAM] (when you choose):** "That one." _(He nods slowly.)_ "Yes. That suits you."
 
 [GAME] Deck and Codex open in the menu, and Bram walks the player round them, one
@@ -1504,9 +1504,8 @@ below is gated and plays the first time its moment comes, and is kept on How to 
 
 **Round 1 – The turn (changed)**
 _(The table becomes a practice duelling field.)_
-**[BRAM]:** "Corin taught you to swing. Tonight you learn to wait. Draw, and watch
-your Essence: it comes back with every turn, and what you spend carelessly isn't
-there when you need to defend yourself."
+**[BRAM] (changed 4 December, the critic's fourth review, 13):** "Corin taught you to swing. Tonight you learn to wait. Essence you
+keep back on your turn is still there on theirs, to answer with."
 [TUTORIAL] A Totem's stance: Strike, Guard or Rest. _(The turn's six parts are
 gone, 27 October, Gary: the turn is one whole turn again, as it used to be.
 Nothing teaches them; the Duel Lab can still turn them on.)_
@@ -1549,9 +1548,9 @@ your bread."
 _(Bram plays a short, controlled sequence: a Totem attack, a face-down Ward and a
 counterattack. The protagonist must decide whether to defend, cast a Rite or press
 the advantage.)_
-**[BRAM]:** "Remember what each card is for. Essence keeps you moving.
-Totems hold the field. Rites change a moment. Wards punish an opening. And power
-means very little if you don't know when to hold it back."
+**[BRAM] (changed 4 December, the critic's fourth review, 13):** "Essence keeps you moving. Totems hold the field.
+Rites change a moment. Wards punish an opening. Remember what each is for."
+**[BRAM]:** "And power means very little if you don't know when to hold it back."
 **[BRAM] (new, if you win):** "Hm." _(He studies the cards a while.)_ "Not bad."
 **[BRAM] (new, if you lose):** "I said I'd teach you. I never said I'd be soft about it."
 
@@ -1729,8 +1728,8 @@ coat full of ash-smelling gold; paid Aurex Sterne four thousand crowns that same
 week for the inn outright (the only roof Ironvault doesn't own), cut the tunnel and
 its twenty-two Ward marks that year, and built the Thornwood shelter. Taught the
 boy to duel in the cellar with half-spent Sparks and his own hand over the boy's:
-the rules, never the deep draw. "Forty years before" the Herald: he named the
-Unsworn deck in the life he won't talk about.
+the rules, never the deep draw. "Long before" the Herald: he knew the word
+Unsworn from the life he won't talk about (his deck, the Mummer).
 
 **Corin's road.** The clerkship is for his mam's note, not for the warm rooms. He
 gave the protagonist the best button off his coat. When he comes back bound to
