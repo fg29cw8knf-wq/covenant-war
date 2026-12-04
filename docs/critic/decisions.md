@@ -160,6 +160,10 @@ game and the script, and the line here can go.
 
 ## Waiting on Gary
 
+- The glass Unspent Hour's sand (3 Dec 2026, night): Gary's pictures show it
+  falling into the lower bulb; its lore says it runs the wrong way, so the
+  game keeps it rising until he says.
+
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
 - The attic waking's length (8.7 s before he starts to get up).
 - The hooded figure's god's name; whether Solmaris knows.
