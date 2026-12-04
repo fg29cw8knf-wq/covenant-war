@@ -1129,6 +1129,22 @@ func _load_model(s: Slot, id: String) -> void:
 		spectral(inst)
 
 
+## A Totem bursting in the White Sky's snow (_knockout, film mode): powder
+## thrown out and settling, and fine slivers of light.
+func _snow_burst(centre: Vector3, half: Vector3, tint: Color, spd: float) -> void:
+	var r := maxf(half.x, maxf(half.y, half.z))
+	var k := DuelField3D.fx_scale()
+	DuelStrikeFX.emit(self, centre, {"amount": int(70 * k), "life": 1.6 / maxf(0.5, spd), "explode": 0.9, "speed": [1.0, 3.2],
+		"shape": "sphere", "radius": r, "dir": Vector3.UP, "spread": 80.0, "gravity": Vector3(0, -1.4, 0), "damp": [1.2, 2.0],
+		"tex": "glow", "blend": "mix", "size": 0.5, "grow": "swell", "cols": [Color(0.92, 0.95, 1.0, 0.55), Color(0.85, 0.9, 1.0, 0.0)]})
+	DuelStrikeFX.emit(self, centre, {"amount": int(36 * k), "life": 0.9 / maxf(0.5, spd), "explode": 0.95, "speed": [3.0, 7.0],
+		"shape": "sphere", "radius": r * 0.6, "dir": Vector3.UP, "spread": 90.0, "gravity": Vector3(0, -3.0, 0),
+		"mode": "streak", "quad": Vector2(0.03, 0.45), "cols": [Color(1, 1, 1, 0.9), Color(tint, 0.3)]})
+	DuelStrikeFX.emit(self, centre, {"amount": int(40 * k), "life": 1.3, "explode": 0.6, "speed": [0.2, 0.8], "shape": "sphere",
+		"radius": r, "dir": Vector3.UP, "spread": 60.0, "gravity": Vector3(0, 0.4, 0), "tex": "star", "size": 0.14,
+		"cols": [Color.WHITE, tint]})
+
+
 # ============================================================ film mode ===
 # The Night of the White Sky (3 November, Gary): Bram's duel twenty years
 # ago, played by the real duel on this field and filmed (WhiteSky): no HUD,
@@ -4847,7 +4863,14 @@ func crystal_death(side: int, slot: int, el: String, spd: float = 1.0, cue := Ca
 	DuelCracks.split(s, DuelFX.light(el), spd)
 	var centre := foot + Vector3(0, hover + s.creature_h * 0.48, 0)
 	var half := Vector3(s.creature_h * 0.3, s.creature_h * 0.36, s.creature_h * 0.26)
-	DuelCrystal.shatter(self, centre, half, tint, gem, spd)
+	if spectral_side >= 0:
+		# (4 December, the critic's fourth review, 3: in the White Sky's film
+		# the knockout's white diamonds read as placeholder solids flying past
+		# the lens. Out in the snow a Totem bursts as snow and thin light: a
+		# soft cloud of powder and a scatter of fine slivers of light)
+		_snow_burst(centre, half, tint, spd)
+	else:
+		DuelCrystal.shatter(self, centre, half, tint, gem, spd)
 	flash_sprite(centre, tint, 2.4, 0.35)
 	flash_light(centre, tint, 7.0, 0.5 / spd, 7.0)
 	floor_wave(foot, tint, 3.6, 0.6)

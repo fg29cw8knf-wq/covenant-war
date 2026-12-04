@@ -39,6 +39,12 @@ const GREAT_LANTERN_CANDLE := 3.4      # the candle flame's height in the model,
 var great_lantern_top := Vector3.ZERO
 var great_lantern_light: OmniLight3D
 var great_lantern_glow: MeshInstance3D
+## The Great Lantern's glass, lit from within once it's lit (4 December, the
+## critic's fourth review, 8: "the Great Lantern on its post, the one the
+## film just showed ablaze, is a dark blue box with a speck of light inside").
+var great_lantern_glass: Array = []
+const LANTERN_GLASS_E := 2.2
+const LANTERN_GLOW_LIT := 1.6
 var festival_light: OmniLight3D
 ## Tam's chore: the cider barrel by the hay cart, and where it goes at Tilly's stall.
 var tam_barrel: Node3D
@@ -1065,6 +1071,20 @@ func build_green() -> void:
 		gr.add_child(inst)
 		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			# (its glass panes, kept to be lit from within at midnight:
+			# great_lantern_lit)
+			if mi.mesh == null:
+				continue
+			for si in mi.mesh.get_surface_count():
+				var gm := mi.get_active_material(si)
+				if gm is BaseMaterial3D and String(gm.resource_name).to_lower().contains("glass"):
+					var own := (gm as BaseMaterial3D).duplicate() as BaseMaterial3D
+					mi.set_surface_override_material(si, own)
+					great_lantern_glass.append(own)
+					# (the glass doesn't stop the flame's light: from inside
+					# a shut box of shadow-casting glass, none of it got out
+					# onto the lantern itself)
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		solid_round(lp, 0.62 * GREAT_LANTERN_SCALE)
 		footprints.append([Vector2(lp.x, lp.z), 0.75 * GREAT_LANTERN_SCALE])
 		top = lp + Vector3(0, GREAT_LANTERN_CANDLE * GREAT_LANTERN_SCALE, 0)
@@ -1368,6 +1388,21 @@ func dust_puff(at: Vector3) -> void:
 	p.emitting = true
 	get_tree().create_timer(2.0, false).timeout.connect(p.queue_free)
 
+## Its glass glowing with the flame inside it, over `secs` (0: at once),
+## and the flame's own glow in it brighter.
+func great_lantern_lit(secs := 0.0) -> void:
+	for m: BaseMaterial3D in great_lantern_glass:
+		m.emission_enabled = true
+		m.emission = Color(1.0, 0.62, 0.26)
+		if secs <= 0.0:
+			m.emission_energy_multiplier = LANTERN_GLASS_E
+		else:
+			m.emission_energy_multiplier = 0.0
+			create_tween().tween_property(m, "emission_energy_multiplier", LANTERN_GLASS_E, secs).set_trans(Tween.TRANS_SINE)
+	if great_lantern_glow != null:
+		great_lantern_glow.set_instance_shader_parameter("intensity", LANTERN_GLOW_LIT)
+
+
 ## Lights the Great Lantern at midnight: the flame catches, flares, and settles.
 func light_great_lantern() -> void:
 	if great_lantern_light == null:
@@ -1384,6 +1419,7 @@ func light_great_lantern() -> void:
 	tw.tween_property(gl, "light_energy", 6.0, 1.4).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(great_lantern_glow, "scale", Vector3.ONE * 1.6, 1.4).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(festival_light, "light_energy", 1.2, 1.4)
+	great_lantern_lit(0.4)
 	tw.chain().tween_callback(func() -> void: flicker_lights.append([gl, 7.0]))
 	# a burst of sparks out of the lantern
 	var p := GPUParticles3D.new()
@@ -3011,7 +3047,9 @@ void fragment() {
 	float k = smoothstep(eave - 0.15, eave + 0.35, wy);
 	float n = fract(sin(dot(floor(wy * 9.0) + FRAGCOORD.xy * 0.013, vec2(12.9898, 78.233))) * 43758.5453);
 	ALBEDO = mix(vec3(0.035, 0.028, 0.024), vec3(0.09, 0.06, 0.045), n * 0.5);
-	ALPHA = k * (0.78 + 0.12 * n);
+	// (4 December, the critic's fourth review, 9: from above in the dawn light
+	// the roofs showed through at a fifth and read grey, not burnt)
+	ALPHA = k * (0.93 + 0.05 * n);
 }
 """
 var charred := false
@@ -3062,10 +3100,13 @@ func smoke_wisp(at: Vector3) -> void:
 	var sct := CurveTexture.new()
 	sct.curve = sc
 	pm.scale_curve = sct
+	# (4 December, the critic's fourth review, 9: dark grey and unlit, against
+	# the dawn sky the puffs read as black blobs over the green. Pale now, and
+	# thinner, a wisp that greys as it rises and goes)
 	var g := Gradient.new()
-	g.set_color(0, Color(0.32, 0.3, 0.3, 0.0))
-	g.add_point(0.15, Color(0.32, 0.3, 0.3, 0.32))
-	g.set_color(1, Color(0.45, 0.44, 0.44, 0.0))
+	g.set_color(0, Color(0.6, 0.58, 0.56, 0.0))
+	g.add_point(0.15, Color(0.6, 0.58, 0.56, 0.2))
+	g.set_color(1, Color(0.78, 0.77, 0.76, 0.0))
 	var gt := GradientTexture1D.new()
 	gt.gradient = g
 	pm.color_ramp = gt

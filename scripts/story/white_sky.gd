@@ -2661,13 +2661,19 @@ func _dress_duel(f: DuelField3D) -> void:
 	_duel_ground.set_shader_parameter("tone", DUEL_SNOW_TONE)
 	_duel_ground.set_shader_parameter("relief", DUEL_SNOW_RELIEF)   # (the light lies low across it: much more, and it reads as water)
 	f._mat.material_override = _duel_ground
+	# (4 December, the critic's fourth review, 3: "the seam and dashes in the
+	# phone's board view". The duel's mat, a flat square 16 m across, lay 3 cm
+	# over the snow it's laid on, which is flat for 11 m round the Circle, so
+	# its edge ran across the snow as a line, dashed by its own shadow. The
+	# snow alone now, at the mat's height.)
+	f._mat.visible = false
 	for c in f.world.get_children():
 		if c is MeshInstance3D and c != f._mat and (c as MeshInstance3D).mesh is PlaneMesh and absf((c as Node3D).position.y + 0.03) < 0.001:
 			(c as MeshInstance3D).visible = false
 	var g := MeshInstance3D.new()
 	g.mesh = ShardSet.ground_mesh(Vector3.ZERO, 190.0, 150 if quality >= 1 else 96, 0.8, duel_height)
 	g.material_override = _duel_ground
-	g.position.y = -0.03
+	g.position.y = 0.0
 	# (30 November: the snow throws no shade of its own. The duel's light is
 	# low behind the pack, and the ridge behind it (duel_ridge) laid its
 	# whole face towards the Circle in a black pool of its own shadow; its
@@ -4477,6 +4483,10 @@ const SEAL_TEX := "page_seal"
 ## How strong the seal's rings show (were 0.85 and 0.8).
 const SEAL_GREAT_A := 0.5
 const SEAL_SMALL_A := 0.45
+## (the critic's fourth review, 1) the charge's glow at her hands, and the
+## light from them (were full, and 5.0)
+const SEAL_CHARGE_K := 0.35
+const SEAL_FLASH := 2.0
 
 func _seal_ring(f: DuelField3D, at: Vector3, axis: Vector3, col: Color, r0: float, r1: float, secs: float) -> void:
 	var r := DuelStrikeFX.ring_mesh(col, 1.0, SEAL_LINE / maxf(r1, 0.1))
@@ -4631,10 +4641,17 @@ func _orlanthe_casts(f: DuelField3D, wide: Array = []) -> void:
 	# the glyph on the snow, out to the width of the Circle
 	DuelStrikeFX.cast_sigil(f, feet + Vector3(0, 0.05, 0), PAGE_PAPER, 9.5, FIN_CHARGE + 0.9)
 	var ch := DuelStrikeFX.charge(f, {"col": PAGE_LIGHT, "hot": PAGE_PAPER}, hands.call(), feet, FIN_CHARGE)
+	# (4 December, the critic's fourth review, 1: her seal still burned her
+	# out, her hood, book and hand lost in one white blaze. The charge's glow
+	# at her hands (drawn over everything, added on) and the light from them
+	# held down, so she's seen through it while the runes turn round her)
+	if ch != null and ch.glow != null and ch.glow.material_override is StandardMaterial3D:
+		var gm := ch.glow.material_override as StandardMaterial3D
+		gm.albedo_color = Color(gm.albedo_color.r * SEAL_CHARGE_K, gm.albedo_color.g * SEAL_CHARGE_K, gm.albedo_color.b * SEAL_CHARGE_K, gm.albedo_color.a)
 	# (light drawn down out of the sky behind her, through the middle of
 	# her seal: behind her, so it's round her and not across her hood)
 	f.pillar(feet - facing * 1.25, PAGE_LIGHT, 30.0, 0.9, FIN_CHARGE + 0.2)
-	f.flash_light(hands.call(), PAGE_PAPER, 5.0, FIN_CHARGE, 9.0)
+	f.flash_light(hands.call(), PAGE_PAPER, SEAL_FLASH, FIN_CHARGE, 9.0)
 	var release := 0.25
 	if anim != null and anim.has_animation("seal_cast"):
 		release = anim.get_animation("seal_cast").length * 0.45
@@ -14812,12 +14829,15 @@ void fragment() {
 	// and breathing on its own clock, each page out of step with the next
 	vec3 w = NODE_POSITION_WORLD;
 	float breath = 0.5 + 0.5 * sin(TIME * 1.9 + w.x * 3.1 + w.y * 1.7 + w.z * 2.3 + UV.y * 2.5);
-	float writ = p.g * facing * mix(0.25, 1.0, breath);
-	vec3 lit = col.rgb * mix(0.75, 1.1, p.r);
-	vec3 c = mix(lit, ink.rgb * 2.6, writ);
+	float writ = p.g * facing * mix(0.35, 1.0, breath);
+	// (4 December, the critic's fourth review, 2: far off, the pages read as
+	// notepaper, dark ink on cream. The leaf fainter now and its runes a
+	// gold-white light, so small and far away they read as light)
+	vec3 lit = col.rgb * mix(0.55, 0.85, p.r);
+	vec3 c = mix(lit, mix(ink.rgb, vec3(1.0), 0.45) * 2.8, writ);
 	ALBEDO = c * glow;
 	// (a little see-through: the sky shows through the leaf; its writing less so)
-	ALPHA = clamp(p.a * mix(0.12, 0.46, facing) + p.a * writ * 0.5, 0.0, 0.9);
+	ALPHA = clamp(p.a * mix(0.1, 0.36, facing) + p.a * writ * 0.6, 0.0, 0.9);
 }
 """
 

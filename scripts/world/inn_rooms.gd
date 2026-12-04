@@ -200,8 +200,20 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 		b3.position = p + Vector3(0, AshfordVillage.BARREL_HALF, 0)
 		root.add_child(b3)
 	# the stairs up the east side to the door, and smoke under it
+	# (4 December, the critic's fourth review, 10: "red square blocks at the
+	# top left of the wall": eight blocks of reddish wood stepping up into the
+	# dark with nothing under them, which from across the room read as squares
+	# hung on the wall. Old brown treads now, on two stringers running up
+	# either side of them to the floor.)
+	var stair_wood := v.shader_mat("wood", {"grain_axis": Vector3(1, 0, 0), "wood_a": Color(0.25, 0.18, 0.12), "wood_b": Color(0.15, 0.11, 0.07)})
 	for k in 8:
-		v.box(root, Vector3(1.1, 0.3, 0.32), Vector3(W * 0.5 - 0.6, 0.15 + k * 0.3, 1.9 - k * 0.32), v.mats.wood_h)
+		v.box(root, Vector3(1.1, 0.3, 0.32), Vector3(W * 0.5 - 0.6, 0.15 + k * 0.3, 1.9 - k * 0.32), stair_wood)
+	var run_z := 8 * 0.32
+	var rise := 8 * 0.3
+	var slope := atan2(rise, run_z)
+	var len_s := sqrt(run_z * run_z + rise * rise) + 0.2
+	for sx in [-1.0, 1.0]:
+		v.box(root, Vector3(0.07, 0.3, len_s), Vector3(W * 0.5 - 0.6 + sx * 0.585, rise * 0.5 - 0.05, 2.06 - run_z * 0.5), v.mats.beam, Vector3(slope, 0, 0))
 	var door_at := Vector3(W * 0.5 - 0.6, 2.25, -0.75)
 	v.box(root, Vector3(1.0, 1.6, 0.1), door_at + Vector3(0, 0.6, -0.3), v.mats.door_natural)
 	var glow := OmniLight3D.new()

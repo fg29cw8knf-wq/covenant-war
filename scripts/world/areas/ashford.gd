@@ -2846,6 +2846,7 @@ static func _at_the_lanterns(w: World) -> void:
 		if v.festival_light != null:
 			v.festival_light.light_energy = 1.2
 		v.flicker_lights.append([v.great_lantern_light, 7.0])
+		v.great_lantern_lit()
 	Cine.place(w, "player", MID["player"], Cine.body(w, "corin").global_position)
 	var dance := _dance_spot()
 	Cine.place(w, "tam", dance[0], dance[1])

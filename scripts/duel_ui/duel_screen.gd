@@ -21,6 +21,9 @@ var _held_start := false
 const DESIGN := Vector2(1920, 1080)
 const SLOT_SIZE := Vector2(340, 330)
 const FIELD_CX := 1000.0
+## Where a rule's note or a god's word floats up from: above the field,
+## under the rival's hand (the effects layer's units)
+const NOTE_ABOVE_Y := 205.0
 ## Slot centres. The rival's row is further away: closer together and smaller.
 const MY_X := [610.0, 1000.0, 1390.0]
 const RIVAL_X := [672.0, 1000.0, 1328.0]
@@ -3545,7 +3548,7 @@ func fx_grace(pi: int, card: DuelCard, g: int) -> void:
 	else:
 		what = "cost %d %s" % [DuelSynergy.GRACE_COST, "less" if g > 0 else "more"]
 	var gline := "%s by %s: %s" % ["Graced" if g > 0 else "Shunned", DuelSynergy.god_name(god), what]
-	DuelViews.float_text(fx_layer, Vector2(FIELD_CX, 430), gline, Color("ffe9a8") if g > 0 else Color("a87bd8"), 30, DuelReading.secs(1.6, gline))
+	DuelViews.float_text(fx_layer, Vector2(FIELD_CX, NOTE_ABOVE_Y), gline, Color("ffe9a8") if g > 0 else Color("a87bd8"), 30, DuelReading.secs(1.6, gline))
 	story_bark(("my_" if pi == me else "rival_") + ("graced" if g > 0 else "shunned"))
 	var id := "graced" if g > 0 else "shunned"
 	var line := _grace_line(pi, card.id, g)
@@ -3628,7 +3631,10 @@ func fx_arena_rule(pi: int, rule: String, text: String) -> void:
 	var col: Color = ARENA_MOTES.get(rule, UITheme.GOLD)
 	if field != null:
 		field.floor_wave(Vector3(0, 0.05, 0), col, 6.0, 0.6)
-	DuelViews.float_text(fx_layer, Vector2(FIELD_CX, 420), "%s: %s" % [rule.capitalize(), text], col, 28, DuelReading.secs(1.4, rule + " " + text))
+	# (4 December, the critic's fourth review, 18: across the field's middle it
+	# ran over a Totem's name and number; above the field, under the rival's
+	# hand, it's clear of them)
+	DuelViews.float_text(fx_layer, Vector2(FIELD_CX, NOTE_ABOVE_Y), "%s: %s" % [rule.capitalize(), text], col, 28, DuelReading.secs(1.4, rule + " " + text))
 	if tutor != null:
 		await tutor.lesson("arena_rule", "Every Circle has a rule of its own, all duel long, for both of you. It's written in the corner under the turn. Ashford's green has none: that's why we learn there.", "The Circle", "")
 	await pause(0.45)
@@ -5960,6 +5966,13 @@ func _show_bark(line: String) -> void:
 	at.x = clampf(at.x, sr.position.x + 8.0, maxf(sr.position.x + 8.0, sr.end.x - bs.x - 8.0))
 	at.y = clampf(at.y, sr.position.y + 8.0, maxf(sr.position.y + 8.0, sr.end.y - bs.y - 8.0))
 	_bark_box.position = at
+	# (and a card shown big just now moves on past it: the critic's fourth
+	# review, 18)
+	for c in fx_layer.get_children():
+		if c is BigCard and is_instance_valid(c):
+			var nx := _clear_of_bark((c as Control).position.x, (c as Control).size, true)
+			if nx != (c as Control).position.x:
+				create_tween().tween_property(c, "position:x", nx, 0.2)
 	var tw := _bark_box.create_tween()
 	_bark_tw = tw
 	_bark_need = DuelReading.secs(2.0, line)   # (29 October: long enough to read)
@@ -6005,6 +6018,7 @@ func _show_card_big(id: String, tag: String, col: Color, hold: float, from := Ve
 	cv.tag_col = col
 	cv.size = Vector2(300, 420)
 	var home := Vector2(FIELD_CX - 150, 170)
+	home.x = _clear_of_bark(home.x, cv.size)
 	cv.pivot_offset = cv.size * 0.5
 	fx_layer.add_child(cv)
 	if from.x >= 0.0:
@@ -6032,6 +6046,24 @@ func _show_card_big(id: String, tag: String, col: Color, hold: float, from := Ve
 	tw2.chain().tween_callback(cv.queue_free)
 	await pause(0.1)
 	return c
+
+
+## (4 December, the critic's fourth review, 18: the rival's remark box lay
+## over the title of the card shown big.) Where a card shown big at `x`
+## (the effects layer's own units) goes so it's clear of a remark that's up:
+## on past the box's right edge if they'd meet.
+func _clear_of_bark(x: float, sz: Vector2, coming := false) -> float:
+	if _bark_box == null or not _bark_box.visible or (_bark_box.modulate.a < 0.05 and not coming):
+		return x
+	var inv := fx_layer.get_global_transform().affine_inverse()
+	var bl := inv * _bark_box.global_position
+	var br := inv * (_bark_box.global_position + _bark_box.size * _bark_box.scale)
+	var top := 170.0
+	if br.y < top or bl.y > top + sz.y:
+		return x
+	if x < br.x + 16.0 and x + sz.x > bl.x:
+		return br.x + 16.0
+	return x
 
 
 ## A card flying across the field, shrinking as it goes (to a slot or a Ward zone).

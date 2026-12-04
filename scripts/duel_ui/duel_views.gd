@@ -682,12 +682,21 @@ class PlayerPanel:
 				var a0 := _t * 1.6 + i * TAU / 3.0
 				draw_arc(pc, pr + 8, a0, a0 + 1.2, 24, Color(edge, 0.9), 4.0, true)
 		var patron := player.patron()
-		if patron == "" or not DuelArt.god_medallion(self, pc, pr, patron, UITheme.GOLD):
-			draw_circle(pc, pr, Color("141a30"))
-			if patron != "":
-				CardFace.orb(self, pc, pr * 0.7, Lore.GODS[patron].element)
-			else:
-				Glyphs.draw(self, "crown_sigil", pc, pr * 0.55, UITheme.TEXT_DIM)
+		# (4 December, the critic's fourth review, 19: "a rival's plate shows
+		# the rival". The god's seal filled the face slot, so the Sergeant's
+		# plate showed Solmaris's face over his name. The slot is the
+		# duellist's: their name's first letter, until each has a portrait;
+		# the god's seal is a small medallion at its edge, as a coin is worn.)
+		draw_circle(pc, pr, Color("141a30"))
+		var fnt0 := CardFace.font("display_bold")
+		var pn := String(player.player_name).strip_edges()
+		if pn.to_lower().begins_with("the "):
+			pn = pn.substr(4).strip_edges()   # (The Sergeant: S)
+		var initial := pn.left(1).to_upper()
+		if initial != "":
+			CardFace.text_in(self, fnt0, Rect2(pc - Vector2(pr, pr * 0.62), Vector2(pr * 2.0, pr * 1.24)), initial, int(pr * 1.05), Color(UITheme.GOLD, 0.9), HORIZONTAL_ALIGNMENT_CENTER, 4)
+		else:
+			Glyphs.draw(self, "crown_sigil", pc, pr * 0.55, UITheme.TEXT_DIM)
 		draw_arc(pc, pr + 3, 0, TAU, 64, UITheme.GOLD, 4.0, true)
 		# Favour (Phase D): a ring round the god's seal that fills, bright when full
 		var fcol: Color = DuelFX.light(Lore.GODS[patron].element) if patron != "" and Lore.GODS.has(patron) else UITheme.GOLD
@@ -700,6 +709,15 @@ class PlayerPanel:
 			draw_arc(pc, pr + 11, -PI / 2.0, -PI / 2.0 + TAU * ff, 48, Color(fcol, 0.9), 5.0, true)
 		else:
 			draw_arc(pc, pr + 11, 0, TAU, 64, Color(UITheme.GOLD_DIM, 0.35), 1.5, true)
+		# (the god's seal as a medallion at the face's edge, over the ring)
+		if patron != "":
+			var bc := pc + Vector2(pr * 0.74, pr * 0.74)
+			var br := pr * 0.38
+			draw_circle(bc, br + 4, Color(0.02, 0.02, 0.04, 0.95))
+			if not DuelArt.god_medallion(self, bc, br, patron, UITheme.GOLD):
+				draw_circle(bc, br, Color("141a30"))
+				CardFace.orb(self, bc, br * 0.7, Lore.GODS[patron].element)
+			draw_arc(bc, br + 1.5, 0, TAU, 32, UITheme.GOLD, 2.0, true)
 		# an Oath (Phase D): a ribbon across the foot of the seal
 		if player.oath_state != "":
 			var words := {"swift": "SWIFT END", "faith": "FAITHFUL", "unbowed": "UNBOWED"}
@@ -1495,11 +1513,29 @@ class Dialog:
 
 
 # ================================================================ Floaters ===
+## (4 December, the critic's fourth review, 18: "words never on words". Four
+## floaters landing on one Totem together all printed in one place, and none
+## could be read. A floater started near another that's still rising starts
+## a line above it, so they stack upward, one under the next.)
+const FLOAT_NEAR := 150.0
+const FLOAT_STACK_SECS := 0.7
+
 static func float_text(parent: Control, pos: Vector2, text: String, col: Color, size: int = 56, dur: float = 1.0) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var live: Array = []
+	for f in parent.get_meta("_floaters", []):
+		if is_instance_valid(f[0]) and now - float(f[1]) < FLOAT_STACK_SECS:
+			live.append(f)
+	var above := 0.0
+	for f in live:
+		if (f[2] as Vector2).distance_to(pos) < FLOAT_NEAR:
+			above = maxf(above, float(f[3]) + float(f[4]) * 0.95)
 	var l := UITheme.label(text, size, col, "display_bold", 10)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size = Vector2(400, size + 20)
-	l.position = pos - Vector2(200, size * 0.6)
+	l.position = pos - Vector2(200, size * 0.6 + above)
+	live.append([l, now, pos, above, float(size)])
+	parent.set_meta("_floaters", live)
 	l.pivot_offset = l.size * 0.5
 	l.scale = Vector2(0.6, 0.6)
 	parent.add_child(l)
