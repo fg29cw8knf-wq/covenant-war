@@ -5925,6 +5925,17 @@ func _bark_lines() -> Dictionary:
 ## fx_rule: a free Rite under licence, Fen's Patter, Pip scrapping, the
 ## Captain's discipline): the rival's line for it, once ("rule" in bark_on).
 func fx_rule(pi: int, _rule_id: String) -> void:
+	# (4 December, the critic's fourth review, 17) a duel's clock sounding,
+	# both sides': its name and what it does now, above the field, its sound,
+	# and the rival's "clock" remark the first time
+	if _rule_id == "clock" and game != null:
+		var c: Dictionary = game.story_rules.get("clock", {})
+		var line := "%s: every blow +%d" % [String(c.get("name", "The clock")), game.clock_bonus()]
+		sfx.play(String(c.get("sound", "turn_rival")))
+		DuelViews.float_text(fx_layer, Vector2(FIELD_CX, NOTE_ABOVE_Y), line, Color("ffd890"), 30, DuelReading.secs(1.6, line))
+		if game.clock_rings() == 1:
+			story_bark("clock")
+		return
 	if pi == rival:
 		story_bark("rule")
 

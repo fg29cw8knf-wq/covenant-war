@@ -45,6 +45,54 @@ Gary had already said yes to, fixed without asking:
 
 Its 13 suggestions and three questions wait for Gary.
 
+## Gary's "put 17 in" (4 December, 16:36)
+
+Review 4's 17, turned down this morning, now in: the longer story duels
+tuned by the long tail, against each of the four starting decks, and a
+clock for each from its own story. It also answers the fifth review's
+biggest finding (its 11: "the deck chosen in the shelter decides the side
+stories"), by setting each duel's Life by the player's starting deck. The
+band for the sworn side duels is still its question 1; they're held in the
+optional duels' (40 to 60% for a player, the test's 35 to 55).
+
+- **The clocks** (`DuelGame.clock_bonus`, `clock_rings`, `_clock_turn`;
+  story_rules `clock` = {from, step, name, sound}; the screen floats
+  "<name>: every blow +N" over the field with its sound, and the rival's
+  `clock` remark the first time it sounds): from the turn given, as each
+  round begins, it sounds, and every Totem on both sides hits 10 harder for
+  each time it has. Wren: **Lanterns**, the Watch coming down the alley
+  (14th turn); the Sergeant: **High Water** under the dyers' bridge (14th);
+  Fen: the Watch's **Whistles** (14th); Pip: **the Soup Bell** (14th); the
+  Captain: **Noon**, the yard's bell (12th). Each one's words go on the end
+  of its rule's (`SolhavenSide._rule`, `_story_rules`, `CLOCKS`;
+  `Duels.WREN_CLOCK`), and its remark is in the master scripts. Bram's
+  lesson has none: Old Hand ends it in time on its own.
+- **Life by starting deck** (`SolhavenSide.BY_DECK`, `lives_for`;
+  `Duels.WREN_LIVES`): [the player's, the rival's], read from `Game.starter`.
+- **`tests/tail_sim`** (new) measures it: each duel set up as the screen
+  sets it up, against each starting deck, with the win rate, the turns'
+  middle, ninth in ten and longest, and how many run past 25. `grid=` tries
+  Life pairs in one go; `life=`, `lives=`, `diff=`, `noclock` too.
+
+  Now, 200 games a deck, a new player's plain play (Mercenary, Ferryman,
+  Scrivener, Mummer):
+
+  | Duel | Wins by deck | Middle | Nine in ten by | Past 25 |
+  |---|---|---|---|---|
+  | Wren | 66, 65, 71, 67% | 14 to 17 | 22 | 1% or less |
+  | The Sergeant | 44, 40, 49, 40% | 16 to 18 | 24 | 0 to 6% |
+  | Fen | 45, 47, 49, 45% | 13 to 18 | 22 | 1% or less |
+  | Pip | 45, 49, 48, 48% | 15 to 19 | 23 | 1% or less |
+  | The Captain | 42, 47, 43, 39% | 14 to 17 | 24 | 0 to 5% |
+
+  Before: Wren 56 to 87% by deck; the Captain 26 to 53%, Fen 25 to 62%, Pip
+  26 to 59%; one Sergeant's duel in six past 25 turns, the Captain's up to
+  48 turns.
+- **Tests**: `story_rules_test` checks the clock (nothing before its turn,
+  10 more a round, both sides) and plays 120 whole duels under Discipline
+  with Noon; `side_quests_test` checks each wager's duel has its rule and its
+  clock.
+
 ## The cellar finished: the rest of the critic's fourth review, 10 (4 December, afternoon)
 
 Gary, in a second session (10:20): "apply all the points the critics

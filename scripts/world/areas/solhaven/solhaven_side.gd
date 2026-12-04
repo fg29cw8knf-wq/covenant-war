@@ -34,22 +34,52 @@ const RULES := {
 	"discipline": ["Discipline", "The Captain's Totems can't be Burned, Poisoned or Frozen. She plays by the book because the book is all she has."],
 }
 
+## (4 December, the critic's fourth review, 17: "tune by the long tail, not
+## the middle... a clock that belongs to its story") Each wager's clock
+## (DuelGame.clock_bonus): from turn `from`, as each round begins, it sounds,
+## and every Totem on both sides hits `step` harder for each time it has.
+## Its words go on the end of the rule's. The Captain's is the critic's own:
+## Noon, the yard's bell. tests/tail_sim measures them.
+const CLOCKS := {
+	"hale": {"name": "Noon", "from": 12, "step": 10, "sound": "bell_toll",
+		"text": "Noon: from the twelfth turn the yard's bell rings each round, and every Totem hits 10 harder for each ring."},
+	"mercy": {"name": "High Water", "from": 14, "step": 10, "sound": "step_water_2",
+		"text": "High Water: from the fourteenth turn the river comes up under the bridge each round, and every Totem hits 10 harder for each rise."},
+	"fen": {"name": "Whistles", "from": 14, "step": 10, "sound": "turn_rival",
+		"text": "Whistles: from the fourteenth turn the Watch's whistles come nearer each round, and every Totem hits 10 harder for each one."},
+	"pip": {"name": "The Soup Bell", "from": 14, "step": 10, "sound": "bell_toll",
+		"text": "The Soup Bell: from the fourteenth turn the soup line's bell rings each round, and every Totem hits 10 harder for each ring."},
+}
+
+## (4 December, Gary's "put 17 in"; the critic's fifth review, 11: "the deck
+## chosen in the shelter decides the side stories", the Captain 18% for a
+## Mercenary to 46% for a Ferryman) Each wager's Life by the player's starting
+## deck [the player's, the rival's], so every deck has the same chance, in the
+## optional duels' band, with a middle count of 15 or so (tests/tail_sim,
+## 200 games a deck). A deck not listed: the deck's own "life" / "lives".
+const BY_DECK := {
+	"hale": {"emberstorm": [1.0, 0.3], "tidegrove": [0.5, 0.6], "ironstone": [0.37, 0.72], "veilwild": [0.8, 0.4]},
+	"mercy": {"emberstorm": [0.8, 0.5], "veilwild": [0.7, 0.55]},
+	"fen": {"emberstorm": [0.27, 0.33], "tidegrove": [0.43, 0.22], "ironstone": [0.19, 0.45], "veilwild": [0.75, 0.16]},
+	"pip": {"emberstorm": [0.28, 0.7], "tidegrove": [0.16, 0.85], "ironstone": [0.15, 0.85], "veilwild": [0.23, 0.76]},
+}
+
 ## The four wagers: what's sworn on each (v3's words), and who's across the
 ## Circle with which deck. The barks aren't in v3 (it has none for these
 ## duels); they're the game's, kept short, and listed in docs/script.
 const WAGERS := {
 	"mercy": {"title": "Under the Bridge", "opponent": "The Sergeant", "who": "sergeant", "deck": "dawn_watch",
 		"rule": "licensed", "win": "He walks away.", "lose": "Anselm goes with him.",
-		"barks": {"rule": "Licensed. Costs me nothing.", "my_lethal": "Careful, Unsworn."}},
+		"barks": {"rule": "Licensed. Costs me nothing.", "my_lethal": "Careful, Unsworn.", "clock": "River's up. Your boots'll be wet before mine."}},
 	"fen": {"title": "The Fountain", "opponent": "Fen", "who": "fen", "deck": "painted_hand",
 		"rule": "patter", "win": "He washes his hand.", "lose": "He keeps the name.",
-		"barks": {"rule": "Did I say that one? I meant this one.", "rival_ward_springs": "Told you it was there. Nobody listens."}},
+		"barks": {"rule": "Did I say that one? I meant this one.", "rival_ward_springs": "Told you it was there. Nobody listens.", "clock": "Hear that? That's the Watch. Hurry up and lose."}},
 	"pip": {"title": "The Fountain Steps", "opponent": "Pip", "who": "pip", "deck": "street_sparks",
 		"rule": "scrapper", "win": "One of his notes.", "lose": "Two crowns, to Pip.",
-		"barks": {"rule": "I'm not done!", "rival_ko_own": "That one was rubbish anyway."}},
+		"barks": {"rule": "I'm not done!", "rival_ko_own": "That one was rubbish anyway.", "clock": "That's the soup bell. I'm not missing it for you."}},
 	"hale": {"title": "The Barracks Yard", "opponent": "The Captain", "who": "captain", "deck": "sun_guard",
 		"rule": "discipline", "win": "His rank, and no lash.", "lose": "He takes twenty.",
-		"barks": {"rule": "By the book.", "rival_ko_own": "Next."}},
+		"barks": {"rule": "By the book.", "rival_ko_own": "Next.", "clock": "Noon. We finish this by the book, and quickly."}},
 }
 
 ## The opponents' decks: who they are, in cards (30 each, legal by DuelCards).
@@ -59,6 +89,15 @@ const WAGERS := {
 ## won in a median 18 turns (was 40% in 23), Fen 43% in 19 (41% in 32), Pip
 ## 81% in 20 (87% in 30: his deck's the weakest, and his rule only bites when
 ## he's behind), the Captain 52% in 19 (55% in 24).
+## (4 December, the critic's fourth review, 17, Gary's "put 17 in": by the
+## long tail, and by starting deck. With each wager's clock (CLOCKS) and its
+## Life by deck (BY_DECK), measured as the screen sets the duel up,
+## tests/tail_sim, 200 games a deck, a new player's plain play wins, by deck
+## (Mercenary, Ferryman, Scrivener, Mummer): the Captain 42, 47, 43, 39%;
+## the Sergeant 44, 40, 49, 40%; Fen 45, 47, 49, 45%; Pip 45, 49, 48, 48%.
+## Middle counts 13 to 19 turns, nine in ten done by 24 at the most. Before:
+## the Captain 26 to 53% by deck, Fen 25 to 62%, Pip 26 to 59%, and one in
+## six of the Sergeant's ran past 25 turns, the Captain's to 48.)
 const DECKS := {
 	"dawn_watch": {"name": "The Dawn Watch", "patron": "solmaris", "level": 4, "attrs": {"resolve": 1}, "difficulty": 0.4, "life": 0.6,
 		"cards": {"shieldhound": 3, "brassback": 3, "ironhide": 2, "pebblit": 3, "boulderox": 2, "gilded_sentinel": 1,
@@ -68,7 +107,10 @@ const DECKS := {
 		"cards": {"dreamfox": 3, "veilfox": 2, "somnowl": 2, "thought_eater": 1, "sparkkit": 3, "voltlynx": 2,
 			"thunder_ram": 2, "stormcaller": 1, "mirror_veil": 2, "counter_rune": 1, "ambush_snare": 1, "static_field": 2,
 			"confounding_chime": 2, "shadow_cloak": 1, "mind_fog": 1, "heart_lure": 1, "essence_flask": 2, "quicken": 1}},
-	"street_sparks": {"name": "Street Sparks", "patron": "", "level": 3, "attrs": {"swiftness": 1}, "difficulty": 0.4, "life": 0.4,
+	# (4 December, the critic's fourth review, 17: Pip's was 67% to 76% for a
+	# plain player, over the optional duels' band; uneven Life ("lives":
+	# [the player's, his]) and a firmer hand bring him to 46%, tests/tail_sim)
+	"street_sparks": {"name": "Street Sparks", "patron": "", "level": 3, "attrs": {"swiftness": 1}, "difficulty": 0.6, "life": 0.4, "lives": [0.2, 0.8],
 		"cards": {"cinderpup": 2, "emberwisp": 2, "sparkkit": 2, "pebblit": 2, "brookfin": 2, "mossling": 2,
 			"bloomsprite": 2, "blightrat": 2, "war_paint": 2, "essence_flask": 2, "quicken": 2, "jagged_shards": 2,
 			"gust_shove": 1, "healing_draught": 1, "hunters_mark": 1, "travellers_pack": 1, "ambush_snare": 2}},
@@ -592,7 +634,7 @@ static func _swear(w: World, id: String) -> bool:
 	var wg: Dictionary = WAGERS[id]
 	var info := {
 		"id": id, "title": wg.title, "opponent": wg.opponent, "deck": DECKS[wg.deck].name,
-		"portrait": _portrait(w, String(wg.who)), "win": wg.win, "lose": wg.lose, "rule": RULES[wg.rule],
+		"portrait": _portrait(w, String(wg.who)), "win": wg.win, "lose": wg.lose, "rule": _rule(id),
 	}
 	return await SwearScreen.ask(w, info)
 
@@ -614,15 +656,43 @@ static func duel_spec(id: String) -> Dictionary:
 		"ai": [false, true],
 		"difficulty": float(d.difficulty),
 		"life_scale": float(d.get("life", 1.0)),
+		"life_scales": lives_for(id),
 		"arena": "solhaven",
 		"story": true,
 		"once": true,   # a sworn wager: win or lose, it stands
-		"story_rules": {String(wg.rule): 1},
-		"rule": RULES[wg.rule],
+		"story_rules": _story_rules(id),
+		"rule": _rule(id),
 		"bark_on": wg.barks,
 		"rewards": {"opponent": "rival", "crowns": "normal"},
 		"title": "%s · %s" % [wg.title, wg.opponent],
 	}
+
+
+## Both sides' Life for wager `id`'s duel [the player's, the rival's], by the
+## player's starting deck (BY_DECK; Game.starter), else the rival deck's
+## "lives", else [] (its "life" for both).
+static func lives_for(id: String) -> Array:
+	var by: Dictionary = BY_DECK.get(id, {})
+	if by.has(Game.starter):
+		return (by[Game.starter] as Array).duplicate()
+	return (DECKS[WAGERS[id].deck].get("lives", []) as Array).duplicate()
+
+
+## The wager's rules for the duel: its own, and its clock if it has one.
+static func _story_rules(id: String) -> Dictionary:
+	var out := {String(WAGERS[id].rule): 1}
+	if CLOCKS.has(id):
+		out["clock"] = (CLOCKS[id] as Dictionary).duplicate()
+	return out
+
+
+## The rule as the plate and the swear screen show it: [name, what it does],
+## the clock's words after the rule's.
+static func _rule(id: String) -> Array:
+	var r: Array = (RULES[WAGERS[id].rule] as Array).duplicate()
+	if CLOCKS.has(id):
+		r[1] = String(r[1]) + " " + String(CLOCKS[id].text)
+	return r
 
 
 static func deck_cards(deck_id: String) -> Array:

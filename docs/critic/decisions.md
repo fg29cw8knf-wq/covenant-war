@@ -153,6 +153,21 @@ game and the script, and the line here can go.
     both sides (about 8 to 10 of the player's own), by its starting Life;
     Aldric, a boss, stays long.
 
+- Review 4's 17, first turned down ("yes to all apart from 17"), then put in
+  (4 Dec 2026, 16:36, "put 17 in"): the longer story duels are tuned by the
+  long tail as well as the middle (nine in ten done by about 22 turns, none
+  past 25 in more than a few in a hundred), against each of the four
+  starting decks, and each has a clock from its own story, binding both
+  sides: from the turn given, each round, every Totem hits 10 harder for each
+  time it has sounded. Wren: the Watch's Lanterns (14th turn); the Sergeant:
+  High Water (14th); Fen: Whistles (14th); Pip: the Soup Bell (14th); the
+  Captain: Noon, the yard's bell (12th). Bram's lesson needs none (Old Hand
+  ends it). Each side duel and Wren's set their Life by the player's starting
+  deck (SolhavenSide.BY_DECK, Duels.WREN_LIVES), so each deck has the same
+  chance in its band (the fifth review's 11, the band itself still waiting on
+  its question 1). Measured with tests/tail_sim. The middle count in the 15 to
+  20 band stays the measure.
+
 ## Turned down (don't offer again)
 
 - Orlanthe's Summon cut-out and sky scene; three short films for the three
@@ -162,10 +177,6 @@ game and the script, and the line here can go.
 - The snow settling with the music as it fades (2 Dec 2026, not taken).
 - The signed page kept in a chest twenty years on (1 Dec 2026, not taken).
 - Snow on Bram's coat; a cutaway of Tilly (2 Nov 2026, not taken).
-- Tuning the side duels and Bram's lesson by the long tail (nine in ten done
-  by about 25 turns), and a story clock for the long ones such as the
-  Captain's "Noon" bell (4 Dec 2026, review 4's 17: "yes to all apart from
-  17"). The middle count in the 15 to 20 band stays the measure.
 
 ## Waiting on Gary
 

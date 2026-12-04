@@ -15,6 +15,15 @@ extends RefCounted
 
 const HOLD_THE_GATE := ["Hold the Gate", "While Hale's Guardian stands, he never attacks your Life; he's there to hold, not to win. Break his Guardian and you're through."]
 const LIGHT_FINGERS := ["Light Fingers", "Once per duel, Wren takes a card from your hand and plays it as her own."]
+## (4 December, Gary's "put 17 in") her Life and the player's by the player's
+## starting deck [the player's, hers], so each deck has her band's chance
+## (tests/tail_sim, 200 games a deck)
+const WREN_LIVES := {
+	"emberstorm": [0.45, 0.22], "tidegrove": [0.58, 0.18], "ironstone": [0.27, 0.35], "veilwild": [0.66, 0.12],
+}
+## (4 December, the critic's fourth review, 17: her duel's clock, DuelGame.clock_bonus)
+const WREN_CLOCK := {"name": "Lanterns", "from": 14, "step": 10, "sound": "turn_rival",
+	"text": "Lanterns: from the fourteenth turn the Watch's lanterns come down the alley each round, and every Totem hits 10 harder for each."}
 const SUNSPIRE_MIRROR := ["The Sunspire's Mirror", "At half Life, the great mirror swings to Aldric's side and his Radiant cards cost one less for the rest of the duel."]
 const TRIAL_OF_LIGHT := ["The Trial of Light", "The mirrors set the board. Win within three turns; a mistake resets it."]
 
@@ -76,17 +85,26 @@ static func wren_spec() -> Dictionary:
 		"names": [Game.player_name, "Wren"],
 		"profiles": [Game.profile, wren],
 		"ai": [false, true],
-		"difficulty": 0.35,
+		"difficulty": 0.2,
 		# (3 December, the critic's third review, 21: about 20 turns, from 37, by
 		# both sides' Life; tests/story_sim: 66% for a plain player, from 53%)
 		"life_scale": 0.3,
+		# (4 December, the critic's fourth review, 17, Gary's "put 17 in": with
+		# her clock and her Life by the player's starting deck (WREN_LIVES),
+		# measured as the screen sets it up (a lesson duel: no skills, no
+		# comeback card), tests/tail_sim, 200 games a deck: a plain player wins
+		# 66, 65, 71, 67% (Mercenary, Ferryman, Scrivener, Mummer), middle
+		# counts 14 to 17, nine in ten done by 22. It was 56% to 87% by deck,
+		# one game in ten past 25 turns. Her own Life scale below is for a
+		# deck not listed.)
+		"life_scales": (WREN_LIVES.get(Game.starter, [0.5, 0.2]) as Array).duplicate(),
 		"arena": "solhaven",
 		"music": [],
 		"story": true,
 		"retry": true,
 		"lessons": true,
-		"story_rules": {"light_fingers": 1},
-		"rule": LIGHT_FINGERS,
+		"story_rules": {"light_fingers": 1, "clock": WREN_CLOCK.duplicate()},
+		"rule": [LIGHT_FINGERS[0], LIGHT_FINGERS[1] + " " + String(WREN_CLOCK.text)],
 		"bark_on": {
 			# 28 October (synergy)
 			"rival_chain": "Quick hands, Unsworn. One, two, three, gone.",
@@ -94,6 +112,7 @@ static func wren_spec() -> Dictionary:
 			"rival_steals": "Let's see what you're hiding. I'll have that one.",
 			"rival_kos_mine": "Nice card. Shame about it.",
 			"my_lead": "You're getting better. Stop it.",
+			"clock": "That's the Watch. Shall we get this done before they ask whose cards these are?",
 		},
 		"win_line": "Dinner's on you. Somewhere with tablecloths.",
 		"rewards": {"opponent": "rival", "crowns": "normal"},

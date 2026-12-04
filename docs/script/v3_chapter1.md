@@ -290,6 +290,11 @@ _Bram comes round the end of the alley, out of breath, and stops where he can se
 
 **Wren (if she wins):** Dinner's on you. Somewhere with tablecloths.
 
+_(4 December, the critic's fourth review, 17: her duel's clock.)_ **Lanterns:**
+from the fourteenth turn the Watch's lanterns come down the alley each round,
+and every Totem hits 10 harder for each.
+**Wren (the lanterns first come):** That's the Watch. Shall we get this done before they ask whose cards these are?
+
 **Wren (when you win):** All right. All right. A deal's a deal.
 
 **Wren:** Ten thousand crowns. Posted this morning in every black market from here to the Shards, for a blank Sigil and the hand that holds it. Sealed with this.

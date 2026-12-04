@@ -71,6 +71,7 @@ func _initialize() -> void:
 	_whole_duels("hold_the_gate", "gate_watch", {"life_scale": 0.5})
 	_whole_duels("light_fingers", "pickpocket", {})
 	_whole_duels("sunspire_mirror", "golden_oath", {"kept_back": [[], ["dawnmane"]]})
+	_clock()
 	print("STORY RULES: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
 
@@ -230,7 +231,7 @@ func _whole_duels(rule: String, deck: String, extra: Dictionary) -> void:
 	for k in 120:
 		var d := DuelGame.new()
 		d.setup([["tidegrove", "emberstorm", "ironstone", "veilwild"][k % 4], deck], ["You", "Them"], [DuelAI.new(), DuelAI.new()], [], 1000 + k)
-		d.story_rules = {rule: 1}
+		d.story_rules = (extra.get("story_rules", {rule: 1}) as Dictionary).duplicate(true)
 		d.life_scale = float(extra.get("life_scale", 1.0))
 		d.kept_back = (extra.get("kept_back", [[], []]) as Array).duplicate(true)
 		d.run()
@@ -368,3 +369,31 @@ func _solhaven_wagers() -> void:
 				won[d.winner] += 1
 		_check(errs == 0, "%s: %d duels didn't finish" % [rule, errs])
 		print("STORY RULES: 30 duels under %s (%s): starter decks %d, them %d" % [rule, rules[rule], won[0], won[1]])
+
+
+## (4 December, the critic's fourth review, 17, Gary's "put 17 in") A duel's
+## clock: nothing before its turn; from it, `step` harder for each time it
+## has sounded (once a round, two turns); on both sides' blows alike.
+func _clock() -> void:
+	var g := DuelGame.new()
+	g.setup(["tidegrove", "ironstone"], ["You", "The Captain"], [DuelAI.new(), DuelAI.new()])
+	g.story_rules = {"clock": {"from": 12, "step": 10, "name": "Noon"}}
+	var seen := []
+	for t in [11, 12, 13, 14, 15, 16]:
+		g.turn = t
+		seen.append(g.clock_bonus())
+	_check(seen == [0, 10, 10, 20, 20, 30], "the clock: nothing before turn 12, then 10 more a round (got %s)" % str(seen))
+	var mine := DuelTotem.new(DuelCard.new(400, "brookfin", 0), 0, 0, 1, {})
+	var hers := DuelTotem.new(DuelCard.new(401, "pebblit", 1), 1, 0, 1, {})
+	g.players[0].slots[0] = mine
+	g.players[1].slots[0] = hers
+	g.turn = 11
+	var a0 := g.attack_amount(mine, 0, 30, null)
+	var b0 := g.attack_amount(hers, 0, 30, null)
+	g.turn = 14
+	_check(g.attack_amount(mine, 0, 30, null) - a0 == 20 and g.attack_amount(hers, 0, 30, null) - b0 == 20, "the clock binds both sides' blows")
+	var none := DuelGame.new()
+	none.setup(["tidegrove", "ironstone"], ["You", "The Captain"], [DuelAI.new(), DuelAI.new()])
+	none.turn = 30
+	_check(none.clock_bonus() == 0, "no clock: no bonus")
+	_whole_duels("discipline", "ironstone", {"life_scale": 0.55, "story_rules": {"discipline": 1, "clock": {"from": 12, "step": 10}}})

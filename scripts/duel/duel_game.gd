@@ -399,6 +399,7 @@ func _take_turn() -> void:
 		await _use_skill(current, "quick_start", "%s starts with 1 more Essence." % p.player_name)
 	if DuelRules.phases:
 		await _fx("fx_phase", [current, "dawn"])
+	await _clock_turn()
 	await _dawn_conditions(p)
 	if over:
 		return
@@ -1504,6 +1505,39 @@ func _rule_run_to_ground(pi: int, out: Array) -> Array:
 	return foes.filter(func(f): return (f as DuelTotem).hp_left() == low)
 
 
+## (4 December, the critic's fourth review, 17, Gary's "put 17 in": "tune by
+## the long tail, not the middle... give each long duel a clock that belongs
+## to its story") A duel's clock, story_rules.clock = {"from": the turn it
+## starts, "step": how much harder a blow lands each time it sounds, "name":
+## what it is, "sound"}: it binds both sides. From turn `from` on it sounds as
+## each round begins (every second turn), and every Totem on the field hits
+## `step` harder for each time it has sounded, as Dask's hounds do. The
+## Captain's is Noon, the yard's bell; the others' are their own
+## (SolhavenSide.CLOCKS, Duels.WREN_CLOCK, Prologue.LESSON_CLOCK).
+func clock_bonus() -> int:
+	var c = story_rules.get("clock")
+	if not (c is Dictionary) or turn < int(c.get("from", 12)):
+		return 0
+	return int(c.get("step", 10)) * clock_rings()
+
+
+## How many times the clock has sounded by this turn (0 before it starts).
+func clock_rings() -> int:
+	var c = story_rules.get("clock")
+	if not (c is Dictionary) or turn < int(c.get("from", 12)):
+		return 0
+	return 1 + (turn - int(c.get("from", 12))) / 2
+
+
+## The clock sounding as a round begins (called at each turn's start).
+func _clock_turn() -> void:
+	var c = story_rules.get("clock")
+	if not (c is Dictionary) or turn < int(c.get("from", 12)) or (turn - int(c.get("from", 12))) % 2 != 0:
+		return
+	_log("%s: every blow lands %d harder now." % [String(c.get("name", "The clock")), clock_bonus()], current)
+	await _fx("fx_rule", [current, "clock"])
+
+
 ## Old Hand (Bram's lesson in the Thornwood shelter; 4 December, the critic's
 ## fourth review, 15, Gary's yes): every blow his Totems land on one of the
 ## player's that isn't on Guard costs the player OLD_HAND Life as well. The
@@ -2440,6 +2474,7 @@ func attack_amount(att: DuelTotem, i: int, base: int, defn, effects: Array = [])
 	if has_skill(att.owner, "showman"):
 		amt += DuelSkills.SHOWMAN_BONUS
 	amt += run_to_ground_bonus(att.owner)
+	amt += clock_bonus()
 	if att.has_status("terrified"):
 		amt = _half(amt)
 	if att.has_status("staggered"):
