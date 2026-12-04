@@ -6181,6 +6181,8 @@ func _move_line(gate: String) -> void:
 			break
 		if line == BEAT_LINES["rise"]:
 			beat_lines_said.append("rise")
+		if gate == "call" and line == MOVE_LINES["call"] and call_picked == "unspent_hour":
+			_hour_face()
 		var who := String(line.who)
 		var host: Node = w if w != null else self
 		var secs := VoiceLines.play(host, who, String(line.say), String(line.get("vo", "")))
@@ -6667,6 +6669,60 @@ func _beat_call(t: DuelTotem) -> void:
 			_home_on(b)
 			f.cam_shot(b[0], b[1], HERO_RISE_SECS, float(b[2]))
 			return
+
+
+## (4 December, the critic's fourth review, 5; Gary: "hour face should be
+## seen") The child's face in the glass of the Hour, once, as Bram says "Buy
+## me some time.": close on its upper bulb, three-quarters on, so the face
+## catches its edge light, from a little below (the sky behind it, not Bram).
+## HOUR_FACE: the face, and the upper bulb's middle, in the model's own space
+## (Gary's model: the face full on at the front of the upper bulb). The shot:
+## [round from the face (degrees), how far off (m), how far below the face
+## (m), the lens], the first that keeps Bram's face out.
+const HOUR_FACE := Vector3(0.0, 0.6, 0.33)
+const HOUR_UPPER := Vector3(0.0, 0.6, 0.137)
+const HOUR_FACE_SHOTS := [[38.0, 2.3, 0.35, 30.0], [-38.0, 2.3, 0.35, 30.0], [50.0, 2.0, 0.5, 32.0], [-50.0, 2.0, 0.5, 32.0], [30.0, 2.6, 0.7, 28.0], [-30.0, 2.6, 0.7, 28.0]]
+const HOUR_FACE_HOLD := 2.4
+var hour_face_seen := false
+
+func _hour_face() -> void:
+	var f := _dir_f
+	if f == null or f.slots.is_empty():
+		return
+	var s = null
+	for sl in f.slots[0]:
+		if sl != null and String(sl.card_id) == "unspent_hour" and sl.model != null and is_instance_valid(sl.model):
+			s = sl
+	if s == null:
+		return
+	var sks: Array = (s.model as Node).find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return
+	var sk := sks[0] as Skeleton3D
+	var bi := sk.find_bone(DuelField3D.HOUR_NECK_BONE)
+	if bi < 0:
+		return
+	var by := sk.global_transform * (sk.get_bone_global_pose(bi) * sk.get_bone_global_rest(bi).affine_inverse())
+	var face: Vector3 = by * HOUR_FACE
+	var mid: Vector3 = by * HOUR_UPPER
+	var out := face - mid
+	out.y = 0.0
+	if out.length() < 0.001:
+		return
+	out = out.normalized()
+	for c: Array in HOUR_FACE_SHOTS:
+		var dir := out.rotated(Vector3.UP, deg_to_rad(float(c[0])))
+		var pos: Vector3 = face + dir * float(c[1]) - Vector3(0, float(c[2]), 0)
+		var look: Vector3 = face.lerp(mid, 0.35)
+		if _face_seen(pos, look, float(c[3])) or _in_the_way(pos):
+			continue
+		_take([pos, look, float(c[3])], 0.0, HOUR_FACE_HOLD)
+		# (a slow drift in on it while he says it)
+		var p2: Vector3 = pos.lerp(look, 0.12)
+		_home_on([p2, look, float(c[3]) - 2.0])
+		f.cam_shot(p2, look, HOUR_FACE_HOLD + 0.3, float(c[3]) - 2.0)
+		hour_face_seen = true
+		return
 
 
 ## An attack: from behind the attacker, across at what it's going for; the

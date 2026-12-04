@@ -988,11 +988,62 @@ void fragment() {
 ## see-through (HOUR_ALPHA; a depth pre-pass so its own far side doesn't
 ## show through its near side), glossy, and still lit faintly from within.
 const HOUR_ROUGH := 0.08
-const HOUR_ALPHA := 0.3
+## (4 December, the critic's fourth review, 4) Its wings' see-through, and
+## its body's as a share of it: the model marks its wings in its vertex
+## colour's alpha (tools/glb_wing_mask.py: 1 on the wings, 0.6 elsewhere),
+## which the material multiplies in, so the body stays at 0.3 as it was and
+## the wings are a little less see-through.
+const HOUR_ALPHA := 0.5
+const HOUR_ALPHA_DAY := 0.3
 const HOUR_SPECULAR := 0.85
 const GLOW_E0 := {"unspent_hour": 0.6}
+## (4 December, the critic's fourth review, 4: on the White Sky's snow it went
+## a dull grey bottle, its wings all but gone; "keep the daylight look as it
+## is") In the snow only: a cool-white light round its edge, so its outline
+## reads against white; its wings' veins drawn pale blue-white from its glow
+## map; a small warm light in its lower bulb, the sand's starlight, so it
+## glows from within; and a soft shadow under it.
+const HOUR_SHEEN := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+uniform vec4 edge_col : source_color = vec4(0.78, 0.88, 1.0, 1.0);
+uniform float edge_k = 0.0;
+uniform vec4 wing_col : source_color = vec4(0.7, 0.84, 1.0, 1.0);
+uniform float wing_k = 0.0;
+uniform sampler2D veins : source_color, filter_linear_mipmap;
+varying float wing;
+void vertex() {
+	// (the model's alpha: 0.6 on the body, 1.0 on the wings)
+	wing = clamp((COLOR.a - 0.6) / 0.4, 0.0, 1.0);
+}
+void fragment() {
+	float f = 1.0 - abs(dot(NORMAL, VIEW));
+	float edge = pow(f, 3.0) * edge_k * (1.0 - wing * 0.6);
+	float v = dot(texture(veins, UV).rgb, vec3(0.333));
+	float w = wing * wing_k * (0.12 + 0.9 * smoothstep(0.4, 0.85, v));
+	ALBEDO = edge_col.rgb * edge + wing_col.rgb * w;
+}
+"""
+const HOUR_EDGE_SNOW := 0.9
+const HOUR_WING_SNOW := 0.55
+## The sand's light in its lower bulb: where (the model's own units, in its
+## own space: below the waist, in the bulb's middle), its colour, how bright
+## and how far (m, at the slot's scale), and its glow seen through the glass.
+const HOUR_BULB := Vector3(0.0, 0.2, 0.137)
+const HOUR_BULB_COL := Color(1.0, 0.86, 0.6)
+const HOUR_BULB_E := 0.7
+const HOUR_BULB_RANGE := 0.9
+const HOUR_BULB_GLOW := 0.32
+static var _hour_sheen: ShaderMaterial
 
-func _hour_glass(inst: Node3D) -> void:
+func _hour_glass(inst: Node3D, snow := false) -> void:
+	if _hour_sheen == null:
+		var sh := Shader.new()
+		sh.code = HOUR_SHEEN
+		_hour_sheen = ShaderMaterial.new()
+		_hour_sheen.shader = sh
+	_hour_sheen.set_shader_parameter("edge_k", HOUR_EDGE_SNOW if snow else 0.0)
+	_hour_sheen.set_shader_parameter("wing_k", HOUR_WING_SNOW if snow else 0.0)
 	for node in inst.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi.mesh == null:
@@ -1009,13 +1060,59 @@ func _hour_glass(inst: Node3D) -> void:
 			m2.roughness_texture = null
 			m2.metallic_specular = HOUR_SPECULAR
 			m2.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
-			m2.albedo_color.a = HOUR_ALPHA
+			# (the wings' mark: alpha only; the colour is white. In the snow
+			# only: by day it's as it was, wings and body alike)
+			m2.albedo_color.a = HOUR_ALPHA if snow else HOUR_ALPHA_DAY
+			m2.vertex_color_use_as_albedo = snow
 			m2.rim_enabled = true
 			m2.rim = 0.6
 			m2.rim_tint = 0.3
 			# (its wings are single sheets: from in front they were only their
 			# edges and veins, their faces turned away and not drawn)
 			m2.cull_mode = BaseMaterial3D.CULL_DISABLED
+			if m2.emission_texture != null:
+				_hour_sheen.set_shader_parameter("veins", m2.emission_texture)
+			m2.next_pass = _hour_sheen
+	if snow:
+		_hour_bulb(inst)
+
+
+## The sand's light in the lower bulb, and its soft shadow (in the snow).
+func _hour_bulb(inst: Node3D) -> void:
+	var sks := inst.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return
+	var sk := sks[0] as Skeleton3D
+	var bi := sk.find_bone(HOUR_NECK_BONE)
+	if bi < 0:
+		return
+	var at := BoneAttachment3D.new()
+	at.name = "BulbAt"
+	at.bone_name = HOUR_NECK_BONE
+	sk.add_child(at)
+	var holder := Node3D.new()
+	holder.name = "Bulb"
+	holder.position = sk.get_bone_global_rest(bi).affine_inverse() * HOUR_BULB
+	at.add_child(holder)
+	var l := OmniLight3D.new()
+	l.name = "BulbLight"
+	l.light_color = HOUR_BULB_COL
+	l.light_energy = HOUR_BULB_E
+	l.shadow_enabled = false
+	l.omni_range = HOUR_BULB_RANGE
+	holder.add_child(l)
+	var g := Sprite3D.new()
+	g.name = "BulbGlow"
+	g.texture = DuelFX.glow_tex()
+	g.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	g.shaded = false
+	g.transparent = true
+	g.no_depth_test = false
+	g.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	g.modulate = Color(HOUR_BULB_COL.r, HOUR_BULB_COL.g, HOUR_BULB_COL.b, HOUR_BULB_GLOW)
+	g.pixel_size = 0.0022
+	holder.add_child(g)
+	inst.set_meta("hour_bulb", true)
 
 
 func _hour_sand(inst: Node3D) -> void:
@@ -1088,7 +1185,7 @@ func _load_model(s: Slot, id: String) -> void:
 	s.model = inst
 	s.add_child(inst)
 	if id == "unspent_hour" and hour_sand:
-		_hour_glass(inst)
+		_hour_glass(inst, spectral_side >= 0)
 		_hour_sand(inst)
 	s.yaw = home_yaw(s)
 	s.yaw_target = s.yaw
