@@ -16,6 +16,15 @@ uniform vec3 plaster : source_color = vec3(0.78, 0.74, 0.66);
 uniform float mortar_w = 0.16;
 uniform float bump_k = 7.0;
 uniform float ao_min = 0.5;
+// (4 December, the critic's fourth review, 10: "the stone walls are still
+// huge irregular cells... crazy paving, not stone") coursed > 0.5: the walls
+// (not the floor) laid in courses: rows `course` high, each stone `block`
+// wide give or take, every row's joints staggered from the last, the edges
+// of each stone a little ragged and its face rough (`rough`), the mortar
+// `mortar_m` metres wide
+uniform float coursed = 0.0;
+uniform float mortar_m = 0.008;
+uniform float rough = 0.0;
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -44,6 +53,26 @@ float stone_h(vec2 uv, out vec2 cid) {
 	float edge = f2 - f1;
 	return smoothstep(0.0, mortar_w, edge) * (0.85 + 0.15 * vnoise(uv * 9.0 + cid));
 }
+float coursed_h(vec2 uv, out vec2 cid) {
+	float ry = uv.y / course + (vnoise(vec2(uv.x * 0.9, 3.7)) - 0.5) * 0.12;
+	float row = floor(ry);
+	float fy = fract(ry);
+	float rx = uv.x / block + hash12(vec2(row, 4.1)) * 7.0 + (vnoise(vec2(uv.x * 1.6, row * 3.1)) - 0.5) * 0.7;
+	float ix = floor(rx);
+	float fx = fract(rx);
+	cid = vec2(ix, row);
+	float ex = min(fx, 1.0 - fx) * block;
+	float ey = min(fy, 1.0 - fy) * course;
+	float e = min(ex, ey) + (vnoise(uv * 23.0 + cid * 1.7) - 0.5) * 0.01;
+	float face = smoothstep(0.0, mortar_m, e) * (0.78 + 0.22 * smoothstep(0.0, 0.035, e));
+	return face * (0.86 + 0.14 * vnoise(uv * 7.0 + cid)) + rough * (fbm(uv * 26.0 + cid * 3.0) - 0.5) * 0.18 * step(0.001, face);
+}
+float wall_h(vec2 uv, bool wall, out vec2 cid) {
+	if (wall && coursed > 0.5) {
+		return coursed_h(uv, cid);
+	}
+	return stone_h(uv, cid);
+}
 void fragment() {
 	vec3 n = normalize(wnrm);
 	vec3 an = abs(n);
@@ -53,10 +82,11 @@ void fragment() {
 	else if (an.x > an.z) { U = vec3(0.0, 0.0, 1.0); uv = vec2(wpos.z, wpos.y); }
 	else { U = vec3(1.0, 0.0, 0.0); uv = vec2(wpos.x, wpos.y); }
 	vec2 cid;
-	float h = stone_h(uv, cid);
+	bool wall = an.y <= 0.7;
+	float h = wall_h(uv, wall, cid);
 	vec2 c2;
-	float hx = stone_h(uv + vec2(0.015, 0.0), c2) - h;
-	float hy = stone_h(uv + vec2(0.0, 0.015), c2) - h;
+	float hx = wall_h(uv + vec2(0.015, 0.0), wall, c2) - h;
+	float hy = wall_h(uv + vec2(0.0, 0.015), wall, c2) - h;
 	float sv = hash12(cid);
 	vec3 sc = mix(stone_a, stone_b, sv) * (0.8 + 0.35 * vnoise(uv * 14.0 + sv * 10.0));
 	sc = mix(sc, sc * vec3(0.8, 0.95, 0.7), smoothstep(0.6, 0.9, vnoise(uv * 2.0)) * 0.6); // lichen

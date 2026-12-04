@@ -11,7 +11,10 @@ func _initialize() -> void:
 	_solhaven_wagers()   # (the side stories' rules: at the end of the file)
 	var g := DuelGame.new()
 	g.setup(["tidegrove", "dask_hounds"], ["You", "Dask"], [DuelAI.new(), DuelAI.new()])
-	g.story_rules = {"run_to_ground": 1}
+	# (4 December: v3's rule, the hounds after the weakest, is kept as
+	# run_to_ground_v3 since v7 made Run to Ground +10 a round; this test had
+	# kept asking the v7 rule the v3 question, and failed three checks)
+	g.story_rules = {"run_to_ground_v3": 1}
 	g.turn = 3
 	# three of yours, at 60, 20 and 40 Life left; one of his
 	var mine: Array = []

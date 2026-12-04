@@ -8,6 +8,10 @@ uniform vec3 grain_axis = vec3(0.0, 1.0, 0.0);
 uniform float plank = 0.0; // plank width in metres, 0 = none
 uniform float paint : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 paint_col : source_color = vec3(0.15, 0.25, 0.20);
+// (4 December, the critic's fourth review, 10) the grain cut into the face
+// (0: flat, as everywhere before), and how coarse it runs (1: as before)
+uniform float bump_k = 0.0;
+uniform float grain_k = 1.0;
 varying vec3 lpos;
 varying vec3 lnrm;
 void vertex() { lpos = VERTEX; lnrm = NORMAL; }
@@ -19,7 +23,7 @@ void fragment() {
 	float c = dot(lpos, cross_ax);
 	float pidx = plank > 0.0 ? floor(c / plank) : 0.0;
 	float pf = plank > 0.0 ? fract(c / plank) : 0.5;
-	float grain = vnoise(vec2(c * 40.0 + pidx * 13.0, g * 1.5)) * 0.6 + vnoise(vec2(c * 120.0, g * 4.0)) * 0.4;
+	float grain = vnoise(vec2(c * 40.0 * grain_k + pidx * 13.0, g * 1.5)) * 0.6 + vnoise(vec2(c * 120.0 * grain_k, g * 4.0)) * 0.4;
 	vec3 col = mix(wood_b, wood_a, grain) * (0.8 + 0.3 * hash12(vec2(pidx, 1.0)));
 	float gap = plank > 0.0 ? smoothstep(0.0, 0.04, pf) * smoothstep(1.0, 0.96, pf) : 1.0;
 	col *= mix(0.25, 1.0, gap);
@@ -31,4 +35,10 @@ void fragment() {
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.3;
 	AO = mix(0.4, 1.0, gap);
+	if (bump_k > 0.0) {
+		float e = 0.004;
+		float g1 = vnoise(vec2((c + e) * 40.0 * grain_k + pidx * 13.0, g * 1.5)) * 0.6 + vnoise(vec2((c + e) * 120.0 * grain_k, g * 4.0)) * 0.4;
+		vec3 nm = normalize(lnrm - cross_ax * (g1 - grain) / e * bump_k * 0.01);
+		NORMAL = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(nm, 0.0))).xyz);
+	}
 }

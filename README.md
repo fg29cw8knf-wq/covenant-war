@@ -18,6 +18,38 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## The cellar finished: the rest of the critic's fourth review, 10 (4 December, afternoon)
+
+Gary, in a second session (10:20): "apply all the points the critics
+mentioned". Everything but 17 was already in (below); 17 stays turned down
+until he says otherwise. What was left of 10, "the cellar's finish", went in:
+
+- **The walls in courses** (`stone.gdshader`'s new `coursed`, `mortar_m`,
+  `rough`; walls only, the floor keeps its flags): rows `course` high, each
+  stone `block` wide give or take, every row's joints staggered from the
+  last, each stone's edge a little ragged and its face rough, the mortar a
+  centimetre. The cellar's are 15 cm courses of 27 cm stones (`InnRooms.cellar`).
+  It was Voronoi cells, "crazy paving".
+- **The marked timber** (`AshfordNight.cellar`): five uprights in a dark,
+  grained brown, each a shade of its own (`wood.gdshader`'s new `bump_k`, the
+  grain cut into the face, and `grain_k`, how fine it runs; 0 and 1
+  everywhere else, so nothing else changes); the marks' cuts with a normal
+  map (`_mark_cut_normal`), so their walls catch the lamp before they glow,
+  and their fresh-wood lip a little paler.
+- **The satchel** soft: `_soft_box` takes `slump` (its belly bulging low and
+  out, its top drawn in and sagging between its corners, its sides creased)
+  and the leather's creases deeper.
+- **The shirt** as linen: a weave in the cloth, a fold across it, a sleeve's
+  end over the side with its cuff, a collar band with its points turned down,
+  two bone buttons (a first try with three dark buttons and the points up
+  looked back from the bench like a face).
+
+Checked: `after_midnight_shot ... cellar` stills (gl_compatibility) through
+the packing, the marks' breath and the choice; the playtest bot whole.
+Fixed on the way: `tests/story_rules_test` asked v7's Run to Ground the v3
+question (the weakest first) and failed three checks; it asks
+`run_to_ground_v3` now.
+
 ## Gary's "yes to all apart from 17" (4 December, 10:08)
 
 To the critic's fourth review. 17 (tuning by the long tail, a "Noon" clock

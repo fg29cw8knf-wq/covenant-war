@@ -1069,8 +1069,16 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 	var timber := Node3D.new()
 	timber.name = "WardTimber"
 	root.add_child(timber)
+	# (4 December, the critic's fourth review, 10: "the timber the marks are
+	# cut into is a smooth red, so the runes read as a print on a curtain".
+	# Old wood now: dark brown, its grain cut into it, each upright a shade of
+	# its own, with a gap between them)
 	for k in 5:
-		v.box(timber, Vector3(0.08, 1.9, 0.26), Vector3(tx, 0.95, 1.05 + k * 0.28), v.mats.beam_v)
+		# (a first pass, coarse grain cut deep, read as orange curtains in the
+		# lamp: finer, shallower, and browner)
+		var tm := v.shader_mat("wood", {"wood_a": Color(0.2, 0.14, 0.09).lerp(Color(0.17, 0.125, 0.085), float(k % 2)),
+			"wood_b": Color(0.085, 0.058, 0.038), "grain_axis": Vector3(0, 1, 0), "bump_k": 0.9, "grain_k": 1.5})
+		v.box(timber, Vector3(0.08, 1.9, 0.255), Vector3(tx, 0.95, 1.05 + k * 0.28), tm)
 	# (3 December, the critic's third review, 13: "Bram's marks are small
 	# cuts in the old timber, as the script has them, with the lamp on the
 	# wood so they can be seen". They were his seal's own sign drawn in
@@ -1083,6 +1091,11 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 	cut_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	cut_mat.alpha_scissor_threshold = 0.3
 	cut_mat.roughness = 0.9
+	# (4 December, the critic's fourth review, 10: cuts that catch the lamp
+	# before they glow: their walls sloping into the wood)
+	cut_mat.normal_enabled = true
+	cut_mat.normal_texture = _mark_cut_normal()
+	cut_mat.normal_scale = 1.4
 	var mark_mat := StandardMaterial3D.new()
 	mark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mark_mat.albedo_color = Color(MARK_GLOW_COL.r, MARK_GLOW_COL.g, MARK_GLOW_COL.b, 0.0)
@@ -1239,11 +1252,35 @@ static func _mark_cut_tex() -> Texture2D:
 			if d < 0.035:
 				c = Color(0.09, 0.055, 0.03, 1.0)
 			elif d_lip < 0.04:
-				c = Color(0.62, 0.48, 0.32, 0.9)
+				c = Color(0.7, 0.55, 0.36, 0.95)
 			img.set_pixel(x, y, c)
 	img.generate_mipmaps()
 	_cut_tex = ImageTexture.create_from_image(img)
 	return _cut_tex
+
+
+## The cuts' walls, as a normal map: the wood sloping down into each stroke.
+static var _cut_nrm: Texture2D
+static func _mark_cut_normal() -> Texture2D:
+	if _cut_nrm != null:
+		return _cut_nrm
+	var n := 64
+	var hgt := PackedFloat32Array()
+	hgt.resize(n * n)
+	for y in n:
+		for x in n:
+			var d := _stroke_d(Vector2((x + 0.5) / n, (y + 0.5) / n))
+			hgt[y * n + x] = smoothstep(0.0, 0.05, d)
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			var hx := hgt[y * n + mini(x + 1, n - 1)] - hgt[y * n + maxi(x - 1, 0)]
+			var hy := hgt[mini(y + 1, n - 1) * n + x] - hgt[maxi(y - 1, 0) * n + x]
+			var nv := Vector3(-hx * 2.5, -hy * 2.5, 1.0).normalized()
+			img.set_pixel(x, y, Color(nv.x * 0.5 + 0.5, nv.y * 0.5 + 0.5, nv.z * 0.5 + 0.5, 1.0))
+	img.generate_mipmaps()
+	_cut_nrm = ImageTexture.create_from_image(img)
+	return _cut_nrm
 
 
 ## The rune in light: its strokes bright, a soft glow round them.
@@ -1578,28 +1615,85 @@ static func _flint(n: Node3D) -> void:
 
 ## A spare shirt, folded: linen, a fold over the top of it, the collar's
 ## edge showing.
+## (4 December, the critic's fourth review, 10: "the folded shirt as a bar of
+## soap") Linen folded: its body soft and creased, a fold across it, a
+## sleeve's end hanging over the side with its cuff, the collar's two points
+## and the buttons down its front, the weave in the cloth.
 static func _shirt(n: Node3D) -> void:
 	var lin := StandardMaterial3D.new()
-	lin.albedo_color = Color(0.64, 0.58, 0.47)
-	lin.roughness = 0.95
+	lin.albedo_color = Color(0.6, 0.55, 0.45)
+	lin.roughness = 0.97
+	var weave := NoiseTexture2D.new()
+	weave.width = 128
+	weave.height = 128
+	weave.seamless = true
+	weave.as_normal_map = true
+	weave.bump_strength = 2.0
+	var wn := FastNoiseLite.new()
+	wn.noise_type = FastNoiseLite.TYPE_CELLULAR
+	wn.frequency = 0.09
+	weave.noise = wn
+	lin.normal_enabled = true
+	lin.normal_texture = weave
+	lin.normal_scale = 0.6
+	lin.uv1_scale = Vector3(3, 3, 3)
+	var shade := lin.duplicate() as StandardMaterial3D
+	shade.albedo_color = Color(0.5, 0.46, 0.38)
 	var under := MeshInstance3D.new()
-	under.mesh = _soft_box(Vector3(0.24, 0.032, 0.17), 0.4)
+	under.mesh = _soft_box(Vector3(0.24, 0.03, 0.17), 0.5, 24, 10, 0.5, 11)
 	under.material_override = lin
-	under.position = Vector3(0, 0.016, 0)
+	under.position = Vector3(0, 0.015, 0)
 	n.add_child(under)
 	var fold := MeshInstance3D.new()
-	fold.mesh = _soft_box(Vector3(0.24, 0.026, 0.1), 0.45)
-	fold.material_override = lin
-	fold.position = Vector3(0, 0.042, 0.03)
+	fold.mesh = _soft_box(Vector3(0.235, 0.022, 0.095), 0.55, 24, 10, 0.6, 12)
+	fold.material_override = shade
+	fold.position = Vector3(0, 0.037, 0.034)
+	fold.rotation = Vector3(0.05, 0, 0.02)
 	n.add_child(fold)
-	var collar := MeshInstance3D.new()
-	collar.mesh = _soft_box(Vector3(0.12, 0.012, 0.035), 0.45)
-	var cm := StandardMaterial3D.new()
-	cm.albedo_color = Color(0.55, 0.5, 0.41)
-	cm.roughness = 0.95
-	collar.material_override = cm
-	collar.position = Vector3(0.02, 0.058, 0.06)
-	n.add_child(collar)
+	# a sleeve's end over the side, its cuff at the floor
+	var sleeve := MeshInstance3D.new()
+	sleeve.mesh = _flap_mesh(0.07, 0.1, 0.038, 0.006)
+	sleeve.material_override = lin
+	sleeve.position = Vector3(0.06, 0.03, -0.05)
+	sleeve.rotation = Vector3(0, PI * 0.5, 0)
+	n.add_child(sleeve)
+	var cuff := MeshInstance3D.new()
+	cuff.mesh = _soft_box(Vector3(0.012, 0.03, 0.075), 0.5)
+	cuff.material_override = shade
+	cuff.position = Vector3(0.163, 0.01, 0.0)
+	n.add_child(cuff)
+	# the collar, a band along the fold's edge with its two points turned
+	# down (a first try had the points and three dark buttons in a row, and
+	# from the bench it looked back like a face)
+	var band := MeshInstance3D.new()
+	band.mesh = _soft_box(Vector3(0.13, 0.009, 0.022), 0.5)
+	band.material_override = shade
+	band.position = Vector3(0.0, 0.05, 0.078)
+	n.add_child(band)
+	for sx in [-1.0, 1.0]:
+		var pt := MeshInstance3D.new()
+		var pr := PrismMesh.new()
+		pr.size = Vector3(0.03, 0.022, 0.004)
+		pt.mesh = pr
+		pt.material_override = shade
+		pt.rotation = Vector3(-PI * 0.5, 0.0, PI + sx * 0.35)
+		pt.position = Vector3(sx * 0.03, 0.051, 0.062)
+		n.add_child(pt)
+	# bone buttons down its placket, near the cloth's colour
+	var bm := StandardMaterial3D.new()
+	bm.albedo_color = Color(0.68, 0.64, 0.55)
+	bm.roughness = 0.5
+	for i in 2:
+		var b := MeshInstance3D.new()
+		var cy := CylinderMesh.new()
+		cy.top_radius = 0.0042
+		cy.bottom_radius = 0.0042
+		cy.height = 0.002
+		cy.radial_segments = 10
+		b.mesh = cy
+		b.material_override = bm
+		b.position = Vector3(0.012, 0.049, 0.035 - i * 0.032)
+		n.add_child(b)
 	n.rotation.y = 0.2
 
 
@@ -1631,17 +1725,37 @@ static func _card_kerchief(n: Node3D) -> void:
 
 ## A box with its edges and corners rounded off (a superellipsoid: `e` 1 a
 ## ball, towards 0 a box), `size` across.
-static func _soft_box(size: Vector3, e := 0.3, nu := 24, nv := 12) -> ArrayMesh:
+## (4 December, the critic's fourth review, 10: "the satchel reads as a
+## wooden box") `slump` > 0: soft as leather that's been carried: its belly
+## bulging low and out, its top drawn in and sagging between its corners,
+## the sides creased a little (`seed` for whose creases).
+static func _soft_box(size: Vector3, e := 0.3, nu := 24, nv := 12, slump := 0.0, seed := 7) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var pts: Array = []
 	var uvs: Array = []
+	var nz: FastNoiseLite = null
+	if slump > 0.0:
+		nz = FastNoiseLite.new()
+		nz.seed = seed
+		nz.frequency = 9.0
 	for j in nv + 1:
 		var phi := lerpf(-PI * 0.5, PI * 0.5, float(j) / nv)
 		for i in nu + 1:
 			var th := lerpf(-PI, PI, float(i) / nu)
 			var cp := cos(phi)
-			pts.append(Vector3(_sp(cp, e) * _sp(cos(th), e) * size.x * 0.5, _sp(sin(phi), e) * size.y * 0.5, _sp(cp, e) * _sp(sin(th), e) * size.z * 0.5))
+			var q := Vector3(_sp(cp, e) * _sp(cos(th), e) * size.x * 0.5, _sp(sin(phi), e) * size.y * 0.5, _sp(cp, e) * _sp(sin(th), e) * size.z * 0.5)
+			if nz != null:
+				var up := q.y / (size.y * 0.5)   # -1 the bottom, 1 the top
+				var belly := 1.0 + slump * 0.22 * (0.6 - up) * (1.0 + up)
+				q.x *= 1.0 + slump * 0.08 * (0.3 - up)
+				q.z *= belly
+				var across := q.x / (size.x * 0.5)
+				if up > 0.4:
+					q.y -= slump * size.y * 0.09 * (1.0 - across * across) * (up - 0.4) / 0.6
+				var crease := nz.get_noise_3dv(q) * slump * 0.012
+				q += Vector3(q.x, 0.0, q.z).normalized() * crease if absf(q.x) + absf(q.z) > 0.001 else Vector3.ZERO
+			pts.append(q)
 			uvs.append(Vector2(float(i) / nu, float(j) / nv))
 	for j in nv:
 		for i in nu:
@@ -1697,7 +1811,7 @@ static func satchel(v: AshfordVillage) -> Node3D:
 	bumps.noise = bn
 	lm.normal_enabled = true
 	lm.normal_texture = bumps
-	lm.normal_scale = 0.4
+	lm.normal_scale = 0.75
 	lm.uv1_scale = Vector3(2, 2, 2)
 	var dark := StandardMaterial3D.new()
 	dark.albedo_color = Color(0.24, 0.15, 0.08)
@@ -1713,7 +1827,7 @@ static func satchel(v: AshfordVillage) -> Node3D:
 	var d := SAT_SIZE.z
 	var body := MeshInstance3D.new()
 	body.name = "Body"
-	body.mesh = _soft_box(SAT_SIZE, 0.32)
+	body.mesh = _soft_box(SAT_SIZE, 0.42, 32, 16, 1.0)
 	body.material_override = lm
 	body.position = Vector3(0, h * 0.5, 0)
 	s.add_child(body)
