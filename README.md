@@ -28,13 +28,18 @@ already said yes to were fixed without asking:
 - **1** Her seal still burned Orlanthe out: the charge's glow at her hands at
   a third (`SEAL_CHARGE_K`), its light 2.0 (`SEAL_FLASH`), the pillar behind
   her narrower and dimmer with its own light held to 1.5 (`DuelField3D.pillar`
-  takes a `light` now).
+  takes a `light` now), her own lamp 4.2 not 7.5 (`SEAL_LAMP`), and the cast's
+  blink held down (`SEAL_CAST_LIGHT`, `_SPRITE`, `_WASH`, `_GLOW`).
 - **2** The pages read as notepaper in the wides: the leaf fainter, its runes
   a gold-white light.
 - **3** The White Sky's knockouts threw white diamonds past the lens: in film
   mode a Totem bursts as snow and fine light (`DuelField3D._snow_burst`). The
   seam and dashes on the snow in the phone's view: the duel mat's edge cast a
-  shadow onto the snow 3 cm below it; it casts none now.
+  shadow onto the snow 3 cm below it; it casts none now. And the dark squares
+  by Bram's knee were his own boot prints: a multiply blend, white round each
+  print, which the web's renderer (it scales colour down in its buffer) drew
+  near black. `ShardSet.PRINT` is a soft premultiplied shadow now, with
+  `depth` and `tint` as its settings.
 - **8** The Great Lantern dark in the 3D after it's lit: its glass is lit
   from within (`great_lantern_lit`, `LANTERN_GLASS_E`), and the flame's glow
   in it brighter; its glass no longer shades the flame's own light.

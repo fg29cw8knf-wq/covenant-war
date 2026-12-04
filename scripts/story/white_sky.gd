@@ -4256,7 +4256,17 @@ const SEAL_WHEEL := 3.3
 ## How far the sky's light and the air's sink while her seal gathers (of
 ## themselves), and how bright her own lamp burns (it stands at 2.6).
 const SEAL_DIM := 0.5
-const SEAL_LAMP := 7.5
+## (4 December, the critic's fourth review, 1: was 7.5; her pale robe went
+## white under it, and stayed white through the cast)
+const SEAL_LAMP := 4.2
+## The cast itself (the critic's fourth review, 1: the frame of the cast
+## burned her out, only the book seen through the white): the flash's light
+## at her hands, its sprite, the white over the picture and the glow. They
+## were 14, 4.2, 0.5 and 1.2; the blink still reads, and she's seen in it.
+const SEAL_CAST_LIGHT := 5.5
+const SEAL_CAST_SPRITE := 2.2
+const SEAL_CAST_WASH := 0.28
+const SEAL_CAST_GLOW := 0.6
 ## (the tests read them: her moves, how many hounds her seal reached, and
 ## that it was filmed close on her and the pages were drawn into her wheel)
 var orlanthe_moves: Array = []
@@ -4707,10 +4717,10 @@ func _orlanthe_casts(f: DuelField3D, wide: Array = []) -> void:
 		f.cam_shot((wide[0] as Vector3).lerp(wide[1], 0.08), wide[1], FIN_PACK_SECS + 1.6, float(wide[2]) - 2.0)
 		_cut_at = _t
 	_slow_now(0.08, 0.14, 0.32)
-	_wash(PAGE_PAPER, 0.5, 0.7)
-	f.flash_light(from, PAGE_PAPER, 14.0, 0.6, 18.0)
-	f.flash_sprite(from, PAGE_PAPER, 4.2, 0.4)
-	f.impact_glow(1.2)
+	_wash(PAGE_PAPER, SEAL_CAST_WASH, 0.7)
+	f.flash_light(from, PAGE_PAPER, SEAL_CAST_LIGHT, 0.6, 18.0)
+	f.flash_sprite(from + facing * 0.6, PAGE_PAPER, SEAL_CAST_SPRITE, 0.4)
+	f.impact_glow(SEAL_CAST_GLOW)
 	f.cam_shake(20.0)
 	f.cam_punch(0.07)
 	_sky_flare(1.6, 3)
