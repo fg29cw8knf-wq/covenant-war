@@ -442,7 +442,7 @@ serve again for every kingdom's House and for Interlude B.
 
 **What the House did to him (proposed).** Every Notary swears an oath when
 he's taken on, in the strongroom, before a clerk who keeps very good books:
-the god the Mornes never name, Sephira the Tally, in the pantheon doc. The
+the god the Sternes never name, Sephira the Tally, in the pantheon doc. The
 oath is "clean books": every debt the clerk owes outside the House is written
 off. Not his memories; their weight. He remembers the millpond the way you'd
 remember a figure in a column. That's why he can't be bought by love or

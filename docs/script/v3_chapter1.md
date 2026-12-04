@@ -142,7 +142,7 @@ _(New, 24 October: why the Sun Court. Gary: a claim on the Throne is only true o
 
 **Bram:** In the morning, the Sun Court.
 
-**Bram:** Hiding's done, Sprout. The Herald saw to that. From here you're either hunted, or you're entered.
+**Bram:** Hiding's done, Sprout. I saw to that at the gate. From here you're either hunted, or you're entered.
 
 **Bram:** Entered, nobody can touch you but in a Circle, with a Herald watching. Hunted, anybody can, anywhere.
 
@@ -190,7 +190,7 @@ _(New, 24 October: why the Sun Court. Gary: a claim on the Throne is only true o
 
 **Bess:** Sigil caches! Fresh out of the Shardlands, sealed and certified! _(Lower.)_ Sealed, anyway.
 
-**Bess:** Crowns for caches. Win duels, earn crowns, come back. That's the whole of it.
+**Bess:** Crowns for caches. Win, and you'll be back. Lose, and you'll be back sooner.
 
 **Bess:** Hrimmark caravan's a week late. Snow, at harvest. They say the boy-king's goddess has stopped minding the calendar.
 
@@ -494,7 +494,7 @@ _(If you left the gate shut.) A single coin spins down from the stands and rings
 
 _(New, 24 October: the writ.)_
 
-**Aldric:** _(Looking at the empty box.)_ He's gone without entering you. He'd rather you stayed a rumour than became a claimant.
+**Aldric:** _(Looking at the empty box.)_ He's gone without entering you. Unentered, you can be taken anywhere. He knows that.
 
 **Aldric:** A Champion of the Court can enter a name as well as a Hierarch can.
 
@@ -502,7 +502,7 @@ _(New, 24 October: the writ.)_
 
 **Aldric:** The Court's writ. Your name's in the book now, beside your mark, whatever His Grace thinks of it. Keep it close. They'll ask for it at the Throne.
 
-**Narration:** (The Sun Court's writ is in your Items. Every Seat must take your challenge now, and anyone may challenge you for your mark. You'll show it at the Throne when the Turning ends.)
+**Narration:** (The Sun Court's writ is in your Items. You're entered now: nobody can take you outside a Circle, but anyone can challenge you in one.)
 
 _Pip, on someone's shoulders, is crying, and furious about it._
 
@@ -541,6 +541,8 @@ _Night. The wagon in a field outside Solhaven's walls; Turnip asleep. Bram sits 
 _Ironvault. The vault from the opening movie: iron racks of glowing cards climbing into the dark, a ledger desk, a gold case with eight empty slots. For the first time we see the face: Caldus Sterne, silver-gold hair, black velvet, rings on every finger, reading glasses he takes off when he listens. Huntmaster Krell stands before the desk._
 
 **Krell:** The Unsworn beat the Sun's knight. On the Sunspire, in front of the whole city.
+
+**Krell (new, 3 December):** And Ser Aldric entered them himself, with his own writ.
 
 **Sterne (V):** Good.
 

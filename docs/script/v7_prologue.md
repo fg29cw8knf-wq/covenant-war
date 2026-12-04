@@ -1092,7 +1092,7 @@ hoped it'd be about the inn."
 what?" and "What do you mean you aren't who I think you are?"):** "Looking for
 me? Who?"
 **[PROTAGONIST]:** _(You stare at him, the ringing in your ears slowly fading as
-you try to piece his disjointed words together.)_ "Looking for me. Who'd come looking for me? And last night... the cart, the light... What happened to me out there?"
+you try to piece his disjointed words together.)_ "Looking for me. Who'd come looking for me?" _(3 December, the critic's third review, 12: "And last night... the cart, the light..." cut.)_
 
 ## Prologue P3 · The Awakening (Part 2)
 
@@ -1123,7 +1123,7 @@ loan agreement."
 ↳ **Sub-node (new):** "And what does a blank space at the bottom of a loan do?"
 **[BRAM] (new):** _(He looks at you a moment too long.)_ "Enough that every god
 in Veyl will want it, and every bank that lends to them. That's all you need
-tonight." [GAME] (Morrowen's Ledger: "Bram knows more than he is saying.")
+tonight." [GAME] (Morrowen's Ledger has a new account: the Last Seal.)
 
 **Option 3:** "But the mark burned like fire. I thought it was going to kill me." _(Progress)_
 **[BRAM] (changed: Gary's line, 24 October):** "I thought so too. That card should have stopped your heart, but it didn't. Tell me, how do you feel now? Is
@@ -1205,8 +1205,10 @@ day to put them back over the tunnel. We go after dark."
 _(The cellar of the Crooked Lantern, lamp turned low. Bram is on his knees at the
 back wall, behind the ale casks, cutting small marks into the old timber with a
 knife and pressing his thumb into each. Each one glows for a moment and goes
-dark. The protagonist packs a satchel by the steps: bread, a flint, a spare shirt,
-the white card wrapped in a handkerchief and buttoned into the inside pocket.)_
+dark. The protagonist packs a satchel on a bench by the steps: Tam's loaf, a flint, a
+spare shirt, each tapped and put in, then the white card into the inside pocket.)_
+
+**Narration:** "The white card last, wrapped in a handkerchief, buttoned into the inside pocket."
 
 **[BRAM]:** "Twenty-two marks. One for every roof in Ashford. I cut them the year we came, and I've never once had to use them." _(He presses the last.)_ "Sundown. We go at sundown."
 
@@ -1793,10 +1795,11 @@ they're kept for the Duel Lab's switch only):** "There's more to duelling than o
   Ellowen's, so here it'll cost you less. Take a card onto the ground of a god who
   quarrels with its own, and it does less than it says: Shunned. Look at the foot of
   a card before you play it."
-- **Duel skills (the notes say when the Deck page opens):** after the Lantern Duel,
-  "(... The menu's Deck page, where you choose your skill, opens once you have a deck
-  of your own to build, the night after the festival. Until then you duel with
-  Second Wind.)"; after Tam's and Nell's games, the same said of their skills. At the
+- **Duel skills (the notes say when the Deck page opens):** after the Lantern Duel
+  (3 December, the critic's third review, 9): "(You've learned Corin's skill,
+  Showman: your first attack each duel hits 20 harder. Until you've a deck of your
+  own, you duel with Second Wind: at half Life, your Totems each heal 30.)"; after
+  Tam's and Nell's games, one line each of the same kind for their skills. At the
   campfire, Bram's walk round the deck screen ends: **[BRAM]:** "One more thing on the
   Deck page: your duel skill, over the cards. Every one you've learned is there:
   Second Wind, Corin's Showman, and any you won off Tam or Nell. Choose the one that
