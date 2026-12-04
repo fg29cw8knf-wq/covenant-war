@@ -4,7 +4,10 @@ extends Node
 ## sides: a new player's plain play (0.3) against each at the story's strength
 ## (3 December, the critic's third review, 21: Wren's and the sworn side duels
 ## aimed at 15 to 20 turns this way, about 8 to 10 of the player's own).
-##   godot --headless res://tests/story_sim.tscn -- <wren|mercy|fen|pip|hale> [games] [life=<scale>]
+##   godot --headless res://tests/story_sim.tscn -- <wren|mercy|fen|pip|hale> [games] [life=<scale>] [starter=<deck>]
+## (4 December, the critic's fourth review, 21: "starter=" plays the player's
+## side with one of the four starting decks, Ferryman's (tidegrove) if not
+## given; and the spread of the turns is printed, not only the middle)
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var which: String = a[0] if a.size() > 0 else "wren"
@@ -16,7 +19,11 @@ func _ready() -> void:
 			scale = float(String(x).trim_prefix("life="))
 		if String(x).begins_with("diff="):
 			diff = float(String(x).trim_prefix("diff="))
-	Game.new_game("Sprout", "tidegrove")
+	var starter := "tidegrove"
+	for x in a:
+		if String(x).begins_with("starter="):
+			starter = String(x).trim_prefix("starter=")
+	Game.new_game("Sprout", starter)
 	Game.area = "solhaven"
 	var Duels = load("res://scripts/world/solhaven/duels.gd")
 	var Side = load("res://scripts/world/areas/solhaven/solhaven_side.gd")
@@ -42,6 +49,6 @@ func _ready() -> void:
 		if g.winner == 0:
 			wins += 1
 	turns.sort()
-	print("STORY SIM %s (Life x%.2f, strength %s): %d games: player wins %d%%, median turns %d (min %d, max %d)" % [
-		which, used, str(diff) if diff >= 0.0 else "as set", n, wins * 100 / n, turns[n / 2], turns[0], turns[n - 1]])
+	print("STORY SIM %s, %s (Life x%.2f, strength %s): %d games: player wins %d%%, median turns %d (min %d, 1 in 10 under %d, 9 in 10 by %d, max %d)" % [
+		which, starter, used, str(diff) if diff >= 0.0 else "as set", n, wins * 100 / n, turns[n / 2], turns[0], turns[int(n * 0.1)], turns[mini(n - 1, int(n * 0.9))], turns[n - 1]])
 	get_tree().quit()
