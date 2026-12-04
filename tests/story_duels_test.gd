@@ -42,6 +42,7 @@ func _ready() -> void:
 	# the field; stills every 6 s of the first minute then)
 	if args.has("normal"):
 		Game.settings["duel_speed"] = 1.0
+		Game.settings["debug_autoplay_speed"] = 1.0
 		_normal = true
 	layer = CanvasLayer.new()
 	add_child(layer)

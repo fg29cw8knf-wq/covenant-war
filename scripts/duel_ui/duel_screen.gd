@@ -747,8 +747,11 @@ func _leave(result: String) -> void:
 func _start() -> void:
 	if Game.settings.get("debug_autoplay", false) and spec.get("story", false):
 		spec["ai"] = [true, true]   # automated tests: the computer plays the player's side too
-		spec["speed"] = 20.0
-		speed = 20.0
+		# (4 December: a test can have it played at a player's own pace,
+		# debug_autoplay_speed 1 for Normal, to see the field as they do)
+		var sp := float(Game.settings.get("debug_autoplay_speed", 20.0))
+		spec["speed"] = sp
+		speed = rate(sp)
 	var ai_flags: Array = spec.get("ai", [false, true])
 	me = 0
 	rival = 1
