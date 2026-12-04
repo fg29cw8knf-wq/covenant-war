@@ -25,6 +25,8 @@ const NAMES := {"tam": "Tam's friendly game", "nell": "Nell's friendly game", "l
 	"mercy": "the Sergeant (Under the Bridge)", "fen": "Fen", "pip": "Pip's errand", "hale": "Hale's stand-in (the barracks yard)"}
 
 
+var _normal := false
+
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	out = args[0] if args.size() > 0 else "user://"
@@ -35,6 +37,12 @@ func _ready() -> void:
 	for f in ["ash_marked", "first_deck", "bram_deck", "ash_won_lantern"]:
 		Game.set_flag(f)
 	Game.settings["duel_3d"] = true
+	# (4 December, the critic's fourth review, 21: "normal" plays them at the
+	# Normal battle speed, as a new player has it, for judging the words on
+	# the field; stills every 6 s of the first minute then)
+	if args.has("normal"):
+		Game.settings["duel_speed"] = 1.0
+		_normal = true
 	layer = CanvasLayer.new()
 	add_child(layer)
 	var tally := []
@@ -67,7 +75,7 @@ func _one(which: String) -> String:
 	var spec := _spec(which)
 	var ds := DuelScreen.new().configure(spec)
 	layer.add_child(ds)
-	var shot_at := [2.0, 9.0, 30.0]
+	var shot_at := [2.0, 9.0, 30.0] if not _normal else [2.0, 8.0, 14.0, 20.0, 26.0, 32.0, 38.0, 44.0, 50.0, 56.0]
 	var t := 0.0
 	var r := [""]
 	ds.finished.connect(func(x: String) -> void: r[0] = x)
