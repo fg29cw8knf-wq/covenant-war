@@ -23,7 +23,7 @@ const WREN_LIVES := {
 }
 ## (4 December, the critic's fourth review, 17: her duel's clock, DuelGame.clock_bonus)
 const WREN_CLOCK := {"name": "Lanterns", "from": 14, "step": 10, "sound": "turn_rival",
-	"text": "Lanterns: from the fourteenth turn the Watch's lanterns come down the alley each round, and every Totem hits 10 harder for each."}
+	"text": "Lanterns: from the fourteenth turn the Sun Guard's lanterns come down the alley each round, and every Totem hits 10 harder for each lantern."}
 const SUNSPIRE_MIRROR := ["The Sunspire's Mirror", "At half Life, the great mirror swings to Aldric's side and his Radiant cards cost one less for the rest of the duel."]
 const TRIAL_OF_LIGHT := ["The Trial of Light", "The mirrors set the board. Win within three turns; a mistake resets it."]
 
@@ -112,7 +112,7 @@ static func wren_spec() -> Dictionary:
 			"rival_steals": "Let's see what you're hiding. I'll have that one.",
 			"rival_kos_mine": "Nice card. Shame about it.",
 			"my_lead": "You're getting better. Stop it.",
-			"clock": "That's the Watch. Shall we get this done before they ask whose cards these are?",
+			"clock": "That's the Sun Guard. Shall we get this done before they ask whose cards these are?",
 		},
 		"win_line": "Dinner's on you. Somewhere with tablecloths.",
 		"rewards": {"opponent": "rival", "crowns": "normal"},

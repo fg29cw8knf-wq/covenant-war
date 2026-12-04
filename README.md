@@ -60,9 +60,9 @@ optional duels' (40 to 60% for a player, the test's 35 to 55).
   "<name>: every blow +N" over the field with its sound, and the rival's
   `clock` remark the first time it sounds): from the turn given, as each
   round begins, it sounds, and every Totem on both sides hits 10 harder for
-  each time it has. Wren: **Lanterns**, the Watch coming down the alley
+  each time it has. Wren: **Lanterns**, the Sun Guard coming down the alley
   (14th turn); the Sergeant: **High Water** under the dyers' bridge (14th);
-  Fen: the Watch's **Whistles** (14th); Pip: **the Soup Bell** (14th); the
+  Fen: the Sun Guard's **Whistles** (14th); Pip: **the Soup Bell** (14th); the
   Captain: **Noon**, the yard's bell (12th). Each one's words go on the end
   of its rule's (`SolhavenSide._rule`, `_story_rules`, `CLOCKS`;
   `Duels.WREN_CLOCK`), and its remark is in the master scripts. Bram's

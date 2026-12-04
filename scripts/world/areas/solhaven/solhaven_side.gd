@@ -46,7 +46,7 @@ const CLOCKS := {
 	"mercy": {"name": "High Water", "from": 14, "step": 10, "sound": "step_water_2",
 		"text": "High Water: from the fourteenth turn the river comes up under the bridge each round, and every Totem hits 10 harder for each rise."},
 	"fen": {"name": "Whistles", "from": 14, "step": 10, "sound": "turn_rival",
-		"text": "Whistles: from the fourteenth turn the Watch's whistles come nearer each round, and every Totem hits 10 harder for each one."},
+		"text": "Whistles: from the fourteenth turn the Sun Guard's whistles come nearer each round, and every Totem hits 10 harder for each one."},
 	"pip": {"name": "The Soup Bell", "from": 14, "step": 10, "sound": "bell_toll",
 		"text": "The Soup Bell: from the fourteenth turn the soup line's bell rings each round, and every Totem hits 10 harder for each ring."},
 }
@@ -73,7 +73,7 @@ const WAGERS := {
 		"barks": {"rule": "Licensed. Costs me nothing.", "my_lethal": "Careful, Unsworn.", "clock": "River's up. Your boots'll be wet before mine."}},
 	"fen": {"title": "The Fountain", "opponent": "Fen", "who": "fen", "deck": "painted_hand",
 		"rule": "patter", "win": "He washes his hand.", "lose": "He keeps the name.",
-		"barks": {"rule": "Did I say that one? I meant this one.", "rival_ward_springs": "Told you it was there. Nobody listens.", "clock": "Hear that? That's the Watch. Hurry up and lose."}},
+		"barks": {"rule": "Did I say that one? I meant this one.", "rival_ward_springs": "Told you it was there. Nobody listens.", "clock": "Hear that? That's the Sun Guard. Hurry up and lose."}},
 	"pip": {"title": "The Fountain Steps", "opponent": "Pip", "who": "pip", "deck": "street_sparks",
 		"rule": "scrapper", "win": "One of his notes.", "lose": "Two crowns, to Pip.",
 		"barks": {"rule": "I'm not done!", "rival_ko_own": "That one was rubbish anyway.", "clock": "That's the soup bell. I'm not missing it for you."}},

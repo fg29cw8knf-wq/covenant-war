@@ -396,7 +396,7 @@ Each is said once a duel, when its moment comes ("the rule" is the first time th
 | The Captain | Discipline: one of hers shrugs off a condition | By the book. |
 | The Captain | One of her Totems is knocked out | Next. |
 | The Sergeant | High Water, his duel's clock, first rises | River's up. Your boots'll be wet before mine. |
-| Fen | Whistles, his duel's clock, first sound | Hear that? That's the Watch. Hurry up and lose. |
+| Fen | Whistles, his duel's clock, first sound | Hear that? That's the Sun Guard. Hurry up and lose. |
 | Pip | The Soup Bell, his duel's clock, first rings | That's the soup bell. I'm not missing it for you. |
 | The Captain | Noon, her duel's clock, first rings | Noon. We finish this by the book, and quickly. |
 
@@ -405,7 +405,7 @@ tail, not the middle"; a clock that belongs to each duel's story). From the
 turn given, as each round begins, it sounds, and every Totem on both sides hits
 10 harder for each time it has:
 - The Sergeant, **High Water**, from the fourteenth turn: the river comes up under the bridge.
-- Fen, **Whistles**, from the fourteenth: the Watch's whistles come nearer.
+- Fen, **Whistles**, from the fourteenth: the Sun Guard's whistles come nearer.
 - Pip, **The Soup Bell**, from the fourteenth: the soup line's bell.
 - The Captain, **Noon**, from the twelfth: the yard's bell.
 

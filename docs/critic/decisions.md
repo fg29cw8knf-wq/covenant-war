@@ -159,7 +159,7 @@ game and the script, and the line here can go.
   past 25 in more than a few in a hundred), against each of the four
   starting decks, and each has a clock from its own story, binding both
   sides: from the turn given, each round, every Totem hits 10 harder for each
-  time it has sounded. Wren: the Watch's Lanterns (14th turn); the Sergeant:
+  time it has sounded. Wren: the Sun Guard's Lanterns (14th turn); the Sergeant:
   High Water (14th); Fen: Whistles (14th); Pip: the Soup Bell (14th); the
   Captain: Noon, the yard's bell (12th). Bram's lesson needs none (Old Hand
   ends it). Each side duel and Wren's set their Life by the player's starting
