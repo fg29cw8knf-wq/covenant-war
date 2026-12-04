@@ -15,6 +15,7 @@ func _ready() -> void:
 		var bram_ai := ba if ba >= 0.0 else float(spec.difficulty)
 		var wins := 0
 		var turns := []
+		var stings := 0
 		for i in n:
 			var g := DuelGame.new()
 			g.setup(spec.decks, ["Sprout", "Bram"], [DuelAI.new(pa), DuelAI.new(bram_ai)], [Lore.new_profile("Sprout"), Lore.new_profile("Bram")], i)
@@ -25,6 +26,7 @@ func _ready() -> void:
 				g.place_god = String(spec.get("place_god", ""))
 				g.comeback = false
 				g.arena_events = false
+			g.story_rules = spec.get("story_rules", {}).duplicate()   # (4 December: Old Hand)
 			g.life_scale = float(spec.get("life_scale", 1.0))   # (3 December: half Life, both sides)
 			g.life_scales = spec.get("life_scales", [])
 			for a2 in OS.get_cmdline_user_args():
@@ -32,8 +34,10 @@ func _ready() -> void:
 					g.life_scales = [float(spec.get("life_scale", 1.0)), float(String(a2).trim_prefix("bram_scale="))]
 			await g.run()
 			turns.append(g.turn)
+			stings += g.old_hand_stings
 			if g.winner == 0:
 				wins += 1
 		turns.sort()
-		print("FIRE SIM %-10s v %-10s  ai %.2f v %.2f: player wins %d%%, median turns %d (min %d, max %d)" % [mine, Prologue.bram_pick(String(mine)), pa, bram_ai, wins * 100 / n, turns[n / 2], turns[0], turns[-1]])
+		var p90: int = turns[int(n * 0.9)]
+		print("FIRE SIM %-10s v %-10s  ai %.2f v %.2f: player wins %d%%, median turns %d (min %d, 9 in 10 by %d, max %d), Old Hand stings a duel %.1f" % [mine, Prologue.bram_pick(String(mine)), pa, bram_ai, wins * 100 / n, turns[n / 2], turns[0], p90, turns[-1], float(stings) / n])
 	get_tree().quit()

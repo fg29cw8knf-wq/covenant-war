@@ -1504,6 +1504,26 @@ func _rule_run_to_ground(pi: int, out: Array) -> Array:
 	return foes.filter(func(f): return (f as DuelTotem).hp_left() == low)
 
 
+## Old Hand (Bram's lesson in the Thornwood shelter; 4 December, the critic's
+## fourth review, 15, Gary's yes): every blow his Totems land on one of the
+## player's that isn't on Guard costs the player OLD_HAND Life as well. The
+## lesson is about holding back and defending; before it, nothing he did
+## ever reached the player's Life (it sat at its start all duel), so there was
+## nothing to defend.
+const OLD_HAND := 10
+var old_hand_stings := 0
+
+func _rule_old_hand(t: DuelTotem, att) -> void:
+	if not story_rules.has("old_hand") or not att is DuelTotem or over:
+		return
+	var bram := int(story_rules.old_hand)
+	if (att as DuelTotem).owner != bram or t.owner == bram or t.stance == "guard":
+		return
+	old_hand_stings += 1
+	_log("Old Hand: the blow reaches %s too." % players[t.owner].player_name, t.owner)
+	await _hit_life(t.owner, OLD_HAND, {"no_guard": true, "rule": "old_hand"})
+
+
 ## Hold the Gate (Warden Hale, at Solhaven's Golden Gate): while one of his
 ## Guardians stands, his Totems never go for your Life. He's there to hold,
 ## not to win.
@@ -3257,6 +3277,7 @@ func _damage_totem(t: DuelTotem, amount: int, info: Dictionary = {}) -> int:
 		await _skill_shown(t.owner, "loyal_hound", "%s holds on with %d HP." % [t.card_name(), t.hp_left()])
 	if amount > 0 and info.get("attacker") != null and String(info.get("source", "")) == "":
 		await _on_hit(t, info.get("attacker"))
+		await _rule_old_hand(t, info.get("attacker"))
 	var overflow := amount - before
 	if overflow > 0 and info.get("spill", false):
 		_log("%d spills over." % overflow, t.owner)

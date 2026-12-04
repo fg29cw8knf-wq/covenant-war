@@ -11,6 +11,9 @@ const HOB_SPARKS := ["mossling", "mossling", "sparkkit", "sparkkit", "emberwisp"
 ## Dask's duel rule, as the duel's banner shows it.
 ## (Master Script v7: +2 Attack for every turn that passes, in the game's tens.)
 const RUN_TO_GROUND := ["Run to Ground", "Dask's hounds hit 10 harder for every round that passes."]
+## Bram's lesson's rule (DuelGame._rule_old_hand; 4 December, the critic's
+## fourth review, 15).
+const OLD_HAND := ["Old Hand", "Every blow Bram's Totems land on one of yours that isn't on Guard costs you 10 Life as well."]
 
 
 ## Hob's nine Sparks join the collection (once): at the river, the night
@@ -70,13 +73,21 @@ const BRAM_PICK_LINES := {
 ## tests/fire_sim.tscn plays a learner (0.3) against him: about one win in
 ## three for the others, and Emberstorm against Tidegrove two in three at
 ## 0.3, so that one is firmer.
-const BRAM_STRENGTH := {"emberstorm": 0.4, "tidegrove": 0.3, "ironstone": 0.3, "veilwild": 0.25}
+const BRAM_STRENGTH := {"emberstorm": 0.35, "tidegrove": 0.3, "ironstone": 0.3, "veilwild": 0.2}
 ## (3 December, the critic's third review, 15: a practice hand, about 15 to 20
 ## turns where it was 37) His Life against the player's half Life, by the
 ## player's deck (tests/fire_sim): his deck is the one their element fears, so
 ## against Veilwild (fire on verdant) he plays with least. tests/fire_sim, 200
 ## games a deck: the player wins 64, 63, 64 and 55%, median 15, 22, 16, 15 turns.
-const BRAM_LIFE := {"emberstorm": 0.3, "tidegrove": 0.3, "ironstone": 0.3, "veilwild": 0.1}
+const BRAM_LIFE := {"emberstorm": 0.27, "tidegrove": 0.24, "ironstone": 0.22, "veilwild": 0.1}
+## (4 December, the critic's fourth review, 15: with Old Hand his blows reach
+## the player's Life) The player's Life by their deck, half but for the
+## Mummer's, whose tricks need time against his Emberstorm. tests/fire_sim,
+## 300 games a deck, the computer both sides, with Old Hand: the player wins
+## 62, 57, 58 and 55% (Mercenary, Ferryman, Scrivener, Mummer), median 15,
+## 16, 14, 15 turns, nine in ten done by 20 to 22; his blows reach the
+## player's Life 5 to 11 times a duel.
+const PLAYER_LIFE := {"emberstorm": 0.62, "veilwild": 0.8}
 
 
 static func bram_pick(mine: String) -> String:
@@ -111,8 +122,13 @@ static func practice_duel_spec(mine: String) -> Dictionary:
 		# (3 December, the critic's third review, 15: a practice hand, both
 		# sides on half Life, as Hale's test was: about 15 turns, from 37)
 		"life_scale": 0.5,
-		"life_scales": [0.5, float(BRAM_LIFE.get(mine, 0.3))],
+		"life_scales": [float(PLAYER_LIFE.get(mine, 0.5)), float(BRAM_LIFE.get(mine, 0.3))],
 		"practice_line": "Bram's lesson: no experience is won or lost.",
+		# (4 December, the critic's fourth review, 15: a lesson about
+		# defending where nothing reached the player's Life; now his blows do,
+		# unless the Totem they land on is on Guard)
+		"story_rules": {"old_hand": 1},
+		"rule": OLD_HAND,
 		"bark_on": {
 			# 28 October (synergy): what he says when the ways cards work together show
 			"rival_kin": "Two of a kind, on my side. Watch what they do for each other.",
