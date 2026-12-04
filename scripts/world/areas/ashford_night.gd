@@ -2134,6 +2134,10 @@ const CROWNS_FROM := Vector3(-0.32, 0.805, -0.02)
 const CROWNS_PUSH := Vector3(0.15, 0.0, 0.0)
 const CROWNS_PAGE := Vector3(0.34, 0.807, 0.0)
 const CROWNS_SEAL := Vector3(0.38, 0.81, -0.05)
+## Where his hand is sent to press it, from the seal (his hand comes to rest
+## a little short of where it's sent: the stills had his fingertips at the
+## seal's near edge)
+const CROWNS_PRESS := Vector3(0.05, 0.05, 0.0)
 ## Where the two stand (the memory's own frame), at the trestle's two ends,
 ## facing along it, and how far each bends over it to reach.
 const CROWNS_BRAM := Vector3(-0.74, 0.0, 0.06)
@@ -2360,8 +2364,8 @@ static func _crowns_flash(w: World) -> void:
 		aurex.curl("right", 0.65, 0.3)
 	var st2 := root.create_tween()
 	st2.tween_property(seal, "scale", Vector3(1.15, 1.0, 1.15), 0.18)
-	st2.parallel().tween_property(press, "position", CROWNS_SEAL + Vector3(0.0, 0.08, 0.0), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	st2.tween_property(press, "position", CROWNS_SEAL + Vector3(0.0, 0.05, 0.0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	st2.parallel().tween_property(press, "position", CROWNS_SEAL + CROWNS_PRESS + Vector3(0.0, 0.03, 0.0), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	st2.tween_property(press, "position", CROWNS_SEAL + CROWNS_PRESS, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	st2.tween_property(seal, "scale", Vector3(1.25, 0.8, 1.25), 0.1)
 	st2.tween_property(seal, "scale", Vector3.ONE, 0.14)
 	st2.tween_interval(0.35)
