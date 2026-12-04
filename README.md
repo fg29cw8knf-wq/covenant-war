@@ -18,6 +18,62 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "yes to all apart from 17" (4 December, 10:08)
+
+To the critic's fourth review. 17 (tuning by the long tail, a "Noon" clock
+for the Captain) is turned down (`docs/critic/decisions.md`). His answers to
+its question: the glass Hour's face is seen, and its sand runs the wrong way,
+rising, as it does.
+
+- **4, the glass Hour in the snow** (`DuelField3D._hour_glass`, `HOUR_SHEEN`,
+  `_hour_bulb`; in the White Sky only, the daylight look as it was): a
+  cool-white light round its edge; its wings a little less see-through, their
+  veins drawn pale blue-white from its glow map; a small warm light, the
+  sand's, in its lower bulb. Its model doesn't tell wings from glass (one
+  mesh, one material), so `tools/glb_wing_mask.py` marks the wings in it, in
+  the vertex colour's alpha (by where they are: out from the glass's upright
+  axis and behind it, so not the arms or the face). Run it again on any new
+  Hour model.
+- **5, its face** (`WhiteSky._hour_face`): as Bram says "Buy me some time.",
+  the picture cuts close to the child's face in the glass of the upper bulb,
+  three-quarters on, the stars behind it, Bram out of it.
+- **6, first light** (`PAGE_NAME_DARK`): his name goes to ink while the page
+  is still on his hand in the picture (it was still dying as the page went
+  to his coat); if he's walked on before, it goes quickly first. The test's
+  "mark light" still was timed from the duel's end and caught an empty sky;
+  the mark's own stills are `answer_a` to `answer_c`.
+- **7, 13**: Bram's Essence lines true and building: "You get one more every
+  turn, and it fills fresh each time. No sense hoarding it." / "Tonight you
+  learn to wait. Essence you keep back on your turn is still there on theirs,
+  to answer with."; "on ten and it still bites"; Essence first in the list of
+  what each card is for; the Ascension memory in two boxes, without "half its
+  Life".
+- **14, the Mummer**: the fourth class deck (Veilwild's) is the Mummer, "Tricks
+  and dreams and nothing anyone can pin down."; "Unsworn" is the hero's
+  title alone. Bram's line after it was "I named this deck forty years before
+  it did", which needed the old name; it's "I heard that word long before it
+  did" now, the same thread.
+- **15, Old Hand** (`DuelGame._rule_old_hand`, `Prologue.OLD_HAND`): Bram's
+  lesson has a rule. Every blow his Totems land on one of the player's that
+  isn't on Guard costs the player 10 Life as well, drawn as a blow going on
+  into their Life; his line the first time ("Felt that? What lands on them
+  lands on you. Guard what you can't afford to lose."). His Life and the
+  player's set by deck (`BRAM_LIFE`, `PLAYER_LIFE`, `BRAM_STRENGTH`):
+  `tests/fire_sim`, 300 games a deck, the player wins 55 to 62%, median 14 to
+  16 turns, nine in ten done by 20 to 22, and his blows reach the player 5 to
+  11 times a duel (it never moved before).
+- **16**: a card in any memory is named by its name before the comma
+  (`DuelTutor.short_names`): "That Thalassa's a Demigod".
+- **11, the crowns paid** (`AshfordNight._crowns_flash`): a worn leather
+  purse; the crowns in stacks of coins, the gold dark with soot; an Ironvault
+  page under red wax pressed with a coin crossed with a key; Bram's hand,
+  younger, his fresh mark on it, pushing the stacks across, and Aurex
+  Sterne's, a gold signet on it, pressing the seal. Only hands and sleeves are
+  seen. Gary's merchant model stands in for Aurex until he makes him.
+- **12**: Krell's ledger is in her left hand, open on her palm, not hanging in
+  the air.
+- **21**: the stills and runs it asked for are this round's playtest.
+
 ## The critic's fourth review (4 December), and what was fixed straight away
 
 `docs/critic/reviews/2026-12-04.md`, on `/tmp/playtest/all3` (every part

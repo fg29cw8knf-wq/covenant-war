@@ -1245,8 +1245,13 @@ then twenty years ago: Ashford's gate at dawn, snow on the ground. Bram, never h
 face, snow on his heavy coat and a baby asleep inside it, sets a heavy purse on a
 trestle. Aurex Sterne's clerk counts out four thousand gold crowns, stacks them,
 and seals a single page.)_
+_(changed 4 December, the critic's fourth review, 11: only hands are seen. A worn
+leather purse, its mouth open; the crowns in stacks, the gold dark with soot. Bram's
+right hand, younger, the fresh mark on the back of it, pushes the stacks across the
+trestle; Aurex Sterne's hand, a gold signet on it, comes down on the red wax and
+presses Ironvault's seal into it: a coin crossed with a key.)_
 
-**[AUREX MORNE'S CLERK] (new):** "Four thousand crowns. Paid in full, and sealed."
+**[AUREX STERNE'S CLERK] (new):** "Four thousand crowns. Paid in full, and sealed."
 
 _(A flash of white, back to Krell.)_
 
@@ -1504,6 +1509,10 @@ below is gated and plays the first time its moment comes, and is kept on How to 
 
 **Round 1 – The turn (changed)**
 _(The table becomes a practice duelling field.)_
+[RULE] (new, 4 December, the critic's fourth review, 15) **Old Hand:** "Every blow
+Bram's Totems land on one of yours that isn't on Guard costs you 10 Life as well."
+**[BRAM] (new, the first time it lands):** "Felt that? What lands on them lands on
+you. Guard what you can't afford to lose."
 **[BRAM] (changed 4 December, the critic's fourth review, 13):** "Corin taught you to swing. Tonight you learn to wait. Essence you
 keep back on your turn is still there on theirs, to answer with."
 [TUTORIAL] A Totem's stance: Strike, Guard or Rest. _(The turn's six parts are

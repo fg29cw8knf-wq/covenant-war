@@ -2113,6 +2113,40 @@ const COIN_GOLD := Color(0.95, 0.74, 0.3)
 ## counted out into stacks and a single page sealed; the clerk's line over
 ## it. A flash of white in and out, in a pale memory-white of its own, close
 ## on the table, so nobody's face is seen.
+## (4 December, the critic's fourth review, 11, Gary's yes: it was a brown
+## ball, ten orange cylinders and a cream card with a red disc, and nobody's
+## memory. Now: a worn leather purse; the crowns in stacks of real coins,
+## dark with soot (the gold "smelled of ash", as Nell says); an Ironvault
+## page under the seal of a coin crossed with a key, as on Tam's letter, the
+## notice board and Wren's wax; and two hands: Bram's, younger, the mark the
+## player saw at first light on the back of it, pushing the stacks across,
+## and Aurex Sterne's, a signet ring on it, pressing the seal. Only their
+## hands and sleeves are in the picture: Bram's from his right, out of the
+## bottom of it, Aurex's from across the table (a merchant stands in for
+## him, until Gary makes him).)
+const CROWN_STACKS := 10
+const CROWN_COINS := 7
+const COIN_R := 0.021
+const COIN_H := 0.0055
+## Where the stacks are counted out (by Bram's hand), and where they're
+## pushed to (across, to the page's end).
+const CROWNS_FROM := Vector3(-0.32, 0.805, -0.02)
+const CROWNS_PUSH := Vector3(0.15, 0.0, 0.0)
+const CROWNS_PAGE := Vector3(0.27, 0.807, 0.0)
+const CROWNS_SEAL := Vector3(0.3, 0.81, -0.07)
+## Where the two stand (the memory's own frame), at the trestle's two ends,
+## facing along it, and how far each bends over it to reach.
+const CROWNS_BRAM := Vector3(-0.74, 0.0, 0.06)
+const CROWNS_AUREX := Vector3(0.7, 0.0, -0.06)
+const CROWNS_BEND := 0.85
+const CROWNS_BEND_AUREX := 0.95
+## The picture: close over the table's near edge, on Bram's hand and the
+## stacks as they're pushed, then along to the page as the seal's pressed;
+## both heads well out of it. [camera from, to, looking from, to] each.
+const CROWNS_SHOT_STACKS := [Vector3(-0.22, 1.1, 0.55), Vector3(-0.12, 1.06, 0.5), Vector3(-0.25, 0.83, -0.02), Vector3(-0.15, 0.83, -0.02)]
+const CROWNS_SHOT_SEAL := [Vector3(0.2, 1.08, 0.5), Vector3(0.24, 1.04, 0.44), Vector3(0.27, 0.83, -0.05), Vector3(0.29, 0.83, -0.06)]
+const CROWNS_LENS := 36.0
+
 static func _crowns_flash(w: World) -> void:
 	var v := village(w)
 	w.flash(Color(1, 1, 1), 0.25, 0.7)
@@ -2139,6 +2173,7 @@ static func _crowns_flash(w: World) -> void:
 	lamp.light_energy = 2.2
 	lamp.omni_range = 6.0
 	lamp.position = Vector3(-0.8, 2.2, 1.2)
+	lamp.shadow_enabled = true
 	root.add_child(lamp)
 	var wood := StandardMaterial3D.new()
 	wood.albedo_color = Color(0.36, 0.26, 0.18)
@@ -2146,61 +2181,93 @@ static func _crowns_flash(w: World) -> void:
 	var snow := StandardMaterial3D.new()
 	snow.albedo_color = Color(0.95, 0.96, 1.0)
 	snow.roughness = 0.7
-	var gold := StandardMaterial3D.new()
-	gold.albedo_color = COIN_GOLD
-	gold.metallic = 0.9
-	gold.roughness = 0.3
-	var leather := StandardMaterial3D.new()
-	leather.albedo_color = Color(0.3, 0.18, 0.1)
-	leather.roughness = 0.75
-	var paper := StandardMaterial3D.new()
-	paper.albedo_color = Color(0.93, 0.89, 0.78)
-	paper.roughness = 0.9
-	var wax := StandardMaterial3D.new()
-	wax.albedo_color = Color(0.55, 0.06, 0.05)
-	wax.roughness = 0.4
 	# the snowy ground and the trestle (its top, and a dusting of snow at the ends)
 	v.box(root, Vector3(6.0, 0.04, 6.0), Vector3(0, -0.02, 0), snow)
 	v.box(root, Vector3(1.3, 0.05, 0.62), Vector3(0, 0.78, 0), wood)
 	v.box(root, Vector3(0.3, 0.012, 0.6), Vector3(-0.52, 0.81, 0), snow)
 	for sx in [-0.5, 0.5]:
 		v.box(root, Vector3(0.05, 0.8, 0.5), Vector3(sx, 0.38, 0), wood, Vector3(0, 0, 0.06 * sign(sx)))
-	# the purse, heavy, set down at the near end
-	var purse := MeshInstance3D.new()
-	var pm := SphereMesh.new()
-	pm.radius = 0.11
-	pm.height = 0.2
-	purse.mesh = pm
-	purse.material_override = leather
-	purse.position = Vector3(-0.38, 0.88, 0.12)
-	purse.scale = Vector3(1.0, 0.8, 0.9)
+	# the purse, heavy, set down at the near end, its mouth open
+	var purse := _purse()
+	purse.position = Vector3(-0.5, 0.805, -0.19)
+	purse.rotation.y = 0.5
 	root.add_child(purse)
-	# the stacks, counted out one after another, and the page at the far end
+	# the stacks, counted out, and the page at the far end
 	var stacks: Array = []
-	for i in 10:
+	var coin_mesh := CylinderMesh.new()
+	coin_mesh.top_radius = COIN_R
+	coin_mesh.bottom_radius = COIN_R
+	coin_mesh.height = COIN_H
+	coin_mesh.radial_segments = 18
+	coin_mesh.rings = 1
+	var coin_mat := _sooty_gold()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4000
+	for i in CROWN_STACKS:
+		var st := Node3D.new()
+		st.name = "Stack%d" % i
+		st.position = CROWNS_FROM + Vector3((i % 5) * 0.058, 0.0, (i / 5) * 0.062)
+		for k in CROWN_COINS:
+			var c := MeshInstance3D.new()
+			c.mesh = coin_mesh
+			c.material_override = coin_mat
+			c.position = Vector3(rng.randf_range(-0.0025, 0.0025), COIN_H * (k + 0.5), rng.randf_range(-0.0025, 0.0025))
+			c.rotation = Vector3(rng.randf_range(-0.03, 0.03), rng.randf(), rng.randf_range(-0.03, 0.03))
+			st.add_child(c)
+		st.scale = Vector3(1.0, 0.01, 1.0)
+		root.add_child(st)
+		stacks.append(st)
+	# (a few loose, out of the purse's mouth)
+	for i in 3:
 		var c := MeshInstance3D.new()
-		var cy := CylinderMesh.new()
-		cy.top_radius = 0.022
-		cy.bottom_radius = 0.022
-		cy.height = 0.09
-		cy.radial_segments = 14
-		c.mesh = cy
-		c.material_override = gold
-		c.position = Vector3(-0.15 + (i % 5) * 0.065, 0.805, -0.08 + (i / 5) * 0.07)
-		c.scale = Vector3(1.0, 0.01, 1.0)
+		c.mesh = coin_mesh
+		c.material_override = coin_mat
+		c.position = Vector3(-0.44 + i * 0.03, 0.805 + COIN_H * 0.5, -0.1 + i * 0.012)
+		c.rotation = Vector3(0, rng.randf() * TAU, 0)
 		root.add_child(c)
-		stacks.append(c)
-	var page := v.box(root, Vector3(0.21, 0.003, 0.29), Vector3(0.36, 0.807, 0.02), paper, Vector3(0, 0.12, 0))
+	var page := MeshInstance3D.new()
+	var pq := QuadMesh.new()
+	pq.size = Vector2(0.21, 0.29)
+	pq.orientation = PlaneMesh.FACE_Y
+	page.mesh = pq
+	var pmat := StandardMaterial3D.new()
+	pmat.albedo_texture = NameSign._paper(0.62)
+	pmat.albedo_color = Color(0.86, 0.82, 0.74)
+	pmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	pmat.alpha_scissor_threshold = 0.5
+	pmat.roughness = 0.9
+	pmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	page.material_override = pmat
+	page.position = CROWNS_PAGE
+	page.rotation.y = 0.12
+	root.add_child(page)
 	var seal := MeshInstance3D.new()
 	var sc := CylinderMesh.new()
 	sc.top_radius = 0.026
-	sc.bottom_radius = 0.028
-	sc.height = 0.008
+	sc.bottom_radius = 0.029
+	sc.height = 0.006
+	sc.radial_segments = 24
 	seal.mesh = sc
+	var wax := StandardMaterial3D.new()
+	wax.albedo_color = Color(0.62, 0.1, 0.08)
+	wax.roughness = 0.35
 	seal.material_override = wax
-	seal.position = Vector3(0.38, 0.813, -0.08)
+	seal.position = CROWNS_SEAL
 	seal.scale = Vector3.ONE * 0.01
 	root.add_child(seal)
+	# the seal's face, pressed into the wax: a coin crossed with a key
+	var face := MeshInstance3D.new()
+	var fq := QuadMesh.new()
+	fq.size = Vector2(0.05, 0.05)
+	fq.orientation = PlaneMesh.FACE_Y
+	face.mesh = fq
+	var fmat2 := StandardMaterial3D.new()
+	fmat2.albedo_texture = _ironvault_seal_tex()
+	fmat2.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fmat2.roughness = 0.35
+	face.material_override = fmat2
+	face.position = Vector3(0, 0.0032, 0)
+	seal.add_child(face)
 	# snow coming down
 	var fall := GPUParticles3D.new()
 	fall.amount = [40, 70, 110][clampi(v.quality, 0, 2)]
@@ -2214,33 +2281,277 @@ static func _crowns_flash(w: World) -> void:
 	fm.initial_velocity_max = 0.5
 	fm.gravity = Vector3(0, -0.2, 0)
 	fall.process_material = fm
-	var fq := QuadMesh.new()
-	fq.size = Vector2(0.018, 0.018)
+	var flq := QuadMesh.new()
+	flq.size = Vector2(0.018, 0.018)
 	var fmat := StandardMaterial3D.new()
 	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	fmat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	fmat.albedo_color = Color(1, 1, 1)
-	fq.material = fmat
-	fall.draw_pass_1 = fq
+	flq.material = fmat
+	fall.draw_pass_1 = flq
 	fall.position = Vector3(0, 2.6, 0)
 	fall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(fall)
+	# the two of them, their hands and sleeves all that's seen
+	var bram: Figure3D = null
+	var aurex: Figure3D = null
+	var bram_look := "bram_coat" if Figure3D.has_model("bram_coat") else "bram"
+	var bm := Figure3D.make(bram_look, bram_look)
+	if bm is Figure3D:
+		bram = bm as Figure3D
+		root.add_child(bram)
+		bram.position = CROWNS_BRAM
+		bram.snap_face(Vector3.RIGHT)
+		bram.bend_over(CROWNS_BEND, 0.01)
+		# (the mark the player saw at first light, fresh: a little of the
+		# coal still in it)
+		NameSign.mark(bram, "right", 0.25)
+	else:
+		bm.queue_free()
+	if Figure3D.has_model("merchant"):
+		var am := Figure3D.make("merchant", "merchant")
+		if am is Figure3D:
+			aurex = am as Figure3D
+			root.add_child(aurex)
+			aurex.position = CROWNS_AUREX
+			aurex.snap_face(Vector3.LEFT)
+			aurex.bend_over(CROWNS_BEND_AUREX, 0.01)
+			_signet(aurex)
+		else:
+			am.queue_free()
 	var t0 := root.global_position
-	Cine.drift(w, t0 + Vector3(-0.1, 1.55, 1.15), t0 + Vector3(0.08, 1.35, 0.85), t0 + Vector3(-0.05, 0.8, 0.0), t0 + Vector3(0.12, 0.8, -0.02), 6.5, 40.0)
-	# counted out, a stack at a time
+	var sa: Array = CROWNS_SHOT_STACKS
+	Cine.drift(w, t0 + sa[0], t0 + sa[1], t0 + sa[2], t0 + sa[3], 2.9, CROWNS_LENS)
+	# counted out, a stack at a time, from the purse
 	var tw := root.create_tween()
 	for c in stacks:
-		tw.tween_property(c, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(0.3)
-	tw.tween_property(seal, "scale", Vector3(1.25, 1.0, 1.25), 0.14)
-	tw.tween_property(seal, "scale", Vector3.ONE, 0.12)
+		tw.tween_property(c, "scale", Vector3.ONE, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# Bram's hand comes down behind the stacks and pushes them across
+	var hold := Node3D.new()
+	root.add_child(hold)
+	var behind := CROWNS_FROM + Vector3(-0.07, 0.075, 0.03)
+	hold.position = behind + Vector3(-0.04, 0.1, 0.04)
+	if bram != null:
+		bram.reach(null, hold, 0.4)
+		bram.palm("right", Vector3(1.0, -0.35, 0.0).normalized(), 0.4)
+		bram.curl("right", 0.15, 0.3)
+	var ht := root.create_tween()
+	ht.tween_interval(0.5)
+	ht.tween_property(hold, "position", behind, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await Cine.wait(w, 1.15)
+	var push := root.create_tween().set_parallel(true)
+	push.tween_property(hold, "position", behind + CROWNS_PUSH, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for c in stacks:
+		push.tween_property(c, "position", (c as Node3D).position + CROWNS_PUSH, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await Cine.wait(w, 1.35)
+	if bram != null:
+		bram.let_go(0.5)
+		bram.palm("right", Vector3.ZERO, 0.5)
+	# and Aurex's comes down on the wax and presses the seal (the picture
+	# along to the page)
+	var sb: Array = CROWNS_SHOT_SEAL
+	Cine.drift(w, t0 + sb[0], t0 + sb[1], t0 + sb[2], t0 + sb[3], 4.2, CROWNS_LENS)
+	var press := Node3D.new()
+	root.add_child(press)
+	press.position = CROWNS_SEAL + Vector3(0.03, 0.15, 0.0)
+	if aurex != null:
+		aurex.reach(null, press, 0.45)
+		aurex.palm("right", Vector3.DOWN, 0.45)
+		aurex.curl("right", 0.65, 0.3)
+	var st2 := root.create_tween()
+	st2.tween_property(seal, "scale", Vector3(1.15, 1.0, 1.15), 0.18)
+	st2.parallel().tween_property(press, "position", CROWNS_SEAL + Vector3(0.0, 0.08, 0.0), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	st2.tween_property(press, "position", CROWNS_SEAL + Vector3(0.0, 0.05, 0.0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	st2.tween_property(seal, "scale", Vector3(1.25, 0.8, 1.25), 0.1)
+	st2.tween_property(seal, "scale", Vector3.ONE, 0.14)
+	st2.tween_interval(0.35)
+	st2.tween_property(press, "position", CROWNS_SEAL + Vector3(0.06, 0.18, 0.0), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await Cine.say(w, "clerk", "Four thousand crowns. Paid in full, and sealed.")
-	while tw.is_running():
+	while st2.is_running():
 		await Cine.wait(w, 0.1)
-	await Cine.wait(w, 0.6)
+	await Cine.wait(w, 0.5)
 	w.flash(Color(1, 1, 1), 0.25, 0.7)
 	await Cine.wait(w, 0.25)
 	root.queue_free()
+
+
+## A worn leather purse: a sack gathered at the neck by a cord, slumped
+## with the weight in it, its mouth open; the leather darker in its creases.
+static func _purse() -> Node3D:
+	var n := Node3D.new()
+	n.name = "Purse"
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nz := FastNoiseLite.new()
+	nz.seed = 17
+	nz.frequency = 2.2
+	var rings := 14
+	var segs := 22
+	# (its profile: height, radius, from the base up to the flared mouth)
+	var prof := [[0.0, 0.0], [0.01, 0.055], [0.03, 0.085], [0.06, 0.098], [0.09, 0.094], [0.115, 0.078], [0.135, 0.055],
+		[0.15, 0.034], [0.158, 0.028], [0.166, 0.031], [0.176, 0.042], [0.186, 0.05], [0.192, 0.052], [0.196, 0.05]]
+	var pts: Array = []
+	for r in rings:
+		var row: Array = []
+		var y: float = prof[r][0]
+		var rad: float = prof[r][1]
+		for sgi in segs + 1:
+			var a := TAU * sgi / segs
+			var lump := 1.0 + 0.09 * nz.get_noise_3d(cos(a), y * 6.0, sin(a)) * (1.0 if r > 0 else 0.0)
+			# (slumped: wider one way, its weight sagging out)
+			row.append(Vector3(cos(a) * rad * lump * 1.12, y * (0.9 + 0.1 * cos(a * 2.0)), sin(a) * rad * lump * 0.92))
+		pts.append(row)
+	for r in rings - 1:
+		for sgi in segs:
+			var a: Vector3 = pts[r][sgi]
+			var b: Vector3 = pts[r][sgi + 1]
+			var c: Vector3 = pts[r + 1][sgi + 1]
+			var d: Vector3 = pts[r + 1][sgi]
+			var u0 := float(sgi) / segs
+			var u1 := float(sgi + 1) / segs
+			var v0 := float(r) / (rings - 1)
+			var v1 := float(r + 1) / (rings - 1)
+			for tri in [[a, Vector2(u0, v0)], [c, Vector2(u1, v1)], [b, Vector2(u1, v0)], [a, Vector2(u0, v0)], [d, Vector2(u0, v1)], [c, Vector2(u1, v1)]]:
+				st.set_uv(tri[1])
+				st.add_vertex(tri[0])
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var leather := StandardMaterial3D.new()
+	var tex := NoiseTexture2D.new()
+	tex.width = 128
+	tex.height = 128
+	var tn := FastNoiseLite.new()
+	tn.frequency = 0.06
+	tn.fractal_octaves = 4
+	tex.noise = tn
+	var g := Gradient.new()
+	g.set_color(0, Color(0.13, 0.07, 0.035))
+	g.set_color(1, Color(0.42, 0.26, 0.14))
+	tex.color_ramp = g
+	tex.seamless = true
+	leather.albedo_texture = tex
+	leather.roughness = 0.72
+	leather.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = leather
+	n.add_child(mi)
+	# the cord round its neck, and its tails
+	var cord := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.026
+	tm.outer_radius = 0.034
+	tm.rings = 18
+	tm.ring_segments = 8
+	cord.mesh = tm
+	var cm := StandardMaterial3D.new()
+	cm.albedo_color = Color(0.22, 0.15, 0.09)
+	cm.roughness = 0.9
+	cord.material_override = cm
+	cord.position = Vector3(0, 0.145, 0)
+	cord.scale = Vector3(1.12, 1.0, 0.92)
+	n.add_child(cord)
+	for k in 2:
+		var tail := MeshInstance3D.new()
+		var cy := CylinderMesh.new()
+		cy.top_radius = 0.0035
+		cy.bottom_radius = 0.0035
+		cy.height = 0.08
+		tail.mesh = cy
+		tail.material_override = cm
+		tail.position = Vector3(0.035, 0.12 - k * 0.01, 0.01 + k * 0.012)
+		tail.rotation = Vector3(0.3 + k * 0.3, 0.0, 0.7)
+		n.add_child(tail)
+	return n
+
+
+## The crowns' gold, dark with soot: bright where it's worn, black in the
+## milling and the hollows.
+static func _sooty_gold() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var tex := NoiseTexture2D.new()
+	tex.width = 64
+	tex.height = 64
+	var n := FastNoiseLite.new()
+	n.frequency = 0.12
+	n.fractal_octaves = 3
+	tex.noise = n
+	var g := Gradient.new()
+	g.set_color(0, Color(0.16, 0.12, 0.07))
+	g.add_point(0.55, Color(0.62, 0.45, 0.17))
+	g.set_color(g.get_point_count() - 1, COIN_GOLD)
+	tex.color_ramp = g
+	m.albedo_texture = tex
+	m.metallic = 0.85
+	m.roughness = 0.42
+	return m
+
+
+## Ironvault's seal as pressed in the wax: a coin, crossed with a key.
+static var _seal_img: ImageTexture
+
+static func _ironvault_seal_tex() -> ImageTexture:
+	if _seal_img != null:
+		return _seal_img
+	var svg := "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'>" + \
+		"<circle cx='64' cy='64' r='58' fill='#8f1a12'/>" + \
+		"<circle cx='64' cy='64' r='46' fill='none' stroke='#5a0c08' stroke-width='5'/>" + \
+		"<circle cx='64' cy='64' r='38' fill='#a8241a' stroke='#6e110b' stroke-width='3'/>" + \
+		"<circle cx='64' cy='64' r='30' fill='none' stroke='#c9392c' stroke-width='2' stroke-dasharray='3 3'/>" + \
+		"<g transform='rotate(-40 64 64)' fill='#4e0a06'>" + \
+		"<circle cx='64' cy='30' r='12' fill='none' stroke='#4e0a06' stroke-width='6'/>" + \
+		"<rect x='60' y='40' width='8' height='60' rx='2'/>" + \
+		"<rect x='68' y='84' width='12' height='6'/><rect x='68' y='94' width='9' height='6'/></g>" + \
+		"<circle cx='64' cy='64' r='58' fill='none' stroke='#6e110b' stroke-width='2'/></svg>"
+	var img := Image.new()
+	if img.load_svg_from_string(svg, 2.0) != OK:
+		img = Image.create(8, 8, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0.6, 0.1, 0.08))
+	img.generate_mipmaps()
+	_seal_img = ImageTexture.create_from_image(img)
+	return _seal_img
+
+
+## Aurex Sterne's signet: a heavy gold ring on his right hand's middle
+## finger, its flat face dark.
+static func _signet(f: Figure3D) -> void:
+	if f._skel == null:
+		return
+	var bone := "RightHandMiddle1"
+	if f._skel.find_bone(bone) < 0:
+		bone = "RightHand"
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = bone
+	f._skel.add_child(ba)
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.0085
+	tm.outer_radius = 0.0125
+	tm.rings = 16
+	tm.ring_segments = 8
+	ring.mesh = tm
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color(0.95, 0.76, 0.34)
+	gold.metallic = 0.95
+	gold.roughness = 0.25
+	ring.material_override = gold
+	# (round the finger: the torus's hole along the bone)
+	ring.rotation = Vector3(0, 0, PI * 0.5)
+	ring.position = Vector3(0, 0.012 if bone != "RightHand" else 0.09, 0)
+	ba.add_child(ring)
+	var top := MeshInstance3D.new()
+	var cy := CylinderMesh.new()
+	cy.top_radius = 0.007
+	cy.bottom_radius = 0.0075
+	cy.height = 0.004
+	top.mesh = cy
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.12, 0.05, 0.04)
+	dark.metallic = 0.5
+	dark.roughness = 0.3
+	top.material_override = dark
+	top.position = Vector3(0.0125, 0.0, 0.0)
+	top.rotation = Vector3(0, 0, -PI * 0.5)
+	ring.add_child(top)
 
 
 # ======================================================= Krell's warhorse ===
@@ -2421,6 +2732,11 @@ static func _krell_cam(w: World, KRELL_AT: Vector3, krell_cam: Vector3) -> Array
 ## horse's withers, in front of her chest).
 const HORSE_WALK_IN := 4.0
 const LEDGER_RIDING := Vector3(0.0, 0.5, 0.34)
+## (the critic's fourth review, 12) Her hand under it: where her left hand is
+## held, from where the book was (her own frame), and the book on her palm
+## (the palm's frame: y out of the palm, z to the fingers).
+const LEDGER_HAND := Vector3(0.06, -0.03, 0.0)
+const LEDGER_IN_PALM := Vector3(0.0, 0.014, 0.035)
 ## Where the bailiffs stand in a line before the green, torches up.
 const BAILIFF_LINE := [Vector3(9.5, 0, 3.4), Vector3(10.2, 0, 5.4), Vector3(10.4, 0, 7.6), Vector3(10.0, 0, 9.8), Vector3(9.2, 0, 11.8), Vector3(11.6, 0, 6.6)]
 
@@ -2460,6 +2776,19 @@ static func _krell_arrives(w: World, hunters: Array, KRELL_AT: Vector3, stand: V
 	var ledger: Node3D = A.call("_ledger", w, "krell")
 	if horse != null and ledger != null:
 		ledger.position = LEDGER_RIDING   # (held over the horse's withers, not at a standing woman's waist)
+	# (4 December, the critic's fourth review, 12, Gary's yes: it hung in the
+	# air where it was put, her hand wherever her clip had it, and floated
+	# free of her beside the awning. Now it's in her left hand, open on her
+	# palm, and her hand held out where it was over the withers)
+	if ledger != null and kf is Figure3D:
+		var kfig := kf as Figure3D
+		var hold := Node3D.new()
+		hold.name = "LedgerHold"
+		kfig.carry(hold, ledger.position + LEDGER_HAND)
+		ledger.get_parent().remove_child(ledger)
+		_in_hand(kfig, ledger, "left", Transform3D(Basis.IDENTITY, LEDGER_IN_PALM))
+		kfig.reach(hold, null, 0.01)
+		kfig.palm("left", Vector3.UP, 0.01, 0.6)
 	Cine.shot(w, Vector3(3.0, 2.0, 12.5), Vector3(36.0, 1.5, 10.5), 32.0)
 	Cine.fade(w, 0.0, 1.0)
 	for i in hunters.size():
