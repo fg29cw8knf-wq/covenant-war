@@ -2472,9 +2472,10 @@ static func _crowns_flash(w: World) -> void:
 	hold.position = behind + Vector3(-0.04, 0.1, 0.04)
 	if bram != null:
 		bram.reach(null, hold, 0.4)
-		# (flat, the back of it up, so the mark on it is what's seen: the
-		# critic's fifth review; pushing with the heel of the hand)
-		bram.palm("right", Vector3(0.25, -1.0, 0.0).normalized(), 0.4, 0.6, false, Vector3(1.0, 0.0, 0.0))
+		# (4 December: turned flat, the back up, the arm couldn't get it down
+		# to the stacks; pushing with the side of the hand, its back to the
+		# camera, the mark glowing on it)
+		bram.palm("right", Vector3(1.0, -0.35, 0.0).normalized(), 0.4)
 		bram.curl("right", 0.15, 0.3)
 	var ht := root.create_tween()
 	ht.tween_interval(0.5)
