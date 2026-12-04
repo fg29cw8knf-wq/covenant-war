@@ -18,6 +18,33 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## The critic's fifth review (4 December, afternoon), and what was fixed straight away
+
+`docs/critic/reviews/2026-12-04b.md`, on `/tmp/playtest/all4` (all 23 parts
+passed) and the stills listed in its `runs/NOTES.md`. Its catches in work
+Gary had already said yes to, fixed without asking:
+
+- A jagged band across the glass Hour's upper bulb in the face's close-up:
+  the wing mark (`tools/glb_wing_mask.py`) reached the back of the bulbs,
+  which are 0.2 out from the axis; it starts at 0.24 now. And the glass takes
+  no shadow (`disable_receive_shadows`): the shadow map's steps showed on it
+  close to.
+- The crowns read as biscuits (a noise picture over every face): bright
+  metal now, a few worn and a few dark with soot, the top coin of each stack
+  showing a struck crown. Bram's mark wasn't seen: it glows on his hand now,
+  as at first light (`CROWNS_MARK_EMBER`). (Turned flat, back up, his arm
+  couldn't get his hand down to the stacks: he pushes with its side, as
+  before.)
+- `tests/summon_blow_shot` asked for the hand to go down for every Summon;
+  the screen puts it aside only for a Summon with a blow of its own, and
+  Dawnmane has none yet.
+- `story_duels_test`'s "normal" really plays at Normal now
+  (`debug_autoplay_speed`; the autoplay ran everything at 20).
+- `white_sky_test` asked for Morrowen's line at the bowl in "duel", which
+  starts after the bowl.
+
+Its 13 suggestions and three questions wait for Gary.
+
 ## The cellar finished: the rest of the critic's fourth review, 10 (4 December, afternoon)
 
 Gary, in a second session (10:20): "apply all the points the critics
