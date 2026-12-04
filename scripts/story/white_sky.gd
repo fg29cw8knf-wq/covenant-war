@@ -2916,9 +2916,11 @@ func _bram_tracks(f: DuelField3D) -> void:
 	var sh := Shader.new()
 	# (deeper than the walk's: the duel's snow is darker, and they're seen
 	# from further off)
-	sh.code = ShardSet.PRINT.replace("* 0.72;", "* 0.95;").replace("vec3(0.42, 0.5, 0.7)", "vec3(0.3, 0.37, 0.6)")
+	sh.code = ShardSet.PRINT
 	var m := ShaderMaterial.new()
 	m.shader = sh
+	m.set_shader_parameter("depth", 0.95)
+	m.set_shader_parameter("tint", Vector3(0.3, 0.37, 0.6))
 	m.set_shader_parameter("life", 1.0e9)   # (they stay: no fading as the walk's do)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "BramTracks"

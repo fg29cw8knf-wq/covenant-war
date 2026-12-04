@@ -1247,12 +1247,19 @@ void fragment() {
 
 ## A footprint (Prints): the snow under it darkened, in the shape of a boot's
 ## sole, fading with its age.
+## A print darkens the snow under it. (4 December: it was a multiply blend,
+## white round the print; the phone's and the web's renderer scales colour
+## down in its buffer, so the white multiplied the snow to near black, and
+## every print showed as a dark square. Now nothing round the print is drawn
+## at all: only a shadow, premultiplied, that dims what's beneath.)
 const PRINT := """
 shader_type spatial;
-render_mode unshaded, blend_mul, depth_draw_never, shadows_disabled, fog_disabled, cull_disabled;
+render_mode unshaded, blend_premul_alpha, depth_draw_never, shadows_disabled, fog_disabled, cull_disabled;
 instance uniform float born = -1000.0;
 uniform float now = 0.0;
 uniform float life = 30.0;
+uniform float depth = 0.72;
+uniform vec3 tint = vec3(0.42, 0.5, 0.7);
 void fragment() {
 	vec2 q = (UV - 0.5) * 2.0;
 	// the ball of the foot wider than the heel (the toe at UV.y 1)
@@ -1260,8 +1267,9 @@ void fragment() {
 	float dd = length(vec2(q.x / wdt, q.y));
 	float m = 1.0 - smoothstep(0.55, 1.0, dd);
 	float age = clamp((now - born) / life, 0.0, 1.0);
-	float k = m * (1.0 - age * age) * 0.72;
-	ALBEDO = mix(vec3(1.0), vec3(0.42, 0.5, 0.7), k);
+	float k = m * (1.0 - age * age) * depth;
+	ALBEDO = vec3(0.0);
+	ALPHA = k * (1.0 - dot(tint, vec3(1.0 / 3.0)));
 }
 """
 
