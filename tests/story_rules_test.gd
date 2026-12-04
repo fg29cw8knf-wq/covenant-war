@@ -11,7 +11,10 @@ func _initialize() -> void:
 	_solhaven_wagers()   # (the side stories' rules: at the end of the file)
 	var g := DuelGame.new()
 	g.setup(["tidegrove", "dask_hounds"], ["You", "Dask"], [DuelAI.new(), DuelAI.new()])
-	g.story_rules = {"run_to_ground": 1}
+	# (4 December: v3's rule, the hounds after the weakest, is kept as
+	# run_to_ground_v3 since v7 made Run to Ground +10 a round; this test had
+	# kept asking the v7 rule the v3 question, and failed three checks)
+	g.story_rules = {"run_to_ground_v3": 1}
 	g.turn = 3
 	# three of yours, at 60, 20 and 40 Life left; one of his
 	var mine: Array = []
@@ -68,6 +71,8 @@ func _initialize() -> void:
 	_whole_duels("hold_the_gate", "gate_watch", {"life_scale": 0.5})
 	_whole_duels("light_fingers", "pickpocket", {})
 	_whole_duels("sunspire_mirror", "golden_oath", {"kept_back": [[], ["dawnmane"]]})
+	_clock()
+	_old_soldier()
 	print("STORY RULES: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
 
@@ -227,7 +232,7 @@ func _whole_duels(rule: String, deck: String, extra: Dictionary) -> void:
 	for k in 120:
 		var d := DuelGame.new()
 		d.setup([["tidegrove", "emberstorm", "ironstone", "veilwild"][k % 4], deck], ["You", "Them"], [DuelAI.new(), DuelAI.new()], [], 1000 + k)
-		d.story_rules = {rule: 1}
+		d.story_rules = (extra.get("story_rules", {rule: 1}) as Dictionary).duplicate(true)
 		d.life_scale = float(extra.get("life_scale", 1.0))
 		d.kept_back = (extra.get("kept_back", [[], []]) as Array).duplicate(true)
 		d.run()
@@ -365,3 +370,59 @@ func _solhaven_wagers() -> void:
 				won[d.winner] += 1
 		_check(errs == 0, "%s: %d duels didn't finish" % [rule, errs])
 		print("STORY RULES: 30 duels under %s (%s): starter decks %d, them %d" % [rule, rules[rule], won[0], won[1]])
+
+
+## (4 December, the critic's fourth review, 17) A duel's clock: nothing before
+## its turn; from it, `step` harder for each time it has sounded (once a
+## round, two turns); on both sides' blows alike.
+func _clock() -> void:
+	var g := DuelGame.new()
+	g.setup(["tidegrove", "ironstone"], ["You", "The Captain"], [DuelAI.new(), DuelAI.new()])
+	g.story_rules = {"clock": {"from": 12, "step": 10, "name": "Noon"}}
+	var seen := []
+	for t in [11, 12, 13, 14, 15, 16]:
+		g.turn = t
+		seen.append(g.clock_bonus())
+	_check(seen == [0, 10, 10, 20, 20, 30], "the clock: nothing before turn 12, then 10 more a round (got %s)" % str(seen))
+	var mine := DuelTotem.new(DuelCard.new(400, "brookfin", 0), 0, 0, 1, {})
+	var hers := DuelTotem.new(DuelCard.new(401, "pebblit", 1), 1, 0, 1, {})
+	g.players[0].slots[0] = mine
+	g.players[1].slots[0] = hers
+	g.turn = 11
+	var a0 := g.attack_amount(mine, 0, 30, null)
+	var b0 := g.attack_amount(hers, 0, 30, null)
+	g.turn = 14
+	_check(g.attack_amount(mine, 0, 30, null) - a0 == 20 and g.attack_amount(hers, 0, 30, null) - b0 == 20, "the clock binds both sides' blows")
+	var none := DuelGame.new()
+	none.setup(["tidegrove", "ironstone"], ["You", "The Captain"], [DuelAI.new(), DuelAI.new()])
+	none.turn = 30
+	_check(none.clock_bonus() == 0, "no clock: no bonus")
+	_whole_duels("discipline", "ironstone", {"life_scale": 0.55, "story_rules": {"discipline": 1, "clock": {"from": 12, "step": 10}}})
+
+
+## (4 December, the critic's fourth review, 15) Old Soldier, Bram's by the
+## fire: once in each of his turns from the third, one of his Totems may go
+## past the player's line at their Life; not twice a turn; not the player's.
+func _old_soldier() -> void:
+	var g := DuelGame.new()
+	g.setup(["tidegrove", "veilwild"], ["You", "Bram"], [DuelAI.new(), DuelAI.new()])
+	g.story_rules = {"old_soldier": 1}
+	var yours := DuelTotem.new(DuelCard.new(500, "brookfin", 0), 0, 0, 1, {})
+	var his := DuelTotem.new(DuelCard.new(501, "dreamfox", 1), 1, 0, 1, {})
+	g.players[0].slots[0] = yours
+	g.players[1].slots[0] = his
+	g.current = 1
+	g.turn = 2
+	var ts := g.attack_targets(1, his, 0)
+	_check(not ts.has(DuelGame.LIFE), "before his third turn, your line holds (got %s)" % _names(ts))
+	g.turn = 3
+	ts = g.attack_targets(1, his, 0)
+	_check(ts.has(DuelGame.LIFE) and ts.has(yours), "from his third, your Life too (got %s)" % _names(ts))
+	g.rule_state["old_soldier_turn"] = 3
+	ts = g.attack_targets(1, his, 0)
+	_check(not ts.has(DuelGame.LIFE), "once a turn (got %s)" % _names(ts))
+	g.current = 0
+	g.turn = 4
+	ts = g.attack_targets(0, yours, 0)
+	_check(not ts.has(DuelGame.LIFE), "it isn't yours (got %s)" % _names(ts))
+	_whole_duels("old_soldier", "veilwild", {"life_scale": 0.4, "story_rules": {"old_soldier": 1, "clock": {"from": 14, "step": 10}}})

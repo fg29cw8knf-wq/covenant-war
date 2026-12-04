@@ -478,7 +478,13 @@ func _duel(spec: Dictionary) -> bool:
 		if ds.banner_waiting:
 			ds.tap_banner()
 	_check(ds.mode == "main", "%s: the duel reached the player's turn" % scenario)
-	_check(ds.game.story_rules.size() == 1, "%s: the engine has the rule" % scenario)
+	# (4 December: each wager's duel has its clock too, the critic's fourth
+	# review, 17: the rule, and the clock beside it)
+	var kept: Dictionary = ds.game.story_rules.duplicate()
+	var has_clock := kept.has("clock")
+	kept.erase("clock")
+	_check(kept.size() == 1 and kept.keys()[0] == spec.get("story_rules", {}).keys()[0], "%s: the engine has the rule" % scenario)
+	_check(has_clock, "%s: the engine has the duel's clock" % scenario)
 	await _wait(0.4)
 	await _shot("duel")
 	if demo_patter:

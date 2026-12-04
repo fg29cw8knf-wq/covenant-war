@@ -106,11 +106,18 @@ func _ready() -> void:
 		Game.set_flag(f)
 	Game.set_flag("p1_stage", "done")
 	Game.set_flag("pro_part", {"bed": "awakening", "dawn": "dawn", "cellar": "that_day", "reckoning": "reckoning"}.get(part, "awakening"))
-	if part in ["midnight", "reckoning"]:
+	if part in ["midnight", "reckoning", "crowns"]:
 		stills = true
+	# (4 December, the critic's fourth review, 11: "crowns", the memory of the
+	# crowns paid twenty years ago on its own, played on a quiet green, so a
+	# change to it can be looked at in a few minutes, not after the Reckoning)
+	if part == "crowns":
+		Game.set_flag("pro_part", "crowns_peek")
 	_start_part = String(Game.flag("pro_part"))
 	world = World.new().setup("ashford", "green")
-	world.story_next.connect(func(_w: String) -> void: _finish())
+	world.story_next.connect(func(_w: String) -> void:
+		if part != "crowns":
+			_finish())
 	add_child(world)
 	if "body" in OS.get_cmdline_user_args():
 		_body = load("res://tests/body_check.gd").watch(world, out.path_join("body"))
@@ -127,6 +134,10 @@ func _ready() -> void:
 			_watch_dawn()
 		"cellar":
 			_watch_cellar()
+		"crowns":
+			await AshfordNight._crowns_flash(world)
+			print("AFTER MIDNIGHT: crowns built %s" % str(AshfordNight.crowns_built.keys()))
+			_finish()
 
 
 func _finish() -> void:
@@ -198,6 +209,8 @@ func _process(_d: float) -> void:
 		if _frame > 30 and Game.flag("ash_marked"):
 			_finish()
 		return
+	if part == "crowns":
+		return   # (it ends when the memory's played: _ready)
 	if _frame > 30 and String(Game.flag("pro_part")) != _start_part:
 		_finish()
 		return

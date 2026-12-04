@@ -209,7 +209,12 @@ func lesson(id: String, text, p_group: String, p_focus: String = "", _who: Strin
 			return
 		_lesson_turn = t
 	_now_later = false
-	var said: Array = (text as Array).duplicate() if text is Array else [first_time_line(id, String(text))]
+	var said: Array
+	if text is Array:
+		said = (text as Array).duplicate()
+	else:
+		var ft = first_time_line(id, String(text))
+		said = (ft as Array).duplicate() if ft is Array else [String(ft)]
 	Game.learn(id, p_group, WHO, " ".join(PackedStringArray(said)))
 	await _rival_done()
 	for line in said:
@@ -237,18 +242,31 @@ const FIRST_TIME := {
 	"ward_spring": "There it goes. A Ward springs once and then it's spent: into the discard with it. Next time one's lying face down, think what it's waiting for, and don't give it that.",
 	# (3 December, the critic's third review, 22: one box)
 	"summon": "That was a Summon: a piece of something far bigger, called for one great blow, then gone. It costs a fortune in Essence. Save yours for when it counts.",
-	"ascend": "That %s is an Ascension: %s, grown up. Play it on your %s and it steps into the same slot, bigger, with everything it had: its wounds, its conditions, its place in the line. It costs Essence, so think about when: a grown Totem with half its Life is still half dead.",
+	# (4 December, the critic's fourth review, 13: two boxes, and no "half its
+	# Life": a Totem's number is HP, Life is the duellists')
+	"ascend": ["That %s's an Ascension: %s, grown up. Play it on your %s and it takes the same slot, bigger, keeping its wounds, its conditions and its place.",
+		"It costs Essence, so pick your moment. Grow a Totem that's half dead and it's still half dead."],
 }
 
 
-static func first_time_line(id: String, text: String) -> String:
+## A card's name as a memory says it: the part before a comma ("Thalassa,
+## the Deep Mother" is "Thalassa"), so "That Thalassa's a Demigod" can't read
+## as "the Deep Mother's" (4 December, the critic's fourth review, 16).
+static func short_name(n: String) -> String:
+	return n.get_slice(",", 0).strip_edges()
+
+
+## The memory's words for a lesson: a String, or an Array of boxes in turn.
+static func first_time_line(id: String, text: String) -> Variant:
 	match id:
 		"fate", "ward_mine", "ward_spring", "ward_set", "summon":
 			return FIRST_TIME[id]
 		"ascend":
-			var m := RegEx.create_from_string("^That (.+) is an Ascension: (.+), grown up\\.").search(text)
+			var m := RegEx.create_from_string("^That (.+?)(?: is|'s) an Ascension: (.+), grown up\\.").search(text)
 			if m != null:
-				return FIRST_TIME.ascend % [m.get_string(1), m.get_string(2), m.get_string(2)]
+				var a := short_name(m.get_string(1))
+				var b := short_name(m.get_string(2))
+				return [String(FIRST_TIME.ascend[0]) % [a, b, b], String(FIRST_TIME.ascend[1])]
 	return text
 
 

@@ -119,7 +119,7 @@ const LESSON := {
 			{"say": "Start with your Totem, always. It's what does the fighting.\n(Tap Brookfin.)", "do": "card:brookfin"},
 			{"say": "That's a card up close: its cost, what it is, what its moves do. Look at any card like that before you play it.", "focus": "detail"},
 			{"say": "(Tap the glowing space to call Brookfin into the Circle.)", "who": "", "do": "slot:1"},
-			{"say": "That cost one Essence. You get another every turn, and what you don't spend is gone, so spend it.", "focus": "essence"},
+			{"say": "That cost one Essence. You get one more every turn, and it fills fresh each time. No sense hoarding it.", "focus": "essence"},
 			{"say": "Nobody attacks on the first turn. A Totem that's just been called needs a moment to find its feet."},
 			{"say": "(Tap End Turn.)", "who": "", "do": "end"},
 		],
@@ -134,7 +134,7 @@ const LESSON := {
 			{"say": "(Tap End Turn.)", "who": "", "do": "end"},
 		],
 		[
-			{"say": "A Totem that's hurting, you finish. Leave it standing on ten Life and it still bites."},
+			{"say": "A Totem that's hurting, you finish. Leave it standing on ten and it still bites."},
 			{"say": "(Tap Brookfin, then Undertow, then the Cinderpup.)", "who": "", "do": "totem:brookfin"},
 			{"say": "(Tap Brookfin, then Undertow, then the Cinderpup.)", "who": "", "do": "move:1"},
 			{"say": "(Tap Brookfin, then Undertow, then the Cinderpup.)", "who": "", "do": "target:cinderpup"},
@@ -4993,6 +4993,16 @@ static func _ledger(w: World, who: String) -> Node3D:
 		v.box(leaf, Vector3(0.1, 0.008, 0.15), Vector3(0.052 * side, 0.006, 0), paper)
 	(f as Figure3D).carry(book, Vector3(0.0, 1.05, 0.3))
 	book.rotation = Vector3(-0.7, 0, 0)
+	# (4 December, the critic's fourth review, 12: on her horse the ledger
+	# floated in front of her, her hands nowhere near it. Her hands on its two
+	# edges now, wherever it's held: they go where it goes.)
+	for side in [-1, 1]:
+		var grip := Node3D.new()
+		grip.name = "GripL" if side > 0 else "GripR"   # (her left is +x in her own frame)
+		grip.position = Vector3(0.115 * side, 0.0, 0.02)
+		book.add_child(grip)
+	(f as Figure3D).reach(book.get_node("GripL"), book.get_node("GripR"), 0.4)
+	book.set_meta("holder", f)
 	return book
 
 
@@ -5005,6 +5015,19 @@ static func _close_ledger(w: World, book: Node3D) -> void:
 	var tw := w.create_tween()
 	tw.tween_property(leaf, "rotation:z", PI * 0.98, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await tw.finished
+	# (4 December, the critic's fourth review, 12) and put away: down to her
+	# right side (a saddlebag, on the horse), her hands with it, then gone
+	if not is_instance_valid(book):
+		return
+	var f = book.get_meta("holder", null)
+	var away := w.create_tween().set_parallel(true)
+	away.tween_property(book, "position", book.position + Vector3(-0.3, -0.38, -0.18), 0.5).set_trans(Tween.TRANS_SINE)
+	away.tween_property(book, "rotation", Vector3(-1.45, 0.0, 0.25), 0.5).set_trans(Tween.TRANS_SINE)
+	await away.finished
+	if is_instance_valid(f) and f is Figure3D:
+		(f as Figure3D).let_go(0.35)
+	if is_instance_valid(book):
+		book.visible = false
 
 
 ## A torch in a hunter's hand: a flame and its light.

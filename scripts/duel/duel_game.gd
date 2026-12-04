@@ -399,6 +399,7 @@ func _take_turn() -> void:
 		await _use_skill(current, "quick_start", "%s starts with 1 more Essence." % p.player_name)
 	if DuelRules.phases:
 		await _fx("fx_phase", [current, "dawn"])
+	await _clock_turn()
 	await _dawn_conditions(p)
 	if over:
 		return
@@ -1439,7 +1440,7 @@ func attack_targets(pi: int, t: DuelTotem, i: int) -> Array:
 	match t.move_target(i):
 		"foe":
 			out = targetable(foe.totems())
-			if can_hit_life(pi, t):
+			if can_hit_life(pi, t) or old_soldier_open(pi):
 				out.append(LIFE)
 		"foe_totem":
 			out = targetable(foe.totems())
@@ -2417,6 +2418,7 @@ func attack_amount(att: DuelTotem, i: int, base: int, defn, effects: Array = [])
 	if has_skill(att.owner, "showman"):
 		amt += DuelSkills.SHOWMAN_BONUS
 	amt += run_to_ground_bonus(att.owner)
+	amt += clock_bonus()
 	if att.has_status("terrified"):
 		amt = _half(amt)
 	if att.has_status("staggered"):
@@ -2562,6 +2564,10 @@ func _act_attack(pi: int, t: DuelTotem, i: int, target) -> void:
 		_log("%s is behind, and scrapping: +%d." % [p.player_name, SCRAPPER_BONUS], pi)
 		await _fx("fx_rule", [pi, "scrapper"])
 
+	if target is String and target == LIFE and old_soldier_open(pi) and not can_hit_life(pi, t):
+		rule_state["old_soldier_turn"] = turn
+		_log("Old soldier: %s strikes past the line at %s Life." % [t.card_name(), whose(foe.player_name, true)], pi)
+		await _fx("fx_rule", [pi, "old_soldier"])
 	if target is String and target == LIFE:
 		var amt := attack_amount(t, i, base, null) - int(res.reduce_life)
 		if halved:
@@ -4598,6 +4604,54 @@ const SCRAPPER_BONUS := 10
 
 func rule_scrapper(pi: int) -> bool:
 	return int(story_rules.get("scrapper", -1)) == pi and players[pi].life < opponent(pi).life
+
+
+## (4 December, the critic's fourth review, 17: "tune by the long tail, not
+## the middle... give each long duel a clock that belongs to its story")
+## A duel's clock, story_rules.clock = {"from": the turn it starts, "step":
+## how much harder a blow lands each time it sounds, "name": what it is}: it
+## binds both sides. From turn `from` on it sounds as each round begins (every
+## second turn), and every Totem on the field hits `step` harder for each time
+## it has sounded, as Dask's hounds do. The Captain's is Noon, the yard's
+## bell; the others' are their own (SolhavenSide.CLOCKS, Duels).
+func clock_bonus() -> int:
+	var c = story_rules.get("clock")
+	if not (c is Dictionary) or turn < int(c.get("from", 12)):
+		return 0
+	return int(c.get("step", 10)) * clock_rings()
+
+
+## How many times the clock has sounded by this turn (0 before it starts).
+func clock_rings() -> int:
+	var c = story_rules.get("clock")
+	if not (c is Dictionary) or turn < int(c.get("from", 12)):
+		return 0
+	return 1 + (turn - int(c.get("from", 12))) / 2
+
+
+## The clock sounding as a round begins (called at each turn's start).
+func _clock_turn() -> void:
+	var c = story_rules.get("clock")
+	if not (c is Dictionary) or turn < int(c.get("from", 12)) or (turn - int(c.get("from", 12))) % 2 != 0:
+		return
+	_log("%s: every blow lands %d harder now." % [String(c.get("name", "The clock")), clock_bonus()], current)
+	await _fx("fx_rule", [current, "clock"])
+
+
+## (4 December, the critic's fourth review, 15: "a lesson that makes the
+## player defend". In Bram's lesson the player's Life never moved: a long
+## trade of Totems in which his deck never threatened them, though he opens
+## it with what you keep back to answer with.) Old Soldier, Bram's, by the
+## fire (story_rules.old_soldier = his side): once in each of his turns, from
+## his second, one of his Totems may strike past the player's line at their
+## Life, whatever stands in its way. So Essence kept back to answer it, a
+## Ward set against it, or a Guardian's line, is what the lesson is about.
+const OLD_SOLDIER_FROM := 3
+
+
+func old_soldier_open(pi: int) -> bool:
+	return int(story_rules.get("old_soldier", -1)) == pi and pi == current and turn >= OLD_SOLDIER_FROM \
+		and int(rule_state.get("old_soldier_turn", -1)) != turn
 
 
 ## Discipline (the Captain of the Sun Guard, in the barracks yard): her

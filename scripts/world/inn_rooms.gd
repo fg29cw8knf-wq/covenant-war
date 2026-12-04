@@ -175,8 +175,12 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 	# (the joints' slope pressed into the light, bump_k, kept low: a narrow
 	# joint is a steep one, and at the village's strength each was a dark
 	# line where the stone's edge turned away from the lamp)
-	var cellar_stone := v.shader_mat("stone", {"mortar": Color(0.47, 0.43, 0.37), "mortar_w": 0.05, "bump_k": 0.7, "ao_min": 0.9,
-		"stone_a": Color(0.36, 0.33, 0.29), "stone_b": Color(0.29, 0.26, 0.22), "course": 0.2, "block": 0.34})
+	# (4 December, the critic's fourth review, 10: still "crazy paving". The
+	# walls are laid in courses now, smaller and rougher, the mortar fine: the
+	# stone shader's `coursed`; the floor keeps its flags)
+	var cellar_stone := v.shader_mat("stone", {"mortar": Color(0.4, 0.37, 0.32), "mortar_w": 0.05, "bump_k": 2.2, "ao_min": 0.72,
+		"stone_a": Color(0.36, 0.33, 0.29), "stone_b": Color(0.27, 0.245, 0.21), "course": 0.15, "block": 0.27,
+		"coursed": 1.0, "mortar_m": 0.009, "rough": 1.0})
 	for side in [[Vector3(W, H, 0.4), Vector3(0, H * 0.5, -D * 0.5 - 0.2)], [Vector3(W, H, 0.4), Vector3(0, H * 0.5, D * 0.5 + 0.2)],
 			[Vector3(0.4, H, D), Vector3(-W * 0.5 - 0.2, H * 0.5, 0)], [Vector3(0.4, H, D), Vector3(W * 0.5 + 0.2, H * 0.5, 0)]]:
 		v.box(root, side[0], side[1], cellar_stone)

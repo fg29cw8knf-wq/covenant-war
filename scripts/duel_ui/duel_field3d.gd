@@ -1018,6 +1018,125 @@ func _hour_glass(inst: Node3D) -> void:
 			m2.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 
+## (4 December, the critic's fourth review, 4: "on the snow it goes grey".
+## See-through glass over white snow takes the snow's colour and loses its
+## edge; the old silver read there, bright, winged, its sand burning. Out in
+## the snow (a film: the Night of the White Sky), and only there (the
+## daylight fields keep the look the critic called lovely):
+## - a cool-white edge light, its own (HOUR_RIM_*: a second pass over the
+##   glass, brightest where the glass turns away from the eye, so its outline
+##   reads against the snow whatever the night's light is doing);
+## - the glass a little less see-through (HOUR_ALPHA_SNOW), and out past the
+##   bulbs (the wings and the arms, HOUR_WING_X) less again and pale
+##   blue-white, its veins (the glow map's bright lines) drawn in that light
+##   (HOUR_VEIN);
+## - the sand's starlight as a small warm light in the lower bulb
+##   (HOUR_SAND_LIGHT), so the glass glows from within as the old one did;
+## - its shadow on the snow under it darker and rounder (HOUR_SHADOW_A).
+const HOUR_ALPHA_SNOW := 0.42
+const HOUR_RIM_COL := Color(0.8, 0.9, 1.0)
+const HOUR_RIM_E := 1.9
+const HOUR_RIM_POW := 2.4
+const HOUR_WING_X := Vector2(0.17, 0.24)
+const HOUR_WING_A := 0.38
+const HOUR_WING_COL := Color(0.82, 0.9, 1.0)
+const HOUR_VEIN := Color(0.78, 0.9, 1.0)
+const HOUR_VEIN_E := 1.6
+## the lower bulb's middle (model's units) and its light (energy, range in m)
+const HOUR_SAND_AT := Vector3(0.0, 0.17, 0.0)
+const HOUR_SAND_COL := Color(1.0, 0.82, 0.52)
+const HOUR_SAND_LIGHT := 1.6
+const HOUR_SAND_RANGE := 1.1
+const HOUR_SHADOW_A := 0.78
+const HOUR_SNOW_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform float k = 1.0;
+uniform vec4 rim_col : source_color = vec4(0.8, 0.9, 1.0, 1.0);
+uniform float rim_e = 1.9;
+uniform float rim_pow = 2.4;
+uniform vec2 wing_x = vec2(0.17, 0.24);
+uniform float wing_a = 0.38;
+uniform vec4 wing_col : source_color = vec4(0.82, 0.9, 1.0, 1.0);
+uniform vec4 vein_col : source_color = vec4(0.78, 0.9, 1.0, 1.0);
+uniform float vein_e = 1.6;
+uniform sampler2D glow_tex : source_color, filter_linear_mipmap;
+varying vec3 mpos;
+void vertex() {
+	mpos = VERTEX;
+}
+void fragment() {
+	float fres = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), rim_pow);
+	float wing = smoothstep(wing_x.x, wing_x.y, abs(mpos.x));
+	vec3 g = texture(glow_tex, UV).rgb;
+	float vein = smoothstep(0.3, 0.75, max(g.r, max(g.g, g.b))) * wing;
+	// each layer as premultiplied light and cover, then one blend
+	float a_rim = clamp(fres, 0.0, 1.0);
+	float a_wing = wing * wing_a;
+	float a_vein = vein * 0.7;
+	vec3 c = rim_col.rgb * rim_e * a_rim + wing_col.rgb * a_wing + vein_col.rgb * vein_e * a_vein;
+	float a = clamp(a_rim + a_wing + a_vein, 0.0, 1.0);
+	ALBEDO = c / max(a_rim + a_wing + a_vein, 0.001);
+	ALPHA = a * k;
+}
+"""
+
+
+## The glass Hour's snow look on (`on`) or off (the daylight look), on its
+## model `inst` in slot `s`.
+func _hour_snow(s: Slot, inst: Node3D, on: bool) -> void:
+	var lamp := inst.get_node_or_null("SandLight") as OmniLight3D
+	if on and lamp == null:
+		lamp = OmniLight3D.new()
+		lamp.name = "SandLight"
+		lamp.position = HOUR_SAND_AT
+		lamp.light_color = HOUR_SAND_COL
+		lamp.light_energy = HOUR_SAND_LIGHT
+		lamp.omni_range = HOUR_SAND_RANGE
+		lamp.omni_attenuation = 1.6
+		lamp.shadow_enabled = false
+		inst.add_child(lamp)
+	if lamp != null:
+		lamp.visible = on
+	for node in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var mat = mi.get_meta("_base_%d" % i) if mi.has_meta("_base_%d" % i) else mi.mesh.surface_get_material(i)
+			if not mat is BaseMaterial3D:
+				continue
+			var m2 := mat as BaseMaterial3D
+			m2.albedo_color.a = HOUR_ALPHA_SNOW if on else HOUR_ALPHA
+			if not on:
+				m2.next_pass = null
+				m2.remove_meta("snow_pass")
+				continue
+			var sm := m2.next_pass as ShaderMaterial
+			if sm == null:
+				var sh := Shader.new()
+				sh.code = HOUR_SNOW_SHADER
+				sm = ShaderMaterial.new()
+				sm.shader = sh
+				m2.next_pass = sm
+				m2.set_meta("snow_pass", sm)
+			sm.set_shader_parameter("rim_col", HOUR_RIM_COL)
+			sm.set_shader_parameter("rim_e", HOUR_RIM_E)
+			sm.set_shader_parameter("rim_pow", HOUR_RIM_POW)
+			sm.set_shader_parameter("wing_x", HOUR_WING_X)
+			sm.set_shader_parameter("wing_a", HOUR_WING_A)
+			sm.set_shader_parameter("wing_col", HOUR_WING_COL)
+			sm.set_shader_parameter("vein_col", HOUR_VEIN)
+			sm.set_shader_parameter("vein_e", HOUR_VEIN_E)
+			if m2.emission_texture != null:
+				sm.set_shader_parameter("glow_tex", m2.emission_texture)
+	if s != null and s.shadow != null:
+		var shm := s.shadow.material_override as StandardMaterial3D
+		if shm != null:
+			shm.albedo_color.a = HOUR_SHADOW_A if on else 0.6
+		s.shadow.mesh.size = Vector2(1.3, 1.0) if on else Vector2(1.6, 0.8)
+
+
 func _hour_sand(inst: Node3D) -> void:
 	var sks := inst.find_children("*", "Skeleton3D", true, false)
 	if sks.is_empty():
@@ -1118,6 +1237,8 @@ func _load_model(s: Slot, id: String) -> void:
 	_dress_model(inst)
 	if _look_on:
 		_lit(inst)   # (18 November: on the stage, not in a film, which keeps its own light)
+	if id == "unspent_hour" and hour_sand:
+		_hour_snow(s, inst, _in_film)   # (4 December: the snow's look, in a film only)
 	# a new Totem with no model of its own yet (Phase E) wears its stand-in's
 	# shape in its own colour, plain, so it reads as a placeholder
 	var d: Dictionary = DuelCards.CARDS.get(id, {})
@@ -1253,6 +1374,8 @@ func film_mode(quality := 2) -> void:
 			var sl = slots[side][i]
 			if sl != null:
 				(sl as Slot).card.visible = false
+				if (sl as Slot).card_id == "unspent_hour" and (sl as Slot).model != null and hour_sand:
+					_hour_snow(sl as Slot, (sl as Slot).model, true)
 	_undress()   # (5 November: the stage's rim light, shafts and embers are not the snowfield's)
 	look_off()   # (18 November: nor the arena's look; the Totems keep their skin)
 	_back.visible = false
@@ -1485,9 +1608,13 @@ func _tint_model(s: Slot, m: Color) -> void:
 				# where an Elderbark fell gathered its fire in a pale green light)
 				s.rim_mat.set_shader_parameter("col", rim_col(s.card_id))
 				s.rim_mat.set_shader_parameter("k", 0.18 + 0.08 * sin(_t * 1.7 + s.index * 2.1) + 1.5 * s.glow_boost)
+				# (4 December: the glass Hour's snow pass, _hour_snow, after it)
+				s.rim_mat.next_pass = base.get_meta("snow_pass") if base.has_meta("snow_pass") else null
 				ov.next_pass = s.rim_mat
 			elif ov.next_pass != null and ov.next_pass == s.rim_mat:
-				ov.next_pass = null
+				ov.next_pass = base.get_meta("snow_pass") if base.has_meta("snow_pass") else null
+			elif base.has_meta("snow_pass") and ov.next_pass != base.get_meta("snow_pass"):
+				ov.next_pass = base.get_meta("snow_pass")
 
 
 static var _rim_sh: Shader

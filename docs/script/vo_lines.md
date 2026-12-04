@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 626 lines, 41 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-03 (42a39a4); run it again after the words change.
+Every line the game speaks, in the order it's played: 626 lines, 41 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-04 (5534706); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves: say "you", or leave that line out. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -466,7 +466,7 @@ Every line the game speaks, in the order it's played: 626 lines, 41 of them reco
 | 0278 | Bram | Choose one. I'll teach you what matters. | `de1309dc` |
 | 0279 | Bram | Not that one. These walls carry old Wards, enough to keep a practice hand from signalling beyond the hill. | `dc48baab` |
 | 0280 | Bram | My warning on the green still stands: don't reveal your power to anyone hunting us. We practise with ordinary cards tonight. | `3c7b847d` |
-| 0281 | Bram | Corin taught you to swing. Tonight you learn to wait. Draw, and watch your Essence: it comes back with every turn, and what you spend carelessly isn't there when you need to defend yourself. | `1d854981` |
+| 0281 | Bram | Corin taught you to swing. Tonight you learn to wait. Essence you keep back on your turn is still there on theirs, to answer with. | `5c65ad8e` |
 
 ### Choose
 
@@ -483,7 +483,7 @@ Every line the game speaks, in the order it's played: 626 lines, 41 of them reco
 | 0285 | Bram | Hm. | `888f0f7d` |
 | 0286 | Bram | Not bad. | `cea452e2` |
 | 0287 | Bram | I said I'd teach you. I never said I'd be soft about it. | `6a7302e4` |
-| 0288 | Bram | Remember what each card is for. Essence keeps you moving. Totems hold the field. Rites change a moment. Wards punish an opening. | `4dd302b1` |
+| 0288 | Bram | Essence keeps you moving. Totems hold the field. Rites change a moment. Wards punish an opening. Remember what each is for. | `89dfb08d` |
 | 0289 | Bram | And power means very little if you don't know when to hold it back. | `3cc39afd` |
 
 ### After lesson

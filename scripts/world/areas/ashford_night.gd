@@ -1069,8 +1069,16 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 	var timber := Node3D.new()
 	timber.name = "WardTimber"
 	root.add_child(timber)
+	# (4 December, the critic's fourth review, 10: "the timber the marks are
+	# cut into is a smooth red, so the runes read as a print on a curtain".
+	# Old wood now: dark brown, its grain cut into it, each upright a shade of
+	# its own, with a gap between them)
 	for k in 5:
-		v.box(timber, Vector3(0.08, 1.9, 0.26), Vector3(tx, 0.95, 1.05 + k * 0.28), v.mats.beam_v)
+		# (a first pass, coarse grain cut deep, read as orange curtains in the
+		# lamp: finer, shallower, and browner)
+		var tm := v.shader_mat("wood", {"wood_a": Color(0.2, 0.14, 0.09).lerp(Color(0.17, 0.125, 0.085), float(k % 2)),
+			"wood_b": Color(0.085, 0.058, 0.038), "grain_axis": Vector3(0, 1, 0), "bump_k": 0.9, "grain_k": 1.5})
+		v.box(timber, Vector3(0.08, 1.9, 0.255), Vector3(tx, 0.95, 1.05 + k * 0.28), tm)
 	# (3 December, the critic's third review, 13: "Bram's marks are small
 	# cuts in the old timber, as the script has them, with the lamp on the
 	# wood so they can be seen". They were his seal's own sign drawn in
@@ -1083,6 +1091,11 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 	cut_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	cut_mat.alpha_scissor_threshold = 0.3
 	cut_mat.roughness = 0.9
+	# (4 December, the critic's fourth review, 10: cuts that catch the lamp
+	# before they glow: their walls sloping into the wood)
+	cut_mat.normal_enabled = true
+	cut_mat.normal_texture = _mark_cut_normal()
+	cut_mat.normal_scale = 1.4
 	var mark_mat := StandardMaterial3D.new()
 	mark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mark_mat.albedo_color = Color(MARK_GLOW_COL.r, MARK_GLOW_COL.g, MARK_GLOW_COL.b, 0.0)
@@ -1239,11 +1252,35 @@ static func _mark_cut_tex() -> Texture2D:
 			if d < 0.035:
 				c = Color(0.09, 0.055, 0.03, 1.0)
 			elif d_lip < 0.04:
-				c = Color(0.62, 0.48, 0.32, 0.9)
+				c = Color(0.7, 0.55, 0.36, 0.95)
 			img.set_pixel(x, y, c)
 	img.generate_mipmaps()
 	_cut_tex = ImageTexture.create_from_image(img)
 	return _cut_tex
+
+
+## The cuts' walls, as a normal map: the wood sloping down into each stroke.
+static var _cut_nrm: Texture2D
+static func _mark_cut_normal() -> Texture2D:
+	if _cut_nrm != null:
+		return _cut_nrm
+	var n := 64
+	var hgt := PackedFloat32Array()
+	hgt.resize(n * n)
+	for y in n:
+		for x in n:
+			var d := _stroke_d(Vector2((x + 0.5) / n, (y + 0.5) / n))
+			hgt[y * n + x] = smoothstep(0.0, 0.05, d)
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			var hx := hgt[y * n + mini(x + 1, n - 1)] - hgt[y * n + maxi(x - 1, 0)]
+			var hy := hgt[mini(y + 1, n - 1) * n + x] - hgt[maxi(y - 1, 0) * n + x]
+			var nv := Vector3(-hx * 2.5, -hy * 2.5, 1.0).normalized()
+			img.set_pixel(x, y, Color(nv.x * 0.5 + 0.5, nv.y * 0.5 + 0.5, nv.z * 0.5 + 0.5, 1.0))
+	img.generate_mipmaps()
+	_cut_nrm = ImageTexture.create_from_image(img)
+	return _cut_nrm
 
 
 ## The rune in light: its strokes bright, a soft glow round them.
@@ -1578,28 +1615,85 @@ static func _flint(n: Node3D) -> void:
 
 ## A spare shirt, folded: linen, a fold over the top of it, the collar's
 ## edge showing.
+## (4 December, the critic's fourth review, 10: "the folded shirt as a bar of
+## soap") Linen folded: its body soft and creased, a fold across it, a
+## sleeve's end hanging over the side with its cuff, the collar's two points
+## and the buttons down its front, the weave in the cloth.
 static func _shirt(n: Node3D) -> void:
 	var lin := StandardMaterial3D.new()
-	lin.albedo_color = Color(0.64, 0.58, 0.47)
-	lin.roughness = 0.95
+	lin.albedo_color = Color(0.6, 0.55, 0.45)
+	lin.roughness = 0.97
+	var weave := NoiseTexture2D.new()
+	weave.width = 128
+	weave.height = 128
+	weave.seamless = true
+	weave.as_normal_map = true
+	weave.bump_strength = 2.0
+	var wn := FastNoiseLite.new()
+	wn.noise_type = FastNoiseLite.TYPE_CELLULAR
+	wn.frequency = 0.09
+	weave.noise = wn
+	lin.normal_enabled = true
+	lin.normal_texture = weave
+	lin.normal_scale = 0.6
+	lin.uv1_scale = Vector3(3, 3, 3)
+	var shade := lin.duplicate() as StandardMaterial3D
+	shade.albedo_color = Color(0.5, 0.46, 0.38)
 	var under := MeshInstance3D.new()
-	under.mesh = _soft_box(Vector3(0.24, 0.032, 0.17), 0.4)
+	under.mesh = _soft_box(Vector3(0.24, 0.03, 0.17), 0.5, 24, 10, 0.5, 11)
 	under.material_override = lin
-	under.position = Vector3(0, 0.016, 0)
+	under.position = Vector3(0, 0.015, 0)
 	n.add_child(under)
 	var fold := MeshInstance3D.new()
-	fold.mesh = _soft_box(Vector3(0.24, 0.026, 0.1), 0.45)
-	fold.material_override = lin
-	fold.position = Vector3(0, 0.042, 0.03)
+	fold.mesh = _soft_box(Vector3(0.235, 0.022, 0.095), 0.55, 24, 10, 0.6, 12)
+	fold.material_override = shade
+	fold.position = Vector3(0, 0.037, 0.034)
+	fold.rotation = Vector3(0.05, 0, 0.02)
 	n.add_child(fold)
-	var collar := MeshInstance3D.new()
-	collar.mesh = _soft_box(Vector3(0.12, 0.012, 0.035), 0.45)
-	var cm := StandardMaterial3D.new()
-	cm.albedo_color = Color(0.55, 0.5, 0.41)
-	cm.roughness = 0.95
-	collar.material_override = cm
-	collar.position = Vector3(0.02, 0.058, 0.06)
-	n.add_child(collar)
+	# a sleeve's end over the side, its cuff at the floor
+	var sleeve := MeshInstance3D.new()
+	sleeve.mesh = _flap_mesh(0.07, 0.1, 0.038, 0.006)
+	sleeve.material_override = lin
+	sleeve.position = Vector3(0.06, 0.03, -0.05)
+	sleeve.rotation = Vector3(0, PI * 0.5, 0)
+	n.add_child(sleeve)
+	var cuff := MeshInstance3D.new()
+	cuff.mesh = _soft_box(Vector3(0.012, 0.03, 0.075), 0.5)
+	cuff.material_override = shade
+	cuff.position = Vector3(0.163, 0.01, 0.0)
+	n.add_child(cuff)
+	# the collar, a band along the fold's edge with its two points turned
+	# down (a first try had the points and three dark buttons in a row, and
+	# from the bench it looked back like a face)
+	var band := MeshInstance3D.new()
+	band.mesh = _soft_box(Vector3(0.13, 0.009, 0.022), 0.5)
+	band.material_override = shade
+	band.position = Vector3(0.0, 0.05, 0.078)
+	n.add_child(band)
+	for sx in [-1.0, 1.0]:
+		var pt := MeshInstance3D.new()
+		var pr := PrismMesh.new()
+		pr.size = Vector3(0.03, 0.022, 0.004)
+		pt.mesh = pr
+		pt.material_override = shade
+		pt.rotation = Vector3(-PI * 0.5, 0.0, PI + sx * 0.35)
+		pt.position = Vector3(sx * 0.03, 0.051, 0.062)
+		n.add_child(pt)
+	# bone buttons down its placket, near the cloth's colour
+	var bm := StandardMaterial3D.new()
+	bm.albedo_color = Color(0.68, 0.64, 0.55)
+	bm.roughness = 0.5
+	for i in 2:
+		var b := MeshInstance3D.new()
+		var cy := CylinderMesh.new()
+		cy.top_radius = 0.0042
+		cy.bottom_radius = 0.0042
+		cy.height = 0.002
+		cy.radial_segments = 10
+		b.mesh = cy
+		b.material_override = bm
+		b.position = Vector3(0.012, 0.049, 0.035 - i * 0.032)
+		n.add_child(b)
 	n.rotation.y = 0.2
 
 
@@ -1631,17 +1725,37 @@ static func _card_kerchief(n: Node3D) -> void:
 
 ## A box with its edges and corners rounded off (a superellipsoid: `e` 1 a
 ## ball, towards 0 a box), `size` across.
-static func _soft_box(size: Vector3, e := 0.3, nu := 24, nv := 12) -> ArrayMesh:
+## (4 December, the critic's fourth review, 10: "the satchel reads as a
+## wooden box") `slump` > 0: soft as leather that's been carried: its belly
+## bulging low and out, its top drawn in and sagging between its corners,
+## the sides creased a little (`seed` for whose creases).
+static func _soft_box(size: Vector3, e := 0.3, nu := 24, nv := 12, slump := 0.0, seed := 7) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var pts: Array = []
 	var uvs: Array = []
+	var nz: FastNoiseLite = null
+	if slump > 0.0:
+		nz = FastNoiseLite.new()
+		nz.seed = seed
+		nz.frequency = 9.0
 	for j in nv + 1:
 		var phi := lerpf(-PI * 0.5, PI * 0.5, float(j) / nv)
 		for i in nu + 1:
 			var th := lerpf(-PI, PI, float(i) / nu)
 			var cp := cos(phi)
-			pts.append(Vector3(_sp(cp, e) * _sp(cos(th), e) * size.x * 0.5, _sp(sin(phi), e) * size.y * 0.5, _sp(cp, e) * _sp(sin(th), e) * size.z * 0.5))
+			var q := Vector3(_sp(cp, e) * _sp(cos(th), e) * size.x * 0.5, _sp(sin(phi), e) * size.y * 0.5, _sp(cp, e) * _sp(sin(th), e) * size.z * 0.5)
+			if nz != null:
+				var up := q.y / (size.y * 0.5)   # -1 the bottom, 1 the top
+				var belly := 1.0 + slump * 0.22 * (0.6 - up) * (1.0 + up)
+				q.x *= 1.0 + slump * 0.08 * (0.3 - up)
+				q.z *= belly
+				var across := q.x / (size.x * 0.5)
+				if up > 0.4:
+					q.y -= slump * size.y * 0.09 * (1.0 - across * across) * (up - 0.4) / 0.6
+				var crease := nz.get_noise_3dv(q) * slump * 0.012
+				q += Vector3(q.x, 0.0, q.z).normalized() * crease if absf(q.x) + absf(q.z) > 0.001 else Vector3.ZERO
+			pts.append(q)
 			uvs.append(Vector2(float(i) / nu, float(j) / nv))
 	for j in nv:
 		for i in nu:
@@ -1697,7 +1811,7 @@ static func satchel(v: AshfordVillage) -> Node3D:
 	bumps.noise = bn
 	lm.normal_enabled = true
 	lm.normal_texture = bumps
-	lm.normal_scale = 0.4
+	lm.normal_scale = 0.75
 	lm.uv1_scale = Vector3(2, 2, 2)
 	var dark := StandardMaterial3D.new()
 	dark.albedo_color = Color(0.24, 0.15, 0.08)
@@ -1713,7 +1827,7 @@ static func satchel(v: AshfordVillage) -> Node3D:
 	var d := SAT_SIZE.z
 	var body := MeshInstance3D.new()
 	body.name = "Body"
-	body.mesh = _soft_box(SAT_SIZE, 0.32)
+	body.mesh = _soft_box(SAT_SIZE, 0.42, 32, 16, 1.0)
 	body.material_override = lm
 	body.position = Vector3(0, h * 0.5, 0)
 	s.add_child(body)
@@ -2113,6 +2227,41 @@ const COIN_GOLD := Color(0.95, 0.74, 0.3)
 ## counted out into stacks and a single page sealed; the clerk's line over
 ## it. A flash of white in and out, in a pale memory-white of its own, close
 ## on the table, so nobody's face is seen.
+## (4 December, the critic's fourth review, 11: "a brown ball, ten orange
+## cylinders and a white sheet on a table in an empty room", and "nobody is in
+## the memory". Now it's finished, and it's plainly Bram's:)
+## - the trestle in planks on its two A-legs, at a gate in the snow (two
+##   posts and a bar, a lantern on the far post, faint in the white);
+## - a worn leather purse, slumped, its neck tied, a few coins spilt;
+## - the crowns as real stacks of coins, each a few askew, gold dulled with
+##   soot ("gold that smelled of ash", as Nell says);
+## - an Ironvault page, written close, its head stamped with the coin crossed
+##   with a key, as on Tam's letter, the notice board and Wren's wax;
+## - two hands: young Bram's, the coil mark the player saw glow at first light
+##   dark on its back, pushing the stacks across; and Aurex Sterne's, a gold
+##   signet on its finger, pressing the seal (the coin and key in red wax).
+## Their bodies stand off either end of the trestle, out of the picture but
+## for a sleeve; no face is seen.
+## `crowns_hands` false: no one at the table (a machine with no 3D figures).
+static var crowns_hands := true
+## (the first stills: their hands stopped at the end of their reach, short of
+## the gold and the seal. A shorter trestle, the two of them at its ends)
+const CROWNS_BRAM := Vector3(-0.53, 0.0, 0.1)
+const CROWNS_AUREX := Vector3(0.53, 0.0, 0.0)
+## the stacks: where the row starts, how far apart, how far Bram's hand
+## pushes them across (m), and how many coins high (the tallest)
+const CROWNS_ROW := Vector3(-0.3, 0.805, 0.08)
+const CROWNS_GAP := 0.044
+const CROWNS_PUSH := 0.13
+const CROWNS_HIGH := 11
+const COIN_R := 0.0165
+## the longest the memory waits for the hands, after the clerk's line (s)
+const CROWNS_MAX := 5.0
+const COIN_H := 0.0042
+## (the tests) what the memory was built with, and that its hands did their parts
+static var crowns_built := {}
+
+
 static func _crowns_flash(w: World) -> void:
 	var v := village(w)
 	w.flash(Color(1, 1, 1), 0.25, 0.7)
@@ -2121,6 +2270,7 @@ static func _crowns_flash(w: World) -> void:
 	root.name = "CrownsMemory"
 	v.add_child(root)
 	root.global_position = CROWNS_AT
+	crowns_built = {}
 	# the white all round (unshaded, warm at the bottom, cold at the top)
 	var dome := MeshInstance3D.new()
 	var sm := SphereMesh.new()
@@ -2140,67 +2290,212 @@ static func _crowns_flash(w: World) -> void:
 	lamp.omni_range = 6.0
 	lamp.position = Vector3(-0.8, 2.2, 1.2)
 	root.add_child(lamp)
+	var key := DirectionalLight3D.new()
+	key.light_color = Color(0.9, 0.93, 1.0)
+	key.light_energy = 0.55
+	key.rotation_degrees = Vector3(-62, 30, 0)
+	key.shadow_enabled = true
+	key.directional_shadow_max_distance = 6.0
+	root.add_child(key)
 	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.36, 0.26, 0.18)
-	wood.roughness = 0.9
+	wood.albedo_texture = _crowns_grain()
+	wood.albedo_color = Color(0.62, 0.5, 0.4)
+	wood.roughness = 0.88
+	var wood2 := wood.duplicate() as StandardMaterial3D
+	wood2.albedo_color = Color(0.52, 0.42, 0.33)
 	var snow := StandardMaterial3D.new()
 	snow.albedo_color = Color(0.95, 0.96, 1.0)
 	snow.roughness = 0.7
-	var gold := StandardMaterial3D.new()
-	gold.albedo_color = COIN_GOLD
-	gold.metallic = 0.9
-	gold.roughness = 0.3
+	var mist := StandardMaterial3D.new()
+	mist.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mist.albedo_color = Color(0.72, 0.73, 0.77)
 	var leather := StandardMaterial3D.new()
-	leather.albedo_color = Color(0.3, 0.18, 0.1)
-	leather.roughness = 0.75
+	leather.albedo_texture = _crowns_leather()
+	leather.albedo_color = Color(0.62, 0.44, 0.3)
+	leather.roughness = 0.72
+	var cord := StandardMaterial3D.new()
+	cord.albedo_color = Color(0.32, 0.24, 0.16)
+	cord.roughness = 0.95
 	var paper := StandardMaterial3D.new()
 	paper.albedo_color = Color(0.93, 0.89, 0.78)
 	paper.roughness = 0.9
+	var writ := StandardMaterial3D.new()
+	writ.albedo_texture = _crowns_page()
+	writ.roughness = 0.9
+	writ.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var wax := StandardMaterial3D.new()
-	wax.albedo_color = Color(0.55, 0.06, 0.05)
-	wax.roughness = 0.4
-	# the snowy ground and the trestle (its top, and a dusting of snow at the ends)
+	wax.albedo_texture = _crowns_wax()
+	wax.albedo_color = Color(0.85, 0.85, 0.85)
+	wax.roughness = 0.38
+	wax.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	var gold := StandardMaterial3D.new()
+	gold.albedo_texture = _crowns_soot()
+	gold.metallic = 0.85
+	gold.roughness = 0.42
+	# the snowy ground
 	v.box(root, Vector3(6.0, 0.04, 6.0), Vector3(0, -0.02, 0), snow)
-	v.box(root, Vector3(1.3, 0.05, 0.62), Vector3(0, 0.78, 0), wood)
-	v.box(root, Vector3(0.3, 0.012, 0.6), Vector3(-0.52, 0.81, 0), snow)
-	for sx in [-0.5, 0.5]:
-		v.box(root, Vector3(0.05, 0.8, 0.5), Vector3(sx, 0.38, 0), wood, Vector3(0, 0, 0.06 * sign(sx)))
-	# the purse, heavy, set down at the near end
-	var purse := MeshInstance3D.new()
-	var pm := SphereMesh.new()
-	pm.radius = 0.11
-	pm.height = 0.2
-	purse.mesh = pm
-	purse.material_override = leather
-	purse.position = Vector3(-0.38, 0.88, 0.12)
-	purse.scale = Vector3(1.0, 0.8, 0.9)
+	# the gate behind, faint in the white: two posts, a bar, a lantern
+	for gx in [-1.5, 1.4]:
+		v.box(root, Vector3(0.16, 2.3, 0.16), Vector3(gx, 1.15, -2.6), mist)
+	v.box(root, Vector3(3.2, 0.12, 0.1), Vector3(-0.05, 2.0, -2.6), mist)
+	v.box(root, Vector3(2.7, 0.08, 0.06), Vector3(-0.05, 1.1, -2.62), mist, Vector3(0, 0, 0.12))
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.78, 0.45)
+	glow.light_energy = 0.8
+	glow.omni_range = 1.6
+	glow.position = Vector3(1.4, 1.95, -2.35)
+	root.add_child(glow)
+	var lan := MeshInstance3D.new()
+	var lq := QuadMesh.new()
+	lq.size = Vector2(0.5, 0.5)
+	lan.mesh = lq
+	var lm := StandardMaterial3D.new()
+	lm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	lm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	lm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	lm.albedo_texture = load("res://assets/art/fx/glow.png")
+	lm.albedo_color = Color(1.0, 0.75, 0.4, 0.8)
+	lan.material_override = lm
+	lan.position = Vector3(1.4, 1.95, -2.4)
+	lan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(lan)
+	# the trestle: three planks on two A-legs, snow at its far end
+	for i in 3:
+		v.box(root, Vector3(0.92, 0.045, 0.2), Vector3(0.0, 0.78, -0.21 + i * 0.207), wood if i != 1 else wood2, Vector3(0, 0.004 * (i - 1), 0.003 * (i - 1)))
+	# (the A-legs' tops under the planks, not through them)
+	for sx in [-0.33, 0.33]:
+		for sz in [-0.22, 0.22]:
+			v.box(root, Vector3(0.055, 0.76, 0.055), Vector3(sx, 0.37, sz * 0.6), wood2, Vector3(sz * 0.55, 0, 0))
+		v.box(root, Vector3(0.05, 0.05, 0.44), Vector3(sx, 0.2, 0), wood2)
+	# the purse, heavy, slumped where it was set down, its neck tied
+	var purse := Node3D.new()
+	purse.position = Vector3(-0.34, 0.8, 0.25)
 	root.add_child(purse)
-	# the stacks, counted out one after another, and the page at the far end
-	var stacks: Array = []
-	for i in 10:
+	var body := MeshInstance3D.new()
+	var pm := SphereMesh.new()
+	pm.radius = 0.1
+	pm.height = 0.2
+	pm.radial_segments = 20
+	pm.rings = 12
+	body.mesh = pm
+	body.material_override = leather
+	body.position = Vector3(0, 0.06, 0)
+	body.scale = Vector3(1.15, 0.62, 1.0)
+	body.rotation = Vector3(0.1, 0.4, -0.12)
+	purse.add_child(body)
+	var neck := MeshInstance3D.new()
+	# (its neck gathered by the cord and its mouth flared out above it, the
+	# leather ruffled there: a first look read it as a corked jar)
+	var nm := CylinderMesh.new()
+	nm.top_radius = 0.046
+	nm.bottom_radius = 0.016
+	nm.height = 0.05
+	nm.radial_segments = 9
+	nm.cap_top = false
+	neck.mesh = nm
+	var lip := leather.duplicate() as StandardMaterial3D
+	lip.cull_mode = BaseMaterial3D.CULL_DISABLED
+	neck.material_override = lip
+	neck.position = Vector3(0.02, 0.135, -0.01)
+	neck.rotation = Vector3(0.3, 0.6, -0.45)
+	purse.add_child(neck)
+	var tie := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.013
+	tm.outer_radius = 0.021
+	tie.mesh = tm
+	tie.material_override = cord
+	tie.position = Vector3(0.012, 0.114, -0.004)
+	tie.rotation = Vector3(0.3, 0.6, -0.45)
+	purse.add_child(tie)
+	for k in 2:
+		var end := MeshInstance3D.new()
+		var em := CylinderMesh.new()
+		em.top_radius = 0.003
+		em.bottom_radius = 0.003
+		em.height = 0.09
+		end.mesh = em
+		end.material_override = cord
+		end.position = Vector3(0.05 + k * 0.012, 0.07, 0.03 + k * 0.01)
+		end.rotation = Vector3(0.5 + k * 0.3, 0, -1.0)
+		purse.add_child(end)
+	var coin := CylinderMesh.new()
+	coin.top_radius = COIN_R
+	coin.bottom_radius = COIN_R
+	coin.height = COIN_H
+	coin.radial_segments = 18
+	coin.rings = 1
+	for i in 4:
 		var c := MeshInstance3D.new()
-		var cy := CylinderMesh.new()
-		cy.top_radius = 0.022
-		cy.bottom_radius = 0.022
-		cy.height = 0.09
-		cy.radial_segments = 14
-		c.mesh = cy
+		c.mesh = coin
 		c.material_override = gold
-		c.position = Vector3(-0.15 + (i % 5) * 0.065, 0.805, -0.08 + (i / 5) * 0.07)
-		c.scale = Vector3(1.0, 0.01, 1.0)
+		c.position = Vector3(-0.2 + i * 0.028, 0.807, 0.26 + (i % 2) * 0.02)
+		c.rotation = Vector3(0.0 if i != 2 else 0.5, i * 0.7, 0.0)
 		root.add_child(c)
-		stacks.append(c)
-	var page := v.box(root, Vector3(0.21, 0.003, 0.29), Vector3(0.36, 0.807, 0.02), paper, Vector3(0, 0.12, 0))
+	# the stacks: counted out in a row, then pushed across
+	var row := Node3D.new()
+	row.name = "Stacks"
+	row.position = CROWNS_ROW
+	root.add_child(row)
+	var stacks: Array = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4000
+	for i in 10:
+		var st := Node3D.new()
+		st.position = Vector3((i % 5) * CROWNS_GAP, 0, -(i / 5) * CROWNS_GAP * 1.1)
+		row.add_child(st)
+		var high := CROWNS_HIGH - (1 if i == 9 else 0) - rng.randi_range(0, 1)
+		for k in high:
+			var c := MeshInstance3D.new()
+			c.mesh = coin
+			c.material_override = gold
+			c.position = Vector3(rng.randf_range(-0.0018, 0.0018), COIN_H * 0.5 + k * COIN_H * 1.02, rng.randf_range(-0.0018, 0.0018))
+			c.rotation = Vector3(rng.randf_range(-0.03, 0.03), rng.randf_range(0, TAU), rng.randf_range(-0.03, 0.03))
+			st.add_child(c)
+		st.scale = Vector3(1.0, 0.01, 1.0)
+		stacks.append(st)
+	# the page, Ironvault's, and where its seal goes
+	var page := Node3D.new()
+	page.position = Vector3(0.26, 0.806, 0.04)
+	page.rotation = Vector3(0, 0.12, 0)
+	root.add_child(page)
+	var sheet := MeshInstance3D.new()
+	var sb := BoxMesh.new()
+	sb.size = Vector3(0.2, 0.002, 0.28)
+	sheet.mesh = sb
+	sheet.material_override = paper
+	page.add_child(sheet)
+	var face := MeshInstance3D.new()
+	var fq2 := QuadMesh.new()
+	fq2.size = Vector2(0.2, 0.28)
+	face.mesh = fq2
+	face.material_override = writ
+	face.rotation_degrees = Vector3(-90, 0, 0)
+	face.position = Vector3(0, 0.0018, 0)
+	page.add_child(face)
 	var seal := MeshInstance3D.new()
 	var sc := CylinderMesh.new()
-	sc.top_radius = 0.026
-	sc.bottom_radius = 0.028
-	sc.height = 0.008
+	sc.top_radius = 0.027
+	sc.bottom_radius = 0.029
+	sc.height = 0.006
+	sc.radial_segments = 20
 	seal.mesh = sc
-	seal.material_override = wax
-	seal.position = Vector3(0.38, 0.813, -0.08)
+	var wax_side := StandardMaterial3D.new()
+	wax_side.albedo_color = Color(0.5, 0.05, 0.05)
+	wax_side.roughness = 0.4
+	seal.material_override = wax_side
+	seal.position = Vector3(0.04, 0.004, 0.06)
 	seal.scale = Vector3.ONE * 0.01
-	root.add_child(seal)
+	page.add_child(seal)
+	var stamp := MeshInstance3D.new()
+	var sq := QuadMesh.new()
+	sq.size = Vector2(0.052, 0.052)
+	stamp.mesh = sq
+	stamp.material_override = wax
+	stamp.rotation_degrees = Vector3(-90, 0, 0)
+	stamp.position = Vector3(0, 0.0032, 0)
+	seal.add_child(stamp)
 	# snow coming down
 	var fall := GPUParticles3D.new()
 	fall.amount = [40, 70, 110][clampi(v.quality, 0, 2)]
@@ -2225,22 +2520,261 @@ static func _crowns_flash(w: World) -> void:
 	fall.position = Vector3(0, 2.6, 0)
 	fall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(fall)
+	# the two men at either end of the trestle, their hands only in the picture
 	var t0 := root.global_position
-	Cine.drift(w, t0 + Vector3(-0.1, 1.55, 1.15), t0 + Vector3(0.08, 1.35, 0.85), t0 + Vector3(-0.05, 0.8, 0.0), t0 + Vector3(0.12, 0.8, -0.02), 6.5, 40.0)
+	var bram = null
+	var aurex = null
+	if crowns_hands:
+		bram = Cine.spawn(w, "crowns_bram", "bram", t0 + CROWNS_BRAM)
+		aurex = Cine.spawn(w, "crowns_aurex", "morne", t0 + CROWNS_AUREX)
+		if bram is Figure3D:
+			# (the coil mark is on his right hand already, dark: every Bram
+			# model wears it, Figure3D._ready, since the snow)
+			(bram as Figure3D).snap_face(Vector3(1, 0, -0.1))
+		if aurex is Figure3D:
+			(aurex as Figure3D).snap_face(Vector3(-1, 0, 0.05))
+			_signet(aurex as Figure3D, gold)
+	crowns_built = {"purse": purse, "stacks": stacks.size(), "coins": stacks.size() * CROWNS_HIGH, "page": page, "seal": seal,
+		"bram": bram is Figure3D, "aurex": aurex is Figure3D}
+	# the camera: over the trestle from in front, close and a little above
+	# (narrow, so of the two men only their hands and sleeves come in)
+	Cine.drift(w, t0 + Vector3(-0.08, 1.5, 1.05), t0 + Vector3(0.04, 1.38, 0.86), t0 + Vector3(-0.06, 0.8, 0.0), t0 + Vector3(0.06, 0.81, -0.01), 6.8, 31.0)
 	# counted out, a stack at a time
 	var tw := root.create_tween()
 	for c in stacks:
-		tw.tween_property(c, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(0.3)
-	tw.tween_property(seal, "scale", Vector3(1.25, 1.0, 1.25), 0.14)
-	tw.tween_property(seal, "scale", Vector3.ONE, 0.12)
+		tw.tween_property(c, "scale", Vector3.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_crowns_hands(w, root, row, seal, bram, aurex)
 	await Cine.say(w, "clerk", "Four thousand crowns. Paid in full, and sealed.")
-	while tw.is_running():
+	# (and the hands' parts played out, the seal down, however quickly the
+	# line was read: a tap had the memory gone before the gold was pushed)
+	var waited := 0.0
+	while (tw.is_running() or not crowns_built.get("sealed", false)) and waited < CROWNS_MAX:
 		await Cine.wait(w, 0.1)
+		waited += 0.1
 	await Cine.wait(w, 0.6)
 	w.flash(Color(1, 1, 1), 0.25, 0.7)
 	await Cine.wait(w, 0.25)
+	if bram != null:
+		Cine.despawn(w, "crowns_bram")
+	if aurex != null:
+		Cine.despawn(w, "crowns_aurex")
 	root.queue_free()
+
+
+## Young Bram's hand behind the row, pushing it across to the page; then
+## Aurex's, down onto the page with the seal.
+static func _crowns_hands(w: World, root: Node3D, row: Node3D, seal: MeshInstance3D, bram, aurex) -> void:
+	await Cine.wait(w, 0.7)
+	if not is_instance_valid(root):
+		return
+	if bram is Figure3D:
+		var b := bram as Figure3D
+		var tip := Node3D.new()
+		root.add_child(tip)
+		var behind := CROWNS_ROW + Vector3(-0.035, 0.025, -0.02)
+		tip.position = behind + Vector3(-0.05, 0.06, 0.04)
+		# (leaning over the trestle to it: stood at its end, his arm alone
+		# stopped short of the gold)
+		b.bend_over(0.6, 0.45)
+		b.reach(null, tip, 0.45)
+		b.palm("right", Vector3(1, 0, 0), 0.45, 0.6)
+		var tt := root.create_tween()
+		tt.tween_property(tip, "position", behind, 0.45).set_trans(Tween.TRANS_SINE)
+		tt.tween_interval(0.15)
+		tt.set_parallel(true)
+		tt.tween_property(tip, "position", behind + Vector3(CROWNS_PUSH, 0, 0), 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.6)
+		tt.tween_property(row, "position", CROWNS_ROW + Vector3(CROWNS_PUSH, 0, 0), 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.6)
+		await tt.finished
+		if not is_instance_valid(root):
+			return
+		crowns_built["pushed"] = true
+		b.let_go(0.5)
+		b.palm("right", Vector3.ZERO, 0.4)
+		b.bend_over(0.0, 0.5)
+	else:
+		var tt := root.create_tween()
+		tt.tween_property(row, "position", CROWNS_ROW + Vector3(CROWNS_PUSH, 0, 0), 1.2).set_trans(Tween.TRANS_SINE)
+		await tt.finished
+	if not is_instance_valid(root):
+		return
+	if aurex is Figure3D:
+		var a := aurex as Figure3D
+		var tip := Node3D.new()
+		root.add_child(tip)
+		var over := seal.global_position - root.global_position
+		tip.position = over + Vector3(0.02, 0.09, 0)
+		a.bend_over(0.55, 0.4)
+		a.reach(null, tip, 0.4)
+		a.palm("right", Vector3(0, -1, 0), 0.4, 0.8)
+		await Cine.wait(w, 0.45)
+		if not is_instance_valid(root):
+			return
+		var tt := root.create_tween()
+		tt.tween_property(tip, "position", over + Vector3(0.02, 0.035, 0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		await tt.finished
+		if not is_instance_valid(root):
+			return
+	var ts := root.create_tween()
+	ts.tween_property(seal, "scale", Vector3(1.25, 1.0, 1.25), 0.12)
+	ts.tween_property(seal, "scale", Vector3.ONE, 0.12)
+	crowns_built["sealed"] = true
+	await ts.finished
+	if aurex is Figure3D and is_instance_valid(root):
+		await Cine.wait(w, 0.7)   # (his hand held on the seal a moment)
+		(aurex as Figure3D).let_go(0.45)
+		(aurex as Figure3D).palm("right", Vector3.ZERO, 0.4)
+		(aurex as Figure3D).bend_over(0.0, 0.45)
+
+
+## A gold signet on the ring finger of `f`'s right hand.
+static func _signet(f: Figure3D, gold: Material) -> void:
+	var sk := f._skel
+	if sk == null:
+		return
+	var bone := -1
+	for i in sk.get_bone_count():
+		var n := sk.get_bone_name(i)
+		if n.contains("Right") and n.ends_with("HandRing1"):
+			bone = i
+			break
+	if bone < 0:
+		return
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = sk.get_bone_name(bone)
+	sk.add_child(ba)
+	var r := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	var st := f.stature() / 1.75
+	tm.inner_radius = 0.0085 * st
+	tm.outer_radius = 0.0125 * st
+	r.mesh = tm
+	r.material_override = gold
+	ba.add_child(r)
+	var face := MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 0.008 * st
+	bm.bottom_radius = 0.008 * st
+	bm.height = 0.004 * st
+	face.mesh = bm
+	face.material_override = gold
+	face.position = Vector3(0, 0, 0.011 * st)
+	face.rotation_degrees = Vector3(90, 0, 0)
+	ba.add_child(face)
+
+
+## Old planks' grain: dark lines along the board on a worn brown.
+static var _grain_tex: Texture2D
+static func _crowns_grain() -> Texture2D:
+	if _grain_tex == null:
+		var nt := NoiseTexture2D.new()
+		nt.width = 512
+		nt.height = 128
+		nt.seamless = true
+		var fn := FastNoiseLite.new()
+		fn.frequency = 0.02
+		fn.fractal_octaves = 3
+		fn.domain_warp_enabled = true
+		nt.noise = fn
+		var g := Gradient.new()
+		g.set_color(0, Color(0.34, 0.24, 0.16))
+		g.set_color(1, Color(0.6, 0.46, 0.32))
+		nt.color_ramp = g
+		_grain_tex = nt
+	return _grain_tex
+
+
+## Worn leather: dark creases on a brown hide.
+static var _leather_tex: Texture2D
+static func _crowns_leather() -> Texture2D:
+	if _leather_tex == null:
+		var nt := NoiseTexture2D.new()
+		nt.width = 256
+		nt.height = 256
+		nt.seamless = true
+		var fn := FastNoiseLite.new()
+		fn.noise_type = FastNoiseLite.TYPE_CELLULAR
+		fn.frequency = 0.05
+		nt.noise = fn
+		var g := Gradient.new()
+		g.set_color(0, Color(0.22, 0.12, 0.07))
+		g.set_color(1, Color(0.5, 0.32, 0.2))
+		nt.color_ramp = g
+		_leather_tex = nt
+	return _leather_tex
+
+
+## Gold dulled with soot: dark smudges over the coins' gold.
+static var _soot_tex: Texture2D
+static func _crowns_soot() -> Texture2D:
+	if _soot_tex == null:
+		var nt := NoiseTexture2D.new()
+		nt.width = 128
+		nt.height = 128
+		nt.seamless = true
+		var fn := FastNoiseLite.new()
+		fn.frequency = 0.08
+		nt.noise = fn
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+		g.colors = PackedColorArray([Color(0.22, 0.17, 0.11), Color(0.62, 0.47, 0.2), Color(0.95, 0.74, 0.3)])
+		nt.color_ramp = g
+		_soot_tex = nt
+	return _soot_tex
+
+
+## The coin crossed with a key, as Ironvault stamps it: drawn in `col`.
+static func _coin_key_svg(col: String, w := 4.0) -> String:
+	return ("<circle cx='0' cy='0' r='30' fill='none' stroke='%s' stroke-width='%.1f'/>" % [col, w]) + \
+		("<circle cx='0' cy='0' r='22' fill='none' stroke='%s' stroke-width='%.1f'/>" % [col, w * 0.6]) + \
+		("<g transform='rotate(-38)'><circle cx='-26' cy='0' r='9' fill='none' stroke='%s' stroke-width='%.1f'/>" % [col, w]) + \
+		("<path d='M-17 0 L34 0 M24 0 L24 9 M31 0 L31 7' stroke='%s' stroke-width='%.1f' fill='none' stroke-linecap='round'/></g>" % [col, w])
+
+
+## Ironvault's page: its stamp at the head, the terms written close below,
+## the signature lines at the foot (no words to read: a memory's flash).
+static var _page_tex: Texture2D
+static func _crowns_page() -> Texture2D:
+	if _page_tex == null:
+		var lines := ""
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 21
+		for i in 13:
+			var y := 120.0 + i * 20.0
+			var x := 34.0
+			while x < 222.0:
+				var ln := rng.randf_range(10.0, 34.0)
+				ln = minf(ln, 222.0 - x)
+				lines += "<path d='M%.1f %.1f l%.1f %.1f' stroke='#3a2c22' stroke-width='3' stroke-linecap='round' opacity='0.78'/>" % [x, y + rng.randf_range(-1, 1), ln, rng.randf_range(-1.2, 1.2)]
+				x += ln + rng.randf_range(5.0, 9.0)
+		var svg := "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 358'>" + \
+			"<g transform='translate(128 62)'>" + _coin_key_svg("#5a2a1c", 4.0) + "</g>" + \
+			"<path d='M40 100 L216 100' stroke='#5a2a1c' stroke-width='2'/>" + lines + \
+			"<path d='M40 336 L120 336 M146 336 L216 336' stroke='#3a2c22' stroke-width='2'/>" + \
+			"<path d='M44 328 q10 -14 20 -2 t22 -6 t16 4' stroke='#2c2018' stroke-width='3' fill='none'/></svg>"
+		var img := Image.new()
+		if img.load_svg_from_string(svg, 2.0) != OK:
+			img = Image.create(8, 8, false, Image.FORMAT_RGBA8)
+			img.fill(Color(0, 0, 0, 0))
+		img.generate_mipmaps()
+		_page_tex = ImageTexture.create_from_image(img)
+	return _page_tex
+
+
+## The wax's face: deep red, the coin and key pressed into it.
+static var _wax_tex: Texture2D
+static func _crowns_wax() -> Texture2D:
+	if _wax_tex == null:
+		var svg := "<svg xmlns='http://www.w3.org/2000/svg' viewBox='-40 -40 80 80'>" + \
+			"<path d='M0 -38 C14 -40 24 -34 33 -22 C40 -10 39 6 34 18 C28 32 14 39 0 38 C-16 39 -28 32 -35 18 C-40 4 -38 -12 -31 -24 C-23 -35 -12 -38 0 -38 Z' fill='#7a0d0b'/>" + \
+			"<circle cx='0' cy='0' r='31' fill='#6a0a09'/>" + \
+			"<g transform='scale(0.9)'>" + _coin_key_svg("#a8302a", 5.0) + "</g></svg>"
+		var img := Image.new()
+		if img.load_svg_from_string(svg, 3.0) != OK:
+			img = Image.create(8, 8, false, Image.FORMAT_RGBA8)
+			img.fill(Color(0.5, 0.05, 0.05))
+		img.generate_mipmaps()
+		_wax_tex = ImageTexture.create_from_image(img)
+	return _wax_tex
 
 
 # ======================================================= Krell's warhorse ===

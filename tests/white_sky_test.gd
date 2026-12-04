@@ -272,6 +272,7 @@ func _run() -> void:
 		# (2 December, night: his short calls as he makes his moves)
 		if WhiteSky.move_calls:
 			print("white_sky_test: his calls at the moves: %s" % str(m.calls_said))
+			print("white_sky_test: the Hour's face seen at its call: %s" % str(m.hour_face_seen))
 			if not m.calls_said.has(WhiteSky.SHOUT_ATTACK) or not (m.calls_said.has(WhiteSky.SHOUT_HOUR) or m.calls_said.has(WhiteSky.SHOUT_SERPENT)):
 				print("white_sky_test: FAIL: his calls at the moves weren't said (%s)" % str(m.calls_said))
 				ok = false
@@ -627,7 +628,11 @@ func _watch_third_pass() -> void:
 			_once("out_hunter_watching", 1.5)
 		if m.hunter_gone:
 			_once("out_hunter_gone", 1.5)
-			_once("out_mark_light", WhiteSky.OUT_GONE + WhiteSky.MARK_PUSH - 0.4)
+			# (4 December, the critic's fourth review, 6: this was taken after
+			# the moment, as the picture pulled away; now as his mark answers
+			# the child's, and as the child's light is full)
+			_once("out_mark_light", WhiteSky.ANSWER_STOOD + WhiteSky.ANSWER_UP)
+			_once("out_mark_full", WhiteSky.MARK_PUSH - 0.2)
 	# (his lines at the duel's beats)
 	var lov: CineOverlay = m._ov
 	if lov != null and lov._line.modulate.a > 0.5:
@@ -677,6 +682,11 @@ func _watch_third_pass() -> void:
 		_once("sign_a_begun", 0.5)
 		_once("sign_b_half", 1.1)
 		_once("sign_c_nearly", 1.75)
+	# (4 December, the critic's fourth review, 5: the Hour's face, once, at its call)
+	if m.hour_face_seen:
+		_once("hour_face_a", 0.6)
+		_once("hour_face_b", 1.6)
+		_once("hour_face_c", 2.8)
 	if m.signed:
 		_once("sign_d_signed", 0.1)
 	if m.leaf_fell:
@@ -690,7 +700,7 @@ func _watch_third_pass() -> void:
 		_once("dawn_p3_card_white", WhiteSky.PAGE_T_OPEN + WhiteSky.PAGE_CARD_SECS * WhiteSky.PAGE_WHITE_AT - 0.05)
 		_once("dawn_p4_page_opening", WhiteSky.PAGE_T_OPEN + WhiteSky.PAGE_CARD_SECS * 0.7)
 		_once("dawn_p5_his_page", WhiteSky.PAGE_T_CARD + 0.3)
-		_once("dawn_p6_name_dark", WhiteSky.PAGE_T_AWAY - 0.1)
+		_once("dawn_p6_name_dark", WhiteSky.PAGE_NAME_DARK + 0.1)
 		_once("dawn_p7_to_his_coat", WhiteSky.PAGE_T_AWAY + WhiteSky.POCKET_ACROSS * 0.7)
 		_once("dawn_p8_in", WhiteSky.PAGE_T_AWAY + WhiteSky.POCKET_ACROSS + WhiteSky.POCKET_SLIDE * 0.6)
 	elif m._out and m._signed_go:

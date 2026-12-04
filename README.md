@@ -18,6 +18,120 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "apply all the points the critics mentioned" (4 December, 10:20)
+
+To the critic's fourth review (`docs/critic/reviews/2026-12-04.md`): its
+open suggestions, 4 to 7, 11 to 17 and 21, and its question, all built (1
+to 3, 8 to 10, 18 to 20 went in as glitches the night before; 10's rest is
+here). Settled choices are in `docs/critic/decisions.md`.
+
+- **4 The glass Hour on the snow** (`DuelField3D._hour_snow`, the
+  `HOUR_SNOW_SHADER` pass, `HOUR_*` constants): in a film (the snow) only, its
+  daylight look kept: a cool-white edge light of its own (brightest where the
+  glass turns from the eye), the glass a little less see-through
+  (`HOUR_ALPHA_SNOW`) and out past the bulbs less again and pale blue-white
+  (`HOUR_WING_X`), the glow map's veins drawn in that light, the sand's light
+  in the lower bulb (`SandLight`, warm), its shadow on the snow darker and
+  rounder. The pass rides under the glow rim (`_tint_model` chains
+  `snow_pass` after `rim_mat`). Board-view stills: a bright bottle with an
+  outline, the lower bulb glowing, the wings as pale blades.
+- **5 Its face, once** (`WhiteSky._beat_call`, `_hour_face`,
+  `HOUR_FACE_TRIES`): its first call in Bram's duel is shot from below and
+  round from its front, looking up at the upper bulb against the storm, with
+  a slow creep in under "Buy me some time.". The face is measured from the
+  model as it stands in its slot (2.7 m tall here, its wings over 3 m: a
+  first try at 1.5 m was inside them). The tries go by angle and distance
+  until one keeps Bram's face out of the picture (`_face_seen`); -50 degrees
+  at 4.4 m is the one taken. Question 1: it reads near profile from there, as
+  in Gary's pictures; the model's own face is full on (a profile face would
+  be his remake, in Tripo).
+- **6 First light** (`PAGE_NAME_DARK`, `PAGE_NAME_FROM`, `PAGE_EMBER_DIE`):
+  the name on the page and the coil mark on his hand are dark half a second
+  before the picture starts back from his hand (the name went on dying a
+  quarter second after it had gone, so its end was never seen). The shot is
+  no longer than it was (Gary turned down a longer look at the page going
+  into his coat, 2 December). The tests' stills were aimed after the moments
+  (`dawn_p6_name_dark`, `out_mark_light`): now at them.
+- **7, 13 Bram's teaching lines** (the critic's tables, word for word):
+  "You get one more every turn, and it fills fresh each time. No sense
+  hoarding it." / "Leave it standing on ten and it still bites." / "Essence
+  you keep back on your turn is still there on theirs, to answer with." /
+  "Essence keeps you moving. ... Remember what each is for." / the Ascension
+  memory in two boxes (`DuelTutor.FIRST_TIME.ascend`, an Array now;
+  `first_time_line` returns a String or an Array). None was recorded; the
+  voice sheet is written again (two ids changed, `0281`, `0288`).
+- **14 The Mummer**: the fourth class (`ThornwoodShelter.CLASS_NAMES`,
+  `CLASS_LINES`, the objective), so "Unsworn" is the hero's alone; Bram's
+  pick lines name classes, not element decks ("Mummer, against yours.").
+- **15 A lesson that makes the player defend** (`DuelGame.old_soldier_open`,
+  story_rules `old_soldier`; `Prologue.OLD_SOLDIER`): once in each of Bram's
+  turns from the third, one of his Totems may strike past the player's line
+  at their Life. Bram's remark the first time: "A line's a fence, Sprout, not
+  a wall. Mind what's behind it." The player now loses a half to nine tenths
+  of their Life in the lesson (it was 8% to 18% with Tidegrove).
+- **16 A card's name before its comma** in every memory that names one
+  (`DuelTutor.short_name`): "That Thalassa's a Demigod".
+- **17 Clocks, tuned by the long tail** (`DuelGame.clock_bonus`,
+  `clock_rings`, `_clock_turn`; story_rules `clock` = {from, step, name,
+  sound}; the screen floats "<name>: every blow +N" above the field, plays its
+  sound, and the rival's `clock` remark the first time): from the turn given,
+  every round, every Totem on both sides hits 10 harder for each time it has
+  sounded. Bram's lesson: the fire burns low (14); Wren: Lanterns (14); the
+  Sergeant: High Water (14); Fen: Whistles (14); Pip: the Soup Bell (14);
+  the Captain: Noon, the yard's bell (12). `tests/tail_sim` (new) measures
+  each against all four starting decks as the screen sets the duel up
+  (lessons with no skills, comeback card or Circle events), with the middle,
+  the ninth in ten and the longest, and how many run past 25 turns:
+
+  | Duel | Before: wins, median, p90, max, past 25 | Now |
+  |---|---|---|
+  | Bram's lesson | 60%, 17, 27, 46, 12% | 56%, 15, 20, 29, 1% |
+  | Wren | 58%, 17, 26, 40, 10% | 67%, 16, 21, 26, 0% (her strength 0.2, Life 0.5 / 0.2) |
+  | The Sergeant | 41%, 17, 29, 50, 17% | 40%, 17, 22, 29, 1% |
+  | Fen | 46%, 16, 24, 32, 8% | 43%, 15, 20, 26, 0% |
+  | Pip | 76%, 18, 26, 37, 11% | 46%, 17, 22, 29, 0% (strength 0.6, Life 0.2 / 0.8) |
+  | The Captain | 36%, 16, 26, 48, 12% | 40%, 15, 21, 32, 0% |
+
+  Wren was under her band measured this way (a lesson duel: no comeback
+  card) and Pip far over his; both are in band now. Bram's Emberstorm
+  pairing is 0.35 (was 0.4).
+- **11 The crowns paid, twenty years ago** (`AshfordNight._crowns_flash`,
+  `_crowns_hands`, `_signet`, `_crowns_page`, `_crowns_wax`): the trestle in
+  planks on A-legs at a gate faint in the white, a lantern on its post; a
+  worn leather purse, slumped, its neck gathered by a cord, coins spilt;
+  ten stacks of coins, each coin its own, a few askew, gold dulled with soot;
+  an Ironvault page written close with the coin-and-key stamp at its head.
+  Young Bram (his model, his coil mark dark on his right hand as every Bram
+  wears it) at one end pushes the stacks across; Aurex Sterne (Sterne's model
+  for now, Gary's own if he makes one) at the other presses the seal, a gold
+  signet on his ring finger, the wax the coin and key in red. Narrow, so only
+  their hands and sleeves come in. The memory waits for the seal to be down
+  however quickly the clerk's line is tapped (`CROWNS_MAX`).
+- **12 Krell's ledger** (`Ashford._ledger`, `_close_ledger`): her hands on
+  its edges wherever it's held (on the horse too), and once closed it goes
+  down to her side and away.
+- **10's rest, the cellar**: the stone shader's `coursed` (walls only; the
+  floor keeps its flags): rows `course` high, stones `block` wide give or
+  take, joints staggered, edges ragged, faces rough (`rough`), mortar
+  `mortar_m` wide; the marked timber in a grained brown (the wood shader's
+  new `bump_k` and `grain_k`, 0 and 1 everywhere else), the cuts with a
+  normal map so their walls catch the lamp (`_mark_cut_normal`); the
+  satchel slumped (`_soft_box`'s new `slump`: belly low, top sagging, sides
+  creased); the shirt as linen, a fold across it, a sleeve over the side, a
+  collar band and two bone buttons.
+- **21** The stills it asked for, the Captain's spread (above, 600 games
+  over four decks, not ten), and Tam's, Nell's and a side duel at Normal
+  speed (`story_duels_test` takes `every=<s>`). The timed duel by a person
+  is Gary's.
+
+Fixed on the way: the wood shader used `MODELVIEW_MATRIX` in its fragment
+(only the vertex stage has it), which would have failed every wooden thing in
+the village; it's `VIEW_MATRIX * MODEL_MATRIX` now, and the renders show no
+shader errors. `tests/story_rules_test` asked Run to Ground the v3 question
+(the weakest first) and failed three checks; it asks `run_to_ground_v3` now,
+and checks the clock and Old Soldier. `tests/side_quests_test` expected one
+rule in each wager's duel; it checks the rule and the clock.
+
 ## The critic's fourth review (4 December), and what was fixed straight away
 
 `docs/critic/reviews/2026-12-04.md`, on `/tmp/playtest/all3` (every part

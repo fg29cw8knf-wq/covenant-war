@@ -1460,7 +1460,10 @@ you for the Lantern Duel was only a start. Now you need a hand you can trust whe
 I'm not there to tell you what to do. Choose one. I'll teach you what matters."
 
 **[OBJECTIVE] (changed: four)** Choose your starting class deck – Scrivener,
-Mercenary, Ferryman or Unsworn. [GAME] (Tap a box to see it. Tap again to choose.)
+Mercenary, Ferryman or Mummer. [GAME] (Tap a box to see it. Tap again to choose.)
+_(4 December, the critic's fourth review, 14: the fourth class was "Unsworn",
+the hero's own title; it's the Mummer now, the masked players of an English
+midwinter, so "Unsworn" stays the hero's alone.)_
 
 **[BRAM] (new, Mercenary · Emberstorm):** "Mercenary. Goes first and goes hardest,
 and it doesn't much care who's paying. I won a duke's bet with it once. I was
@@ -1469,9 +1472,11 @@ sorry by morning."
 down, and hands it back with interest. The one I'd pick, if I'm honest about myself."
 **[BRAM] (new, Ferryman · Tidegrove):** "Ferryman. Patient. Carries you through
 anything, mending as it goes, and drowns whatever won't get out of the way."
-**[BRAM] (new, Unsworn · Veilwild):** "Unsworn. Tricks and dreams and nothing
-anyone can pin down. It's won duels it had no business winning." _(beat)_ "And yes.
-I know what that thing on the green called you. I named this deck forty years before it did."
+**[BRAM] (new, Mummer · Veilwild):** "Mummer. Tricks and dreams and nothing
+anyone can pin down. It's won duels it had no business winning."
+_(4 December: "And yes. I know what that thing on the green called you. I named
+this deck forty years before it did." was never in the game, and goes with the
+rename.)_
 **[BRAM] (when you choose):** "That one." _(He nods slowly.)_ "Yes. That suits you."
 
 [GAME] Deck and Codex open in the menu, and Bram walks the player round them, one
@@ -1504,9 +1509,28 @@ below is gated and plays the first time its moment comes, and is kept on How to 
 
 **Round 1 – The turn (changed)**
 _(The table becomes a practice duelling field.)_
-**[BRAM]:** "Corin taught you to swing. Tonight you learn to wait. Draw, and watch
-your Essence: it comes back with every turn, and what you spend carelessly isn't
-there when you need to defend yourself."
+**[BRAM]:** "Corin taught you to swing. Tonight you learn to wait. Essence you
+keep back on your turn is still there on theirs, to answer with."
+_(4 December, the critic's fourth review, 13: 36 words to 25, and the rule the
+Lantern Duel left out, so the two lessons build.)_
+
+**[BRAM] (when you choose, by your deck; 4 December, the class names):**
+"Ferryman, against yours. Fire hates water. Better you learn that from me by a
+fire than from a stranger on a road." (Mercenary) / "Mummer, against yours.
+Poison in the water, and your Totems asleep while it works. You'd best see it
+coming once." (Ferryman) / "Ferryman, against yours. Water wears stone down. It
+only takes patience, and I've more of that than you." (Scrivener) / "Mercenary,
+against yours. Tricks need time. A Mercenary won't give you any." (Mummer)
+
+[DUEL RULE] (new, 4 December, the critic's fourth review, 15 and 17: a lesson
+that makes the player defend, in 15 to 20 turns) **Old Soldier:** once in each
+of his turns, one of Bram's Totems can strike past your line at your Life. Keep
+Essence back to answer it. **The fire burns low:** from the fourteenth turn,
+each round, every Totem hits 10 harder.
+**[BRAM] (the first time Old Soldier strikes):** "A line's a fence, Sprout, not a
+wall. Mind what's behind it."
+**[BRAM] (the fire burning low):** "Fire's going down. Finish it, one way or the
+other."
 [TUTORIAL] A Totem's stance: Strike, Guard or Rest. _(The turn's six parts are
 gone, 27 October, Gary: the turn is one whole turn again, as it used to be.
 Nothing teaches them; the Duel Lab can still turn them on.)_
@@ -1549,8 +1573,8 @@ your bread."
 _(Bram plays a short, controlled sequence: a Totem attack, a face-down Ward and a
 counterattack. The protagonist must decide whether to defend, cast a Rite or press
 the advantage.)_
-**[BRAM]:** "Remember what each card is for. Essence keeps you moving.
-Totems hold the field. Rites change a moment. Wards punish an opening. And power
+**[BRAM]:** "Essence keeps you moving. Totems hold the field. Rites change a
+moment. Wards punish an opening. Remember what each is for. And power
 means very little if you don't know when to hold it back."
 **[BRAM] (new, if you win):** "Hm." _(He studies the cards a while.)_ "Not bad."
 **[BRAM] (new, if you lose):** "I said I'd teach you. I never said I'd be soft about it."

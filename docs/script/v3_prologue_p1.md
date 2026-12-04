@@ -318,7 +318,7 @@ _Only if you asked Bram to coach. An explanation stays up until you tap; an inst
 
 **Bram (the slot lights up):** Now call it into the Circle.
 
-**Bram (your Essence lights up):** That cost one Essence. You get another every turn, and what you don't spend is gone, so spend it.
+**Bram (your Essence lights up):** That cost one Essence. You get one more every turn, and it fills fresh each time. No sense hoarding it. _(4 December, the critic's fourth review, 7)_
 
 **Bram:** Nobody attacks on the first turn, and a Totem that's just been called needs a moment to find its feet. That's you done.
 

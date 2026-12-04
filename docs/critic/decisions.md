@@ -148,6 +148,30 @@ game and the script, and the line here can go.
     both sides (about 8 to 10 of the player's own), by its starting Life;
     Aldric, a boss, stays long.
 
+- Gary's "apply all the points the critics mentioned" (4 Dec 2026, to the
+  critic's fourth review: its 4 to 7, 11 to 17 and 21, the rest having gone in
+  already as glitches), settled with them:
+  - The fourth starting class is the **Mummer** (the critic's vote), so
+    "Unsworn" is the hero's title alone; Bram names his own deck by its class
+    too ("Mummer, against yours.").
+  - Bram's lesson by the fire has a rule of his, **Old Soldier**: once in each
+    of his turns, from his second, one of his Totems may strike past the
+    player's line at their Life. The lesson is about defending.
+  - Each longer story duel has a **clock** that belongs to its story, binding
+    both sides: from the turn given, every round, every Totem hits 10 harder
+    for each time it has sounded. Bram's lesson: the fire burning low (from
+    the 14th turn); Wren: the Watch's lanterns (14th); the Sergeant: High Water
+    (14th); Fen: the Watch's whistles (14th); Pip: the soup bell (14th); the
+    Captain: Noon, the yard's bell (12th). Tuned by the long tail (nine in ten
+    done by about 22 turns, none past 25 in more than one in a hundred), over
+    all four starting decks (tests/tail_sim).
+  - The glass Hour's face is seen once, at its first call in Bram's duel, from
+    below and three-quarters on, so it reads near profile (the critic's
+    question 1: Gary's pictures have it in profile; the model's is full on,
+    and a remake with the face in profile would be his, in Tripo). The snow's
+    look for the Hour (edge light, the sand's light inside, paler wings) is
+    for the snow only; its daylight look is unchanged.
+
 ## Turned down (don't offer again)
 
 - Orlanthe's Summon cut-out and sky scene; three short films for the three

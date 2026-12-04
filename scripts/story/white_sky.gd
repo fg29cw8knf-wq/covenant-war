@@ -6651,10 +6651,74 @@ func _beat_turn(pi: int) -> void:
 	_take(c, 0.0, TURN_HOLD, true)
 
 
+## (4 December, the critic's fourth review, 5: "the face is never seen". Gary's
+## glass Hour has a child's face in its upper bulb; at duel distance it's
+## lost in the glass, and the low hero shot framed the lower bulb.) Its
+## first call in the snow is seen at its face instead: close on the upper
+## bulb, three-quarters on (HOUR_FACE_TRIES: so the face reads
+## near profile, as in Gary's pictures), creeping in a little while Bram says
+## "Buy me some time.", the face catching the glass's edge light. Once: a
+## child's face in the glass of what he calls to buy time, while he holds a
+## child. `hour_face` false: the hero shot, as before.
+static var hour_face := true
+const HOUR_FACE_K := 0.8         # the face, up the model's height (it sits at 0.8 of it)
+const HOUR_FACE_HOVER := 0.35    # a flyer's lift off the snow (DuelField3D's hover)
+## the tries, best first: [degrees off its front, how far off (m), how far
+## under its face the camera is (m), lens]; each creeps in to HOUR_FACE_IN of
+## its distance. (A first try at 1.5 m was inside its wings: the model is
+## 2.7 m tall here and its wings span over 3 m.)
+const HOUR_FACE_TRIES := [[28.0, 4.8, 1.1, 24.0], [-28.0, 4.8, 1.1, 24.0], [-40.0, 4.4, 0.9, 25.0], [-50.0, 4.4, 0.9, 25.0],
+	[40.0, 4.4, 0.9, 25.0], [-40.0, 3.9, 0.8, 26.0], [-55.0, 3.9, 0.8, 26.0], [-40.0, 3.6, 0.8, 24.0]]
+## (the face is on the front of the bulb: the camera looks this far ahead of
+## the bulb's middle (m), so from three-quarters on the face is in the frame's
+## middle third, not at its edge)
+const HOUR_FACE_FRONT := 0.42
+const HOUR_FACE_IN := 0.86
+const HOUR_FACE_HOLD := 3.2
+var hour_face_seen := false
+
+
+## Where the Hour's face is, from its model as it stands in its slot (its
+## size there, not the moment it's called at, when it's still growing in).
+func _hour_face_at(t: DuelTotem) -> Vector3:
+	var foot := _foot(t)
+	var s = _dir_f.slots[t.owner][t.slot]
+	var tall := 2.7
+	if s != null and s.model != null and is_instance_valid(s.model):
+		var bb: AABB = DuelField3D._merged_aabb(s.model)
+		tall = bb.size.y * float(s.creature_h) * 1.05 / maxf(0.01, float(s.model_h))
+	return foot + Vector3(0, HOUR_FACE_HOVER + tall * HOUR_FACE_K, 0)
+
+
+## From in front of it and `deg` round from its front (+ towards the field's
+## outer side), `dist` off and `low` under its face, looking up at it.
+func _hour_face(t: DuelTotem, deg: float, dist: float, low: float, fov: float) -> Array:
+	var foot := _foot(t)
+	var d := _dir_f.ahead_of(t.owner)
+	d.y = 0.0
+	d = d.normalized() if d.length() > 0.01 else Vector3.FORWARD
+	var out := Vector3(signf(foot.x) if absf(foot.x) > 0.5 else 1.0, 0, 0)
+	var a := deg_to_rad(deg)
+	var dir := (d * cos(a) + out * sin(a)).normalized()
+	var face := _hour_face_at(t) + d * HOUR_FACE_FRONT
+	return [face + dir * dist - Vector3(0, low, 0), face, fov]
+
+
 ## A Totem called (or ascended, or back from the dead): the low hero shot,
 ## rising up it as it comes.
 func _beat_call(t: DuelTotem) -> void:
 	var f := _dir_f
+	if hour_face and not hour_face_seen and t.owner == 0 and t.id() == "unspent_hour":
+		for c: Array in HOUR_FACE_TRIES:
+			var a: Array = _hour_face(t, c[0], c[1], c[2], c[3])
+			var b: Array = _hour_face(t, c[0], c[1] * HOUR_FACE_IN, c[2] * HOUR_FACE_IN, c[3])
+			if not _in_the_way(a[0]) and not _face_seen(a[0], a[1], float(a[2])) and not _face_seen(b[0], b[1], float(b[2])):
+				print("white_sky: the Hour's face from ", c)
+				hour_face_seen = true
+				_take(a, 0.0, HOUR_FACE_HOLD)
+				_home_on(b)
+				f.cam_shot(b[0], b[1], HOUR_FACE_HOLD, float(b[2]))
+				return
 	var lo: Array = f.shot_hero(t.owner, t.slot, 0.0)
 	var hi: Array = f.shot_hero(t.owner, t.slot, 1.0)
 	var cands_lo: Array = [[lo[0], lo[1], DuelField3D.SHOT_FOV_HERO], _side_on(t, 0.0), _behind_low(t, 0.0)]
@@ -8610,7 +8674,11 @@ const PAGE_T_OPEN := LOOK_UP + LOOK_TURN + 0.25
 const PAGE_T_CARD := PAGE_T_OPEN + PAGE_CARD_SECS
 const PAGE_T_AWAY := PAGE_T_CARD + PAGE_READ
 const PAGE_EMBER_AT := LOOK_UP + LOOK_TURN * 0.7
-const PAGE_EMBER_DIE := 3.0
+const PAGE_EMBER_DIE := 2.7
+## (4 December) when the name on the page starts to go dark after it's opened,
+## and when it's dark: half a second before the picture starts back
+const PAGE_NAME_FROM := 0.15
+const PAGE_NAME_DARK := PAGE_T_AWAY - 0.5
 var page_carded := false
 var page_opened := false
 var page_stowed := false
@@ -8696,13 +8764,18 @@ func _page_begin() -> void:
 		if is_instance_valid(lamp):
 			lamp.light_energy = lerpf(PAGE_FLARE, PAGE_FLARE * 0.3, v), 0.0, 1.0, PAGE_CARD_SECS * (1.0 - PAGE_WHITE_AT)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# his name dying to ink as he looks at it
+	# (4 December, the critic's fourth review, 6: it went on dying for a
+	# quarter of a second after the picture had started back from his hand,
+	# so the end of it, the name gone dark, was never seen. Now it's dark by
+	# PAGE_NAME_DARK, while the picture's still on the page; the shot's no
+	# longer than it was)
 	if is_instance_valid(leaf):
 		var lm := leaf.material_override as ShaderMaterial
 		var gt := create_tween()
-		gt.tween_interval(PAGE_T_CARD + 0.25)
+		gt.tween_interval(PAGE_T_CARD + PAGE_NAME_FROM)
 		gt.tween_method(func(v: float) -> void:
 			if is_instance_valid(leaf):
-				lm.set_shader_parameter("glow", v), 1.0, 0.12, PAGE_READ).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				lm.set_shader_parameter("glow", v), 1.0, 0.12, PAGE_NAME_DARK - PAGE_T_CARD - PAGE_NAME_FROM).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if is_instance_valid(lamp):
 		var lt := create_tween()
 		lt.tween_interval(PAGE_T_CARD + 0.3)

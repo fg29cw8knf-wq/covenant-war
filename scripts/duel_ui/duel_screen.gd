@@ -2338,7 +2338,7 @@ func _on_hand_tapped(hv) -> void:
 					_add_action("Call it with a Tribute", "Give up %s of your Totems on the field for it, as well as its Essence." % ("one" if need == 1 else "two"),
 						game.call_cost(me, c), true, func() -> void: _begin_tribute(c, need), "tribute")
 					if tutor != null:
-						tutor.lesson("tribute", "That %s is a Legend. The big ones don't come for Essence alone: one of your Totems has to step down for it, into the discard, and its light goes into the new one. Choose who you can spare." % c.card_name(), "Tributes", "card:" + c.id)
+						tutor.lesson("tribute", "That %s is a Legend. The big ones don't come for Essence alone: one of your Totems has to step down for it, into the discard, and its light goes into the new one. Choose who you can spare." % DuelTutor.short_name(c.card_name()), "Tributes", "card:" + c.id)
 				else:
 					pending = "call"
 					pick_side = me
@@ -3159,9 +3159,10 @@ func lessons_at_main() -> void:
 		var card: DuelCard = c
 		if card.tier() >= 2 and card.tier() < Lore.TIER_NAMES.size() and not Game.learned("tier"):
 			# (3 December, the critic's 27: no word the player hasn't met ("Relic"),
-			# fits a Rite as well as a Totem, and two boxes)
+			# fits a Rite as well as a Totem, and two boxes; 4 December, its fourth
+			# review's 16: the name before its comma, "That Thalassa's a Demigod")
 			await tutor.lesson("tier", ["That %s's a %s: %s of seven tiers, Spark up to Divine. Each tier costs more and does more, and a deck carries fewer of them." % [
-				card.card_name(), Lore.TIER_NAMES[card.tier()], ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][card.tier()]],
+				DuelTutor.short_name(card.card_name()), Lore.TIER_NAMES[card.tier()], ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh"][card.tier()]],
 				"The high ones aren't better. They're later."], "Tiers", "card:" + card.id)
 			break
 	for c in game.players[me].hand:
@@ -3169,18 +3170,19 @@ func lessons_at_main() -> void:
 		if card.def.has("archetype") and not Game.learned("way"):
 			# (Phase E: a way's card)
 			await tutor.lesson("way", "That %s belongs to a way of playing: %s. It only works while %s of yours stands on the field. Every deck leans to a way; play to it and its cards play for you." % [
-				card.card_name(), DuelArchetypes.arch_name(card.def.archetype), DuelArchetypes.need_text(card.def.archetype)], "Ways of playing", "card:" + card.id)
+				DuelTutor.short_name(card.card_name()), DuelArchetypes.arch_name(card.def.archetype), DuelArchetypes.need_text(card.def.archetype)], "Ways of playing", "card:" + card.id)
 			break
 	for c in game.players[me].hand:
 		var card: DuelCard = c
 		if card.is_summon():
 			await tutor.lesson("summon", "That %s is a Summon. Not a Totem: a piece of something far bigger. It costs %d Essence, does one great thing, and goes back where it came from. Save it for when it counts." % [
-				card.card_name(), game.summon_cost(me, card)], "Summons", "card:" + card.id)
+				DuelTutor.short_name(card.card_name()), game.summon_cost(me, card)], "Summons", "card:" + card.id)
 			return
 		if card.kind() == "totem" and not card.is_basic_totem() and game.ascend_problem(me, card) == "":
 			var from_name: String = DuelCards.CARDS[card.def.ascends_from].name
-			await tutor.lesson("ascend", "That %s is an Ascension: %s, grown up. Play it on your %s and it steps into the same slot, bigger, with everything it had. It costs Essence, so think about when." % [
-				card.card_name(), from_name, from_name], "Ascension", "card:" + card.id)
+			from_name = DuelTutor.short_name(from_name)
+			await tutor.lesson("ascend", "That %s's an Ascension: %s, grown up. Play it on your %s and it takes the same slot, bigger, keeping its wounds, its conditions and its place." % [
+				DuelTutor.short_name(card.card_name()), from_name, from_name], "Ascension", "card:" + card.id)
 			return
 
 
@@ -5922,8 +5924,18 @@ func _bark_lines() -> Dictionary:
 ## fx_rule: a free Rite under licence, Fen's Patter, Pip scrapping, the
 ## Captain's discipline): the rival's line for it, once ("rule" in bark_on).
 func fx_rule(pi: int, _rule_id: String) -> void:
+	# (4 December, the critic's fourth review, 17) a duel's clock sounding,
+	# both sides': its name and what it does now, above the field, and its sound
+	if _rule_id == "clock" and game != null:
+		var c: Dictionary = game.story_rules.get("clock", {})
+		var line := "%s: every blow +%d" % [String(c.get("name", "The clock")), game.clock_bonus()]
+		sfx.play(String(c.get("sound", "turn_rival")))
+		DuelViews.float_text(fx_layer, Vector2(FIELD_CX, NOTE_ABOVE_Y), line, Color("ffd890"), 30, DuelReading.secs(1.6, line))
+		if game.clock_rings() == 1:
+			story_bark("clock")
+		return
 	if pi == rival:
-		story_bark("rule")
+		story_bark("old_soldier" if _rule_id == "old_soldier" and _bark_lines().has("old_soldier") else "rule")
 
 
 ## "my_lethal": checked each time the player is about to act.

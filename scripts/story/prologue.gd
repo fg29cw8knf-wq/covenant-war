@@ -58,11 +58,13 @@ static func _give(ids: Array) -> void:
 ## that gives them no time.
 const BRAM_PICKS := {"emberstorm": "tidegrove", "tidegrove": "veilwild", "ironstone": "tidegrove", "veilwild": "emberstorm"}
 ## What he says of his pick, by the player's deck.
+## (4 December, the critic's fourth review, 14: by the class's name, as the
+## boxes and the objective call them, not the deck's element name)
 const BRAM_PICK_LINES := {
-	"emberstorm": "Tidegrove, against yours. Fire hates water. Better you learn that from me by a fire than from a stranger on a road.",
-	"tidegrove": "Veilwild, against yours. Poison in the water, and your Totems asleep while it works. You'd best see it coming once.",
-	"ironstone": "Tidegrove, against yours. Water wears stone down. It only takes patience, and I've more of that than you.",
-	"veilwild": "Emberstorm, against yours. Tricks need time. Emberstorm doesn't give you any.",
+	"emberstorm": "Ferryman, against yours. Fire hates water. Better you learn that from me by a fire than from a stranger on a road.",
+	"tidegrove": "Mummer, against yours. Poison in the water, and your Totems asleep while it works. You'd best see it coming once.",
+	"ironstone": "Ferryman, against yours. Water wears stone down. It only takes patience, and I've more of that than you.",
+	"veilwild": "Mercenary, against yours. Tricks need time. A Mercenary won't give you any.",
 }
 
 
@@ -70,13 +72,21 @@ const BRAM_PICK_LINES := {
 ## tests/fire_sim.tscn plays a learner (0.3) against him: about one win in
 ## three for the others, and Emberstorm against Tidegrove two in three at
 ## 0.3, so that one is firmer.
-const BRAM_STRENGTH := {"emberstorm": 0.4, "tidegrove": 0.3, "ironstone": 0.3, "veilwild": 0.25}
+const BRAM_STRENGTH := {"emberstorm": 0.35, "tidegrove": 0.3, "ironstone": 0.3, "veilwild": 0.25}
 ## (3 December, the critic's third review, 15: a practice hand, about 15 to 20
 ## turns where it was 37) His Life against the player's half Life, by the
 ## player's deck (tests/fire_sim): his deck is the one their element fears, so
 ## against Veilwild (fire on verdant) he plays with least. tests/fire_sim, 200
 ## games a deck: the player wins 64, 63, 64 and 55%, median 15, 22, 16, 15 turns.
 const BRAM_LIFE := {"emberstorm": 0.3, "tidegrove": 0.3, "ironstone": 0.3, "veilwild": 0.1}
+
+
+## Bram's rule by the fire (4 December, the critic's fourth review, 15), as
+## the duel's plate shows it.
+const OLD_SOLDIER := ["Old Soldier", "Once in each of his turns, one of Bram's Totems can strike past your line at your Life. Keep Essence back to answer it."]
+## and the lesson's clock (17): the fire burning down (DuelGame.clock_bonus)
+const LESSON_CLOCK := {"name": "The fire burns low", "from": 14, "step": 10, "sound": "fire_flare",
+	"text": "From the fourteenth turn the fire burns low: each round, every Totem hits 10 harder."}
 
 
 static func bram_pick(mine: String) -> String:
@@ -113,7 +123,13 @@ static func practice_duel_spec(mine: String) -> Dictionary:
 		"life_scale": 0.5,
 		"life_scales": [0.5, float(BRAM_LIFE.get(mine, 0.3))],
 		"practice_line": "Bram's lesson: no experience is won or lost.",
+		# (4 December, the critic's fourth review, 15: a lesson that makes the
+		# player defend. DuelGame.old_soldier_open)
+		"story_rules": {"old_soldier": 1, "clock": LESSON_CLOCK.duplicate()},
+		"rule": [OLD_SOLDIER[0], OLD_SOLDIER[1] + " " + String(LESSON_CLOCK.text)],
 		"bark_on": {
+			"old_soldier": "A line's a fence, Sprout, not a wall. Mind what's behind it.",
+			"clock": "Fire's going down. Finish it, one way or the other.",
 			# 28 October (synergy): what he says when the ways cards work together show
 			"rival_kin": "Two of a kind, on my side. Watch what they do for each other.",
 			"rival_reaction": "Fire and water don't sit quietly together. Remember that.",

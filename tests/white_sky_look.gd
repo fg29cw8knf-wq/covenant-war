@@ -646,7 +646,7 @@ func _out_view(c: Vector3, hand_only := false, first_only := false) -> void:
 					await _key("page_4_opening")
 				if want.call("page_5_his_page", st > WhiteSky.PAGE_T_CARD + 0.2):
 					await _key("page_5_his_page")
-				if want.call("page_6_name_dark", st > WhiteSky.PAGE_T_AWAY - 0.1):
+				if want.call("page_6_name_dark", st > WhiteSky.PAGE_NAME_DARK + 0.05):
 					await _key("page_6_name_dark")
 				if want.call("page_7_to_coat", st > WhiteSky.PAGE_T_AWAY + WhiteSky.POCKET_ACROSS * 0.6):
 					await _key("page_7_to_coat")

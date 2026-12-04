@@ -68,6 +68,16 @@ func _one(which: String) -> String:
 	var ds := DuelScreen.new().configure(spec)
 	layer.add_child(ds)
 	var shot_at := [2.0, 9.0, 30.0]
+	# (4 December, the critic's fourth review, 21: "every=<s>" after the duel's
+	# name, a still that often, to see the duel screen at its own speed)
+	for x in OS.get_cmdline_user_args():
+		if String(x).begins_with("every="):
+			shot_at = []
+			var e := float(String(x).trim_prefix("every="))
+			var k := 2.0
+			while k < 600.0:
+				shot_at.append(k)
+				k += e
 	var t := 0.0
 	var r := [""]
 	ds.finished.connect(func(x: String) -> void: r[0] = x)
