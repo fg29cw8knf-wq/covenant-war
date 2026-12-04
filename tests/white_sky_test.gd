@@ -833,7 +833,8 @@ func _third_pass(skipped: bool) -> bool:
 		# (2 December, Gary's "2 yes") Morrowen's line of his last errand,
 		# over the first sight of the bowl, before the pick-up prompt
 		print("white_sky_test: \"%s\": said %s, in her own voice %s (%.2f s)" % [WhiteSky.ERRAND_SAY, str(m.errand_said), str(m.errand_voice > 0.0), m.errand_voice])
-		if WhiteSky.errand_line and not _skip and not m.errand_said:
+		# (4 December: not in "duel", which starts at the duel, after the bowl)
+		if WhiteSky.errand_line and not _skip and not _duel_only and not m.errand_said:
 			fails.append("Morrowen's line of his last errand wasn't said")
 		# (2 December, night, Gary: half a second after the child's first cry
 		# before she speaks)
