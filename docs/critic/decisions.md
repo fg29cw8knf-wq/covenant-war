@@ -144,6 +144,11 @@ game and the script, and the line here can go.
     "Glyphmere: Magister Tobias Crane." until Gary records it with Ulmeth.
   - The counts match: Bram cut twenty-two marks, one for every roof in
     Ashford; Krell holds notes on twenty-one, every roof but the inn's.
+  - The glass Unspent Hour's sand runs the wrong way, rising, as its lore
+    says, though his pictures show it falling ("sand wrong way is correct",
+    4 Dec 2026). Its face is seen: once, close, in Bram's duel.
+  - The fourth class deck is the **Mummer** (4 Dec 2026, review 4's 14);
+    "Unsworn" is the hero's title alone.
   - Every street and side duel aims at 15 to 20 turns with the computer on
     both sides (about 8 to 10 of the player's own), by its starting Life;
     Aldric, a boss, stays long.
@@ -157,12 +162,12 @@ game and the script, and the line here can go.
 - The snow settling with the music as it fades (2 Dec 2026, not taken).
 - The signed page kept in a chest twenty years on (1 Dec 2026, not taken).
 - Snow on Bram's coat; a cutaway of Tilly (2 Nov 2026, not taken).
+- Tuning the side duels and Bram's lesson by the long tail (nine in ten done
+  by about 25 turns), and a story clock for the long ones such as the
+  Captain's "Noon" bell (4 Dec 2026, review 4's 17: "yes to all apart from
+  17"). The middle count in the 15 to 20 band stays the measure.
 
 ## Waiting on Gary
-
-- The glass Unspent Hour's sand (3 Dec 2026, night): Gary's pictures show it
-  falling into the lower bulb; its lore says it runs the wrong way, so the
-  game keeps it rising until he says.
 
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
 - The attic waking's length (8.7 s before he starts to get up).
