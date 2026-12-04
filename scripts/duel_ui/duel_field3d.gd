@@ -3696,7 +3696,7 @@ func _fx_parent() -> Node3D:
 
 
 ## A pillar of light rising from the floor.
-func pillar(at: Vector3, col: Color, height: float = 5.0, width: float = 1.6, dur: float = 0.8) -> void:
+func pillar(at: Vector3, col: Color, height: float = 5.0, width: float = 1.6, dur: float = 0.8, light: float = 6.0) -> void:
 	for k in 2:
 		var m := MeshInstance3D.new()
 		var q := QuadMesh.new()
@@ -3714,7 +3714,8 @@ func pillar(at: Vector3, col: Color, height: float = 5.0, width: float = 1.6, du
 		tw.tween_property(m, "scale", Vector3(1, 1, 1), dur * 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 		tw.tween_property(mat, "albedo_color:a", 0.0, dur * 0.75)
 		tw.tween_callback(m.queue_free)
-	flash_light(at + Vector3(0, 1, 0), col, 6.0, dur)
+	if light > 0.0:
+		flash_light(at + Vector3(0, 1, 0), col, light, dur)
 
 
 ## A ring of light spreading across the floor.

@@ -2662,18 +2662,18 @@ func _dress_duel(f: DuelField3D) -> void:
 	_duel_ground.set_shader_parameter("relief", DUEL_SNOW_RELIEF)   # (the light lies low across it: much more, and it reads as water)
 	f._mat.material_override = _duel_ground
 	# (4 December, the critic's fourth review, 3: "the seam and dashes in the
-	# phone's board view". The duel's mat, a flat square 16 m across, lay 3 cm
-	# over the snow it's laid on, which is flat for 11 m round the Circle, so
-	# its edge ran across the snow as a line, dashed by its own shadow. The
-	# snow alone now, at the mat's height.)
-	f._mat.visible = false
+	# phone's board view". The duel's mat, a flat square 16 m across in the
+	# snow's own material, lies 3 cm over the snow round it, and its edge cast
+	# a thin shadow onto it: a line dashed across the snow. It casts none now.
+	# (Taken away altogether, the small things laid under it showed.))
+	f._mat.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for c in f.world.get_children():
 		if c is MeshInstance3D and c != f._mat and (c as MeshInstance3D).mesh is PlaneMesh and absf((c as Node3D).position.y + 0.03) < 0.001:
 			(c as MeshInstance3D).visible = false
 	var g := MeshInstance3D.new()
 	g.mesh = ShardSet.ground_mesh(Vector3.ZERO, 190.0, 150 if quality >= 1 else 96, 0.8, duel_height)
 	g.material_override = _duel_ground
-	g.position.y = 0.0
+	g.position.y = -0.03
 	# (30 November: the snow throws no shade of its own. The duel's light is
 	# low behind the pack, and the ridge behind it (duel_ridge) laid its
 	# whole face towards the Circle in a black pool of its own shadow; its
@@ -4487,6 +4487,8 @@ const SEAL_SMALL_A := 0.45
 ## light from them (were full, and 5.0)
 const SEAL_CHARGE_K := 0.35
 const SEAL_FLASH := 2.0
+const SEAL_PILLAR_K := 0.55
+const SEAL_PILLAR_LIGHT := 1.5
 
 func _seal_ring(f: DuelField3D, at: Vector3, axis: Vector3, col: Color, r0: float, r1: float, secs: float) -> void:
 	var r := DuelStrikeFX.ring_mesh(col, 1.0, SEAL_LINE / maxf(r1, 0.1))
@@ -4650,7 +4652,9 @@ func _orlanthe_casts(f: DuelField3D, wide: Array = []) -> void:
 		gm.albedo_color = Color(gm.albedo_color.r * SEAL_CHARGE_K, gm.albedo_color.g * SEAL_CHARGE_K, gm.albedo_color.b * SEAL_CHARGE_K, gm.albedo_color.a)
 	# (light drawn down out of the sky behind her, through the middle of
 	# her seal: behind her, so it's round her and not across her hood)
-	f.pillar(feet - facing * 1.25, PAGE_LIGHT, 30.0, 0.9, FIN_CHARGE + 0.2)
+	# (the critic's fourth review, 1: narrower and dimmer, and its own light on
+	# her back from behind (6.0) held down: her pale robe went white in it)
+	f.pillar(feet - facing * 1.25, PAGE_LIGHT * Color(SEAL_PILLAR_K, SEAL_PILLAR_K, SEAL_PILLAR_K, 1.0), 30.0, 0.55, FIN_CHARGE + 0.2, SEAL_PILLAR_LIGHT)
 	f.flash_light(hands.call(), PAGE_PAPER, SEAL_FLASH, FIN_CHARGE, 9.0)
 	var release := 0.25
 	if anim != null and anim.has_animation("seal_cast"):
