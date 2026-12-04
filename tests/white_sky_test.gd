@@ -627,7 +627,10 @@ func _watch_third_pass() -> void:
 			_once("out_hunter_watching", 1.5)
 		if m.hunter_gone:
 			_once("out_hunter_gone", 1.5)
-			_once("out_mark_light", WhiteSky.OUT_GONE + WhiteSky.MARK_PUSH - 0.4)
+			# (4 December: "out_mark_light" was timed from the hunter burning at
+			# the duel's end, which has long since moved, and came in the
+			# middle of first light on an empty sky; the mark's own stills are
+			# answer_a to answer_c, at its answering)
 	# (his lines at the duel's beats)
 	var lov: CineOverlay = m._ov
 	if lov != null and lov._line.modulate.a > 0.5:
@@ -690,7 +693,8 @@ func _watch_third_pass() -> void:
 		_once("dawn_p3_card_white", WhiteSky.PAGE_T_OPEN + WhiteSky.PAGE_CARD_SECS * WhiteSky.PAGE_WHITE_AT - 0.05)
 		_once("dawn_p4_page_opening", WhiteSky.PAGE_T_OPEN + WhiteSky.PAGE_CARD_SECS * 0.7)
 		_once("dawn_p5_his_page", WhiteSky.PAGE_T_CARD + 0.3)
-		_once("dawn_p6_name_dark", WhiteSky.PAGE_T_AWAY - 0.1)
+		# (4 December: at its name gone to ink, the page still on his hand)
+		_once("dawn_p6_name_dark", WhiteSky.PAGE_NAME_DARK + 0.05)
 		_once("dawn_p7_to_his_coat", WhiteSky.PAGE_T_AWAY + WhiteSky.POCKET_ACROSS * 0.7)
 		_once("dawn_p8_in", WhiteSky.PAGE_T_AWAY + WhiteSky.POCKET_ACROSS + WhiteSky.POCKET_SLIDE * 0.6)
 	elif m._out and m._signed_go:

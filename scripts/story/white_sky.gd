@@ -8521,7 +8521,12 @@ func _signed_step(delta: float) -> void:
 		if t > 0.0:
 			want = 1.0 - clampf(t / SIGNED_OUT, 0.0, 1.0)
 	if _vel.length() > 0.08 or _move_target != Vector3.INF:
-		_signed_k = maxf(0.0, _signed_k - delta / SIGNED_HURRY)
+		if _paging and page_opened and _signed_k >= 2.0 and not page_name_dark:
+			# (the critic's fourth review, 6: his name goes dark in the
+			# picture, quickly, before it leaves his hand)
+			_name_dark_now()
+		else:
+			_signed_k = maxf(0.0, _signed_k - delta / SIGNED_HURRY)
 	_signed_k = minf(_signed_k, want)
 	if _looking:
 		_look_k = smoothstep(0.0, 1.0, clampf(_signed_t / LOOK_UP, 0.0, 1.0))
@@ -8665,6 +8670,33 @@ const PAGE_READ := 1.7
 const PAGE_T_OPEN := LOOK_UP + LOOK_TURN + 0.25
 const PAGE_T_CARD := PAGE_T_OPEN + PAGE_CARD_SECS
 const PAGE_T_AWAY := PAGE_T_CARD + PAGE_READ
+## (the critic's fourth review, 6) His name ink on the page by here, while
+## it's still on his hand in the picture; and the test's: it was.
+const PAGE_NAME_DARK := PAGE_T_AWAY - 0.4
+var page_name_dark := false
+## (steered on before it's gone: it goes now, quickly, the picture held on
+## the page that long, NAME_DARK_QUICK)
+const NAME_DARK_QUICK := 0.35
+var _name_tw: Tween
+var _name_quick := false
+
+func _name_dark_now() -> void:
+	if _name_quick or page_name_dark:
+		return
+	_name_quick = true
+	if _name_tw != null and _name_tw.is_valid():
+		_name_tw.kill()
+	var leaf := _held_page.get_node_or_null("Leaf") as MeshInstance3D if is_instance_valid(_held_page) else null
+	if leaf == null or not leaf.visible:
+		page_name_dark = true
+		return
+	var lm := leaf.material_override as ShaderMaterial
+	var from := float(lm.get_shader_parameter("glow"))
+	var tw := create_tween()
+	tw.tween_method(func(v: float) -> void:
+		if is_instance_valid(leaf):
+			lm.set_shader_parameter("glow", v), from, 0.12, NAME_DARK_QUICK).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func() -> void: page_name_dark = true)
 const PAGE_EMBER_AT := LOOK_UP + LOOK_TURN * 0.7
 const PAGE_EMBER_DIE := 3.0
 var page_carded := false
@@ -8710,6 +8742,8 @@ func _make_held_page() -> void:
 	_held_page = root
 	_paging = true
 	page_carded = true
+	page_name_dark = false
+	_name_quick = false
 	_page_open = 0.0
 	_page_white = 0.0
 	_page_sink = 0.0
@@ -8752,13 +8786,19 @@ func _page_begin() -> void:
 		if is_instance_valid(lamp):
 			lamp.light_energy = lerpf(PAGE_FLARE, PAGE_FLARE * 0.3, v), 0.0, 1.0, PAGE_CARD_SECS * (1.0 - PAGE_WHITE_AT)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# his name dying to ink as he looks at it
+	# (4 December, the critic's fourth review, 6: it was still dying as the
+	# page went to his coat and the picture drew back, so the end of it was
+	# off the picture. Now it's ink by PAGE_NAME_DARK, the page still on his
+	# hand and the picture still on it; the shot as long as it was)
 	if is_instance_valid(leaf):
 		var lm := leaf.material_override as ShaderMaterial
 		var gt := create_tween()
-		gt.tween_interval(PAGE_T_CARD + 0.25)
+		_name_tw = gt
+		gt.tween_interval(PAGE_T_CARD + 0.15)
 		gt.tween_method(func(v: float) -> void:
 			if is_instance_valid(leaf):
-				lm.set_shader_parameter("glow", v), 1.0, 0.12, PAGE_READ).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				lm.set_shader_parameter("glow", v), 1.0, 0.12, PAGE_NAME_DARK - PAGE_T_CARD - 0.15).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		gt.tween_callback(func() -> void: page_name_dark = true)
 	if is_instance_valid(lamp):
 		var lt := create_tween()
 		lt.tween_interval(PAGE_T_CARD + 0.3)
