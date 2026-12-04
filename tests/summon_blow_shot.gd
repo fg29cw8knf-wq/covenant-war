@@ -180,7 +180,9 @@ func _one(id: String, pi: int, every: float, tap := false) -> void:
 		problems.append("%s %s: the clock was left at %.2f" % [id, side_tag, Engine.time_scale])
 	if ko and DuelField3D.has_summon_model(id) and slowest > DuelScreen.SUMMON_KO_SLOW + 0.05:
 		problems.append("%s %s: time didn't slow as its blow knocked them out (slowest %.2f)" % [id, side_tag, slowest])
-	if pi == 0 and screen.hand_views.size() > 0 and hand_lowest < DuelScreen.HAND_Y + DuelScreen.HAND_ASIDE * 0.8:
+	# (4 December: only for a Summon with a blow of its own on the field, as
+	# the screen puts the hand aside for its blow; Dawnmane has none yet)
+	if pi == 0 and SummonBlow.has_blow(id) and screen.hand_views.size() > 0 and hand_lowest < DuelScreen.HAND_Y + DuelScreen.HAND_ASIDE * 0.8:
 		problems.append("%s %s: your hand didn't go down out of the way (lowest %.0f)" % [id, side_tag, hand_lowest])
 	print("SUMMON %s %s %.1f s (stills %d)" % [id, side_tag, secs, n])
 	if not st.done:

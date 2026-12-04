@@ -2257,6 +2257,9 @@ const CROWNS_PRESS := Vector3(0.05, 0.05, 0.0)
 const CROWNS_BRAM := Vector3(-0.74, 0.0, 0.06)
 const CROWNS_AUREX := Vector3(0.7, 0.0, -0.06)
 const CROWNS_BEND := 0.85
+## (the critic's fifth review: the mark on Bram's hand wasn't to be seen) its
+## coal's glow, as fresh as at first light
+const CROWNS_MARK_EMBER := 0.7
 const CROWNS_BEND_AUREX := 0.95
 ## The picture: close over the table's near edge, on Bram's hand and the
 ## stacks as they're pushed, then along to the page as the seal's pressed;
@@ -2318,7 +2321,14 @@ static func _crowns_flash(w: World) -> void:
 	coin_mesh.height = COIN_H
 	coin_mesh.radial_segments = 18
 	coin_mesh.rings = 1
-	var coin_mat := _sooty_gold()
+	# (4 December, the critic's fifth review: the noise over every face read as
+	# biscuits. Plain bright metal now, a few coins darker with soot, and the
+	# top coin of each stack showing its stamped face)
+	var coin_mats := _crown_golds()
+	var face_mat := _coin_face()
+	var face_mesh := QuadMesh.new()
+	face_mesh.size = Vector2(COIN_R * 2.0, COIN_R * 2.0)
+	face_mesh.orientation = PlaneMesh.FACE_Y
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4000
 	for i in CROWN_STACKS:
@@ -2328,10 +2338,16 @@ static func _crowns_flash(w: World) -> void:
 		for k in CROWN_COINS:
 			var c := MeshInstance3D.new()
 			c.mesh = coin_mesh
-			c.material_override = coin_mat
+			c.material_override = coin_mats[0 if rng.randf() < 0.55 else (1 if rng.randf() < 0.6 else 2)]
 			c.position = Vector3(rng.randf_range(-0.0025, 0.0025), COIN_H * (k + 0.5), rng.randf_range(-0.0025, 0.0025))
-			c.rotation = Vector3(rng.randf_range(-0.03, 0.03), rng.randf(), rng.randf_range(-0.03, 0.03))
+			c.rotation = Vector3(rng.randf_range(-0.03, 0.03), rng.randf() * TAU, rng.randf_range(-0.03, 0.03))
 			st.add_child(c)
+			if k == CROWN_COINS - 1:
+				var f := MeshInstance3D.new()
+				f.mesh = face_mesh
+				f.material_override = face_mat
+				f.position = Vector3(0, COIN_H * 0.5 + 0.0004, 0)
+				c.add_child(f)
 		st.scale = Vector3(1.0, 0.01, 1.0)
 		root.add_child(st)
 		stacks.append(st)
@@ -2339,9 +2355,14 @@ static func _crowns_flash(w: World) -> void:
 	for i in 3:
 		var c := MeshInstance3D.new()
 		c.mesh = coin_mesh
-		c.material_override = coin_mat
+		c.material_override = coin_mats[i % 3]
 		c.position = Vector3(-0.44 + i * 0.03, 0.805 + COIN_H * 0.5, -0.1 + i * 0.012)
 		c.rotation = Vector3(0, rng.randf() * TAU, 0)
+		var f := MeshInstance3D.new()
+		f.mesh = face_mesh
+		f.material_override = face_mat
+		f.position = Vector3(0, COIN_H * 0.5 + 0.0004, 0)
+		c.add_child(f)
 		root.add_child(c)
 	var page := MeshInstance3D.new()
 	var pq := QuadMesh.new()
@@ -2423,7 +2444,7 @@ static func _crowns_flash(w: World) -> void:
 		bram.bend_over(CROWNS_BEND, 0.01)
 		# (the mark the player saw at first light, fresh: a little of the
 		# coal still in it)
-		NameSign.mark(bram, "right", 0.25)
+		NameSign.mark(bram, "right", CROWNS_MARK_EMBER)
 	else:
 		bm.queue_free()
 	if Figure3D.has_model("merchant"):
@@ -2451,7 +2472,9 @@ static func _crowns_flash(w: World) -> void:
 	hold.position = behind + Vector3(-0.04, 0.1, 0.04)
 	if bram != null:
 		bram.reach(null, hold, 0.4)
-		bram.palm("right", Vector3(1.0, -0.35, 0.0).normalized(), 0.4)
+		# (flat, the back of it up, so the mark on it is what's seen: the
+		# critic's fifth review; pushing with the heel of the hand)
+		bram.palm("right", Vector3(0.25, -1.0, 0.0).normalized(), 0.4, 0.6, false, Vector3(1.0, 0.0, 0.0))
 		bram.curl("right", 0.15, 0.3)
 	var ht := root.create_tween()
 	ht.tween_interval(0.5)
@@ -2582,25 +2605,44 @@ static func _purse() -> Node3D:
 	return n
 
 
-## The crowns' gold, dark with soot: bright where it's worn, black in the
-## milling and the hollows.
-static func _sooty_gold() -> StandardMaterial3D:
+## The crowns' gold: bright, worn, and dark with soot (a few of them: "gold
+## that smelled of ash", as Nell says).
+static func _crown_golds() -> Array:
+	var out: Array = []
+	for c: Color in [COIN_GOLD, Color(0.78, 0.6, 0.27), Color(0.36, 0.27, 0.15)]:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = c
+		m.metallic = 0.92
+		m.roughness = 0.3 if c == COIN_GOLD else 0.5
+		out.append(m)
+	return out
+
+
+## A crown's face as it shows on the top of a stack: a raised rim, a ring of
+## pellets and a crown struck in the middle.
+static var _coin_img: ImageTexture
+
+static func _coin_face() -> StandardMaterial3D:
+	if _coin_img == null:
+		var svg := "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>" + \
+			"<defs><radialGradient id='g' cx='40%' cy='35%' r='70%'><stop offset='0' stop-color='#ffe39a'/><stop offset='1' stop-color='#b98a2e'/></radialGradient></defs>" + \
+			"<circle cx='32' cy='32' r='31' fill='url(#g)'/>" + \
+			"<circle cx='32' cy='32' r='28' fill='none' stroke='#8a6420' stroke-width='3'/>" + \
+			"<circle cx='32' cy='32' r='23' fill='none' stroke='#a37a2a' stroke-width='2' stroke-dasharray='2 3'/>" + \
+			"<path d='M18 40 L20 24 L26 32 L32 20 L38 32 L44 24 L46 40 Z' fill='#9a7224' stroke='#7a5718' stroke-width='1.5'/>" + \
+			"<rect x='18' y='40' width='28' height='4' fill='#7a5718'/></svg>"
+		var img := Image.new()
+		if img.load_svg_from_string(svg, 2.0) != OK:
+			img = Image.create(8, 8, false, Image.FORMAT_RGBA8)
+			img.fill(COIN_GOLD)
+		img.generate_mipmaps()
+		_coin_img = ImageTexture.create_from_image(img)
 	var m := StandardMaterial3D.new()
-	var tex := NoiseTexture2D.new()
-	tex.width = 64
-	tex.height = 64
-	var n := FastNoiseLite.new()
-	n.frequency = 0.12
-	n.fractal_octaves = 3
-	tex.noise = n
-	var g := Gradient.new()
-	g.set_color(0, Color(0.16, 0.12, 0.07))
-	g.add_point(0.55, Color(0.62, 0.45, 0.17))
-	g.set_color(g.get_point_count() - 1, COIN_GOLD)
-	tex.color_ramp = g
-	m.albedo_texture = tex
-	m.metallic = 0.85
-	m.roughness = 0.42
+	m.albedo_texture = _coin_img
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	m.alpha_scissor_threshold = 0.5
+	m.metallic = 0.92
+	m.roughness = 0.3
 	return m
 
 

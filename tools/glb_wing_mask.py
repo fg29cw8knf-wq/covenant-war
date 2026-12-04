@@ -23,7 +23,10 @@ import sys
 import numpy as np
 
 AXIS_Z = 0.137          # the glass's upright axis, in z (x is 0)
-WING_R = (0.15, 0.22)   # from the axis: none at the first, all at the second
+# (4 December, evening, the critic's fifth review, 1: it was (0.15, 0.22),
+# and the back of the upper bulb, 0.2 out, came in half marked: a jagged band
+# across the bulb in the face's close-up. The bulbs reach 0.215.)
+WING_R = (0.24, 0.3)    # from the axis: none at the first, all at the second
 WING_Z = (0.10, 0.18)   # in front of the first fading out by the second
 BODY_A = 0.6
 

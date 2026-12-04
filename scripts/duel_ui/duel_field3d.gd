@@ -1070,6 +1070,10 @@ func _hour_glass(inst: Node3D, snow := false) -> void:
 			# (its wings are single sheets: from in front they were only their
 			# edges and veins, their faces turned away and not drawn)
 			m2.cull_mode = BaseMaterial3D.CULL_DISABLED
+			# (the critic's fifth review, 1: close to, the shadow map's steps
+			# showed on the glass as a dark ladder by the face's mouth; clear
+			# glass takes no shadow of its own)
+			m2.disable_receive_shadows = true
 			if m2.emission_texture != null:
 				_hour_sheen.set_shader_parameter("veins", m2.emission_texture)
 			m2.next_pass = _hour_sheen
