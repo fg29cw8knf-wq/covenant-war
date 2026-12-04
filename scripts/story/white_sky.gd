@@ -6683,7 +6683,7 @@ const HOUR_FACE := Vector3(0.0, 0.6, 0.33)
 const HOUR_UPPER := Vector3(0.0, 0.6, 0.137)
 const HOUR_FACE_SHOTS := [[38.0, 2.3, 0.35, 30.0], [-38.0, 2.3, 0.35, 30.0], [50.0, 2.0, 0.5, 32.0], [-50.0, 2.0, 0.5, 32.0], [30.0, 2.6, 0.7, 28.0], [-30.0, 2.6, 0.7, 28.0]]
 const HOUR_FACE_HOLD := 2.4
-const HOUR_FACE_DROP := 0.34
+const HOUR_FACE_DROP := 0.17
 var hour_face_seen := false
 
 func _hour_face() -> void:
