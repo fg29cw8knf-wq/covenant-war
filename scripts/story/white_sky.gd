@@ -6683,6 +6683,7 @@ const HOUR_FACE := Vector3(0.0, 0.6, 0.33)
 const HOUR_UPPER := Vector3(0.0, 0.6, 0.137)
 const HOUR_FACE_SHOTS := [[38.0, 2.3, 0.35, 30.0], [-38.0, 2.3, 0.35, 30.0], [50.0, 2.0, 0.5, 32.0], [-50.0, 2.0, 0.5, 32.0], [30.0, 2.6, 0.7, 28.0], [-30.0, 2.6, 0.7, 28.0]]
 const HOUR_FACE_HOLD := 2.4
+const HOUR_FACE_DROP := 0.34
 var hour_face_seen := false
 
 func _hour_face() -> void:
@@ -6690,7 +6691,8 @@ func _hour_face() -> void:
 	if f == null or f.slots.is_empty():
 		return
 	var s = null
-	for sl in f.slots[0]:
+	for i in f.slots[0].size():
+		var sl = f.slots[0][i]
 		if sl != null and String(sl.card_id) == "unspent_hour" and sl.model != null and is_instance_valid(sl.model):
 			s = sl
 	if s == null:
@@ -6713,7 +6715,9 @@ func _hour_face() -> void:
 	for c: Array in HOUR_FACE_SHOTS:
 		var dir := out.rotated(Vector3.UP, deg_to_rad(float(c[0])))
 		var pos: Vector3 = face + dir * float(c[1]) - Vector3(0, float(c[2]), 0)
-		var look: Vector3 = face.lerp(mid, 0.35)
+		# (the picture's middle a little under the face, so the face sits in
+		# the picture's upper half, clear of his line's caption)
+		var look: Vector3 = face.lerp(mid, 0.35) - Vector3(0, HOUR_FACE_DROP, 0)
 		if _face_seen(pos, look, float(c[3])) or _in_the_way(pos):
 			continue
 		_take([pos, look, float(c[3])], 0.0, HOUR_FACE_HOLD)
