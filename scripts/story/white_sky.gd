@@ -13877,15 +13877,36 @@ func _card_lands(c: MeshInstance3D, col: Color) -> void:
 ## distance, clear, to the near, gone), and back as it leaves: no pop.
 const LENS_CLEAR := Vector2(2.6, 1.7)
 
+static var head_clear := true
+const HEAD_CLEAR := Vector2(9.0, 14.0)   # (faded out inside the first, back by the second, degrees: at 6 to 10 the card at his brow was only half gone)
+
 func _clear_lens() -> void:
 	if _landed.is_empty() or not is_instance_valid(_cam) or not _cam.is_inside_tree():
 		return
 	var at := _cam.global_position
+	# (6 December, the critic's 39: from the pick-up's new place at his side,
+	# a card standing on the far slope sat right behind his head as he rose,
+	# its glow at his brow. A card that lines up behind his head from where
+	# the camera is fades out, HEAD_CLEAR degrees round it)
+	var head := Vector3.INF
+	if head_clear and _bram is Figure3D and _bram.is_inside_tree() and _bram.get_parent() == _set:
+		head = (_bram as Figure3D).bone_pos("Head")
+	var to_head := (head - at).normalized() if head != Vector3.INF else Vector3.ZERO
+	var head_d := at.distance_to(head) if head != Vector3.INF else 0.0
 	for pr: Array in _landed:
+		var kh := 0.0
+		if head != Vector3.INF:
+			for n in pr:
+				if is_instance_valid(n) and n is Node3D and (n as Node3D).is_inside_tree():
+					var v := (n as Node3D).global_position - at
+					if v.length() > head_d:
+						var ang := rad_to_deg(v.normalized().angle_to(to_head))
+						kh = 1.0 - smoothstep(HEAD_CLEAR.x, HEAD_CLEAR.y, ang)
+					break
 		for n in pr:
 			if is_instance_valid(n) and n is GeometryInstance3D and (n as Node3D).is_inside_tree():
 				var d := (n as Node3D).global_position.distance_to(at)
-				var k := 1.0 - smoothstep(LENS_CLEAR.y, LENS_CLEAR.x, d)
+				var k := maxf(1.0 - smoothstep(LENS_CLEAR.y, LENS_CLEAR.x, d), kh)
 				if absf((n as GeometryInstance3D).transparency - k) > 0.004:
 					(n as GeometryInstance3D).transparency = k
 
@@ -15400,7 +15421,7 @@ class PageSwirl:
 	## (6 December) the leaf a glow fading out before its edges (PAGE_SHADER's light_k)
 	static var pages_glow := true
 	const PAGE_HALO := 1.4
-	const PAGE_HALO_K := 0.22
+	const PAGE_HALO_K := 0.3
 	## (3 December, evening: at 2.1 every page burned out to a flat cream card,
 	## so neither its writing nor the sky behind it showed through)
 	const PAGE_GLOW := 1.15
@@ -15468,8 +15489,11 @@ void fragment() {
 	// between the two and a hard frame round the outside)
 	float hd = length(out_by);
 	float reach = max((halo - 1.0) * 0.5 * 0.9, 0.001);
-	float fall = 1.0 - smoothstep(0.0, reach, hd);
-	float h = halo_k * fall * fall * mix(0.5, 1.0, facing) * (1.0 - p.a * 0.85);
+	// (and dying away from the page's edge at once, no flat band: with a
+	// smoothstep it held level for a while and then ended, a frame round it,
+	// the critic's 40)
+	float fall = exp(-hd * 5.0 / reach) * (1.0 - smoothstep(reach * 0.45, reach, hd));
+	float h = halo_k * fall * mix(0.5, 1.0, facing) * (1.0 - p.a * 0.85);
 	ALBEDO = mix(col.rgb * vec3(1.0, 0.84, 0.6) * glow, ALBEDO, clamp(a / max(a + h, 0.001), 0.0, 1.0));
 	ALPHA = clamp(a + h, 0.0, 1.0);
 }

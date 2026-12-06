@@ -141,6 +141,17 @@ The critic's new ideas (32 to 38) were polish for Gary's yes. Gary, 17:18:
   the quad's edge and filling in under the page's soft edge
   (`PAGE_HALO_K`; the shader's `halo`, `halo_k`).
 
+The critic's short check of these (its review's section 6): 32 and 33
+landed. Its 39 and 40, fixed:
+
+- **39, a card behind his head**: from the pick-up's new place, a card
+  standing on the far slope sat right behind his head as he rose, its glow
+  at his brow. A landed card that lines up behind his head from where the
+  camera is now fades out, within `HEAD_CLEAR` degrees of it (`head_clear`,
+  in `_clear_lens`, with the cards at the lens).
+- **40, the pages' halo**: it held level and then ended, a frame round the
+  page; it dies away from the page's edge at once now, no band.
+
 ## The sign-off review of the opening (6 December), and what was fixed straight away
 
 Gary, 5 December, 23:54: "have the critics go through the prologue up to
