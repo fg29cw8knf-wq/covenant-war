@@ -2165,9 +2165,9 @@ waking kept as it is, nothing to build):
 - **24, the cards that can't be played**: lower and darker in his hand.
 - **25, the light round him at the end**: no ball of light in the mist; it
   falls on him and the snow round his feet.
-- **26, "Get back from him."**: the camera a step further out, more of the
-  Circle in it. The Warg comes at the loom from straight beyond it, so it's
-  hidden behind it: seeing it needs it to come round the loom (asked).
+- **26, "Get back from him."**: said as the Warg gathers itself for its second
+  charge, over the shot of it coming at him (Gary's "b", that evening); then
+  the cut over his shoulder to the loom taking the blow.
 - **30, first light**: the bowl's glass behind his hand catching the dawn.
 - **11 and 12, the attic**: the bars on until the walk is his; the phone's
   walking words in the snow's order.

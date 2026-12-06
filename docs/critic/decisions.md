@@ -183,6 +183,10 @@ game and the script, and the line here can go.
   - The ownership paragraph on the opening note stays (Gary: no legal
     reason, he just doesn't want anyone copying his idea). Don't offer to
     move or cut it again.
+  - (6 Dec 2026, evening) "Get back from him." is said as the Warg gathers
+    itself, where it's seen coming, then the cut to the loom taking the
+    blow over him (Gary: "26 - b"; the Warg's charge isn't changed).
+    32, 33 and 35 of the check built.
   - (6 Dec 2026, 10:51, "update with anything the critics suggested that isnt
     done yet") every open suggestion of the sign-off review and its
     follow-up is built, except 13 (the ownership paragraph, above), 14 (a
@@ -198,6 +202,9 @@ game and the script, and the line here can go.
     his; the phone's walking words in the snow's order.
 
 ## Turned down (don't offer again)
+
+- Thinning the snow on Bram's coat below the belt (the check's 37; 6 Dec
+  2026, "37 no").
 
 - Orlanthe's Summon cut-out and sky scene; three short films for the three
   taps in Bram's duel (18 Nov 2026).
@@ -215,10 +222,6 @@ game and the script, and the line here can go.
 - The attic waking's length (8.7 s before he starts to get up); the
   sign-off review's 7 says keep it.
 - The sign-off review's 14: a line in his own opening film (his to re-cut).
-- 26, "Get back from him.": the Warg comes at the loom from straight beyond
-  it, so it's hidden. Either it comes round the loom (a change to its
-  charge), or the line is said a beat earlier over the board shot where it's
-  seen coming (the check's 36).
-- The check's polish, 34 done; 32, 33 and 35 Gary's yes (built 6 Dec);
-  36, 37 and 38 not answered yet (docs/critic/reviews/2026-12-06c.md).
+- The check's 38: a still of the attic with the bars on longer, which this
+  machine can't draw (asked of Gary, 6 Dec evening).
 - The hooded figure's god's name; whether Solmaris knows.

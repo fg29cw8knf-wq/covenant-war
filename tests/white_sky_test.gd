@@ -662,6 +662,10 @@ func _watch_third_pass() -> void:
 				if not _beat_seen.has(key):
 					_beat_seen[key] = _t
 					_still_later("line_" + key, 0.5)
+					# (Gary's 26 - b: the charge's line as it first shows, over the
+					# Warg gathering itself)
+					if key == "charge" and (_only == "" or "line_charge_first".contains(_only)):
+						_still_later("line_charge_first", 0.05)
 				if key != "rise" and m._hint != null and m._hint.modulate.a > 0.5:
 					_beat_under_prompt = true
 		# (6 December: his decision, said before the hold now, WhiteSky._decide)
@@ -1059,7 +1063,7 @@ func _third_pass(skipped: bool) -> bool:
 		for key: String in WhiteSky.BEAT_LINES:
 			seen.append("%s %s" % [key, ("at %.1f s" % float(_beat_seen[key])) if _beat_seen.has(key) else "never"])
 		print("white_sky_test: his lines at the duel's beats: said %s; seen: %s; a prompt up under one %s" % [str(m.beat_lines_said), ", ".join(seen), str(_beat_under_prompt)])
-		print("white_sky_test: \"Get back from him.\" over him %s, the Warg seen past the loom %s" % [str(m.charge_on_him), str(m.charge_saw_warg)])
+		print("white_sky_test: \"Get back from him.\" said as the Warg gathered %s, then over him %s, the Warg seen past the loom %s" % [str(m.charge_said_early), str(m.charge_on_him), str(m.charge_saw_warg)])
 		# (3 December, the critic's 1 and 3) her price over him on his knee,
 		# and the blow's wide
 		print("white_sky_test: the price over him on his knee %s; the blow seen wide %s" % [str(m.price_shot_taken), str(m.blow_wide_taken)])
@@ -1067,6 +1071,8 @@ func _third_pass(skipped: bool) -> bool:
 			fails.append("Morrowen's price wasn't said over him on his knee")
 		if WhiteSky.blow_wide and m.page_blown and not m.blow_wide_taken:
 			fails.append("the Last Page's blow wasn't seen from the wide")
+		if WhiteSky.charge_line_early and m.beat_lines_said.has("charge") and not m.charge_said_early:
+			fails.append("\"Get back from him.\" wasn't said as the Warg gathered itself")
 		if m.cards_burned and not m.fin_hunter_framed:
 			fails.append("the hooded figure's end wasn't filmed close")
 		if WhiteSky.charge_sees_warg and m.charge_on_him and not m.charge_saw_warg:

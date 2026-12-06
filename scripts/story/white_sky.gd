@@ -3668,6 +3668,13 @@ func _clutch() -> void:
 const CHARGE_NTH := 2
 const CHARGE_AFTER := 0.1
 var _charges := 0
+## (Gary's 26 - b) said as the Warg gathers itself, CHARGE_EARLY_AFTER in:
+## the gather lasts DuelScreen.FILM_GATHER (0.85 s), so at 0.25 in the line
+## had only 0.6 s over the Warg before the cut to the loom
+static var charge_line_early := true
+const CHARGE_EARLY_AFTER := 0.05
+var _gathers := 0
+var charge_said_early := false
 
 func _beat_line(key: String, after := 0.0) -> void:
 	if not BEAT_LINES.has(key) or _skipping:
@@ -6981,6 +6988,14 @@ const CROSS_RAMP := 0.24
 func _beat_attack(t: DuelTotem, target) -> void:
 	_attacker = t
 	_struck = false
+	# (6 December, Gary: "26 - b": "Get back from him." said a beat earlier,
+	# over the Warg gathering itself, where it's seen coming; then the cut to
+	# the loom taking the blow over him as before (_on_strike_goes))
+	if charge_line_early and t.owner == 1 and t.id() == CHARGE_BY:
+		_gathers += 1
+		if _gathers == CHARGE_NTH:
+			_beat_line("charge", CHARGE_EARLY_AFTER)
+			charge_said_early = true
 	var staged := staged_strikes and target is DuelTotem and (target as DuelTotem).owner != t.owner
 	if _t < _free_at and not staged:
 		return   # (a flurry: seen in the shot already up)
@@ -7100,7 +7115,8 @@ func _on_strike_goes(att: DuelTotem, to3: Vector3, melee: bool) -> void:
 	if att != null and is_instance_valid(att) and att.owner == 1 and att.id() == CHARGE_BY:
 		_charges += 1
 		if _charges == CHARGE_NTH:
-			_beat_line("charge", CHARGE_AFTER)
+			if not charge_said_early:
+				_beat_line("charge", CHARGE_AFTER)
 			on_him = true
 	if not staged_strikes or _dir_f == null or not is_instance_valid(_dir_f) or _climax or _skipping:
 		return

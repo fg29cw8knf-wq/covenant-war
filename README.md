@@ -152,6 +152,14 @@ landed. Its 39 and 40, fixed:
 - **40, the pages' halo**: it held level and then ended, a frame round the
   page; it dies away from the page's edge at once now, no band.
 
+Gary, 19:22: "26 - b37 no 38 - a machine that can draw it?". **26 (b)**:
+"Get back from him." is said as the Warg gathers itself for its second
+charge, over the shot of it coming (`charge_line_early`,
+`CHARGE_EARLY_AFTER`, counted in `_beat_attack`), then the cut over his
+shoulder to the loom taking the blow as before; white_sky_test fails if it
+isn't. 37 turned down. 38: the attic still is waiting on a machine that can
+draw the attic (this one runs out of memory there).
+
 ## The sign-off review of the opening (6 December), and what was fixed straight away
 
 Gary, 5 December, 23:54: "have the critics go through the prologue up to
