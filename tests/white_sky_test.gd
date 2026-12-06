@@ -66,6 +66,7 @@ var _filmed := false
 var _skip := false
 var _hold_hint := 0.0
 var _hint_with_line := 0.0
+var _only := ""
 var _hint_under_line := 0.0
 var _duel_only := false
 var _max := 0.0
@@ -167,6 +168,8 @@ func _ready() -> void:
 	for a in args:
 		if String(a).begins_with("max="):
 			_max = float(String(a).substr(4))
+		if String(a).begins_with("only="):
+			_only = String(a).substr(5)
 		if String(a).begins_with("skip_at="):
 			_skip = true
 			_skip_at = float(String(a).substr(8))
@@ -551,6 +554,10 @@ func _carry(ws: WhiteSky) -> void:
 
 ## A still of one of the new moments, once.
 func _once(label: String, secs: float) -> void:
+	# (`only=<word>`: only the named stills with that in their names, to look
+	# again at one moment without drawing the rest)
+	if _only != "" and not label.contains(_only):
+		return
 	if not _stilled.has(label):
 		_stilled[label] = true
 		_still_later(label, secs)

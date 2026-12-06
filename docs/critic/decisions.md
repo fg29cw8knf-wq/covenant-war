@@ -215,4 +215,9 @@ game and the script, and the line here can go.
 - The attic waking's length (8.7 s before he starts to get up); the
   sign-off review's 7 says keep it.
 - The sign-off review's 14: a line in his own opening film (his to re-cut).
+- 26, "Get back from him.": the Warg comes at the loom from straight beyond
+  it, so it's hidden. Either it comes round the loom (a change to its
+  charge), or the line is said a beat earlier over the board shot where it's
+  seen coming (the check's 36).
+- The check's polish, 32 to 38 (docs/critic/reviews/2026-12-06c.md).
 - The hooded figure's god's name; whether Solmaris knows.

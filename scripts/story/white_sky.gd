@@ -3883,8 +3883,11 @@ const FIN_ON_HUNTER := [Vector3(-3.7, 2.35, 1.6), Vector3(0.0, 1.95, 0.0), 30.0]
 ## hanging in the air)
 const FIN_RIM := Color(0.86, 0.92, 1.0)
 const FIN_RIM_E := 7.0
-const FIN_RIM_BACK := 0.9     # (behind it, from the camera)
-const FIN_RIM_SIDE := 1.1     # (out to either side of it)
+## (well behind it and only a little to its sides, from the camera: at 0.9
+## behind and 1.1 out they lit the side of it the camera sees, silver)
+const FIN_RIM_BACK := 1.5     # (behind it, from the camera)
+const FIN_RIM_SIDE := 0.55    # (out to either side of it)
+const FIN_SHADE := 0.3
 ## (and the five cards catching lit its robe gold all over: their light a
 ## quarter as strong, and reaching only round them)
 const FIN_CARD_LIGHT := 0.25
@@ -4065,6 +4068,12 @@ func _finale(f: DuelField3D) -> void:
 		if hp.x > 0.3:
 			off.x = -off.x
 		var c := [hp + off, hp + FIN_ON_HUNTER[1] * HUNTER_SCALE, FIN_ON_HUNTER[2]]
+		if fin_rim and _hunter._wind_mat != null:
+			# (the stills after it: lit by the Last Page's light from its side,
+			# its robe went silver-white, then gold-less but pale as the light
+			# reached it. Darker for its end, a black shape the light edges)
+			var hm0: ShaderMaterial = _hunter._wind_mat
+			create_tween().tween_method(func(k: float) -> void: hm0.set_shader_parameter("shade_k", k), 1.0, FIN_SHADE, 0.4)
 		if not _face_seen(c[0], c[1], float(c[2])) and not _in_the_way(c[0]):
 			fin_hunter_framed = true
 			_home_on(c)
@@ -8626,6 +8635,8 @@ var _signed_lamp: OmniLight3D
 ## first, lit nothing on the glass but a hard point of shine.)
 static var dawn_behind_hand := true
 const DAWN_GLASS := Color(0.55, 0.42, 0.36)
+var _dawn_glass_k := 0.0
+const DAWN_GLASS_OUT := 0.3
 const LEAF_DARK_AFTER := SIGNED_HANG + 0.4
 const LEAF_DARK_SECS := 3.2
 var _signed_k := 0.0
@@ -9167,8 +9178,6 @@ func _signed_end() -> void:
 	if is_instance_valid(_signed_lamp):
 		_signed_lamp.queue_free()
 	_signed_lamp = null
-	if _ground_mat != null:
-		_ground_mat.set_shader_parameter("dawn_glass", Color(0, 0, 0))
 	if _signed_go and is_instance_valid(_bram) and _bram is Figure3D:
 		_look_over(0.3)
 		if was >= 1.0:
@@ -14148,8 +14157,14 @@ func _process(delta: float) -> void:
 					_signed_lamp.position = _cam_pos + Vector3(0, 0.12, 0) + r * 0.15
 					_signed_lamp.light_energy = SIGNED_LAMP * smoothstep(0.0, 0.7, _signed_k)
 				if dawn_behind_hand and _ground_mat != null:
-					# (the bowl's glass under his hand catching the dawn)
-					_ground_mat.set_shader_parameter("dawn_glass", DAWN_GLASS * smoothstep(1.0, 1.6, _signed_k))
+					# (the bowl's glass catching the dawn, from first light on: it
+					# went back to black as the picture left his hand, and the walk
+					# out opened on a black slope under a peach sky, the critic's 31)
+					# (as strong as behind his hand, the whole slope read as a wall
+					# of tan sand: a little of it, DAWN_GLASS_OUT, once he's out of
+					# the hand shot)
+					_dawn_glass_k = maxf(DAWN_GLASS_OUT, smoothstep(1.0, 1.6, _signed_k))
+					_ground_mat.set_shader_parameter("dawn_glass", DAWN_GLASS * _dawn_glass_k)
 	if (_cam_mode == "follow" or _cam_mode == "roam") and not (_cam_mode == "roam" and (_open_k > 0.0 or _signed_k > 0.0)):
 		if _cam_pos == Vector3.ZERO:
 			_cam_pos = _cam_want
@@ -16331,6 +16346,7 @@ class Hunter:
 		burning = 0.0
 		if _wind_mat != null:
 			_wind_mat.set_shader_parameter("burn", 0.0)
+			_wind_mat.set_shader_parameter("shade_k", 1.0)
 		var smoke := get_node_or_null("Smoke") as GPUParticles3D
 		if smoke != null:
 			smoke.visible = true

@@ -100,6 +100,26 @@ a static switch, so the before can be drawn beside the after.
 - **23** (the coat's snow, checked: on the shoulders and upper back, thinning
   down the skirt) and **16, 29** (stills) needed nothing more.
 
+The critic's check of all this (`docs/critic/reviews/2026-12-06c.md`): ready
+to sign off. Three side effects of the fixes, fixed under Gary's glitch rule:
+
+- **31, first light opened on black**: the glass went back to black as the
+  picture left his hand, and the walk out began facing a black slope under a
+  peach sky. The dawn stays in the glass now, a little of it
+  (`DAWN_GLASS_OUT`), more up the bowl's sides (GROUND's `dawn_rim`); the
+  snow's edge on the glass is crisper (`glass_in` 0.8, `glass_wobble` 0.8),
+  where from the floor it hung like a cloud.
+- **The moon's shine on the glass** was a bright white ball by his knee at
+  0.05 rough; 0.09, and a little less shine (`glass_spec` 0.18).
+- **34, the hooded figure went silver** in the Last Page's light: its cloth
+  is darkened for its end (the cloak shader's `shade_k`, `FIN_SHADE`, back to
+  1 when it stands whole on the rim), and the light behind it is further
+  behind and fainter (`FIN_RIM_BACK` 1.5, `FIN_RIM_SIDE` 0.55, `FIN_RIM_E` 5).
+- white_sky_test takes `only=<word>` to draw only the named stills with that
+  in their names.
+
+The critic's new ideas (32 to 38) are polish for Gary's yes.
+
 ## The sign-off review of the opening (6 December), and what was fixed straight away
 
 Gary, 5 December, 23:54: "have the critics go through the prologue up to

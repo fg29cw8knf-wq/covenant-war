@@ -597,7 +597,10 @@ static func cloak_code() -> String:
 	if at < 0 or v_end < 0 or f_end < v_end:
 		push_error("ShardSet.cloak_code: WEATHER has changed shape; the cloak can't burn")
 		return c
-	var burn_frag := """	if (burn > 0.0) {
+	var burn_frag := """	// (6 December: darker for its end, so the light from behind it is an edge
+	// on a black shape, not a silver one: WhiteSky's FIN_SHADE)
+	ALBEDO *= shade_k;
+	if (burn > 0.0) {
 		float along = clamp(dot(burn_wpos - burn_o, burn_axis) / max(burn_len, 0.01), 0.0, 1.0);
 		float bn = bn3(burn_wpos * 6.0) * 0.5 + bn3(burn_wpos * 17.0) * 0.3 + bn3(burn_wpos * 41.0) * 0.2;
 		float bd = along * 0.8 + bn * 0.2 - (burn * 1.34 - 0.16);
@@ -616,6 +619,7 @@ static func cloak_code() -> String:
 	c = c.substr(0, f_end) + burn_frag + c.substr(f_end)
 	c = c.substr(0, v_end) + SLEEVE_HANG + "\tburn_wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;\n" + c.substr(v_end)
 	var burn_head := """uniform float burn = 0.0;
+uniform float shade_k = 1.0;
 uniform vec3 burn_o = vec3(0.0);
 uniform vec3 burn_axis = vec3(0.0, 1.0, 0.0);
 uniform float burn_len = 2.6;
@@ -1057,18 +1061,23 @@ uniform float crater_r = 7.0;
 // (the bowl's black glass, 6 December: how flat, how much of the grain in its colour, how rough, how much it shines)
 uniform float glass_flat = 1.0;
 uniform float glass_grain = 0.2;
-uniform float glass_rough = 0.05;
-uniform float glass_spec = 0.24;
+uniform float glass_rough = 0.09;
+uniform float glass_spec = 0.18;
 // (where the glass meets the snow, 6 December: wavy as melted glass, on a
 // slow noise metres across, between glass_out and glass_in of the crater's
 // radius. glass_wavy 0 is the edge as it was, broken by the fine grain:
 // at a hand's breadth that salted the bowl's walls with flecks of snow and
 // glass, the critic's "pocked grey gravel")
 uniform float glass_wavy = 1.0;
-uniform float glass_out = 0.9;
-uniform float glass_in = 0.68;
-// (the dawn caught in the glass, while the picture's on his hand at first light)
+uniform float glass_out = 0.88;
+uniform float glass_in = 0.8;
+// (how far the slow noise moves the edge in and out, m: at 1.4, seen from
+// the bowl's floor at eye level, the snow's edge hung there like a cloud)
+uniform float glass_wobble = 0.8;
+// (the dawn caught in the glass from first light on; more of it up the
+// bowl's sides, dawn_rim, as a slope of glass facing the sky shows more)
 uniform vec3 dawn_glass : source_color = vec3(0.0);
+uniform float dawn_rim = 0.7;
 uniform float glow = 0.6;
 uniform vec2 wind = vec2(-0.96, 0.28);
 uniform vec4 ring = vec4(0.0, 0.0, 1.0, 0.0);
@@ -1126,7 +1135,7 @@ void fragment() {
 	if (crater_r > 0.0) {
 		d = length(p - crater.xz);
 		float slow = texture(drift, p * 0.045).r * 0.65 + texture(drift, p * 0.11).g * 0.35;
-		float wavy = smoothstep(crater_r * glass_out, crater_r * glass_in, d + (slow - 0.5) * 1.4);
+		float wavy = smoothstep(crater_r * glass_out, crater_r * glass_in, d + (slow - 0.5) * glass_wobble);
 		float salted = smoothstep(crater_r * 0.98, crater_r * 0.55, d + (fine - 0.5) * 1.6);
 		inner = mix(salted, wavy, glass_wavy);
 	}
@@ -1161,8 +1170,9 @@ void fragment() {
 	// moon's shine on it at 0.2 rough was a pale sheet across the floor with
 	// a straight edge where the rim's shadow cut it, the critic's "pale
 	// sheet" (found taking the lights away one at a time: the moon's shine
-	// alone). Polished, 0.05, the moon's shine is a small point and the
-	// floor dark round it.)
+	// alone). Polished, the moon's shine is a small point and the floor
+	// dark round it: at 0.05 the point was a bright white ball by his knee,
+	// a second light in the bowl, so 0.09 and a little less shine, 0.18.)
 	vec3 glass = mix(vec3(0.012, 0.015, 0.026), vec3(0.05, 0.06, 0.09), fine * glass_grain);
 	ALBEDO = mix(snow, glass, inner);
 	// (and not much of a mirror: it showed the whole torn sky back as a
@@ -1180,7 +1190,7 @@ void fragment() {
 	// lay bright three metres out, and every close shot in the bowl had a
 	// white floor behind it)
 	em += vec3(0.85, 0.9, 1.0) * glow * inner * exp(-d * 1.8) * 1.4;
-	em += dawn_glass * inner;
+	em += dawn_glass * inner * (1.0 + dawn_rim * smoothstep(crater_r * 0.3, crater_r * 0.85, d));
 	// a Circle drawn on it in light (ring: where, how wide, how lit), lying
 	// on the snow and the glass as they lie; drawn round from ring_from both
 	// ways as ring_sweep goes 0 to 1
