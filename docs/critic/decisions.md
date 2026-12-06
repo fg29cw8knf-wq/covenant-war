@@ -219,5 +219,6 @@ game and the script, and the line here can go.
   it, so it's hidden. Either it comes round the loom (a change to its
   charge), or the line is said a beat earlier over the board shot where it's
   seen coming (the check's 36).
-- The check's polish, 32 to 38 (docs/critic/reviews/2026-12-06c.md).
+- The check's polish, 34 done; 32, 33 and 35 Gary's yes (built 6 Dec);
+  36, 37 and 38 not answered yet (docs/critic/reviews/2026-12-06c.md).
 - The hooded figure's god's name; whether Solmaris knows.

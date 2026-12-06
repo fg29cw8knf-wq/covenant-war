@@ -2174,3 +2174,8 @@ waking kept as it is, nothing to build):
 - 23 (the coat's snow) checked after the shoulder fix; 16 and 29, the
   checking stills, drawn.
 
+Gary's yeses to the critic's check, 17:18 the same day: 32, he goes down on
+one knee to the child as in the duel, seen from his side, a soft shadow
+under them on the glass; 33, the child on the ground in soft cream wool, a
+fine dusting of snow on it; 35, a soft halo round each of Orlanthe's pages.
+

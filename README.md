@@ -118,7 +118,28 @@ to sign off. Three side effects of the fixes, fixed under Gary's glitch rule:
 - white_sky_test takes `only=<word>` to draw only the named stills with that
   in their names.
 
-The critic's new ideas (32 to 38) are polish for Gary's yes.
+The critic's new ideas (32 to 38) were polish for Gary's yes. Gary, 17:18:
+"32 - yes, 33 - yes - 35 yes ... and push to github":
+
+- **32, the pick-up a kneel, not a lunge**: down on one knee as in the duel
+  (`Figure3D.kneel`'s `upright`, `lift_upright`), filmed from his right side
+  a little ahead of him (`LIFT_CAM`), so the kneeling leg's shin lies away
+  behind him (from a little behind, its boot came at the lens and read as a
+  leg kicked out). Less bend was tried (`LIFT_STOOP`, `LIFT_LEAN_UP`): at 0.7
+  of the stoop his hands stopped 17 to 28 cm short of the bundle (measured in
+  `white_sky_peek lift side`), so the bend that reaches it is kept. A soft
+  shadow under him and the child on the glass from when he reaches it until
+  first light (`lift_shadow`, `_lay_lift_shadow`).
+- **33, the bundle in its wool**: the model came from the 3D tool marked as
+  metal (metallic 1 over a map) with glossy patches in its roughness map, so
+  the child's cold light shone off it like steel. Wool now: no metal, no
+  shine maps, fully rough (`wool_bundle`, `WOOL_SHINE`). The snow on it is a
+  fine dusting spread across it, not a row of lumps (`snow_dusting`,
+  `DUST_LUMPS`, `DUST_R`, `DUST_ACROSS`).
+- **35, a halo round each page**: the page's quad drawn `PAGE_HALO` times as
+  big, the page in its middle, a warm glow outside it falling to nothing at
+  the quad's edge and filling in under the page's soft edge
+  (`PAGE_HALO_K`; the shader's `halo`, `halo_k`).
 
 ## The sign-off review of the opening (6 December), and what was fixed straight away
 

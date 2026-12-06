@@ -1401,6 +1401,8 @@ func _crater() -> void:
 	if _bram is PaperDoll:
 		(_bram as PaperDoll).face(_ad, _cam)
 	_cam_yaw = atan2(_ad.x, _ad.z)
+	if lift_shadow:
+		_lay_lift_shadow()
 	await _wait(PROMPT_BEAT)
 	# (her line over the way down said to its end first: the prompt sits
 	# where its words are)
@@ -1547,7 +1549,7 @@ func _kneel_dir(approach: Vector3) -> Vector3:
 const CHILD_SIDE := 0.12
 
 func _kneel_spot(kd: Vector3) -> Vector3:
-	var p := CRATER - kd * CHILD_STOP - kd.cross(Vector3.UP) * CHILD_SIDE
+	var p := CRATER - kd * (CHILD_STOP_UP if lift_upright else CHILD_STOP) - kd.cross(Vector3.UP) * CHILD_SIDE
 	p.y = height(p.x, p.z)
 	return p
 
@@ -8687,6 +8689,9 @@ func _signed_dawn(away: Vector3) -> void:
 		_set.add_child(_signed_lamp)
 	_signed_k = 2.0
 	_signed_t = 0.0
+	if is_instance_valid(_lift_shadow):
+		_lift_shadow.queue_free()
+	_lift_shadow = null
 	_signed_go = false
 	_look_k = 0.0
 
@@ -12194,6 +12199,9 @@ func _build_crater_shards() -> void:
 ## its neck the ash-grey mark, glowing faintly through the wool (SealMark's
 ## painting). (28 November, Gary's "1 fix that": it was over the heart; the
 ## grown hero's is on the right side of his neck, and it's the same mark.)
+static var wool_bundle := true
+const WOOL_SHINE := 0.2
+
 func _make_baby() -> Node3D:
 	var root := Node3D.new()
 	root.name = "Child"
@@ -12215,6 +12223,23 @@ func _make_baby() -> Node3D:
 			BABY_GIRTH / maxf(0.01, maxf(aabb.size.x, aabb.size.y)))
 		m.scale = Vector3.ONE * k
 		m.position = -aabb.get_center() * k
+		# (6 December, Gary's yes to the critic's 33: on the ground by his boot
+		# it read as a silver helmet. The model came from the 3D tool marked as
+		# metal (metallic 1 over its map), so the child's cold light shone off
+		# it as off steel. Wool: no metal, no shine)
+		if wool_bundle:
+			for mi_w in m.find_children("*", "MeshInstance3D", true, false):
+				var mw := mi_w as MeshInstance3D
+				for si in mw.mesh.get_surface_count():
+					var mat_w := mw.get_active_material(si)
+					if mat_w is BaseMaterial3D:
+						var wl := (mat_w as BaseMaterial3D).duplicate() as BaseMaterial3D
+						wl.metallic = 0.0
+						wl.metallic_texture = null
+						wl.metallic_specular = WOOL_SHINE
+						wl.roughness = 1.0
+						wl.roughness_texture = null   # (its map had glossy patches: shine off wool)
+						mw.set_surface_override_material(si, wl)
 		# (29 November, Gary: "Baby in grams hands looks all weird with lines
 		# going through it". Tripo made the bundle as patches of cloth laid
 		# edge to edge with hairline gaps between them, 11,619 open edges in
@@ -12551,6 +12576,13 @@ const SNOW_LUMPS := 12
 const SNOW_FROM := -0.01
 const SNOW_TO := 0.21
 const SNOW_BUMP := 0.008
+## (6 December, the critic's 33: twelve lumps in a row down its top read as
+## white studs. `snow_dusting`: more and smaller, flatter, spread wider and
+## not in a line, a dusting lying in the wool)
+static var snow_dusting := true
+const DUST_LUMPS := 30
+const DUST_R := Vector2(0.006, 0.013)
+const DUST_ACROSS := 0.075
 
 func _lay_snow(root: Node3D, tops: PackedVector3Array) -> void:
 	var cover := Node3D.new()
@@ -12566,10 +12598,11 @@ func _lay_snow(root: Node3D, tops: PackedVector3Array) -> void:
 	lump.rings = 6
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1211
-	for i in SNOW_LUMPS:
-		var z := lerpf(SNOW_FROM, SNOW_TO, (i + rng.randf()) / SNOW_LUMPS)
-		var x := rng.randf_range(-0.045, 0.045)
-		var r := rng.randf_range(0.02, 0.034)
+	var lumps := DUST_LUMPS if snow_dusting else SNOW_LUMPS
+	for i in lumps:
+		var z := lerpf(SNOW_FROM, SNOW_TO, (i + rng.randf()) / lumps) if not snow_dusting else rng.randf_range(SNOW_FROM, SNOW_TO)
+		var x := rng.randf_range(-DUST_ACROSS, DUST_ACROSS) if snow_dusting else rng.randf_range(-0.045, 0.045)
+		var r := rng.randf_range(DUST_R.x, DUST_R.y) if snow_dusting else rng.randf_range(0.02, 0.034)
 		# the highest point of the blanket under it
 		# (30 November: Gary's new bundle has a leather cord tied in a bow
 		# round its middle, standing up to 4 cm off the wool, and lumps laid
@@ -12577,8 +12610,9 @@ func _lay_snow(root: Node3D, tops: PackedVector3Array) -> void:
 		# lie on a cord: where a few points stand well over the rest under
 		# the lump, SNOW_BUMP over the ones a fifth of the way down, it's left)
 		var under := PackedFloat32Array()
+		var near_r := maxf(r * 0.8, 0.02) if snow_dusting else r * 0.8
 		for t in tops:
-			if t.y > 0.0 and Vector2(t.x - x, t.z - z).length() < r * 0.8:
+			if t.y > 0.0 and Vector2(t.x - x, t.z - z).length() < near_r:
 				under.append(t.y)   # (its upper half: tops has the underside too)
 		if under.is_empty():
 			continue
@@ -12590,7 +12624,7 @@ func _lay_snow(root: Node3D, tops: PackedVector3Array) -> void:
 		mi.mesh = lump
 		mi.material_override = mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.scale = Vector3(r * rng.randf_range(0.8, 1.3), r * rng.randf_range(0.35, 0.5), r * rng.randf_range(0.9, 1.5))
+		mi.scale = Vector3(r * rng.randf_range(0.8, 1.3), r * (rng.randf_range(0.22, 0.32) if snow_dusting else rng.randf_range(0.35, 0.5)), r * rng.randf_range(0.9, 1.5))
 		mi.rotation.y = rng.randf() * TAU
 		mi.position = Vector3(x, y - r * 0.25, z)
 		cover.add_child(mi)
@@ -12869,6 +12903,49 @@ static func _tiny_shader(which: String) -> Shader:
 ## How far over it he bends to reach it on his knee, and how far once it's
 ## held; how long the kneel, the reach, the lift and the rise take (s).
 const LIFT_LEAN := 0.8
+## (6 December, Gary's yes to the critic's 32: "a kneel, not a lunge": down
+## on one knee as at "Shh, little one. I've got you.", the duel's kneel
+## (Figure3D.kneel's `upright`), not the low lunge with the knee far back and
+## the shin out behind him, which from his side read as a leg kicked out.
+## `lift_upright` false: the lunge.)
+static var lift_upright := true
+## (and the critic's 32 too: "something to stand on". On the black glass,
+## lit only by the child's own pool of light, nothing put him or the bundle
+## on the ground. A soft shadow under the two of them, darker in the pool's
+## light, from when he reaches it till the duel takes the picture.)
+static var lift_shadow := true
+const LIFT_SHADOW_A := 0.6
+const LIFT_SHADOW_SIZE := Vector2(1.0, 1.55)   # (across him, along the way he faces)
+var _lift_shadow: MeshInstance3D
+
+func _lay_lift_shadow() -> void:
+	if is_instance_valid(_lift_shadow):
+		_lift_shadow.queue_free()
+	var q := QuadMesh.new()
+	q.size = LIFT_SHADOW_SIZE
+	q.orientation = PlaneMesh.FACE_Y
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.albedo_texture = ShardSet.soft_tex()
+	sm.albedo_color = Color(0.0, 0.0, 0.01, LIFT_SHADOW_A)
+	sm.disable_fog = true
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = sm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var c := _bottom.lerp(Vector3(_baby.position.x, _bottom.y, _baby.position.z), 0.5)
+	c.y = height(c.x, c.z) + 0.012
+	mi.position = c
+	mi.rotation.y = atan2(_ad.x, _ad.z)
+	_set.add_child(mi)
+	_lift_shadow = mi
+## (Less bent over it was tried, the child nearer his knee: at 0.7 of the
+## stoop his hands stopped 17 to 28 cm short of it, so he lifted it from the
+## air. The bend that reaches it is kept; the kneel is the duel's.)
+const LIFT_LEAN_UP := 0.8
+const LIFT_STOOP := 1.0
+const CHILD_STOP_UP := 0.42
 const HOLD_LEAN := 0.3
 ## (11 November, Gary: "Have Bram pick up baby quicker": from the tap to
 ## stood with the child was 4.9 s, each part unhurried; every movement is
@@ -12949,7 +13026,10 @@ static var lift_low := true
 ## side on as the duel's knee is (`lift_side` false: behind his right
 ## shoulder, 6 November's)
 static var lift_side := true
-const LIFT_CAM := Vector3(1.85, 0.95, -1.25)   # (to his right, up, ahead: his own frame)
+## (and the critic's 32: from a little behind him, his kneeling leg's shin
+## and boot came at the lens and read as a leg kicked out. From his right
+## side and a little ahead of him the shin lies away behind him)
+const LIFT_CAM := Vector3(2.05, 0.9, 0.2)   # (to his right, up, ahead: his own frame)
 const LIFT_LOOK_UP := 0.25   # (over the bundle at his chest, as it comes up)
 
 static func lift_cam(bottom: Vector3, ad: Vector3) -> Vector3:
@@ -12993,9 +13073,9 @@ func _lift_child() -> void:
 	# down on one knee and right over it, bent from the hips, the hands going
 	# down to it
 	var stoop := _stoop(fig)
-	fig.kneel(KNEEL_SECS, LIFT_LEAN)
+	fig.kneel(KNEEL_SECS, LIFT_LEAN_UP if lift_upright else LIFT_LEAN, false, lift_upright)
 	if stoop != null:
-		create_tween().tween_property(stoop, "amount", 1.0, KNEEL_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		create_tween().tween_property(stoop, "amount", LIFT_STOOP if lift_upright else 1.0, KNEEL_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await _wait(KNEEL_SECS * 0.45)
 	# a hand over the blanket first, brushing the snow off it
 	var brushed := 0.0   # (the time it took, which the kneel had as well)
@@ -13083,7 +13163,7 @@ func _lift_child() -> void:
 		var k := smoothstep(0.0, 1.0, float(gather[0]))
 		_baby.global_transform = held.interpolate_with(cradle_xf.call(), k)
 	# up in his hands as his back comes up, drawn in to his chest as it comes
-	fig.kneel(LIFT_SECS, HOLD_LEAN)
+	fig.kneel(LIFT_SECS, HOLD_LEAN, false, lift_upright)
 	if stoop != null:
 		create_tween().tween_property(stoop, "amount", 0.0, LIFT_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	el = 0.0
@@ -15319,6 +15399,8 @@ class PageSwirl:
 	static var lit_pages := true
 	## (6 December) the leaf a glow fading out before its edges (PAGE_SHADER's light_k)
 	static var pages_glow := true
+	const PAGE_HALO := 1.4
+	const PAGE_HALO_K := 0.22
 	## (3 December, evening: at 2.1 every page burned out to a flat cream card,
 	## so neither its writing nor the sky behind it showed through)
 	const PAGE_GLOW := 1.15
@@ -15338,13 +15420,23 @@ uniform float curl = 0.035;
 // a page of light with gold writing in it, not a card. Faded out to nothing
 // well before its edges, it was a fuzzy ball with no page's shape left)
 uniform float light_k = 1.0;
+// (6 December, Gary's yes to the critic's 35: its glow spilling a little past
+// its edge into the dark, a soft halo. The quad drawn `halo` times as big,
+// the page in its middle, and outside the page a warm glow falling off with
+// the distance from its edge, halo_k strong)
+uniform float halo = 1.0;
+uniform float halo_k = 0.0;
 void vertex() {
 	// bowed along its length, as a page off a book's spine is
 	float u = VERTEX.x / 0.125;
 	VERTEX.z += curl * (u * u - 0.35);
+	VERTEX.xy *= halo;
 }
 void fragment() {
-	vec4 p = texture(paper, UV);
+	vec2 puv = (UV - 0.5) * halo + 0.5;
+	vec2 out_by = max(abs(puv - 0.5) - 0.5, vec2(0.0));
+	float inside = step(max(out_by.x, out_by.y), 0.0);
+	vec4 p = texture(paper, clamp(puv, 0.0, 1.0)) * inside;
 	float face = abs(dot(NORMAL, VIEW));
 	float facing = smoothstep(0.05, 0.6, face);
 	// (3 December, the critic's third review, 5: light, not paper) the
@@ -15369,7 +15461,17 @@ void fragment() {
 	// nothing of it darker than the sky behind)
 	float a0 = p.a * mix(0.12, 0.42, facing) * mix(0.55, 1.0, p.r);
 	float a1 = p.a * mix(0.1, 0.5, facing) * mix(0.3, 1.0, p.r);
-	ALPHA = clamp(mix(a0, a1, light_k) + p.a * writ * 0.7, 0.0, 1.0);
+	float a = clamp(mix(a0, a1, light_k) + p.a * writ * 0.7, 0.0, 1.0);
+	// the halo: round the page, outside it (and under its soft edge)
+	// (falling to nothing at the quad's own edge, and filling in under the
+	// page's soft edge where the page fades: drawn first with a ring of dark
+	// between the two and a hard frame round the outside)
+	float hd = length(out_by);
+	float reach = max((halo - 1.0) * 0.5 * 0.9, 0.001);
+	float fall = 1.0 - smoothstep(0.0, reach, hd);
+	float h = halo_k * fall * fall * mix(0.5, 1.0, facing) * (1.0 - p.a * 0.85);
+	ALBEDO = mix(col.rgb * vec3(1.0, 0.84, 0.6) * glow, ALBEDO, clamp(a / max(a + h, 0.001), 0.0, 1.0));
+	ALPHA = clamp(a + h, 0.0, 1.0);
 }
 """
 
@@ -15392,6 +15494,8 @@ void fragment() {
 				sm.set_shader_parameter("glow", PAGE_GLOW)
 				sm.set_shader_parameter("curl", PAGE_CURL)
 				sm.set_shader_parameter("light_k", 1.0 if pages_glow else 0.0)
+				sm.set_shader_parameter("halo", PAGE_HALO if pages_glow else 1.0)
+				sm.set_shader_parameter("halo_k", PAGE_HALO_K if pages_glow else 0.0)
 				_mats[key] = sm
 			else:
 				var m := StandardMaterial3D.new()
