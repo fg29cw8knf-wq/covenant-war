@@ -32,10 +32,12 @@ page turning back, and Again / Change deck first.
 
 Gary's finished 4K film (3:14.6). **(changed, 12 November, Gary: "The opening
 movie moves to before the title screen on first launch, skippable. New Game then
-goes straight to the snow.")** It plays once, before the title screen, the first
-time the game is opened on a device, and can be skipped (a tap shows Skip); after
-that it's the title screen's Watch the Opening. New Game doesn't play it: New Game
-opens on the snow (P0). On the iPhone and Mac it plays through the device's own
+goes straight to the snow.")** It plays every time the game is opened, before
+the title screen **(changed 29 November, Gary: it was the first launch only)**,
+and can be skipped by holding Skip for a second: a tap shows "Hold to skip" **(12
+November, Gary's yes: so a stray tap doesn't skip the film)**. The title screen's
+Watch the opening plays it again. New Game doesn't play it: New Game opens on the
+snow (P0). On the iPhone and Mac it plays through the device's own
 video player, on the phone link through the browser's own player (streamed, 4K
 where the connection allows). Nothing of the game's plays over it.
 
@@ -44,9 +46,12 @@ where the connection allows). Nothing of the game's plays over it.
 ## Prologue P0 · The Night of the White Sky (new, 3 November 2026)
 
 _(A memory, twenty years before the attic, in place of the five seconds of stars
-that were the dream. About two and a half minutes; the first card is played about
-two minutes in. None of it can be skipped, the first time or after (16 November;
-from 12 November a Skip button skipped all of it once it had been seen).)_
+that were the dream. About four and three-quarter minutes from New Game to
+Morrowen's last line at a walker's pace (4:48 in the play-through of 6 December);
+the first card is played 2:19 in. It can't be skipped the first time through;
+once the Prologue has been finished once, holding Skip skips it **(3 December,
+Gary's yes to the story critic; from 16 November none of it could be skipped, and
+from 12 November a Skip button skipped all of it once it had been seen)**.)_
 
 _(Black.)_ **[CAPTION]** The Shardlands / Twenty years ago.
 
@@ -94,7 +99,8 @@ round its rim. A baby is crying (heard alone for half a second before Morrowen
 speaks: changed 2 December, night, Gary: "Need half a second pause before
 morrowone says her line after we hear the baby cry for first time"). Bram goes
 down into it. At the bottom, in the
-glow, a child wrapped in grey wool, and on the right side of its neck an
+glow, a child wrapped in cream wool **(it was grey here; the child is in cream in
+the game: 6 December)**, and on the right side of its neck an
 ash-grey mark like a broken seal **(changed, 28 November, Gary's "1 fix that":
 it was over its heart; the grown hero's is on the right side of his neck, and
 it's the same mark)**.)_
@@ -290,32 +296,40 @@ cards raised, and creeps in on it.)_
 **[THE HOODED FIGURE] (its one line; low, cold, slow, close to a whisper; no
 name is shown over it):** "The child is owed."
 
+_(Back on Bram, on his knee where her price was said over him, the hooded figure
+beyond his shoulder. Low, to it, his decision.)_
+
+**[BRAM] (new, 12 November; moved, 6 December, Gary's "1 yes" to the story
+critic's sign-off review: it was said as the page was called, six seconds after
+the player had signed, so he asked for what had just been done; Gary: his take
+is "a quiet line"):** "Write it in my name, then."
+_(He takes the child's death into his own name: Morrowen has just said what the
+Last Page costs, and the hooded figure that the child is owed. The player signs
+what he has just offered.)_
+
 [GAME] Back behind Bram. His hand again; the card he has just drawn is glowing.
 **(Press and hold the glowing card to sign the Last Page.)** / **(Hold the mouse
 button down on the glowing card, or hold E, to sign the Last Page.)** / **(Hold A
 to sign the Last Page.)** While it's held, the snow and the board darken under
 it and the rest of his hand sinks away **(3 December)**, and his signature is
-written across the foot of the page in light: an old ledger hand, a tall looped
-first stroke, a run of hurried loops and a line swept back under it, **no name
-that can be read (3 December, Gary: "lets have him do a signature that doesnt
-give away what the name is"; it was "Bram", and later he says "My name is a
-lie.")**. Let go of early, the writing fades and it waits to be held again:
+written across the foot of the page in light: one tall stroke leaning forward,
+three humps each lower and flatter than the last, and a line swept back under it
+all, **no letter in it and no name that can be read (3 December, Gary: "lets have
+him do a signature that doesnt give away what the name is"; it was "Bram", and
+later he says "My name is a lie."; redrawn 6 December, Gary's "17 yes": its
+hurried loops still read as a word, something like "Ivenhen")**. Let go of early, the writing fades and it waits to be held again:
 **(Keep holding until his name is written.)**
 
 _(His name written, the storm comes back. Bram comes up off his knee.)_
 
-**[BRAM] (new, 15 November; Gary: "18 yes"; to the hunter, and now in answer to
-it):** "You'll not have him."
-
-**[BRAM] (new, 12 November; as the page is called):** "Write it in my name, then."
-_(He takes the child's death into his own name: Morrowen has just said what
-the Last Page costs.)_
+**[BRAM] (new, 15 November; Gary: "18 yes"; to the hunter, as he rises with the
+page, and the page is called):** "You'll not have him."
 
 _(The duel has eight lines of his now, none of which holds it up: Not yet. Not
 yet. / Hour. Stand. (or Serpent. Stand.) / Buy me some time. (or Hold them off.) /
-Break it. / Get back from him. / Shh, little one. I've got you. / You'll not have
-him. / Write it in my name, then. And the hooded figure's one, before his name
-is written and the last two.)_
+Break it. / Get back from him. / Shh, little one. I've got you. / Write it in my
+name, then. / You'll not have him. And the hooded figure's one, after Morrowen's
+price and before his decision.)_
 
 _(changed, 15 November; Gary: "can we make the whole summon process look more
 magical and better".)_
@@ -422,8 +436,11 @@ down under it until it fades (2 December, "1 yes").)_
 _(new, 30 November and 1 December; Gary's "2 yes" each time: "a small dark mark
 on Bram's hand at first light, where his name was taken; older Bram has it", and
 "Bram turns his hand over and looks at the mark as the white lifts".) He brings
-his right hand up in front of him, palm up and in to him, his fingers loosely
-curled; turns it over, and there on the back of it is a small mark, a coil struck
+his right hand up in front of him, a little out to his right, palm up and in to
+him, his fingers loosely curled (seen from by his right eye, his hand, the card
+and the page filling the picture and the child's bundle at his chest out of it:
+changed 6 December, Gary's "19 yes"; the bundle had filled a third of the
+picture as a smooth beige dome); turns it over, and there on the back of it is a small mark, a coil struck
 through, glowing like a coal. Held out from his fingers is the card he signed and
 called her with, the Last Page's painting face up to him. Its light comes up
 white through it and it opens out into a page of her book, bigger than the card
@@ -540,6 +557,11 @@ _(Black.)_ **[CAPTION]** Ashford / The last day of the Age. **(changed, 28
 November, Gary's "9 fix all that": it was "The last night of the Age.", over a
 morning.)**
 
+_(The attic: bare timber rafters, pale morning light through a frost-cracked
+shutter, and on the washbasin opposite the bed an oval mirror veiled in cold
+grey condensation. **(Moved here, 6 December: it stood after the waking and
+began "The protagonist awakens on a cot", v6's, and read as a second waking.)**)_
+
 _(changed, 15 November; Gary: "4 yes": "The last picture of the memory is the
 child's mark glowing. The first picture of the attic is the same mark on the
 grown hero, in the same place on screen." The mark from the memory is still up
@@ -556,7 +578,7 @@ _(A breath. Then the mark burns on his neck, white, with a hiss, and he wakes
 with a start, a sharp gasp: eyes open, the blanket flung off, bolt upright in
 one movement, his hand clapped to the side of his neck, his face and neck wet
 with sweat, the front of his hair dark with it and stuck to his forehead
-(Gary's "3", 3 December, night: damp with the nightmare as he lay there,
+(Gary's "3", 3 December, night: damp with the mark's heat as he lay there (it was "with the nightmare": 6 December, Gary, he wakes because of "only the mark", not a dream of Bram's night),
 drying as he gets his breath back and gone once he's walking about; the
 hair, his "3 yes" the same night). He sits there a moment,
 his hand on it, breathing hard, his chest heaving and slowly settling, as its
@@ -576,15 +598,12 @@ both arms over his head, by the bed, which read wrong after waking like that;
 and his "3 yes" the same night: the walk to the window, the picture held on the
 bed until then).)_
 
-_(The protagonist awakens on a cot under bare timber rafters. Pale morning light
-filters through a frost-cracked shutter. On the washbasin opposite the bed sits
-an oval mirror veiled in cold grey condensation.)_
-
 _(changed, 3 November: Morrowen's line, "Every soul in my book starts with a
 debt...", is spoken over the sky of the Shardlands at the start of P0 now, not
 over the attic.)_
 
-**[OBJECTIVE]** Walk to the washbasin. [GAME] (Left stick / W A S D / tap the floor.)
+**[OBJECTIVE]** Walk to the washbasin. [GAME] (W A S D or the arrow keys to walk, or
+click the floor.) / (Tap the floor, or drag, to walk.) / (Left stick to walk.)
 
 _(The protagonist steps up to the mirror and presses E/X to inspect their reflection.)_
 [GAME] (Press E / X / tap the mirror.)
@@ -2079,3 +2098,35 @@ i finish the video 3 yes"):
   them.
 - His recording of Morrowen's errand line (0622) is in the game.
 
+## Changes, 6 December 2026 (the story critic's sign-off review of the opening)
+
+Gary, 5 December, 23:54: "have the critics go through the prologue up to player
+waking up in the bed ... one last real in depth time before i sign off on that
+bit". The review is `docs/critic/reviews/2026-12-06.md`. His answers, 6 December
+("fixes- 1 yes 4 update so its current 17 yes 18 yes 19 yes - questions 1 only
+the mark 2 a quiet line 3 no just dont want anyone trying to copy my idea"):
+
+- **"Write it in my name, then." is said before the hold** (1): on his knee,
+  low, straight after "The child is owed.", the picture back on him where her
+  price was said; then the player signs; then "You'll not have him." as he
+  rises with the page. His take is a quiet line, so it's used as it is.
+- **This script brought up to date** for the opening (4): the movie plays every
+  launch and is held to skip; the White Sky's length, the first card's time and
+  its skip rule; the child's wool is cream; the attic's room description moved
+  to the top of the waking (it read as a second waking after it); the attic's
+  walking words as the game shows them.
+- **The signature has no letter in it** (17): one tall leaning stroke, three
+  falling humps, the line swept back under it.
+- **The Hour's face close** (18): still being fixed (the ladder of pale
+  diamonds by the mouth). On the way, its snow sheen (review 4's 4), which
+  hadn't been drawn while it stood on the Circle, is back on it.
+- **His hand at first light is framed without the child's bundle** (19).
+- **Questions:** the hero hasn't dreamt Bram's night; he wakes because of the
+  mark alone (nothing in the attic says he dreamt it). The ownership paragraph
+  on the opening note stays: Gary wants it there so nobody copies his idea.
+  (So the sweat on him as he wakes is the mark's heat, not a nightmare's: the
+  critic's follow-up, 27.)
+- Fixed straight away, under his standing rule: fallen cards fading out as the
+  camera comes up to them (one lay across the foot of the look up at the rim as
+  a slab of green light), and the snow on Bram's shoulders and hair without the
+  square teeth at its edge.

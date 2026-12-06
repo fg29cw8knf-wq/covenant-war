@@ -641,6 +641,9 @@ func _watch_third_pass() -> void:
 					_still_later("line_" + key, 0.5)
 				if key != "rise" and m._hint != null and m._hint.modulate.a > 0.5:
 					_beat_under_prompt = true
+		# (6 December: his decision, said before the hold now, WhiteSky._decide)
+		if m.decided and lov._line.text.contains(String(WhiteSky.MOVE_LINES[WhiteSkyDuel.PLAY_GATES[-1]].say)):
+			_once("line_decide", 0.3)
 	# (the Last Page: the calling, the arrival, the blow)
 	if m.page_called:
 		for pair in [["page_call_a", 0.5], ["page_call_b", 1.4], ["page_call_c", 2.2], ["page_call_d", 3.2]]:
@@ -843,6 +846,11 @@ func _third_pass(skipped: bool) -> bool:
 			fails.append("Morrowen spoke %.2f s after the child's first cry (wanted %.1f)" % [m.errand_after_cry, WhiteSky.CRY_BEAT])
 		if WhiteSky.claim_before_sign and WhiteSky.hold_to_sign and m.claimed and m.signed and not m.claimed_before_signing:
 			fails.append("his name was written before the hooded figure had said the child is owed")
+		# (6 December, Gary's "1 yes" to the sign-off review: "Write it in my
+		# name, then." said before the hold, his decision before the deed)
+		print("white_sky_test: \"Write it in my name, then.\" said before his name was begun: %s" % str(m.decided_before_signing))
+		if WhiteSky.decide_before_sign and WhiteSky.claim_before_sign and m.claimed and m.signed and not _skip and not m.decided_before_signing:
+			fails.append("\"Write it in my name, then.\" wasn't said before the player signed")
 		# (its recording came in on 30 November: Gary's 0620)
 		if m.claimed and not _skip and m.claim_voice <= 0.0:
 			fails.append("the hooded figure's line was shown but its recording wasn't played")

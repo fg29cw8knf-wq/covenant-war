@@ -168,6 +168,22 @@ game and the script, and the line here can go.
   its question 1). Measured with tests/tail_sim. The middle count in the 15 to
   20 band stays the measure.
 
+- The sign-off review of the opening (6 Dec 2026, review 7; "fixes- 1 yes 4
+  update so its current 17 yes 18 yes 19 yes - questions 1 only the mark 2 a
+  quiet line 3 no just dont want anyone trying to copy my idea"):
+  - Bram's "Write it in my name, then." is said before the hold, on his knee,
+    straight after "The child is owed."; "You'll not have him." as he rises
+    with the page. His recording of it is a quiet line.
+  - The signature has no letter in it: one tall leaning stroke, three falling
+    humps, the line swept back under it.
+  - His hand at first light is framed without the child's bundle; the
+    Hour's face close is to be cleaned (18, still being fixed); the master
+    script is kept current for the opening.
+  - The hero has not dreamt Bram's night: he wakes because of the mark alone.
+  - The ownership paragraph on the opening note stays (Gary: no legal
+    reason, he just doesn't want anyone copying his idea). Don't offer to
+    move or cut it again.
+
 ## Turned down (don't offer again)
 
 - Orlanthe's Summon cut-out and sky scene; three short films for the three

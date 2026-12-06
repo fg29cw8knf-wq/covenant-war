@@ -43,12 +43,46 @@ Its catches in work Gary had already said yes to, fixed without asking:
   (`ShardSet.SNOW_PATCH_K`, `_snow_patch`); the map's noise is only the fine
   grain, at a third of its weight. Checked in `white_sky_look`'s `close`.
 
-Waiting on Gary: its fix-before-sign-off 1 (Bram's "Write it in my name,
-then." before the hold, not after), 4 (the master script brought up to date),
-17 (a signature with no readable word), 19 (the first-light hand shots
-framed so the child's bundle reads), and the rest of its list. Its 18, the
-Hour's face (a ladder of pale diamonds by the mouth), is a glitch and is
-being fixed as its own job: see docs/handover/2026-12-06.md.
+Gary's answers (6 December, morning: "fixes- 1 yes 4 update so its current 17
+yes 18 yes 19 yes - questions 1 only the mark 2 a quiet line 3 no just dont
+want anyone trying to copy my idea - push to github"), all built:
+
+- **1, his decision before the deed**: "Write it in my name, then." is said on
+  his knee straight after "The child is owed.", the picture back on him in
+  her price's framing (`WhiteSky._decide`, `decide_before_sign`); then the
+  hold; then "You'll not have him." as he rises (`_move_line` no longer says
+  it after). His take is a quiet line, used as it is. white_sky_test checks
+  it comes before the player signs.
+- **17, a signature with no letter in it** (`NameSign.NAME`): one tall
+  leaning stroke, three falling humps, the line swept back under it. The
+  card as it's held and the page at first light both draw it.
+- **19, his hand at first light**: a probe found the child's bundle lying
+  across his chest with its right end 7 cm off the look from his eye to his
+  hand. The hand is held out in front of him now, lower and further ahead
+  (`LOOK_AT_HAND`, `LOOK_ELBOW`, `LOOK_FOREARM`), the camera a little out
+  from his eye (`LOOK_CAM`), lens 28 (`SIGNED_HAND_LENS`): the bundle is out
+  of the picture. Checked in `white_sky_look first`.
+- **18, the Hour's face: not fixed yet.** The ladder of pale diamonds by the
+  mouth isn't the glass drawing itself out of order: drawing its far sides
+  first, then its near sides, was tried and changed nothing there, and was
+  taken out. Next suspects: the model's own glow map (it has streaks and
+  stepped blocks from the 3D tool), or the mesh there. See the handover.
+  Found on the way, and fixed (Gary's yes on 4 December, review 4's 4): the
+  snow's sheen on the glass (the edge light and the wings' veins) had never
+  been drawn while the Hour stood on the Circle; the tint's copy of its
+  material had the rim of light as its next pass in place of the sheen
+  (`DuelField3D._hour_sheen_on`). Its cold edge light then washed the warm
+  sand out of the lower bulb (the critic's follow-up, 28): in the lower bulb
+  (below `low_y` in the model's own units) the edge is the sand's colour and
+  fainter now (HOUR_SHEEN's `sand_col`, `low_k`).
+- The critic's follow-up (`docs/critic/reviews/2026-12-06b.md`): 1, 4, 17
+  and 19 landed; sign the opening off now with 18 to follow. Its 27 (the
+  script's "damp with the nightmare", against Gary's "only the mark") and 28
+  done the same morning.
+- **4**: `docs/script/v7_prologue.md` is current for the opening (its
+  "Changes, 6 December 2026").
+- Questions: the hero hasn't dreamt Bram's night (only the mark); the
+  ownership paragraph on the opening note stays. In `docs/critic/decisions.md`.
 
 ## The critic's fifth review (4 December, afternoon), and what was fixed straight away
 

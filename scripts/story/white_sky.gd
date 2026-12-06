@@ -5503,8 +5503,9 @@ func _before_summon_clip() -> void:
 	var head := _bram_head()
 	# (15 November, Gary's yes to 18) up off his knee first, with a word for
 	# the hunter across the Circle, "You'll not have him." (_move_line says
-	# it); RISE_WORD later the card goes up and the page is called, and over
-	# that his own: "Write it in my name, then."
+	# it); RISE_WORD later the card goes up and the page is called. (Over
+	# that came "Write it in my name, then." until 6 December: it's said
+	# before the hold now, _decide.)
 	if _kneeling and not rose:
 		_rise_to_play(RISE_WORD)
 	elif is_instance_valid(_bram):
@@ -5735,6 +5736,49 @@ func _price_shot() -> bool:
 	return true
 
 
+## (6 December, Gary's "1 yes" to the critic's sign-off review, 1: "Write it
+## in my name, then." came six seconds after the player had signed, so Bram
+## asked for what had just been done.) It's his decision now, made before the
+## deed: straight after the hooded figure's "The child is owed.", the picture
+## back on him on his knee where her price was said over him (the hunter
+## beyond his shoulder), creeping in, and his line said low (Gary: his take
+## is "a quiet line"); then the bars come off, his hand comes up and the
+## player signs what he's just offered; then "You'll not have him." as he
+## rises with the page (_move_line), and the calling. `decide_before_sign`
+## false: as it was, the tests' before. `decided_before_signing`: the tests'.
+static var decide_before_sign := true
+const DECIDE_BEAT := 0.35   # (the cut back to him, then his word)
+const DECIDE_AFTER := 0.45  # (the hush held on him after it)
+const DECIDE_IN := 0.6      # (how far into her price's creep in it goes, 0..1)
+const DECIDE_PUSH := 5.0
+var decided := false
+var decided_before_signing := false
+
+func _decide() -> void:
+	var f := _dir_f
+	if decided or f == null or not is_instance_valid(f) or _skipping:
+		return
+	decided = true
+	decided_before_signing = sign_begun == 0
+	if price_shot_taken:
+		var cam := BRAM_AT + PRICE_CAM
+		var look := PRICE_LOOK + Vector3(_hunter_at.x * 0.3, 0, 0)
+		var to := (look - cam).normalized()
+		# (her price's own shot from its start, creeping in again as he speaks:
+		# pushed on past where hers ended, he went off the picture's edge and
+		# only the hooded figure was left in it)
+		var near := cam + to * (PRICE_IN * DECIDE_IN)
+		var lens := PRICE_LENS - PRICE_LENS_IN * DECIDE_IN
+		_take([cam, look, PRICE_LENS], 0.0, 3600.0)
+		_home_on([near, look, lens])
+		f.cam_shot(near, look, DECIDE_PUSH, lens)
+	await _wait(DECIDE_BEAT)
+	if not _skipping:
+		await _say(MOVE_LINES[WhiteSkyDuel.PLAY_GATES[-1]])
+	if not _skipping:
+		await _wait(DECIDE_AFTER)
+
+
 ## The child's mark in his coat brought to `energy` over `secs` (its light,
 ## MarkGlow). Returns the light, or null if there's none.
 func _mark_glow_to(energy: float, secs: float) -> OmniLight3D:
@@ -5817,6 +5861,8 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 		# bars off, and his hand comes up.
 		var t1 := _t
 		await _hunter_claims()
+		if decide_before_sign and not _skipping:
+			await _decide()
 		if not _skipping and _dir_f != null and is_instance_valid(_dir_f):
 			_take(ASK_WIDE if wide_view else PLAY_SHOT, 0.0, 3600.0)
 			_film_bars(false, 0.5)
@@ -6155,6 +6201,8 @@ func _move_line(gate: String) -> void:
 	if (not MOVE_LINES.has(gate) and not (move_calls and gate == "attack")) or _skipping:
 		return
 	var lines: Array = [MOVE_LINES[gate]] if MOVE_LINES.has(gate) else []
+	if gate == WhiteSkyDuel.PLAY_GATES[-1] and decided:
+		lines = []   # (6 December: said before the hold now, _decide)
 	if gate == "call" and CALL_LINES.has(call_picked):
 		lines = [CALL_LINES[call_picked]]
 	var first := 0.35   # (the card down first)
@@ -8343,16 +8391,28 @@ const SIGNED_DOWN := 1.3
 const SIGNED_LEAF := 1.5
 const SIGNED_OUT := 2.1
 const SIGNED_HURRY := 0.6
-const SIGNED_HAND_LENS := 36.0
+## (6 December, Gary's "19 yes" to the critic's sign-off review: in every
+## one of the ten stills of his hand at first light the top left third of
+## the picture was the child's bundle at his chest, from inches away, a
+## smooth beige dome with no wool and no child in it.) Measured (6 December,
+## a probe at first light): the bundle lies across his chest, its right end
+## (his right) 0.31 m out and 1.34 m up, and the look from by his eye down to
+## his hand passed 7 cm from it. His hand is held out in front of him now,
+## lower and further ahead (LOOK_AT_HAND, LOOK_ELBOW, the forearm's line with
+## it: LOOK_FOREARM), the camera a little out from his eye (LOOK_CAM), the
+## lens a little longer (SIGNED_HAND_LENS, from 36): the look passes 20 cm
+## clear of the bundle, which falls below the picture's foot, and his hand,
+## the mark, the card and the page fill it with the snow ahead behind them.
+const SIGNED_HAND_LENS := 28.0
 const SIGNED_LEAF_LENS := 36.0
 ## Where his hand is held to be looked at, his elbow's hint and the way his
 ## fingers lie (his own frame from his feet: x to his left, y up, z ahead; m
 ## on a grown man), and where the camera is: by his right eye, a hand's
 ## length out from it.
-const LOOK_AT_HAND := Vector3(-0.2, 1.04, 0.31)
-const LOOK_ELBOW := Vector3(-0.44, 0.95, -0.06)
+const LOOK_AT_HAND := Vector3(-0.40, 0.98, 0.56)
+const LOOK_ELBOW := Vector3(-0.46, 0.92, 0.12)
 const LOOK_FINGERS := Vector3(0.38, 0.06, 0.92)
-const LOOK_CAM := Vector3(-0.42, 1.56, 0.24)
+const LOOK_CAM := Vector3(-0.46, 1.51, 0.30)
 ## (2 December, Gary: "When we see the mark on Bram's hand it's deformed".
 ## Looked at in the stills, the mark was as it's drawn; it was his hand. Its
 ## fingers stood out stiff and spread, as his standing clip has them; it was
@@ -8368,7 +8428,7 @@ const LOOK_CAM := Vector3(-0.42, 1.56, 0.24)
 ## the roll's axis.
 static var old_look := false
 const LOOK_ROLL := 110.0
-const LOOK_FOREARM := Vector3(0.5, 0.22, 0.84)
+const LOOK_FOREARM := Vector3(0.14, 0.14, 0.98)
 const LOOK_CURL := 1.0
 ## The page, from where he stands: to his right and ahead of him (m). A
 ## step on from his feet: by his boot it was under the foot of the walk's

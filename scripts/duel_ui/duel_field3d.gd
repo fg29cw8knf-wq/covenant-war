@@ -1011,17 +1011,28 @@ uniform float edge_k = 0.0;
 uniform vec4 wing_col : source_color = vec4(0.7, 0.84, 1.0, 1.0);
 uniform float wing_k = 0.0;
 uniform sampler2D veins : source_color, filter_linear_mipmap;
+// (6 December, the critic's 28: once this pass was drawn at all, its cold
+// edge light washed the warm sand out of the lower bulb, seen from above an
+// empty snow globe. In the lower bulb its edge is the sand's colour, and
+// fainter: low_y, the waist's height in the model's own units, the change
+// made over low_band)
+uniform vec4 sand_col : source_color = vec4(1.0, 0.82, 0.52, 1.0);
+uniform float low_y = 0.36;
+uniform float low_band = 0.08;
+uniform float low_k = 0.4;
 varying float wing;
+varying float low;
 void vertex() {
 	// (the model's alpha: 0.6 on the body, 1.0 on the wings)
 	wing = clamp((COLOR.a - 0.6) / 0.4, 0.0, 1.0);
+	low = 1.0 - smoothstep(low_y - low_band, low_y + low_band, VERTEX.y);
 }
 void fragment() {
 	float f = 1.0 - abs(dot(NORMAL, VIEW));
-	float edge = pow(f, 3.0) * edge_k * (1.0 - wing * 0.6);
+	float edge = pow(f, 3.0) * edge_k * (1.0 - wing * 0.6) * mix(1.0, low_k, low * (1.0 - wing));
 	float v = dot(texture(veins, UV).rgb, vec3(0.333));
 	float w = wing * wing_k * (0.12 + 0.9 * smoothstep(0.4, 0.85, v));
-	ALBEDO = edge_col.rgb * edge + wing_col.rgb * w;
+	ALBEDO = mix(edge_col.rgb, sand_col.rgb, low * (1.0 - wing)) * edge + wing_col.rgb * w;
 }
 """
 const HOUR_EDGE_SNOW := 0.9
@@ -1077,8 +1088,31 @@ func _hour_glass(inst: Node3D, snow := false) -> void:
 			if m2.emission_texture != null:
 				_hour_sheen.set_shader_parameter("veins", m2.emission_texture)
 			m2.next_pass = _hour_sheen
+			m2.set_meta("_hour_snow", snow)
 	if snow:
 		_hour_bulb(inst)
+
+
+## (6 December, looking into the critic's sign-off review's 18, the ladder by
+## the Hour's mouth) The snow's sheen (HOUR_SHEEN: the edge light on the
+## glass and the wings' veins, review 4's 4, Gary's yes on 4 December) was
+## never drawn while the Hour stood on the Circle: the tint's own copy of its
+## material (_tint_model, every frame, the Hour always glowing) had its next
+## pass set to the rim of light, in place of the sheen. In the snow the copy's
+## next pass is a copy of the sheen now, and the rim after that.
+## (Drawing the glass far sides first was tried for the ladder the same
+## morning: it made no difference to it, and was taken out.)
+## `hour_sheen_kept` false: as it was (the tests' before).
+static var hour_sheen_kept := true
+
+func _hour_sheen_on(ov: BaseMaterial3D) -> void:
+	var sheen: ShaderMaterial = ov.get_meta("_hour_sheen") if ov.has_meta("_hour_sheen") else null
+	var rim: Material = ov.next_pass if ov.next_pass != sheen and ov.next_pass != _hour_sheen else null
+	if sheen == null:
+		sheen = _hour_sheen.duplicate() as ShaderMaterial
+		ov.set_meta("_hour_sheen", sheen)
+	sheen.next_pass = rim
+	ov.next_pass = sheen
 
 
 ## The sand's light in the lower bulb, and its soft shadow (in the snow).
@@ -1589,6 +1623,8 @@ func _tint_model(s: Slot, m: Color) -> void:
 				ov.next_pass = s.rim_mat
 			elif ov.next_pass != null and ov.next_pass == s.rim_mat:
 				ov.next_pass = null
+			if hour_sheen_kept and base.get_meta("_hour_snow", false):
+				_hour_sheen_on(ov)
 
 
 static var _rim_sh: Shader
