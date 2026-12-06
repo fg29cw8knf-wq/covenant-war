@@ -18,6 +18,38 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## The sign-off review of the opening (6 December), and what was fixed straight away
+
+Gary, 5 December, 23:54: "have the critics go through the prologue up to
+player waking up in the bed ... one last real in depth time before i sign
+off on that bit". The playtest bot played the opening, the White Sky, the
+waking and the skip (`/tmp/playtest/prologue_final`, all passed); 164 stills
+of the whole White Sky were drawn in the Mac's look, with frames of the
+opening movie; the critic's review is `docs/critic/reviews/2026-12-06.md`.
+Its catches in work Gary had already said yes to, fixed without asking:
+
+- **A fallen card at the camera's feet** (its 8): in the look up at the
+  hunter on the rim, a card that had come down a step from the camera lay
+  across the foot of the picture as a slab of green light. A probe found two
+  standing 1.6 m from it through that whole shot, and one 1.0 m from it at
+  the duel's lead-in. Fallen cards and their pools now fade out as the
+  camera comes within 2.6 m (gone by 1.7), and back as it leaves
+  (`WhiteSky._clear_lens`, `LENS_CLEAR`).
+- **Square teeth at the edge of the snow on Bram** (its 3; his shoulder in
+  the close of him with the child, and blocks in his hair at first light):
+  the snow's big patches came from a noise over his texture's map, which is
+  cut into pieces, so the edge jumped at every seam. The patches are
+  measured on him at rest now, baked into how much he faces the sky
+  (`ShardSet.SNOW_PATCH_K`, `_snow_patch`); the map's noise is only the fine
+  grain, at a third of its weight. Checked in `white_sky_look`'s `close`.
+
+Waiting on Gary: its fix-before-sign-off 1 (Bram's "Write it in my name,
+then." before the hold, not after), 4 (the master script brought up to date),
+17 (a signature with no readable word), 19 (the first-light hand shots
+framed so the child's bundle reads), and the rest of its list. Its 18, the
+Hour's face (a ladder of pale diamonds by the mouth), is a glitch and is
+being fixed as its own job: see docs/handover/2026-12-06.md.
+
 ## The critic's fifth review (4 December, afternoon), and what was fixed straight away
 
 `docs/critic/reviews/2026-12-04b.md`, on `/tmp/playtest/all4` (all 23 parts

@@ -531,10 +531,13 @@ void fragment() {
 	if (snow_k > 0.001) {
 		vec3 nw = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 		// fine and soft-edged: seen from a hand's breadth when he lifts the child
-		float grain = n2(UV * 110.0) * 0.45 + n2(UV * 330.0) * 0.33 + n2(UV * 900.0) * 0.22;
+		// (6 December: the big patches are in COLOR.a now, measured on him,
+		// not on his texture's map, whose seams cut them into square teeth:
+		// ShardSet.SNOW_PATCH_K. The map's noise is the fine grain alone.)
+		float grain = n2(UV * 330.0) * 0.6 + n2(UV * 900.0) * 0.4;
 		// where he faces the sky as he stands (COLOR.a); further down his
 		// shoulders as it lies deeper
-		float up = COLOR.a + (grain - 0.5) * 0.5;
+		float up = COLOR.a + (grain - 0.5) * 0.16;
 		float lie = smoothstep(0.92 - 0.55 * snow_k, 1.22 - 0.55 * snow_k, up);
 		// and a dusting driven onto the side the wind comes from
 		float onto = clamp(dot(nw, -normalize(wind_dir)), 0.0, 1.0);
@@ -742,6 +745,30 @@ static func weather(model: Node3D, cloak := false) -> ShaderMaterial:
 ## How much further a cloak streams than a coat's skirt (WEATHER's reach_k).
 const CLOAK_REACH := 3.4
 
+## (6 December, the critic's sign-off pass: in the close of him with the
+## child, the snow on his shoulder ended in square teeth.) The snow's big
+## patches came from a noise over his texture's map (WEATHER's grain, at
+## UV x 110), and his coat's map is cut into pieces: where two pieces meet
+## on the cloth the noise jumps, and the snow's edge with it, in straight
+## steps. The patches are measured on him at rest now, in metres (the same
+## point on both sides of a seam has the same value), and laid into how
+## much he faces the sky; the map's noise is kept only for the fine grain,
+## and at a third of its old weight. SNOW_PATCH_K: how far it moves the edge.
+const SNOW_PATCH_K := 0.22
+static var _patch_noise: FastNoiseLite
+
+static func _snow_patch() -> FastNoiseLite:
+	if _patch_noise == null:
+		_patch_noise = FastNoiseLite.new()
+		_patch_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		_patch_noise.seed = 2006
+		_patch_noise.frequency = 11.0   # (patches a hand's breadth across, as the old ones were on his shoulder)
+		_patch_noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+		_patch_noise.fractal_octaves = 3
+		_patch_noise.fractal_lacunarity = 2.6
+		_patch_noise.fractal_gain = 0.45
+	return _patch_noise
+
 static func _weather_mesh(mi: MeshInstance3D, sk: Skeleton3D, cloak := false) -> ArrayMesh:
 	var src := mi.mesh as ArrayMesh
 	if src == null:
@@ -836,6 +863,10 @@ static func _weather_mesh(mi: MeshInstance3D, sk: Skeleton3D, cloak := false) ->
 			sky = maxf(sky, bent)
 		if top >= 0 and top < of_head.size() and of_head[top] == 1:
 			sky *= 0.72
+		# (6 December) the snow's patches, from where the point is on him
+		# at rest rather than from his texture's map (SNOW_PATCH: WEATHER)
+		if sky > 0.0:
+			sky = clampf(sky + _snow_patch().get_noise_3dv(p) * SNOW_PATCH_K, 0.0, 1.0)
 		cols[i] = Color(skirt, hair, atan2(p.x, p.z) / TAU + 0.5, sky)
 	arr[Mesh.ARRAY_COLOR] = cols
 	var out := ArrayMesh.new()

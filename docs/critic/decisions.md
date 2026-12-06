@@ -176,7 +176,9 @@ game and the script, and the line here can go.
   2026, "2 no").
 - The snow settling with the music as it fades (2 Dec 2026, not taken).
 - The signed page kept in a chest twenty years on (1 Dec 2026, not taken).
-- Snow on Bram's coat; a cutaway of Tilly (2 Nov 2026, not taken).
+- A cutaway of Tilly (2 Nov 2026, not taken). (Snow on Bram's coat was
+  turned down the same day, but Gary said yes to snow settling on his
+  shoulders on 14 November: it's in the game.)
 
 ## Waiting on Gary
 

@@ -13454,6 +13454,29 @@ func _card_lands(c: MeshInstance3D, col: Color) -> void:
 				(n as Node).queue_free()
 
 
+## (6 December, the stills of the critic's sign-off pass) a card that had
+## fallen and stood in the snow a step from the camera lay across the foot of
+## the picture as a slab of green light, under the hunter's first sight on
+## the rim (the cards fall round him, and the camera stands behind him: in
+## one run two stood 1.6 m from it through the whole look up at the rim, and
+## one 1.0 m from it as the duel's lead-in began). Each fallen card and its
+## pool fade out as the camera comes within LENS_CLEAR (from the far
+## distance, clear, to the near, gone), and back as it leaves: no pop.
+const LENS_CLEAR := Vector2(2.6, 1.7)
+
+func _clear_lens() -> void:
+	if _landed.is_empty() or not is_instance_valid(_cam) or not _cam.is_inside_tree():
+		return
+	var at := _cam.global_position
+	for pr: Array in _landed:
+		for n in pr:
+			if is_instance_valid(n) and n is GeometryInstance3D and (n as Node3D).is_inside_tree():
+				var d := (n as Node3D).global_position.distance_to(at)
+				var k := 1.0 - smoothstep(LENS_CLEAR.y, LENS_CLEAR.x, d)
+				if absf((n as GeometryInstance3D).transparency - k) > 0.004:
+					(n as GeometryInstance3D).transparency = k
+
+
 ## A pool of a card's light for the snow: a quad in the POOL shader, one
 ## material a colour (6 November: drawn round in its own shader: the
 ## soft-dot texture left the whole square faintly lit on the Compatibility
@@ -13700,6 +13723,7 @@ func _apply_cam() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_clear_lens()
 	if _cam_shake > 0.0:
 		_cam_shake = maxf(0.0, _cam_shake - _cam_shake * CAM_SHAKE_DIE * delta - 0.0005)
 	if _ring != null:
