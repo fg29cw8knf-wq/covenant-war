@@ -65,6 +65,8 @@ var _called := false
 var _filmed := false
 var _skip := false
 var _hold_hint := 0.0
+var _hint_with_line := 0.0
+var _hint_under_line := 0.0
 var _duel_only := false
 var _max := 0.0
 var _skip_at := 8.0
@@ -301,6 +303,7 @@ func _run() -> void:
 		if not _late and _stood_t - _prompt_t > 6.0:
 			print("white_sky_test: FAIL: the pick-up took %.1f s from the prompt" % (_stood_t - _prompt_t))
 			ok = false
+	print("white_sky_test: the walk hint and a line up together %.1f s, overlapping %.1f s" % [_hint_with_line, _hint_under_line])
 	print("white_sky_test: %s (filmed %s, summon called %s, %d stills, %.1f s of game time)" % [
 		"PASS" if ok else "FAIL", str(_filmed), str(_called), _shots, _t])
 	if _body != null:
@@ -357,6 +360,7 @@ func _process(delta: float) -> void:
 		_max = 0.0
 		await _still("max")
 		print("white_sky_test: stopped at %.1f s (max)" % _t)
+		print("white_sky_test: the walk hint and a line up together %.1f s, overlapping %.1f s" % [_hint_with_line, _hint_under_line])
 		# (2 December: a short run for the walk in alone says how near the hooded figure he got)
 		print("white_sky_test: walked at the hooded figure %s: the nearest he got %.2f m while it stood (it goes at %.1f; it went for him coming near %s; his slowest walking at it %.2f m/s); glimpsed %s; %.1f m from the crater" % [
 			str(_figure_tried), _figure_least, WhiteSky.FIGURE_GONE_AT, str(m.figure_fled), _figure_slowest, str(m.glimpse_seen), m._crater_dist()])
@@ -435,6 +439,14 @@ func _process(delta: float) -> void:
 		Input.action_release("move_up")
 	# the lines: read for a moment, then tap
 	var ov := m._ov
+	# (6 December, the critic's 10: the walk hint never under the line)
+	if ov != null and m._hint != null and m._hint.modulate.a > 0.3 and ov._line.modulate.a > 0.3 \
+			and ov._line.text != "" and m._hint.text != "":
+		var hr: Rect2 = m._hint.get_global_rect()
+		var lr: Rect2 = ov._line.get_global_rect()
+		_hint_with_line += delta
+		if hr.intersects(lr):
+			_hint_under_line += delta
 	# (1 December: "listen" leaves Morrowen's first line to be heard out, not
 	# tapped past: thirteen seconds of it, the walk going on under it. With
 	# "hurry" that's the man who walks from the first second and listens: the
@@ -452,6 +464,10 @@ func _process(delta: float) -> void:
 		if _hold_hint > 1.0:
 			m._tapped = true
 			_hold_hint = 0.0
+			# (6 December, the critic's 15: the pick-up, frame by frame, to see
+			# it isn't from straight above)
+			for pair in [["lift_a", 0.6], ["lift_b", 1.3], ["lift_c", 2.0], ["lift_d", 2.7], ["lift_e", 3.4]]:
+				_once(String(pair[0]), float(pair[1]))
 	if m._move_line_on and not _line_was:
 		_move_lines += 1
 	_line_was = m._move_line_on
@@ -764,6 +780,8 @@ func _third_pass(skipped: bool) -> bool:
 		fails.append("the held mark is at (%.2f, %.2f), where the title or a caption goes" % [_seal_at.x, _seal_at.y])
 	if not m.title_shown:
 		fails.append("the title wasn't shown")
+	if _hint_under_line > 0.3:
+		fails.append("the walk hint sat on Morrowen's line for %.1f s" % _hint_under_line)
 	elif TitleScreen.has_art() and not m.title_backdrop:
 		fails.append("the title came up without the title screen's painting behind it")
 	if not skipped:
@@ -1034,6 +1052,7 @@ func _third_pass(skipped: bool) -> bool:
 		for key: String in WhiteSky.BEAT_LINES:
 			seen.append("%s %s" % [key, ("at %.1f s" % float(_beat_seen[key])) if _beat_seen.has(key) else "never"])
 		print("white_sky_test: his lines at the duel's beats: said %s; seen: %s; a prompt up under one %s" % [str(m.beat_lines_said), ", ".join(seen), str(_beat_under_prompt)])
+		print("white_sky_test: \"Get back from him.\" over him %s, the Warg seen past the loom %s" % [str(m.charge_on_him), str(m.charge_saw_warg)])
 		# (3 December, the critic's 1 and 3) her price over him on his knee,
 		# and the blow's wide
 		print("white_sky_test: the price over him on his knee %s; the blow seen wide %s" % [str(m.price_shot_taken), str(m.blow_wide_taken)])
@@ -1041,6 +1060,10 @@ func _third_pass(skipped: bool) -> bool:
 			fails.append("Morrowen's price wasn't said over him on his knee")
 		if WhiteSky.blow_wide and m.page_blown and not m.blow_wide_taken:
 			fails.append("the Last Page's blow wasn't seen from the wide")
+		if m.cards_burned and not m.fin_hunter_framed:
+			fails.append("the hooded figure's end wasn't filmed close")
+		if WhiteSky.charge_sees_warg and m.charge_on_him and not m.charge_saw_warg:
+			fails.append("\"Get back from him.\" was filmed with the Warg hidden behind the loom")
 		if m.beat_lines_said != WhiteSky.BEAT_LINES.keys() or _beat_seen.size() != WhiteSky.BEAT_LINES.size():
 			fails.append("his lines at the duel's beats: said %s, seen %s" % [str(m.beat_lines_said), str(_beat_seen.keys())])
 		if _beat_under_prompt:

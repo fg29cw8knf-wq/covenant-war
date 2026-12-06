@@ -17,8 +17,10 @@ extends Control
 ## for each kind of device. The phone's is the script's own.
 const OBJECTIVES := {
 	# Master Script v7 (24 October): the attic on a frosty morning
-	"basin": ["Walk to the washbasin.", {"phone": "(Tap the floor, or drag, to walk.)",
-		"tablet": "(Tap the floor, or drag, to walk.)", "computer": "(W A S D or the arrow keys to walk, or click the floor.)",
+	# (6 December, the critic's sign-off review, 12: the same order of words as
+	# the snow's "(Drag anywhere, or tap the snow, to walk.)" a minute before)
+	"basin": ["Walk to the washbasin.", {"phone": "(Drag anywhere, or tap the floor, to walk.)",
+		"tablet": "(Drag anywhere, or tap the floor, to walk.)", "computer": "(W A S D or the arrow keys to walk, or click the floor.)",
 		"controller": "(Left stick to walk.)"}],
 	"mirror": ["Look in the mirror.", {"phone": "(Tap the mirror.)", "tablet": "(Tap the mirror.)",
 		"computer": "(Press E, or click the mirror.)", "controller": "(Press A.)"}],

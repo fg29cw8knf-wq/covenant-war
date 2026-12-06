@@ -1115,6 +1115,70 @@ func _hour_sheen_on(ov: BaseMaterial3D) -> void:
 	ov.next_pass = sheen
 
 
+## (6 December, Gary's "18 yes": the critic's sign-off review, the ladder of
+## pale diamonds by the mouth in the face's close-up, "Buy me some time.")
+## Found with tests/hour_face_peek: the face is the upper bulb's own front,
+## and drawn solid it's clean. The ladder, and the strand that seemed to
+## cross the mouth, were the inside of the glass seen through it: the bulb's
+## far wall and the hollow behind the mouth, through a see-through surface
+## that writes no depth (its alpha never reaches the 0.99 its pre-pass
+## needs), so every layer behind the face was drawn over it. Switching off
+## its sheen, its glow map, its normal map, its colour map or its wing mask
+## changed nothing; drawing it in order (far sides first) changed nothing.
+## For the close-up (WhiteSky._hour_face calls hour_face_clean) the upper
+## bulb's front first writes its depth and nothing else (HOUR_DEPTH, a pass
+## laid over the model at render_priority -1, below the waist and on the
+## wings nothing), so what lies behind the face isn't drawn over it: the
+## face reads as the glass's own face, still see-through. The sand in the
+## lower bulb and the wings are left as they are. Off again after the shot.
+const HOUR_DEPTH := """
+shader_type spatial;
+render_mode unshaded, cull_back, depth_draw_always, blend_mix, shadows_disabled, fog_disabled;
+uniform float waist_y = 0.42;
+varying float my;
+varying float wing;
+void vertex() {
+	my = VERTEX.y;
+	wing = clamp((COLOR.a - 0.6) / 0.4, 0.0, 1.0);
+}
+void fragment() {
+	if (my < waist_y || wing > 0.5) {
+		discard;
+	}
+	ALBEDO = vec3(0.0);
+	ALPHA = 0.0;
+}
+"""
+static var _hour_depth: ShaderMaterial
+## (the tests: it's on)
+var hour_face_cleaned := false
+
+func hour_face_clean(on: bool) -> void:
+	if on and _hour_depth == null:
+		var sh := Shader.new()
+		sh.code = HOUR_DEPTH
+		_hour_depth = ShaderMaterial.new()
+		_hour_depth.shader = sh
+		_hour_depth.render_priority = -1
+	hour_face_cleaned = false
+	for side in slots:
+		for k in slots[side].size():
+			var s = slots[side][k]
+			if s == null or String(s.card_id) != "unspent_hour" or s.model == null or not is_instance_valid(s.model):
+				continue
+			for mi in (s.model as Node).find_children("*", "MeshInstance3D", true, false):
+				var m := mi as MeshInstance3D
+				var snowy := false
+				for i in m.mesh.get_surface_count() if m.mesh != null else 0:
+					var b = m.get_meta("_base_%d" % i) if m.has_meta("_base_%d" % i) else m.mesh.surface_get_material(i)
+					if b is Material and (b as Material).get_meta("_hour_snow", false):
+						snowy = true
+				if not snowy:
+					continue
+				m.material_overlay = _hour_depth if on else null
+				hour_face_cleaned = hour_face_cleaned or on
+
+
 ## The sand's light in the lower bulb, and its soft shadow (in the snow).
 func _hour_bulb(inst: Node3D) -> void:
 	var sks := inst.find_children("*", "Skeleton3D", true, false)

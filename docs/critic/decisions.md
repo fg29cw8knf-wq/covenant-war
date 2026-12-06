@@ -177,12 +177,25 @@ game and the script, and the line here can go.
   - The signature has no letter in it: one tall leaning stroke, three falling
     humps, the line swept back under it.
   - His hand at first light is framed without the child's bundle; the
-    Hour's face close is to be cleaned (18, still being fixed); the master
-    script is kept current for the opening.
+    Hour's face close is clean (18, fixed 6 December); the master script is
+    kept current for the opening.
   - The hero has not dreamt Bram's night: he wakes because of the mark alone.
   - The ownership paragraph on the opening note stays (Gary: no legal
     reason, he just doesn't want anyone copying his idea). Don't offer to
     move or cut it again.
+  - (6 Dec 2026, 10:51, "update with anything the critics suggested that isnt
+    done yet") every open suggestion of the sign-off review and its
+    follow-up is built, except 13 (the ownership paragraph, above), 14 (a
+    line in his own opening film, his to re-cut) and 7 (the waking as it is):
+    the bowl's light let down for the look from the rim; one soft glow, not
+    a stack of lights; black glass for the bowl's floor; the camera low
+    through the pick-up; four pairs of amber eyes, blinking open; the walk
+    hint clear of the line; Orlanthe's pages as light; the hooded figure's
+    end rim-lit, black, sinking; an infant's reach for the small hand; the
+    unplayable cards lower and darker; no ball of light in the mist at the
+    end; the camera further out for "Get back from him."; dawn's light
+    behind his hand at first light; the attic's bars on until the walk is
+    his; the phone's walking words in the snow's order.
 
 ## Turned down (don't offer again)
 
@@ -199,5 +212,7 @@ game and the script, and the line here can go.
 ## Waiting on Gary
 
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
-- The attic waking's length (8.7 s before he starts to get up).
+- The attic waking's length (8.7 s before he starts to get up); the
+  sign-off review's 7 says keep it.
+- The sign-off review's 14: a line in his own opening film (his to re-cut).
 - The hooded figure's god's name; whether Solmaris knows.

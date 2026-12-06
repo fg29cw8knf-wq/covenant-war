@@ -179,7 +179,8 @@ each beat is quicker and harder. From the child in his coat to the hunter seen
 in the lightning is about half what it was (11 s to 6 s), and from there to the
 duel's first move about two thirds (33 s to 22 s). The camera snaps in on its
 hood as the lightning shows it, pushes in on Bram's back as he answers it, the
-pack's eyes snap open along the rim one after another, and the Circle closes
+pack's eyes snap open along the rim one after another (four pairs, narrow and
+a dull amber, each opening as a blink does: 6 December, the critic's 9), and the Circle closes
 with a flash and the duel's opening sting. The flashes of the fight are less
 slowed; the caption is up long enough to read.)_
 
@@ -390,11 +391,14 @@ still standing turns to glass and bursts as it passes. **(30 November, Gary: "Th
 dotted around during the battle look weird. Remove them": there are no eyes in
 the dark round the duel any more, so none go out here.)**)_
 
-_(Close on the hunter as the light reaches it. Its fan of white cards is torn out
+_(Close on the hunter as the light reaches it, from well round to its side so
+its hood is seen beside its raised cards; the light comes from behind it, a
+cold white edge along it and the cloth still black (6 December, the critic's
+21). Its fan of white cards is torn out
 of its hand and burns. It's driven back a step, its back bowed away from the
 light, its robe blown out behind it and its empty hood turned aside; and it
 burns away from the hem up, a thin line of fire climbing the cloth as paper
-burns, the robe empty above it, ash and embers streaming off on the wind, the
+burns, what's left sinking towards the snow as the fire climbs (6 December), the robe empty above it, ash and embers streaming off on the wind, the
 hood last of all. A last flare where the hood was; the ash blows away.
 **(changed 30 November, Gary: "Shadow hunters form looks weird before he
 disappears": it threw a bare arm straight up over its hood and held it there,
@@ -474,7 +478,8 @@ air at a time where the night had seven or eight.)_
 _(Over the lip, one of them, high ahead of him among the others, comes drifting
 down to them, turning over as it comes, its ribbon of light behind it: gold, a
 painting on its face. The picture comes in over his shoulder as it nears. A
-small hand comes up out of his coat by his shoulder like a shoot, open, its back
+small hand comes up out of his coat just over his collar (an infant's reach:
+6 December, the critic's 22) like a shoot, open, its back
 to us. The card comes down beyond it and settles against its palm; the fingers close
 together onto the card and the thumb goes round behind it. It stands up over the
 small hand, brighter for a moment as it's taken. The child's tune. Then, from
@@ -603,7 +608,9 @@ debt...", is spoken over the sky of the Shardlands at the start of P0 now, not
 over the attic.)_
 
 **[OBJECTIVE]** Walk to the washbasin. [GAME] (W A S D or the arrow keys to walk, or
-click the floor.) / (Tap the floor, or drag, to walk.) / (Left stick to walk.)
+click the floor.) / (Drag anywhere, or tap the floor, to walk.) / (Left stick to walk.)
+_(The film's bars from the memory stay on through the waking and lift as this
+comes up: bars mean "watch", none "your move". 6 December, the critic's 11 and 12.)_
 
 _(The protagonist steps up to the mirror and presses E/X to inspect their reflection.)_
 [GAME] (Press E / X / tap the mirror.)
@@ -2130,3 +2137,40 @@ the mark 2 a quiet line 3 no just dont want anyone trying to copy my idea"):
   camera comes up to them (one lay across the foot of the look up at the rim as
   a slab of green light), and the snow on Bram's shoulders and hair without the
   square teeth at its edge.
+
+### The rest of the critics' suggestions, the same day
+
+Gary, 10:51: "update with anything the critics suggested that isnt done yet".
+Built from the sign-off review and its follow-up, all but 13 (the note's
+ownership paragraph stays, his answer), 14 (a line in his own film) and 7 (the
+waking kept as it is, nothing to build):
+
+- **18, the Hour's face**: clean in its close-up. The ladder was the inside of
+  the glass seen through the face; for the close-up only, nothing behind the
+  face is drawn over it.
+- **5 and 6, the bowl**: the child's light let down to a soft pool for the
+  look from the rim (the bundle reads as Morrowen names it), up again on the
+  walk down; one soft glow with a few motes, not a stack of white balls; the
+  floor smoother, darker, glossier black glass.
+- **15, the pick-up**: the camera low at his side through the lift, rising
+  with him as he stands (it was overhead while he was bent double).
+- **9, the rim's eyes**: four pairs, narrow, amber, blinking open.
+- **10, the walk hint** sits clear above Morrowen's subtitle.
+- **20, Orlanthe's pages**: light, not paper: the leaf a soft warm glow
+  added to the night, the writing gold.
+- **21, the hooded figure's end**: from its side, the hood beside its cards; a
+  cold white light from behind, the cloth black, no gold wash; sinking as it
+  burns.
+- **22, the small hand**: an infant's reach, just over his collar.
+- **24, the cards that can't be played**: lower and darker in his hand.
+- **25, the light round him at the end**: no ball of light in the mist; it
+  falls on him and the snow round his feet.
+- **26, "Get back from him."**: the camera a step further out, more of the
+  Circle in it. The Warg comes at the loom from straight beyond it, so it's
+  hidden behind it: seeing it needs it to come round the loom (asked).
+- **30, first light**: the bowl's glass behind his hand catching the dawn.
+- **11 and 12, the attic**: the bars on until the walk is his; the phone's
+  walking words in the snow's order.
+- 23 (the coat's snow) checked after the shoulder fix; 16 and 29, the
+  checking stills, drawn.
+

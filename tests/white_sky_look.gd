@@ -140,7 +140,7 @@ func _tear() -> void:
 
 
 func _run() -> void:
-	var names: Array = Array(OS.get_cmdline_user_args()).slice(1).filter(func(a): return ALL.has(String(a)) or String(a) == "hand" or String(a) == "first" or String(a) == "mark" or String(a) == "drift")
+	var names: Array = Array(OS.get_cmdline_user_args()).slice(1).filter(func(a): return ALL.has(String(a)) or String(a) == "hand" or String(a) == "first" or String(a) == "mark" or String(a) == "drift" or String(a) == "pages")
 	if names.is_empty():
 		names = ALL.duplicate()
 	await get_tree().process_frame
@@ -301,8 +301,15 @@ func _run() -> void:
 			(m._bram as Figure3D).snap_face(kd)
 		m._child_beacon(true)
 		m._shaft_k = 0.0
-		_at(bottom - kd * 1.9 + kd.cross(Vector3.UP) * 1.45 + Vector3(0, 1.15, 0), m._baby.position + Vector3(0, 0.2, 0), 40.0)
+		_at(WhiteSky.lift_cam(bottom, kd), m._baby.position + Vector3(0, 0.2, 0), 40.0)
 		await _shot("bowl", 14)
+		# (`bowlwhy`: the same, with one thing at a time taken away, to find
+		# what lights the pale sheet on its floor)
+		if "bowlwhy" in OS.get_cmdline_user_args():
+			for gr in [0.2, 0.12]:
+				m._ground_mat.set_shader_parameter("glass_rough", gr)
+				await _shot("bowl_rough%02d" % int(gr * 100), 10)
+			m._ground_mat.set_shader_parameter("glass_rough", 0.05)
 	if names.has("held"):
 		# the hush before the hunter: wide and low behind him in the bowl
 		var kd2 := m._kneel_dir(Vector3.FORWARD)
@@ -318,6 +325,26 @@ func _run() -> void:
 		w0.y = maxf(w0.y, WhiteSky.height(w0.x, w0.z) + 0.4)
 		_at(w0, bottom2 + kd2 * 1.4 + Vector3(0, 1.9, 0), 46.0)
 		await _shot("held", 14)
+	if names.has("pages"):
+		# (6 December) Orlanthe's pages close against the torn night: as
+		# they were (`PageSwirl.pages_glow` false) and as they are
+		_tear()
+		var at := c + Vector3(0.0, 0.0, 8.0)
+		at.y = WhiteSky.height(at.x, at.z)
+		for glow_on in [false, true]:
+			WhiteSky.PageSwirl.pages_glow = glow_on
+			var ps := WhiteSky.PageSwirl.new()
+			ps.mode = "fall"
+			ps.centre = at + Vector3(0, 0, -3.0)
+			ps.radius = 2.2
+			ps.top = 5.0
+			ps.n = 24
+			ps.col = WhiteSky.PAGE_PAPER
+			m._set.add_child(ps)
+			_at(at + Vector3(0, 1.7, 0), at + Vector3(0, 3.2, -6.0), 50.0)
+			await _shot("pages_glow" if glow_on else "pages_before", 12)
+			ps.queue_free()
+		WhiteSky.PageSwirl.pages_glow = true
 	if names.has("flash") or names.has("eyes"):
 		var kd3 := m._kneel_dir(Vector3.FORWARD)
 		var bottom3 := m._kneel_spot(kd3)

@@ -18,6 +18,88 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## The rest of the critics' suggestions for the opening (6 December, late morning)
+
+Gary, 10:51: "update with anything the critics suggested that isnt done yet".
+Everything open in `docs/critic/reviews/2026-12-06.md` and `2026-12-06b.md`,
+except 13 (the note's ownership paragraph stays: Gary), 14 (a line in his own
+opening film, his to re-cut) and 7 (the attic waking kept as it is). Each has
+a static switch, so the before can be drawn beside the after.
+
+- **5, the child seen from the rim**: the child's light (shaft and motes) is
+  let down to `BEACON_LOOK` for the look down from the rim
+  (`beacon_low_for_look`, `_beacon_k`), up again over the walk down.
+- **6, the bowl as black glass, one light**: three things. The child's motes
+  were drawn half a metre across: without `billboard_keep_scale` a
+  particle's scale is lost in the billboarding, so its 2.5 to 6% scale did
+  nothing. They keep their scale now, 5 to 11 cm (`BEACON_MOTE_SCALE`).
+  The breath, the impact sparks and some others are drawn at their quads'
+  sizes the same way and were left, as Gary has seen them. The snow kicked
+  up at his feet is no longer kicked on the glass (it was lit by the child's
+  light as soft white balls). The bowl's floor: the glass's edge was broken
+  by the fine grain, which salted its walls with flecks (the "gravel"); it's
+  a slow wavy edge now (`ShardSet.GROUND`'s `glass_wavy`, `glass_out`,
+  `glass_in`), flat and darker (`glass_flat`, `glass_grain`). The pale sheet
+  with a straight edge was the moon's shine on the glass, cut by the rim's
+  shadow (found in `white_sky_look bowl bowlwhy`, which takes things away
+  one at a time); polished to 0.05 (`glass_rough`) the shine is a small
+  point and the floor dark round it.
+- **15, the pick-up**: from low at his right side, a little behind
+  (`WhiteSky.lift_cam`, `LIFT_CAM`, `lift_side`); the camera stays there
+  through the lift, its eye going up with the bundle to his chest
+  (`LIFT_LOOK_UP`, so he isn't cut off at the shoulders as he stands), and
+  rises to the held shot only as he stands (`lift_low`).
+- **9, the rim's eyes**: four pairs, narrow, a dull amber, each opening as a
+  blink does (`RIM_EYES`, `RIM_EYES_COL`, `RIM_EYES_SQUINT`, `_eye_pair`'s
+  `wake`).
+- **10, the walk hint** rises clear of Morrowen's line and name while both
+  are up (`_hint_clear_of_line`); white_sky_test measures any overlap.
+- **11 and 12, the attic**: the memory's bars stay on through the waking and
+  lift as the walk is given (`AshfordP1.bars_till_walk`); the phone's words
+  are "(Drag anywhere, or tap the floor, to walk.)".
+- **20, Orlanthe's pages**: added light, not blended paper (PageSwirl's
+  shader). Added over the dark sky that alone looked all but the same, so
+  the leaf is warmer and brighter in its middle and fades out well before
+  its edges (`PageSwirl.pages_glow`, the shader's `light_k`): a glow with
+  gold writing in it. `white_sky_look pages` draws them close, before and
+  after.
+- **21, the hooded figure's end**: its cards are held 0.8 m in front of its
+  face, at its face's height, so from in front (low or high) they always
+  covered the hood; its close is from well round to its side now, 66 degrees
+  off its front (`FIN_ON_HUNTER`), where the hood shows beside the fan.
+  The gold all over its robe was its five cards' own warm light as they
+  caught: a quarter as strong now, reaching only round them
+  (`Hunter.card_light_k`, `FIN_CARD_LIGHT`). A cold white light from behind
+  it on each side, none of it in the mist (`FIN_RIM`, `FIN_RIM_BACK`,
+  `FIN_RIM_SIDE`). It sinks as it burns (`FIN_SINK`); the burning's line is
+  in the world, so it's moved down with it (sunk without it, the line
+  climbed twice as fast and it was all but gone half way through).
+- **22, the small hand**: an infant's reach, just over his collar (`TINY_AT`).
+- **24, the cards that can't be played**: lower and darker in his hand
+  (`HAND_UNLIT_UP`, `HAND_UNLIT`).
+- **25, the light round him at the end**: the round glow in the air was the
+  child's mark light (`MarkGlow`, raised to 2.6 over 3.4 m as the mark
+  answers) lit up in the mist, with the halo over his chest. It puts none
+  of itself in the mist now and is warmer (`MARK_GLOW_WARM`); the halo is a
+  fifth as bright (`MARK_HALO_ON_HIM`); the card's and his mark's lights
+  likewise (`card_light_on_him`, `CARD_FOG`, `CARD_LIGHT_REACH`).
+- **26, "Get back from him."**: a step further out to his side, the lens a
+  little wider, the look further on towards the blow (`CHARGE_SIDE` 1.15,
+  `CHARGE_LENS` 50, `CHARGE_LOOK` 0.6): more of the Circle, him and the
+  bundle still in it. The Warg still isn't seen: it comes at the loom from
+  straight beyond it. Places a step to his left and up over him were tried
+  for one it's seen from (`charge_sees_warg`, `CHARGE_OUT`,
+  `DuelField3D.blocked`): from a little over him the loom still hid it, and
+  from high enough he and the child were out of the picture and the loom
+  hid it anyway. Off; it needs the Warg to come round the loom (asked).
+- **30, first light**: what's behind his hand is the bowl's black glass; it
+  catches the dawn while the picture is on his hand (`dawn_behind_hand`,
+  `DAWN_GLASS`, GROUND's `dawn_glass`), so the blur behind it is peach-grey.
+  A warm light on it was tried first: on polished glass it lit nothing but a
+  hard point of shine.
+- **23** (the coat's snow, checked: on the shoulders and upper back, thinning
+  down the skirt) and **16, 29** (stills) needed nothing more.
+
 ## The sign-off review of the opening (6 December), and what was fixed straight away
 
 Gary, 5 December, 23:54: "have the critics go through the prologue up to
@@ -62,11 +144,15 @@ want anyone trying to copy my idea - push to github"), all built:
   (`LOOK_AT_HAND`, `LOOK_ELBOW`, `LOOK_FOREARM`), the camera a little out
   from his eye (`LOOK_CAM`), lens 28 (`SIGNED_HAND_LENS`): the bundle is out
   of the picture. Checked in `white_sky_look first`.
-- **18, the Hour's face: not fixed yet.** The ladder of pale diamonds by the
-  mouth isn't the glass drawing itself out of order: drawing its far sides
-  first, then its near sides, was tried and changed nothing there, and was
-  taken out. Next suspects: the model's own glow map (it has streaks and
-  stepped blocks from the 3D tool), or the mesh there. See the handover.
+- **18, the Hour's face** (Gary: "18 yes"): clean in its close-up. The ladder
+  of pale diamonds by the mouth was the far side of the upper bulb and the
+  mouth's hollow behind it, seen through the see-through face (drawing the
+  glass in order didn't change it, and was taken out). For the close-up
+  only, a depth-only copy of the upper bulb is drawn first
+  (`DuelField3D.hour_face_clean`, `HOUR_DEPTH`, the snow's Hours alone), so
+  nothing behind the face is drawn over it; it's taken off after
+  `HOUR_FACE_HOLD` (`WhiteSky.hour_face_clean`). Checked in
+  `tests/hour_face_peek.tscn` and the White Sky's stills.
   Found on the way, and fixed (Gary's yes on 4 December, review 4's 4): the
   snow's sheen on the glass (the edge light and the wings' veins) had never
   been drawn while the Hour stood on the Circle; the tint's copy of its
@@ -76,7 +162,7 @@ want anyone trying to copy my idea - push to github"), all built:
   (below `low_y` in the model's own units) the edge is the sand's colour and
   fainter now (HOUR_SHEEN's `sand_col`, `low_k`).
 - The critic's follow-up (`docs/critic/reviews/2026-12-06b.md`): 1, 4, 17
-  and 19 landed; sign the opening off now with 18 to follow. Its 27 (the
+  and 19 landed; sign the opening off now with 18 to follow (since fixed). Its 27 (the
   script's "damp with the nightmare", against Gary's "only the mark") and 28
   done the same morning.
 - **4**: `docs/script/v7_prologue.md` is current for the opening (its

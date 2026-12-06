@@ -1343,6 +1343,8 @@ func _crater() -> void:
 	else:
 		_shot(reveal, child_look, 44.0)
 	_child_beacon(true)
+	if beacon_low_for_look:
+		create_tween().tween_property(self, "_beacon_k", BEACON_LOOK, 0.6).set_trans(Tween.TRANS_SINE)
 	# (from the rim the column would stand over the whole picture: it has
 	# sunk as he came near, _process, and goes; the child's own small light
 	# is what's seen)
@@ -1373,6 +1375,8 @@ func _crater() -> void:
 	if _bram is PaperDoll and way.length() > 0.05:
 		(_bram as PaperDoll).face(way.normalized(), _cam)
 	_drift(reveal, close, _baby.position + Vector3(0, 0.3, 0), _baby.position + Vector3(0, 0.1, 0), secs)
+	if beacon_low_for_look:
+		create_tween().tween_property(self, "_beacon_k", 1.0, secs * 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_set_walking(_bram, true)
 	if _bram is Figure3D:
 		(_bram as Figure3D).pace = b.distance_to(_bottom) / secs
@@ -1421,7 +1425,7 @@ func _crater() -> void:
 	# (6 November: further round to his right and lower, so the child, lying
 	# in front of his right knee, is seen clear of his back as his hands go
 	# under it and it comes up in them)
-	_shot(_bottom - _ad * 1.9 + rt * 1.45 + Vector3(0, 1.15, 0), _baby.position + Vector3(0, 0.2, 0), 40.0)
+	_shot(lift_cam(_bottom, _ad), _baby.position + Vector3(0, 0.2, 0), 40.0)
 	_child_beacon(false)
 	await _lift_child()
 	if _skipping:
@@ -1773,7 +1777,12 @@ const RIM_FLASH_LIGHT := 2.4
 const RIM_FLASH_SHEET := 1.05
 const RIM_FLASH_SECS := 0.8
 const RIM_FLASH_DARK := 1.4   # (19 November: was 0.9)
-const RIM_EYES := 4
+## (6 December, the critic's sign-off review, 9: a row of white lamps. Fewer
+## (RIM_EYES 2 to each side of it, from 4), narrower (RIM_EYES_SQUINT, from
+## 0.5), a dull amber, the fire hounds' own (RIM_EYES_COL, not white), and
+## opening as a blink does: _eye_pair's `wake`.)
+const RIM_EYES := 2
+const RIM_EYES_COL := Color(1.45, 0.72, 0.24, 1.0)
 const RIM_EYES_EVERY := 0.25   # (30 November, evening: was 0.3, STANDOFF)
 ## (2 December, evening: brisk) snapping open along the rim, one pair hard on
 ## the last
@@ -1782,7 +1791,7 @@ const RIM_EYES_EVERY_B := 0.1
 ## bottom of the bowl on a phone; and how far open, of round: narrowed, they
 ## read as eyes, where round and big they were a row of lamps.)
 const RIM_EYES_SIZE := 0.27
-const RIM_EYES_SQUINT := 0.5
+const RIM_EYES_SQUINT := 0.3
 const RIM_EYES_LENS := 42.0
 ## How many pairs of eyes have opened on the rim (the tests read it).
 var rim_eyes := 0
@@ -1919,7 +1928,7 @@ func _rim_pack(rim: Vector3, b: Vector3, rt: Vector3) -> void:
 			var ang: float = base + sgn * deg_to_rad(12.0 + 11.0 * i + _rng.randf_range(-4.0, 4.0))
 			var p := CRATER + Vector3(sin(ang), 0, cos(ang)) * (RIM_AT + _rng.randf_range(-0.3, 0.6))
 			p.y = height(p.x, p.z) + _rng.randf_range(0.45, 0.95)
-			_eye_pair(_set, p, b - p, 0.0, RIM_EYES_SIZE, RIM_EYES_SQUINT)
+			_eye_pair(_set, p, b - p, 0.0, RIM_EYES_SIZE, RIM_EYES_SQUINT, RIM_EYES_COL, true)
 			rim_eyes += 1
 			if rim_eyes % 4 == 2:
 				_snd("cry_hound", _rng.randf_range(0.5, 0.62), -15.0)   # (low in a throat, off in the dark)
@@ -1955,6 +1964,8 @@ const DEMAND_GLOW := 2.6
 ## How bright the mark's light stands round his outline, seen from behind
 ## (most of the sheet is behind his back: what shows is its soft edge).
 const MARK_HALO := 1.5
+const MARK_HALO_ON_HIM := 0.2
+const MARK_GLOW_WARM := Color(1.0, 0.85, 0.66)
 const SHIELD_TURN := 32.0
 ## It was asked for, and he turned the child away (the tests read them).
 var demanded := false
@@ -3121,7 +3132,26 @@ func _ridge_walk_at(ang: float, u: float) -> Vector3:
 ## in the dark round the Circle and along its ridge, went on 30 November.)
 var _eye_mat: StandardMaterial3D
 
-func _eye_pair(parent: Node3D, p: Vector3, toward: Vector3, delay: float, size := 0.13, open := 1.0) -> Node3D:
+## (6 December, the critic's sign-off review, 9: the rim's eyes read as a
+## row of lamps.) `col` given: eyes of that colour (their own material, made
+## once a colour); `wake` true: they open as a blink does, a crack first,
+## a breath, then open, rather than switching on.
+var _eye_mats := {}
+
+func _eye_pair(parent: Node3D, p: Vector3, toward: Vector3, delay: float, size := 0.13, open := 1.0, col := Color(0, 0, 0, 0), wake := false) -> Node3D:
+	var mat: StandardMaterial3D = null
+	if col.a > 0.0:
+		mat = _eye_mats.get(col, null)
+		if mat == null:
+			mat = StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			mat.billboard_keep_scale = true
+			mat.disable_fog = true
+			mat.albedo_texture = _soft_dot()
+			mat.albedo_color = Color(col.r, col.g, col.b, 1.0)
+			_eye_mats[col] = mat
 	if _eye_mat == null:
 		_eye_mat = StandardMaterial3D.new()
 		_eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -3133,7 +3163,7 @@ func _eye_pair(parent: Node3D, p: Vector3, toward: Vector3, delay: float, size :
 		_eye_mat.albedo_color = Color(2.2, 2.7, 3.6)
 	var q := QuadMesh.new()
 	q.size = Vector2(size, size)
-	q.material = _eye_mat
+	q.material = mat if mat != null else _eye_mat
 	var pair := Node3D.new()
 	pair.position = p
 	pair.rotation.y = atan2(toward.x, toward.z)
@@ -3149,7 +3179,12 @@ func _eye_pair(parent: Node3D, p: Vector3, toward: Vector3, delay: float, size :
 	var tw := pair.create_tween()
 	if delay > 0.0:
 		tw.tween_interval(delay)
-	tw.tween_property(pair, "scale:y", open, 0.25)
+	if wake:
+		tw.tween_property(pair, "scale:y", open * 0.28, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(0.14)
+		tw.tween_property(pair, "scale:y", open, 0.34).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		tw.tween_property(pair, "scale:y", open, 0.25)
 	var blink := pair.create_tween().set_loops()
 	blink.tween_interval(_rng.randf_range(2.2, 6.5))
 	blink.tween_property(pair, "scale:y", 0.02, 0.07)
@@ -3544,19 +3579,53 @@ const CHARGE_BY := "infernal_warg"
 ## bundle in the near side of the frame, and past him the loom and the
 ## Warg's white bulk coming at it. He draws the child in to him as he says it
 ## (_clutch: CLUTCH_BY in his own frame, held CLUTCH_HOLD).
-const CHARGE_LENS := 42.0
+## (6 December, the critic's sign-off review, 26: the loom filled the
+## picture and the Warg wasn't in it for "Get back from him.") A step further
+## out to his side (CHARGE_SIDE, from 0.72), the lens a little wider
+## (CHARGE_LENS, from 42) and the look further on towards the blow
+## (CHARGE_LOOK, from 0.4), so the Warg is seen coming round the loom.
+const CHARGE_LENS := 50.0
 const CHARGE_BACK := 0.6
-const CHARGE_SIDE := 0.72
+const CHARGE_SIDE := 1.15
 const CHARGE_DOWN := 0.18
+const CHARGE_LOOK := 0.6
 const CHARGE_HOLD := 1.9
 const CLUTCH_BY := Vector3(0.0, 0.025, -0.025)
 const CLUTCH_HOLD := 1.6
 var charge_on_him := false
+var charge_saw_warg := false
 ## While his line plays over him, the blow's landing and anything it spills
 ## onto him shake the shot rather than cut away from it (_beat_hit, _beat_life).
 var _on_him_until := -1.0
 
-func _charge_shots(to3: Vector3) -> Array:
+## (the stills after it: the loom still stood between the camera and the
+## Warg, which comes at it from the far side. With `charge_sees_warg` the
+## look goes to the middle of the Warg's way to the loom and the places out
+## to his side and up over his head are tried, nearest first, for one the
+## Warg is seen from past the loom as it gathers and sets off, the line
+## said then (DuelField3D.blocked); the old two if none is. It comes at the
+## loom from straight beyond it, so on its way it goes behind it.)
+## Drawn on 6 December: from a little over him the loom still hid the Warg,
+## and from high enough to clear it he and the child were out of the
+## picture and the loom hid it anyway. Off (`false`): the shot stays on him
+## and the bundle, the loom past him (CHARGE_SIDE, CHARGE_LENS, CHARGE_LOOK).
+## Seeing the Warg there needs it to come round the loom, not through it:
+## a question for Gary.
+static var charge_sees_warg := false
+## (out to his side, up over his head: the places tried, in turn. The Warg
+## comes at the loom from straight beyond it, so it's over the loom that it's
+## seen as it gathers: from out at his side his face came into the picture
+## first, and from a little over him the loom still hid it. Higher, the
+## picture looks down past his shoulder and the child, over the loom, to it)
+const CHARGE_OUT := [Vector2(0.0, 1.2), Vector2(0.3, 1.2), Vector2(0.0, 1.5)]
+## (how far on towards the Warg's way the look goes from the child, and the
+## lens: wide enough to keep his shoulder and the bundle at the frame's foot,
+## the stills of 6 December: at 0.6 and 50 he was all but out of it)
+const CHARGE_LOOK_WARG := 0.42
+const CHARGE_LENS_WARG := 56.0
+const CHARGE_WAY := 0.5
+
+func _charge_shots(to3: Vector3, from3 := Vector3.INF) -> Array:
 	var head := _bram_head()
 	var fwd := Vector3.FORWARD
 	if is_instance_valid(_bram) and _bram is PaperDoll:
@@ -3567,10 +3636,18 @@ func _charge_shots(to3: Vector3) -> Array:
 	var child := head + fwd * 0.3 + Vector3(0, -0.45, 0)
 	if is_instance_valid(_baby) and _baby.global_position.distance_to(head) < 1.0:
 		child = _baby.global_position
-	var look := child.lerp(Vector3(to3.x, child.y + 0.3, to3.z), 0.4)
+	var look := child.lerp(Vector3(to3.x, child.y + 0.3, to3.z), CHARGE_LOOK)
 	var out: Array = []
 	# (the child's side first: it's cradled on his left)
 	var child_side := lft if (child - head).dot(lft) >= 0.0 else -lft
+	if charge_sees_warg and from3 != Vector3.INF and _dir_f != null and is_instance_valid(_dir_f):
+		var way := to3.lerp(from3, CHARGE_WAY)
+		var look2 := child.lerp(Vector3(way.x, child.y + 0.3, way.z), CHARGE_LOOK_WARG)
+		for side: Vector3 in [child_side, -child_side]:
+			for o: Vector2 in CHARGE_OUT:
+				var at := head - fwd * CHARGE_BACK + side * (CHARGE_SIDE + o.x) + Vector3(0, o.y - CHARGE_DOWN, 0)
+				if not _dir_f.blocked(at, from3):
+					out.append([at, look2, CHARGE_LENS_WARG])
 	for side: Vector3 in [child_side, -child_side]:
 		out.append([head - fwd * CHARGE_BACK + side * CHARGE_SIDE + Vector3(0, -CHARGE_DOWN, 0), look, CHARGE_LENS])
 	return out
@@ -3788,8 +3865,32 @@ const FIN_WIDE := [
 	[Vector3(3.0, 7.5, 12.0), Vector3(0.0, 0.6, -4.2), 44.0],
 ]
 ## The hunter close as the light reaches it: from in front of it and off to
-## its left, low, on a long lens (from the hunter: m).
-const FIN_ON_HUNTER := [Vector3(-2.3, 1.15, 4.6), Vector3(0.0, 1.55, 0.0), 30.0]
+## its left, on a long lens (from the hunter: m).
+## (6 December, the critic's sign-off review, 21: from low its raised fan of
+## cards stood in front of its hood. At its hood's height now, looking a
+## little down at it, so the hood is seen under its cards.)
+## (and the stills after it: at its hood's height the fan still hid the
+## hood. The cards are held up 0.8 m in front of its face, at its face's
+## height, so from in front, low or high, they cover it. From well round to
+## its side, 66 degrees off its front, the look at its hood passes beside
+## the fan: the hood is seen, the cards in front of it.)
+const FIN_ON_HUNTER := [Vector3(-3.7, 2.35, 1.6), Vector3(0.0, 1.95, 0.0), 30.0]
+## (and the light as it reaches it: from behind it, cold and hard, a white
+## rim along its edges with the cloth still black, FIN_RIM; it was a warm
+## light from the front and a wash over the picture, and it went gold all
+## over. As it burns, what's left sinks towards the snow as the fire climbs,
+## FIN_SINK of its height, so the hood goes last and lowest: it burned
+## hanging in the air)
+const FIN_RIM := Color(0.86, 0.92, 1.0)
+const FIN_RIM_E := 7.0
+const FIN_RIM_BACK := 0.9     # (behind it, from the camera)
+const FIN_RIM_SIDE := 1.1     # (out to either side of it)
+## (and the five cards catching lit its robe gold all over: their light a
+## quarter as strong, and reaching only round them)
+const FIN_CARD_LIGHT := 0.25
+const FIN_SINK := 0.62
+var fin_hunter_framed := false
+static var fin_rim := true
 ## The last picture before the white: behind Bram and low on his left, the
 ## empty Circle and Orlanthe in its light.
 const FIN_END := [Vector3(-3.4, 1.4, 10.4), Vector3(0.3, 2.0, -3.6), 40.0]
@@ -3965,6 +4066,7 @@ func _finale(f: DuelField3D) -> void:
 			off.x = -off.x
 		var c := [hp + off, hp + FIN_ON_HUNTER[1] * HUNTER_SCALE, FIN_ON_HUNTER[2]]
 		if not _face_seen(c[0], c[1], float(c[2])) and not _in_the_way(c[0]):
+			fin_hunter_framed = true
 			_home_on(c)
 			f.cam_shot(c[0], c[1], 0.0, float(c[2]), true)
 			f.cam_shot((c[0] as Vector3).lerp(c[1], 0.12), c[1], FIN_HUNTER_SECS, float(c[2]) - 3.0)
@@ -4857,8 +4959,34 @@ func _hunter_burns(f: DuelField3D) -> void:
 	if smoke != null:
 		smoke.emitting = false
 		smoke.visible = false
-	f.flash_light(hp + Vector3(0, 1.6, 1.2), PAGE_PAPER, 9.0, 1.2, 9.0)
-	_wash(PAGE_PAPER, 0.3, 0.6)
+	if fin_rim:
+		# (from behind it and to either side, so the light grazes its edges
+		# where the camera sees them: from straight behind it lit only its
+		# back, and in the stills of 6 December no rim showed)
+		var eye := f.cam.global_position if f.cam != null and is_instance_valid(f.cam) else (_cam.global_position if is_instance_valid(_cam) else hp + Vector3(0, 0, 4))
+		var away := hp - eye
+		away.y = 0.0
+		away = away.normalized() if away.length() > 0.01 else Vector3.FORWARD
+		var across := away.cross(Vector3.UP).normalized()
+		for sd in [-1.0, 1.0]:
+			var rl := OmniLight3D.new()
+			rl.position = hp + away * FIN_RIM_BACK + across * sd * FIN_RIM_SIDE + Vector3(0, 1.9 * HUNTER_SCALE, 0)
+			rl.light_color = FIN_RIM
+			rl.omni_range = 4.0
+			rl.shadow_enabled = false
+			rl.light_volumetric_fog_energy = 0.0   # (no ball of light in the mist behind it)
+			rl.light_energy = 0.0
+			_hunter.get_parent().add_child(rl)
+			var rt := rl.create_tween()
+			rt.tween_property(rl, "light_energy", FIN_RIM_E, 0.12)
+			rt.tween_interval(0.5)
+			rt.tween_property(rl, "light_energy", 0.0, 0.9).set_ease(Tween.EASE_IN_OUT)
+			rt.tween_callback(rl.queue_free)
+		_wash(FIN_RIM, 0.08, 0.5)
+		_hunter.card_light_k = FIN_CARD_LIGHT
+	else:
+		f.flash_light(hp + Vector3(0, 1.6, 1.2), PAGE_PAPER, 9.0, 1.2, 9.0)
+		_wash(PAGE_PAPER, 0.3, 0.6)
 	await _wait(0.2)   # (its cards seen whole in its hand first)
 	if _skipping or not is_instance_valid(_hunter):
 		return
@@ -4897,6 +5025,21 @@ func _hunter_burns(f: DuelField3D) -> void:
 		_snd("storm_wind", 1.3, -6.0)
 	Haptics.kind(Haptics.LONG)
 	_hunter.burn_away(FIN_BURN, PAGE_PAPER)
+	if fin_rim:
+		# (the burning's line is in the world, not on it: sunk without it,
+		# the line climbed it twice as fast and it was all but gone half way
+		# through, in the stills of 6 December. The line goes down with it.)
+		var y_was := _hunter.position.y
+		var drop := FIN_SINK * 2.15 * HUNTER_SCALE
+		var hm: ShaderMaterial = _hunter._wind_mat
+		var o_was = hm.get_shader_parameter("burn_o") if hm != null else null
+		create_tween().tween_method(func(k: float) -> void:
+			if not is_instance_valid(_hunter):
+				return
+			_hunter.position.y = y_was - drop * k
+			if o_was is Vector3 and hm != null:
+				hm.set_shader_parameter("burn_o", (o_was as Vector3) - Vector3(0, drop * k, 0)),
+			0.0, 1.0, FIN_BURN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await _wait(FIN_BURN * 0.92)
 	if _skipping or not is_instance_valid(_hunter):
 		return
@@ -6297,6 +6440,15 @@ func _on_move(pos: Vector2, card: Control) -> bool:
 ## names, costs or numbers), the card to play (`glow_id`) lifted and glowing
 ## and the rest dimmed; with a choice, `also`'s cards lifted and glowing too
 ## (_hand_lit: all of them). Returns the glowing card (null if it isn't there).
+## (6 December, the critic's sign-off review, 24: at the first move's choice
+## the third card, which can't be played, still caught the eye beside the two
+## that glow, and the two at the hold beside the Last Page.) The cards that
+## can't be played sit lower in his hand (HAND_UNLIT_UP of their height
+## showing, from 0.78) and darker (HAND_UNLIT, from 0.5 to 0.62), so the only
+## bright things are the ones to play.
+const HAND_UNLIT_UP := 0.62
+const HAND_UNLIT := Color(0.3, 0.31, 0.38)
+
 func _show_hand(glow_id: String, also: Array = []) -> Control:
 	_drop_hand(0.0)
 	_hand_lit = []
@@ -6326,12 +6478,12 @@ func _show_hand(glow_id: String, also: Array = []) -> Control:
 		pc.size = Vector2(wid, hgt)
 		var off := float(i) - float(n - 1) * 0.5
 		var lit: bool = (ids[i] == glow_id and picked == null) or (also.has(ids[i]) and ids[i] != glow_id and not _hand_lit.any(func(c): return String(c.id) == ids[i]))
-		pc.position = Vector2(sz.x * 0.5 + off * step - wid * 0.5, sz.y - hgt * (0.96 if lit else 0.78) + absf(off) * hgt * 0.03)
+		pc.position = Vector2(sz.x * 0.5 + off * step - wid * 0.5, sz.y - hgt * (0.96 if lit else HAND_UNLIT_UP) + absf(off) * hgt * 0.03)
 		pc.pivot_offset = Vector2(wid * 0.5, hgt)
 		pc.rotation = deg_to_rad(off * 4.5)
 		pc.lit = lit
 		if not lit:
-			pc.modulate = Color(0.5, 0.52, 0.62)
+			pc.modulate = HAND_UNLIT
 		_hand.add_child(pc)
 		if lit:
 			pc.set_meta("home_y", pc.position.y)
@@ -6733,6 +6885,10 @@ const HOUR_FACE_SHOTS := [[38.0, 2.3, 0.35, 30.0], [-38.0, 2.3, 0.35, 30.0], [50
 const HOUR_FACE_HOLD := 2.4
 const HOUR_FACE_DROP := 0.17
 var hour_face_seen := false
+## (6 December) the close-up drawn with the face clean (DuelField3D.
+## hour_face_clean); false: as it was, the inside of the glass seen through
+## it as a ladder of pale diamonds by the mouth (the tests' before).
+static var hour_face_clean := true
 
 func _hour_face() -> void:
 	var f := _dir_f
@@ -6774,6 +6930,14 @@ func _hour_face() -> void:
 		_home_on([p2, look, float(c[3]) - 2.0])
 		f.cam_shot(p2, look, HOUR_FACE_HOLD + 0.3, float(c[3]) - 2.0)
 		hour_face_seen = true
+		# (6 December, Gary's "18 yes") the face as the glass's own, with
+		# nothing behind it drawn over it, for as long as the close-up holds
+		# (DuelField3D.hour_face_clean)
+		if hour_face_clean:
+			f.hour_face_clean(true)
+			get_tree().create_timer(HOUR_FACE_HOLD + 0.3, false).timeout.connect(func() -> void:
+				if is_instance_valid(f):
+					f.hour_face_clean(false))
 		return
 
 
@@ -6933,7 +7097,8 @@ func _on_strike_goes(att: DuelTotem, to3: Vector3, melee: bool) -> void:
 	# the child, so it plays over him: close over Bram's shoulder, the bundle in
 	# his arms at the frame's foot and the Warg's white bulk coming at the loom)
 	if on_him:
-		var cs := _pick(_charge_shots(to3))
+		var cs := _pick(_charge_shots(to3, _body(att)))
+		charge_saw_warg = not cs.is_empty() and _dir_f.blocked(cs[0], _body(att)) == false
 		if not cs.is_empty():
 			_take(cs, 0.0, CHARGE_HOLD)
 			_clutch()
@@ -7922,9 +8087,18 @@ func _walk_out() -> void:
 		var gt := create_tween().set_parallel(true)
 		gt.tween_property(glow, "light_energy", DEMAND_GLOW, MARK_PUSH).set_trans(Tween.TRANS_SINE)
 		gt.tween_property(glow, "omni_range", 3.4, MARK_PUSH)
+		# (6 December, the critic's 25, and the stills after the first go at
+		# it: the round glow in the air at the end was this light lit up in
+		# the mist, and the halo over his chest. Its light on him and the
+		# snow at his feet now, warmer, none of it in the mist; the halo a
+		# fifth as bright, a warmth at his chest more than a ball)
+		if card_light_on_him:
+			glow.light_volumetric_fog_energy = CARD_FOG
+			gt.tween_property(glow, "light_color", MARK_GLOW_WARM, MARK_PUSH)
 	var halo := _mark_halo(chest + f * 0.28)
 	var hm := (halo.mesh as QuadMesh).material as StandardMaterial3D
-	create_tween().tween_property(hm, "albedo_color", Color(0.62 * MARK_HALO, 0.7 * MARK_HALO, 1.0 * MARK_HALO, 1.0), MARK_PUSH).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	var hk := MARK_HALO * (MARK_HALO_ON_HIM if card_light_on_him else 1.0)
+	create_tween().tween_property(hm, "albedo_color", Color(0.62 * hk, 0.7 * hk, 1.0 * hk, 1.0), MARK_PUSH).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_snd("mark_wake", 1.0, -8.0)
 	# (19 November) Morrowen over him, the mark's light coming up: he walked out
 	# with the child and the debt in his own name (OUT_DEBT; it was all left to
@@ -8222,6 +8396,8 @@ func _answer_now() -> void:
 	lamp.omni_range = 1.2
 	lamp.shadow_enabled = false
 	lamp.light_energy = 0.0
+	if card_light_on_him:
+		lamp.light_volumetric_fog_energy = CARD_FOG   # (on his hand and coat, not a ball in the mist)
 	# (on his hand's own bone, a little off the back of it, so it goes with it)
 	_name_mark.get_parent().add_child(lamp)
 	lamp.position = _name_mark.position + _name_mark.basis.y.normalized() * 0.07
@@ -8442,6 +8618,14 @@ const EMBER_SECS := 3.6
 const SIGNED_PALM := Vector3(0.9, -0.1, 0.4)
 const SIGNED_LAMP := 0.75
 var _signed_lamp: OmniLight3D
+## (6 December, the critic's follow-up, 30: behind his hand at first light was
+## a flat navy blur, where four seconds later the walk out is a peach
+## morning.) What's behind his hand is the bowl's floor, black glass: the
+## dawn caught in it (ShardSet.GROUND's `dawn_glass`) while the picture is on
+## his hand, so the blur behind it is peach-grey. (A warm light on it, tried
+## first, lit nothing on the glass but a hard point of shine.)
+static var dawn_behind_hand := true
+const DAWN_GLASS := Color(0.55, 0.42, 0.36)
 const LEAF_DARK_AFTER := SIGNED_HANG + 0.4
 const LEAF_DARK_SECS := 3.2
 var _signed_k := 0.0
@@ -8983,6 +9167,8 @@ func _signed_end() -> void:
 	if is_instance_valid(_signed_lamp):
 		_signed_lamp.queue_free()
 	_signed_lamp = null
+	if _ground_mat != null:
+		_ground_mat.set_shader_parameter("dawn_glass", Color(0, 0, 0))
 	if _signed_go and is_instance_valid(_bram) and _bram is Figure3D:
 		_look_over(0.3)
 		if was >= 1.0:
@@ -9239,7 +9425,12 @@ const HAND_CAM := Vector3(0.42, 1.80, 0.50)
 ## in front of his shoulder, clear of his coat, where the child in his left
 ## arm can reach up to, its forearm coming up out of the bundle:
 ## tests/held_child_probe.gd "hand" measures how much of it is inside him.)
-const TINY_AT := Vector3(0.0, 0.08, 0.32)
+## (6 December, the critic's sign-off review, 22: the knitted sleeve from his
+## collar to the little hand was longer than Bram's head is tall, a child of
+## three or four, not an infant.) Lower and nearer (from 0.08 up and 0.32
+## ahead): the hand comes up just over his collar, an infant's reach, about a
+## third less arm showing.
+const TINY_AT := Vector3(0.0, -0.01, 0.28)
 const TINY_TURN := Vector3(-0.15, 0.0, -0.10)
 const TINY_DOWN := 0.22
 ## The card in the small hand: its size (of a falling Sigil's, CARD_SIZE:
@@ -9256,6 +9447,9 @@ const LAST_CARD_COL := Color(0.85, 0.9, 1.0)
 const LAST_CARD_SHINE := 1.1
 const LAST_CARD_GLOW := 0.22
 const LAST_CARD_LIGHT := 0.14
+static var card_light_on_him := true
+const CARD_FOG := 0.0
+const CARD_LIGHT_REACH := 1.9
 const LAST_CARD_HELD := Vector3(0.0, 0.093, 0.029)
 ## How long the card is held up in the fist before it's taken down, and how
 ## long after the take he speaks.
@@ -10415,6 +10609,16 @@ func _make_held_card() -> Node3D:
 	l.light_energy = LAST_CARD_LIGHT
 	l.omni_range = 0.9
 	l.shadow_enabled = false
+	# (6 December, the critic's sign-off review, 25: on the walk out its light
+	# stood round him as a round glow in the air, the size of its reach, lit
+	# in the snow's mist. None of it in the mist now (CARD_FOG), so it falls on
+	# him and on the snow round his feet instead, a little further
+	# (CARD_LIGHT_REACH) and a little warmer, brightest at his chest)
+	if card_light_on_him:
+		l.light_volumetric_fog_energy = CARD_FOG
+		l.omni_range = CARD_LIGHT_REACH
+		l.omni_attenuation = 1.6
+		l.light_color = col.lerp(Color(1.0, 0.9, 0.74), 0.35)
 	# (over the card's top and a little to the camera's side of it: at its
 	# middle it stood a finger's length from the fingers closed on it, and
 	# shone through them till they were one bright blur)
@@ -11818,7 +12022,30 @@ var _near_snow: GPUParticles3D
 ## Light rising off the child in the crater, so it's seen from the rim: a
 ## soft beacon of light over it and a slow rise of sparks (on until he
 ## kneels to it).
+## (6 December, the critic's sign-off review, 6: from the rim and on the way
+## down it read as a stack of soft white balls, like cotton wool or steam,
+## not a light. One soft glow now, and a few small motes lifting slowly off
+## it: BEACON_MOTES of them, from 20/36/56, a third the size, half as fast.)
+## (And its 5: in the look down from the rim, as Morrowen names the child,
+## the child was a dark speck in a stack of white. The glow is let down to a
+## soft pool for the look, BEACON_LOOK of itself, so the bundle and its face
+## read, and comes back up as he walks down to it: _beacon_k.)
 var _beacon: Node3D
+const BEACON_SHAFT := Color(0.2, 0.24, 0.37, 1.0)
+const BEACON_MOTES := [8, 12, 16]
+## (the motes' sizes, of the half-metre quad: 5 to 11 cm, soft)
+const BEACON_MOTE_SCALE := Vector2(0.1, 0.22)
+const BEACON_LOOK := 0.3
+var _beacon_shaft: StandardMaterial3D
+var _beacon_sparks: GPUParticles3D
+static var beacon_low_for_look := true
+var _beacon_k := 1.0:
+	set(v):
+		_beacon_k = v
+		if _beacon_shaft != null:
+			_beacon_shaft.albedo_color = BEACON_SHAFT * Color(v, v, v, 1.0)
+		if is_instance_valid(_beacon_sparks):
+			_beacon_sparks.amount_ratio = clampf(v, 0.05, 1.0)
 
 func _child_beacon(on: bool) -> void:
 	if not on:
@@ -11844,26 +12071,27 @@ func _child_beacon(on: bool) -> void:
 	bm.disable_fog = true   # (fog added over an added quad lights its whole square)
 	bm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	bm.albedo_texture = _beam_tex()
-	bm.albedo_color = Color(0.22, 0.26, 0.4, 1.0)
+	bm.albedo_color = BEACON_SHAFT
 	mi.material_override = bm
+	_beacon_shaft = bm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.position.y = 1.7
 	_beacon.add_child(mi)
 	var sp := GPUParticles3D.new()
-	sp.amount = [20, 36, 56][clampi(quality, 0, 2)]
-	sp.lifetime = 3.0
-	sp.preprocess = 3.0
+	sp.amount = BEACON_MOTES[clampi(quality, 0, 2)]
+	sp.lifetime = 4.0
+	sp.preprocess = 4.0
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	pm.emission_sphere_radius = 0.35
+	pm.emission_sphere_radius = 0.45
 	pm.direction = Vector3.UP
-	pm.spread = 12.0
-	pm.initial_velocity_min = 0.5
-	pm.initial_velocity_max = 1.1
+	pm.spread = 18.0
+	pm.initial_velocity_min = 0.25
+	pm.initial_velocity_max = 0.6
 	pm.gravity = Vector3.ZERO
-	pm.scale_min = 0.05
-	pm.scale_max = 0.14
-	pm.color = Color(0.85, 0.9, 1.0)
+	pm.scale_min = BEACON_MOTE_SCALE.x
+	pm.scale_max = BEACON_MOTE_SCALE.y
+	pm.color = Color(0.85, 0.9, 1.0, 0.8)
 	var cr := Curve.new()
 	cr.add_point(Vector2(0, 0.0))
 	cr.add_point(Vector2(0.2, 1.0))
@@ -11876,6 +12104,12 @@ func _child_beacon(on: bool) -> void:
 	var qm2 := StandardMaterial3D.new()
 	qm2.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	qm2.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	# (6 December: without this a particle's scale is lost in the
+	# billboarding, and every mote was drawn the quad's full half metre: the
+	# critic's "stack of soft white balls" over the child was its motes.
+	# The breath, the impact sparks and others are the same, drawn at their
+	# quads' sizes, and look as Gary has seen them: left so.)
+	qm2.billboard_keep_scale = true
 	qm2.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	qm2.disable_fog = true   # (fog added over an added quad lights its whole square)
 	qm2.albedo_texture = _soft_dot()
@@ -11886,6 +12120,7 @@ func _child_beacon(on: bool) -> void:
 	sp.position.y = 0.1
 	_beacon.add_child(sp)
 	sp.emitting = true
+	_beacon_sparks = sp
 	# a brighter glow on it than its mark gives by itself
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(0.8, 0.86, 1.0)
@@ -12699,6 +12934,21 @@ var turn_wrists := true
 ## left's; the right's is its mirror.
 const LIFT_ELBOW := Vector3(0.6, 0.5, 0.1)
 
+static var lift_low := true
+## (6 December, the critic's 15 too) where the pick-up is seen from: low at
+## his right side, a little behind, so the knee and the bent back are seen
+## side on as the duel's knee is (`lift_side` false: behind his right
+## shoulder, 6 November's)
+static var lift_side := true
+const LIFT_CAM := Vector3(1.85, 0.95, -1.25)   # (to his right, up, ahead: his own frame)
+const LIFT_LOOK_UP := 0.25   # (over the bundle at his chest, as it comes up)
+
+static func lift_cam(bottom: Vector3, ad: Vector3) -> Vector3:
+	var rt := ad.cross(Vector3.UP)
+	if not lift_side:
+		return bottom - ad * 1.9 + rt * 1.45 + Vector3(0, 1.15, 0)
+	return bottom + ad * LIFT_CAM.z + rt * LIFT_CAM.x + Vector3(0, LIFT_CAM.y, 0)
+
 func _lift_child() -> void:
 	if not (_bram is Figure3D):
 		_baby.reparent(_bram, false)
@@ -12794,7 +13044,13 @@ func _lift_child() -> void:
 	# as he lifts the child and stands, so the bundle coming in to his chest
 	# is seen over his shoulder instead of lost behind his back
 	var cam_to: Array = _held_shot()
-	_drift(_cam_pos, cam_to[0], _cam_look, cam_to[1], LIFT_SECS + RISE_SECS + 0.3)
+	# (6 December, the critic's sign-off review, 15: rising all through the
+	# lift, the camera was high over him while he was still bent double over
+	# the child, and from straight above he looked to be pitching forward into
+	# the snow. It stays low at his side through the lift, as the knee in the
+	# duel is shot, and rises with him as he stands: `lift_low` false, as it was)
+	if not lift_low:
+		_drift(_cam_pos, cam_to[0], _cam_look, cam_to[1], LIFT_SECS + RISE_SECS + 0.3)
 	var chest_xf := func() -> Transform3D:
 		if chest_now[0] != null:
 			return chest_now[0]
@@ -12822,11 +13078,17 @@ func _lift_child() -> void:
 	if stoop != null:
 		create_tween().tween_property(stoop, "amount", 0.0, LIFT_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	el = 0.0
+	# (the low camera's eye goes up with the bundle as it comes up to his
+	# chest, so as he stands he's in the picture and not cut off at the
+	# shoulders while the camera rises: the stills of 6 December)
+	var look0 := _cam_look
 	while el < LIFT_SECS + 0.15 and not _skipping:
 		await get_tree().process_frame
 		el += get_process_delta_time()
 		gather[0] = clampf((el / LIFT_SECS - 0.15) / 0.85, 0.0, 1.0)
 		carry.call()
+		if lift_low and _cam_mode == "fixed" and is_instance_valid(_baby):
+			_cam_look = look0.lerp(_baby.global_position + Vector3(0, LIFT_LOOK_UP, 0), smoothstep(0.0, 1.0, el / (LIFT_SECS + 0.15)))
 	if _skipping:
 		if sk != null and sk.skeleton_updated.is_connected(watch):
 			sk.skeleton_updated.disconnect(watch)
@@ -12837,6 +13099,8 @@ func _lift_child() -> void:
 	# like something they didn't hold)
 	gather[0] = 1.0
 	fig.rise(RISE_SECS)
+	if lift_low:
+		_drift(_cam_pos, cam_to[0], _cam_look, cam_to[1], RISE_SECS + 0.5)
 	if turn_wrists:
 		var own0 := func(v: Vector3) -> Vector3:
 			return (fig.global_basis.orthonormalized() * Basis(Vector3.UP, fig._yaw) * v).normalized()
@@ -13784,6 +14048,7 @@ func _apply_cam() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_clear_lens()
+	_hint_clear_of_line()
 	if _cam_shake > 0.0:
 		_cam_shake = maxf(0.0, _cam_shake - _cam_shake * CAM_SHAKE_DIE * delta - 0.0005)
 	if _ring != null:
@@ -13882,6 +14147,9 @@ func _process(delta: float) -> void:
 				if is_instance_valid(_signed_lamp):
 					_signed_lamp.position = _cam_pos + Vector3(0, 0.12, 0) + r * 0.15
 					_signed_lamp.light_energy = SIGNED_LAMP * smoothstep(0.0, 0.7, _signed_k)
+				if dawn_behind_hand and _ground_mat != null:
+					# (the bowl's glass under his hand catching the dawn)
+					_ground_mat.set_shader_parameter("dawn_glass", DAWN_GLASS * smoothstep(1.0, 1.6, _signed_k))
 	if (_cam_mode == "follow" or _cam_mode == "roam") and not (_cam_mode == "roam" and (_open_k > 0.0 or _signed_k > 0.0)):
 		if _cam_pos == Vector3.ZERO:
 			_cam_pos = _cam_want
@@ -13901,7 +14169,11 @@ func _process(delta: float) -> void:
 	# snow kicked up at his feet while he walks
 	if _kick != null and is_instance_valid(_bram) and _bram.get_parent() == _set:
 		_kick.position = _bram.position + Vector3(0, 0.06, 0)
-		_kick.emitting = _vel.length() > 0.5 and (_roam or _auto_on)
+		# (6 December, the critic's 6: not on the bowl's glass, where there's
+		# no snow to kick, as there are no footprints there; lit by the child's
+		# light down there the puffs read as a stack of soft white balls)
+		var off_glass := Vector2(_bram.position.x - CRATER.x, _bram.position.z - CRATER.z).length() > CRATER_R * 0.8
+		_kick.emitting = _vel.length() > 0.5 and (_roam or _auto_on) and off_glass
 	# the Sigils keep falling while the sky is open
 	if _raining and _vpc.visible:
 		if _t >= _strike_next:
@@ -14298,6 +14570,34 @@ func _device() -> String:
 	if _last_input == "keys" and d != "computer":
 		return "computer"
 	return d
+
+
+## (6 December, the critic's sign-off review, 10: the walk's first hint
+## came up under Morrowen's first subtitle, the two on top of each other.)
+## While the walk is his and a subtitle is up, the hint sits clear above it
+## (HINT_GAP over its top), and back in its own place once it's gone.
+const HINT_GAP := 14.0
+const HINT_TOP := -170.0
+const HINT_BOTTOM := -110.0
+var _hint_raised := false
+
+func _hint_clear_of_line() -> void:
+	if _hint == null or _ov == null or not is_instance_valid(_ov) or not _roam:
+		return
+	var line_up: bool = _ov._line.modulate.a > 0.05 and _hint.modulate.a > 0.01
+	if line_up:
+		var top := _ov._line.get_global_rect().position.y
+		if _ov._who.visible and _ov._who.modulate.a > 0.05:
+			top = minf(top, _ov._who.get_global_rect().position.y)
+		var bottom := top - _root.get_global_rect().end.y - HINT_GAP
+		if bottom < HINT_BOTTOM:
+			_hint.offset_bottom = bottom
+			_hint.offset_top = bottom - (HINT_BOTTOM - HINT_TOP)
+			_hint_raised = true
+	elif _hint_raised:
+		_hint.offset_top = HINT_TOP
+		_hint.offset_bottom = HINT_BOTTOM
+		_hint_raised = false
 
 
 func _show_hint(how: Dictionary) -> void:
@@ -15002,6 +15302,8 @@ class PageSwirl:
 	## writing on it in gold light, and fading as it turns edge-on. `lit_pages`
 	## false: the cards, as before.
 	static var lit_pages := true
+	## (6 December) the leaf a glow fading out before its edges (PAGE_SHADER's light_k)
+	static var pages_glow := true
 	## (3 December, evening: at 2.1 every page burned out to a flat cream card,
 	## so neither its writing nor the sky behind it showed through)
 	const PAGE_GLOW := 1.15
@@ -15009,12 +15311,18 @@ class PageSwirl:
 	const PAGE_CURL := 0.035
 	const PAGE_SHADER := """
 shader_type spatial;
-render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 uniform sampler2D paper : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 col : source_color = vec4(1.0, 0.93, 0.78, 1.0);
 uniform vec4 ink : source_color = vec4(1.0, 0.78, 0.36, 1.0);
 uniform float glow = 1.25;
 uniform float curl = 0.035;
+// (6 December, the stills after it: added light over the dark sky looked all
+// but the same as mixed, beige cards with the writing on them. light_k 1:
+// the leaf warmer and brighter in its middle, fainter to its edges, so it's
+// a page of light with gold writing in it, not a card. Faded out to nothing
+// well before its edges, it was a fuzzy ball with no page's shape left)
+uniform float light_k = 1.0;
 void vertex() {
 	// bowed along its length, as a page off a book's spine is
 	float u = VERTEX.x / 0.125;
@@ -15033,11 +15341,20 @@ void fragment() {
 	// (4 December, the critic's fourth review, 2: far off, the pages read as
 	// notepaper, dark ink on cream. The leaf fainter now and its runes a
 	// gold-white light, so small and far away they read as light)
-	vec3 lit = col.rgb * mix(0.55, 0.85, p.r);
-	vec3 c = mix(lit, mix(ink.rgb, vec3(1.0), 0.45) * 2.8, writ);
+	vec3 lit0 = col.rgb * mix(0.55, 0.85, p.r);
+	vec3 lit1 = col.rgb * vec3(1.0, 0.86, 0.62) * mix(0.6, 1.6, p.r * p.r);
+	vec3 lit = mix(lit0, lit1, light_k);
+	vec3 c = mix(lit, mix(ink.rgb, vec3(1.0), 0.45) * mix(2.8, 3.4, light_k), writ);
 	ALBEDO = c * glow;
 	// (a little see-through: the sky shows through the leaf; its writing less so)
-	ALPHA = clamp(p.a * mix(0.1, 0.36, facing) + p.a * writ * 0.6, 0.0, 0.9);
+	// (6 December, the critic's sign-off review, 20: still read as paper,
+	// beige cards against the night, the leaf mixed over the dark sky to a
+	// muddy cream. Added now, as light is: the leaf a soft warm glow, its
+	// middle brightest, its deckled edges fading, the writing gold on it, and
+	// nothing of it darker than the sky behind)
+	float a0 = p.a * mix(0.12, 0.42, facing) * mix(0.55, 1.0, p.r);
+	float a1 = p.a * mix(0.1, 0.5, facing) * mix(0.3, 1.0, p.r);
+	ALPHA = clamp(mix(a0, a1, light_k) + p.a * writ * 0.7, 0.0, 1.0);
 }
 """
 
@@ -15047,7 +15364,7 @@ void fragment() {
 			_mesh = QuadMesh.new()
 			_mesh.size = Vector2(0.25, 0.35)
 			_mesh.subdivide_width = 6
-		var key := col.to_html() + ("_lit" if lit_pages else "")
+		var key := col.to_html() + ("_lit" if lit_pages else "") + ("_glow" if pages_glow else "")
 		if not _mats.has(key):
 			if lit_pages:
 				var sh := Shader.new()
@@ -15059,6 +15376,7 @@ void fragment() {
 				sm.set_shader_parameter("ink", PAGE_INK)
 				sm.set_shader_parameter("glow", PAGE_GLOW)
 				sm.set_shader_parameter("curl", PAGE_CURL)
+				sm.set_shader_parameter("light_k", 1.0 if pages_glow else 0.0)
 				_mats[key] = sm
 			else:
 				var m := StandardMaterial3D.new()
@@ -15411,6 +15729,9 @@ class Hunter:
 	const HUNTER_LOD_BIAS := 100.0
 	var _cloth: ShaderMaterial
 	var _cards: Array = []
+	## (6 December) how strong and how far the warm light of each card
+	## catching is: at 1 (2.4, 1.4 m) the five together lit its robe gold
+	var card_light_k := 1.0
 	var _yaw := 0.0
 	var _t := 0.0
 	var _hand: Node3D
@@ -15856,7 +16177,9 @@ class Hunter:
 		card.add_child(l)
 		var lt := l.create_tween()
 		lt.tween_interval(after)
-		lt.tween_property(l, "light_energy", 2.4, 0.2)
+		l.omni_range = 1.4 * clampf(card_light_k, 0.4, 1.0)
+		l.light_volumetric_fog_energy = card_light_k
+		lt.tween_property(l, "light_energy", 2.4 * card_light_k, 0.2)
 		lt.tween_property(l, "light_energy", 0.0, 0.7)
 
 	## A puff of embers where `n` is, `after` s on.

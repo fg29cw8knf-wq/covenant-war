@@ -1054,6 +1054,21 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 uniform sampler2D drift : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform vec3 crater = vec3(0.0, 0.0, -30.0);
 uniform float crater_r = 7.0;
+// (the bowl's black glass, 6 December: how flat, how much of the grain in its colour, how rough, how much it shines)
+uniform float glass_flat = 1.0;
+uniform float glass_grain = 0.2;
+uniform float glass_rough = 0.05;
+uniform float glass_spec = 0.24;
+// (where the glass meets the snow, 6 December: wavy as melted glass, on a
+// slow noise metres across, between glass_out and glass_in of the crater's
+// radius. glass_wavy 0 is the edge as it was, broken by the fine grain:
+// at a hand's breadth that salted the bowl's walls with flecks of snow and
+// glass, the critic's "pocked grey gravel")
+uniform float glass_wavy = 1.0;
+uniform float glass_out = 0.9;
+uniform float glass_in = 0.68;
+// (the dawn caught in the glass, while the picture's on his hand at first light)
+uniform vec3 dawn_glass : source_color = vec3(0.0);
 uniform float glow = 0.6;
 uniform vec2 wind = vec2(-0.96, 0.28);
 uniform vec4 ring = vec4(0.0, 0.0, 1.0, 0.0);
@@ -1110,7 +1125,10 @@ void fragment() {
 	float d = 0.0;
 	if (crater_r > 0.0) {
 		d = length(p - crater.xz);
-		inner = smoothstep(crater_r * 0.98, crater_r * 0.55, d + (fine - 0.5) * 1.6);
+		float slow = texture(drift, p * 0.045).r * 0.65 + texture(drift, p * 0.11).g * 0.35;
+		float wavy = smoothstep(crater_r * glass_out, crater_r * glass_in, d + (slow - 0.5) * 1.4);
+		float salted = smoothstep(crater_r * 0.98, crater_r * 0.55, d + (fine - 0.5) * 1.6);
+		inner = mix(salted, wavy, glass_wavy);
 	}
 	// wind ripples: fine parallel ridges across the wind, wandering, fading
 	// in and out over the field as real ones do (sastrugi), lying in the
@@ -1122,7 +1140,7 @@ void fragment() {
 	// (and smoother down the crater's walls: lit low across by the child's
 	// light, the drifts' grain stood out on them as a blotched crust)
 	float bowl = crater_r > 0.0 ? 1.0 - smoothstep(crater_r * 0.9, crater_r * 1.7, d) : 0.0;
-	vec3 n = normalize(wn0 + vec3(-hx * relief - fx * 0.18 * grain - rgrad.x, 0.0, -hz * relief - fz * 0.18 * grain - rgrad.y) * (1.0 - sd * 0.6) * (1.0 - inner * 0.85) * (1.0 - bowl * 0.7) * (1.0 - fresh * 0.75));
+	vec3 n = normalize(wn0 + vec3(-hx * relief - fx * 0.18 * grain - rgrad.x, 0.0, -hz * relief - fz * 0.18 * grain - rgrad.y) * (1.0 - sd * 0.6) * (1.0 - inner * glass_flat) * (1.0 - bowl * 0.7) * (1.0 - fresh * 0.75));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float crest = smoothstep(0.3, 0.7, h0 / 1.05);
 	vec3 snow = mix(vec3(0.6, 0.67, 0.83), vec3(0.92, 0.94, 0.985), crest * 0.75 + fine * 0.25 * grain + 0.25 * (1.0 - grain) * 0.5);
@@ -1135,12 +1153,22 @@ void fragment() {
 	BACKLIGHT = vec3(0.28, 0.4, 0.62) * glow_through * (0.35 + 0.65 * crest) * (1.0 - inner);
 	// (dark: lit from a metre or two off by the child's own light, anything
 	// paler went grey-white and the bowl was a white dish)
-	vec3 glass = mix(vec3(0.02, 0.025, 0.04), vec3(0.09, 0.11, 0.16), fine * 0.45);
+	// (6 December, the critic's sign-off review, 6: it read as pocked grey
+	// gravel, a quarry, not a place where something fell and melted the
+	// ground. Darker, all but even, its grain gone flat (glass_flat), and a
+	// little glossier, to catch the torn sky and the child's glow without
+	// being the white sheet of 14 November: glass_rough, glass_spec. The
+	// moon's shine on it at 0.2 rough was a pale sheet across the floor with
+	// a straight edge where the rim's shadow cut it, the critic's "pale
+	// sheet" (found taking the lights away one at a time: the moon's shine
+	// alone). Polished, 0.05, the moon's shine is a small point and the
+	// floor dark round it.)
+	vec3 glass = mix(vec3(0.012, 0.015, 0.026), vec3(0.05, 0.06, 0.09), fine * glass_grain);
 	ALBEDO = mix(snow, glass, inner);
 	// (and not much of a mirror: it showed the whole torn sky back as a
 	// white sheet across the floor)
-	ROUGHNESS = mix(mix(0.74, 0.9, sd), 0.3, inner);
-	SPECULAR = mix(0.4, 0.16, inner);
+	ROUGHNESS = mix(mix(0.74, 0.9, sd), glass_rough, inner);
+	SPECULAR = mix(0.4, glass_spec, inner);
 	// glints: one texel in a hundred, each lit only from some ways of looking
 	float spk = texture(drift, p * 0.33).a;
 	vec3 vw = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
@@ -1152,6 +1180,7 @@ void fragment() {
 	// lay bright three metres out, and every close shot in the bowl had a
 	// white floor behind it)
 	em += vec3(0.85, 0.9, 1.0) * glow * inner * exp(-d * 1.8) * 1.4;
+	em += dawn_glass * inner;
 	// a Circle drawn on it in light (ring: where, how wide, how lit), lying
 	// on the snow and the glass as they lie; drawn round from ring_from both
 	// ways as ring_sweep goes 0 to 1

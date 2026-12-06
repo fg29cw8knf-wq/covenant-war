@@ -1699,6 +1699,8 @@ static func _attic(w: World) -> void:
 	# the first lesson: walking, to the washbasin, on their own feet
 	controls_on(w)
 	w.hud._menu_btn.visible = false   # (the pause square is taught at the door)
+	if bars_till_walk and w.has_meta("cine_overlay"):
+		Cine.overlay(w).bars(false, 0.8)
 	coach(w).objective("basin")
 	var stand: Vector3 = a.mirror_stand
 	# the camera comes along behind them, under the collar beams (4 November,
@@ -1834,6 +1836,12 @@ const MARK_WAKE_WHOLE_HOLD := 0.9
 ## back) by MARK_DEPTH_AT of the way. `mark_out_first` false: as it was (the
 ## tests' before).
 static var mark_out_first := true
+## (6 December, the critic's sign-off review, 11: in the memory, the film's
+## bars mean "watch" and none mean "your move"; in the attic they came off
+## three seconds in, with the walk not his for another fourteen.) Kept on
+## through the waking, and lifted as "Walk to the washbasin." comes up.
+## false: off a third of the way through the draw back, as before.
+static var bars_till_walk := true
 ## (`settle_mark` false: framed before it's on him, as it was: the tests' before)
 static var settle_mark := true
 const MARK_OUT_LEAD := 0.3
@@ -1931,13 +1939,13 @@ static func _wake_on_the_mark(w: World, a: Dictionary, root: Node3D, held: SealM
 			# (and whatever's left of it seen only where it isn't behind
 			# something: his jaw, his collar, the pillow)
 			SealMark.through(w, false)
-		if u > 0.3 and not bars_off[0]:
+		if u > 0.3 and not bars_off[0] and not bars_till_walk:
 			bars_off[0] = true
 			ov.bars(false, 0.8), 0.0, 1.0, MARK_WAKE_BACK).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await w.get_tree().create_timer(MARK_WAKE_BACK + MARK_WAKE_WHOLE_HOLD, false).timeout
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
-	if not bars_off[0]:
+	if not bars_off[0] and not bars_till_walk:
 		ov.bars(false, 0.01)
 
 
