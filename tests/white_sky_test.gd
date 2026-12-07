@@ -196,6 +196,8 @@ func _ready() -> void:
 	Sfx.listen = true
 	# ("oldstrikes": the duel's blows as they were until 24 November, for the before)
 	WhiteSky.staged_strikes = not args.has("oldstrikes")
+	# ("oldboard": his Scrivener and Loomwarden standing, as until 7 December)
+	WhiteSkyDuel.shield_first = not args.has("oldboard")
 	m = WhiteSky.new()
 	_late = args.has("late")
 	m.prep_early = not _late
@@ -271,6 +273,10 @@ func _run() -> void:
 		print("white_sky_test: %d footsteps heard, the first at frame %s, the last at %s" % [steps.size(),
 			str(steps[0][0]) if not steps.is_empty() else "-", str(steps[-1][0]) if not steps.is_empty() else "-"])
 		var wanted := ["card_draw", "card_lift", "cry_astral", "ward_set", "cry_hound", "hound_whine", "page_turn", "cry_orlanthe"]
+		# (7 December: with nothing of his standing, the Totem he calls is the only
+		# one of his that cries: the Weft Serpent's is its own)
+		if WhiteSkyDuel.shield_first and _serpent:
+			wanted[wanted.find("cry_astral")] = "cry_serpent"
 		if not _duel_only:
 			wanted.append("step_snow")   # (his boots in the snow, on the walk)
 		print("white_sky_test: %d of Bram's lines at the moves" % _move_lines)
@@ -474,6 +480,22 @@ func _process(delta: float) -> void:
 	if m._move_line_on and not _line_was:
 		_move_lines += 1
 	_line_was = m._move_line_on
+	# (7 December) the Warg at the child: as it gathers, his back to it as it
+	# comes, the blow, his turn back; the card he draws coming into his hand;
+	# the Veilfox's Mirage at him past his Totem, and down on his knee
+	if m.charge_said_early:
+		_once("shield_gather_a", 0.1)
+		_once("shield_gather_b", 0.55)
+	if m.shield_taken:
+		for pair in [["shield_a", 0.0], ["shield_b", 0.12], ["shield_c", 0.24], ["shield_d", 0.36], ["shield_e", 0.5],
+				["shield_f", 0.7], ["shield_g", 0.95], ["shield_h", 1.3], ["shield_i", 1.8], ["shield_j", 2.4], ["shield_k", 3.0]]:
+			_once(String(pair[0]), float(pair[1]))
+	if m.draws_shown > 0:
+		for pair in [["shield_draw_a", 0.2], ["shield_draw_b", 0.45], ["shield_draw_c", 0.8], ["shield_draw_d", 1.3]]:
+			_once(String(pair[0]), float(pair[1]))
+	if m._life_strikes >= 2:
+		for pair in [["shield_down_a", 0.0], ["shield_down_b", 0.35], ["shield_down_c", 0.7], ["shield_down_d", 1.1], ["shield_down_e", 1.6], ["shield_down_f", 2.3]]:
+			_once(String(pair[0]), float(pair[1]))
 	# the player's three moves: a tap off the mark first (nothing happens),
 	# then the move, a second after it's asked for
 	var ask := m.asking()
@@ -610,6 +632,7 @@ func _watch_third_pass() -> void:
 		_long_buzz = true
 	if m.flashes > _flash_seen:
 		_flash_seen = m.flashes
+		_still_later("flash_%d_early" % _flash_seen, 0.1)   # (7 December: what breaks, before it does)
 		_still_later("flash_%d" % _flash_seen, 0.35)
 	if m._out and is_instance_valid(m._bram):
 		if _out_from < 0.0 and m._white.modulate.a < 0.5:
@@ -1063,7 +1086,20 @@ func _third_pass(skipped: bool) -> bool:
 		for key: String in WhiteSky.BEAT_LINES:
 			seen.append("%s %s" % [key, ("at %.1f s" % float(_beat_seen[key])) if _beat_seen.has(key) else "never"])
 		print("white_sky_test: his lines at the duel's beats: said %s; seen: %s; a prompt up under one %s" % [str(m.beat_lines_said), ", ".join(seen), str(_beat_under_prompt)])
-		print("white_sky_test: \"Get back from him.\" said as the Warg gathered %s, then over him %s, the Warg seen past the loom %s" % [str(m.charge_said_early), str(m.charge_on_him), str(m.charge_saw_warg)])
+		if WhiteSkyDuel.shield_first:
+			print("white_sky_test: \"Get back from him.\" said as the Warg gathered %s, then over him %s" % [str(m.charge_said_early), str(m.charge_on_him)])
+		else:
+			print("white_sky_test: \"Get back from him.\" said as the Warg gathered %s, then over him %s, the Warg seen past the loom %s" % [str(m.charge_said_early), str(m.charge_on_him), str(m.charge_saw_warg)])
+		# (7 December, Gary: the Warg goes for the child and Bram shields him)
+		print("white_sky_test: the Warg went for the child and he took it on his back %s, filmed from its side %s; the card he drew shown coming in %d times" % [str(m.shield_taken), str(m.shield_filmed), m.draws_shown])
+		if WhiteSkyDuel.shield_first and WhiteSky.shield_staged and WhiteSky.staged_strikes:
+			if not m.shield_taken or not m.shield_filmed:
+				fails.append("the Warg's charge at the child wasn't taken on his back (%s), or wasn't filmed (%s)" % [str(m.shield_taken), str(m.shield_filmed)])
+			# (7 December, the critic's 21: the child in the gather shot from its first frame)
+			if m.clutched_on_cut < 1:
+				fails.append("the child was brought round into the Warg's gather shot after the cut, not on it")
+			if WhiteSky.draw_shown and m.draws_shown < 2:
+				fails.append("the cards he drew weren't shown coming into his hand (%d of 2)" % m.draws_shown)
 		# (3 December, the critic's 1 and 3) her price over him on his knee,
 		# and the blow's wide
 		print("white_sky_test: the price over him on his knee %s; the blow seen wide %s" % [str(m.price_shot_taken), str(m.blow_wide_taken)])
@@ -1077,7 +1113,7 @@ func _third_pass(skipped: bool) -> bool:
 			fails.append("the hooded figure's end wasn't filmed close")
 		if WhiteSky.charge_sees_warg and m.charge_on_him and not m.charge_saw_warg:
 			fails.append("\"Get back from him.\" was filmed with the Warg hidden behind the loom")
-		if m.beat_lines_said != WhiteSky.BEAT_LINES.keys() or _beat_seen.size() != WhiteSky.BEAT_LINES.size():
+		if m.beat_lines_said != WhiteSky.beat_order() or _beat_seen.size() != WhiteSky.BEAT_LINES.size():
 			fails.append("his lines at the duel's beats: said %s, seen %s" % [str(m.beat_lines_said), str(_beat_seen.keys())])
 		if _beat_under_prompt:
 			fails.append("a move was asked for while one of his lines at a beat was still up")

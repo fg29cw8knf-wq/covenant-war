@@ -2644,6 +2644,7 @@ class HandEase:
 	var ka := {"left": 0.0, "right": 0.0}
 	var kw := {"left": 0.0, "right": 0.0}
 	var ws := {"left": STAND_WRIST, "right": STAND_WRIST}
+	var wm := {"left": STAND_WRIST, "right": STAND_WRIST}   # (the first of ws's two easings)
 	# (the standing wrist's room, sought again every WRIST_EVERY frames:
 	# standing, they hardly move, and the search is the dearest part)
 	var room := {"left": STAND_WRIST, "right": STAND_WRIST}
@@ -2661,7 +2662,9 @@ class HandEase:
 			var arm_on := float(ka[side]) > 0.001 and Figure3D.arm_ease and ARM_EASE.has(fig._model_name)
 			var clear := arm_on and Figure3D.hand_clear and BodyClear.MAPS.has(fig._model_name)
 			if arm_on:
-				fig._ease_arm(side, smoothstep(0.0, 1.0, float(ka[side])))
+				fig._ease_arm(side, smoothstep(0.0, 1.0, float(ka[side])), delta)
+			else:
+				fig._fore_prev[side] = 0.0
 			if float(k[side]) > 0.001:
 				var hm := float(HAND_EASE.get(fig._model_name, HAND_ALL if ARM_EASE.has(fig._model_name) else 0.0))
 				var walk_w := smoothstep(0.0, 1.0, minf(float(kw[side]), float(k[side])))
@@ -2675,14 +2678,32 @@ class HandEase:
 						room[side] = fig._wrist_room(side, wrist)
 						room_age[side] = 0
 					var most := minf(wrist, float(room[side]))
-					ws[side] = minf(most, move_toward(float(ws[side]), most, delta / EASE_SECS))
+					if Figure3D.wrist_back_eased:
+						# (7 December: taken back quickly, not at once, both
+						# ways in two easings: WRIST_BACK)
+						var secs := EASE_SECS if most > float(ws[side]) else WRIST_BACK
+						var kk := 1.0 - exp(-delta / (secs * 0.5))
+						wm[side] = lerpf(float(wm[side]), most, kk)
+						ws[side] = lerpf(float(ws[side]), float(wm[side]), kk)
+					else:
+						ws[side] = minf(most, move_toward(float(ws[side]), most, delta / EASE_SECS))
 					wrist = minf(wrist, float(ws[side]))
 				else:
-					ws[side] = wrist
+					if Figure3D.wrist_back_eased and delta > 0.0:
+						# (setting off: from the standing wrist to the walk's
+						# over EASE_SECS, not in a frame)
+						var kk2 := 1.0 - exp(-delta / (EASE_SECS * 0.5))
+						wm[side] = lerpf(float(wm[side]), wrist, kk2)
+						ws[side] = lerpf(float(ws[side]), float(wm[side]), kk2)
+						wrist = float(ws[side])
+					else:
+						ws[side] = wrist
+						wm[side] = wrist
 					room_age[side] = 999
 				fig._ease_hand(side, smoothstep(0.0, 1.0, float(k[side])) * hm, wrist)
 			if clear:
-				fig._keep_clear(side, smoothstep(0.0, 1.0, float(ka[side])))
+				# (7 December: standing, the push eased and held, _keep_clear's `still`)
+				fig._keep_clear(side, smoothstep(0.0, 1.0, float(ka[side])), delta, not fig.walking and Figure3D.clear_still)
 			var mapped := Figure3D.hand_clear and BodyClear.MAPS.has(fig._model_name)
 			kt[side] = move_toward(float(kt[side]), 1.0 if mapped and fig._talk_clear_wanted(side) else 0.0, delta / EASE_SECS)
 			kr[side] = move_toward(float(kr[side]), 1.0 if mapped and fig._rest_wanted(side) else 0.0, delta / REST_SECS)
@@ -2696,8 +2717,9 @@ class HandEase:
 
 ## (2 December, evening) An arm drawn in to his side, `w` of the way (see
 ## ARM_EASE). The skeleton's own frame throughout.
-func _ease_arm(side: String, w: float) -> void:
+func _ease_arm(side: String, w: float, delta := 1.0 / 60.0) -> void:
 	if w <= 0.001:
+		_fore_prev[side] = 0.0
 		return
 	var pre := "Left" if side == "left" else "Right"
 	var ua := _skel.find_bone(pre + "Arm")
@@ -2735,22 +2757,97 @@ func _ease_arm(side: String, w: float) -> void:
 	var out_now := e.dot(outw)
 	var want := sin(deg_to_rad(FORE_OUT_MAX))
 	var least := -sin(deg_to_rad(FORE_IN_MAX))
-	if out_now <= want and out_now >= least:
+	var in_range := out_now <= want and out_now >= least
+	if in_range and (not arm_turn_exact or absf(float(_fore_prev.get(side, 0.0))) < 0.0001):
+		_fore_prev[side] = 0.0
 		return
 	# (the turn about the upper arm that brings the forearm between `least`
 	# and `want` out, the least turn that does it; no more than ARM_TURN_MAX)
 	var best := 0.0
-	var best_err := maxf(0.0, out_now - want) + maxf(0.0, least - out_now)
-	var steps := 18
-	for i in range(-steps, steps + 1):
-		var th := deg_to_rad(ARM_TURN_MAX) * float(i) / float(steps)
-		var o := (Basis(axis, th) * e).dot(outw)
-		var err := maxf(0.0, o - want) + maxf(0.0, least - o) + absf(th) * 0.02
-		if err < best_err - 0.0001:
-			best_err = err
-			best = th
+	if arm_turn_exact and in_range:
+		# (in range again: last frame's turn let go of, at FORE_RATE)
+		var prev0 := float(_fore_prev.get(side, 0.0))
+		var step0 := deg_to_rad(FORE_RATE) * maxf(delta, 1.0 / 120.0)
+		best = prev0 - clampf(prev0, -step0, step0)
+		_fore_prev[side] = best
+	elif arm_turn_exact:
+		var prev := float(_fore_prev.get(side, 0.0))
+		best = _fore_turn(axis, e, outw, want, least, prev)
+		# (and never more than FORE_RATE a second from last frame's: a
+		# change of side is a roll of the arm, not a jump)
+		var step := deg_to_rad(FORE_RATE) * maxf(delta, 1.0 / 120.0)
+		best = prev + clampf(best - prev, -step, step)
+		_fore_prev[side] = best
+		if clear_log:
+			print("ease_arm %s out %.3f want %.3f least %.3f best %.1f deg" % [side, out_now, want, least, rad_to_deg(best)])
+	else:
+		var best_err := maxf(0.0, out_now - want) + maxf(0.0, least - out_now)
+		var steps := 18
+		for i in range(-steps, steps + 1):
+			var th := deg_to_rad(ARM_TURN_MAX) * float(i) / float(steps)
+			var o := (Basis(axis, th) * e).dot(outw)
+			var err := maxf(0.0, o - want) + maxf(0.0, least - o) + absf(th) * 0.02
+			if err < best_err - 0.0001:
+				best_err = err
+				best = th
 	if absf(best) > 0.0001:
 		_turn_global(ua, Quaternion(axis, best * clampf(w, 0.0, 1.0)))
+
+
+## (7 December, Gary: "Players hand also shakes when not moving"; Bram stood
+## by the child.) The forearm's turn in was the best of 37 tries 2.5 degrees
+## apart, so as a standing figure's breath took its forearm over the line
+## the turn jumped from nothing to 2.5 or 5 degrees in a frame, and back: the
+## whole arm flicked. Now the turn is worked out exactly (the forearm's way
+## out, turned about the upper arm by th, is A cos th + B sin th + C out),
+## the least turn that brings it to `to`, or as near as it can come; no
+## more than ARM_TURN_MAX. `arm_turn_exact` false: the 37 tries (the before).
+static var arm_turn_exact := true
+## (and stopping: Bram's walking clip carries his right forearm so far out
+## that no turn reaches the line; turned 45 degrees either way did about as
+## well, and as he stopped the choice went from one to the other, his arm
+## rolling ninety degrees in a frame. Of the turns that do about as well, the
+## one nearest last frame's is kept: FORE_STAY, the cost of a degree's change
+## against a degree's worth of the forearm brought in.)
+const FORE_STAY := 0.15
+## (degrees a second: walking, the turn changes by up to about 300 a second
+## with the swing, so this holds back only a jump)
+const FORE_RATE := 400.0
+var _fore_prev := {}
+
+func _fore_turn(axis: Vector3, e: Vector3, outw: Vector3, want: float, least: float, prev := 0.0) -> float:
+	var par := axis * e.dot(axis)
+	var perp := e - par
+	var a := perp.dot(outw)
+	var b := axis.cross(perp).dot(outw)
+	var c := par.dot(outw)
+	var r := sqrt(a * a + b * b)
+	var most := deg_to_rad(ARM_TURN_MAX)
+	if r < 1e-5:
+		return 0.0
+	var phi := atan2(b, a)
+	var o0 := a + c
+	var to := want if o0 > want else least
+	var k := (to - c) / r
+	var cands: Array = [0.0, most, -most, prev]
+	if k >= 1.0:
+		cands.append(wrapf(phi, -PI, PI))
+	elif k <= -1.0:
+		cands.append(wrapf(phi + PI, -PI, PI))
+	else:
+		var s := acos(k)
+		cands.append(wrapf(phi + s, -PI, PI))
+		cands.append(wrapf(phi - s, -PI, PI))
+	var best := 0.0
+	var best_cost := INF
+	for t: float in cands:
+		var th := clampf(t, -most, most)
+		var o := a * cos(th) + b * sin(th) + c
+		var cost := maxf(0.0, o - want) + maxf(0.0, least - o) + absf(th) * 0.02 + absf(th - prev) * FORE_STAY * 0.02
+		if cost < best_cost - 1e-6:
+			best_cost = cost
+			best = th
+	return best
 
 
 ## (2 December, late night, Gary's "1 yes 2 yes 3 yes": hands brushing into
@@ -2769,6 +2866,15 @@ const CLEAR_DEPTH := 0.02
 const HAND_PUSH_MAX := 10.0
 const STAND_WRIST := 0.6
 const WRIST_EVERY := 6
+## (7 December, Gary: "Players hand also shakes when not moving".) Standing,
+## the wrist was let in gently and taken back at once: as they breathed the
+## room for it came and went (all of it, then none), and every time it went
+## the hand turned seven degrees in a frame. It's taken back over WRIST_BACK
+## now (s; let in over EASE_SECS as before), each way in two easings so it
+## sets off and settles smoothly; the hand may touch the cloth for a few
+## frames as it goes. `wrist_back_eased` false: the before.
+const WRIST_BACK := 0.14
+static var wrist_back_eased := true
 ## (false: the before)
 static var hand_clear := true
 static var clear_log := false
@@ -2884,13 +2990,61 @@ static func _clear_map(m: String) -> Array:
 ## The arm turned at the shoulder, `w` of what keeps the hand clear, the
 ## way _clear_need says (twice, as each turn is reckoned for the worst place
 ## alone), no more than HAND_PUSH_MAX in all.
-func _keep_clear(side: String, w: float) -> void:
-	if w <= 0.001:
-		return
+## (7 December, Gary: "Players hand also shakes when not moving", and Bram
+## stood by the child before he lifts it.) Standing still, a hand that hangs
+## at its clothes' edge breathes in and out across it: the need came and went
+## from one frame to the next (nothing, then HAND_GAP and more), and the whole
+## arm flicked out five degrees for a frame and back, a dozen times in two
+## seconds. With `still`, the push is held: the most it's needed over the
+## last CLEAR_HOLD s, come in over CLEAR_IN s and let go over CLEAR_OUT s
+## once it's needed no more, the way it goes kept from when it was last
+## needed (_keep_clear_still). Walking (or talking: hands that move quickly) it's as before, at
+## once, so a swinging hand never goes into the clothes. `clear_still`
+## false: the before (tests/still_shake_probe).
+const CLEAR_HOLD := 0.7
+const CLEAR_IN := 0.22
+const CLEAR_OUT := 0.6
+static var clear_still := true
+## (the same night: walking, the push came and went as the swinging hand met
+## its clothes, the arm flicking twelve to twenty-eight degrees in a frame;
+## the cast's hands as they walked. Walking it's eased too now, quickly:
+## in over CLEAR_IN_WALK, out over CLEAR_OUT_WALK, held CLEAR_HOLD_WALK, so
+## the hand may brush its clothes for a frame or two at the swing's end.
+## `clear_walk_eased` false: at once, as before.)
+const CLEAR_IN_WALK := 0.06
+const CLEAR_OUT_WALK := 0.2
+const CLEAR_HOLD_WALK := 0.12
+static var clear_walk_eased := true
+var _clear_held := {"left": 0.0, "right": 0.0}    # the turn as drawn (radians; the tests read it)
+var _clear_age := {"left": 99.0, "right": 99.0}   # since it was last needed (s)
+
+func _keep_clear(side: String, w: float, delta := 0.0, still := false) -> void:
 	var pre := "Left" if side == "left" else "Right"
 	var ua := _skel.find_bone(pre + "Arm")
-	if ua < 0:
+	if w <= 0.001 or ua < 0:
+		_clear_q[side] = Quaternion.IDENTITY
+		_clear_mid[side] = Quaternion.IDENTITY
+		_clear_want[side] = Quaternion.IDENTITY
 		return
+	if still:
+		_keep_clear_still(side, w, delta, ua)
+		return
+	if clear_walk_eased and walking and delta > 0.0:
+		_keep_clear_still(side, w, delta, ua, CLEAR_IN_WALK, CLEAR_OUT_WALK, CLEAR_HOLD_WALK)
+		return
+	var g0 := _skel.get_bone_global_pose(ua).basis.orthonormalized()
+	_clear_passes(side, w, ua)
+	# (what it was turned, kept: as they stop, the standing push takes over
+	# from it rather than from nothing, so the arm doesn't drop in a frame)
+	var q := (_skel.get_bone_global_pose(ua).basis.orthonormalized() * g0.inverse()).get_rotation_quaternion().normalized()
+	_clear_q[side] = q
+	_clear_mid[side] = q
+	_clear_want[side] = q
+	_clear_age[side] = 0.0 if q.get_angle() > 0.0001 else 99.0
+
+
+## The two passes of _keep_clear, the arm turned as they go.
+func _clear_passes(side: String, w: float, ua: int) -> void:
 	var turned := 0.0
 	for pass_i in 2:
 		var nd := _clear_need(side)
@@ -2910,6 +3064,51 @@ func _keep_clear(side: String, w: float) -> void:
 			return
 		turned += th
 		_turn_global(ua, Quaternion(axis.normalized(), th * clampf(w, 0.0, 1.0)))
+
+
+## Standing still (_keep_clear's `still`): the push held and eased. The turn
+## that keeps the hand clear is worked out as ever (both passes) and then
+## not drawn as it is: the arm is turned from where it was drawn last frame
+## towards it, CLEAR_IN s to come in and CLEAR_OUT to go, and when it's
+## needed no more, it's kept for CLEAR_HOLD s first. (Which way is shortest
+## out of the clothes, out to the side or forward, and which point of the
+## hand is worst, can change from one frame to the next as they breathe: it
+## turned the arm one way, then another, eleven degrees apart.)
+var _clear_q := {"left": Quaternion.IDENTITY, "right": Quaternion.IDENTITY}    # the turn as drawn
+var _clear_want := {"left": Quaternion.IDENTITY, "right": Quaternion.IDENTITY} # the turn wanted of late
+var _clear_mid := {"left": Quaternion.IDENTITY, "right": Quaternion.IDENTITY}  # (the first of the two easings)
+
+func _keep_clear_still(side: String, w: float, delta: float, ua: int, t_in := CLEAR_IN, t_out := CLEAR_OUT, hold := CLEAR_HOLD) -> void:
+	var was := _skel.get_bone_pose_rotation(ua)
+	var g0 := _skel.get_bone_global_pose(ua).basis.orthonormalized()
+	_clear_passes(side, w, ua)
+	# (the whole turn the two passes made, in the skeleton's frame)
+	var g1 := _skel.get_bone_global_pose(ua).basis.orthonormalized()
+	var q_now := (g1 * g0.inverse()).get_rotation_quaternion().normalized()
+	var needed := q_now.get_angle() > 0.0001
+	_skel.set_bone_pose_rotation(ua, was)
+	if needed:
+		_clear_want[side] = q_now
+		_clear_age[side] = 0.0
+	else:
+		_clear_age[side] = float(_clear_age[side]) + delta
+		if float(_clear_age[side]) > hold:
+			_clear_want[side] = Quaternion.IDENTITY
+	var want: Quaternion = _clear_want[side]
+	var held: Quaternion = _clear_q[side]
+	var mid: Quaternion = _clear_mid[side]
+	var secs := t_in if want.get_angle() > held.get_angle() + 0.0001 else t_out
+	# (two easings one after the other, each half as long: the arm's speed
+	# changes smoothly as well as its place, so a change of what's wanted
+	# isn't a kick)
+	var k := 1.0 - exp(-maxf(delta, 0.0) / (secs * 0.5))
+	mid = mid.slerp(want, k).normalized()
+	held = held.slerp(mid, k).normalized()
+	_clear_mid[side] = mid
+	_clear_q[side] = held
+	_clear_held[side] = held.get_angle()
+	if held.get_angle() > 0.0001:
+		_turn_global(ua, held)
 
 
 ## (3 December, Gary's "1 yes": the cast's hands went through their clothes
@@ -3046,15 +3245,31 @@ func _rest_hand(side: String, w: float) -> void:
 ## Standing: the most of `wrist` (the wrist's turn toward the walk's) that
 ## leaves the hand clear of their clothes, the fingers as yet uncurled. The
 ## hand's own turn is put back as it was.
+## (7 December, Gary: "Players hand also shakes when not moving".) Each try
+## of the search turned the hand (put back after it) and rolled the forearm
+## with it (_natural_wrist shares a hand's turn with the forearm), and the
+## forearm wasn't put back: on every WRIST_EVERY-th frame the forearm had
+## been rolled by up to six tries over before the hand was eased for real,
+## so the forearm and hand jumped and came back ten times a second, a shake.
+## Both are put back after each try now. `wrist_room_keeps_fore` false: the
+## forearm left as the tries left it (tests/still_shake_probe's before).
+static var wrist_room_keeps_fore := true
+
 func _wrist_room(side: String, wrist: float) -> float:
 	var pre := "Left" if side == "left" else "Right"
 	var h := _skel.find_bone(pre + "Hand")
 	if h < 0:
 		return wrist
+	var fa := _skel.find_bone(pre + "ForeArm")
 	var was := _skel.get_bone_pose_rotation(h)
+	var fa_was := _skel.get_bone_pose_rotation(fa) if fa >= 0 else Quaternion.IDENTITY
+	var put_back := func() -> void:
+		_skel.set_bone_pose_rotation(h, was)
+		if fa >= 0 and wrist_room_keeps_fore:
+			_skel.set_bone_pose_rotation(fa, fa_was)
 	_ease_hand(side, 0.0, wrist)
 	var ok: bool = float(_clear_need(side)[0]) <= 0.001
-	_skel.set_bone_pose_rotation(h, was)
+	put_back.call()
 	if ok:
 		return wrist
 	var lo := 0.0
@@ -3066,7 +3281,7 @@ func _wrist_room(side: String, wrist: float) -> float:
 			lo = mid
 		else:
 			hi = mid
-		_skel.set_bone_pose_rotation(h, was)
+		put_back.call()
 	return lo
 
 

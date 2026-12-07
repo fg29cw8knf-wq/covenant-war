@@ -356,7 +356,7 @@ LATE.append(("ashford", "bram", "Hour. Stand.",
 LATE.append(("ashford", "bram", "Serpent. Stand.",
 	"The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; then \"Hold them off.\") (2 December)"))
 LATE.append(("ashford", "bram", "Break it.",
-	"The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth; then \"Get back from him.\") (2 December)"))
+	"The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth) (2 December)"))
 
 # Lines kept where they're numbered though they're said somewhere else now
 # (so no number moves): (speaker, words) -> a note for the sheet.

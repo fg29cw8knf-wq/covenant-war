@@ -48,6 +48,9 @@ game and the script, and the line here can go.
 - Attacks are staged in three shots (gathers, crosses, lands) in every
   duel, with a switch in Options to turn them off.
 - Only Player A matters for now (25 Nov 2026); looks B, C and D come later.
+- Gary makes the voices himself in ElevenLabs, Solmaris's included from now
+  on (7 Dec 2026: her eight HeyGen takes, "Calm Chloe", stay unless he
+  remakes all nine). Write takes for ElevenLabs, with bracketed direction.
 
 ## The story
 
@@ -203,6 +206,11 @@ game and the script, and the line here can go.
 
 ## Turned down (don't offer again)
 
+- Embers or fading motes of Bram's gold on his three empty rings as the White
+  Sky duel cuts in (the 7 December review's 20; 7 Dec 2026, "20 no").
+- Re-recording Morrowen's four lost-duel lines as a set (the same review's 11):
+  Gary hears them as "mostly" the same woman as the narrator. Its 12 (the
+  hooded figure's line) and 13 (Bram's decision) also not needed: "11-13 fine".
 - Thinning the snow on Bram's coat below the belt (the check's 37; 6 Dec
   2026, "37 no").
 
@@ -225,3 +233,7 @@ game and the script, and the line here can go.
 - The check's 38: a still of the attic with the bars on longer, which this
   machine can't draw (asked of Gary, 6 Dec evening).
 - The hooded figure's god's name; whether Solmaris knows.
+- The 7 December review's 23 (the walk down's white blob on the Mac) and 25
+  (the shield's stills in the Mac's look): Gary is checking both himself.
+- The same review's re-records 1 to 6 (0624 "Hour. Stand.", 0012 "Not yet.
+  Not yet.", 0004, 0011, 0176 and 0177 as a pair, 0023): not answered yet.

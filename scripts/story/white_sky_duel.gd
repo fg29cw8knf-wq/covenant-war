@@ -150,22 +150,65 @@ static func hunter_profile() -> Dictionary:
 ## "gate": the Staged controller waits at it for whoever is playing (the
 ## game's tap; nobody in the probe). tests/white_sky_play_probe.gd plays it
 ## headless and checks every step happens as written.
+##
+## (7 December, Gary: "Get back from him is at a random spot and makes no
+## sense why don't we have him have no totems and so the enemy's totem goes
+## to attack the baby and Bram shields him and takes the blow then he draws
+## the serpent or hour glass".) It opened with his Scrivener and Loomwarden
+## standing, hurt; the Warg's first charge broke the Scrivener, and "Get back
+## from him." was shouted at its second, at the Loomwarden, as if at the
+## child. Now (`shield_first`) the duel cuts in with nothing of his left
+## standing, his last card in his hand:
+##   The hunter strikes first: the Infernal Warg goes for the child. With
+##     nothing between them, Bram turns his back to it, the child under him,
+##     and takes the blow ("Get back from him." as it gathers itself; "Not
+##     yet. Not yet." as he straightens).
+##   1. He draws, the Weft Serpent to the Unspent Hour in his hand, and the
+##      player calls either (PLAY_CHOICE; PLAY_BRAM_HAND holds the one, his
+##      deck's top the other).
+##   2. It strikes the Blazehound and breaks it.
+##   The pack answers: the Warg's charge at what he called, which holds it
+##     ("Buy me some time." / "Hold them off."), and the Veilfox's Mirage at
+##     him past it, which puts him on his knee with the child crying.
+##   3. He draws the Last Page and calls it down.
+## Nothing of his breaks now, and his Life is struck twice (the Warg's
+## charge, the Veilfox's Mirage), so the knee comes with the second blow on
+## him (WhiteSky). `shield_first` false: the board and the turns as they were
+## (OLD_*: the tests' before).
+static var shield_first := true
 const PLAY_LIFE := [600, 600]
 const PLAY_ESSENCE := [8, 8]
-const PLAY_BRAM_BOARD := [["scrivener"], ["loomwarden"], null]
-const PLAY_BRAM_HURT := [110, 100, 0]
-## (the Last Page is the second card he draws: there on his second turn. The
-## cards beside the one to play are ones with paintings: his hand is shown
-## as paintings alone.)
-const PLAY_BRAM_HAND := ["unspent_hour", "weft_serpent"]
-const PLAY_BRAM_DECK := ["counter_rune", "orlanthe", "last_stand", "scrivener", "loomwarden", "glyph_warden"]
+const PLAY_BRAM_BOARD := [null, null, null]
+const PLAY_BRAM_HURT := [0, 0, 0]
+## (his last card in his hand; the other he draws as his turn comes. The
+## Last Page is the second card he draws: there on his second turn.)
+const PLAY_BRAM_HAND := ["unspent_hour"]
+const PLAY_BRAM_DECK := ["weft_serpent", "orlanthe", "counter_rune", "last_stand", "scrivener", "loomwarden", "glyph_warden"]
 const PLAY_HUNTER_BOARD := [["cinderpup", "blazehound"], ["cinderpup", "blazehound", "infernal_warg"], ["dreamfox", "veilfox"]]
 const PLAY_HUNTER_HURT := [40, 0, 0]
 const PLAY_HUNTER_DECK := ["cinderpup", "dreamfox", "sparkkit", "cinderpup", "dreamfox", "sparkkit"]
 ## The turns, [Bram's, the hunter's], each a list of steps (DuelHuman.Scripted's,
 ## and "summon"); a step with a "gate" is one of the player's three moves.
+## ("@any" as a target: the first of his Totems standing, whichever was called.)
 const PLAY_CHOICE := ["unspent_hour", "weft_serpent"]
 const PLAY_TURNS := [
+	[
+		[{"type": "call", "card": "unspent_hour", "choices": PLAY_CHOICE, "gate": "call"},
+			{"type": "attack", "attacker": "@called", "move": 1, "target": "blazehound", "gate": "attack"}],
+		[{"type": "summon", "card": "orlanthe", "target": "infernal_warg", "gate": "last_page"}],
+	],
+	[
+		[{"type": "attack", "attacker": "infernal_warg", "move": 1, "target": "life"}],
+		[{"type": "attack", "attacker": "infernal_warg", "move": 1, "target": "@any"},
+			{"type": "attack", "attacker": "veilfox", "move": 1, "target": "life"}],
+	],
+]
+## As it was until 7 December: the Scrivener and the Loomwarden standing, hurt.
+const OLD_BRAM_BOARD := [["scrivener"], ["loomwarden"], null]
+const OLD_BRAM_HURT := [110, 100, 0]
+const OLD_BRAM_HAND := ["unspent_hour", "weft_serpent"]
+const OLD_BRAM_DECK := ["counter_rune", "orlanthe", "last_stand", "scrivener", "loomwarden", "glyph_warden"]
+const OLD_TURNS := [
 	[
 		[{"type": "call", "card": "unspent_hour", "choices": PLAY_CHOICE, "gate": "call"},
 			{"type": "attack", "attacker": "@called", "move": 1, "target": "blazehound", "gate": "attack"}],
@@ -181,21 +224,26 @@ const PLAY_TURNS := [
 const PLAY_GATES := ["call", "attack", "last_page"]
 
 
+static func bram_deck_now() -> Array:
+	return (PLAY_BRAM_DECK if shield_first else OLD_BRAM_DECK).duplicate()
+
+
 ## The played duel's set board (DuelGame.puzzle).
 static func play_board() -> Dictionary:
 	return {"first": FIRST, "attack_first": true, "life": PLAY_LIFE.duplicate(), "essence_max": PLAY_ESSENCE.duplicate(),
-		"board": [PLAY_BRAM_BOARD.duplicate(true), PLAY_HUNTER_BOARD.duplicate(true)],
-		"damage": [PLAY_BRAM_HURT.duplicate(), PLAY_HUNTER_HURT.duplicate()],
-		"hand": [PLAY_BRAM_HAND.duplicate(), []],
-		"deck": [PLAY_BRAM_DECK.duplicate(), PLAY_HUNTER_DECK.duplicate()],
+		"board": [(PLAY_BRAM_BOARD if shield_first else OLD_BRAM_BOARD).duplicate(true), PLAY_HUNTER_BOARD.duplicate(true)],
+		"damage": [(PLAY_BRAM_HURT if shield_first else OLD_BRAM_HURT).duplicate(), PLAY_HUNTER_HURT.duplicate()],
+		"hand": [(PLAY_BRAM_HAND if shield_first else OLD_BRAM_HAND).duplicate(), []],
+		"deck": [bram_deck_now(), PLAY_HUNTER_DECK.duplicate()],
 		"wards": [[], []], "no_gift": true, "synergy": []}
 
 
 ## The two sides' players for the played duel: [Bram's, the hunter's].
 static func play_controllers() -> Array:
-	var bram := Staged.new(PLAY_TURNS[0])
+	var turns: Array = PLAY_TURNS if shield_first else OLD_TURNS
+	var bram := Staged.new(turns[0])
 	bram.hold = true   # (after the Last Page nothing more is played: the white is coming)
-	return [bram, Staged.new(PLAY_TURNS[1])]
+	return [bram, Staged.new(turns[1])]
 
 
 ## A side of the played duel: its turns as written, nothing else. A step
@@ -228,6 +276,11 @@ class Staged:
 		while not _queue.is_empty():
 			var step: Dictionary = _queue[0]
 			var choices: Array = step.get("choices", [])
+			if String(step.get("target", "")) == "@any":
+				# (whichever of the other side's Totems stands first)
+				step = step.duplicate()
+				var left: Array = game.players[1 - pi].totems()
+				step["target"] = String((left[0] as DuelTotem).id()) if not left.is_empty() else "life"
 			if String(step.get("attacker", "")) == "@called" or (not choices.is_empty() and choices.has(prefer)):
 				step = step.duplicate()
 				if String(step.get("attacker", "")) == "@called":

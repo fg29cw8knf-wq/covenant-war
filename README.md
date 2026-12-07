@@ -18,6 +18,111 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's answers to the critic (7 December, 10:21)
+
+Gary: "10 yes - 11-13 fine - 14-16 add to todo list 20 no 21 yes 22 yes 23
+illcheck 25 ill look - questons 1 - mostly 2 i can make in elevenlabs - push to
+github". The numbers are `docs/critic/reviews/2026-12-07.md`'s.
+
+- **10, yes:** Solmaris's offer on screen says what her take says, "Ashford will
+  stand again by the next new moon" (`solhaven/films.gd`; the voice sheet written
+  again, `tools/vo_sheet.py`; `v3_chapter1.md` already had it).
+- **21, yes: the child in the Warg's gather shot from its first frame.** From 1.8 m
+  back and 0.85 out, the bundle was behind his back until the shot's push (12% of
+  the way to what it looks at) carried the lens past his shoulder. Nearer and
+  further out to the child's side now, pushing in less (`SHIELD_GATHER`,
+  `SHIELD_GATHER_PUSH`), and the clutch that brings the bundle round is made on the
+  cut instead of over the shot's first fifth of a second (`_clutch(on_cut)`;
+  `white_sky_test` checks `clutched_on_cut`).
+- **22, yes: the flash's breaking Totem is the Loomwarden** (`_flashes_run`,
+  `flash_loom`; false is the Serpent): the Totem that stood on his side until that
+  night, so it says why his side of the Circle is empty, and the Weft Serpent he
+  draws isn't one just seen die. The script's flashes say the same.
+- **14 to 16, on Still to Make:** Solmaris's first line (0402, in ElevenLabs now:
+  her other eight are HeyGen's "Calm Chloe", so the closest voice, or all nine
+  remade), Bram's 0024 (straight after 0023, same voice and settings) and the
+  Herald breaking off mid-name ("Pyreholt, for—", `herald_stop`, Claude places
+  it), each in its place in the game order with its words ready to paste.
+- **11 to 13 not needed, 20 no** (the critic's decisions, "Turned down"); **23 and
+  25** Gary checks on the Mac himself. The re-records 1 to 6 weren't answered: on
+  the decisions file's "Waiting on Gary".
+
+## Gary's notes of 7 December (02:00): the glitch before the pick-up, the Warg at the child, the shaking hand
+
+Gary: "Bram body glitches before you press something to pick up the baby / Get
+back from him is at a random spot and makes no sense why don't we have him have
+no totems and so the enemy's totem goes to attack the baby and Bram shields him
+and takes the blow then he draws the serpent or hour glass / Players hand also
+shakes when not moving / Also check with the critics does the audio sound right".
+
+- **The shaking hand** (everyone with their arms drawn in, Player A first). Measured
+  by a new probe, `tests/still_shake_probe.tscn` (each model standing, every bone
+  every frame as drawn; a shake is a bone turning one way and back from one frame to
+  the next). Player A's right hand kicked on 89 of 178 frames, Bram's left on 103,
+  Tam's on 96 (up to 56 degrees). Four causes, all in `Figure3D`'s hand corrections:
+  the standing wrist's search (`_wrist_room`, every sixth frame) rolled the forearm
+  with each try and never put it back (`wrist_room_keeps_fore`); the push that keeps
+  a hand out of its clothes came and went as they breathed, and changed which way it
+  pushed from frame to frame (`clear_still`: standing, it's held and eased, two
+  easings in a row; walking it's eased quickly, `clear_walk_eased`); the forearm's
+  turn in was the best of 37 tries 2.5 degrees apart (`arm_turn_exact`: worked out
+  exactly, and as Bram stopped walking his arm rolled 90 degrees in a frame, from
+  one side to the other: it keeps its side now, `FORE_STAY`, `FORE_RATE`); and the
+  standing wrist was taken back at once when its room went (`wrist_back_eased`,
+  `WRIST_BACK`). Standing, frames of 178 with a hand kicking, before and now: Player
+  A 90 and 0, Bram (coat) 104 and 1, Bram 96 and 3, Hob 96 and 1, Tam 94 and 14 (at
+  under a third of a degree), Corin 97 and 0, Nell 90 and 0; and their hands no
+  longer flick as they walk.
+- **Bram before the pick-up**: a new probe, `tests/white_sky_body_probe.tscn`, plays
+  the memory to the prompt and watches his whole body. Walking down the crater wall
+  his right arm rolled 90 degrees and back a dozen times (the arm's turn, above),
+  his feet snapped up to 35 degrees as each pointed down (`SlopeFeet` measured the
+  slope from ankle to toe and dropped it when they came within 2 cm across: a step
+  ahead of the ankle now, `SLOPE_STEP`), his knees kicked 10 to 16 cm at full
+  stretch reaching down the slope (a soft reach now, `SOFT_FROM`), and at the bottom
+  he was turned square to the child on the spot in a quarter of a second, a leg flung
+  out and an arm swinging over the bundle. His way down curves in to his place now
+  (`WhiteSky.approach_curved`, `APPROACH_BACK`), facing the way he goes, so he comes
+  to it square on and stops. All `SlopeFeet.steady`. Stills: the walk down and the
+  arrival drawn in `gl_compatibility` (`white_sky_body_probe -- stills=<dir>`).
+- **The Warg at the child** (`WhiteSkyDuel.shield_first`; the script's "Changes, 7
+  December"): nothing of Bram's stands as the duel cuts in, the Unspent Hour his
+  last card. The Warg's first charge is at him (`target: life`): "Get back from
+  him." as it gathers, seen over his shoulder (`_shield_gather`, `SHIELD_GATHER`);
+  as it springs, the cut to out at his side, his back turned to it at the cut and
+  curled over the child (`SHIELD_CURL`), the Warg across the picture at his back,
+  slowed; its jaws at his back (the field's new `life_at`: his Life's blows land on
+  him); the punch, the snow off him, a step on (`_shield_lands`); behind him again,
+  faced round, straightening: "Not yet. Not yet." (`_shield_back`). He draws the Weft
+  Serpent as his turn comes, shown coming into his hand from his deck's side with a
+  flash (`draw_shown`, `DRAW_AFTER`, `DRAW_SECS`; the Last Page's draw the same),
+  and the player calls either. The pack answers on his Totem (the Warg's charge,
+  which it holds) and past it on him (the Veilfox's Mirage, seen over his shoulder),
+  and that blow puts him on his knee (`_bram_downed`). His face is never in it: he's
+  turned at the cuts. `tests/white_sky_play_probe` plays both choices (`-- old` the
+  board before); `white_sky_test` checks the shield was taken and filmed, both draws
+  shown, the four blows staged, and his lines in their new order
+  (`WhiteSky.beat_order`); `oldboard` is the before.
+- **The voices** (`tools/vo_review.py`, new): every recording the game plays, heard
+  by a speech model (faster-whisper) against its words, with its pace, pauses,
+  pitch and loudness against the speaker's own, how much is voiced, and its
+  stressed words: `docs/audio-checks/vo_review.md`. The critic's review of them is
+  `docs/critic/reviews/2026-12-07.md`. Nine recordings in `assets/audio/vo` are
+  said by nothing now (listed at its end).
+- **The critic's catches, fixed under Gary's glitch rule** (its 7, 8, 9, 17, 18, 19,
+  24): the Herald's two names levelled to his other lines (`herald_03` was 13.5 dB
+  under, `herald_09` 10; now within a dB of the rest, peaks under -1.3 dBTP), and
+  Morrowen's four lost-duel lines the same (2 to 5.5 dB under; "No. That isn't how
+  it went." touched full scale); the Herald's film (`StoryFilm` "herald", when Gary
+  makes it) has each shot as long as its line (her_06 17.5 s, her_07 9, her_11 23;
+  the in-game Herald already waits for each line); the shield's pose: curled over,
+  the child had stayed where it was and gone into him, and his free hand, reaching
+  for its place, was clamped on the back of his head. The child goes down with his
+  chest now (`_carry_child`, as on his knee), his hand over it, and its mark lights
+  his coat from under him (`SHIELD_GLOW`); the shot after holds on him until "Not
+  yet. Not yet." has been said (it cut to the wide half way), from lower and a step
+  wider so he's seen straightening against the pack; two out-of-date notes tidied.
+
 ## The rest of the critics' suggestions for the opening (6 December, late morning)
 
 Gary, 10:51: "update with anything the critics suggested that isnt done yet".

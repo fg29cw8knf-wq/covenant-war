@@ -572,7 +572,13 @@ func body_world(side: int, slot: int) -> Vector3:
 
 
 ## Where a hit on a duellist's Life lands: beyond their row of slots.
+## (7 December: a film can stand a duellist somewhere and have their Life's
+## blows land on them there, `life_at`: Bram in the Night of the White Sky.)
+var life_at := {}
+
 func life_world(side: int) -> Vector3:
+	if life_at.has(side):
+		return life_at[side]
 	return Vector3(0, 0.9, 5.4 if side == me else -6.2)
 
 

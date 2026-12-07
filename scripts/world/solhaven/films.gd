@@ -1138,7 +1138,7 @@ static func _solmaris(w: World, throne: Vector3) -> void:
 	Cine.shot(w, throne + Vector3(5.0, 2.4, 7.5), face + Vector3(0, -3.0, 0), 48.0)
 	await _voice(w, "solmaris_03", "solmaris", ["And what I want from you, I can't take.", "The Covenant lets me ask. Nothing more."])
 	Cine.shot(w, under, face + Vector3(0, -2.6, 0), 48.0)
-	await _voice(w, "solmaris_04", "solmaris", ["So I will offer. Give me that card, freely, and Ashford will be its own again by the next new moon.", "Every roof. Every note paid.", "The mill turning."])
+	await _voice(w, "solmaris_04", "solmaris", ["So I will offer. Give me that card, freely, and Ashford will stand again by the next new moon.", "Every roof. Every note paid.", "The mill turning."])
 	await _voice(w, "solmaris_05", "solmaris", ["I can't give you back the miller. Morrowen keeps what she keeps.", "Everything else, I can."])
 	if pf is Figure3D:
 		(pf as Figure3D).release(0.6)

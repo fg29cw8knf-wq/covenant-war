@@ -151,6 +151,11 @@ const FILMS := {
 			{"id": "wl_06", "len": 5.0, "player": true, "see": "The card's glow dies between their hands. His vision swims, and he goes down into the mud. Black."},
 		],
 	},
+	# (7 December, the critic's review, 8: each of the Herald's shots as long as
+	# its recorded line and a breath after it. Its proclamation is 16.5 s, the
+	# first name 8 s and the naming 21.7 s, and they ran over shots of 16, 6
+	# and 17 s, so each name was said over the next one's face and "I name the
+	# Unsworn." over the mist going.)
 	"herald": {
 		"title": "The Pale Herald",
 		"steps": [
@@ -162,15 +167,15 @@ const FILMS := {
 			{"id": "her_04", "len": 6.0, "see": "The temperature drops. No sound of arrival: it is simply there, hovering inches above the crushed grass, a towering, shifting mass of grey burial cloth and rusted iron chains. The village draws back into a wide, terrified ring."},
 			{"id": "her_05", "len": 6.0, "player": true, "see": "Bram's hand comes down on his shoulder (from behind the pair).",
 				"lines": [{"at": 1.4, "who": "bram", "say": "A Pale Herald. Morrowen's own. Head down. Hand in your pocket."}]},
-			{"id": "her_06", "len": 16.0, "see": "The Herald's empty hood; the pale light in its mist on Ashford's frightened faces.",
+			{"id": "her_06", "len": 17.5, "see": "The Herald's empty hood; the pale light in its mist on Ashford's frightened faces.",
 				"lines": [{"at": 0.3, "who": "herald", "say": "The Age is turned. The Turning year begins. I am the witness. I record the current holders of the seven Dominion Seats, subject to open challenge. Let the contenders be counted.", "vo": "herald_21"}]},
-			{"id": "her_07", "len": 6.0, "see": "In its mist, a knight kneeling in a sun chapel (Ser Aldric Vane).",
+			{"id": "her_07", "len": 9.0, "see": "In its mist, a knight kneeling in a sun chapel (Ser Aldric Vane).",
 				"lines": [{"at": 0.3, "who": "herald", "say": "Solhaven, for Solmaris: Ser Aldric Vane.", "vo": "herald_03"}]},
 			{"id": "her_08", "len": 6.0, "player": true, "see": "A grey scholar's face in the mist (Magister Tobias Crane); at the name, Bram's hand tightens on his shoulder.",
 				"lines": [{"at": 0.3, "who": "herald", "say": "Glyphmere: Magister Tobias Crane.", "vo": "herald_09"}]},
 			{"id": "her_09", "len": 5.0, "see": "Five more faces in the mist, too quick to hold: a scarred warlord, a young king on an ice throne, a grinning captain, a silk mask in the dark, a blindfolded priestess. The camera stays on Ashford's faces."},
 			{"id": "her_10", "len": 6.0, "player": true, "see": "A suffocating heat in his throat: the mark on his neck blazes bright white above his collar. Every head turns. The Herald stops mid-word, and its hood snaps down onto him."},
-			{"id": "her_11", "len": 17.0, "see": "The hood, facing him; its grinding voice stutters, as if the old laws are rewriting themselves.",
+			{"id": "her_11", "len": 23.0, "see": "The hood, facing him; its grinding voice stutters, as if the old laws are rewriting themselves.",
 				"lines": [{"at": 0.3, "who": "herald", "say": "The Covenant updates. An eighth Seat is forged. The holder of the Last Seal claims this position. Unmarked by any god, until challenged and broken... they are witnessed. I name the Unsworn.", "vo": "herald_22"}]},
 			{"id": "her_12", "len": 5.0, "see": "It dissolves into a thick grey mist, and the mist goes."},
 			{"id": "her_13", "len": 7.0, "player": true, "see": "The silence on the green. Tam looks at the ground. Nell quietly pulls Tilly away; the villagers step back from him. Bram steps firmly into the empty space between him and the village. (The game takes over: the Hero note, and Bram.)"},

@@ -1381,6 +1381,25 @@ func _crater() -> void:
 	if _bram is Figure3D:
 		(_bram as Figure3D).pace = b.distance_to(_bottom) / secs
 	var from := b
+	# (7 December, Gary: "Bram body glitches before you press something to
+	# pick up the baby". He walked straight down to his place by the child
+	# and, there, was turned square on to it at the turn's own pace: a
+	# quarter turn and more in a quarter of a second, on the spot, his walk
+	# still running out under him, a leg flung out and an arm swinging over
+	# the bundle. Now his way down curves in to his place (`approach_curved`):
+	# down towards a point APPROACH_BACK behind it, then the last of it
+	# straight in, facing the way he goes all the way, so he comes to it
+	# already square on and stops.)
+	var ctrl := _bottom - kd * minf(APPROACH_BACK, from.distance_to(_bottom) * 0.45)
+	ctrl.y = height(ctrl.x, ctrl.z)
+	if approach_curved and _bram is Figure3D:
+		var arc := 0.0
+		var lp := from
+		for i in range(1, 17):
+			var q := _bezier(from, ctrl, _bottom, float(i) / 16.0)
+			arc += lp.distance_to(q)
+			lp = q
+		(_bram as Figure3D).pace = arc / secs
 	# (by the frames' own clock, as the camera's drift is, so the two keep
 	# step however slowly the frames come)
 	var el := 0.0
@@ -1390,6 +1409,21 @@ func _crater() -> void:
 		await get_tree().process_frame
 		el = minf(secs, el + get_process_delta_time())
 		var p := from.lerp(_bottom, el / secs)
+		if approach_curved:
+			# (eased off at the very end, as a man slows to stop)
+			var u := el / secs
+			u = u if u < 0.85 else 0.85 + (1.0 - pow(1.0 - (u - 0.85) / 0.15, 2.0)) * 0.15
+			p = _bezier(from, ctrl, _bottom, u)
+			var tan := _bezier(from, ctrl, _bottom, minf(1.0, u + 0.02)) - _bezier(from, ctrl, _bottom, maxf(0.0, u - 0.02))
+			tan.y = 0.0
+			if _bram is PaperDoll and tan.length() > 0.001:
+				(_bram as PaperDoll).face(tan.normalized(), _cam)
+			# (his stride slowing with him)
+			var dt := get_process_delta_time()
+			if _bram is Figure3D and dt > 0.0:
+				var v := Vector2(p.x - _bram.position.x, p.z - _bram.position.z).length() / dt
+				var fg := _bram as Figure3D
+				fg.pace = lerpf(fg.pace, v, 1.0 - exp(-dt / 0.15))
 		p.y = height(p.x, p.z)
 		_bram.position = p
 	_set_walking(_bram, false)
@@ -3655,19 +3689,297 @@ func _charge_shots(to3: Vector3, from3 := Vector3.INF) -> Array:
 	return out
 
 
-func _clutch() -> void:
+func _clutch(on_cut := false) -> void:
 	if not is_instance_valid(_baby) or not (_bram is Figure3D):
 		return
 	if _baby.global_position.distance_to(_bram_head()) > 1.0 or _baby.get_parent() != (_bram as Figure3D)._pivot:
 		return
 	var was := _baby.position
 	var tw := create_tween()
-	tw.tween_property(_baby, "position", was + CLUTCH_BY, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if on_cut:
+		_baby.position = was + CLUTCH_BY
+		clutched_on_cut += 1
+	else:
+		tw.tween_property(_baby, "position", was + CLUTCH_BY, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(CLUTCH_HOLD)
 	tw.tween_property(_baby, "position", was, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 const CHARGE_NTH := 2
 const CHARGE_AFTER := 0.1
 var _charges := 0
+
+# --- the shield (7 December) ---------------------------------------------------
+## Gary, 7 December: "Get back from him is at a random spot and makes no sense
+## why don't we have him have no totems and so the enemy's totem goes to
+## attack the baby and Bram shields him and takes the blow then he draws the
+## serpent or hour glass". With nothing of his standing (WhiteSkyDuel.
+## shield_first), the hunter's first move is the Warg's charge at him and the
+## child in his coat:
+##   it gathers itself, seen over his shoulder on the child's side with the
+##     bundle in his arm, and he draws the child in: "Get back from him."
+##     (_shield_gather);
+##   as it springs, the cut: from its side of him, over the way it comes,
+##     his back to us. He has turned his back on it at the cut (the turn is
+##     the cut's), curled over the child, his free arm across it; it comes
+##     across the picture at his back, slowed (_shield_strike);
+##   it lands on his back: the blow's freeze, the punch, the snow off him; he's
+##     driven a step on, and the child cries out (_shield_lands);
+##   then back behind him, faced round again, still bowed, straightening
+##     (and back to his place) as he says "Not yet. Not yet." (_shield_back).
+## His face is never seen: he's turned at the cuts.
+## SHIELD_CAM: the shot from its side, [back from him along its way, out to
+## the side, up from his chest, the lens]; tried each side, then wider.
+## `shield_staged` false: the blow taken as any other (the tests' before).
+static var shield_staged := true
+static var flash_loom := true
+var clutched_on_cut := 0   # (tests: the gather shot's clutch was on its cut)
+## (the stills of 7 December: from 3.4 m back along its way and 1.5 m out the
+## Warg went by a metre from the lens and filled the picture, and he stood
+## nearly straight. From out at his side now, so it crosses the picture and
+## is seen to reach him; he's turned a little further from the camera's side
+## than square, so it's his back that's seen, never his face; and he's
+## curled right over the child, SHIELD_CURL, not the gust's lean.)
+const SHIELD_CAMS := [[1.7, 4.3, 0.75, 36.0], [2.6, 5.2, 1.1, 34.0], [1.0, 3.6, 0.6, 40.0]]
+const SHIELD_OFF := 22.0      # degrees his back is turned past square to it, from the camera's side
+const SHIELD_CURL := {"Spine": Vector3(24, 0, 0), "Spine1": Vector3(16, 0, 0), "Spine2": Vector3(10, 0, 0),
+	"Neck": Vector3(12, 0, 0), "Head": Vector3(8, 0, 0)}
+const SHIELD_LEAN := 1.0      # how far he curls over the child (of SHIELD_CURL)
+const SHIELD_STUMBLE := 0.32  # m the blow drives him on
+const SHIELD_HOLD := 1.05     # s on him, bowed, after it lands
+const SHIELD_UP := 1.3        # s to straighten (and step back to his place)
+const SHIELD_SHAKE := 15.0
+const SHIELD_GLOW := 1.4      # the child's mark under him as he curls (MarkGlow's energy)
+## (where the blows at him land, from where he stands: a little past his
+## middle, so a leap at him that stops short of its mark, as every leap
+## does, stops at his back)
+const SHIELD_LIFE_AT := Vector3(0.0, 1.15, 0.0)
+## (the Warg gathering itself: [back from his head, out to the child's side,
+## up, the lens])
+## (7 December, the critic's 21: from 1.8 back and 0.85 out, the child was
+## behind his back until the shot's push had carried the lens past his
+## shoulder. Nearer and further out now, pushing in less, SHIELD_GATHER_PUSH:
+## the bundle in the picture from its first frame)
+const SHIELD_GATHER := [[1.3, 1.2, 0.1, 42.0], [1.7, 1.45, 0.25, 40.0]]
+const SHIELD_GATHER_PUSH := 0.025
+## (the tests) he took it, his back to it; it was filmed from its side; how
+## many blows came at him, and how many were filmed as they landed
+var shield_taken := false
+var shield_filmed := false
+var _shielding := false
+var _life_strikes := 0
+var _life_hits := 0
+var _shield_away := Vector3.BACK
+var _curl: Stoop
+
+
+## The Warg gathers itself to go for the child: over his shoulder on the
+## child's side, the bundle in his arm, the Warg across the Circle; he draws
+## the child in and his eyes go to it.
+func _shield_gather(t: DuelTotem) -> void:
+	var f := _dir_f
+	# (the stills: from close at his shoulder the bundle filled the edge of the
+	# picture, cut in half. Further back now, the bundle and his arm low in the
+	# near corner, the Warg in the middle of it, SHIELD_GATHER)
+	var head := _bram_head()
+	var fwd := Vector3.FORWARD
+	if _bram is PaperDoll:
+		fwd = (_bram as PaperDoll).facing()
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	var lft := Vector3.UP.cross(fwd).normalized()
+	var child := head + fwd * 0.3 + Vector3(0, -0.45, 0)
+	if is_instance_valid(_baby) and _baby.global_position.distance_to(head) < 1.0:
+		child = _baby.global_position
+	var side := lft if (child - head).dot(lft) >= 0.0 else -lft
+	var cands: Array = []
+	for sg: Array in SHIELD_GATHER:
+		var at: Vector3 = head - fwd * float(sg[0]) + side * float(sg[1]) + Vector3(0, float(sg[2]), 0)
+		cands.append([at, _body(t).lerp(child, 0.12) + Vector3(0, 0.15, 0), float(sg[3])])
+	var c := _pick(cands + _charge_shots(_body(t), _body(t)))
+	if not c.is_empty():
+		strike_shots += 1
+		_take(c, 0.0, DuelScreen.FILM_GATHER + 0.5)
+		var p: Vector3 = (c[0] as Vector3).lerp(c[1] as Vector3, SHIELD_GATHER_PUSH)
+		_home_on([p, c[1], float(c[2])])
+		f.cam_shot(p, c[1], DuelScreen.FILM_GATHER + 0.3, float(c[2]))
+	# (7 December, the critic's 21: the bundle came round into the picture
+	# over the shot's first fifth of a second, so its first frames were the
+	# Warg and his back, no child. Clutched on the cut now: the move hides in it)
+	_clutch(c.is_empty() == false)
+	if _bram is Figure3D:
+		(_bram as Figure3D).eyes_on(_body(t) + Vector3(0, 0.4, 0))
+
+
+## It springs: the cut to its side of him, his back to it.
+func _shield_strike(att: DuelTotem, to3: Vector3, melee: bool) -> void:
+	var f := _dir_f
+	shield_taken = true
+	charge_on_him = true
+	_shielding = true
+	_free_at = _t + 60.0   # (nothing else cut to till he's turned round again)
+	var from := _body(att)
+	var away := Vector3(BRAM_AT.x - from.x, 0.0, BRAM_AT.z - from.z)
+	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
+	_shield_away = away
+	var fig: Figure3D = _bram as Figure3D if _bram is Figure3D else null
+	if fig != null:
+		fig.eyes_on(null)
+		# (the critic's review of 7 December, 17: curled over with the child
+		# left where it was in front of his chest, the child went into him and
+		# out of sight, and his hand, reaching to its place over the bundle,
+		# was clamped on the back of his own head. The child goes down with
+		# his chest now, as on his knee (_carry_child), his hand over it there;
+		# and the child's mark lights his coat from under him, as on the rim)
+		_carry_child(fig)
+		_mark_glow_to(SHIELD_GLOW, 0.25)
+		_curl = _bend(fig, "ShieldCurl", SHIELD_CURL)
+		if _curl != null:
+			create_tween().tween_property(_curl, "amount", SHIELD_LEAN, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_shield_arm(fig, 0.12)
+	_clutch()
+	var chest := BRAM_AT + Vector3(0, 1.2, 0)
+	var lft := Vector3.UP.cross(away).normalized()
+	# (out at his side, each side in turn, his back turned a little from it)
+	var c: Array = []
+	for sc: Array in SHIELD_CAMS:
+		for side: float in [1.0, -1.0]:
+			if not c.is_empty():
+				break
+			var turned := away.rotated(Vector3.UP, deg_to_rad(SHIELD_OFF))
+			if turned.dot(lft * side) > 0.0:
+				turned = away.rotated(Vector3.UP, -deg_to_rad(SHIELD_OFF))
+			if fig != null:
+				fig.snap_face(turned)
+			var at: Vector3 = chest - away * float(sc[0]) + lft * side * float(sc[1]) + Vector3(0, float(sc[2]), 0)
+			c = _pick([[at, chest + Vector3(0, -0.2, 0) - away * 0.7, float(sc[3])]])
+	if c.is_empty() and fig != null:
+		fig.snap_face(away.rotated(Vector3.UP, deg_to_rad(SHIELD_OFF)))
+	if not c.is_empty():
+		shield_filmed = true
+		strikes_seen += 1
+		_take(c, 0.0, 60.0)
+		var p: Vector3 = (c[0] as Vector3).lerp(c[1] as Vector3, 0.1)
+		_home_on([p, c[1], float(c[2]) - 2.0])
+		f.cam_shot(p, c[1], DuelScreen.FILM_LUNGE / CROSS_SLOW, float(c[2]) - 2.0)
+	# (its gathering on its haunches at the clock's own pace; the leap slowed)
+	if melee:
+		await get_tree().create_timer(DuelScreen.FILM_LUNGE * (1.0 - DuelField3D.LUNGE_FLIGHT) * 0.9, false).timeout
+		if _skipping or _dir_f != f:
+			return
+		_slow(CROSS_SLOW, CROSS_HOLD, CROSS_RAMP)
+		await get_tree().create_timer(DuelScreen.FILM_LUNGE * DuelField3D.LUNGE_FLIGHT * 1.1, false).timeout
+	else:
+		await get_tree().create_timer(0.32 * DuelScreen.FILM_FLIGHT_K, false).timeout
+	if _skipping or _dir_f != f:
+		return
+	_shield_lands()
+
+
+## On his back.
+func _shield_lands() -> void:
+	var f := _dir_f
+	if f == null or not is_instance_valid(f) or not is_instance_valid(_bram):
+		_shielding = false
+		return
+	var away := _shield_away
+	var back := BRAM_AT + Vector3(0, 1.25, 0) - away * 0.22
+	f.cam_shake(SHIELD_SHAKE)
+	f.impact_punch(back, 0.35)
+	_wash(Color(0.75, 0.82, 1.0), 0.24, 0.5)
+	f.burst(back, Color(0.9, 0.93, 1.0), int(30 * DuelField3D.fx_scale()), 5.0, 0.7, 0.1, 0.9)
+	f.burst(BRAM_AT + Vector3(0, 0.12, 0), Color(0.9, 0.93, 1.0), int(22 * DuelField3D.fx_scale()), 3.0, 0.6, 0.09, 0.8)
+	Haptics.kind(Haptics.BLOW)
+	_slow_now(0.08, 0.1, 0.16)
+	# driven a step on, away from it
+	var to := BRAM_AT + away * SHIELD_STUMBLE
+	to.y = BRAM_AT.y
+	create_tween().tween_property(_bram, "position", to, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_snd("step_snow", 0.8, 3.0)
+	if _cry != null:
+		_cry.volume_db = -9.0
+		_cry.pitch_scale = 1.0
+		_cry.play()
+	# (the hunter a pace nearer, as when one of his fell)
+	if is_instance_valid(_hunter):
+		_hunter_at += Vector3(0, 0, HUNTER_STEP)
+		_hunter.walk_to(_hunter_at, 1.3)
+	_sky_flare(0.8, 1)
+	await _wait(SHIELD_HOLD)
+	if _skipping or _dir_f != f:
+		_shielding = false
+		return
+	_shield_back()
+
+
+## Behind him again, faced round, still bowed; straightening, and back to his
+## place, as he says it.
+func _shield_back() -> void:
+	var f := _dir_f
+	if _bram is Figure3D:
+		var fig := _bram as Figure3D
+		fig.snap_face(Vector3.FORWARD)
+		if _curl != null and is_instance_valid(_curl):
+			var lt := create_tween()
+			lt.tween_property(_curl, "amount", 0.55, 0.25)
+			lt.tween_property(_curl, "amount", 0.0, SHIELD_UP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if fig._reach_target("right") == _shield_mark:
+			fig._reach("right", null, 0.7)
+			fig.palm("right", Vector3.ZERO, 0.7)
+			fig.elbow("right", Vector3.INF, 0.7)
+	create_tween().tween_property(_bram, "position", BRAM_AT, SHIELD_UP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_mark_glow_to(0.15, 1.2)
+	# (the critic's 19: lower and a step wider than the turn's own shot, his
+	# back and shoulders in the foot of the picture rising against the pack)
+	var c := _pick([_over_bram(_hunter_at + Vector3(0, 0.9, 0), 42.0, 3.6, 1.4, 0.55), _over_bram(_hunter_at + Vector3(0, 1.2, 0), 40.0, 3.0, 1.2, 0.8), SHOTS[0]])
+	if not c.is_empty():
+		_take(c, 0.0, 60.0, true)
+	_shielding = false
+	_hush_child(2.6)
+	# (the critic's 18: the shot held on him until "Not yet. Not yet." has been
+	# said, however long the take; then the turn's own shots may come)
+	await _beat_line("first_loss", 0.3)   # ("Not yet. Not yet.")
+	if _skipping or _dir_f != f:
+		return
+	_free_at = _t + 0.35
+	_cut_at = _t
+
+
+## The second blow on him lands, `secs` after it set off: down on his knee
+## with the child crying, as when his second Totem fell until 7 December.
+func _downed_after(secs: float) -> void:
+	var f := _dir_f
+	await get_tree().create_timer(secs, false).timeout
+	if _skipping or _climax or _dir_f != f:
+		return
+	_bram_downed()
+
+
+func _bram_downed() -> void:
+	var f := _dir_f
+	if f == null or not is_instance_valid(f) or not (_bram is Figure3D) or _kneeling or knelt:
+		return
+	_carry_child(_bram as Figure3D)
+	_act(_bram, "hit_react")
+	_shield_flinch()
+	f.cam_shake(9.0)
+	Haptics.kind(Haptics.BLOW)
+	_wash(Color(0.75, 0.82, 1.0), 0.2, 0.5)
+	if _cry != null:
+		_cry.volume_db = -11.0
+		_cry.pitch_scale = 1.0
+		_cry.play()
+		var ct := create_tween()
+		ct.tween_interval(5.5)
+		ct.tween_property(_cry, "volume_db", -40.0, 1.2)
+		ct.tween_callback(_cry.stop)
+	_duel_storm_to(minf(_storm_k + 0.2, 1.4), 0.8)
+	_to_knee()
+
+
+## The order his lines at the duel's beats are said in (the tests).
+static func beat_order() -> Array:
+	if WhiteSkyDuel.shield_first:
+		return ["charge", "first_loss", "knee", "rise"]
+	return BEAT_LINES.keys()
 ## (Gary's 26 - b) said as the Warg gathers itself, CHARGE_EARLY_AFTER in:
 ## the gather lasts DuelScreen.FILM_GATHER (0.85 s), so at 0.25 in the line
 ## had only 0.6 s over the Warg before the cut to the loom
@@ -5403,6 +5715,10 @@ func _duel() -> void:
 	var f := _screen.field
 	if f != null:
 		_stage_duellists(f)   # (there already, if the flashes of the fight were shown)
+		# (7 December) a blow on his Life lands on him, not in the snow
+		# before him: the Warg's charge at the child reaches his back
+		if WhiteSkyDuel.shield_first:
+			f.life_at[0] = BRAM_AT + SHIELD_LIFE_AT
 		_hunter.lower_cards()
 		if _bram is Figure3D:
 			(_bram as Figure3D).release(0.2)   # (out of the flashes' last stagger)
@@ -5498,7 +5814,7 @@ func _duel() -> void:
 		# (30 November) as Orlanthe's feet touch the snow: close under her
 		if f != null and _climax and not page_landed and f.summon_standing != null and is_instance_valid(f.summon_standing):
 			_page_landed(f)
-		if f != null and not _climax and _asking == "" and _t - _cut_at > IDLE_WIDE and not clip_on:
+		if f != null and not _climax and _asking == "" and _t - _cut_at > IDLE_WIDE and not clip_on and not (_shielding or _t < _free_at - 10.0):
 			_wide_shot()
 		# (15 November, evening) after the blow, the end of the duel plays out
 		# (_finale: the pack wiped out, the hunter burned away, Orlanthe gone
@@ -6045,7 +6361,7 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 		if choosing:
 			call_offered = _hand_lit.size()
 		_snd("card_draw")   # (his hand coming up)
-	await _wait(MOVE_SHOWN)
+	await _wait(MOVE_SHOWN + _draw_in)
 	# (just over his hand when it's up; where the walk's and the pick-up's
 	# were otherwise)
 	if card != null:
@@ -6467,10 +6783,23 @@ func _on_move(pos: Vector2, card: Control) -> bool:
 const HAND_UNLIT_UP := 0.62
 const HAND_UNLIT := Color(0.3, 0.31, 0.38)
 
+## (7 December, Gary: "then he draws the serpent or hour glass") The card he
+## drew as his turn began comes into his hand after it has come up: in from
+## his deck's side, turning into its place, a flash of light as it lands and
+## the draw's sound (DRAW_AFTER, DRAW_SECS). The other cards wait for it.
+## `draw_shown` false: his hand comes up whole (the tests' before).
+static var draw_shown := true
+const DRAW_AFTER := 0.3
+const DRAW_SECS := 0.42
+var _drawn_ids: Array = []
+var draws_shown := 0
+var _draw_in := 0.0     # how long the card drawn takes to land (s; 0 with none)
+
 func _show_hand(glow_id: String, also: Array = []) -> Control:
 	_drop_hand(0.0)
 	_hand_lit = []
 	_hand_sel = 0
+	_draw_in = 0.0
 	if not is_instance_valid(_screen) or _screen.game == null:
 		return null
 	var ids: Array = []
@@ -6513,6 +6842,31 @@ func _show_hand(glow_id: String, also: Array = []) -> Control:
 		_hand_sel = _hand_lit.find(picked)
 	_hand.position.y = hgt
 	create_tween().tween_property(_hand, "position:y", 0.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# (the card he drew this turn: last in his hand, it comes in after the rest)
+	if draw_shown and not _drawn_ids.is_empty():
+		var drawn := String(_drawn_ids[-1])
+		var dc: PlayCard = null
+		for c in _hand.get_children():
+			if c is PlayCard and String((c as PlayCard).id) == drawn:
+				dc = c
+		if dc != null:
+			draws_shown += 1
+			_draw_in = DRAW_AFTER + DRAW_SECS
+			var home := dc.position
+			var home_rot := dc.rotation
+			var col := dc.modulate
+			dc.position = home + Vector2(wid * 1.7, -hgt * 0.45)
+			dc.rotation = home_rot + deg_to_rad(16.0)
+			dc.modulate = Color(col.r, col.g, col.b, 0.0)
+			var dt := create_tween()
+			dt.tween_interval(DRAW_AFTER)
+			dt.tween_callback(func() -> void: _snd("card_draw", 1.05))
+			dt.tween_property(dc, "modulate:a", col.a, 0.12)
+			dt.parallel().tween_property(dc, "position", home, DRAW_SECS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			dt.parallel().tween_property(dc, "rotation", home_rot, DRAW_SECS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			dt.tween_property(dc, "modulate", Color(col.r * 1.9, col.g * 1.85, col.b * 1.7, col.a), 0.08)
+			dt.tween_property(dc, "modulate", col, 0.3)
+		_drawn_ids = []
 	return picked
 
 
@@ -6674,6 +7028,10 @@ func _on_beat(method: String, args: Array) -> void:
 	if _dir_f == null or not is_instance_valid(_dir_f) or _climax or _skipping:
 		return
 	match method:
+		"fx_draw":
+			# (7 December: drawn into his hand as he's shown it, _show_hand)
+			if int(args[0]) == 0 and args.size() > 1 and args[1] is Array:
+				_drawn_ids = (args[1] as Array).map(func(c): return String((c as DuelCard).id) if c is DuelCard else "")
 		"fx_turn":
 			_beat_turn(int(args[0]))
 		"fx_call", "fx_ascend", "fx_revive":
@@ -6991,12 +7349,20 @@ func _beat_attack(t: DuelTotem, target) -> void:
 	# (6 December, Gary: "26 - b": "Get back from him." said a beat earlier,
 	# over the Warg gathering itself, where it's seen coming; then the cut to
 	# the loom taking the blow over him as before (_on_strike_goes))
+	# (7 December: at its first charge now, at the child: WhiteSkyDuel.shield_first)
+	var at_child: bool = WhiteSkyDuel.shield_first and t.owner == 1 and target is String and target == DuelGame.LIFE
 	if charge_line_early and t.owner == 1 and t.id() == CHARGE_BY:
 		_gathers += 1
-		if _gathers == CHARGE_NTH:
+		if _gathers == (1 if WhiteSkyDuel.shield_first else CHARGE_NTH):
 			_beat_line("charge", CHARGE_EARLY_AFTER)
 			charge_said_early = true
+	if at_child and t.id() == CHARGE_BY and shield_staged and not shield_taken and _dir_f != null:
+		_shield_gather(t)
+		return
 	var staged := staged_strikes and target is DuelTotem and (target as DuelTotem).owner != t.owner
+	# (7 December: and a blow at him past his Totem, the Veilfox's Mirage)
+	if staged_strikes and at_child:
+		staged = true
 	if _t < _free_at and not staged:
 		return   # (a flurry: seen in the shot already up)
 	var f := _dir_f
@@ -7108,11 +7474,33 @@ func _crossing_shot(t: DuelTotem, me: Vector3, aim: Vector3) -> Array:
 ## slowed for the crossing so it's seen (a striker's own leap once it has
 ## sprung; a cast blow from the moment it leaves).
 func _on_strike_goes(att: DuelTotem, to3: Vector3, melee: bool) -> void:
+	# (7 December) a blow at him: the Warg's first, at the child, he turns his
+	# back to and takes (_shield_strike); the next one at him (the Veilfox's
+	# Mirage past his Totem) puts him on his knee as it lands (_downed_after)
+	if WhiteSkyDuel.shield_first and att != null and is_instance_valid(att) and att.owner == 1 \
+			and _dir_f != null and is_instance_valid(_dir_f) and to3.distance_to(_dir_f.life_world(0)) < 0.6:
+		_life_strikes += 1
+		if _life_strikes == 1 and shield_staged and att.id() == CHARGE_BY and not _skipping and not _climax:
+			_shield_strike(att, to3, melee)
+			return
+		if _life_strikes >= 2:
+			_downed_after(DuelScreen.FILM_LUNGE if melee else 0.32 * DuelScreen.FILM_FLIGHT_K)
+			# (over his shoulder as it comes at him: the crossing's two-shot,
+			# made from beside him, showed the side of his face)
+			if staged_strikes and not _skipping and not _climax:
+				var cm := _pick([_over_bram(_body(att), 36.0, 2.6, 1.0, 0.6), _over_bram(_body(att), 40.0, 3.2, 1.3, 0.9)])
+				if not cm.is_empty():
+					_take(cm, 0.0, 1.2)
+					strikes_seen += 1
+					if melee:
+						await get_tree().create_timer(DuelScreen.FILM_LUNGE * (1.0 - DuelField3D.LUNGE_FLIGHT) * 0.9, false).timeout
+					_slow(CROSS_SLOW, CROSS_HOLD, CROSS_RAMP)
+					return
 	# (3 December, the critic's 13) his shout at the Warg's second charge, at
 	# the Loomwarden between it and the child (its first broke the Scrivener
 	# as the duel began)
 	var on_him := false
-	if att != null and is_instance_valid(att) and att.owner == 1 and att.id() == CHARGE_BY:
+	if not WhiteSkyDuel.shield_first and att != null and is_instance_valid(att) and att.owner == 1 and att.id() == CHARGE_BY:
 		_charges += 1
 		if _charges == CHARGE_NTH:
 			if not charge_said_early:
@@ -7217,6 +7605,15 @@ func _beat_hit(t: DuelTotem, amount: int, landed := false) -> void:
 ## flinches); on the hunter, the hunter close.
 func _beat_life(pi: int, amount: int) -> void:
 	var f := _dir_f
+	if pi == 0 and WhiteSkyDuel.shield_first:
+		_life_hits += 1
+		if staged_strikes:
+			return   # (as each sets off: staged as it goes and lands, _on_strike_goes)
+		# (no staged blows, the tests' before: the first taken as it comes, the
+		# second puts him down)
+		if _life_hits >= 2:
+			_bram_downed()
+			return
 	if _t < _on_him_until:
 		f.cam_shake(7.0)
 		return
@@ -7306,7 +7703,7 @@ func _wide_after(cut: float, after: float) -> void:
 ## the close shot it always had is taken.
 func _gather_from_wide(t: DuelTotem, target) -> bool:
 	var f := _dir_f
-	if f == null or not (target is DuelTotem):
+	if f == null or not (target is DuelTotem or (t.owner == 1 and target is String and target == DuelGame.LIFE)):
 		return false
 	var me := _body(t)
 	if t.owner == 0:
@@ -7318,7 +7715,7 @@ func _gather_from_wide(t: DuelTotem, target) -> bool:
 		strike_shots += 1
 		gathers_from_wide += 1
 		_take(c, 0.0, DuelScreen.FILM_GATHER)
-		var p: Vector3 = (c[0] as Vector3).lerp(c[1] as Vector3, 0.12)
+		var p: Vector3 = (c[0] as Vector3).lerp(c[1] as Vector3, SHIELD_GATHER_PUSH)
 		_home_on([p, c[1], float(c[2])])
 		f.cam_shot(p, c[1], DuelScreen.FILM_GATHER + 0.2, float(c[2]))
 		return true
@@ -7448,7 +7845,7 @@ func _film_bars(on: bool, secs := 0.6, extra := 0.0) -> void:
 ## play_controllers), with no HUD (film).
 static func duel_spec() -> Dictionary:
 	var D := WhiteSkyDuel
-	return {"decks": [D.PLAY_BRAM_DECK.duplicate(), D.PLAY_HUNTER_DECK.duplicate()], "stacked": [true, true],
+	return {"decks": [D.bram_deck_now(), D.PLAY_HUNTER_DECK.duplicate()], "stacked": [true, true],
 		"puzzle": D.play_board(), "story_rules": D.story_rules(),
 		"names": ["Bram", "The hunter"], "profiles": [D.bram_profile(), D.hunter_profile()],
 		"ai": [true, true], "controllers": D.play_controllers(), "difficulty": D.SKILL, "seed": D.SEED, "speed": D.FILM_SPEED,
@@ -7557,7 +7954,11 @@ func _flashes_run() -> void:
 	_flash_clear()
 	var warden_at := Vector3(3.3, 0.0, my_z)
 	# (the Weft Serpent: his Glyph Warden, a dark hooded shape, read as the hunter from behind)
-	var warden := _flash_model(f, "weft_serpent", warden_at, Vector3(-0.2, 0.0, -1.0), 1.7, false)
+	# (7 December, Gary's "22 yes" to the critic: his Loomwarden, the Totem
+	# that stood on his side until that day, so the flash is why his side of
+	# the Circle is empty, and the Weft Serpent he draws isn't one just seen
+	# die. `flash_loom` false: the Serpent, as before.)
+	var warden := _flash_model(f, "loomwarden" if flash_loom else "weft_serpent", warden_at, Vector3(-0.2, 0.0, -1.0), 1.7, false)
 	var fox2 := _flash_model(f, "veilfox", Vector3(3.0, 0.0, their_z + 0.8), Vector3(0.0, 0.0, 1.0), 1.1, true)
 	_flash_clip(warden, "hit", 1.0)
 	_flash_clip(fox2, "attack", 1.3)
@@ -12978,6 +13379,14 @@ const REVEAL_SECS := 2.4   # (19 November: the child seen from the rim longer; w
 ## How long the walk's camera takes to rise to the rim's shot (s).
 const REVEAL_RISE := 1.5
 const DOWN_SECS := 4.0
+## (7 December) his way down curves in to his place by the child, from this
+## far behind it (m), so he arrives square on (_crater). `approach_curved`
+## false: straight down, and turned on the spot (the tests' before).
+const APPROACH_BACK := 1.8
+static var approach_curved := true
+
+static func _bezier(a: Vector3, c: Vector3, b: Vector3, u: float) -> Vector3:
+	return a.lerp(c, u).lerp(c.lerp(b, u), u)
 const PROMPT_BEAT := 0.3
 ## Where it's held against the chest once gathered: in his own frame, off
 ## the chest bone (level with it and ahead of it, out in front of his coat,
@@ -15238,6 +15647,12 @@ class SlopeFeet:
 	const HIPS_MOST := 0.3        # the most they come down (m)
 	const FOOT_PITCH := 0.85
 	const FOOT_MOST := 0.6        # rad
+	## (7 December) the slope under a foot measured this far ahead of its
+	## ankle (m); `steady` false: as it was (the tests' before)
+	const SLOPE_STEP := 0.16
+	const SOFT_FROM := 0.93
+	static var steady := true
+	static var log_feet := false
 	const TOE_MOST := 0.75        # rad: the most a foot goes up on its toe to reach
 	## He leans into a hill: his back forward by LEAN of the slope ahead of
 	## him going up (a third of that back, going down), no more than LEAN_MOST,
@@ -15333,6 +15748,9 @@ class SlopeFeet:
 				var q := Quaternion(Vector3.RIGHT, _lean / float(spine.size()))
 				for b: int in spine:
 					sk.set_bone_pose_rotation(b, q * sk.get_bone_pose_rotation(b))
+		var ahead_w := xf.basis * Vector3.BACK
+		ahead_w.y = 0.0
+		ahead_w = ahead_w.normalized() if ahead_w.length() > 0.001 else Vector3.ZERO
 		for i in 2:
 			var leg: Array = legs[i]
 			var f: Array = feet[i]
@@ -15341,11 +15759,32 @@ class SlopeFeet:
 			# where the ankle belongs: over its own snow as it was over the floor
 			var to := inv * Vector3(a.x, a.y + float(f[2]) * amount, a.z)
 			_leg_to(sk, int(leg[0]), int(leg[1]), int(leg[2]), to, Vector3.BACK)
+			if log_feet:
+				var hp := sk.get_bone_global_pose(int(leg[0])).origin
+				var l1 := hp.distance_to(sk.get_bone_global_pose(int(leg[1])).origin)
+				var l2 := sk.get_bone_global_pose(int(leg[1])).origin.distance_to(sk.get_bone_global_pose(int(leg[2])).origin)
+				print("FEET %d ankle %s ground %.3f to %s knee %s drop %.3f stride %.2f reach %.3f" % [i, a, float(f[2]), xf * to, xf * sk.get_bone_global_pose(int(leg[1])).origin, _drop, _stride, hp.distance_to(to) / (l1 + l2)])
 			# the foot as the clip turned it, pitched to the slope under it
 			var fg := sk.get_bone_global_pose(int(leg[2]))
 			var along := Vector3(t.x - a.x, 0.0, t.z - a.z)
 			var basis: Basis = f[4]
-			if along.length() > 0.02:
+			if steady and ahead_w.length() > 0.001:
+				# (7 December: the slope a step ahead of the ankle the way he
+				# faces, not from the ankle to the toe: as a foot pointed down
+				# at the step's end, ankle and toe came within 2 cm across and
+				# the pitch was dropped, or the slope measured over nothing:
+				# the foot snapped 35 degrees in a frame, walking down to the
+				# child. Gary: "Bram body glitches before you press something
+				# to pick up the baby".)
+				var gh := float(ground.call(a.x, a.z))
+				var ga2 := float(ground.call(a.x + ahead_w.x * SLOPE_STEP, a.z + ahead_w.z * SLOPE_STEP))
+				var pitch := clampf(atan2(ga2 - gh, SLOPE_STEP) * FOOT_PITCH * amount, -FOOT_MOST, FOOT_MOST)
+				var short := (xf * fg.origin).y - (a.y + float(f[2]) * amount)
+				if short > 0.0:
+					pitch -= minf(TOE_MOST, asin(clampf(short * 0.85 / maxf(a.distance_to(t), 0.05), 0.0, 0.95)))
+				var axis := (inv.basis * ahead_w.cross(Vector3.UP)).normalized()
+				basis = Basis(axis, pitch) * basis
+			elif along.length() > 0.02:
 				var pitch := clampf(atan2(float(f[3]) - float(f[2]), along.length()) * FOOT_PITCH * amount, -FOOT_MOST, FOOT_MOST)
 				# (short of its snow: down onto its toe by what's left)
 				var short := (xf * fg.origin).y - (a.y + float(f[2]) * amount)
@@ -15372,11 +15811,39 @@ class SlopeFeet:
 		if l1 < 0.001 or l2 < 0.001 or reach.length() < 0.001 or c.distance_to(a) < 0.001:
 			return
 		var d := clampf(reach.length(), absf(l1 - l2) + 0.002, (l1 + l2) * 0.999)
+		if steady:
+			# (7 December: a soft reach. Down the crater's wall the foot in
+			# front is asked further down than the leg reaches; at full
+			# stretch the knee goes straight in a frame and bends again the
+			# next (a knee's place is the square root of what's left of the
+			# leg's length), and the leg kicked 10 to 16 cm. Past SOFT_FROM of
+			# its length it comes ever more slowly to straight, never quite,
+			# the foot a little short of the snow there and its toe (TOE_MOST)
+			# making up the rest.)
+			var full := (l1 + l2) * 0.999
+			var soft := full * SOFT_FROM
+			var want_d := maxf(reach.length(), absf(l1 - l2) + 0.002)
+			if want_d > soft:
+				d = soft + (full - soft) * (1.0 - exp(-(want_d - soft) / (full - soft)))
 		var dir := reach.normalized()
 		var line := (c - a).normalized()
 		var bend := (b - a) - line * (b - a).dot(line)
-		if bend.length() < 0.004:
-			bend = fwd - line * fwd.dot(line)
+		var fb := fwd - line * fwd.dot(line)
+		if steady:
+			# (7 December: a leg all but straight has its knee's side from the
+			# clip blended into `fwd`'s as it straightens, not swapped for it
+			# under 4 mm: the knee's side flipped and the leg kicked 14 cm in a
+			# frame, walking down to the child)
+			# and never bent backwards: the clip's straight leg at the heel's
+			# strike is a hair past straight, its "bend" behind the leg, and the
+			# knee went behind it for a frame as the foot reached down the slope
+			var cn := bend.normalized() if bend.length() > 0.0001 else Vector3.ZERO
+			var fbn := fb.normalized() if fb.length() > 0.0001 else Vector3.ZERO
+			var k := smoothstep(0.004, 0.03, bend.length()) * smoothstep(0.0, 0.4, cn.dot(fbn))
+			if fbn != Vector3.ZERO:
+				bend = cn * k + fbn * (1.0 - k)
+		elif bend.length() < 0.004:
+			bend = fb
 		if bend.length() < 0.0001:
 			return
 		# (the knee's side carried round with the leg's line)

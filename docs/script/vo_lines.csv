@@ -403,7 +403,7 @@ no,area,speaker,id,words,file,scene,note
 0402,solhaven,solmaris,solmaris_01,Don't be frightened. Nobody else can hear us.,assets/audio/vo/solmaris_01.ogg,Solmaris,"to record, as solmaris_01.wav"
 0403,solhaven,solmaris,solmaris_02,"I watched your village burn. Nobody there was praying to me, and I can't answer a prayer nobody says.",assets/audio/vo/solmaris_02.ogg,Solmaris,recorded already: solmaris_02
 0404,solhaven,solmaris,solmaris_03,"And what I want from you, I can't take. The Covenant lets me ask. Nothing more.",assets/audio/vo/solmaris_03.ogg,Solmaris,recorded already: solmaris_03
-0405,solhaven,solmaris,solmaris_04,"So I will offer. Give me that card, freely, and Ashford will be its own again by the next new moon. Every roof. Every note paid. The mill turning.",assets/audio/vo/solmaris_04.ogg,Solmaris,recorded already: solmaris_04
+0405,solhaven,solmaris,solmaris_04,"So I will offer. Give me that card, freely, and Ashford will stand again by the next new moon. Every roof. Every note paid. The mill turning.",assets/audio/vo/solmaris_04.ogg,Solmaris,recorded already: solmaris_04
 0406,solhaven,solmaris,solmaris_05,"I can't give you back the miller. Morrowen keeps what she keeps. Everything else, I can.",assets/audio/vo/solmaris_05.ogg,Solmaris,recorded already: solmaris_05
 0407,solhaven,solmaris,solmaris_06,Nobody says yes the first time.,assets/audio/vo/solmaris_06.ogg,Solmaris,recorded already: solmaris_06
 0408,solhaven,solmaris,solmaris_07,Then keep my offer. It doesn't spoil.,assets/audio/vo/solmaris_07.ogg,Solmaris,recorded already: solmaris_07
@@ -624,4 +624,4 @@ no,area,speaker,id,words,file,scene,note
 0623,ashford,morrowen,35845bfc,"It was the last thing asked of him. Bring the child out of the Shardlands, and his own name would come out of my book.",assets/audio/vo/ashford/morrowen/35845bfc.ogg,The Night of the White Sky: over the first sight of the child in the bowl and the walk down to it (2 December),recorded already
 0624,ashford,bram,9c753499,Hour. Stand.,assets/audio/vo/ashford/bram/9c753499.ogg,"The Night of the White Sky, Bram's duel: as he calls the Unspent Hour (low and hard, a command; then ""Buy me some time."") (2 December)",recorded already
 0625,ashford,bram,cc72a1bf,Serpent. Stand.,assets/audio/vo/ashford/bram/cc72a1bf.ogg,"The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; then ""Hold them off."") (2 December)",recorded already
-0626,ashford,bram,d3553f27,Break it.,assets/audio/vo/ashford/bram/d3553f27.ogg,"The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth; then ""Get back from him."") (2 December)",recorded already
+0626,ashford,bram,d3553f27,Break it.,assets/audio/vo/ashford/bram/d3553f27.ogg,"The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth) (2 December)",recorded already

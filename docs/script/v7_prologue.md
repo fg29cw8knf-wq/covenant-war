@@ -187,7 +187,9 @@ slowed; the caption is up long enough to read.)_
 _(White. Then, out of the white, three flashes of the fight (new, 15 November;
 Gary: "11 yes"), under a second each with a white flash between: the hunter's
 pack coming at Bram across the Circle, seen from behind his shoulder; one of his
-Totems, a Weft Serpent, struck by a bolt from the hunter's cards and breaking into
+Totems, the Loomwarden (7 December; it was a Weft Serpent, but he draws the Weft
+Serpent a minute later, so the one seen dying here was the Totem that stood on his
+side until that day), struck by a bolt from the hunter's cards and breaking into
 light; a hound in the air at him and the blow landing at his feet, the child
 crying out.)_
 
@@ -206,7 +208,11 @@ gone from the opening.)_
 _(Out of the white of the hunter's cards: the Circle in the snow, the duel already
 joined and already going badly. Bram plays one-handed, the child in his coat. His
 cards are his god's, and nothing in his hands is low; which god he served stays
-hidden. His Scrivener and his Loomwarden stand, both hurt. Across the Circle the
+hidden. **Nothing of his is standing: his side of the Circle is empty snow (changed 7
+December, Gary: "Get back from him is at a random spot and makes no sense why don't
+we have him have no totems and so the enemy's totem goes to attack the baby and Bram
+shields him and takes the blow then he draws the serpent or hour glass"; until then
+his Scrivener and his Loomwarden stood, both hurt).** Across the Circle the
 hunter's pack: a Blazehound, the Infernal Warg and a Veilfox, of white smoke and
 Sigil light; the hooded figure stands behind them in the gap between the Warg and
 the Veilfox, clear of both from Bram's side **(3 December, Gary's yes to the
@@ -214,23 +220,41 @@ story critic: it stood straight behind its Warg, hidden)**. Nothing is on the
 screen but the duel: no Life, no names, no numbers, no badges over the creatures
 **(3 December)**.)_
 
-_(The hunter strikes first. The Warg's charge breaks the Scrivener.)_
+_(The hunter strikes first. With nothing between it and the child, the Infernal Warg
+gathers itself to go for him: seen over Bram's shoulder, the child in his arm in the
+near side of the picture. Bram draws the child in to him.)_
 
-**[BRAM] (new, 15 November; Gary: "16 yes"; as it breaks):** "Not yet. Not yet."
+**[BRAM] (a shout at the beast coming for the child, as it gathers itself; moved 7
+December: it was said at the Warg's second charge, at the Loomwarden):** "Get back
+from him."
+
+_(It springs. The cut: from out at his side. He has turned his back on it, curled
+right over the child, his free arm across it. The Warg comes across the picture at
+his back, slowed, and the blow lands on him: the picture punched, snow thrown off
+his coat. He's driven a step on. The child cries out.)_
+
+_(Behind him again: he's faced round to the pack, still bowed over the child,
+straightening.)_
+
+**[BRAM] (new, 15 November; Gary: "16 yes"; moved 7 December: it was said as his
+first Totem broke; now as he straightens after the blow, refusing to go down):**
+"Not yet. Not yet."
 
 [GAME] The player is Bram. His hand comes up along the bottom of the picture as
-paintings alone. **(changed, 15 November; Gary: "14 yes", "one real choice in
-Bram's duel: two glowing cards, and either works")** Both of his cards are lifted
-and glowing, the Unspent Hour and the Weft Serpent, and the player calls whichever
-he taps.
+paintings alone: the Unspent Hour, his last card, and then the card he draws, the
+Weft Serpent, coming into his hand from his deck's side with a flash of light
+**(7 December: "then he draws the serpent or hour glass")**. **(changed, 15
+November; Gary: "14 yes", "one real choice in Bram's duel: two glowing cards, and
+either works")** Both are lifted and glowing, and the player calls whichever he
+taps.
 **(Tap either glowing card to call a Totem.)** / **(Click either glowing card to
 call a Totem.)** / **(Left or right to choose, then A to call a Totem.)**
 
 _(The painting he taps flares white as it goes up off his hand **(3 December)**,
-and out of the light on the Circle the Unspent Hour rises in the gap where the
-Scrivener stood, a winged hourglass of clear silver glass, starlit sand running
-up through its neck the wrong way **(3 December: Gary's model, silvered; it was
-violet)**; or the Weft Serpent, a great serpent woven of grey and silver thread.)_
+and out of the light on the Circle the Unspent Hour rises before him, a winged
+hourglass of clear silver glass, starlit sand running up through its neck the wrong
+way **(3 December: Gary's model, silvered; it was violet)**; or the Weft Serpent, a
+great serpent woven of grey and silver thread.)_
 
 **[BRAM] (the moment the card goes down, low and hard, a command; new, 2 December, Gary's "1 yes" to Bram calling his moves):** "Hour. Stand." _(the Unspent Hour)_ / "Serpent. Stand." _(the Weft Serpent)_
 
@@ -246,20 +270,17 @@ it.)** / **(Press A to strike the hound.)**
 
 _(The Totem he called strikes the hound, the Hour turning its glass on it or the
 Serpent closing its coils, and the hound bursts into smoke. The pack answers: the
-Veilfox's mirage, then the Warg's charge at the Loomwarden.)_
+Warg's charge at what he called, which takes it and holds **(7 December: it was the
+Loomwarden, which fell)**; then the Veilfox's Mirage, past it, at him.)_
 
-**[BRAM] (new, 12 November; moved 3 December, Gary's yes to the story critic: it
-came straight after "Break it." and doubled it; now a shout at the beast coming
-for the child, before his whisper to the child):** "Get back from him."
-
-_(The Loomwarden comes down. Bram staggers, his arm going round the child, and
-goes down on one knee.)_
+_(It lands on him. Bram staggers, his arm going round the child, and goes down on
+one knee.)_
 
 _(changed, 15 November, evening; Gary: "When Bram talks to baby during duel we
 need to make it clearer it's the baby he's talking to".)_
 
-_(The child cries out in his coat as the Loomwarden falls, and is still crying
-as he goes down. The picture cuts in close at his left, forward of him and above,
+_(The child cries out in his coat as the Mirage lands **(7 December: it was as the
+Loomwarden fell)**, and is still crying as he goes down. The picture cuts in close at his left, forward of him and above,
 looking down past his bowed head (the side of his face) into the child's face in
 his arm **(3 December, Gary's yes to the story critic: from straight out at his
 left it saw only the top of the child's cap)**. The fight falls away round them:
@@ -326,11 +347,12 @@ _(His name written, the storm comes back. Bram comes up off his knee.)_
 **[BRAM] (new, 15 November; Gary: "18 yes"; to the hunter, as he rises with the
 page, and the page is called):** "You'll not have him."
 
-_(The duel has eight lines of his now, none of which holds it up: Not yet. Not
-yet. / Hour. Stand. (or Serpent. Stand.) / Buy me some time. (or Hold them off.) /
-Break it. / Get back from him. / Shh, little one. I've got you. / Write it in my
-name, then. / You'll not have him. And the hooded figure's one, after Morrowen's
-price and before his decision.)_
+_(The duel has eight lines of his now, none of which holds it up: Get back from
+him. / Not yet. Not yet. / Hour. Stand. (or Serpent. Stand.) / Buy me some time. (or
+Hold them off.) / Break it. / Shh, little one. I've got you. / Write it in my name,
+then. / You'll not have him. And the hooded figure's one, after Morrowen's price and
+before his decision. **(7 December: in that order; "Get back from him." and "Not
+yet. Not yet." open it now.)**)_
 
 _(changed, 15 November; Gary: "can we make the whole summon process look more
 magical and better".)_
@@ -2178,4 +2200,22 @@ Gary's yeses to the critic's check, 17:18 the same day: 32, he goes down on
 one knee to the child as in the duel, seen from his side, a soft shadow
 under them on the glass; 33, the child on the ground in soft cream wool, a
 fine dusting of snow on it; 35, a soft halo round each of Orlanthe's pages.
+
+
+## Changes, 7 December 2026 (Gary's notes from a play-through)
+
+- **The duel opens on the Warg going for the child** (Gary: "Get back from him is at
+  a random spot and makes no sense why don't we have him have no totems and so the
+  enemy's totem goes to attack the baby and Bram shields him and takes the blow then
+  he draws the serpent or hour glass"). Nothing of Bram's stands as the duel cuts in.
+  The Warg gathers itself to go for the child ("Get back from him."), springs, and
+  Bram turns his back on it, curled over the child, and takes the blow; he
+  straightens ("Not yet. Not yet."), draws the Weft Serpent to the Unspent Hour in
+  his hand, and the player calls either. The Totem he calls breaks the Blazehound;
+  the pack answers, the Warg on his Totem (which holds) and the Veilfox's Mirage on
+  him past it, and it's that blow that puts him on his knee. The rest is as it was.
+  In the game: `WhiteSkyDuel.shield_first`, `WhiteSky._shield_strike`.
+- **His walk down to the child curves in to his place**, so he arrives square on to
+  it and stops, where he used to be turned on the spot at the bottom (Gary: "Bram
+  body glitches before you press something to pick up the baby").
 
