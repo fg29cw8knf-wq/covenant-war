@@ -196,6 +196,14 @@ game and the script, and the line here can go.
     attacked by enemy totem while protecting the baby from it then says get
     back and summons serpent or hour glass"). On the 7th it was shouted as
     the Warg gathered itself. Don't offer to move it back before the blow.
+  - (8 Dec 2026, evening, "1-2 yes") The 8 December review's 1 and 2, built:
+    "Not yet. Not yet." begins while he's still bowed over the child, 0.6 s
+    after the blow, and runs through his turn back; the cut over his shoulder
+    is the moment it's said (the first move 2.1 s sooner). And the Warg comes
+    for the child again under the second "Not yet.", stops on "Get back from
+    him." 1.8 m off its ring with the child's mark lit on the bundle, and
+    backs onto its ring as the Totem the player calls arrives. Both lines
+    kept, in Gary's order, from the takes he has.
   - (8 Dec 2026, 14:29) Both his turns in the shield are made in the picture,
     each across a cut, and the side of his face may show in them (Gary: "you
     never see him turn around to shield the baby then turn back so looks like

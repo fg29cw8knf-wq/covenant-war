@@ -18,6 +18,37 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's yes of 8 December (20:10): "Not yet." from under the blow, and the Warg comes again
+
+Gary's answer to the critic's review of that evening: "1-2 yes rest no".
+
+- **"Not yet. Not yet." begins while he's still bowed over the child**
+  (`WhiteSky.not_yet_bowed`, `_shield_lands`, `_not_yet_line`): 0.6 s after
+  the blow, his back to the pack, the shot from his side easing in and his
+  back lifting with the breath. He turns round through the pause in the take
+  (its first word ends 42% of the way through: `NOT_YET_FIRST`), the second
+  "Not yet." is said as he straightens facing them, and the cut over his
+  shoulder comes the moment the voice is done (the subtitle is taken down on
+  the cut). Until then the line waited for him to be round and up and held a
+  picture of his back for 4.6 s. The player's first move is offered 2.1 s
+  sooner (91.7 s into the memory's duel clock, from 93.8).
+- **The Warg comes for the child again** (`warg_comes_again`, `_warg_comes`,
+  `_warg_backs`): a second before that cut it leaves its ring at a stalk (its
+  run clip at 0.4 speed, the slot's own `lunge` and `lunge_pose`), is seen
+  coming in the shot over his shoulder, and stops 1.8 m off its place on "Get
+  back from him.", the child's mark lit on the bundle (`WARN_GLOW`). It stands
+  there while the player chooses, and backs onto its ring as the Totem they
+  call arrives (`_beat_call`). If its own side strikes or takes its turn first
+  it goes home first.
+- A line begun while an earlier one's subtitle is still up no longer has its
+  speaker's mouth shut by the earlier one ending (`_say_passing`).
+- The hooded figure's step clear of the Warg is sized by how broad the two
+  are from the lens (`_hunter_clear`), since the Warg is now nearer in that
+  shot.
+
+`white_sky_test` checks all of it for both cards (`not_yet_late` and
+`warg_stays` are its before). Strips: `only=eve_` at `--fixed-fps 20`.
+
 ## The playtest of 8 December (19:30): three glitches from the critic's stills, fixed
 
 After Page Flood went in the bot played the whole game (23 parts passed) and

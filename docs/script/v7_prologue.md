@@ -236,25 +236,35 @@ one shot, his back to it in the next)**. The Warg comes across the picture at hi
 back, slowed, and the blow lands on him: the picture punched, snow thrown off his
 coat. He's driven a step on. The child cries out.)_
 
-_(He's bowed there a moment. Then he comes round to them again, the way he went,
-the child kept on the far side of him from the pack, slowly, hurt, straightening as
-he comes: most of the way seen from his side; the cut behind him on the move, and
-he finishes it there, facing the pack **(8 December)**. The side of his face may
-show for a moment in either turn; never the front of it.)_
-
 **[BRAM] (new, 15 November; Gary: "16 yes"; moved 7 December: it was said as his
-first Totem broke; now as he straightens after the blow, refusing to go down):**
-"Not yet. Not yet."
+first Totem broke. 8 December, evening, Gary's yes to the critic's 1: begun while
+he's still bowed over the child, a little over half a second after the blow, his
+back to the pack; until that evening it waited until he was round and up, and held
+one picture of his back for four and a half seconds):** "Not yet. Not yet."
 
-_(The cut: over his shoulder on the child's side again, as the Warg was seen
-gathering, nearer now; the bundle and his arm in the foot of the picture, the Warg
-across the Circle, a growl low in its throat. His eyes on it.)_
+_(The first "Not yet." bowed, from his side, the picture easing in on him, his back
+lifting with the breath. Through the pause in it he comes round to them again, the
+way he went, the child kept on the far side of him from the pack, slowly, hurt,
+straightening as he comes: most of the way seen from his side; the cut behind him
+on the move, and he finishes it there, facing the pack **(8 December)**. The
+second, quieter "Not yet." as he straightens. The side of his face may show for a
+moment in either turn; never the front of it.)_
+
+_(Under that second "Not yet." the Warg starts for the child again: off its ring,
+low, at a stalk **(8 December, evening, Gary's yes to the critic's 2)**. The moment
+the line is said, the cut: over his shoulder on the child's side again, as the Warg
+was seen gathering; the bundle in the foot of the picture, the child's mark lit on
+it, the Warg coming, a growl low in its throat. His eyes on it.)_
 
 **[BRAM] (a shout at the beast that struck at the child, once he's up again, and what
 he calls next makes it good; moved 8 December, Gary: "Bram has no totems out gets
 attacked by enemy totem while protecting the baby from it then says get back and
 summons serpent or hour glass". On the 7th it was shouted as the Warg gathered itself;
 until then at its second charge, at the Loomwarden):** "Get back from him."
+
+_(On his words the Warg stops, a pace or two off its ring, and stands there, low,
+while the player chooses. It gives ground, backing onto its ring, as the Totem the
+player calls arrives **(8 December, evening)**.)_
 
 [GAME] The player is Bram. His hand comes up along the bottom of the picture as
 paintings alone: the Unspent Hour, his last card, and then the card he draws, the

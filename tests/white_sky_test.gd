@@ -200,6 +200,8 @@ func _ready() -> void:
 	WhiteSkyDuel.shield_first = not args.has("oldboard")
 	WhiteSky.charge_after_blow = not args.has("line_early")   # (8 December; "line_early": as on the 7th)
 	WhiteSky.shield_turns_seen = not args.has("turn_cuts")   # (8 December; "turn_cuts": turned at the cuts, as it was)
+	WhiteSky.not_yet_bowed = not args.has("not_yet_late")    # (8 December, evening; "not_yet_late": said once he's round, as that morning)
+	WhiteSky.warg_comes_again = not args.has("warg_stays")   # (the same evening; "warg_stays": on its ring through his line)
 	m = WhiteSky.new()
 	_late = args.has("late")
 	m.prep_early = not _late
@@ -503,6 +505,15 @@ func _process(delta: float) -> void:
 	if m.beat_lines_said.has("charge") and WhiteSky.charge_after_blow and WhiteSkyDuel.shield_first:
 		for pair in [["shield_warn_a", 0.05], ["shield_warn_b", 0.5], ["shield_warn_c", 1.1], ["shield_warn_d", 1.8]]:
 			_once(String(pair[0]), float(pair[1]))
+	# (8 December, evening: "Not yet. Not yet." from under the blow, through
+	# his turn back, to the cut over his shoulder and the Warg coming again;
+	# and the Warg giving ground as his Totem is called)
+	if m.not_yet_at >= 0.0:
+		for i in 16:
+			_once("eve_notyet_%02d" % i, float(i) * 0.3)
+	if m.warg_at_call >= 0.0:
+		for i in 6:
+			_once("eve_wargback_%02d" % i, 0.05 + float(i) * 0.3)
 	if m.shield_taken:
 		for pair in [["shield_a", 0.0], ["shield_b", 0.12], ["shield_c", 0.24], ["shield_d", 0.36], ["shield_e", 0.5],
 				["shield_f", 0.7], ["shield_g", 0.95], ["shield_h", 1.3], ["shield_i", 1.8], ["shield_j", 2.4], ["shield_k", 3.0]]:
@@ -1312,10 +1323,32 @@ func _second_pass() -> bool:
 			fails.append("out of the film, the bars were %.2f up half way through being brought up with the picture: something cut that short" % m.bars_half_up)
 		if m.bars_faded < 1:
 			fails.append("out of the film led off through the page's light, its bars slid back on black over the white (the critic's glitch 1, 8 December)")
-	if WhiteSky.charge_after_blow and m.charge_said_after:
-		print("white_sky_test: the hooded figure stood clear of its Warg for the shots over his shoulder: %d, by %.1f degrees at the least" % [m.hunter_stepped, m.hunter_gap_least])
-		if m.hunter_gap_least < WhiteSky.HUNTER_GAP - 0.05:
-			fails.append("over Bram's shoulder the hooded figure is behind its Warg (%.1f degrees between them from the lens; the critic's glitch 3, 8 December)" % m.hunter_gap_least)
+	if WhiteSky.charge_after_blow and m.charge_said_after and WhiteSky.shield_turns_seen:
+		# (8 December, evening, Gary's yes to the critic's 1 and 2)
+		print("white_sky_test: \"Not yet. Not yet.\" begun %.2f s after the blow, turned %.0f degrees from the pack (round to within %.0f as it ended)" % [m.not_yet_at, m.not_yet_back_deg, m.not_yet_round_deg])
+		if WhiteSky.not_yet_bowed:
+			if m.not_yet_at < 0.3 or m.not_yet_at > 1.0:
+				fails.append("\"Not yet. Not yet.\" wasn't begun from under the blow (%.2f s after it)" % m.not_yet_at)
+			if m.not_yet_back_deg < 100.0:
+				fails.append("\"Not yet. Not yet.\" was begun with him turned only %.0f degrees from the pack: his back should still be to them" % m.not_yet_back_deg)
+			if m.not_yet_round_deg > 15.0:
+				fails.append("\"Not yet. Not yet.\" ended with him still %.0f degrees from facing the pack" % m.not_yet_round_deg)
+			var said: Array = m.beat_lines_said
+			if said.find("first_loss") < 0 or said.find("charge") < said.find("first_loss"):
+				fails.append("the lines are out of Gary's order: %s" % str(said))
+		print("white_sky_test: the Warg came for the child again: %.2f m off its ring at the cut over his shoulder, %.2f as his line ended, %.2f as the player's Totem was called; backed onto its ring %s" % [m.warg_at_cut, m.warg_came, m.warg_at_call, str(m.warg_backed)])
+		if WhiteSky.warg_comes_again:
+			if m.warg_came < WhiteSky.WARG_COMES * 0.9:
+				fails.append("the Warg hadn't come for the child again as he said \"Get back from him.\" (%.2f m off its ring)" % m.warg_came)
+			if WhiteSky.not_yet_bowed and (m.warg_at_cut < 0.3 or m.warg_at_cut > WhiteSky.WARG_COMES * 0.85):
+				fails.append("the Warg wasn't on its way at the cut over his shoulder (%.2f m off its ring): it should be seen coming, not starting or arrived" % m.warg_at_cut)
+			if m.warg_at_call < WhiteSky.WARG_COMES * 0.9 or not m.warg_backed:
+				fails.append("the Warg didn't stand off its ring until the player's Totem was called, and back onto it then (%.2f m, backed %s)" % [m.warg_at_call, str(m.warg_backed)])
+			if m._warg_out or m._warg_off() > 0.02:
+				fails.append("the Warg was left off its ring (%.2f m)" % m._warg_off())
+		print("white_sky_test: the hooded figure stood clear of its Warg for the shots over his shoulder: %d, by %.1f degrees at the least" % [m.hunter_stepped, m.hunter_clear_by])
+		if m.hunter_clear_by < -0.05:
+			fails.append("over Bram's shoulder the hooded figure is behind its Warg (%.1f degrees short of clear from the lens; the critic's glitch 3, 8 December)" % -m.hunter_clear_by)
 		if m._hunter_aside:
 			fails.append("the hooded figure was left a step out of its place after the shot it stood aside for")
 	if m.wides_in_calling > 0:

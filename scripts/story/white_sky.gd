@@ -846,6 +846,8 @@ func _say_errand(after := 0.0) -> void:
 ## its recording's length, 0 with none). A press on
 ## the screen while it's up is the walk's (_say's line would be tapped past
 ## by it).
+var _passing_no := 0
+
 func _say_passing(line: Dictionary, brisk := false) -> float:
 	if _skipping:
 		return 0.0
@@ -859,8 +861,13 @@ func _say_passing(line: Dictionary, brisk := false) -> float:
 	if brisk:
 		read = (1.2 + text.length() * 0.045) / speed   # (a word in a fight: as the moves' lines, _move_line)
 	_mouth(who, secs, text)
+	_passing_no += 1
+	var mine := _passing_no
 	await _ov.say_over(nm, text, secs if secs > 0.0 else read, secs > 0.0)
-	_mouth(who, 0.0, "")
+	# (8 December, evening: unless a line begun since has the mouth: "Get back
+	# from him." begins in the breath "Not yet. Not yet." is still up for)
+	if _passing_no == mine:
+		_mouth(who, 0.0, "")
 	return maxf(secs, 0.0)
 
 
@@ -4007,11 +4014,102 @@ func _shield_lands() -> void:
 		_hunter_at += Vector3(0, 0, HUNTER_STEP)
 		_hunter.walk_to(_hunter_at, 1.3)
 	_sky_flare(0.8, 1)
+	_blow_at = _t
+	if not_yet_bowed and shield_turns_seen and _bram is Figure3D:
+		# (8 December, evening: said from under the blow, his back to them)
+		await _wait(NOT_YET_AFTER)
+		if _skipping or _dir_f != f:
+			_shielding = false
+			return
+		var secs := _beat_secs("first_loss")
+		_not_yet_line(secs)
+		# (his first "Not yet.", still bowed over the child; round to them
+		# through the take's own pause)
+		var first := secs * NOT_YET_FIRST if secs > 0.0 else NOT_YET_FIRST_READ
+		# (the picture easing in on him under it, and his back lifting with
+		# the breath he says it on: nothing in that shot moved)
+		var p: Vector3 = f.cam_pos.lerp(f.cam_look, NOT_YET_CREEP)
+		_home_on([p, f.cam_look, f.cam_fov])
+		f.cam_shot(p, f.cam_look, first + SHIELD_ROUND * SHIELD_ROUND_CUT, f.cam_fov)
+		if _curl != null and is_instance_valid(_curl):
+			var ht := create_tween()
+			ht.tween_property(_curl, "amount", SHIELD_LEAN - NOT_YET_HEAVE, first * 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			ht.tween_property(_curl, "amount", SHIELD_LEAN + NOT_YET_HEAVE * 0.4, first * 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			ht.tween_property(_curl, "amount", SHIELD_LEAN, first * 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await _wait(first)
+		if _skipping or _dir_f != f:
+			_shielding = false
+			return
+		_shield_back()
+		return
 	await _wait(SHIELD_HOLD)
 	if _skipping or _dir_f != f:
 		_shielding = false
 		return
 	_shield_back()
+
+
+## (8 December, evening, Gary's yes to the critic's 1: "Begin 'Not yet. Not
+## yet.' while he's still bowed over the child, so it runs through the bow
+## and the turn back, and 'Get back from him.' comes the moment he's round".)
+## Since that morning the line waited until he had turned round to the pack
+## and was up, and then held one picture of his back for 4.6 s, a third of
+## the duel's opening, with nothing in it moving. Now: the blow; NOT_YET_AFTER
+## on, his back still to them and bowed over the child, the first "Not yet.";
+## he comes round to them through the pause in his take (its first word is
+## over NOT_YET_FIRST of the way through it: 1.5 s of 3.56), the cut behind
+## him part way round as before; the second, quieter one as he finishes
+## straightening, facing them; and the moment it's said, the cut over his
+## shoulder and "Get back from him." (_shield_warn). Both lines, in the same
+## order, from the same takes. `not_yet_bowed` false: as that morning (the
+## tests' before).
+static var not_yet_bowed := true
+const NOT_YET_AFTER := 0.6        # s after the blow lands
+const NOT_YET_FIRST := 0.42       # how far through his take its first "Not yet." ends
+const NOT_YET_FIRST_READ := 0.8   # the same with no recording (s)
+const NOT_YET_SETTLE := 0.45      # at the least, round and this long facing them before the next cut (s)
+const NOT_YET_CREEP := 0.05       # how far the shot from his side eases in on him under its first word
+const NOT_YET_HEAVE := 0.1        # how far his back lifts with the breath (of SHIELD_CURL)
+var _blow_at := 0.0
+var _not_yet_on := false
+var _not_yet_end := 0.0
+var not_yet_at := -1.0            # (tests) how long after the blow the line began (s)
+var not_yet_back_deg := -1.0      # (tests) how far he was turned from the pack as it began (degrees)
+var not_yet_round_deg := -1.0     # (tests) and as it ended
+
+func _not_yet_line(secs: float) -> void:
+	_not_yet_on = true
+	not_yet_at = _t - _blow_at
+	not_yet_back_deg = _bram_off_pack()
+	var speed := maxf(0.4, float(Game.settings.get("text_speed", 1.0)))
+	# (when its voice is done: the subtitle's own breath after it, VoiceLines.TAIL,
+	# isn't waited for)
+	_not_yet_end = _t + (secs if secs > 0.0 else (1.2 + String(BEAT_LINES.first_loss.say).length() * 0.045) / speed)
+	await _beat_line("first_loss")   # ("Not yet. Not yet.")
+	_not_yet_on = false
+
+
+## How far Bram is turned from facing the pack (degrees; 0 facing them).
+func _bram_off_pack() -> float:
+	if not (_bram is Figure3D):
+		return 0.0
+	return absf(rad_to_deg(wrapf((_bram as Figure3D)._yaw - atan2(Vector3.FORWARD.x, Vector3.FORWARD.z), -PI, PI)))
+
+
+## How long a duel line's recording is (s; 0 with none).
+func _beat_secs(key: String) -> float:
+	var line: Dictionary = BEAT_LINES.get(key, {})
+	if line.is_empty():
+		return 0.0
+	var vo := String(line.get("vo", ""))
+	var stem := vo if vo != "" else VoiceLines.line_id(String(line.say))
+	if VoiceLines.stub.has(stem):
+		return float(VoiceLines.stub[stem])
+	var path := VoiceLines.file_for(String(line.who), String(line.say), vo)
+	if path == "":
+		return 0.0
+	var st = load(path)
+	return float((st as AudioStream).get_length()) if st is AudioStream else 0.0
 
 
 ## Behind him again, faced round, still bowed; straightening, and back to his
@@ -4070,8 +4168,27 @@ func _shield_back() -> void:
 	_hush_child(2.6)
 	# (the critic's 18: the shot held on him until "Not yet. Not yet." has been
 	# said, however long the take; then the turn's own shots may come)
-	# (8 December: said as he finishes coming round to them)
-	await _beat_line("first_loss", SHIELD_ROUND * (1.0 - SHIELD_ROUND_CUT) * 0.75 if seen else 0.3)   # ("Not yet. Not yet.")
+	if _not_yet_on or (not_yet_bowed and not_yet_at >= 0.0):
+		# (8 December, evening: it was begun under the blow, _shield_lands;
+		# its second "Not yet." is said in this shot as he straightens, and
+		# the cut over his shoulder is the moment it's over. The Warg starts
+		# for the child again under that second one: _warg_comes)
+		var round_by := _t + (SHIELD_ROUND * (1.0 - SHIELD_ROUND_CUT) + NOT_YET_SETTLE if seen else 0.3)
+		var cut_at := maxf(_not_yet_end, round_by)
+		var came := false
+		while _t < cut_at and not _skipping and _dir_f == f:
+			if not came and charge_after_blow and cut_at - _t <= WARG_COMES_LEAD:
+				came = true
+				_warg_comes(_the_warg(), maxf(0.0, cut_at - _t) + WARN_BEAT + WARG_STOPS)
+			await get_tree().process_frame
+		not_yet_round_deg = _bram_off_pack()
+		# (its words off the screen on the cut: the breath they'd stay up
+		# for would lie over the Warg)
+		if _ov != null and is_instance_valid(_ov) and not _skipping:
+			_ov.end_over()
+	else:
+		# (8 December: said as he finishes coming round to them)
+		await _beat_line("first_loss", SHIELD_ROUND * (1.0 - SHIELD_ROUND_CUT) * 0.75 if seen else 0.3)   # ("Not yet. Not yet.")
 	if _skipping or _dir_f != f:
 		return
 	if charge_after_blow:
@@ -4118,16 +4235,18 @@ var shield_gathered := false
 ## December); the shot of the Warg gathering and the one for "Get back from
 ## him." stand off to the child's side, and from there its hood came up out
 ## of the Warg's back. For a shot from `cam` of the Totem at `over`: a step
-## along its rim, away from that Totem, until HUNTER_GAP degrees lie between
-## the two from the lens (no further than HUNTER_ASIDE m), made on the cut,
+## along its rim, away from that Totem, until the two stand side by side
+## from the lens (TOTEM_BREADTH, HUNTER_BREADTH; no further than HUNTER_ASIDE
+## m: with the Warg come 1.8 m nearer, that evening, it's 1.4), made on the cut,
 ## and back to its place on the next cut (_hunter_home, the field's on_cut).
-const HUNTER_GAP := 5.6
-const HUNTER_ASIDE := 1.0
+const HUNTER_BREADTH := 0.35   # its own half-breadth from the lens (m)
+const TOTEM_BREADTH := 0.78    # the Totem's, standing three-quarters on (m)
+const HUNTER_ASIDE := 1.6
 var _hunter_aside := false
-var hunter_stepped := 0      # (tests) how often it stood aside for a shot
-var hunter_gap_least := 99.0 # (tests) the least it was clear by in those shots (degrees)
+var hunter_stepped := 0       # (tests) how often it stood aside for a shot
+var hunter_clear_by := 99.0   # (tests) the least it stood clear by in those shots (degrees; under 0: behind it)
 
-func _hunter_clear(cam: Vector3, over: Vector3) -> void:
+func _hunter_clear(cam: Vector3, over: Vector3, breadth := TOTEM_BREADTH) -> void:
 	var f := _dir_f
 	if f == null or not is_instance_valid(_hunter) or _hunter.get_parent() != f.world:
 		return
@@ -4139,14 +4258,16 @@ func _hunter_clear(cam: Vector3, over: Vector3) -> void:
 	var way := 1.0
 	if absf(to_it.angle_to(to_h + Vector2(-0.05, 0))) > absf(to_it.angle_to(to_h + Vector2(0.05, 0))):
 		way = -1.0
+	# (the angle the two take up between their middles, side by side from the lens)
+	var need := rad_to_deg(atan2(breadth, to_it.length()) + atan2(HUNTER_BREADTH, to_h.length()))
 	var at := _hunter_at
 	var gap := absf(rad_to_deg(to_it.angle_to(to_h)))
 	var moved := 0.0
-	while gap < HUNTER_GAP and moved < HUNTER_ASIDE - 0.001:
+	while gap < need and moved < HUNTER_ASIDE - 0.001:
 		moved += 0.05
 		at = _hunter_at + Vector3(way * moved, 0, 0)
 		gap = absf(rad_to_deg(to_it.angle_to(Vector2(at.x - cam.x, at.z - cam.z))))
-	hunter_gap_least = minf(hunter_gap_least, gap)
+	hunter_clear_by = minf(hunter_clear_by, gap - need)
 	if moved <= 0.0:
 		return
 	_hunter.position = at
@@ -4167,15 +4288,128 @@ func _hunter_home() -> void:
 		_hunter.position = _hunter_at
 
 
+## (8 December, evening, Gary's yes to the critic's 2: "Have the Warg come
+## for the child again as he says 'Get back from him.', and give ground on
+## his words, with the child lit in that picture".) It stood on its ring,
+## across the Circle, through the whole of the line: he was telling it to do
+## what it had already done. Now, under his second "Not yet." (WARG_COMES_LEAD
+## before the cut over his shoulder), it starts for the child again: off its
+## ring towards him at a stalk, low (its run, slowed; the slot's own lunge and
+## pose, as a blow's), so that it's in the picture over his shoulder already
+## on its way, WARG_COMES from its place by WARG_STOPS into his words; there
+## it stops, and stands. The child's mark is lit on the bundle for the line
+## (WARN_GLOW). It gives ground, backing onto its ring, as the Totem the
+## player calls comes (_beat_call): the call is what makes his words good.
+## (Its ring is 3.1 m across: at 1.8 m its hind feet are on the rim.)
+## `warg_comes_again` false: it stands on its ring (the tests' before).
+static var warg_comes_again := true
+const WARG_COMES := 1.8          # m off its place, towards him
+const WARG_COMES_LEAD := 1.0     # s before the cut over his shoulder that it starts
+const WARG_STOPS := 0.6          # s after his word begins that it has stopped ("Get back")
+const WARG_STALK := 0.4          # its run clip's speed as it comes
+const WARG_BACK_SECS := 1.1      # s to back onto its ring (quickest at first: it shies from the light)
+const WARG_LOW := Vector2(1.05, 0.9)   # low to the snow as it comes: broader, lower (Slot.lunge_pose)
+const WARN_GLOW := 1.0           # the child's mark on the bundle as he says it (MarkGlow's energy)
+const WARG_HEAD_ON := 0.62       # its half-breadth from over his shoulder as it comes (m; _hunter_clear)
+var _warg_slot = null
+var _warg_at := [1, 0]           # its side and slot
+var _warg_to := Vector3.ZERO     # how far it comes, from its place
+var _warg_tw: Tween = null
+var _warg_out := false
+var warg_came := -1.0            # (tests) how far off its ring it stood as his line ended (m)
+var warg_at_cut := -1.0          # (tests) and at the cut over his shoulder
+var warg_at_call := -1.0         # (tests) and as the player's Totem was called
+var warg_backed := false         # (tests) it backed onto its ring
+
+func _the_warg() -> DuelTotem:
+	if is_instance_valid(_screen) and _screen.game != null:
+		for t: DuelTotem in _screen.game.players[1].totems():
+			if t.id() == CHARGE_BY:
+				return t
+	return null
+
+
+## Is the duel screen moving it itself (a blow's lunge)?
+func _warg_busy(s) -> bool:
+	return s == null or not is_instance_valid(s) or s.dying or (s.lunge_tw != null and (s.lunge_tw as Tween).is_valid() and (s.lunge_tw as Tween).is_running())
+
+
+## How far off its place it is now (m).
+func _warg_off() -> float:
+	var s = _warg_slot
+	if s == null or not is_instance_valid(s):
+		return 0.0
+	return Vector2(s.lunge.x, s.lunge.z).length()
+
+
+func _warg_comes(warg: DuelTotem, secs: float) -> void:
+	var f := _dir_f
+	if not warg_comes_again or _warg_out or warg == null or f == null or not is_instance_valid(f) or _skipping:
+		return
+	var s = f.slots[warg.owner][warg.slot]
+	if s == null or s.model == null or _warg_busy(s):
+		return
+	var from: Vector3 = s.global_position
+	var way := Vector3(BRAM_AT.x - from.x, 0.0, BRAM_AT.z - from.z)
+	if way.length() < WARG_COMES + 3.0:
+		return
+	var dir := way.normalized()
+	_warg_slot = s
+	_warg_at = [warg.owner, warg.slot]
+	_warg_to = dir * WARG_COMES
+	_warg_out = true
+	f.face_at(warg.owner, warg.slot, BRAM_AT, 600.0)
+	f.play_clip(warg.owner, warg.slot, "run", WARG_STALK)
+	if _warg_tw != null and _warg_tw.is_valid():
+		_warg_tw.kill()
+	_warg_tw = create_tween()
+	_warg_tw.tween_method(func(k: float) -> void:
+		if not _warg_busy(s):
+			s.lunge = dir * (WARG_COMES * k)
+			s.lunge_pose = Vector2.ONE.lerp(WARG_LOW, minf(1.0, k * 2.5)), 0.0, 1.0, maxf(0.3, secs)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_warg_tw.tween_callback(func() -> void:
+		# (stopped: standing, still low, its eyes on him)
+		if not _warg_busy(s) and is_instance_valid(f):
+			f.play_clip(int(_warg_at[0]), int(_warg_at[1]), "idle"))
+
+
+## It gives ground: backing onto its ring over `secs`.
+func _warg_backs(secs := WARG_BACK_SECS) -> void:
+	if not _warg_out:
+		return
+	_warg_out = false
+	var f := _dir_f
+	var s = _warg_slot
+	if _warg_tw != null and _warg_tw.is_valid():
+		_warg_tw.kill()
+	if f == null or not is_instance_valid(f) or _warg_busy(s):
+		return   # (a blow of its own has it: that brings it home)
+	warg_backed = true
+	var from: Vector3 = s.lunge
+	var pose: Vector2 = s.lunge_pose
+	# (its run, played backwards and slow: backing off, its eyes still on him)
+	var run := DuelField3D._clip_name(s, "run")
+	if s.anim != null and run != "":
+		s.anim.speed_scale = WARG_STALK * 0.8
+		s.anim.play(run, 0.2, -1.0, true)
+	_warg_tw = create_tween()
+	_warg_tw.tween_method(func(k: float) -> void:
+		if not _warg_busy(s):
+			s.lunge = from.lerp(Vector3.ZERO, k)
+			s.lunge_pose = pose.lerp(Vector2.ONE, k), 0.0, 1.0, maxf(0.1, secs)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_warg_tw.tween_callback(func() -> void:
+		if not _warg_busy(s) and is_instance_valid(f):
+			s.lunge = Vector3.ZERO
+			s.lunge_pose = Vector2.ONE
+			f.play_clip(int(_warg_at[0]), int(_warg_at[1]), "idle")
+			f.face_at(int(_warg_at[0]), int(_warg_at[1]), BRAM_AT, 0.0))
+
+
 func _shield_warn() -> void:
 	var f := _dir_f
 	if f == null or not is_instance_valid(f) or _skipping or _climax:
 		return
-	var warg: DuelTotem = null
-	if is_instance_valid(_screen) and _screen.game != null:
-		for t: DuelTotem in _screen.game.players[1].totems():
-			if t.id() == CHARGE_BY:
-				warg = t
+	var warg := _the_warg()
 	if warg == null:
 		# (it's gone, somehow: said where he stands)
 		await _beat_line("charge", 0.1)
@@ -4192,7 +4426,11 @@ func _shield_warn() -> void:
 	if is_instance_valid(_baby) and _baby.global_position.distance_to(head) < 1.0:
 		child = _baby.global_position
 	var side := lft if (child - head).dot(lft) >= 0.0 else -lft
-	var at_it := _body(warg)
+	# (8 December, evening: it's on its way to him again; with the line said
+	# in the morning's order it starts here, on the cut)
+	_warg_comes(warg, WARN_BEAT + WARG_STOPS)
+	warg_at_cut = _warg_off() if _warg_out else 0.0
+	var at_it := _body(warg) + (_warg_to if _warg_out else Vector3.ZERO)
 	var cands: Array = []
 	for wc: Array in WARN_CAMS:
 		var at: Vector3 = head - fwd * float(wc[0]) + side * float(wc[1]) + Vector3(0, float(wc[2]), 0)
@@ -4203,7 +4441,8 @@ func _shield_warn() -> void:
 	var c := _pick(cands)
 	if not c.is_empty():
 		_take(c, 0.0, 60.0)
-		_hunter_clear(c[0], at_it)
+		# (coming at him it's head on to this lens, narrower: WARG_HEAD_ON)
+		_hunter_clear(c[0], at_it, WARG_HEAD_ON if _warg_out else TOTEM_BREADTH)
 		var p: Vector3 = (c[0] as Vector3).lerp(c[1] as Vector3, WARN_PUSH)
 		_home_on([p, c[1], float(c[2]) - WARN_LENS_IN])
 		f.cam_shot(p, c[1], WARN_BEAT + 2.2, float(c[2]) - WARN_LENS_IN)
@@ -4211,8 +4450,14 @@ func _shield_warn() -> void:
 		(_bram as Figure3D).eyes_on(at_it + Vector3(0, 0.4, 0))
 	# (low in its throat, still on him)
 	_snd("cry_hound", _rng.randf_range(0.56, 0.62), -7.0)
+	# (the child's mark on the bundle: the "him" of it)
+	if _warg_out:
+		_mark_glow_to(WARN_GLOW, 0.35)
 	await _beat_line("charge", WARN_BEAT)   # ("Get back from him.")
 	charge_said_after = beat_lines_said.has("charge")
+	if _warg_out:
+		warg_came = _warg_off()
+		_mark_glow_to(0.15, 1.2)
 	if _skipping or _dir_f != f:
 		return
 	await _wait(WARN_HOLD)
@@ -7630,6 +7875,8 @@ func _side_on(t: DuelTotem, k := 1.0, fov := 28.0) -> Array:
 
 
 func _beat_turn(pi: int) -> void:
+	if pi == 1 and _warg_out:
+		_warg_backs(0.6)   # (its side's turn, and no Totem was called at it: it goes back)
 	if _t < _free_at:
 		return
 	if wide_view:
@@ -7648,6 +7895,10 @@ func _beat_turn(pi: int) -> void:
 ## rising up it as it comes.
 func _beat_call(t: DuelTotem) -> void:
 	var f := _dir_f
+	if t.owner == 0 and _warg_out:
+		# (8 December, evening: the Warg gives ground as his Totem comes)
+		warg_at_call = _warg_off()
+		_warg_backs()
 	var lo: Array = f.shot_hero(t.owner, t.slot, 0.0)
 	var hi: Array = f.shot_hero(t.owner, t.slot, 1.0)
 	var cands_lo: Array = [[lo[0], lo[1], DuelField3D.SHOT_FOV_HERO], _side_on(t, 0.0), _behind_low(t, 0.0)]
@@ -7761,6 +8012,8 @@ const CROSS_RAMP := 0.24
 func _beat_attack(t: DuelTotem, target) -> void:
 	_attacker = t
 	_struck = false
+	if _warg_out and t.owner == 1:
+		_warg_backs(0.3)   # (still off its ring as its side strikes: home first)
 	# (6 December, Gary: "26 - b": "Get back from him." said a beat earlier,
 	# over the Warg gathering itself, where it's seen coming; then the cut to
 	# the loom taking the blow over him as before (_on_strike_goes))
