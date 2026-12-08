@@ -18,6 +18,121 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## The playtest of 8 December (19:30): three glitches from the critic's stills, fixed
+
+After Page Flood went in the bot played the whole game (23 parts passed) and
+the critic reviewed it (`docs/critic/reviews/2026-12-08.md`; its seven
+suggestions wait on Gary). From its list of glitches:
+
+- **The film's bars come up with the picture.** Out of the Summon's film the
+  black bars slid on in a quarter of a second over a screen still nearly
+  white. Now they're brought up out of nothing over the 0.8 s the white takes
+  to clear (`WhiteSky._film_bars(on, secs, extra, fade)`).
+- **A hurt Totem's cracks are cracks in ice on the snow** (`DuelCracks.ice`,
+  the White Sky's duel only): pale blue-white, not the dark red marks under
+  the Blazehound that could be taken for blood.
+- **The hooded figure stands clear of its Warg** in the two shots over Bram's
+  shoulder (`WhiteSky._hunter_clear`): a step along its rim for those shots,
+  back on the next cut.
+- The master script's timings for the memory are this run's (4:57, 2:25).
+
+The 3.2 s stall the bot logged in the shelter was this machine being busy:
+played again alone, 265 ms. Not judged here: the child's light under Bram as
+he shields (the Mac's renderer).
+
+## Gary's yes of 8 December (16:11): the signed page held, a swell under the flood
+
+To the two ideas after the build above: "yes to both ideas".
+
+- **The signed page is held longer** (`SIGN_FLARE` 0.35 s to 0.95 s). The card was
+  played while its flare was still washing over it (the wash takes half a second
+  to go, `PageSign.flare`), so the finished signature was never seen whole. It
+  stands in its own light for about half a second after the wash now. (It's the
+  signature no name can be read out of, Gary's of 3 December: seen, not read.)
+- **A swell under the flood of light: Gary's Page Flood** (`page_flood`,
+  `FLOOD_PEAK`, `FLOOD_DB`, `_page_flood_sound`, `flood_heard`). He made it in AI
+  Music Lab that evening from the title, style and prompt in
+  `docs/card-prompts.md` (it wants those three boxes; every music or sound
+  prompt for him is given as them now) and sent `f05220ea-Page_Flood.mp3`: 48.7 s
+  of music, kept whole as `assets/audio/source/page_flood.mp3`. Nobody here can
+  hear it, so it was read by its level, its bands and its notes
+  (`tools/fit_page_flood.py` says what was found and done). The game's cut,
+  `assets/sfx/page_flood.ogg`, is how the piece opens: one glassy note, the F
+  above the staff, coming up out of silence twice, the second time stronger,
+  1.17 s, its height 1.08 s in; what's under 300 Hz taken off, which is only the
+  start of the boom that follows it. `_call_the_page` starts it 0.28 s before the
+  light begins to rise, so its height is the screen going white, and it's gone a
+  tenth of a second after. Chosen over the fuller swell at 13.4 s for its note:
+  the duel music is in C minor (F is its fourth) and the film opens on a low E,
+  a semitone under it; the other swell is a chord on B flat, a tritone from
+  that E. `white_sky_test` fails if the file is in and it isn't played.
+  Not judged by ear: Gary's to listen to on the build.
+
+## Gary's notes of 8 December (14:29): his turns seen, his film out of the page's light
+
+Gary, of the build of 8 December: "its almost perfect - when bram is attacked now
+you seem him with his back to the creature but you never see him turn around to
+shield the baby then turn back so looks like a mistake - when you sign the card
+just before the summon movie starts can we create a better way to blend into the
+movie so it feels more natural rather then a random cut scene starting".
+
+- **Both turns are made in the picture** (`WhiteSky.shield_turns_seen`,
+  `_turn_bram`; `turn_cuts`: the before). They were the cuts' own: facing the Warg
+  in one shot, his back to it in the next, facing it again in the one after.
+  - *From it* (`_shield_strike`): as it springs he turns the short way round,
+    which is the far way from the side shot's camera and the child's side of him
+    first, over 0.54 s (`SHIELD_TURN_SECS`), a pace from it (`SHIELD_TURN_STEP`),
+    snow off his boots, bowing over the child as he comes round (the curl and his
+    arm over the bundle come on through the turn, not at once). The first 0.14 s
+    (`SHIELD_TURN_LEAD`) is seen over his shoulder in the gather's shot; the cut
+    to his side comes on the move, 28 degrees round, so that shot opens on him
+    side on and turning away, and he finishes the turn in it, round before the
+    Warg is half way to him (later, 0.17 s, and the close shot over his shoulder
+    had his face coming round to it). The shot is still picked for how he'll stand once turned.
+  - *Back to them* (`_shield_back`): after the blow's hold he comes round the way
+    he went over 1.05 s (`SHIELD_ROUND`), the child on the far side of him from
+    the pack, straightening and stepping back to his place; 0.62 of the way
+    through (`SHIELD_ROUND_CUT`, 105 degrees) the cut behind him, picked for how
+    he'll stand when he's round, and he finishes it there; "Not yet. Not yet." as
+    he does. That shot's creep in waits till he's round.
+  - His face is never towards a camera in either; the side of it may show for a
+    moment (Gary, 15 November). `white_sky_test` fails unless each turn is over
+    120 degrees and partly made by its cut (at its ten frames a second the cuts
+    come a frame late: 47 and 116 degrees round; at sixty, 28 and 109), and
+    draws strips of both (`shield_turn_NN`, `shield_round_NN`: run it at
+    `--fixed-fps 30` for those).
+- **His film comes up out of the page's light, and goes back into it**
+  (`WhiteSky.page_blend`, `_page_bloom_up`, `SummonVideo`'s `blend`; `page_cut`:
+  the before). The calling ended looking up the page's thread of light, and then
+  the film was simply there, another place, cut to; and cut back from.
+  - Over the last 0.8 s of the look up (`PAGE_BLOOM_IN`) the page's light floods
+    the whole screen (`PAGE_BLOOM`, a cold white; a rect over everything, the
+    film's bars going under it), the storm dying away with it.
+  - `SummonVideo.play(parent, id, blend)`: `blend` is `{colour, in, out, after}`
+    (`DuelScreen` passes a film's `spec.film_summon_blend`; empty everywhere
+    else, so every other Summon's film is cut to as before). It lays `colour`
+    under the film; the film's picture and sound come up over `in` (0.9 s) once
+    it's ready (the apps' player by `set_opacity`/`set_volume`, as the opening
+    movie fades; the Theora one by its alpha and volume); its last `out` (0.5 s)
+    goes back to the colour; play() returns, and the colour clears over `after`
+    (0.8 s) off whatever the game is showing by then, which is the arrival: the
+    film ends on a column of light and the arrival begins with one. A tap goes
+    to the colour in 0.25 s (`SKIP_FADE`).
+  - The game's own flood is put away the moment the film has laid the same
+    colour under itself (`_duel`'s `clip_on`). If the film never starts, it
+    clears when the arrival begins without it. With Summon videos Off there's no
+    flood.
+- **A wide of the board cut in on the calling, a second before the film**
+  (found drawing the above; fixed under Gary's rule). The calling is five seconds
+  in shots that are moved, not cut to, so `_duel`'s idle wide (3.8 s after the
+  last cut) fired 0.7 s after the page took fire, over the look up the light.
+  None while the page is being called now (`_calling_page`); the test fails if
+  one does (`wides_in_calling`).
+- Tests: `white_sky_test` (both cards) passes at 10 and at 60 frames a second;
+  strips of the turns and stills of the flood, the film coming up and the light
+  clearing drawn in gl_compatibility (`... duel keys small summon fast=4 blend
+  only=blend_`: "blend" leaves two seconds of the film to play and draws through it).
+
 ## Gary's notes of 8 December (11:58): his arms as he stands, "Get back from him." after the blow
 
 Gary: "Brams arms shake when player not moving / Get back from him still doesn't

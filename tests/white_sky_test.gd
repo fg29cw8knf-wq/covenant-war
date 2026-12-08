@@ -199,6 +199,7 @@ func _ready() -> void:
 	# ("oldboard": his Scrivener and Loomwarden standing, as until 7 December)
 	WhiteSkyDuel.shield_first = not args.has("oldboard")
 	WhiteSky.charge_after_blow = not args.has("line_early")   # (8 December; "line_early": as on the 7th)
+	WhiteSky.shield_turns_seen = not args.has("turn_cuts")   # (8 December; "turn_cuts": turned at the cuts, as it was)
 	m = WhiteSky.new()
 	_late = args.has("late")
 	m.prep_early = not _late
@@ -211,6 +212,8 @@ func _ready() -> void:
 	# (tests/body_check.gd), its stills in <dir>/body
 	_keys = args.has("keys")
 	_summon_only = args.has("summon")
+	_blend_stills = args.has("blend")
+	WhiteSky.page_blend = not args.has("page_cut")   # (8 December; "page_cut": his film cut to and from, as it was)
 	for a in args:
 		if String(a).begins_with("fast="):
 			_fast = maxf(1.0, float(String(a).substr(5)))
@@ -361,7 +364,8 @@ func _process(delta: float) -> void:
 	# Gary's film, not the game's, and headless it runs a quarter of an hour)
 	if _summon_only and is_instance_valid(m) and m._summon_clip:
 		_clip_secs += delta
-		if _clip_secs > 1.0:
+		# ("blend": two seconds of it left to play, to see it come up out of the light)
+		if _clip_secs > (2.0 if _blend_stills else 1.0):
 			m._skip_summon_clip()
 	_clock()
 	if m == null or m._done:
@@ -487,6 +491,14 @@ func _process(delta: float) -> void:
 	if m.shield_gathered:
 		_once("shield_gather_a", 0.1)
 		_once("shield_gather_b", 0.55)
+	# (8 December: both his turns made in the picture; strips of them, to be
+	# drawn at --fixed-fps 30)
+	if m.shield_taken:
+		for i in 12:
+			_once("shield_turn_%02d" % i, float(i) * 0.067)
+	if m.shield_round_deg > 0.0:
+		for i in 12:
+			_once("shield_round_%02d" % i, 0.02 + float(i) * 0.1)
 	# (8 December: "Get back from him." after the blow, at the Warg)
 	if m.beat_lines_said.has("charge") and WhiteSky.charge_after_blow and WhiteSkyDuel.shield_first:
 		for pair in [["shield_warn_a", 0.05], ["shield_warn_b", 0.5], ["shield_warn_c", 1.1], ["shield_warn_d", 1.8]]:
@@ -1106,6 +1118,15 @@ func _third_pass(skipped: bool) -> bool:
 					fails.append("\"Get back from him.\" (%.1f s) didn't come before the Totem was asked for (%.1f s)" % [said_at, called_at])
 		elif WhiteSkyDuel.shield_first:
 			print("white_sky_test: \"Get back from him.\" said as the Warg gathered %s, then over him %s" % [str(m.charge_said_early), str(m.charge_on_him)])
+		# (8 December, Gary: "you never see him turn around to shield the baby then turn back")
+		if WhiteSkyDuel.shield_first and WhiteSky.shield_staged and WhiteSky.staged_strikes and WhiteSky.shield_turns_seen and m._bram is Figure3D:
+			print("white_sky_test: his turn from the Warg %.0f degrees, %.0f made at the cut to his side; back to them %.0f, %.0f made at the cut behind him" % [m.shield_turn_deg, m.shield_turn_at_cut, m.shield_round_deg, m.shield_round_at_cut])
+			# (at this test's ten frames a second each cut comes a frame late:
+			# 47 degrees round and 116; at the game's sixty, 28 and 109)
+			if m.shield_turn_deg < 120.0 or m.shield_turn_at_cut < 8.0 or m.shield_turn_at_cut > 75.0:
+				fails.append("his turn from the Warg wasn't made in the picture (%.0f degrees, %.0f at the cut)" % [m.shield_turn_deg, m.shield_turn_at_cut])
+			if m.shield_round_deg < 120.0 or m.shield_round_at_cut < 25.0 or m.shield_round_at_cut > 135.0:
+				fails.append("his turn back to them wasn't made in the picture (%.0f degrees, %.0f at the cut)" % [m.shield_round_deg, m.shield_round_at_cut])
 		else:
 			print("white_sky_test: \"Get back from him.\" said as the Warg gathered %s, then over him %s, the Warg seen past the loom %s" % [str(m.charge_said_early), str(m.charge_on_him), str(m.charge_saw_warg)])
 		# (7 December, Gary: the Warg goes for the child and Bram shields him)
@@ -1195,6 +1216,17 @@ func _watch_second_pass() -> void:
 		_once("later", 1.6)
 	if m._summon_clip:
 		_once("summon_video", 0.6)
+	# (8 December: the light before his film, the film coming up out of it,
+	# and the light clearing off the arrival after)
+	if m.page_bloomed:
+		for pair in [["blend_bloom_a", 0.15], ["blend_bloom_b", 0.45], ["blend_bloom_c", 0.7], ["blend_bloom_d", 0.9]]:
+			_once(String(pair[0]), float(pair[1]))
+	if m._summon_clip and _blend_stills:
+		for pair in [["blend_in_a", 0.1], ["blend_in_b", 0.4], ["blend_in_c", 0.7], ["blend_in_d", 1.1], ["blend_in_e", 1.7]]:
+			_once(String(pair[0]), float(pair[1]))
+	if m.summon_clips > 0 and not m._summon_clip and m.page_bloomed:
+		for pair in [["blend_out_a", 0.05], ["blend_out_b", 0.3], ["blend_out_c", 0.6], ["blend_out_d", 1.0], ["blend_out_e", 1.6]]:
+			_once(String(pair[0]), float(pair[1]))
 	if m.knelt:
 		_once("knee", WhiteSky.KNEE_AFTER + 0.2)
 		_once("knee_b", WhiteSky.KNEE_AFTER + WhiteSky.KNEE_DOWN + 0.5)
@@ -1264,7 +1296,30 @@ func _second_pass() -> bool:
 			fails.append("the lead-in: %d of his cards, the Circle drawn %.2f" % [_fan_most, _ring_drawn])
 		if not m.later_shown:
 			fails.append("no caption before the duel")
-	print("white_sky_test: the Summon's video: wanted %s, begun %d" % [str(m._clip_wanted), m.summon_clips])
+	print("white_sky_test: the Summon's video: wanted %s, begun %d; the light took the screen before it %s" % [str(m._clip_wanted), m.summon_clips, str(m.page_bloomed)])
+	# (8 December, Gary: "a better way to blend into the movie")
+	if WhiteSky.page_blend and m._clip_wanted and m.page_called and not m.page_bloomed:
+		fails.append("his film wasn't led into by the page's light")
+	if is_instance_valid(m._bloom):
+		fails.append("the page's light was left on the screen")
+	if m.page_bloomed:
+		print("white_sky_test: Gary's swell under the flood of light (page_flood): %s" % (("heard" if m.flood_heard else "not heard") if Sfx.has_file("page_flood") else "no file yet"))
+		if Sfx.has_file("page_flood") and not m.flood_heard:
+			fails.append("Gary's page_flood wasn't played as the page's light took the screen")
+	if WhiteSky.page_blend and m.page_bloomed and m.summon_clips > 0:
+		print("white_sky_test: out of his film, the bars brought up with the picture: %d (half way through: %.2f up)" % [m.bars_faded, m.bars_half_up])
+		if m.bars_faded >= 1 and (m.bars_half_up < 0.1 or m.bars_half_up > 0.9):
+			fails.append("out of the film, the bars were %.2f up half way through being brought up with the picture: something cut that short" % m.bars_half_up)
+		if m.bars_faded < 1:
+			fails.append("out of the film led off through the page's light, its bars slid back on black over the white (the critic's glitch 1, 8 December)")
+	if WhiteSky.charge_after_blow and m.charge_said_after:
+		print("white_sky_test: the hooded figure stood clear of its Warg for the shots over his shoulder: %d, by %.1f degrees at the least" % [m.hunter_stepped, m.hunter_gap_least])
+		if m.hunter_gap_least < WhiteSky.HUNTER_GAP - 0.05:
+			fails.append("over Bram's shoulder the hooded figure is behind its Warg (%.1f degrees between them from the lens; the critic's glitch 3, 8 December)" % m.hunter_gap_least)
+		if m._hunter_aside:
+			fails.append("the hooded figure was left a step out of its place after the shot it stood aside for")
+	if m.wides_in_calling > 0:
+		fails.append("a wide shot of the board cut in while the Last Page was being called (%d)" % m.wides_in_calling)
 	if SummonVideo.has_clip(WhiteSkyDuel.SUMMON, "full") and SummonVideo.mode() != "off" and (not m._clip_wanted or m.summon_clips < 1):
 		fails.append("the Summon's video didn't play at the Last Page (wanted %s, begun %d)" % [str(m._clip_wanted), m.summon_clips])
 	print("white_sky_test: his knee: down %s, up %s; his head on it at %s from where he stands (the shots take it at %s); the child came down %.2f m" % [
@@ -1326,6 +1381,7 @@ func _still_later(label: String, secs: float) -> void:
 ## where the whole duel's stills take an hour). "fast=4" with it plays the
 ## duel up to there four times as fast.
 var _summon_only := false
+var _blend_stills := false
 var _clip_secs := 0.0
 var _fast := 1.0
 
@@ -1397,7 +1453,7 @@ func _still(label: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return   # (nothing's drawn headless: frame_post_draw never comes, and the run would wait on it for ever)
 	# (30 November, night: and from the Last Page being asked for and signed)
-	if _summon_only and is_instance_valid(m) and (not (m.rose or m.page_called or m.claimed or m.sign_begun > 0 or m.asking() == String(WhiteSkyDuel.PLAY_GATES[-1])) or m._summon_clip):
+	if _summon_only and is_instance_valid(m) and (not (m.rose or m.page_called or m.claimed or m.sign_begun > 0 or m.asking() == String(WhiteSkyDuel.PLAY_GATES[-1])) or (m._summon_clip and not _blend_stills)):
 		return
 	if _keys:
 		DrawHold.hold()

@@ -196,6 +196,14 @@ game and the script, and the line here can go.
     attacked by enemy totem while protecting the baby from it then says get
     back and summons serpent or hour glass"). On the 7th it was shouted as
     the Warg gathered itself. Don't offer to move it back before the blow.
+  - (8 Dec 2026, 14:29) Both his turns in the shield are made in the picture,
+    each across a cut, and the side of his face may show in them (Gary: "you
+    never see him turn around to shield the baby then turn back so looks like
+    a mistake"). Don't offer to hide them in the cuts again.
+  - (8 Dec 2026, 14:29) Orlanthe's film comes up out of the page's light and
+    goes back into it (Gary: "a better way to blend into the movie so it
+    feels more natural rather then a random cut scene starting"). Don't offer
+    a hard cut to it.
   - (6 Dec 2026, 10:51, "update with anything the critics suggested that isnt
     done yet") every open suggestion of the sign-off review and its
     follow-up is built, except 13 (the ownership paragraph, above), 14 (a
@@ -212,6 +220,18 @@ game and the script, and the line here can go.
 
 ## Turned down (don't offer again)
 
+- From the 8 December review (8 Dec 2026, "1-2 yes rest no"):
+  - its 3: the flood of light growing out of the page itself and closing back
+    into the column of light after the film (the even fade stays);
+  - its 4: the duel's music dipped and the thunder moved from under Page
+    Flood;
+  - its 5: Bram's three unrecorded lines cut shorter (the cellar's "I know,
+    Sprout. And Tam knows what he's sacrificing, and why." and "If you go out
+    there, you won't save him...", and the shelter door's "We should be safe
+    here for tonight..." stay as written);
+  - its 6: a new direction for re-recording "Not yet. Not yet." (the take he
+    has stays);
+  - its 7: Bram's hair and beard darkened in the memory.
 - Embers or fading motes of Bram's gold on his three empty rings as the White
   Sky duel cuts in (the 7 December review's 20; 7 Dec 2026, "20 no").
 - Re-recording Morrowen's four lost-duel lines as a set (the same review's 11):
@@ -241,5 +261,7 @@ game and the script, and the line here can go.
 - The hooded figure's god's name; whether Solmaris knows.
 - The 7 December review's 23 (the walk down's white blob on the Mac) and 25
   (the shield's stills in the Mac's look): Gary is checking both himself.
-- The same review's re-records 1 to 6 (0624 "Hour. Stand.", 0012 "Not yet.
-  Not yet.", 0004, 0011, 0176 and 0177 as a pair, 0023): not answered yet.
+- The same review's re-records (0624 "Hour. Stand.", 0004, 0011, 0176 and
+  0177 as a pair, 0023): not answered yet. (0012 "Not yet. Not yet." is off
+  this list: on 8 December the critic withdrew its direction and Gary said no
+  to a new one.)

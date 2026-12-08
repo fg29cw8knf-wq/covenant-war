@@ -42,6 +42,19 @@ const READY_SECS := 4.0
 static var stub_clips: Array = []
 
 var _done := false
+## (8 December, Gary, of Orlanthe's film in the Night of the White Sky: "can
+## we create a better way to blend into the movie so it feels more natural
+## rather then a random cut scene starting".) A film can be blended in and
+## out instead of cut to: `blend` is {"colour": what the screen has been
+## brought to before it (the film comes up out of that colour, laid under it
+## here), "in": seconds its picture and sound take to come up, "out": seconds
+## its end takes to go back to the colour, "after": seconds the colour then
+## takes to clear off whatever the game is showing by now}. play() comes back
+## when the film is over, with the colour still clearing. A tap goes back to
+## the colour in SKIP_FADE. Empty: cut to and from, as always.
+const SKIP_FADE := 0.25
+var _blend := {}
+var _backdrop: ColorRect = null
 
 
 static func mode() -> String:
@@ -107,7 +120,7 @@ static func pick(card_id: String) -> String:
 ## Plays the card's clip over `parent` (the duel's overlay), the music
 ## dipped under it, and returns when it ends or is tapped. The card is
 ## marked seen whether it was watched out or skipped.
-static func play(parent: Control, card_id: String) -> void:
+static func play(parent: Control, card_id: String, blend := {}) -> void:
 	var kind := pick(card_id)
 	if kind == "":
 		return
@@ -126,9 +139,40 @@ static func play(parent: Control, card_id: String) -> void:
 	var sv := SummonVideo.new()
 	sv.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	sv.mouse_filter = Control.MOUSE_FILTER_STOP
+	sv._blend = blend
 	parent.add_child(sv)
 	await sv._run("%s_%s" % [card_id, kind])
-	sv.queue_free()
+	if sv._backdrop != null and float(blend.get("after", 0.0)) > 0.0:
+		sv._leave(float(blend.after))
+	else:
+		sv.queue_free()
+
+
+## The film's over: the colour it went back to clears off the game's picture
+## over `secs`, and this goes with it (taps go through meanwhile).
+func _leave(secs: float) -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_process_unhandled_input(false)
+	var tw := create_tween()
+	tw.tween_property(_backdrop, "color:a", 0.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(queue_free)
+
+
+## How much of the film is showing (0..1): coming up over the blend's "in"
+## from when it began (`shown` s ago), going back over its "out" before its
+## end (`left` s to go; under 0: not known), and, tapped `quit` s ago (under
+## 0: not), gone in SKIP_FADE.
+func _showing(shown: float, left: float, quit: float) -> float:
+	var k := 1.0
+	var fin := float(_blend.get("in", 0.0))
+	var fout := float(_blend.get("out", 0.0))
+	if fin > 0.0:
+		k = minf(k, smoothstep(0.0, 1.0, shown / fin))
+	if fout > 0.0 and left >= 0.0:
+		k = minf(k, smoothstep(0.0, 1.0, left / fout))
+	if quit >= 0.0:
+		k = minf(k, 1.0 - quit / SKIP_FADE)
+	return clampf(k, 0.0, 1.0)
 
 
 func _gui_input(e: InputEvent) -> void:
@@ -146,10 +190,21 @@ func _unhandled_input(e: InputEvent) -> void:
 ## The clip itself: the native player when it has the master, else the
 ## Theora copy in a VideoStreamPlayer over black.
 func _run(name: String) -> void:
+	var blended := not _blend.is_empty()
+	if blended:
+		_backdrop = ColorRect.new()
+		_backdrop.color = _blend.get("colour", Color.WHITE)
+		_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_backdrop)
 	var p = _native()
 	var path: String = p.find_file(name + ".mp4") if p != null else ""
 	if path != "" and p.open(path):
-		p.set_volume(1.0)
+		# (blended: its view is clear over the game until it's ready, then
+		# comes up; the game is showing the blend's colour under it)
+		if blended:
+			p.set_opacity(0.0)
+		p.set_volume(0.0 if blended else 1.0)
 		p.play()
 		var waited := 0.0
 		while not p.is_ready() and not p.has_failed() and waited < READY_SECS and not _done:
@@ -163,11 +218,29 @@ func _run(name: String) -> void:
 				(p as Node).queue_free()
 			return
 		Music.duck(maxf(float(p.get_length()), 2.0))
-		while not _done and not p.has_failed():
+		var shown := 0.0
+		var quit := -1.0
+		while not p.has_failed():
 			var ev: int = p.poll()
-			if ev & (NV_FINISHED | NV_FAILED | NV_TAPPED | NV_SKIP_PRESSED):
+			if ev & (NV_FINISHED | NV_FAILED):
 				break
+			if _done or ev & (NV_TAPPED | NV_SKIP_PRESSED):
+				if not blended:
+					break
+				if quit < 0.0:
+					quit = 0.0
 			await get_tree().process_frame
+			if blended:
+				var dt := get_process_delta_time()
+				shown += dt
+				if quit >= 0.0:
+					quit += dt
+				var length := float(p.get_length())
+				var k := _showing(shown, length - float(p.get_position()) if length > 0.0 else -1.0, quit)
+				p.set_opacity(k)
+				p.set_volume(k)
+				if quit >= SKIP_FADE:
+					break
 		p.stop()
 		if p is Node:
 			(p as Node).queue_free()
@@ -180,16 +253,20 @@ func _run(name: String) -> void:
 	var stream = load(file)
 	if not (stream is VideoStream):
 		return
-	var black := ColorRect.new()
-	black.color = Color.BLACK
-	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(black)
+	if not blended:
+		var black := ColorRect.new()
+		black.color = Color.BLACK
+		black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(black)
 	var vp := VideoStreamPlayer.new()
 	vp.stream = stream
 	vp.expand = true
 	vp.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if blended:
+		vp.modulate.a = 0.0
+		vp.volume_db = -60.0
 	add_child(vp)
 	vp.play()
 	Music.duck(maxf(vp.get_stream_length(), 2.0))
@@ -202,7 +279,8 @@ func _run(name: String) -> void:
 	var still := 0.0
 	var ran := 0.0
 	var cap := maxf(vp.get_stream_length(), 1.0) + READY_SECS
-	while not _done and vp.is_playing():
+	var quit2 := -1.0
+	while (blended or not _done) and vp.is_playing():
 		await get_tree().process_frame
 		var dt := get_process_delta_time()
 		ran += dt
@@ -211,4 +289,13 @@ func _run(name: String) -> void:
 		last = maxf(last, at)
 		if still > READY_SECS or ran > cap:
 			break
+		if blended:
+			if _done:
+				quit2 = 0.0 if quit2 < 0.0 else quit2 + dt
+			var length2 := vp.get_stream_length()
+			var k2 := _showing(ran, length2 - at if length2 > 0.0 else -1.0, quit2)
+			vp.modulate.a = k2
+			vp.volume_db = linear_to_db(maxf(k2, 0.001))
+			if quit2 >= SKIP_FADE:
+				break
 	vp.stop()

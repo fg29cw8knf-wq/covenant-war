@@ -47,6 +47,15 @@ const WIDE := 13.0
 ## takes most of a second).
 const PICTURE := "res://assets/art/fx/base_cracks.png"
 
+## (8 December, the critic's glitch 2, in the stills of the Night of the
+## White Sky: on snow the cracks' dark middles, tinted by the fire Totem's
+## light, were small dark red branching marks under a wounded hound, "the one
+## thing in the memory that could be taken for blood".) True while a duel is
+## fought on ice and snow (WhiteSky sets and clears it): the cracks are in the
+## ice, pale blue-white lips about a deeper blue, and the light in their
+## newest ends is cold, not the Totem's own colour.
+static var ice := false
+
 static var _tex: Texture2D = null
 static var _shader: Shader = null
 
@@ -58,6 +67,7 @@ uniform float amount = 0.0;
 uniform float glow = 0.0;
 uniform vec4 col : source_color = vec4(1.0);
 uniform float fade = 1.0;
+uniform float ice = 0.0;
 void fragment() {
 	vec4 c = texture(cracks, UV);
 	float reach = c.g;
@@ -71,10 +81,11 @@ void fragment() {
 	// and the newest part, near the front, lit while the glow lasts
 	float front = smoothstep(amount - 0.3, amount, reach);
 	float leak = core * (0.1 + 0.9 * front * glow);
-	vec3 dark = vec3(0.02, 0.016, 0.014);
-	vec3 pale = vec3(0.62, 0.57, 0.5);
+	vec3 dark = mix(vec3(0.02, 0.016, 0.014), vec3(0.3, 0.47, 0.64), ice);
+	vec3 pale = mix(vec3(0.62, 0.57, 0.5), vec3(0.9, 0.96, 1.0), ice);
 	vec3 rgb = mix(pale, dark, core);
-	ALBEDO = mix(rgb, col.rgb * 2.6, clamp(leak, 0.0, 1.0));
+	vec3 lit = mix(col.rgb * 2.6, vec3(0.8, 0.93, 1.0) * 1.5, ice);
+	ALBEDO = mix(rgb, lit, clamp(leak, 0.0, 1.0));
 	ALPHA = clamp(core + lip * 0.45, 0.0, 1.0) * shown * fade;
 }
 """
@@ -134,6 +145,7 @@ static func sync(_field: Node, s: Node3D, t, col: Color, fade: float, dt: float)
 	mat.set_shader_parameter("amount", 0.12 + k * 0.92)
 	mat.set_shader_parameter("glow", glow)
 	mat.set_shader_parameter("col", col)
+	mat.set_shader_parameter("ice", 1.0 if ice else 0.0)
 	mat.set_shader_parameter("fade", clampf(fade, 0.0, 1.0))
 
 
@@ -153,6 +165,7 @@ static func split(s: Node3D, col: Color, spd := 1.0) -> void:
 	mat.set_shader_parameter("amount", 0.12 + SPLIT_REACH * 0.92)
 	mat.set_shader_parameter("glow", 1.0)
 	mat.set_shader_parameter("col", col)
+	mat.set_shader_parameter("ice", 1.0 if ice else 0.0)
 	var p := CPUParticles3D.new()
 	p.name = "StoneChips"
 	p.one_shot = true
@@ -182,7 +195,7 @@ static func split(s: Node3D, col: Color, spd := 1.0) -> void:
 	var chip := BoxMesh.new()
 	chip.size = Vector3(0.08, 0.045, 0.065)
 	var cm := StandardMaterial3D.new()
-	cm.albedo_color = Color(0.46, 0.43, 0.39)
+	cm.albedo_color = Color(0.82, 0.9, 0.98) if ice else Color(0.46, 0.43, 0.39)
 	cm.roughness = 0.95
 	chip.material = cm
 	p.mesh = chip

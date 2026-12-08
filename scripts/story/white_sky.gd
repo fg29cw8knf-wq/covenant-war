@@ -544,6 +544,7 @@ func _hush(on: bool) -> void:
 
 func _exit_tree() -> void:
 	_hush(false)
+	DuelCracks.ice = false
 	if _slowed:
 		Engine.time_scale = 1.0   # (taken away in the middle of a blow's slow motion)
 
@@ -3799,6 +3800,7 @@ func _shield_gather(t: DuelTotem) -> void:
 	if not c.is_empty():
 		strike_shots += 1
 		_take(c, 0.0, DuelScreen.FILM_GATHER + 0.5)
+		_hunter_clear(c[0], _body(t))
 		var p: Vector3 = (c[0] as Vector3).lerp(c[1] as Vector3, SHIELD_GATHER_PUSH)
 		_home_on([p, c[1], float(c[2])])
 		f.cam_shot(p, c[1], DuelScreen.FILM_GATHER + 0.3, float(c[2]))
@@ -3822,6 +3824,7 @@ func _shield_strike(att: DuelTotem, to3: Vector3, melee: bool) -> void:
 	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
 	_shield_away = away
 	var fig: Figure3D = _bram as Figure3D if _bram is Figure3D else null
+	var seen := shield_turns_seen and fig != null
 	if fig != null:
 		fig.eyes_on(null)
 		# (the critic's review of 7 December, 17: curled over with the child
@@ -3831,16 +3834,25 @@ func _shield_strike(att: DuelTotem, to3: Vector3, melee: bool) -> void:
 		# his chest now, as on his knee (_carry_child), his hand over it there;
 		# and the child's mark lights his coat from under him, as on the rim)
 		_carry_child(fig)
-		_mark_glow_to(SHIELD_GLOW, 0.25)
+		_mark_glow_to(SHIELD_GLOW, SHIELD_TURN_SECS if seen else 0.25)
 		_curl = _bend(fig, "ShieldCurl", SHIELD_CURL)
 		if _curl != null:
-			create_tween().tween_property(_curl, "amount", SHIELD_LEAN, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		_shield_arm(fig, 0.12)
+			# (8 December: he bows over the child as he comes round, not at once)
+			var ct := create_tween()
+			if seen:
+				ct.tween_interval(SHIELD_TURN_SECS * 0.2)
+				ct.tween_property(_curl, "amount", SHIELD_LEAN, SHIELD_TURN_SECS * 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			else:
+				ct.tween_property(_curl, "amount", SHIELD_LEAN, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_shield_arm(fig, SHIELD_TURN_SECS * 0.7 if seen else 0.12)
 	_clutch()
 	var chest := BRAM_AT + Vector3(0, 1.2, 0)
 	var lft := Vector3.UP.cross(away).normalized()
 	# (out at his side, each side in turn, his back turned a little from it)
 	var c: Array = []
+	var yaw_was := fig._yaw if fig != null else 0.0
+	var want_was := fig._want_yaw if fig != null else 0.0
+	var to_face := away.rotated(Vector3.UP, deg_to_rad(SHIELD_OFF))
 	for sc: Array in SHIELD_CAMS:
 		for side: float in [1.0, -1.0]:
 			if not c.is_empty():
@@ -3848,12 +3860,42 @@ func _shield_strike(att: DuelTotem, to3: Vector3, melee: bool) -> void:
 			var turned := away.rotated(Vector3.UP, deg_to_rad(SHIELD_OFF))
 			if turned.dot(lft * side) > 0.0:
 				turned = away.rotated(Vector3.UP, -deg_to_rad(SHIELD_OFF))
+			# (the shot is picked for how he'll stand once he's turned)
 			if fig != null:
 				fig.snap_face(turned)
 			var at: Vector3 = chest - away * float(sc[0]) + lft * side * float(sc[1]) + Vector3(0, float(sc[2]), 0)
 			c = _pick([[at, chest + Vector3(0, -0.2, 0) - away * 0.7, float(sc[3])]])
-	if c.is_empty() and fig != null:
-		fig.snap_face(away.rotated(Vector3.UP, deg_to_rad(SHIELD_OFF)))
+			if not c.is_empty():
+				to_face = turned
+	if fig != null and not seen:
+		fig.snap_face(to_face)
+	var lead := 0.0
+	if seen:
+		# (8 December) as he stood, then: the turn is made in the picture. It
+		# begins over his shoulder, in the shot the Warg gathered in, and the
+		# cut to his side comes SHIELD_TURN_LEAD into it, on the move: by
+		# then he's far enough round that it's the back of his head the side
+		# shot opens on, his face never towards it (he goes round the far
+		# way from that camera, the child's side of him leading, so the child
+		# is taken from the Warg first)
+		fig._yaw = yaw_was
+		fig._want_yaw = want_was
+		fig._pivot.rotation.y = yaw_was
+		var y1 := yaw_was + wrapf(atan2(to_face.x, to_face.z) - yaw_was, -PI, PI)
+		shield_turn_deg = absf(rad_to_deg(y1 - yaw_was))
+		_turn_bram(to_face, SHIELD_TURN_SECS)
+		# a pace from it as he turns, and the snow his boots throw
+		var st := create_tween()
+		st.tween_property(_bram, "position", BRAM_AT + away * SHIELD_TURN_STEP, SHIELD_TURN_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		get_tree().create_timer(SHIELD_TURN_SECS * 0.35, false).timeout.connect(func() -> void:
+			if _dir_f == f and is_instance_valid(f) and not _skipping:
+				f.burst(BRAM_AT + Vector3(0, 0.08, 0), Color(0.9, 0.93, 1.0), int(22 * DuelField3D.fx_scale()), 1.9, 0.45, 0.05, 0.6)
+				_snd("step_snow", 1.1, 2.0))
+		lead = SHIELD_TURN_LEAD
+		await get_tree().create_timer(lead, false).timeout
+		if _skipping or _dir_f != f:
+			return
+		shield_turn_at_cut = absf(rad_to_deg(fig._yaw - yaw_was))
 	if not c.is_empty():
 		shield_filmed = true
 		strikes_seen += 1
@@ -3863,16 +3905,76 @@ func _shield_strike(att: DuelTotem, to3: Vector3, melee: bool) -> void:
 		f.cam_shot(p, c[1], DuelScreen.FILM_LUNGE / CROSS_SLOW, float(c[2]) - 2.0)
 	# (its gathering on its haunches at the clock's own pace; the leap slowed)
 	if melee:
-		await get_tree().create_timer(DuelScreen.FILM_LUNGE * (1.0 - DuelField3D.LUNGE_FLIGHT) * 0.9, false).timeout
+		await get_tree().create_timer(maxf(0.02, DuelScreen.FILM_LUNGE * (1.0 - DuelField3D.LUNGE_FLIGHT) * 0.9 - lead), false).timeout
 		if _skipping or _dir_f != f:
 			return
 		_slow(CROSS_SLOW, CROSS_HOLD, CROSS_RAMP)
 		await get_tree().create_timer(DuelScreen.FILM_LUNGE * DuelField3D.LUNGE_FLIGHT * 1.1, false).timeout
 	else:
-		await get_tree().create_timer(0.32 * DuelScreen.FILM_FLIGHT_K, false).timeout
+		await get_tree().create_timer(maxf(0.02, 0.32 * DuelScreen.FILM_FLIGHT_K - lead), false).timeout
 	if _skipping or _dir_f != f:
 		return
 	_shield_lands()
+
+
+## (8 December, Gary, of the build of that day: "when bram is attacked now you
+## seem him with his back to the creature but you never see him turn around
+## to shield the baby then turn back so looks like a mistake".) Both turns
+## were the cuts' own until now: facing it in one shot, his back to it in the
+## next, facing it again in the one after. They're made in the picture now.
+## From it: begun over his shoulder as it springs, the cut to his side on the
+## move (_shield_strike), a pace taken from it and the snow thrown from his
+## boots, bowing over the child as he comes round, done before it reaches
+## him. Back to it: after the blow's hold he comes round the way he went, the
+## child kept on the far side of him from the pack, slower (he's hurt),
+## straightening as he comes; the cut behind him comes SHIELD_ROUND_CUT of
+## the way through, on the move again, and he finishes it there, facing them
+## (_shield_back). The side of his face is seen for a moment in each (Gary,
+## 15 November: "we can see the side of the face it will be clear who he is
+## anyway"); never the front of it. `shield_turns_seen` false: turned at the
+## cuts, as on the 7th (the tests' before).
+static var shield_turns_seen := true
+## (the strips of 8 December, thirty frames a second: at 0.46 s with the cut
+## 0.13 in, the side shot opened on him square side on, 29 degrees round, and
+## he was round in a quarter of a second of it. A little longer now. (The
+## cut later still, 0.17 in, and the shot over his shoulder, close on him,
+## had his face coming round to it: 0.14, about 25 degrees.)
+## Coming back, the cut behind him came 59 degrees round, with him side on
+## to it and his cheek lit; at 0.62 of the way, 105 degrees, most of the
+## turn is seen from his side, his back to that camera throughout, and the
+## shot behind him opens on the back of his shoulder.)
+const SHIELD_TURN_SECS := 0.54   # his turn from it, round over the child (s)
+const SHIELD_TURN_LEAD := 0.14   # how much of that is seen over his shoulder before the cut to his side
+const SHIELD_TURN_STEP := 0.12   # m he steps from it as he turns
+const SHIELD_ROUND := 1.05       # his turn back to them (s)
+const SHIELD_ROUND_CUT := 0.62   # how far through it (of its time) the cut behind him comes
+## (the tests) how far he had to turn from it, how far round he was at the
+## cut to his side; and the same of the turn back at the cut behind him
+var shield_turn_deg := 0.0
+var shield_turn_at_cut := -1.0
+var shield_round_deg := 0.0
+var shield_round_at_cut := -1.0
+
+## Turns him to face along `to` over `secs`, the short way round, eased in
+## and out (a figure's own turn is quicker than a hurt man's and can't be
+## timed to a cut).
+func _turn_bram(to: Vector3, secs: float) -> Tween:
+	if not (_bram is Figure3D):
+		if _bram is PaperDoll:
+			(_bram as PaperDoll).face(to, null)
+		return null
+	var fig := _bram as Figure3D
+	to.y = 0.0
+	if to.length() < 0.01:
+		return null
+	var y0 := fig._yaw
+	var y1 := y0 + wrapf(atan2(to.x, to.z) - y0, -PI, PI)
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void:
+		if is_instance_valid(fig):
+			fig._yaw = lerpf(y0, y1, k)
+			fig._want_yaw = fig._yaw, 0.0, 1.0, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	return tw
 
 
 ## On his back.
@@ -3882,7 +3984,8 @@ func _shield_lands() -> void:
 		_shielding = false
 		return
 	var away := _shield_away
-	var back := BRAM_AT + Vector3(0, 1.25, 0) - away * 0.22
+	var pace := SHIELD_TURN_STEP if shield_turns_seen and _bram is Figure3D else 0.0
+	var back := BRAM_AT + away * pace + Vector3(0, 1.25, 0) - away * 0.22
 	f.cam_shake(SHIELD_SHAKE)
 	f.impact_punch(back, 0.35)
 	_wash(Color(0.75, 0.82, 1.0), 0.24, 0.5)
@@ -3891,7 +3994,7 @@ func _shield_lands() -> void:
 	Haptics.kind(Haptics.BLOW)
 	_slow_now(0.08, 0.1, 0.16)
 	# driven a step on, away from it
-	var to := BRAM_AT + away * SHIELD_STUMBLE
+	var to := BRAM_AT + away * (SHIELD_STUMBLE + pace)
 	to.y = BRAM_AT.y
 	create_tween().tween_property(_bram, "position", to, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_snd("step_snow", 0.8, 3.0)
@@ -3915,12 +4018,21 @@ func _shield_lands() -> void:
 ## place, as he says it.
 func _shield_back() -> void:
 	var f := _dir_f
+	var seen := shield_turns_seen and _bram is Figure3D
 	if _bram is Figure3D:
 		var fig := _bram as Figure3D
-		fig.snap_face(Vector3.FORWARD)
+		if seen:
+			# (8 December) round to them again in the picture: begun in the
+			# shot from his side, the way he went
+			var y0 := fig._yaw
+			shield_round_deg = absf(rad_to_deg(wrapf(atan2(Vector3.FORWARD.x, Vector3.FORWARD.z) - y0, -PI, PI)))
+			_turn_bram(Vector3.FORWARD, SHIELD_ROUND)
+			_snd("step_snow", 0.9, 0.0)
+		else:
+			fig.snap_face(Vector3.FORWARD)
 		if _curl != null and is_instance_valid(_curl):
 			var lt := create_tween()
-			lt.tween_property(_curl, "amount", 0.55, 0.25)
+			lt.tween_property(_curl, "amount", 0.55, SHIELD_ROUND * SHIELD_ROUND_CUT if seen else 0.25)
 			lt.tween_property(_curl, "amount", 0.0, SHIELD_UP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		if fig._reach_target("right") == _shield_mark:
 			fig._reach("right", null, 0.7)
@@ -3928,16 +4040,38 @@ func _shield_back() -> void:
 			fig.elbow("right", Vector3.INF, 0.7)
 	create_tween().tween_property(_bram, "position", BRAM_AT, SHIELD_UP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_mark_glow_to(0.15, 1.2)
+	if seen:
+		var fig2 := _bram as Figure3D
+		var y_from := fig2._yaw
+		await _wait(SHIELD_ROUND * SHIELD_ROUND_CUT)
+		if _skipping or _dir_f != f or not is_instance_valid(fig2):
+			_shielding = false
+			return
+		shield_round_at_cut = absf(rad_to_deg(fig2._yaw - y_from))
 	# (the critic's 19: lower and a step wider than the turn's own shot, his
 	# back and shoulders in the foot of the picture rising against the pack)
-	var c := _pick([_over_bram(_hunter_at + Vector3(0, 0.9, 0), 42.0, 3.6, 1.4, 0.55), _over_bram(_hunter_at + Vector3(0, 1.2, 0), 40.0, 3.0, 1.2, 0.8), SHOTS[0]])
+	# (8 December: picked for how he'll stand when he's round; he's side on
+	# to it at the cut, the child on its side of him, and finishes the turn in it)
+	var c: Array = []
+	if seen:
+		var fig3 := _bram as Figure3D
+		var y_now := fig3._yaw
+		fig3._yaw = atan2(Vector3.FORWARD.x, Vector3.FORWARD.z)
+		c = _pick([_over_bram(_hunter_at + Vector3(0, 0.9, 0), 42.0, 3.6, 1.4, 0.55), _over_bram(_hunter_at + Vector3(0, 1.2, 0), 40.0, 3.0, 1.2, 0.8), SHOTS[0]])
+		fig3._yaw = y_now
+	else:
+		c = _pick([_over_bram(_hunter_at + Vector3(0, 0.9, 0), 42.0, 3.6, 1.4, 0.55), _over_bram(_hunter_at + Vector3(0, 1.2, 0), 40.0, 3.0, 1.2, 0.8), SHOTS[0]])
 	if not c.is_empty():
-		_take(c, 0.0, 60.0, true)
+		_take(c, 0.0, 60.0, not seen)
+		if seen:
+			# (its creep in once he's round: side on, it would be his face it crept in on)
+			_creep(c, SHIELD_ROUND * (1.0 - SHIELD_ROUND_CUT) + 0.05)
 	_shielding = false
 	_hush_child(2.6)
 	# (the critic's 18: the shot held on him until "Not yet. Not yet." has been
 	# said, however long the take; then the turn's own shots may come)
-	await _beat_line("first_loss", 0.3)   # ("Not yet. Not yet.")
+	# (8 December: said as he finishes coming round to them)
+	await _beat_line("first_loss", SHIELD_ROUND * (1.0 - SHIELD_ROUND_CUT) * 0.75 if seen else 0.3)   # ("Not yet. Not yet.")
 	if _skipping or _dir_f != f:
 		return
 	if charge_after_blow:
@@ -3978,6 +4112,61 @@ const WARN_LOOK := 0.3       # how far back from the Warg to the child it looks
 var charge_said_after := false
 var shield_gathered := false
 
+## (8 December, the critic's glitch 3: "the hooded figure half hidden behind
+## its Warg in the two over-shoulder shots".) From straight behind Bram it
+## stands clear in the gap between the Warg and the Fox (HUNTER_AT, 3
+## December); the shot of the Warg gathering and the one for "Get back from
+## him." stand off to the child's side, and from there its hood came up out
+## of the Warg's back. For a shot from `cam` of the Totem at `over`: a step
+## along its rim, away from that Totem, until HUNTER_GAP degrees lie between
+## the two from the lens (no further than HUNTER_ASIDE m), made on the cut,
+## and back to its place on the next cut (_hunter_home, the field's on_cut).
+const HUNTER_GAP := 5.6
+const HUNTER_ASIDE := 1.0
+var _hunter_aside := false
+var hunter_stepped := 0      # (tests) how often it stood aside for a shot
+var hunter_gap_least := 99.0 # (tests) the least it was clear by in those shots (degrees)
+
+func _hunter_clear(cam: Vector3, over: Vector3) -> void:
+	var f := _dir_f
+	if f == null or not is_instance_valid(_hunter) or _hunter.get_parent() != f.world:
+		return
+	var to_it := Vector2(over.x - cam.x, over.z - cam.z)
+	var to_h := Vector2(_hunter_at.x - cam.x, _hunter_at.z - cam.z)
+	if to_it.length() < 0.5 or to_h.length() < to_it.length():
+		return   # (it isn't behind that Totem from here)
+	# (whichever way along its rim opens the gap)
+	var way := 1.0
+	if absf(to_it.angle_to(to_h + Vector2(-0.05, 0))) > absf(to_it.angle_to(to_h + Vector2(0.05, 0))):
+		way = -1.0
+	var at := _hunter_at
+	var gap := absf(rad_to_deg(to_it.angle_to(to_h)))
+	var moved := 0.0
+	while gap < HUNTER_GAP and moved < HUNTER_ASIDE - 0.001:
+		moved += 0.05
+		at = _hunter_at + Vector3(way * moved, 0, 0)
+		gap = absf(rad_to_deg(to_it.angle_to(Vector2(at.x - cam.x, at.z - cam.z))))
+	hunter_gap_least = minf(hunter_gap_least, gap)
+	if moved <= 0.0:
+		return
+	_hunter.position = at
+	_hunter_aside = true
+	hunter_stepped += 1
+	f.on_cut = _hunter_home
+
+
+## Back to its place, as the picture next cuts (DuelField3D.on_cut).
+func _hunter_home() -> void:
+	var f := _dir_f
+	if f != null and is_instance_valid(f):
+		f.on_cut = Callable()
+	if not _hunter_aside:
+		return
+	_hunter_aside = false
+	if is_instance_valid(_hunter):
+		_hunter.position = _hunter_at
+
+
 func _shield_warn() -> void:
 	var f := _dir_f
 	if f == null or not is_instance_valid(f) or _skipping or _climax:
@@ -4014,6 +4203,7 @@ func _shield_warn() -> void:
 	var c := _pick(cands)
 	if not c.is_empty():
 		_take(c, 0.0, 60.0)
+		_hunter_clear(c[0], at_it)
 		var p: Vector3 = (c[0] as Vector3).lerp(c[1] as Vector3, WARN_PUSH)
 		_home_on([p, c[1], float(c[2]) - WARN_LENS_IN])
 		f.cam_shot(p, c[1], WARN_BEAT + 2.2, float(c[2]) - WARN_LENS_IN)
@@ -5791,6 +5981,7 @@ func _duel() -> void:
 	_screen = _prep
 	_prep = null
 	_screen_live = true
+	DuelCracks.ice = true   # (8 December: on the snow a hurt Totem's cracks are in the ice, not dark red)
 	if is_instance_valid(_hunter_light):
 		_hunter_light.queue_free()
 	_root.move_child(_screen, _vpc.get_index() + 1)
@@ -5871,6 +6062,9 @@ func _duel() -> void:
 	while not _skipping and not st.over and _t - start - _asked_secs < FILM_MAX:
 		if f != null:
 			_hide_plates(f)
+		if _bars_fade_at >= 0.0 and _t - _bars_fade_at >= PAGE_BLOOM_OUT * 0.5:
+			bars_half_up = (_bars[0] as ColorRect).modulate.a if not _bars.is_empty() else 1.0
+			_bars_fade_at = -1.0
 		# (14 November, evening) the Summon's own video (DuelScreen.fx_summon):
 		# the film's clock stands while it plays, its bars and the picture's
 		# shaded corners are off it, a tap skips it, and the Last Page's own
@@ -5878,7 +6072,11 @@ func _duel() -> void:
 		var clip_on := is_instance_valid(_screen) and _screen.summon_clip_on
 		if clip_on != _summon_clip:
 			_summon_clip = clip_on
-			_film_bars(not clip_on, 0.25, BAR_CLIMAX if not clip_on else 0.0)
+			# (8 December, the critic's glitch 1: out of a film led off through
+			# the page's light, its bars come up with the picture, under the
+			# white as it clears, rather than sliding on black over it)
+			var up_with := PAGE_BLOOM_OUT if not clip_on and page_blend and page_bloomed else 0.0
+			_film_bars(not clip_on, 0.25, BAR_CLIMAX if not clip_on else 0.0, up_with)
 			if _vignette != null:
 				_vignette.visible = not clip_on
 			# (the storm out from under it: the video has its own sound)
@@ -5886,6 +6084,7 @@ func _duel() -> void:
 			if clip_on:
 				summon_clips += 1
 				_tapped = false
+				_page_bloom_off()   # (8 December: his film has laid the same light under itself)
 		if clip_on:
 			var dt := get_process_delta_time()
 			_asked_secs += dt
@@ -5897,12 +6096,22 @@ func _duel() -> void:
 		var clip_over: bool = summon_clips > 0 or (is_instance_valid(_screen) and _screen.summon_clips > 0)
 		if f != null and st.called >= 0.0 and not _climax and not clip_on and (not _clip_wanted or clip_over or _t - st.called > 1.5):
 			_climax = true
+			if _bloom != null and is_instance_valid(_bloom):
+				# (the film never came: the light clears off the arrival itself)
+				_page_bloom_off(PAGE_BLOOM_OUT)
+				_film_bars(true, 0.25, BAR_CLIMAX)
+				_wind_to(WIND_DB + 3.0, 0.6)
 			_page_arrives()
 			_climax_shot()
 		# (30 November) as Orlanthe's feet touch the snow: close under her
 		if f != null and _climax and not page_landed and f.summon_standing != null and is_instance_valid(f.summon_standing):
 			_page_landed(f)
-		if f != null and not _climax and _asking == "" and _t - _cut_at > IDLE_WIDE and not clip_on and not (_shielding or _t < _free_at - 10.0):
+		# (8 December: nor while the Last Page is being called. The calling is
+		# five seconds in shots of its own that are moved, not cut to, so
+		# 3.8 s after its first a wide of the board cut in over the look up
+		# the page's light, a second before his film: the film came in on a
+		# picture of nothing in particular)
+		if f != null and not _climax and _asking == "" and _t - _cut_at > IDLE_WIDE and not clip_on and not (_shielding or _t < _free_at - 10.0) and not _calling_page:
 			_wide_shot()
 		# (15 November, evening) after the blow, the end of the duel plays out
 		# (_finale: the pack wiped out, the hunter burned away, Orlanthe gone
@@ -6050,7 +6259,13 @@ func _hunter_claims() -> void:
 		_hunter.part_cards(0.0, 0.01 if _skipping else 0.9)
 
 
+## (the Last Page being called, from his word to the hunter to the arrival:
+## no idle wide cuts in, _duel; the tests read that none did)
+var _calling_page := false
+var wides_in_calling := 0
+
 func _before_summon_clip() -> void:
+	_calling_page = true
 	_clip_wanted = SummonVideo.pick(WhiteSkyDuel.SUMMON) != ""
 	# (30 November) the hooded figure's word first, in the hush; then the
 	# storm comes back and he answers it as he comes up off his knee
@@ -6161,7 +6376,115 @@ func _call_the_page(start: Array, head: Vector3) -> void:
 		plume_seen = [f.seen_from(up[0], up[1], float(up[2]), lit[2]), f.seen_from(up[0], up[1], float(up[2]), over + Vector3(0.0, 4.0, -1.0)), up]
 	if not _face_seen(up[0], up[1], float(up[2])) and not _in_the_way(up[0]):
 		f.cam_shot(up[0], up[1], LAST_PAGE_FIRST - 1.7, float(up[2]))
-	await _wait(LAST_PAGE_FIRST - 1.7)
+	# (8 December) with his film to come: the light it's looking up takes the
+	# whole picture over the last of the look up, and the film comes out of it
+	if page_blend and _clip_wanted:
+		# (his swell is at its height FLOOD_PEAK in: begun that long before
+		# the screen is white, which is a little before the light starts to rise)
+		var lead := clampf(FLOOD_PEAK - PAGE_BLOOM_IN, 0.0, LAST_PAGE_FIRST - 1.7 - PAGE_BLOOM_IN) if Sfx.has_file("page_flood") else 0.0
+		await _wait(LAST_PAGE_FIRST - 1.7 - PAGE_BLOOM_IN - lead)
+		if _skipping or not is_instance_valid(f):
+			return
+		if lead > 0.0:
+			_page_flood_sound()
+			await _wait(lead)
+			if _skipping or not is_instance_valid(f):
+				return
+		_page_bloom_up()
+		await _wait(PAGE_BLOOM_IN)
+	else:
+		await _wait(LAST_PAGE_FIRST - 1.7)
+
+
+## (8 December, Gary: "when you sign the card just before the summon movie
+## starts can we create a better way to blend into the movie so it feels more
+## natural rather then a random cut scene starting".) The calling ended with
+## the camera's eyes going up the page's thread of light into the tear, and
+## then his film was simply there: another place, cut to. Now the light is
+## what takes us there and brings us back:
+##   over the last PAGE_BLOOM_IN of the look up, the page's light floods the
+##     whole screen (the film's bars going with it), and the storm dies away
+##     under it (_page_bloom_up);
+##   his film comes up out of that light, picture and sound, over
+##     PAGE_FILM_IN (SummonVideo's blend: the apps' own player and the Theora
+##     one both);
+##   its last PAGE_FILM_OUT, the column of light over the book, goes back up
+##     to the same light; and the light clears over PAGE_BLOOM_OUT off the
+##     arrival, the column of light standing on the Circle, which has begun
+##     under it (the film's own end is a column of light: light to light).
+## A tap on the film goes to the light in a quarter of a second and on from
+## there. If the film never starts, the light clears when the arrival begins
+## without it. With Summon videos Off there's no flood: the calling goes
+## straight on to the arrival as before. `page_blend` false: cut to and from
+## (the tests' before).
+static var page_blend := true
+const PAGE_BLOOM := Color(0.93, 0.96, 1.0)
+const PAGE_BLOOM_IN := 0.8
+const PAGE_FILM_IN := 0.9
+const PAGE_FILM_OUT := 0.5
+const PAGE_BLOOM_OUT := 0.8
+var page_bloomed := false   # (tests) the light took the screen before his film
+var flood_heard := false    # (tests) and Gary's swell was played with it
+const FLOOD_DB := 0.0
+var _bloom: ColorRect
+
+static func page_blend_spec() -> Dictionary:
+	if not page_blend:
+		return {}
+	return {"colour": PAGE_BLOOM, "in": PAGE_FILM_IN, "out": PAGE_FILM_OUT, "after": PAGE_BLOOM_OUT}
+
+
+func _page_bloom_up() -> void:
+	if _root == null or _skipping:
+		return
+	page_bloomed = true
+	if _bloom == null or not is_instance_valid(_bloom):
+		_bloom = _rect(PAGE_BLOOM, 0.0)
+		_bloom.name = "PageBloom"
+	_root.move_child(_bloom, -1)   # (over everything: the bars, his hand, the hint)
+	_bloom.visible = true
+	var tw := _bloom.create_tween()
+	tw.tween_property(_bloom, "modulate:a", 1.0, PAGE_BLOOM_IN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# (the bars off under it, so the film's own colour is laid under a clear screen)
+	_film_bars(false, PAGE_BLOOM_IN * 0.9)
+	_wind_to(-60.0, PAGE_BLOOM_IN)
+	_page_flood_sound()
+
+
+## (8 December, Gary's yes to "a short rising sound under the flood of light
+## ... a swell that stops dead as the film's own sound comes in"; his Page
+## Flood, made in AI Music Lab and sent that evening.) The game's cut of it
+## (tools/fit_page_flood.py: how his piece opens, one glassy note, the F
+## above the staff, coming up out of silence twice, the second time stronger)
+## is at its height FLOOD_PEAK in and gone a tenth of a second after:
+## _call_the_page starts it so that its height is the screen going white.
+## The film's own sound then comes up on a low E, a semitone under it. With
+## no file: nothing, the storm dying away is all that's heard.
+const FLOOD_PEAK := 1.08
+var _flood_played := false
+
+func _page_flood_sound() -> void:
+	if _flood_played or not Sfx.has_file("page_flood"):
+		return
+	_flood_played = true
+	_snd("page_flood", 1.0, FLOOD_DB)
+	flood_heard = true
+
+
+## The light put away: at once when his film has it (it lays the same colour
+## under itself, and clears it when it's over), or cleared over `secs` when
+## there's no film after all.
+func _page_bloom_off(secs := 0.0) -> void:
+	if _bloom == null or not is_instance_valid(_bloom):
+		return
+	var b := _bloom
+	_bloom = null
+	if secs <= 0.0:
+		b.queue_free()
+		return
+	var tw := b.create_tween()
+	tw.tween_property(b, "modulate:a", 0.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(b.queue_free)
 
 
 ## A ring of runes in the duel's snow about `at` (the field's own place),
@@ -6562,7 +6885,11 @@ const SIGN_BACK := 0.45
 const SIGN_LIFT := 0.3
 const SIGN_SCALE := 1.5
 const SIGN_AT := 0.41      # the card's middle while it's written on, down the picture
-const SIGN_FLARE := 0.35   # signed: held this long in its light before it's played
+## (8 December, Gary's yes to "hold the signed card's flare slightly longer":
+## at 0.35 s the card was played while its flare was still washing over it,
+## and the finished signature was never seen whole. The flare's wash is gone
+## in half a second, PageSign.flare; it's held on in its own light after)
+const SIGN_FLARE := 0.95   # signed: held this long in its light before it's played
 const QUILL_DB := 4.0
 ## (the tests) how often it was begun, how often let go of early, and that
 ## it was signed to its end by being held
@@ -7854,6 +8181,8 @@ func _beat_rite(pi: int, target) -> void:
 
 ## Nothing for a while: one of the wide shots, drifting into place.
 func _wide_shot() -> void:
+	if page_called and not _climax:
+		wides_in_calling += 1
 	if wide_view and _battle_wide(MIN_HOLD):
 		return
 	for k in WIDES.size():
@@ -7897,7 +8226,13 @@ func _hide_plates(f: DuelField3D) -> void:
 
 
 ## The film's black bars over the duel (on), or gone.
-func _film_bars(on: bool, secs := 0.6, extra := 0.0) -> void:
+## `fade` over 0 (on only): at their height at once and brought up out of
+## nothing over that long, as the picture under them is (bars_faded).
+var bars_faded := 0
+var bars_half_up := -1.0     # (tests) how far up they were, half way through being brought up
+var _bars_fade_at := -1.0
+var _bars_fade: Tween = null
+func _film_bars(on: bool, secs := 0.6, extra := 0.0, fade := 0.0) -> void:
 	if _bars.is_empty():
 		if not on:
 			return
@@ -7922,11 +8257,40 @@ func _film_bars(on: bool, secs := 0.6, extra := 0.0) -> void:
 		var at := _white.get_index()
 		if r.get_index() > at:
 			_root.move_child(r, at)
+		if r.has_meta("bar_tw"):
+			var was = r.get_meta("bar_tw")
+			if was is Tween and (was as Tween).is_valid():
+				(was as Tween).kill()
+		if on and fade > 0.0:
+			# (there at once, and brought up out of nothing: _bars_fade below)
+			r.modulate.a = 0.0
+			if i == 0:
+				r.offset_bottom = hgt
+			else:
+				r.offset_top = -hgt
+			continue
+		# (a call for them while they're being brought up leaves that be: the
+		# Last Page's own shot asks for them again the moment the film ends)
+		var fading := _bars_fade != null and _bars_fade.is_valid() and _bars_fade.is_running()
+		if not on and fading:
+			_bars_fade.kill()
+			fading = false
+		if not fading:
+			r.modulate.a = 1.0
 		var tw := create_tween().set_parallel(true)
+		r.set_meta("bar_tw", tw)
 		if i == 0:
 			tw.tween_property(r, "offset_bottom", hgt, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE)
 		else:
 			tw.tween_property(r, "offset_top", -hgt, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE)
+	if on and fade > 0.0:
+		bars_faded += 1
+		_bars_fade_at = _t
+		if _bars_fade != null and _bars_fade.is_valid():
+			_bars_fade.kill()
+		_bars_fade = create_tween().set_parallel(true)
+		for r: ColorRect in _bars:
+			_bars_fade.tween_property(r, "modulate:a", 1.0, fade).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 ## The duel's spec for DuelScreen (tests read it too): the played duel's set
@@ -7938,7 +8302,7 @@ static func duel_spec() -> Dictionary:
 		"puzzle": D.play_board(), "story_rules": D.story_rules(),
 		"names": ["Bram", "The hunter"], "profiles": [D.bram_profile(), D.hunter_profile()],
 		"ai": [true, true], "controllers": D.play_controllers(), "difficulty": D.SKILL, "seed": D.SEED, "speed": D.FILM_SPEED,
-		"film": true, "film_strikes": staged_strikes, "film_summon_clip": true, "film_summon_speed": PAGE_DOWN, "film_summon_stays": true, "arena": "ironstone", "spectral_side": 1, "life_floor": D.LIFE_FLOOR.duplicate(),
+		"film": true, "film_strikes": staged_strikes, "film_summon_clip": true, "film_summon_blend": page_blend_spec(), "film_summon_speed": PAGE_DOWN, "film_summon_stays": true, "arena": "ironstone", "spectral_side": 1, "life_floor": D.LIFE_FLOOR.duplicate(),
 		"music": ["white_sky_duel", "white_sky", "sigilfall"], "film_home": SHOTS[0], "field3d": true}
 
 

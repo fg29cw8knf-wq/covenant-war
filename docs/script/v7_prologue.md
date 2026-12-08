@@ -46,9 +46,9 @@ where the connection allows). Nothing of the game's plays over it.
 ## Prologue P0 · The Night of the White Sky (new, 3 November 2026)
 
 _(A memory, twenty years before the attic, in place of the five seconds of stars
-that were the dream. About four and three-quarter minutes from New Game to
-Morrowen's last line at a walker's pace (4:48 in the play-through of 6 December);
-the first card is played 2:19 in. It can't be skipped the first time through;
+that were the dream. About five minutes from New Game to
+Morrowen's last line at a walker's pace (4:57 in the play-through of 8 December);
+the first card is played 2:25 in. It can't be skipped the first time through;
 once the Prologue has been finished once, holding Skip skips it **(3 December,
 Gary's yes to the story critic; from 16 November none of it could be skipped, and
 from 12 November a Skip button skipped all of it once it had been seen)**.)_
@@ -226,13 +226,21 @@ near side of the picture. Bram draws the child in to him. Nothing is said **(8
 December: "Get back from him." was shouted here on the 7th, before it had come; it's
 said after the blow now, below)**.)_
 
-_(It springs. The cut: from out at his side. He has turned his back on it, curled
-right over the child, his free arm across it. The Warg comes across the picture at
-his back, slowed, and the blow lands on him: the picture punched, snow thrown off
-his coat. He's driven a step on. The child cries out.)_
+_(It springs, and he turns from it, the child's side of him first, taking the child
+out of its way: begun over his shoulder; then the cut, on the move, to out at his
+side, where he comes right round, a pace from it, snow off his boots, bowing over
+the child, his free arm across it, his back to it before it's half way to him
+**(8 December, Gary: "you never see him turn around to shield the baby then turn
+back so looks like a mistake". Both turns were the cuts' until then: facing it in
+one shot, his back to it in the next)**. The Warg comes across the picture at his
+back, slowed, and the blow lands on him: the picture punched, snow thrown off his
+coat. He's driven a step on. The child cries out.)_
 
-_(Behind him again: he's faced round to the pack, still bowed over the child,
-straightening.)_
+_(He's bowed there a moment. Then he comes round to them again, the way he went,
+the child kept on the far side of him from the pack, slowly, hurt, straightening as
+he comes: most of the way seen from his side; the cut behind him on the move, and
+he finishes it there, facing the pack **(8 December)**. The side of his face may
+show for a moment in either turn; never the front of it.)_
 
 **[BRAM] (new, 15 November; Gary: "16 yes"; moved 7 December: it was said as his
 first Totem broke; now as he straightens after the blow, refusing to go down):**
@@ -372,8 +380,17 @@ itself in the snow round his feet; pages of light turn up round him in a rising
 spiral. The page takes fire, a thread of light goes up from it into the tear in
 the sky, and the picture lifts its eyes up the light.)_
 
-_(Orlanthe's Summon video plays (14 November; Gary: "when bram plays the summon we
-need to see the summons video").)_
+_(The light takes the screen **(8 December, Gary: "when you sign the card just
+before the summon movie starts can we create a better way to blend into the movie
+so it feels more natural rather then a random cut scene starting")**: over the last
+of the look up, the page's light floods the whole picture white, the storm dying
+away under it, and a swell rising with the light that stops dead at its height
+**(8 December, Gary's yes; his to make: `page_flood`)**.)_
+
+_(Orlanthe's Summon video comes up out of that light, picture and sound (14
+November; Gary: "when bram plays the summon we need to see the summons video"). Its
+last moment, the column of light under the book, goes back up into the same light;
+and the light clears off the arrival, which has begun under it: light to light.)_
 
 _(The arrival. A great ring of runes lies on the Circle's snow and a column of
 light stands in it from the sky; pages come slowly down all over the Circle,
@@ -2241,4 +2258,19 @@ fine dusting of snow on it; 35, a soft halo round each of Orlanthe's pages.
   the Weft Serpent. In the game: `WhiteSky.charge_after_blow`, `_shield_warn`.
 - **His arms as he looks up at the tear, stood still** (Gary: "Brams arms shake when
   player not moving"): no change to the script.
+- **Both his turns are made in the picture** (Gary, 14:29, of the build of the 8th:
+  "when bram is attacked now you seem him with his back to the creature but you never
+  see him turn around to shield the baby then turn back so looks like a mistake").
+  The turn from the Warg begins over his shoulder as it springs and is finished in
+  the shot from his side; the turn back begins there and is finished in the shot
+  behind him. In the game: `WhiteSky.shield_turns_seen`, `_turn_bram`.
+- **His film comes out of the page's light and goes back into it** (Gary: "can we
+  create a better way to blend into the movie so it feels more natural rather then
+  a random cut scene starting"). In the game: `WhiteSky.page_blend`,
+  `_page_bloom_up`, `SummonVideo`'s `blend`. And nothing cuts in on the calling: a
+  wide of the board used to, a second before the film (`_calling_page`).
+- **The signed page is held a moment longer before it's played**, the finished
+  signature seen whole in its own light, and **a swell rises under the flood of
+  light** before his film (Gary, 16:11: "yes to both ideas"). In the game:
+  `SIGN_FLARE`, `page_flood`.
 

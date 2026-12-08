@@ -5415,7 +5415,8 @@ func fx_summon(pi: int, card: DuelCard, blow := false) -> void:
 		summon_clip_on = true
 		# (a film's overlay is put away with the rest of the HUD: there the
 		# video goes on the screen itself, or nothing of it would be seen)
-		await SummonVideo.play(self if _filmed() else overlay, card.id)
+		# (8 December: a film may ask for it blended in and out, film_summon_blend)
+		await SummonVideo.play(self if _filmed() else overlay, card.id, spec.get("film_summon_blend", {}) if _filmed() else {})
 		summon_clip_on = false
 		summon_clips += 1
 	else:

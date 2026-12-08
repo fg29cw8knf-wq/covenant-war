@@ -2589,6 +2589,11 @@ func cam_focus(target: Vector3, amount: float = 0.35, dur: float = 0.35) -> void
 		dof_far(to_pos.distance_to(target), dur)
 
 
+## Called as the camera cuts (cam_shot with `cut`), before the new shot is
+## drawn: a film moves what mustn't be seen moving on a cut (WhiteSky's
+## hooded figure, back to its place).
+var on_cut := Callable()
+
 ## Puts the camera at `pos` looking at `look` over `dur` seconds, with the
 ## lens at `fov` degrees (under 0: unchanged). The drift, shake and punch
 ## still apply. `cut` true jumps there at once and then holds (a cut).
@@ -2603,6 +2608,8 @@ func cam_shot(pos: Vector3, look: Vector3, dur: float, fov: float = -1.0, cut: b
 		if fov > 0.0:
 			cam_fov = fov
 		cam_moves += 1
+		if on_cut.is_valid():
+			on_cut.call()
 	else:
 		_cam_to(pos, look, dur, fov)
 	dof_far(pos.distance_to(look), maxf(0.05, dur))

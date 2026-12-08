@@ -3436,6 +3436,30 @@ Style: rich painterly brushwork, dramatic rim lighting, glowing magical particle
 Do not include any text, letters, numbers, names, card frame, border, logo or watermark.
 ```
 
+## The flood of light before Orlanthe's film (8 December, a sound, for AI Music Lab)
+
+**The swell · about 4 seconds · save as sfx/page_flood.ogg** (plays once as the page's light takes the screen in the Night of the White Sky, `WhiteSky._page_bloom_up`; the game's cut is its last second or so, the climb to its peak, the peak 0.8 s in)
+
+AI Music Lab has three boxes, title, style and prompt (Gary, 8 December: "music ai i need title sytle and prompt"): every music or sound prompt for him is given as those three from now on. Made and in the game the same evening (`tools/fit_page_flood.py`): it gave 48.7 s of music, and the game's cut is its opening note.
+
+Title:
+
+```
+Page Flood
+```
+
+Style:
+
+```
+cinematic sound design, riser, ambient, airy, glassy shimmer, instrumental, no drums, no melody, no vocals
+```
+
+Prompt:
+
+```
+Cinematic riser, four seconds long, no melody, no rhythm, no drums. One single gesture: starting from near silence, a soft rush of air and of paper pages lifting in a wind, with a high glassy shimmer like light on ice, swelling steadily brighter and louder in one smooth unbroken climb to a bright shining peak, like white light flooding the whole room. At its peak it stops dead: a sudden cut to total silence, with no final hit, no boom, no echo and no tail after it. Airy and luminous, sacred, cold and clean, with no clear musical note. Not scary, not a horror sting.
+```
+
 ## Orlanthe's music (round 9, music, for AI Music Lab)
 
 **Summon stinger · about 20 seconds · save as audio/music/summon_orlanthe.ogg** (paste as it is; plays once when Orlanthe is called, so it doesn't need to loop)
