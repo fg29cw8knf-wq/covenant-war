@@ -38,6 +38,8 @@ func _ready() -> void:
 			Figure3D.arm_turn_exact = false
 			Figure3D.wrist_back_eased = false
 			Figure3D.clear_walk_eased = false
+		elif s == "nofade":
+			Figure3D.clear_fades = false   # (8 December's before)
 		elif s == "fore_only":
 			Figure3D.clear_still = false
 		elif s == "log":

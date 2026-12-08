@@ -18,6 +18,56 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's notes of 8 December (11:58): his arms as he stands, "Get back from him." after the blow
+
+Gary: "Brams arms shake when player not moving / Get back from him still doesn't
+work you were going to create that Bram has no totems out gets attacked by enemy
+totem while protecting the baby from it then says get back and summons serpent or
+hour glass".
+
+Both were in the 7 December build (Mac and iPhone, stamped "7 Dec 2026, 11:13 GMT"
+on the title screen and the pause menu; checked in its pack: `shield_first`,
+`clear_still`, `_shield_gather` are in it). What he describes is the build before
+it to the letter, so the first thing asked of him is that date. Then what was
+still wrong in the build of the 7th, and what his words asked for that it didn't do:
+
+- **His arms, stood still in the snow.** A new probe, `tests/white_sky_idle_probe.tscn`,
+  plays the whole memory as a player who stops: he's left standing when the walk
+  first becomes his, part way in, at the pick-up prompt, at each of the duel's three
+  asks and twice on the walk out, and his arms' and trunk's bones are noted every
+  frame as drawn, at 60 and at 120 frames a second. With the fixes of the 7th off
+  (`before`) his left hand went one way and back 153 times in 20 s of standing on
+  the walk in, up to 10 cm a frame: the shake Gary names. With them on, nothing
+  shook, but twice in the walk in both hands jumped 3.5 to 4.5 cm in one frame: as
+  he looks up at the tear (an action, so his arms are let go of over 0.3 s) the
+  turn that keeps a hand off his coat, held since the 7th, was drawn whole until
+  his arms were let go and then not at all, and laid back on whole when the look
+  up ended. It's reckoned at its full size now and drawn as much as the arm is
+  drawn in, so it goes and comes with it (`Figure3D.clear_fades`, `_keep_clear_still`;
+  HandEase drops what's held once an arm is let go). The biggest step left is the
+  look up's own first frame (1.7 cm, both hands, the clip's start); standing at the
+  prompt, the asks and on the walk out: none. Everyone on `BodyClear`'s list gains
+  by it (any gesture begun or ended standing).
+- **"Get back from him." after the blow** (`WhiteSky.charge_after_blow`,
+  `_shield_warn`). On the 7th it was shouted as the Warg gathered itself, before it
+  had come. His words put it after: attacked while he shields the child, then he
+  says it, then the Totem is called. The Warg gathers and springs with nothing
+  said; he takes it on his back; straightening, "Not yet. Not yet."; then the cut
+  over his shoulder on the child's side, lower and nearer than the gather's shot,
+  the bundle in the foot of the picture, the Warg across the Circle with a growl
+  low in its throat (`cry_hound`), his eyes on it: "Get back from him.", the
+  lens creeping in (not the camera: he's 1.3 m from it, and a 2% move towards
+  the Warg slid him out of the picture, `WARN_LENS_IN`); then the wide, his hand comes up with the card he draws,
+  and the player calls. 2.1 s longer before the first move (his two takes are
+  3.6 s and 1.5 s). `white_sky_test` fails if the line isn't said after the blow
+  or comes after the call is asked for (`line_early`: as on the 7th); the lines'
+  order is `BEAT_LINES`' own again (`beat_order`). The script and the critic's
+  decisions file say the same; the voice sheet's numbers don't move.
+- Tests: `white_sky_test` (both cards, `oldboard`, `line_early`), the play probe,
+  `still_shake_probe` (standing: 0 or 1 frames over, as on the 7th; `nofade`: the
+  before) all pass. Stills of the new beat drawn in gl_compatibility
+  (`... duel keys small only=shield_warn max=19`).
+
 ## Gary's answers to the critic (7 December, 10:21)
 
 Gary: "10 yes - 11-13 fine - 14-16 add to todo list 20 no 21 yes 22 yes 23

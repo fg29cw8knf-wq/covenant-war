@@ -190,6 +190,12 @@ game and the script, and the line here can go.
     itself, where it's seen coming, then the cut to the loom taking the
     blow over him (Gary: "26 - b"; the Warg's charge isn't changed).
     32, 33 and 35 of the check built.
+  - (8 Dec 2026) "Get back from him." is said after the blow, once he's
+    straightened ("Not yet. Not yet." first), over his shoulder at the Warg,
+    and then the player calls the Totem (Gary: "Bram has no totems out gets
+    attacked by enemy totem while protecting the baby from it then says get
+    back and summons serpent or hour glass"). On the 7th it was shouted as
+    the Warg gathered itself. Don't offer to move it back before the blow.
   - (6 Dec 2026, 10:51, "update with anything the critics suggested that isnt
     done yet") every open suggestion of the sign-off review and its
     follow-up is built, except 13 (the ownership paragraph, above), 14 (a

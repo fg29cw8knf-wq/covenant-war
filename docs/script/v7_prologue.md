@@ -222,11 +222,9 @@ screen but the duel: no Life, no names, no numbers, no badges over the creatures
 
 _(The hunter strikes first. With nothing between it and the child, the Infernal Warg
 gathers itself to go for him: seen over Bram's shoulder, the child in his arm in the
-near side of the picture. Bram draws the child in to him.)_
-
-**[BRAM] (a shout at the beast coming for the child, as it gathers itself; moved 7
-December: it was said at the Warg's second charge, at the Loomwarden):** "Get back
-from him."
+near side of the picture. Bram draws the child in to him. Nothing is said **(8
+December: "Get back from him." was shouted here on the 7th, before it had come; it's
+said after the blow now, below)**.)_
 
 _(It springs. The cut: from out at his side. He has turned his back on it, curled
 right over the child, his free arm across it. The Warg comes across the picture at
@@ -239,6 +237,16 @@ straightening.)_
 **[BRAM] (new, 15 November; Gary: "16 yes"; moved 7 December: it was said as his
 first Totem broke; now as he straightens after the blow, refusing to go down):**
 "Not yet. Not yet."
+
+_(The cut: over his shoulder on the child's side again, as the Warg was seen
+gathering, nearer now; the bundle and his arm in the foot of the picture, the Warg
+across the Circle, a growl low in its throat. His eyes on it.)_
+
+**[BRAM] (a shout at the beast that struck at the child, once he's up again, and what
+he calls next makes it good; moved 8 December, Gary: "Bram has no totems out gets
+attacked by enemy totem while protecting the baby from it then says get back and
+summons serpent or hour glass". On the 7th it was shouted as the Warg gathered itself;
+until then at its second charge, at the Loomwarden):** "Get back from him."
 
 [GAME] The player is Bram. His hand comes up along the bottom of the picture as
 paintings alone: the Unspent Hour, his last card, and then the card he draws, the
@@ -347,12 +355,13 @@ _(His name written, the storm comes back. Bram comes up off his knee.)_
 **[BRAM] (new, 15 November; Gary: "18 yes"; to the hunter, as he rises with the
 page, and the page is called):** "You'll not have him."
 
-_(The duel has eight lines of his now, none of which holds it up: Get back from
-him. / Not yet. Not yet. / Hour. Stand. (or Serpent. Stand.) / Buy me some time. (or
+_(The duel has eight lines of his now, none of which holds it up: Not yet. Not yet. /
+Get back from him. / Hour. Stand. (or Serpent. Stand.) / Buy me some time. (or
 Hold them off.) / Break it. / Shh, little one. I've got you. / Write it in my name,
 then. / You'll not have him. And the hooded figure's one, after Morrowen's price and
 before his decision. **(7 December: in that order; "Get back from him." and "Not
-yet. Not yet." open it now.)**)_
+yet. Not yet." open it now. 8 December: "Not yet. Not yet." first, then "Get back
+from him.", both after the blow.)**)_
 
 _(changed, 15 November; Gary: "can we make the whole summon process look more
 magical and better".)_
@@ -2218,4 +2227,18 @@ fine dusting of snow on it; 35, a soft halo round each of Orlanthe's pages.
 - **His walk down to the child curves in to his place**, so he arrives square on to
   it and stops, where he used to be turned on the spot at the bottom (Gary: "Bram
   body glitches before you press something to pick up the baby").
+
+
+## Changes, 8 December 2026 (Gary's notes)
+
+- **"Get back from him." comes after the blow, just before the Totem is called**
+  (Gary: "Get back from him still doesn't work you were going to create that Bram has
+  no totems out gets attacked by enemy totem while protecting the baby from it then
+  says get back and summons serpent or hour glass"). The Warg gathers itself and
+  springs with nothing said; he takes it on his back; he straightens ("Not yet. Not
+  yet."); then, over his shoulder at the Warg, growling: "Get back from him."; then
+  his hand comes up with the card he draws and the player calls the Unspent Hour or
+  the Weft Serpent. In the game: `WhiteSky.charge_after_blow`, `_shield_warn`.
+- **His arms as he looks up at the tear, stood still** (Gary: "Brams arms shake when
+  player not moving"): no change to the script.
 

@@ -2704,6 +2704,10 @@ class HandEase:
 			if clear:
 				# (7 December: standing, the push eased and held, _keep_clear's `still`)
 				fig._keep_clear(side, smoothstep(0.0, 1.0, float(ka[side])), delta, not fig.walking and Figure3D.clear_still)
+			elif Figure3D.clear_fades:
+				# (8 December: the arm let go of: nothing held over for when
+				# it's next drawn in)
+				fig._keep_clear(side, 0.0)
 			var mapped := Figure3D.hand_clear and BodyClear.MAPS.has(fig._model_name)
 			kt[side] = move_toward(float(kt[side]), 1.0 if mapped and fig._talk_clear_wanted(side) else 0.0, delta / EASE_SECS)
 			kr[side] = move_toward(float(kr[side]), 1.0 if mapped and fig._rest_wanted(side) else 0.0, delta / REST_SECS)
@@ -3078,10 +3082,21 @@ var _clear_q := {"left": Quaternion.IDENTITY, "right": Quaternion.IDENTITY}    #
 var _clear_want := {"left": Quaternion.IDENTITY, "right": Quaternion.IDENTITY} # the turn wanted of late
 var _clear_mid := {"left": Quaternion.IDENTITY, "right": Quaternion.IDENTITY}  # (the first of the two easings)
 
+## (8 December, Gary: "Brams arms shake when player not moving". Stood in the
+## snow with the walk his and nothing pressed, he looks up as the sky tears:
+## a gesture, so his arms are let go of (HandEase's `ka`, to nothing over
+## EASE_SECS). The held turn was drawn whole until that moment and then not
+## at all: his hand jumped three to four centimetres in a frame as the look
+## up began, and again as it ended, when the turn held from before it was
+## laid back on whole. Now the turn is reckoned and held at its full size,
+## whatever `w`, and drawn `w` of the way: it goes and comes with the arm's
+## own easing. `clear_fades` false: the before (tests/white_sky_idle_probe).)
+static var clear_fades := true
+
 func _keep_clear_still(side: String, w: float, delta: float, ua: int, t_in := CLEAR_IN, t_out := CLEAR_OUT, hold := CLEAR_HOLD) -> void:
 	var was := _skel.get_bone_pose_rotation(ua)
 	var g0 := _skel.get_bone_global_pose(ua).basis.orthonormalized()
-	_clear_passes(side, w, ua)
+	_clear_passes(side, 1.0 if clear_fades else w, ua)
 	# (the whole turn the two passes made, in the skeleton's frame)
 	var g1 := _skel.get_bone_global_pose(ua).basis.orthonormalized()
 	var q_now := (g1 * g0.inverse()).get_rotation_quaternion().normalized()
@@ -3106,9 +3121,10 @@ func _keep_clear_still(side: String, w: float, delta: float, ua: int, t_in := CL
 	held = held.slerp(mid, k).normalized()
 	_clear_mid[side] = mid
 	_clear_q[side] = held
-	_clear_held[side] = held.get_angle()
-	if held.get_angle() > 0.0001:
-		_turn_global(ua, held)
+	var drawn := Quaternion.IDENTITY.slerp(held, clampf(w, 0.0, 1.0)).normalized() if clear_fades else held
+	_clear_held[side] = drawn.get_angle()
+	if drawn.get_angle() > 0.0001:
+		_turn_global(ua, drawn)
 
 
 ## (3 December, Gary's "1 yes": the cast's hands went through their clothes

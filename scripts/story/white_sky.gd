@@ -3776,6 +3776,7 @@ var _curl: Stoop
 ## the child in and his eyes go to it.
 func _shield_gather(t: DuelTotem) -> void:
 	var f := _dir_f
+	shield_gathered = true
 	# (the stills: from close at his shoulder the bundle filled the edge of the
 	# picture, cut in half. Further back now, the bundle and his arm low in the
 	# near corner, the Warg in the middle of it, SHIELD_GATHER)
@@ -3939,8 +3940,94 @@ func _shield_back() -> void:
 	await _beat_line("first_loss", 0.3)   # ("Not yet. Not yet.")
 	if _skipping or _dir_f != f:
 		return
+	if charge_after_blow:
+		await _shield_warn()
+		if _skipping or _dir_f != f:
+			return
 	_free_at = _t + 0.35
 	_cut_at = _t
+
+
+## (8 December, Gary: "Get back from him still doesn't work you were going to
+## create that Bram has no totems out gets attacked by enemy totem while
+## protecting the baby from it then says get back and summons serpent or hour
+## glass".) Since the 7th the line was shouted as the Warg gathered itself,
+## before it had come for the child: now it's what he says once he's taken
+## the blow and is up again, at the beast that struck at the child, and the
+## Totem the player calls next is what makes it good. After "Not yet. Not
+## yet." (said to himself, straightening), the cut: over his shoulder on the
+## child's side again, as it was seen gathering, nearer now, the bundle and
+## his arm in the foot of the picture and the Warg across the Circle; it
+## growls, low; his eyes on it, he says it, the lens easing in. Then the wide, his hand comes up with the
+## card he draws, and the player calls. `charge_after_blow` false: as on the
+## 7th, said as it gathers (the tests' before). WARN_CAMS as SHIELD_GATHER.
+static var charge_after_blow := true
+## (the stills of 8 December: from 1.55 back and 0.22 over his head on a 36
+## lens the bundle was under the picture's foot, and the push of 6% carried
+## him out of its side by the line's end. Lower than his head now and
+## nearer, so the bundle is in it; and the push a creep, WARN_PUSH)
+const WARN_CAMS := [[1.25, 1.05, -0.12, 40.0], [1.3, 1.2, 0.1, 42.0], [1.9, 1.4, 0.3, 36.0]]
+const WARN_BEAT := 0.3       # the cut and its growl, then his word (s)
+const WARN_HOLD := 0.3       # on it after his word
+## (the stills again: he stands 1.3 m from the lens, and a creep of even 2%
+## towards the Warg, 16 cm, slid him out of the picture's side. The lens
+## alone comes in now, WARN_LENS_IN degrees, and it looks further round to him)
+const WARN_PUSH := 0.0       # how far the picture moves in on it (none: the lens does it)
+const WARN_LENS_IN := 1.5    # how much narrower the lens is by his word's end
+const WARN_LOOK := 0.3       # how far back from the Warg to the child it looks
+var charge_said_after := false
+var shield_gathered := false
+
+func _shield_warn() -> void:
+	var f := _dir_f
+	if f == null or not is_instance_valid(f) or _skipping or _climax:
+		return
+	var warg: DuelTotem = null
+	if is_instance_valid(_screen) and _screen.game != null:
+		for t: DuelTotem in _screen.game.players[1].totems():
+			if t.id() == CHARGE_BY:
+				warg = t
+	if warg == null:
+		# (it's gone, somehow: said where he stands)
+		await _beat_line("charge", 0.1)
+		charge_said_after = beat_lines_said.has("charge")
+		return
+	var head := _bram_head()
+	var fwd := Vector3.FORWARD
+	if _bram is PaperDoll:
+		fwd = (_bram as PaperDoll).facing()
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	var lft := Vector3.UP.cross(fwd).normalized()
+	var child := head + fwd * 0.3 + Vector3(0, -0.45, 0)
+	if is_instance_valid(_baby) and _baby.global_position.distance_to(head) < 1.0:
+		child = _baby.global_position
+	var side := lft if (child - head).dot(lft) >= 0.0 else -lft
+	var at_it := _body(warg)
+	var cands: Array = []
+	for wc: Array in WARN_CAMS:
+		var at: Vector3 = head - fwd * float(wc[0]) + side * float(wc[1]) + Vector3(0, float(wc[2]), 0)
+		# (looking part of the way back to the child from it, WARN_LOOK: aimed
+		# at the Warg itself, he stood at the picture's very edge)
+		cands.append([at, at_it.lerp(child, WARN_LOOK) + Vector3(0, 0.15, 0), float(wc[3])])
+	cands.append(_over_bram(at_it, 36.0, 2.4, 1.0, 0.5))
+	var c := _pick(cands)
+	if not c.is_empty():
+		_take(c, 0.0, 60.0)
+		var p: Vector3 = (c[0] as Vector3).lerp(c[1] as Vector3, WARN_PUSH)
+		_home_on([p, c[1], float(c[2]) - WARN_LENS_IN])
+		f.cam_shot(p, c[1], WARN_BEAT + 2.2, float(c[2]) - WARN_LENS_IN)
+	if _bram is Figure3D:
+		(_bram as Figure3D).eyes_on(at_it + Vector3(0, 0.4, 0))
+	# (low in its throat, still on him)
+	_snd("cry_hound", _rng.randf_range(0.56, 0.62), -7.0)
+	await _beat_line("charge", WARN_BEAT)   # ("Get back from him.")
+	charge_said_after = beat_lines_said.has("charge")
+	if _skipping or _dir_f != f:
+		return
+	await _wait(WARN_HOLD)
+	if _bram is Figure3D and is_instance_valid(_bram):
+		(_bram as Figure3D).eyes_on(null)
 
 
 ## The second blow on him lands, `secs` after it set off: down on his knee
@@ -3977,8 +4064,9 @@ func _bram_downed() -> void:
 
 ## The order his lines at the duel's beats are said in (the tests).
 static func beat_order() -> Array:
-	if WhiteSkyDuel.shield_first:
+	if WhiteSkyDuel.shield_first and not charge_after_blow:
 		return ["charge", "first_loss", "knee", "rise"]
+	# (8 December: "Not yet. Not yet.", then "Get back from him.": as written)
 	return BEAT_LINES.keys()
 ## (Gary's 26 - b) said as the Warg gathers itself, CHARGE_EARLY_AFTER in:
 ## the gather lasts DuelScreen.FILM_GATHER (0.85 s), so at 0.25 in the line
@@ -7353,7 +7441,8 @@ func _beat_attack(t: DuelTotem, target) -> void:
 	var at_child: bool = WhiteSkyDuel.shield_first and t.owner == 1 and target is String and target == DuelGame.LIFE
 	if charge_line_early and t.owner == 1 and t.id() == CHARGE_BY:
 		_gathers += 1
-		if _gathers == (1 if WhiteSkyDuel.shield_first else CHARGE_NTH):
+		# (8 December: with the shield, said after the blow, _shield_warn)
+		if _gathers == (1 if WhiteSkyDuel.shield_first else CHARGE_NTH) and not (WhiteSkyDuel.shield_first and charge_after_blow):
 			_beat_line("charge", CHARGE_EARLY_AFTER)
 			charge_said_early = true
 	if at_child and t.id() == CHARGE_BY and shield_staged and not shield_taken and _dir_f != null:
