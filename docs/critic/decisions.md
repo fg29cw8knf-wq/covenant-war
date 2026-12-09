@@ -204,6 +204,13 @@ game and the script, and the line here can go.
     him." 1.8 m off its ring with the child's mark lit on the bundle, and
     backs onto its ring as the Totem the player calls arrives. Both lines
     kept, in Gary's order, from the takes he has.
+  - (8 Dec 2026, night) "Not yet. Not yet." is said on his knee, after the
+    hooded figure's "The child is owed." and just before "Write it in my
+    name, then." (Gary: "put the lone not yet not yet just before put it in
+    my name as it makes no sense where it is at the moment"). Nothing is
+    said at the blow now: he bows over the child for a breath, comes round,
+    and "Get back from him." is his first line in the duel. Don't offer to
+    put "Not yet." back at the blow.
   - (8 Dec 2026, 14:29) Both his turns in the shield are made in the picture,
     each across a cut, and the side of his face may show in them (Gary: "you
     never see him turn around to shield the baby then turn back so looks like

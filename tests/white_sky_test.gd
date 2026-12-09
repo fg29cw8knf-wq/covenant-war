@@ -201,6 +201,7 @@ func _ready() -> void:
 	WhiteSky.charge_after_blow = not args.has("line_early")   # (8 December; "line_early": as on the 7th)
 	WhiteSky.shield_turns_seen = not args.has("turn_cuts")   # (8 December; "turn_cuts": turned at the cuts, as it was)
 	WhiteSky.not_yet_bowed = not args.has("not_yet_late")    # (8 December, evening; "not_yet_late": said once he's round, as that morning)
+	WhiteSky.not_yet_at_page = not args.has("not_yet_blow")  # (8 December, night; "not_yet_blow": said at the blow, as that evening)
 	WhiteSky.warg_comes_again = not args.has("warg_stays")   # (the same evening; "warg_stays": on its ring through his line)
 	m = WhiteSky.new()
 	_late = args.has("late")
@@ -511,6 +512,15 @@ func _process(delta: float) -> void:
 	if m.not_yet_at >= 0.0:
 		for i in 16:
 			_once("eve_notyet_%02d" % i, float(i) * 0.3)
+	# (8 December, night: no line at the blow now; his breath bowed over the
+	# child, his turn back and the cut over his shoulder; and "Not yet. Not
+	# yet." on his knee, before "Write it in my name, then.")
+	if m.shield_taken and WhiteSky.not_yet_at_page:
+		for i in 10:
+			_once("night_round_%02d" % i, 0.3 + float(i) * 0.3)
+	if m.not_yet_page_at >= 0.0:
+		for i in 8:
+			_once("night_page_%02d" % i, float(i) * 0.6)
 	if m.warg_at_call >= 0.0:
 		for i in 6:
 			_once("eve_wargback_%02d" % i, 0.05 + float(i) * 0.3)
@@ -1325,8 +1335,22 @@ func _second_pass() -> bool:
 			fails.append("out of the film led off through the page's light, its bars slid back on black over the white (the critic's glitch 1, 8 December)")
 	if WhiteSky.charge_after_blow and m.charge_said_after and WhiteSky.shield_turns_seen:
 		# (8 December, evening, Gary's yes to the critic's 1 and 2)
-		print("white_sky_test: \"Not yet. Not yet.\" begun %.2f s after the blow, turned %.0f degrees from the pack (round to within %.0f as it ended)" % [m.not_yet_at, m.not_yet_back_deg, m.not_yet_round_deg])
-		if WhiteSky.not_yet_bowed:
+		if not WhiteSky.not_yet_at_page:
+			print("white_sky_test: \"Not yet. Not yet.\" begun %.2f s after the blow, turned %.0f degrees from the pack (round to within %.0f as it ended)" % [m.not_yet_at, m.not_yet_back_deg, m.not_yet_round_deg])
+		else:
+			print("white_sky_test: round to within %.0f degrees of the pack at the cut over his shoulder" % m.not_yet_round_deg)
+		if WhiteSky.not_yet_at_page:
+			# (8 December, night, Gary: "put the lone not yet not yet just
+			# before put it in my name")
+			var said: Array = m.beat_lines_said
+			print("white_sky_test: \"Not yet. Not yet.\" on his knee: begun %s, after the hooded figure's line %s; at the blow %s" % [
+				("%.1f s in" % m.not_yet_page_at) if m.not_yet_page_at >= 0.0 else "never", str(m.not_yet_after_claim), str(m.not_yet_at >= 0.0)])
+			if m.not_yet_at >= 0.0 or said.count("first_loss") != 1:
+				fails.append("\"Not yet. Not yet.\" was said at the blow, or more than once (%s)" % str(said))
+			if WhiteSky.decide_before_sign and WhiteSky.claim_before_sign and m.claimed and not _skip:
+				if m.not_yet_page_at < 0.0 or not m.not_yet_after_claim or not m.decided_before_signing:
+					fails.append("\"Not yet. Not yet.\" wasn't said on his knee after \"The child is owed.\" and before \"Write it in my name, then.\" (at %.1f, after it %s)" % [m.not_yet_page_at, str(m.not_yet_after_claim)])
+		elif WhiteSky.not_yet_bowed:
 			if m.not_yet_at < 0.3 or m.not_yet_at > 1.0:
 				fails.append("\"Not yet. Not yet.\" wasn't begun from under the blow (%.2f s after it)" % m.not_yet_at)
 			if m.not_yet_back_deg < 100.0:
@@ -1340,7 +1364,7 @@ func _second_pass() -> bool:
 		if WhiteSky.warg_comes_again:
 			if m.warg_came < WhiteSky.WARG_COMES * 0.9:
 				fails.append("the Warg hadn't come for the child again as he said \"Get back from him.\" (%.2f m off its ring)" % m.warg_came)
-			if WhiteSky.not_yet_bowed and (m.warg_at_cut < 0.3 or m.warg_at_cut > WhiteSky.WARG_COMES * 0.85):
+			if (WhiteSky.not_yet_bowed or WhiteSky.not_yet_at_page) and (m.warg_at_cut < 0.3 or m.warg_at_cut > WhiteSky.WARG_COMES * 0.85):
 				fails.append("the Warg wasn't on its way at the cut over his shoulder (%.2f m off its ring): it should be seen coming, not starting or arrived" % m.warg_at_cut)
 			if m.warg_at_call < WhiteSky.WARG_COMES * 0.9 or not m.warg_backed:
 				fails.append("the Warg didn't stand off its ring until the player's Totem was called, and back onto it then (%.2f m, backed %s)" % [m.warg_at_call, str(m.warg_backed)])

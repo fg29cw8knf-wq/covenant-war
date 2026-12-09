@@ -3363,7 +3363,7 @@ func _bram_loses_one() -> void:
 	if f == null or not is_instance_valid(f):
 		return
 	_bram_lost += 1
-	if _bram_lost == 1:
+	if _bram_lost == 1 and not not_yet_at_page:   # (8 December, night: on his knee now, _decide)
 		_beat_line("first_loss", 0.45)   # ("Not yet. Not yet.")
 	var down := _bram_lost >= KNEE_AT and not _kneeling and not knelt and _bram is Figure3D
 	if down:
@@ -4015,17 +4015,21 @@ func _shield_lands() -> void:
 		_hunter.walk_to(_hunter_at, 1.3)
 	_sky_flare(0.8, 1)
 	_blow_at = _t
-	if not_yet_bowed and shield_turns_seen and _bram is Figure3D:
+	if (not_yet_bowed or not_yet_at_page) and shield_turns_seen and _bram is Figure3D:
 		# (8 December, evening: said from under the blow, his back to them)
+		# (8 December, night: said on his knee now, _decide; here only the
+		# breath he takes bowed over the child before he comes round)
 		await _wait(NOT_YET_AFTER)
 		if _skipping or _dir_f != f:
 			_shielding = false
 			return
-		var secs := _beat_secs("first_loss")
-		_not_yet_line(secs)
+		var secs := 0.0
+		if not not_yet_at_page:
+			secs = _beat_secs("first_loss")
+			_not_yet_line(secs)
 		# (his first "Not yet.", still bowed over the child; round to them
 		# through the take's own pause)
-		var first := secs * NOT_YET_FIRST if secs > 0.0 else NOT_YET_FIRST_READ
+		var first := SHIELD_BREATH if not_yet_at_page else (secs * NOT_YET_FIRST if secs > 0.0 else NOT_YET_FIRST_READ)
 		# (the picture easing in on him under it, and his back lifting with
 		# the breath he says it on: nothing in that shot moved)
 		var p: Vector3 = f.cam_pos.lerp(f.cam_look, NOT_YET_CREEP)
@@ -4064,6 +4068,23 @@ func _shield_lands() -> void:
 ## order, from the same takes. `not_yet_bowed` false: as that morning (the
 ## tests' before).
 static var not_yet_bowed := true
+## (8 December, night, Gary: "put the lone not yet not yet just before put it
+## in my name as it makes no sense where it is at the moment".) At the blow
+## it was said to no one: the Warg had struck, nothing had been lost yet, and
+## "Get back from him." came straight after it. It's said on his knee now
+## (_decide), after Morrowen's price and the hooded figure's "The child is
+## owed.": the child isn't going, not yet; and then what he'll pay so he
+## doesn't, "Write it in my name, then.". At the blow, bowed over the child,
+## his back lifts with one breath (SHIELD_BREATH, after NOT_YET_AFTER), he
+## comes round to them as before, the Warg starts for the child again as he
+## straightens, and the moment he's round (NOT_YET_SETTLE) the cut over his
+## shoulder and "Get back from him." (_shield_warn). `not_yet_at_page`
+## false: said at the blow, as that evening (the tests' before).
+static var not_yet_at_page := true
+const SHIELD_BREATH := 1.0        # s bowed over the child, his back lifting with a breath, before he comes round
+const NOT_YET_PAGE_GAP := 0.6     # s on him between it and "Write it in my name, then."
+var not_yet_page_at := -1.0       # (tests) when it was begun on his knee (the memory's clock)
+var not_yet_after_claim := false  # (tests) begun after the hooded figure's line
 const NOT_YET_AFTER := 0.6        # s after the blow lands
 const NOT_YET_FIRST := 0.42       # how far through his take its first "Not yet." ends
 const NOT_YET_FIRST_READ := 0.8   # the same with no recording (s)
@@ -4168,13 +4189,16 @@ func _shield_back() -> void:
 	_hush_child(2.6)
 	# (the critic's 18: the shot held on him until "Not yet. Not yet." has been
 	# said, however long the take; then the turn's own shots may come)
-	if _not_yet_on or (not_yet_bowed and not_yet_at >= 0.0):
+	var line_up := _not_yet_on or (not_yet_bowed and not_yet_at >= 0.0)
+	if line_up or not_yet_at_page:
 		# (8 December, evening: it was begun under the blow, _shield_lands;
 		# its second "Not yet." is said in this shot as he straightens, and
 		# the cut over his shoulder is the moment it's over. The Warg starts
 		# for the child again under that second one: _warg_comes)
+		# (8 December, night: said on his knee now, _decide. The cut over his
+		# shoulder the moment he's round, the Warg coming as he straightens)
 		var round_by := _t + (SHIELD_ROUND * (1.0 - SHIELD_ROUND_CUT) + NOT_YET_SETTLE if seen else 0.3)
-		var cut_at := maxf(_not_yet_end, round_by)
+		var cut_at := maxf(_not_yet_end, round_by) if line_up else round_by
 		var came := false
 		while _t < cut_at and not _skipping and _dir_f == f:
 			if not came and charge_after_blow and cut_at - _t <= WARG_COMES_LEAD:
@@ -4184,7 +4208,7 @@ func _shield_back() -> void:
 		not_yet_round_deg = _bram_off_pack()
 		# (its words off the screen on the cut: the breath they'd stay up
 		# for would lie over the Warg)
-		if _ov != null and is_instance_valid(_ov) and not _skipping:
+		if line_up and _ov != null and is_instance_valid(_ov) and not _skipping:
 			_ov.end_over()
 	else:
 		# (8 December: said as he finishes coming round to them)
@@ -4499,6 +4523,12 @@ func _bram_downed() -> void:
 
 ## The order his lines at the duel's beats are said in (the tests).
 static func beat_order() -> Array:
+	# (8 December, night: "Not yet. Not yet." on his knee, just before "Write
+	# it in my name, then.", and "You'll not have him." as he rises after)
+	if not_yet_at_page:
+		if decide_before_sign and claim_before_sign:
+			return ["charge", "knee", "first_loss", "rise"]
+		return ["charge", "knee", "rise", "first_loss"]   # (both said as the page is called)
 	if WhiteSkyDuel.shield_first and not charge_after_blow:
 		return ["charge", "first_loss", "knee", "rise"]
 	# (8 December: "Not yet. Not yet.", then "Get back from him.": as written)
@@ -6893,6 +6923,12 @@ func _decide() -> void:
 		return
 	decided = true
 	decided_before_signing = sign_begun == 0
+	# (8 December, night, Gary) "Not yet. Not yet." first, low, on his knee:
+	# the creep in runs under both lines, at the pace it had under one
+	var more := 0.0
+	if not_yet_at_page:
+		var secs := _beat_secs("first_loss")
+		more = (secs if secs > 0.0 else 1.2 + String(BEAT_LINES.first_loss.say).length() * 0.045) + NOT_YET_PAGE_GAP
 	if price_shot_taken:
 		var cam := BRAM_AT + PRICE_CAM
 		var look := PRICE_LOOK + Vector3(_hunter_at.x * 0.3, 0, 0)
@@ -6904,8 +6940,15 @@ func _decide() -> void:
 		var lens := PRICE_LENS - PRICE_LENS_IN * DECIDE_IN
 		_take([cam, look, PRICE_LENS], 0.0, 3600.0)
 		_home_on([near, look, lens])
-		f.cam_shot(near, look, DECIDE_PUSH, lens)
+		f.cam_shot(near, look, DECIDE_PUSH + more, lens)
 	await _wait(DECIDE_BEAT)
+	if not_yet_at_page and not _skipping and _dir_f == f:
+		not_yet_page_at = _t
+		not_yet_after_claim = claimed
+		beat_lines_said.append("first_loss")
+		await _say(BEAT_LINES["first_loss"])   # ("Not yet. Not yet.")
+		if not _skipping:
+			await _wait(NOT_YET_PAGE_GAP)
 	if not _skipping:
 		await _say(MOVE_LINES[WhiteSkyDuel.PLAY_GATES[-1]])
 	if not _skipping:
@@ -7359,6 +7402,10 @@ func _move_line(gate: String) -> void:
 		# over the calling that follows (RISE_WORD)
 		lines.push_front(BEAT_LINES["rise"])
 		first = 0.15
+		# (8 December, night: "Not yet. Not yet." just before "Write it in my
+		# name, then.", where that's said here, as the page is called)
+		if not_yet_at_page and not decided:
+			lines.insert(1, BEAT_LINES["first_loss"])
 	_move_line_on = true
 	await _wait(first)
 	for line: Dictionary in lines:
@@ -7366,6 +7413,8 @@ func _move_line(gate: String) -> void:
 			break
 		if line == BEAT_LINES["rise"]:
 			beat_lines_said.append("rise")
+		if line == BEAT_LINES["first_loss"]:
+			beat_lines_said.append("first_loss")
 		if gate == "call" and line == MOVE_LINES["call"] and call_picked == "unspent_hour":
 			_hour_face()
 		var who := String(line.who)

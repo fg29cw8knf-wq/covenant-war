@@ -236,25 +236,21 @@ one shot, his back to it in the next)**. The Warg comes across the picture at hi
 back, slowed, and the blow lands on him: the picture punched, snow thrown off his
 coat. He's driven a step on. The child cries out.)_
 
-**[BRAM] (new, 15 November; Gary: "16 yes"; moved 7 December: it was said as his
-first Totem broke. 8 December, evening, Gary's yes to the critic's 1: begun while
-he's still bowed over the child, a little over half a second after the blow, his
-back to the pack; until that evening it waited until he was round and up, and held
-one picture of his back for four and a half seconds):** "Not yet. Not yet."
+_(Bowed over the child, from his side, the picture easing in on him, his back
+lifting with one breath. Nothing is said **(8 December, night, Gary: "put the lone
+not yet not yet just before put it in my name as it makes no sense where it is at
+the moment": "Not yet. Not yet." was said here, and is said on his knee now,
+below)**. He comes round to them again, the way he went, the child kept on the far
+side of him from the pack, slowly, hurt, straightening as he comes: most of the way
+seen from his side; the cut behind him on the move, and he finishes it there,
+facing the pack **(8 December)**. The side of his face may show for a moment in
+either turn; never the front of it.)_
 
-_(The first "Not yet." bowed, from his side, the picture easing in on him, his back
-lifting with the breath. Through the pause in it he comes round to them again, the
-way he went, the child kept on the far side of him from the pack, slowly, hurt,
-straightening as he comes: most of the way seen from his side; the cut behind him
-on the move, and he finishes it there, facing the pack **(8 December)**. The
-second, quieter "Not yet." as he straightens. The side of his face may show for a
-moment in either turn; never the front of it.)_
-
-_(Under that second "Not yet." the Warg starts for the child again: off its ring,
-low, at a stalk **(8 December, evening, Gary's yes to the critic's 2)**. The moment
-the line is said, the cut: over his shoulder on the child's side again, as the Warg
-was seen gathering; the bundle in the foot of the picture, the child's mark lit on
-it, the Warg coming, a growl low in its throat. His eyes on it.)_
+_(As he straightens the Warg starts for the child again: off its ring, low, at a
+stalk **(8 December, evening, Gary's yes to the critic's 2)**. The moment he's
+round, the cut: over his shoulder on the child's side again, as the Warg was seen
+gathering; the bundle in the foot of the picture, the child's mark lit on it, the
+Warg coming, a growl low in its throat. His eyes on it.)_
 
 **[BRAM] (a shout at the beast that struck at the child, once he's up again, and what
 he calls next makes it good; moved 8 December, Gary: "Bram has no totems out gets
@@ -345,7 +341,14 @@ cards raised, and creeps in on it.)_
 name is shown over it):** "The child is owed."
 
 _(Back on Bram, on his knee where her price was said over him, the hooded figure
-beyond his shoulder. Low, to it, his decision.)_
+beyond his shoulder, the picture creeping in on him under both his lines.)_
+
+**[BRAM] (new, 15 November; Gary: "16 yes"; moved 8 December, night, Gary: "put
+the lone not yet not yet just before put it in my name as it makes no sense where
+it is at the moment": it was said at the blow, before "Get back from him."; low, to
+the hooded figure, the child's answer):** "Not yet. Not yet."
+
+_(A breath. Low, to it, his decision.)_
 
 **[BRAM] (new, 12 November; moved, 6 December, Gary's "1 yes" to the story
 critic's sign-off review: it was said as the page was called, six seconds after
@@ -373,13 +376,14 @@ _(His name written, the storm comes back. Bram comes up off his knee.)_
 **[BRAM] (new, 15 November; Gary: "18 yes"; to the hunter, as he rises with the
 page, and the page is called):** "You'll not have him."
 
-_(The duel has eight lines of his now, none of which holds it up: Not yet. Not yet. /
-Get back from him. / Hour. Stand. (or Serpent. Stand.) / Buy me some time. (or
-Hold them off.) / Break it. / Shh, little one. I've got you. / Write it in my name,
-then. / You'll not have him. And the hooded figure's one, after Morrowen's price and
-before his decision. **(7 December: in that order; "Get back from him." and "Not
-yet. Not yet." open it now. 8 December: "Not yet. Not yet." first, then "Get back
-from him.", both after the blow.)**)_
+_(The duel has eight lines of his now, none of which holds it up: Get back from
+him. / Hour. Stand. (or Serpent. Stand.) / Buy me some time. (or Hold them off.) /
+Break it. / Shh, little one. I've got you. / Not yet. Not yet. / Write it in my
+name, then. / You'll not have him. And the hooded figure's one, after Morrowen's
+price and before his "Not yet." **(7 December: "Get back from him." and "Not yet.
+Not yet." opened it. 8 December: "Not yet. Not yet." first, then "Get back from
+him.", both after the blow. 8 December, night: "Not yet. Not yet." on his knee,
+just before "Write it in my name, then.")**)_
 
 _(changed, 15 November; Gary: "can we make the whole summon process look more
 magical and better".)_
@@ -2284,3 +2288,10 @@ fine dusting of snow on it; 35, a soft halo round each of Orlanthe's pages.
   light** before his film (Gary, 16:11: "yes to both ideas"). In the game:
   `SIGN_FLARE`, `page_flood`.
 
+- **"Not yet. Not yet." is said on his knee, just before "Write it in my name,
+  then."** (Gary, 8 December, night: "put the lone not yet not yet just before put
+  it in my name as it makes no sense where it is at the moment"). At the blow he
+  says nothing now: he bows over the child for a breath, comes round, and "Get back
+  from him." is his first line in the duel. On his knee, after Morrowen's price and
+  the hooded figure's "The child is owed.", it's his answer, then his decision. In
+  the game: `WhiteSky.not_yet_at_page`, `_decide`.

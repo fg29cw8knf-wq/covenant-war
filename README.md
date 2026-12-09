@@ -18,6 +18,34 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's note of 8 December (23:50): "Not yet. Not yet." on his knee, before "Write it in my name, then."
+
+Gary: "put the lone not yet not yet just before put it in my name as it makes
+no sense where it is at the moment".
+
+- **At the blow nothing is said now** (`WhiteSky.not_yet_at_page`,
+  `_shield_lands`, `_shield_back`): bowed over the child, from his side, the
+  picture easing in and his back lifting with one breath (`NOT_YET_AFTER`,
+  then `SHIELD_BREATH`, 1.0 s), he comes round to them as before, the Warg
+  starts for the child again as he straightens, and the moment he's round
+  (`NOT_YET_SETTLE`) the cut over his shoulder and "Get back from him." His
+  first line in the duel. The player's first move is offered 0.9 s sooner
+  (90.8 s into the memory's duel clock).
+- **On his knee, after "The child is owed."** (`_decide`): the cut back to
+  him where Morrowen's price was said over him, "Not yet. Not yet." low, his
+  own take, `NOT_YET_PAGE_GAP` (0.6 s), then "Write it in my name, then.".
+  The creep in on him runs under both lines at the pace it had under one
+  (`DECIDE_PUSH` plus the take's length). Where the page's lines are said as
+  it's called instead (`decide_before_sign` or `claim_before_sign` false, the
+  tests' befores), it goes just before "Write it in my name, then." there
+  (`_move_line`).
+- `beat_order()` is "Get back from him.", "Shh, little one.", "Not yet.",
+  "You'll not have him." `white_sky_test` fails if "Not yet." is said at the
+  blow, twice, or anywhere but on his knee between the hooded figure's line
+  and his name (`not_yet_page_at`, `not_yet_after_claim`); `not_yet_blow` is
+  its before. Stills: `only=night_` (the turn back, `night_round_*`; on his
+  knee, `night_page_*`).
+
 ## Gary's yes of 8 December (20:10): "Not yet." from under the blow, and the Warg comes again
 
 Gary's answer to the critic's review of that evening: "1-2 yes rest no".
