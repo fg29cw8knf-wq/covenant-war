@@ -235,6 +235,12 @@ game and the script, and the line here can go.
 
 ## Turned down (don't offer again)
 
+- From the build that moved "Not yet. Not yet." to his knee (9 Dec 2026,
+  00:40, "No to all 3"):
+  - the child's mark glowing brighter under "Not yet." on his knee;
+  - his hand tightening on the child as he says it;
+  - re-recording "Not yet. Not yet." for its new place (the take he has
+    stays; he'd already said no to a new direction on 8 December).
 - From the 8 December review (8 Dec 2026, "1-2 yes rest no"):
   - its 3: the flood of light growing out of the page itself and closing back
     into the column of light after the film (the even fade stays);
