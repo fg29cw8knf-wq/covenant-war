@@ -34,8 +34,28 @@ PY
 cp export_presets.cfg build/export_presets.cfg.kept
 trap 'rm -f build_info.cfg; test -f build/export_presets.cfg.kept && mv build/export_presets.cfg.kept export_presets.cfg' EXIT
 if [ "$FLAGS" = "--headless" ]; then bake false; else bake true; fi
-# shellcheck disable=SC2086
-if ! "$GODOT" $FLAGS --export-release "iOS" build/ios/CovenantWar.ipa || ! test -d build/ios/CovenantWar.xcodeproj; then
+# export: the export, with (not headless) a line every two minutes on how far
+# the baking has got, and Godot's own output at the end
+export_ios() {
+	if [ "$FLAGS" = "--headless" ]; then
+		"$GODOT" --headless --export-release "iOS" build/ios/CovenantWar.ipa
+		return
+	fi
+	start=$(date +%s)
+	# shellcheck disable=SC2086
+	"$GODOT" $FLAGS --export-release "iOS" build/ios/CovenantWar.ipa > build/export.log 2>&1 &
+	pid=$!
+	while kill -0 "$pid" 2>/dev/null; do
+		sleep 120
+		kill -0 "$pid" 2>/dev/null || break
+		echo "[export, $(( ($(date +%s) - start) / 60 )) min] $(find .godot -path '*shader_baker*' -type f 2>/dev/null | wc -l | tr -d ' ') shaders baked so far, $(pgrep -f 'xcrun|metal' 2>/dev/null | wc -l | tr -d ' ') compiling; last line: $(tail -1 build/export.log 2>/dev/null | cut -c1-160)"
+	done
+	status=0
+	wait "$pid" || status=$?
+	tail -40 build/export.log
+	return $status
+}
+if ! export_ios || ! test -d build/ios/CovenantWar.xcodeproj; then
 	test "$FLAGS" != "--headless" || exit 1
 	echo "The export with the shader baker ($FLAGS) failed: exporting headless, nothing baked."
 	rm -rf build/ios && mkdir -p build/ios

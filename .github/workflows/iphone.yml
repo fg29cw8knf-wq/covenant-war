@@ -189,6 +189,7 @@ jobs:
       # with a window and the phone's renderer, so the shaders are baked
       # (tools/build_ios.sh; it falls back to headless, unbaked, if it must)
       - name: Build the Xcode project
+        timeout-minutes: 120
         env:
           GODOT_EXPORT_FLAGS: --rendering-method mobile
         run: tools/build_ios.sh
