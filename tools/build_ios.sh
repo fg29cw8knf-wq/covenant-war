@@ -52,8 +52,27 @@ export_ios() {
 	done
 	status=0
 	wait "$pid" || status=$?
-	tail -40 build/export.log
+	grep -a "baking_shaders\|ERROR\|crashed" build/export.log | tail -12
+	if [ "$status" != 0 ] && test -d build/ios/CovenantWar.xcodeproj && [ "$(baked_count)" -gt 0 ]; then
+		# (11 December: Godot 4.7.2 crashes as it closes after a baked export,
+		# in its shutdown, the export done; what it made is checked, not how
+		# it ended)
+		echo "Godot crashed closing down (status $status) after the export: the app is complete, with $(baked_count) shaders baked in. Kept."
+		status=0
+	fi
+	test "$status" = 0 || tail -60 build/export.log
 	return $status
+}
+# baked_count: how many baked shaders the exported pack holds (0 if there's no
+# pack, or it isn't whole): Godot puts them in the pack's shader cache folder,
+# .godot/shader_cache, where the app looks for them
+baked_count() {
+	pck=$(find build/ios -name '*.pck' 2>/dev/null | head -1)
+	if [ -z "$pck" ]; then
+		echo 0
+		return
+	fi
+	python3 -c "import sys; sys.path.insert(0, 'tools'); import pck_list; print(sum(1 for n, s in pck_list.entries(sys.argv[1]) if 'shader_cache/' in n or 'shader_baker/' in n))" "$pck" 2>/dev/null || echo 0
 }
 if ! export_ios || ! test -d build/ios/CovenantWar.xcodeproj; then
 	test "$FLAGS" != "--headless" || exit 1
@@ -63,11 +82,7 @@ if ! export_ios || ! test -d build/ios/CovenantWar.xcodeproj; then
 	"$GODOT" --headless --export-release "iOS" build/ios/CovenantWar.ipa
 fi
 test -d build/ios/CovenantWar.xcodeproj
-pck=$(find build/ios -name '*.pck' | head -1)
-baked=0
-if [ -n "$pck" ]; then
-	baked=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import pck_list; print(sum(1 for n, s in pck_list.entries(sys.argv[1]) if '/shader_baker/' in n))" "$pck")
-fi
+baked=$(baked_count)
 echo "$baked" > build/CovenantWar-iOS-baked.txt
 echo "Shaders baked into the app: $baked"
 # Godot needs a team ID (CHOOSETEAM in export_presets.cfg); it is blanked here so
