@@ -30,8 +30,7 @@ env:
 jobs:
   build:
     runs-on: macos-latest
-    # (the first Mac build imports every picture from scratch: the Linux
-    # builds' imported files can't be used here; over an hour)
+    # (a first import of every picture from scratch takes hours on a Mac)
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
@@ -87,9 +86,13 @@ jobs:
         with:
           path: .godot/imported
           key: imported-ios-mac-${{ hashFiles('**/*.import') }}-done
+          # (and the Linux builds' before them, the same files, if GitHub
+          # will give them to a Mac: a first import here takes hours)
           restore-keys: |
             imported-ios-mac-${{ hashFiles('**/*.import') }}-
             imported-ios-mac-
+            imported-ios-${{ hashFiles('**/*.import') }}
+            imported-ios-
 
       - name: Import the project
         id: import
