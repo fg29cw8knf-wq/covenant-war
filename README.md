@@ -18,6 +18,54 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's speed log of 9 December (00:11): the Shardlands' long wait, Bram's duel, the attic
+
+From his iPhone (16 Pro Max, the 8 December 20:43 build, its first launch):
+"it took ages to load the shard lands at the beginning", "the battle was
+glitched", and "it froze when trying to move player" in the attic. His log:
+20.8 s on black before the snow came up and a 15.6 s freeze under its
+caption; catches of up to 2.3 s in the first fifteen seconds of Bram's duel;
+6.6 s as the walk was handed to him in the attic and 2.5 s more by the
+glass. Played here by the clock, none of it is the game's own work (the
+Shardlands' set takes about a second, its duel a third of one, the attic
+nothing): it's the phone building shaders and pipelines the first time each
+thing is drawn, in each picture it's drawn in.
+
+- **The Night of the White Sky is made under the title screen** with New
+  Game's Ashford (`AshfordP1.prepare_memory`, `WhiteSky.prepare` and
+  `release`): the set, its duel under it, the Sigils', the ice's sounds,
+  and all of it drawn once, hidden and still; on a build's first launch it's
+  behind the "Getting the game ready" bar. New Game lets it go and the
+  caption comes up at once (pressed before it's ready, "Into the Shardlands"
+  until it is). Drawn on the software renderer here: 239 shaders and
+  pipelines built in the first two seconds after New Game before (a 41 s
+  frame), 5 now.
+- **Everything is drawn in a warm-up, not just the first shot**
+  (`Gfx.draw_all`, `draw_all_end`): every visible piece's cull margin raised
+  for those frames, so whatever's out of the camera's view, and its shadows,
+  is built then too. Used for the Shardlands, the duel's ice and all of
+  Ashford under the title (`AshfordP1.warm`).
+- **Bram, the child and the hunter are drawn once on the duel's ice**
+  (`WhiteSky._warm_duellists`): the duel's picture is drawn another way from
+  the walk's (on a phone, smoothed edges; its own sky and haze), so they were
+  built again as the flashes and the duel began.
+- **The attic mirror's reflection is drawn in the warm-up** too (a second
+  picture of the room, drawn without smoothed edges), and its shader is kept
+  rather than made new each time (`MirrorGlass._shader`).
+- **A hurt Totem's cracks and a shattering's chips** are in the duel's
+  effects warm-up (`DuelField3D.warm_fx`).
+- **The speed log says how many shaders were built** in each part and at each
+  catch ("..., 12 shaders built"): a catch with none is the game's own work.
+
+On a first launch of a build the bar will be up longer than before (the
+Shardlands are built behind it now, not after New Game). `first_launch_test`
+checks the snow comes from the one made ahead; `white_sky_test ... ahead`
+plays the whole memory made ahead; `tests/snow_ready_probe.tscn` and
+`tests/attic_ready_probe.tscn` count what's built after New Game (drawn
+only; the attic's needs more memory than this machine has, so its fixes are
+reasoned from the log and not yet counted). The playtest bot's opening,
+White Sky and waking parts pass.
+
 ## Gary's note of 8 December (23:50): "Not yet. Not yet." on his knee, before "Write it in my name, then."
 
 Gary: "put the lone not yet not yet just before put it in my name as it makes

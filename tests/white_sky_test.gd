@@ -15,7 +15,8 @@ extends Node
 ## with VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json on a machine with no GPU.
 ## "keys" draws only the stills' frames (much faster); "body" runs the body
 ## check (tests/body_check.gd) over it, its stills in <dir>/body.
-## "skip" presses Skip a few seconds in, to check skipping; "duel" plays only
+## "ahead" makes it ahead first and lets it go, as New Game does since 9
+## December (WhiteSky.prepare, release). "skip" presses Skip a few seconds in, to check skipping; "duel" plays only
 ## the filmed duel and the end; "skip_at=<s>" presses Skip then (32: in the
 ## crater, the duel built and waiting behind it); "max=<s>" stops after that much game time (a
 ## look at the walk in Forward+, where a frame takes seconds).
@@ -69,6 +70,7 @@ var _hint_with_line := 0.0
 var _only := ""
 var _hint_under_line := 0.0
 var _duel_only := false
+var _ahead := false
 var _max := 0.0
 var _skip_at := 8.0
 ## (11 November) when the duel was built and warmed, against when the walk
@@ -145,6 +147,7 @@ func _ready() -> void:
 	_strikes_only = args.has("strikes")
 	_page_only = args.has("page")
 	_duel_only = args.has("duel") or _page_only
+	_ahead = args.has("ahead")
 	_serpent = args.has("serpent")
 	_hurry = args.has("hurry")
 	_listen = args.has("listen")
@@ -251,6 +254,12 @@ func _run() -> void:
 			await m._walk_out()
 		await m._close()
 	else:
+		if _ahead:
+			# (9 December: made ahead, as under the title screen, then let go)
+			await m.prepare()
+			if not m.made or not m.held or m.visible:
+				print("white_sky_test: FAIL: made ahead, it wasn't left made, held and hidden")
+			m.release()
 		await m.play()
 	await _still("end")
 	var ok := _phase == "done" and (_skip or (_filmed and _called))

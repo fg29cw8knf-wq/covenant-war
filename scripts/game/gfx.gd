@@ -91,6 +91,40 @@ static func apply(vp: Viewport) -> void:
 	vp.scaling_3d_scale = PHONE_SCALE
 
 
+## Everything under `root` drawn, whatever its camera is looking at, until
+## draw_all_end() (9 December, Gary's speed log from his iPhone: 20.8 s on
+## black as the Shardlands came up, a 15.6 s freeze under its caption, 6.6 s
+## as he first walked in the attic). A phone builds each shader and pipeline
+## the first time something that needs it is drawn (Metal: seconds for a
+## place's worth), and a warm-up that only showed the camera's first shot
+## left everything out of that shot to be built the moment it came into
+## view. With every visible piece's cull margin raised for a few frames it
+## is all drawn, and its shadows, from any camera: the whole place is built
+## then, behind the title or a loading bar or black, and none of it later.
+## Returns what was changed, to be put back.
+static func draw_all(root: Node) -> Array:
+	var kept: Array = []
+	if root == null:
+		return kept
+	for n in root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.is_visible_in_tree():
+			continue
+		kept.append([g, g.extra_cull_margin, g.visibility_range_end])
+		g.extra_cull_margin = 16384.0
+		g.visibility_range_end = 0.0
+	return kept
+
+
+## Puts back what draw_all() changed.
+static func draw_all_end(kept: Array) -> void:
+	for k in kept:
+		var g = k[0]
+		if is_instance_valid(g):
+			(g as GeometryInstance3D).extra_cull_margin = float(k[1])
+			(g as GeometryInstance3D).visibility_range_end = float(k[2])
+
+
 ## Called once at start-up (by Game) and again when the Options change.
 static func setup(tree: SceneTree) -> void:
 	if is_phone():

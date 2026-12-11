@@ -5164,6 +5164,13 @@ func warm_fx() -> void:
 	DuelStrikeFX.floor_mark(self, pit.position + Vector3(0, -0.5, 0), Color.WHITE, 0.05, 0.3, true)
 	var ring := DuelStrikeFX.glow(pit, Color.WHITE, 0.05, 1.0, "ring")
 	ring.position = Vector3(0, -0.5, 0)
+	# (9 December) a hurt Totem's cracks in the stone and the chips of a
+	# shattering (DuelCracks): neither was here, and on Gary's iPhone Bram's
+	# duel caught at its first blows
+	var crack_at := Node3D.new()
+	crack_at.position = Vector3(0.3, -0.5, 0)
+	pit.add_child(crack_at)
+	DuelCracks.split(crack_at, Color.WHITE)
 	for i in 3:
 		await get_tree().process_frame
 	if is_instance_valid(pit):

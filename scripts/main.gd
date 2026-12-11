@@ -11,6 +11,7 @@ var _world: World = null
 var _prepared: World = null
 var _kept := {}
 var _starting := false   # New Game pressed before the world could be prepared
+var _making := false     # New Game's Ashford and its White Sky still being made
 
 
 func _ready() -> void:
@@ -126,8 +127,19 @@ func _prepare_new_game() -> void:
 	LaunchLog.mark("ashford building" + (", first launch" if first else ""))
 	var watch := LaunchLog.FrameWatch.new()
 	add_child(watch)
+	_making = true
 	add_child(w)
 	await w.prepare()
+	# (9 December, Gary from his iPhone: "it took ages to load the shard lands
+	# at the beginning": 20.8 s on black after New Game, then a 15.6 s
+	# freeze under the caption, on the first launch of the build.) The Night
+	# of the White Sky, which New Game opens on, is made here too, and all of
+	# it drawn once behind the title (on a first launch, behind the bar): New
+	# Game's snow comes up at once.
+	if is_instance_valid(w) and w.is_inside_tree():
+		LaunchLog.mark("ashford ready")
+		await AshfordP1.prepare_memory(w)
+	_making = false
 	LaunchLog.mark("ready, slowest frame %d ms" % watch.report())
 	if holding != null:
 		holding.queue_free()
@@ -184,9 +196,10 @@ func _on_new_game() -> void:
 	# so rather than sit on black.
 	_swap(null)   # the title screen's gone
 	var holding: CanvasLayer = null
-	while _prepared == null or not _prepared.prepared:
+	# (and, since 9 December, until the snow it opens on is made too)
+	while _prepared == null or not _prepared.prepared or _making:
 		if holding == null:
-			holding = Packs.hold("Lighting the lanterns in Ashford")
+			holding = Packs.hold("Into the Shardlands")
 		await get_tree().process_frame
 	if holding != null:
 		holding.queue_free()

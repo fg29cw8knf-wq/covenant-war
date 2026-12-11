@@ -20,6 +20,7 @@ var vp: SubViewport
 var cam: Camera3D
 var sheet: MeshInstance3D
 var _mat: ShaderMaterial
+static var _shader: Shader = null
 
 const SHADER := """
 shader_type spatial;
@@ -74,10 +75,13 @@ func _build() -> void:
 	q.size = Vector2(half_w * 2.0, half_h * 2.0)
 	sheet.mesh = q
 	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var sh := Shader.new()
-	sh.code = SHADER
+	# (one shader for every mirror, kept: 9 December, a new one each time was
+	# built again by the phone each time, after the warm-up had built it)
+	if _shader == null:
+		_shader = Shader.new()
+		_shader.code = SHADER
 	_mat = ShaderMaterial.new()
-	_mat.shader = sh
+	_mat.shader = _shader
 	_mat.set_shader_parameter("refl", vp.get_texture())
 	sheet.material_override = _mat
 	add_child(sheet)

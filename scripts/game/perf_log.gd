@@ -19,6 +19,13 @@ extends Node
 ##   PerfLog.report()                 # the log so far, as text
 ##
 ## It costs a handful of sums a frame and one small file every SAVE_EVERY s.
+##
+## (9 December: Gary's first log from his iPhone. Its long catches all came
+## where something was first drawn, but a log couldn't say so. Now each part
+## and each catch says how many of the phone's shaders and pipelines were
+## built then (RenderingServer's counts of pipeline compilations): a catch
+## with "12 shaders built" is the phone building what it draws, one with none
+## is the game's own work.)
 
 const FILE := "user://speed_log.txt"
 const LAST := "user://speed_log_last.txt"
@@ -42,6 +49,17 @@ var _save_t := 0.0
 ## (frames straight after a change of place are that place being made:
 ## counted as its load, not as its frame rate)
 var _settle := 0
+var _pipes_was := -1
+
+
+## Shaders and pipelines built so far this session (all kinds).
+static func pipes_now() -> int:
+	var n := 0
+	for k in [RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH,
+			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE, RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW,
+			RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION]:
+		n += int(RenderingServer.get_rendering_info(k))
+	return n
 
 
 ## Starts the log (Gfx.setup, once): the session before becomes LAST.
@@ -75,7 +93,7 @@ static func at(where: String) -> void:
 
 static func _part(where: String) -> Dictionary:
 	if not parts.has(where):
-		parts[where] = {"secs": 0.0, "frames": 0, "low": INF, "worst": 0.0, "catches": 0, "size": 0.0, "load": 0.0}
+		parts[where] = {"secs": 0.0, "frames": 0, "low": INF, "worst": 0.0, "catches": 0, "size": 0.0, "load": 0.0, "pipes": 0}
 		order.append(where)
 	return parts[where]
 
@@ -93,6 +111,10 @@ func _process(_delta: float) -> void:
 		_sec_frames = 0
 		return
 	var p := _part(place)
+	var pn := pipes_now()
+	var built := pn - _pipes_was if _pipes_was >= 0 else 0
+	_pipes_was = pn
+	p.pipes = int(p.get("pipes", 0)) + built
 	if _settle > 0:
 		_settle -= 1
 		p.load += real
@@ -103,7 +125,8 @@ func _process(_delta: float) -> void:
 	p.size += Gfx.Guard.scale_now() * real
 	if real > CATCH:
 		p.catches += 1
-		catches.append("%s: %d ms at %d s" % [place, roundi(real * 1000.0), roundi((now - started_usec) / 1000000.0)])
+		catches.append("%s: %d ms at %d s%s" % [place, roundi(real * 1000.0), roundi((now - started_usec) / 1000000.0),
+			(", %d shaders built" % built) if built > 0 else ""])
 		if catches.size() > CATCHES_KEPT:
 			catches.pop_front()
 	_sec_t += real
@@ -172,6 +195,8 @@ static func report() -> String:
 			line += ", %d catches (longest %d ms)" % [int(p.catches), roundi(float(p.worst) * 1000.0)]
 		if float(p.load) > 0.25:
 			line += ", %.1f s to come up" % float(p.load)
+		if int(p.get("pipes", 0)) > 0:
+			line += ", %d shaders built" % int(p.pipes)
 		lines.append(line)
 	if not catches.is_empty():
 		lines.append("")

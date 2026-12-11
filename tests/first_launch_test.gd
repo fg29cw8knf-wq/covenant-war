@@ -12,6 +12,8 @@ extends Node
 ##     movie when you load the game as an intro which can be skipped"), the
 ##     same as the first launch: the notice, the movie, the title, the snow.
 ##   godot --headless --path . res://tests/first_launch_test.tscn [-- again]
+## (9 December) And New Game's snow was made ahead under the title
+## (WhiteSky.prepare, AshfordP1.prepare_memory), not built after it.
 ## Ends "FIRST LAUNCH: ok" or the problems.
 
 
@@ -35,6 +37,7 @@ class Watcher:
 	var _t := 0.0
 	var _pressed := false
 	var _movie_after_new := false
+	var _made_ahead := false
 	var _done := false
 
 	func _ready() -> void:
@@ -71,8 +74,12 @@ class Watcher:
 					_pressed = true
 					_note("New Game pressed")
 					main.call("_on_new_game")
-		if not snow.is_empty():
+		# (9 December: the snow is made ahead under the title, hidden and
+		# still, WhiteSky.held: it's come up once it's let go)
+		var live := snow.filter(func(n) -> bool: return not (n as WhiteSky).held)
+		if not live.is_empty():
 			_note("the snow")
+			_made_ahead = (live[0] as WhiteSky).made
 			_finish()
 		if _t > 240.0:
 			problems.append("nothing more after %s" % [seen])
@@ -92,6 +99,8 @@ class Watcher:
 			problems.append("came up as %s, not %s" % [seen, want])
 		if _movie_after_new:
 			problems.append("the movie played after New Game")
+		if not _made_ahead:
+			problems.append("the snow wasn't made ahead under the title (9 December)")
 		if not bool(Game.settings.get("seen_opening", false)):
 			problems.append("the movie wasn't marked as seen")
 		print("FIRST LAUNCH%s: %s" % [" (again)" if again else "", "ok" if problems.is_empty() else "%d problems: %s" % [problems.size(), "; ".join(problems)]])

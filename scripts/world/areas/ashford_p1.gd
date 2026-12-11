@@ -1536,9 +1536,23 @@ static func _attic(w: World) -> void:
 		# The Night of the White Sky (3 November, Gary): twenty years ago in
 		# the Shardlands, Bram finds the child and duels the faceless hunter
 		# for it; Morrowen's line is spoken over its sky. It ends on black.
-		var m := WhiteSky.new()
-		m.w = w
-		w.add_child(m)
+		# (9 December: made ahead under the title screen with this Ashford,
+		# prepare_memory, so the snow comes up at once; made here only if it
+		# wasn't)
+		var m: WhiteSky = null
+		if w.has_meta("white_sky"):
+			var ahead = w.get_meta("white_sky")
+			w.remove_meta("white_sky")
+			if is_instance_valid(ahead) and ahead is WhiteSky:
+				m = ahead as WhiteSky
+		if m != null and m.is_inside_tree():
+			while not m.made and is_instance_valid(m):
+				await w.get_tree().process_frame
+			m.release()
+		else:
+			m = WhiteSky.new()
+			m.w = w
+			w.add_child(m)
 		# the village isn't drawn under it (the memory has a 3D view of its
 		# own, and a phone shouldn't draw both)
 		var vp := w.get_viewport()
@@ -2419,6 +2433,23 @@ static func _whole_shot(w: World, a: Dictionary, root: Node3D, aspect: float) ->
 	return [pos, mid, WHOLE_LENS]
 
 
+## The Night of the White Sky made ahead for a New Game's Ashford, under the
+## title screen (Main, after World.prepare): built, its duel built under it,
+## all of it drawn once and put away, waiting for _attic to let it go
+## (WhiteSky.prepare; 9 December, Gary: "it took ages to load the shard
+## lands at the beginning").
+static func prepare_memory(w: World) -> void:
+	if not MEMORY or test_no_snow or not w.held or not _memory_wanted(w):
+		return
+	if String(Game.flag("p1_stage", "attic")) != "attic" or w.has_meta("white_sky"):
+		return
+	var m := WhiteSky.new()
+	m.w = w
+	w.add_child(m)
+	w.set_meta("white_sky", m)
+	await m.prepare()
+
+
 static func _memory_wanted(w: World) -> bool:
 	var sc := w.get_tree().current_scene
 	if sc != null and String(sc.scene_file_path).begins_with("res://tests/"):
@@ -3005,6 +3036,23 @@ static func warm(w: World) -> void:
 	w.cine = true
 	asleep(w)
 	Cine.shot(w, (a.root as Node3D).to_global(Vector3(2.45, 1.6, 1.3)), a.bed + Vector3(0.2, 0.15, 0.0), 46.0)
+	# (9 December, Gary from his iPhone: "it froze when trying to move player"
+	# in the attic, 6.6 s as the walk was handed to him and 2.5 s more by the
+	# glass. Only this first shot had been drawn here: the rest of the attic,
+	# the taproom and the village outside were built by the phone as each
+	# came into view, and the mirror's reflection, a second picture of the
+	# room drawn a different way, the first time it was wiped.) Now all of
+	# Ashford is drawn for a few frames whatever the camera sees, and the
+	# mirror's reflection with it, before it's put away.
+	var all := Gfx.draw_all(w)
+	var glass: MirrorGlass = null
+	if a.get("mirror_node") is Node3D:
+		glass = MirrorGlass.start(w, a.mirror_node, Vector3(-0.036, 0, 0), 0.27, 0.27 * 1.32)
+	for k in 4:
+		await w.get_tree().process_frame
+	if is_instance_valid(glass):
+		glass.stop()
+	Gfx.draw_all_end(all)
 
 
 ## The player asleep in the attic bed: on his back on the mattress, head

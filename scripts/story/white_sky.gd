@@ -435,6 +435,124 @@ static func seen() -> bool:
 	return bool(Game.settings.get("seen_white_sky", false))
 
 
+## Made ahead, under the title screen (9 December, Gary, from his iPhone: "it
+## took ages to load the shard lands at the beginning". His speed log: 20.8 s
+## on black before the snow came up, then a 15.6 s freeze under the caption,
+## on the first launch of the build. Nearly all of it was the phone building
+## the Shardlands' shaders and pipelines as they were first drawn; the set
+## itself takes about a second.) Main builds the memory with the New Game's
+## Ashford (AshfordP1.prepare_memory): the set, the duel under it, the
+## Sigils', the ice's sounds and every piece of the Shardlands drawn once
+## (Gfx.draw_all), hidden and still; then New Game lets it go (release) and
+## the caption comes up at once. On the first launch of a build it's done
+## behind the "Getting the game ready" bar.
+##   var m := WhiteSky.new(); m.w = world; world.add_child(m); await m.prepare()
+##   ... m.release(); await m.play()
+var held := false
+var made := false        # prepare() has finished
+var _warmed := false     # the Sigils' and the ice's warm-ups done (by prepare)
+var _vp_mode := SubViewport.UPDATE_WHEN_VISIBLE
+
+func prepare() -> void:
+	if held or made:
+		return
+	held = true
+	visible = false
+	if _skip_btn != null:
+		(_skip_btn.get_parent() as CanvasLayer).visible = false
+	# (its world is still and hidden under the title: this runs on its own
+	# while it warms, then stops until it's let go)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	# the opening's first picture: the wide shot over him
+	var from := Vector3(WALK_FROM.x, height(WALK_FROM.x, WALK_FROM.z), WALK_FROM.z)
+	_cam.global_position = from + OPEN_FROM
+	_cam.look_at(from + OPEN_LOOK, Vector3.UP)
+	_cam.fov = OPEN_LENS
+	_vp_mode = _vp.render_target_update_mode
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var all := Gfx.draw_all(_set)
+	_warmed = true
+	if warm_sigils:
+		_warm_sigils()
+	_warm_ice_sounds()
+	if prep_early:
+		_prepare_duel()
+		var el := 0.0
+		while not _prep_done and el < DUEL_WARM_MAX + 2.0 and is_inside_tree():
+			await get_tree().process_frame
+			el += get_process_delta_time()
+		await _warm_duellists()
+	# (the Sigils' pit is gone in eight frames; a few more for the last of it)
+	for i in 10:
+		if not is_inside_tree():
+			return
+		await get_tree().process_frame
+	Gfx.draw_all_end(all)
+	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	process_mode = Node.PROCESS_MODE_DISABLED
+	made = true
+
+
+## Bram, the child and the hunter drawn once on the duel's ice, in its own
+## picture, where the flashes and the duel stand them (_stage_duellists),
+## then put back in the snow as they were. The duel's picture is drawn
+## another way from the walk's (on a phone with its edges smoothed, and its
+## own sky and haze), so each of them had to be built again for it the
+## first time they stood there: on Gary's iPhone, catches of a second at the
+## flashes and two and a third as Bram's duel began (9 December).
+func _warm_duellists() -> void:
+	if _prep == null or not is_instance_valid(_prep) or _prep.field == null or _prep.field.world == null:
+		return
+	var f := _prep.field
+	var kept: Array = []
+	for n in [_bram, _hunter, _baby]:
+		if n != null and is_instance_valid(n):
+			kept.append([n, n.get_parent(), (n as Node3D).transform, (n as Node3D).visible])
+	if is_instance_valid(_bram):
+		_bram.reparent(f.world, false)
+		_bram.position = BRAM_AT
+	if is_instance_valid(_hunter):
+		_hunter.reparent(f.world, false)
+		_hunter.position = HUNTER_AT
+		_hunter.visible = true
+	if is_instance_valid(_baby):
+		_baby.reparent(f.world, false)
+		_baby.position = BRAM_AT + Vector3(0.4, 0.9, 0.3)
+	var all := Gfx.draw_all(f.world)
+	var mode := f.vp.render_target_update_mode if f.vp != null else SubViewport.UPDATE_DISABLED
+	if f.vp != null:
+		f.vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for i in 4:
+		await get_tree().process_frame
+		if not is_instance_valid(f) or not is_inside_tree():
+			break
+	Gfx.draw_all_end(all)
+	if is_instance_valid(f) and f.vp != null and not _screen_live:
+		f.vp.render_target_update_mode = mode
+	for k in kept:
+		var n = k[0]
+		if is_instance_valid(n) and is_instance_valid(k[1]):
+			(n as Node3D).reparent(k[1], false)
+			(n as Node3D).transform = k[2]
+			(n as Node3D).visible = bool(k[3])
+
+
+## Lets a memory made ahead go: drawn and running, ready for play().
+func release() -> void:
+	if not held:
+		return
+	held = false
+	process_mode = Node.PROCESS_MODE_INHERIT
+	visible = true
+	if _skip_btn != null:
+		(_skip_btn.get_parent() as CanvasLayer).visible = true
+	_vp.render_target_update_mode = _vp_mode
+	# (nothing pressed under the title counts here)
+	_tapped = false
+	_held = false
+	_tap_at = Vector2.INF
+
+
 func _ready() -> void:
 	layer = 13               # under the subtitles (CineOverlay is 14)
 	_rng.seed = 2006
@@ -649,7 +767,7 @@ func _open() -> void:
 	_cam_mode = "roam"
 	_cam_pos = Vector3.ZERO   # (snaps to its place behind him on the first frame)
 	_cam.fov = 50.0
-	if warm_sigils:
+	if warm_sigils and not _warmed:
 		_warm_sigils()   # (under the caption's black, a few frames; not waited for)
 	# the duel built now too, under the caption's black, and the black held
 	# until it is (11 November, Gary: "Whole game running slow keeps freezing
@@ -657,7 +775,8 @@ func _open() -> void:
 	var early := prep_early
 	if early:
 		_prepare_duel()
-	_warm_ice_sounds()   # (under the caption's black too; not waited for)
+	if not _warmed:
+		_warm_ice_sounds()   # (under the caption's black too; not waited for)
 	# (19 November, Gary: "the whole prologue feels rushed": the opening's
 	# caption held 3.4 s, was 2.6; the black lifts over 2.2 s, was 1.4; the
 	# wide shot hangs and comes down slower, OPEN_*)
@@ -2456,6 +2575,14 @@ func _prepare_duel() -> void:
 	_root.move_child(sc, 0)   # under the memory's own picture
 	if sc.field != null:
 		_dress_duel(sc.field)
+	# (9 December: the whole of the duel's ice drawn while it warms, whatever
+	# its camera sees, Gfx.draw_all; and drawn at all when it's being made
+	# ahead under the title, where the memory isn't showing)
+	var all: Array = []
+	if sc.field != null and sc.field.world != null:
+		all = Gfx.draw_all(sc.field.world)
+		if held and sc.field.vp != null:
+			sc.field.vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	# drawn until every model and effect has been warmed (DuelField3D's
 	# "Warm" and "WarmFX" pits gone), DUEL_WARM_SECS at the least and
 	# DUEL_WARM_MAX at the most; then not drawn again until the cut
@@ -2468,6 +2595,7 @@ func _prepare_duel() -> void:
 		if el >= DUEL_WARM_SECS and sc.field != null and sc.field.world != null \
 				and sc.field.world.get_node_or_null("Warm") == null and sc.field.world.get_node_or_null("WarmFX") == null:
 			break
+	Gfx.draw_all_end(all)
 	if is_instance_valid(sc) and sc.field != null and sc.field.vp != null and not _screen_live:
 		sc.field.vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_prep_done = true
@@ -15834,8 +15962,8 @@ func _card_sparks(col: Color) -> GPUParticles3D:
 # ================================================================== input ===
 
 func _input(e: InputEvent) -> void:
-	if _done:
-		return
+	if _done or held:
+		return   # (held: made ahead, under the title screen)
 	if e is InputEventScreenTouch:
 		_held = (e as InputEventScreenTouch).pressed
 		if _held:
