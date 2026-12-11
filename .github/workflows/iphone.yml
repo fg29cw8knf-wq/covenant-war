@@ -3,6 +3,13 @@
 #   https://github.com/fg29cw8knf-wq/covenant-war/releases/download/iphone/CovenantWar-iOS.zip
 # Run it by hand from the Actions tab (iPhone app > Run workflow) for a fresh one.
 # How to install it on a phone with a free Apple ID: docs/iphone.md.
+#
+# Built on a Mac since 11 December (Gary's yes): the export's shader baker
+# compiles the phone's shaders into the app, which needs Apple's Metal compiler
+# and Godot running with the phone's (Mobile) renderer, not headless
+# (tools/build_ios.sh). The repo is public, so the Mac costs nothing. Runs from
+# other branches (Run workflow, choosing the branch) build and report but
+# don't replace the release.
 name: iPhone app
 
 on:
@@ -14,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: iphone-app
+  group: iphone-app-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -22,8 +29,10 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    runs-on: macos-latest
+    # (the first Mac build imports every picture from scratch: the Linux
+    # builds' imported files can't be used here)
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
 
@@ -32,7 +41,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/godot
-          key: godot-${{ env.GODOT_VERSION }}-ios
+          key: godot-${{ env.GODOT_VERSION }}-ios-macos
 
       - name: Download Godot
         if: steps.godot.outputs.cache-hit != 'true'
@@ -40,16 +49,24 @@ jobs:
           mkdir -p ~/godot/templates
           cd ~/godot
           base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
-          curl -sSLo godot.zip $base/Godot_v$GODOT_VERSION-stable_linux.x86_64.zip
+          curl -sSLo godot.zip $base/Godot_v$GODOT_VERSION-stable_macos.universal.zip
           unzip -q godot.zip && rm godot.zip
           curl -sSLo templates.tpz $base/Godot_v$GODOT_VERSION-stable_export_templates.tpz
           unzip -q -j templates.tpz templates/ios.zip templates/version.txt -d templates && rm templates.tpz
 
       - name: Install Godot
         run: |
-          dir=~/.local/share/godot/export_templates/$GODOT_VERSION.stable
+          dir="$HOME/Library/Application Support/Godot/export_templates/$GODOT_VERSION.stable"
           mkdir -p "$dir" && cp ~/godot/templates/* "$dir"/
-          sudo ln -sf ~/godot/Godot_v$GODOT_VERSION-stable_linux.x86_64 /usr/local/bin/godot
+          printf '#!/bin/sh\nexec "%s/godot/Godot.app/Contents/MacOS/Godot" "$@"\n' "$HOME" | sudo tee /usr/local/bin/godot > /dev/null
+          sudo chmod +x /usr/local/bin/godot
+          godot --version
+
+      # the shader baker's compiler (Xcode 26 and later download it apart)
+      - name: Apple's Metal compiler
+        run: |
+          xcrun -sdk iphoneos metal --version 2>/dev/null || xcodebuild -downloadComponent MetalToolchain || true
+          xcrun -sdk iphoneos metal --version || echo "No Metal compiler: nothing will be baked"
 
       # the native video player's libraries and Gary's 4K films, from their
       # releases (native-video, films), so the app plays the films at full size;
@@ -66,21 +83,27 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .godot/imported
-          key: imported-ios-${{ hashFiles('**/*.import') }}
-          restore-keys: imported-ios-
+          key: imported-ios-mac-${{ hashFiles('**/*.import') }}
+          restore-keys: imported-ios-mac-
 
       - name: Import the project
         run: godot --headless --import
 
+      # with a window and the phone's renderer, so the shaders are baked
+      # (tools/build_ios.sh; it falls back to headless, unbaked, if it must)
       - name: Build the Xcode project
+        env:
+          GODOT_EXPORT_FLAGS: --rendering-method mobile
         run: tools/build_ios.sh
 
       - name: Publish to the iphone release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           built=$(cat build/CovenantWar-iOS.txt)
+          baked=$(cat build/CovenantWar-iOS-baked.txt 2>/dev/null || echo 0)
           gh release delete iphone --yes --cleanup-tag || true
           gh release create iphone build/CovenantWar-iOS.zip --target "$GITHUB_SHA" --latest \
             --title "iPhone app (built $built)" \
-            --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7}. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+            --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7}, $baked shaders baked in. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
