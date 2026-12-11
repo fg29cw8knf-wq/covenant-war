@@ -21,11 +21,25 @@ FLAGS=${GODOT_EXPORT_FLAGS:---headless}
 . tools/build_info.sh
 python3 tools/web_packs.py presets
 rm -rf build/ios build/CovenantWar-iOS.zip && mkdir -p build/ios
+# bake: true/false, the iOS preset's shader_baker/enabled for this export (off
+# headless, where nothing could be baked: the app exactly as before)
+bake() {
+	python3 - "$1" <<'PY'
+import re, sys
+t = open("export_presets.cfg").read()
+t2 = re.sub(r"^shader_baker/enabled=(true|false)$", "shader_baker/enabled=" + sys.argv[1], t, count=1, flags=re.M)
+open("export_presets.cfg", "w").write(t2)
+PY
+}
+cp export_presets.cfg build/export_presets.cfg.kept
+trap 'rm -f build_info.cfg; test -f build/export_presets.cfg.kept && mv build/export_presets.cfg.kept export_presets.cfg' EXIT
+if [ "$FLAGS" = "--headless" ]; then bake false; else bake true; fi
 # shellcheck disable=SC2086
 if ! "$GODOT" $FLAGS --export-release "iOS" build/ios/CovenantWar.ipa || ! test -d build/ios/CovenantWar.xcodeproj; then
 	test "$FLAGS" != "--headless" || exit 1
 	echo "The export with the shader baker ($FLAGS) failed: exporting headless, nothing baked."
 	rm -rf build/ios && mkdir -p build/ios
+	bake false
 	"$GODOT" --headless --export-release "iOS" build/ios/CovenantWar.ipa
 fi
 test -d build/ios/CovenantWar.xcodeproj

@@ -4,12 +4,13 @@
 # Run it by hand from the Actions tab (iPhone app > Run workflow) for a fresh one.
 # How to install it on a phone with a free Apple ID: docs/iphone.md.
 #
-# Built on a Mac since 11 December (Gary's yes): the export's shader baker
-# compiles the phone's shaders into the app, which needs Apple's Metal compiler
-# and Godot running with the phone's (Mobile) renderer, not headless
-# (tools/build_ios.sh). The repo is public, so the Mac costs nothing. Runs from
-# other branches (Run workflow, choosing the branch) build and report but
-# don't replace the release.
+# Then built again on a Mac since 11 December (Gary's yes; the "baked" job):
+# the export's shader baker compiles the phone's shaders into the app, which
+# needs Apple's Metal compiler and Godot running with the phone's (Mobile)
+# renderer, not headless (tools/build_ios.sh). When it's done it replaces the
+# Linux build on the release; the repo is public, so the Mac costs nothing.
+# Runs from other branches (Run workflow, choosing the branch) build and
+# report but don't touch the release.
 name: iPhone app
 
 on:
@@ -29,6 +30,78 @@ env:
 
 jobs:
   build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot and its iOS export template (cached)
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-ios
+
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot/templates
+          cd ~/godot
+          base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
+          curl -sSLo godot.zip $base/Godot_v$GODOT_VERSION-stable_linux.x86_64.zip
+          unzip -q godot.zip && rm godot.zip
+          curl -sSLo templates.tpz $base/Godot_v$GODOT_VERSION-stable_export_templates.tpz
+          unzip -q -j templates.tpz templates/ios.zip templates/version.txt -d templates && rm templates.tpz
+
+      - name: Install Godot
+        run: |
+          dir=~/.local/share/godot/export_templates/$GODOT_VERSION.stable
+          mkdir -p "$dir" && cp ~/godot/templates/* "$dir"/
+          sudo ln -sf ~/godot/Godot_v$GODOT_VERSION-stable_linux.x86_64 /usr/local/bin/godot
+
+      # the native video player's libraries and Gary's 4K films, from their
+      # releases (native-video, films), so the app plays the films at full size;
+      # without them it plays the Theora copies (tools/fetch_native.sh)
+      - name: Native video player and the 4K films
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/fetch_native.sh
+
+      # Godot's imported files, kept between builds: since 2 November eight
+      # of the pictures are 4096 VRAM-compressed (ASTC and BPTC), slow to
+      # make from scratch, so only what's changed is imported again
+      - name: Godot's imported files (cached)
+        uses: actions/cache@v4
+        with:
+          path: .godot/imported
+          key: imported-ios-${{ hashFiles('**/*.import') }}
+          restore-keys: imported-ios-
+
+      - name: Import the project
+        run: godot --headless --import
+
+      - name: Build the Xcode project
+        run: tools/build_ios.sh
+
+      - name: Publish to the iphone release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          built=$(cat build/CovenantWar-iOS.txt)
+          gh release delete iphone --yes --cleanup-tag || true
+          gh release create iphone build/CovenantWar-iOS.zip --target "$GITHUB_SHA" --latest \
+            --title "iPhone app (built $built)" \
+            --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7}. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+
+  # The same app built again on a Mac, its shaders baked in (tools/build_ios.sh),
+  # put on the release in place of the Linux one when it's done. GitHub's Macs
+  # are sometimes all busy (on 11 December a run waited fifteen minutes and was
+  # given up): then this job fails and the Linux build stays, unbaked, as
+  # before, and the run doesn't count as failed.
+  baked:
+    needs: build
+    continue-on-error: true
     runs-on: macos-latest
     # (a first import of every picture from scratch takes hours on a Mac)
     timeout-minutes: 330
@@ -120,14 +193,17 @@ jobs:
           GODOT_EXPORT_FLAGS: --rendering-method mobile
         run: tools/build_ios.sh
 
-      - name: Publish to the iphone release
+      - name: Put the baked app on the iphone release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          built=$(cat build/CovenantWar-iOS.txt)
           baked=$(cat build/CovenantWar-iOS-baked.txt 2>/dev/null || echo 0)
-          gh release delete iphone --yes --cleanup-tag || true
-          gh release create iphone build/CovenantWar-iOS.zip --target "$GITHUB_SHA" --latest \
-            --title "iPhone app (built $built)" \
-            --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7}, $baked shaders baked in. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+          if [ "$baked" -gt 0 ]; then
+            built=$(cat build/CovenantWar-iOS.txt)
+            gh release upload iphone build/CovenantWar-iOS.zip --clobber
+            gh release edit iphone --title "iPhone app (built $built, shaders baked in)" \
+              --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+          else
+            echo "Nothing was baked: the Linux build stays on the release."
+          fi
