@@ -31,8 +31,8 @@ jobs:
   build:
     runs-on: macos-latest
     # (the first Mac build imports every picture from scratch: the Linux
-    # builds' imported files can't be used here)
-    timeout-minutes: 150
+    # builds' imported files can't be used here; over an hour)
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
 
@@ -78,16 +78,37 @@ jobs:
 
       # Godot's imported files, kept between builds: since 2 November eight
       # of the pictures are 4096 VRAM-compressed (ASTC and BPTC), slow to
-      # make from scratch, so only what's changed is imported again
+      # make from scratch, so only what's changed is imported again. An
+      # import cut short is kept too ("-part-"), and the next build carries on
+      # from it; a finished one is kept as "-done".
       - name: Godot's imported files (cached)
-        uses: actions/cache@v4
+        id: imported
+        uses: actions/cache/restore@v4
         with:
           path: .godot/imported
-          key: imported-ios-mac-${{ hashFiles('**/*.import') }}
-          restore-keys: imported-ios-mac-
+          key: imported-ios-mac-${{ hashFiles('**/*.import') }}-done
+          restore-keys: |
+            imported-ios-mac-${{ hashFiles('**/*.import') }}-
+            imported-ios-mac-
 
       - name: Import the project
+        id: import
+        timeout-minutes: 240
         run: godot --headless --import
+
+      - name: Keep the imported files
+        if: steps.import.outcome == 'success' && steps.imported.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .godot/imported
+          key: imported-ios-mac-${{ hashFiles('**/*.import') }}-done
+
+      - name: Keep the imported files so far
+        if: always() && steps.import.outcome != 'success' && steps.import.outcome != 'skipped'
+        uses: actions/cache/save@v4
+        with:
+          path: .godot/imported
+          key: imported-ios-mac-${{ hashFiles('**/*.import') }}-part-${{ github.run_id }}
 
       # with a window and the phone's renderer, so the shaders are baked
       # (tools/build_ios.sh; it falls back to headless, unbaked, if it must)
