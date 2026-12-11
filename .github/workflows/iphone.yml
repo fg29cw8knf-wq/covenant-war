@@ -188,8 +188,10 @@ jobs:
 
       # with a window and the phone's renderer, so the shaders are baked
       # (tools/build_ios.sh; it falls back to headless, unbaked, if it must)
+      # (about two hours: the baker compiles every shader again each time,
+      # 65% of the way after 80 minutes on 11 December)
       - name: Build the Xcode project
-        timeout-minutes: 120
+        timeout-minutes: 240
         env:
           GODOT_EXPORT_FLAGS: --rendering-method mobile
         run: tools/build_ios.sh
@@ -200,7 +202,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           baked=$(cat build/CovenantWar-iOS-baked.txt 2>/dev/null || echo 0)
-          if [ "$baked" -gt 0 ]; then
+          latest=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "main has moved on since this bake began: the newer build stays on the release."
+          elif [ "$baked" -gt 0 ]; then
             built=$(cat build/CovenantWar-iOS.txt)
             gh release upload iphone build/CovenantWar-iOS.zip --clobber
             gh release edit iphone --title "iPhone app (built $built, shaders baked in)" \
