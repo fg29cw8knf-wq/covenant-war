@@ -35,23 +35,48 @@ cp export_presets.cfg build/export_presets.cfg.kept
 trap 'rm -f build_info.cfg; test -f build/export_presets.cfg.kept && mv build/export_presets.cfg.kept export_presets.cfg' EXIT
 if [ "$FLAGS" = "--headless" ]; then bake false; else bake true; fi
 # export: the export, with (not headless) a line every two minutes on how far
-# the baking has got, and Godot's own output at the end
+# it has got, and Godot's own output at the end. Not headless it's watched:
+# Godot 4.7.2's baker sometimes stops dead part-way (twice of three runs on 11
+# December, both at the same file, characters/clips/shared.glb, nothing moving
+# for ninety minutes; the third went straight past it and baked in ten), so an
+# export with nothing new in its output for eight minutes is stopped and tried
+# again, three times in all.
 export_ios() {
 	if [ "$FLAGS" = "--headless" ]; then
 		"$GODOT" --headless --export-release "iOS" build/ios/CovenantWar.ipa
 		return
 	fi
-	start=$(date +%s)
-	# shellcheck disable=SC2086
-	"$GODOT" $FLAGS --export-release "iOS" build/ios/CovenantWar.ipa > build/export.log 2>&1 &
-	pid=$!
-	while kill -0 "$pid" 2>/dev/null; do
-		sleep 120
-		kill -0 "$pid" 2>/dev/null || break
-		echo "[export, $(( ($(date +%s) - start) / 60 )) min] $(find .godot -path '*shader_baker*' -type f 2>/dev/null | wc -l | tr -d ' ') shaders baked so far, $(pgrep -f 'xcrun|metal' 2>/dev/null | wc -l | tr -d ' ') compiling; last line: $(tail -1 build/export.log 2>/dev/null | cut -c1-160)"
+	try=1
+	while [ $try -le 3 ]; do
+		rm -rf build/ios && mkdir -p build/ios
+		start=$(date +%s)
+		# shellcheck disable=SC2086
+		"$GODOT" $FLAGS --export-release "iOS" build/ios/CovenantWar.ipa > build/export.log 2>&1 &
+		pid=$!
+		last=""
+		still=0
+		stuck=0
+		while kill -0 "$pid" 2>/dev/null; do
+			sleep 120
+			kill -0 "$pid" 2>/dev/null || break
+			now=$(tail -1 build/export.log 2>/dev/null | cut -c1-160)
+			if [ "$now" = "$last" ]; then still=$((still + 1)); else still=0; fi
+			last=$now
+			echo "[export, try $try, $(( ($(date +%s) - start) / 60 )) min] $(pgrep -f 'xcrun|metal' 2>/dev/null | wc -l | tr -d ' ') compiling; last line: $now"
+			if [ $still -ge 4 ]; then
+				echo "[export, try $try] nothing new for eight minutes: stopped."
+				kill -9 "$pid" 2>/dev/null || true
+				stuck=1
+				break
+			fi
+		done
+		status=0
+		wait "$pid" || status=$?
+		if [ $stuck = 0 ]; then
+			break
+		fi
+		try=$((try + 1))
 	done
-	status=0
-	wait "$pid" || status=$?
 	grep -a "baking_shaders\|ERROR\|crashed" build/export.log | tail -12
 	if [ "$status" != 0 ] && test -d build/ios/CovenantWar.xcodeproj && [ "$(baked_count)" -gt 0 ]; then
 		# (11 December: Godot 4.7.2 crashes as it closes after a baked export,
