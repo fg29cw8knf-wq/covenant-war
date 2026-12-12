@@ -10,7 +10,10 @@ Developer Mode on, and a cable between them. No paid developer account.
 This link always gives the newest build. It is rebuilt by itself every time
 the game's `main` branch changes (it takes a few minutes). The page
 https://github.com/fg29cw8knf-wq/covenant-war/releases/tag/iphone says when
-it was built.
+it was built. About ten minutes after that, when GitHub has a Mac free, it's
+replaced by the same build with the phone's shaders baked in (the title then
+ends "shaders baked in"): either works, the baked one loads its pictures
+faster the first time.
 
 Safari puts it in **Downloads** and usually unzips it into a folder called
 **CovenantWar**. If you see `CovenantWar-iOS.zip` instead, double-click it.
@@ -111,3 +114,10 @@ or a Mac) makes `build/CovenantWar-iOS.zip`. The GitHub workflow
 `.github/workflows/iphone.yml` runs it on every change to `main` and puts the
 zip on the `iphone` release. To make one straight away, open the repository's
 **Actions** tab, choose **iPhone app** and click **Run workflow**.
+
+Its second job, `baked` (since 12 December), builds the same app again on one
+of GitHub's Macs with Godot's shader baker (`shader_baker/enabled` in the iOS
+preset; Godot running the Mobile renderer, not headless, and Apple's Metal
+compiler), and puts it on the release in place of the first if `main` hasn't
+moved on meanwhile. If no Mac is free, or the baker fails, the first build
+stays and the run isn't marked failed.

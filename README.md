@@ -18,6 +18,35 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's yes of 11 December (16:59): the iPhone app's shaders baked in
+
+The iPhone build now has two jobs (`.github/workflows/iphone.yml`): the
+Linux build as before, on the release about ten minutes after a push, then
+the same app built again on one of GitHub's Macs (free, the repo is public)
+with Godot's shader baker on, put on the release in its place when it's done
+(the title ends "shaders baked in"). The baker compiles the phone's shaders
+into the app so it doesn't build them the first time each thing is drawn;
+it needs Godot running the Mobile renderer (not headless) and Apple's Metal
+compiler, so only a Mac can do it. It covers Godot's own shaders and every
+material in the project's files (models, scenes, materials); the ones the
+game builds in its code aren't covered, and those are what the 9 December
+warm-ups are for. The first good run baked 68 shader groups in seven
+minutes (12 December, 00:59).
+
+- **The Linux build is unchanged** (`tools/build_ios.sh` turns the baker off
+  headless) and the Mac job can't fail the run: if no Mac is free (one wait
+  was given up after fifteen minutes on 11 December) or the bake fails, the
+  Linux build stays. A bake older than `main` never goes on the release.
+- **Godot 4.7.2's baker is unreliable here**: twice of four runs it stopped
+  dead at `characters/clips/shared.glb` with nothing moving, and once it
+  crashed closing down after a complete export. The export is watched (a
+  line every two minutes; stopped and tried again after eight minutes with
+  nothing new, three tries) and judged by the pack it made, not by how Godot
+  exited.
+- The Mac reuses the Linux builds' imported pictures (GitHub's cache serves
+  them to a Mac): a first import from scratch there took over an hour and
+  was stopped.
+
 ## Gary's speed log of 9 December (00:11): the Shardlands' long wait, Bram's duel, the attic
 
 From his iPhone (16 Pro Max, the 8 December 20:43 build, its first launch):
