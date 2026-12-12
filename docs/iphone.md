@@ -10,10 +10,10 @@ Developer Mode on, and a cable between them. No paid developer account.
 This link always gives the newest build. It is rebuilt by itself every time
 the game's `main` branch changes (it takes a few minutes). The page
 https://github.com/fg29cw8knf-wq/covenant-war/releases/tag/iphone says when
-it was built. About ten minutes after that, when GitHub has a Mac free, it's
-replaced by the same build with the phone's shaders baked in (the title then
-ends "shaders baked in"): either works, the baked one loads its pictures
-faster the first time.
+it was built. Usually fifteen to thirty minutes after that, when GitHub has
+a Mac free, it's replaced by the same build with the phone's shaders baked
+in (the title then ends "shaders baked in"): either works, the baked one has
+less to get ready the first time it's opened.
 
 Safari puts it in **Downloads** and usually unzips it into a folder called
 **CovenantWar**. If you see `CovenantWar-iOS.zip` instead, double-click it.
