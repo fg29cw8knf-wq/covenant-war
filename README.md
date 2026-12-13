@@ -18,6 +18,39 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's photo of 13 December (13:02): the game opened on a frozen picture
+
+From his Mac (the 12 December 02:12 build): New Game came up on the
+Shardlands seemingly upside down (crystals hanging from a strip of snow at
+the top, black below), Morrowen's first line under it, "and doesn't go off
+that screen". It wasn't upside down: it was the camera under the snow,
+looking up at the underside of the ground and the buried ends of the
+crystals, and the picture was frozen. Since 9 December the memory is made
+under the title (`WhiteSky.prepare`), and two things in that went wrong:
+
+- **Its picture was never drawn again after New Game.** Hiding the memory
+  makes its picture's `SubViewportContainer` stop its view drawing; the way
+  the view was drawing was read after that, so `release()` put back "not
+  drawn". The game ran on underneath (the walk, the line, the taps all
+  worked) behind the warm-up's last frame. It's read before hiding now.
+- **The warm-up drew from under the snow.** The memory's `_process` ran its
+  camera through the warm-up with no place set yet, so it sat at the
+  world's middle, under the ground. It's held on the opening's wide shot
+  now, with Bram where he starts.
+- And **the waiting duel was drawn all through the walk**: showing the
+  memory again turned the duel field's view on (it's a container too), a
+  second 3D picture every frame under the walk in and the crater. It's off
+  again until the cut, as before 9 December.
+
+The iPhone app had the same fault (same code). `white_sky_test ... ahead`
+and `first_launch_test` now fail if a memory let go isn't drawn, if the
+waiting duel is, or if the camera is under the snow (checked: all three
+fail on the 12 December code). Drawn in Forward+ here, the made-ahead
+opening comes down from the wide shot behind Bram as it should.
+`tests/opening_live_probe.tscn` plays the real start (the notice, the
+movie skipped, New Game on the title) with real key presses and prints the
+memory's state every half second.
+
 ## Gary's yes of 11 December (16:59): the iPhone app's shaders baked in
 
 The iPhone build now has two jobs (`.github/workflows/iphone.yml`): the

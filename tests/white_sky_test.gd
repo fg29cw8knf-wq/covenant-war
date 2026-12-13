@@ -260,6 +260,17 @@ func _run() -> void:
 			if not m.made or not m.held or m.visible:
 				print("white_sky_test: FAIL: made ahead, it wasn't left made, held and hidden")
 			m.release()
+			# (13 December, Gary, from his Mac: the snow came up frozen on the
+			# warm-up's last picture, from under the snow, and stayed there:
+			# let go, the memory's picture must be drawn again, and the
+			# waiting duel's not, until the cut)
+			if m._vp.render_target_update_mode == SubViewport.UPDATE_DISABLED:
+				print("white_sky_test: FAIL: let go, the memory's picture isn't drawn (frozen on the warm-up's last frame)")
+			if is_instance_valid(m._prep) and m._prep.field != null and m._prep.field.vp.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+				print("white_sky_test: FAIL: let go, the waiting duel's picture is drawn under the walk")
+			var cam_y := m._cam.global_position.y - m.height(m._cam.global_position.x, m._cam.global_position.z)
+			if cam_y < 1.0:
+				print("white_sky_test: FAIL: let go, the camera is %.1f m off the snow (the warm-up drew from under it)" % cam_y)
 		await m.play()
 	await _still("end")
 	var ok := _phase == "done" and (_skip or (_filmed and _called))

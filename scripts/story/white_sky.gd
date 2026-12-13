@@ -457,18 +457,35 @@ func prepare() -> void:
 	if held or made:
 		return
 	held = true
+	# (13 December, Gary, from his Mac: the game opened on the Shardlands
+	# upside down, crystals hanging from the top, Morrowen's line up and
+	# "doesn't go off that screen". It wasn't upside down: it was the last
+	# picture drawn here, from under the snow, frozen. Hiding the memory
+	# makes its picture's container (a SubViewportContainer) stop its view
+	# drawing, and the way it was drawing was read after that, so release()
+	# put back "not drawn" and nothing was drawn again. It's read first now.)
+	_vp_mode = _vp.render_target_update_mode
+	if _vp_mode == SubViewport.UPDATE_DISABLED:
+		_vp_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	visible = false
 	if _skip_btn != null:
 		(_skip_btn.get_parent() as CanvasLayer).visible = false
 	# (its world is still and hidden under the title: this runs on its own
 	# while it warms, then stops until it's let go)
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	# the opening's first picture: the wide shot over him
+	# the opening's first picture: the wide shot over him, and him where he
+	# starts (13 December: _process ran the camera all through the warm-up and
+	# put it at the world's middle, under the snow, as _cam_pos was nothing
+	# yet; that was the picture Gary saw frozen. It's held on the wide shot
+	# now, as _open has it.)
 	var from := Vector3(WALK_FROM.x, height(WALK_FROM.x, WALK_FROM.z), WALK_FROM.z)
-	_cam.global_position = from + OPEN_FROM
-	_cam.look_at(from + OPEN_LOOK, Vector3.UP)
+	_bram.position = from
+	_face(_bram, Vector3.FORWARD)
+	_cam_mode = "fixed"
+	_cam_pos = from + OPEN_FROM
+	_cam_look = from + OPEN_LOOK
 	_cam.fov = OPEN_LENS
-	_vp_mode = _vp.render_target_update_mode
+	_apply_cam()
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var all := Gfx.draw_all(_set)
 	_warmed = true
@@ -546,7 +563,13 @@ func release() -> void:
 	visible = true
 	if _skip_btn != null:
 		(_skip_btn.get_parent() as CanvasLayer).visible = true
+	# (shown, every SubViewportContainer in it turns its view on: the
+	# memory's own as it was before it was hidden, and the waiting duel's
+	# off again, as _prepare_duel left it, not drawn until the cut. 13
+	# December: on, it was a second 3D picture drawn under the walk.)
 	_vp.render_target_update_mode = _vp_mode
+	if is_instance_valid(_prep) and _prep.field != null and _prep.field.vp != null and not _screen_live:
+		_prep.field.vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	# (nothing pressed under the title counts here)
 	_tapped = false
 	_held = false

@@ -80,6 +80,13 @@ class Watcher:
 		if not live.is_empty():
 			_note("the snow")
 			_made_ahead = (live[0] as WhiteSky).made
+			# (13 December, Gary, from his Mac: it came up frozen on the
+			# warm-up's last picture: its view left not drawn)
+			var ws := live[0] as WhiteSky
+			if ws._vp.render_target_update_mode == SubViewport.UPDATE_DISABLED:
+				problems.append("the snow's picture isn't drawn: frozen on the warm-up's last frame (13 December)")
+			if is_instance_valid(ws._prep) and ws._prep.field != null and ws._prep.field.vp.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+				problems.append("the waiting duel's picture is drawn under the walk")
 			_finish()
 		if _t > 240.0:
 			problems.append("nothing more after %s" % [seen])
