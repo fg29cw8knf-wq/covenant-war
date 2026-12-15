@@ -452,6 +452,13 @@ var held := false
 var made := false        # prepare() has finished
 var _warmed := false     # the Sigils' and the ice's warm-ups done (by prepare)
 var _vp_mode := SubViewport.UPDATE_WHEN_VISIBLE
+## The made-ahead picture is drawn this many frames at the least (its shaders
+## and pipelines asked for), and on until the Sigils' warm-up pit is gone, up
+## to the most; then not again until it's let go (15 December).
+const AHEAD_FRAMES := 4
+const AHEAD_FRAMES_MOST := 30
+## Frames the made-ahead picture was drawn (the tests read it).
+var ahead_drawn := 0
 
 func prepare() -> void:
 	if held or made:
@@ -492,6 +499,25 @@ func prepare() -> void:
 	if warm_sigils:
 		_warm_sigils()
 	_warm_ice_sounds()
+	# (15 December, Gary, from his Mac, the 14 December build: "it ran real
+	# slow once it started", and the next day "it just froze before loading
+	# new game". This picture was drawn every frame of the making, all of the
+	# Shardlands at once with nothing left out, through the whole of the
+	# duel's building under it too (up to DUEL_WARM_MAX s): two whole 3D
+	# pictures a frame under the title, which on a launch after the first is
+	# live, not behind a bar. Until 13 December its camera sat under the
+	# snow and drew next to nothing; on the wide shot, as it should be, it
+	# drew everything. Its shaders are asked for on the first frame or two,
+	# and the Sigils' pit is gone in eleven: it's drawn for those and no
+	# more, then the duel is made with the machine to itself.)
+	var drawn := 0
+	while drawn < AHEAD_FRAMES or (_set.get_node_or_null("Warm") != null and drawn < AHEAD_FRAMES_MOST):
+		if not is_inside_tree():
+			return
+		await get_tree().process_frame
+		drawn += 1
+	ahead_drawn = drawn
+	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if prep_early:
 		_prepare_duel()
 		var el := 0.0
@@ -499,11 +525,8 @@ func prepare() -> void:
 			await get_tree().process_frame
 			el += get_process_delta_time()
 		await _warm_duellists()
-	# (the Sigils' pit is gone in eight frames; a few more for the last of it)
-	for i in 10:
-		if not is_inside_tree():
-			return
-		await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	Gfx.draw_all_end(all)
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	process_mode = Node.PROCESS_MODE_DISABLED

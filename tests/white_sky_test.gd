@@ -256,7 +256,30 @@ func _run() -> void:
 	else:
 		if _ahead:
 			# (9 December: made ahead, as under the title screen, then let go)
+			# (15 December, Gary, from his Mac: slow once started, then frozen
+			# before New Game. The made-ahead picture was drawn every frame of
+			# the making, the waiting duel's under it too: counted here, the
+			# frames each was drawn, and those both were)
+			var drew := [0, 0, 0]   # the memory's, both at once, every frame of the making
+			var count := func() -> void:
+				drew[2] += 1
+				if not m.held or m._vp == null:
+					return
+				var mem_on := m._vp.render_target_update_mode != SubViewport.UPDATE_DISABLED
+				var duel_on := is_instance_valid(m._prep) and m._prep.field != null and m._prep.field.vp != null \
+						and m._prep.field.vp.render_target_update_mode != SubViewport.UPDATE_DISABLED
+				if mem_on:
+					drew[0] += 1
+					if duel_on:
+						drew[1] += 1
+			get_tree().process_frame.connect(count)
 			await m.prepare()
+			get_tree().process_frame.disconnect(count)
+			print("white_sky_test: made ahead in %d frames; its picture drawn in %d, the duel's with it in %d" % [drew[2], drew[0], drew[1]])
+			if drew[0] > WhiteSky.AHEAD_FRAMES_MOST + 2:
+				print("white_sky_test: FAIL: made ahead, its picture was drawn %d frames (all of the making), not just while it was built" % drew[0])
+			if drew[1] > 0:
+				print("white_sky_test: FAIL: made ahead, the memory and the waiting duel were drawn together %d frames" % drew[1])
 			if not m.made or not m.held or m.visible:
 				print("white_sky_test: FAIL: made ahead, it wasn't left made, held and hidden")
 			m.release()

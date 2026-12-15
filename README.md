@@ -18,6 +18,39 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's Mac, 14 and 15 December: "so slow it wont even start the game"
+
+The 14 December build on his Mac: the first day "it ran real slow once it
+started", the next "it just froze before loading new game". The 13 December
+fix put the made-ahead White Sky's warm-up camera where it belongs, on the
+opening's wide shot, and that made the warm-up draw all of the Shardlands
+(nothing left out, `Gfx.draw_all`) every frame of the making. It had always
+been drawn every frame of it, but from under the snow, where it drew next to
+nothing. The making also covers the waiting duel's build (up to
+`DUEL_WARM_MAX`, ten seconds), so for all of that time there were two whole 3D
+pictures a frame, as well as the title. On the first launch of a build that's
+behind the "Getting the game ready" bar; on every launch after, it's under the
+live title screen, where New Game waits on it.
+
+- **The made-ahead picture is drawn only while it's being built**: four frames
+  at the least (its shaders and pipelines asked for), and on until the Sigils'
+  warm-up pit is gone (eleven frames; `AHEAD_FRAMES_MOST` 30), then not again
+  until New Game lets it go. The waiting duel is made after that, with the
+  machine to itself, and the memory and the duel are never drawn together.
+  Measured in `white_sky_test ... ahead`: the 14 December code drew the memory
+  in 115 frames of the making and both pictures together in 105; now 12 and 0.
+  The test fails on more than `AHEAD_FRAMES_MOST` + 2, or on any frame of both.
+- Nothing else changed: the whole Night of the White Sky plays through as
+  before (the same lines, moves and checks, two frames later), and both
+  start-ups pass (`first_launch_test`, and `-- again`).
+- `tests/start_census_probe.tscn` plays the real start (the title, the making
+  under it, New Game, the walk with keys) and prints every half second each
+  3D picture being drawn, its size and how it's drawn and, run with a
+  renderer, what it drew (objects, primitives, draw calls, shadows), the real
+  frame times, and anything still drawn whole (`draw_all`'s margin left on).
+  Headless, its "whole=0" after the making and "never both" check that
+  nothing is left behind.
+
 ## Gary's photo of 13 December (13:02): the game opened on a frozen picture
 
 From his Mac (the 12 December 02:12 build): New Game came up on the
