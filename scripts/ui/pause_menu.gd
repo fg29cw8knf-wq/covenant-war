@@ -125,6 +125,12 @@ func _set_paused(on: bool) -> void:
 	var t := get_tree()
 	if t != null:
 		t.paused = on
+		# (16 December: a film's layer is drawn over this menu and a line
+		# waiting on it takes every press; it's put away while the menu's
+		# up, CineOverlay.menu_up)
+		for o in t.get_nodes_in_group("cine_overlay"):
+			if is_instance_valid(o) and o.has_method("menu_up"):
+				o.call("menu_up", on)
 
 
 func _exit_tree() -> void:

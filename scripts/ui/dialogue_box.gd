@@ -136,6 +136,21 @@ static func mark_instructions(text: String) -> String:
 	return _instruction.sub(text, "[color=#%s][i]$0[/i][/color]" % UITheme.GOLD.to_html(false), true)
 
 
+## Is a line said aloud? Not a word in brackets ("(He gives you a knowing
+## smile.)"), and not a thought: a whole line in italics, as the hero's own
+## thoughts at the attic's glass are written (16 December, Gary: "player's
+## mouth is trying to move when he looks in the mirror ... also he's thinking
+## then so his mouth shouldn't be moving"). Nobody's mouth or hands move for
+## either (World.run_steps, _on_spoken; Cine.say).
+static func is_said(text: String) -> bool:
+	var t := text.strip_edges()
+	if t.begins_with("[center]") and t.ends_with("[/center]"):
+		t = t.substr(8, t.length() - 17).strip_edges()
+	if t.begins_with("("):
+		return false
+	return not (t.begins_with("[i]") and t.ends_with("[/i]") and t.count("[i]") == 1)
+
+
 ## Show a line and wait for the player to tap through it. `hold` > 0 (a
 ## recording of it playing, VoiceLines) moves it on by itself after that
 ## long; a tap still does.
@@ -170,10 +185,16 @@ func say(speaker: String, portrait: Texture2D, text: String, hold := -1.0) -> vo
 	tw.finished.connect(func() -> void:
 		_typing = false
 		_hint.visible = true)
-	# (a word in brackets isn't said: "(He gives you a knowing smile.)")
-	var said := speaker != "" and not text.strip_edges().begins_with("(")
+	# (a word in brackets isn't said: "(He gives you a knowing smile.)"; nor
+	# is a thought, a whole line in italics: is_said)
+	var said := speaker != "" and is_said(text)
 	if said:
-		spoken.emit(speaker, maxf(dur, 0.6))
+		# (16 December, Gary: "Bram talking his mouth starts moving but then
+		# stops for the rest of what he's saying": a line with its recording
+		# playing told the mouth to move for as long as the words took to come
+		# up, a third of the recording's length. For the recording's own
+		# length now: World._on_spoken follows the voice till it's over.)
+		spoken.emit(speaker, maxf(hold, 0.6) if hold > 0.0 else maxf(dur, 0.6))
 	await _advance
 	tw.kill()
 	_waiting = false

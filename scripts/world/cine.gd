@@ -77,9 +77,10 @@ static func caption(w: World, text: String, sub := "", secs := 2.6, timed := fal
 static func say(w: World, who: String, text: String, hold := -1.0, timed := false, vo := "") -> void:
 	var f = fig(w, who) if who != "" else null
 	if f is Figure3D:
-		(f as Figure3D).talking = true
-		# (their mouth too, for about as long as the words take to say)
-		if not text.strip_edges().begins_with("("):
+		# (their mouth too, for about as long as the words take to say; not
+		# for a thought or a word in brackets, DialogueBox.is_said)
+		if DialogueBox.is_said(text):
+			(f as Figure3D).talking = true
 			(f as Figure3D).talk_mouth(true, clampf(text.length() / 15.0, 0.7, 6.0))
 	var nm := ""
 	if who != "":
@@ -94,7 +95,7 @@ static func say(w: World, who: String, text: String, hold := -1.0, timed := fals
 			timed = true
 			voiced = true
 			# (the mouth by the recording itself: wider on the louder words)
-			if f is Figure3D and not VoiceLines.now.is_empty():
+			if f is Figure3D and not VoiceLines.now.is_empty() and DialogueBox.is_said(text):
 				(f as Figure3D).talk_mouth(true, secs, VoiceLines.now)
 	await overlay(w).say(nm, w._fmt(text), hold, timed)
 	if voiced:

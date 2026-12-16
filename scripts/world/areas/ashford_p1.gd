@@ -1019,6 +1019,21 @@ class Use:
 ## that takes none is called for the stairs alone (as before 2 November).
 ## How soon the same stray zone speaks again once they've left it (s).
 const STRAY_AGAIN := 3.0
+## A room's camera looks at whoever walks it a metre up from their feet: their
+## middle, which is right from across a room. (16 December, Gary: "When player
+## is standing at window you can't see his head". Since 2 December the attic's
+## walk is handed over at the window, by the west gable, where the camera
+## that comes along behind him has no room to: it stands in the corner a
+## metre from him, at head height, looking down at his belt, and everything
+## above his chest was off the top of the picture until he'd walked a metre
+## and a half away.) Near the camera it looks higher now, at their shoulders
+## (NEAR_LOOK_UP m from their feet within NEAR_LOOK_FROM m of the lens, easing
+## back to the room's own by NEAR_LOOK_TO), so their head is always in the
+## picture. `near_look` false: as it was (the tests' before).
+static var near_look := true
+const NEAR_LOOK_UP := 1.5
+const NEAR_LOOK_FROM := 1.1
+const NEAR_LOOK_TO := 2.6
 
 static func walk_room(w: World, room: Dictionary, cam_at: Vector3, done: Callable, follower := "", stray := Callable()) -> void:
 	var root: Node3D = room.root
@@ -1154,7 +1169,13 @@ static func walk_room(w: World, room: Dictionary, cam_at: Vector3, done: Callabl
 			in_zone = here
 		# the camera stays up in its corner and turns to keep them in view
 		# (or, with "cam_follow", comes along behind them: the tunnel)
-		look = look.lerp(np + look_off, minf(1.0, dt * 4.0))
+		# (16 December, Gary: "When player is standing at window you can't see
+		# his head": near_look)
+		var off := look_off
+		if near_look:
+			var away := Vector2(w.cam.global_position.x - np.x, w.cam.global_position.z - np.z).length()
+			off.y = lerpf(maxf(look_off.y, NEAR_LOOK_UP), look_off.y, smoothstep(NEAR_LOOK_FROM, NEAR_LOOK_TO, away))
+		look = look.lerp(np + off, minf(1.0, dt * 4.0))
 		var cam_want: Vector3 = (room.cam_follow as Callable).call(np) if room.has("cam_follow") else cam_at
 		w.cam.global_position = w.cam.global_position.lerp(cam_want, minf(1.0, dt * 3.0))
 		w.cam.look_at(look, Vector3.UP)
@@ -2281,7 +2302,6 @@ const WIN_LENS := 44.0
 const WIN_PACE := 1.05
 static var to_window := true
 static var at_window := 0
-
 static func _to_the_window(w: World, a: Dictionary, root: Node3D) -> void:
 	var spot := root.to_global(WIN_SPOT)
 	spot.y = (a.bed_side as Vector3).y
@@ -5009,6 +5029,27 @@ static func _tam_lets_letter_go(w: World, f: Figure3D, l: Node3D) -> void:
 ## How far apart Tam and the player stand when the letter changes hands
 ## (m, between their middles): held out, it's within the other's reach.
 const LETTER_GAP := 0.82
+## (16 December, Gary: "Player takes letter off tam but there's nothing in
+## their hands", and "After you read letter there's ... opening your hands
+## but hands are a bit deformed". The letter was there: a folded note 14 cm
+## across and 6 mm thick, held square to the player's own face, and the
+## scene is seen from the side, so the camera had only its edge, a hair of a
+## line between two stiff flat hands held up at nothing
+## (tests/tam_letter_peek.tscn: 0.05 of its face to the camera). Now, taken,
+## it's opened out (LETTER_OPEN times its folded size) and held turned
+## LETTER_TURN towards whichever side the camera is on, its seal to it, the
+## way anyone tilts a page to the light; the hands go with it, their
+## fingers eased (LETTER_FLAT, LETTER_CURL: flat out they stood stiff as a
+## glove's). Folded small again as it goes back to Tam.
+## `letter_shown` false: as it was (the tests' before); `letter_shows`: the
+## tests'.)
+static var letter_shown := true
+static var letter_shows := 0
+const LETTER_OPEN := 1.5
+const LETTER_TURN := 0.75
+const LETTER_TILT := -0.35
+const LETTER_FLAT := 0.3
+const LETTER_CURL := 0.9
 
 
 ## "Read Tam's letter. (Tap it.)": the player takes it and it's held up to
@@ -5046,10 +5087,24 @@ static func tam_letter_read(w: World) -> void:
 			l.get_parent().remove_child(l)
 		me.carry(l, Vector3(0.0, 1.22, 0.3))
 		l.rotation = Vector3(-0.5, 0.0, 0.0)
-		# (their hands flat to its sides, fingers up: 2 November, the letter
-		# went through them while they talked)
-		me.palm("left", Vector3.RIGHT * -1.0, 0.3, 1.0, true, Vector3(0.0, 0.85, -0.5))
-		me.palm("right", Vector3.RIGHT, 0.3, 1.0, true, Vector3(0.0, 0.85, -0.5))
+		if letter_shown:
+			# (which side of them the camera is: their own frame, x to their left)
+			var cam_own := me.to_own(w.cam.global_position)
+			var side := -1.0 if cam_own.x < 0.0 else 1.0
+			var turn := Basis(Vector3.UP, side * LETTER_TURN)
+			l.rotation = Vector3(LETTER_TILT, side * LETTER_TURN, 0.0)
+			l.scale = Vector3.ONE
+			w.create_tween().tween_property(l, "scale", Vector3.ONE * LETTER_OPEN, 0.3).set_trans(Tween.TRANS_SINE)
+			letter_shows += 1
+			me.palm("left", turn * (Vector3.RIGHT * -1.0), 0.3, LETTER_FLAT, true, turn * Vector3(0.0, 0.85, -0.5))
+			me.palm("right", turn * Vector3.RIGHT, 0.3, LETTER_FLAT, true, turn * Vector3(0.0, 0.85, -0.5))
+			me.curl("left", LETTER_CURL, 0.3)
+			me.curl("right", LETTER_CURL, 0.3)
+		else:
+			# (their hands flat to its sides, fingers up: 2 November, the letter
+			# went through them while they talked)
+			me.palm("left", Vector3.RIGHT * -1.0, 0.3, 1.0, true, Vector3(0.0, 0.85, -0.5))
+			me.palm("right", Vector3.RIGHT, 0.3, 1.0, true, Vector3(0.0, 0.85, -0.5))
 		me.reach(l.get_node("L"), l.get_node("R"), 0.3)
 		to.queue_free()
 	Cine.look(w, "player", tp)
@@ -5079,6 +5134,11 @@ static func letter_back(w: World) -> void:
 		Cine.look(w, "player", tp)
 		var out := w.create_tween()
 		out.tween_property(l, "position", Vector3(0.0, 1.16, 0.4), 0.45).set_trans(Tween.TRANS_SINE)
+		if letter_shown:
+			# (folded small again and square to Tam as it's held out to him)
+			var fold := w.create_tween().set_parallel(true)
+			fold.tween_property(l, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_SINE)
+			fold.tween_property(l, "rotation", Vector3(-0.5, 0.0, 0.0), 0.4).set_trans(Tween.TRANS_SINE)
 		# his hands to its sides, his left to the side on their right
 		tam.palm("left", Vector3.RIGHT * -1.0, 0.35, 1.0, true, Vector3.UP)
 		tam.palm("right", Vector3.RIGHT, 0.35, 1.0, true, Vector3.UP)
@@ -5088,6 +5148,8 @@ static func letter_back(w: World) -> void:
 		me.let_go(0.35)
 		me.palm("left", Vector3.ZERO, 0.3)
 		me.palm("right", Vector3.ZERO, 0.3)
+		me.curl("left", 0.0, 0.3)
+		me.curl("right", 0.0, 0.3)
 	_tam_holds_letter(w, tam, l)
 	await Cine.wait(w, 0.45)
 

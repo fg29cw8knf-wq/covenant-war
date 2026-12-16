@@ -90,6 +90,15 @@ var _line_was := false
 var _ask_hold := 0.0
 var _missed := false          # the tap off the mark has been tried for this move
 var _miss_failed: Array = []
+## (16 December, Gary: "Click the hound doesn't disappear off screen")
+## "quick": each move made the frame after its instruction begins to come up,
+## as a player does who's made it before; and for every run, the instruction
+## must be gone a little after each move ("hint_old": the two tweens of
+## before, WhiteSky.hint_one_tween false, which "quick" must fail).
+var _quick := false
+var _hint_check := -1.0
+var _hint_left: Array = []
+var _quick_frames := 0
 ## (14 November, the second pass)
 var _hurry := false
 var _listen := false
@@ -149,6 +158,8 @@ func _ready() -> void:
 	_duel_only = args.has("duel") or _page_only
 	_ahead = args.has("ahead")
 	_serpent = args.has("serpent")
+	_quick = args.has("quick")
+	WhiteSky.hint_one_tween = not args.has("hint_old")
 	_hurry = args.has("hurry")
 	_listen = args.has("listen")
 	_nofigure = args.has("nofigure")
@@ -323,6 +334,11 @@ func _run() -> void:
 		if not _miss_failed.is_empty():
 			print("white_sky_test: FAIL: a tap away from it made the move: %s" % [_miss_failed])
 			ok = false
+		if not _hint_left.is_empty():
+			print("white_sky_test: FAIL: the instruction was still on the screen after the move: %s" % [_hint_left])
+			ok = false
+		elif _quick:
+			print("white_sky_test: every move made as its instruction came up, and the instruction gone after each")
 		if not _duel_only and not _asked.is_empty():
 			print("white_sky_test: the first card was played %.0f s in (%.1f min)" % [float(_asked[0][2]), float(_asked[0][2]) / 60.0])
 		# (12 November) a sound at each of the three moves, and the Totems' voices
@@ -433,6 +449,13 @@ func _process(delta: float) -> void:
 		_max = 0.0
 		await _still("max")
 		print("white_sky_test: stopped at %.1f s (max)" % _t)
+		# (16 December: "quick" with "max": the first two moves alone)
+		if _quick:
+			if not _hint_left.is_empty():
+				print("white_sky_test: FAIL: the instruction was still on the screen after the move: %s" % [_hint_left])
+				get_tree().quit(1)
+				return
+			print("white_sky_test: %d moves made as their instructions came up, and the instruction gone after each" % _asked.size())
 		print("white_sky_test: the walk hint and a line up together %.1f s, overlapping %.1f s" % [_hint_with_line, _hint_under_line])
 		# (2 December: a short run for the walk in alone says how near the hooded figure he got)
 		print("white_sky_test: walked at the hooded figure %s: the nearest he got %.2f m while it stood (it goes at %.1f; it went for him coming near %s; his slowest walking at it %.2f m/s); glimpsed %s; %.1f m from the crater" % [
@@ -601,6 +624,15 @@ func _process(delta: float) -> void:
 			_still_later("ask_" + ask, 1.4)
 		if m._hint.modulate.a > 0.9:
 			_ask_hold += delta
+		# ("quick": the move made the frame after its instruction begins to
+		# come up, with no stray tap first)
+		if _quick and m.hint_shown and float(_asked[-1][2]) < 0.0:
+			_quick_frames += 1
+			if _quick_frames >= 2:
+				_missed = true
+				_ask_hold = 2.1
+		else:
+			_quick_frames = 0
 		if _ask_hold > 0.6 and not _missed:
 			_missed = true
 			m._tap_at = Vector2(6, 6)
@@ -608,6 +640,7 @@ func _process(delta: float) -> void:
 		if _ask_hold > 2.0:
 			_asked[-1][2] = _t
 			_ask_hold = 0.0
+			_hint_check = _t + 2.5
 			# ("serpent": the other of the first move's two cards, by a tap on it)
 			var other: Control = null
 			if ask == "call" and _serpent:
@@ -623,6 +656,12 @@ func _process(delta: float) -> void:
 		# (no longer asking, and the test didn't make the move: the stray tap did)
 		_miss_failed.append(_asked[-1][0])
 		_asked[-1][2] = _t
+	# (16 December) the instruction gone a little after the move was made
+	# (unless the next one's is up by then)
+	if _hint_check > 0.0 and _t >= _hint_check:
+		_hint_check = -1.0
+		if not m.hint_shown and m._hint.modulate.a > 0.01 and not _asked.is_empty():
+			_hint_left.append("%s (%.2f)" % [String(_asked[-1][0]), m._hint.modulate.a])
 	if is_instance_valid(m._screen) and m._screen.game != null and not _filmed:
 		_filmed = true
 		m._screen.game.logged.connect(func(t: String, who: int) -> void:

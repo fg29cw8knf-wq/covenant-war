@@ -120,7 +120,17 @@ const LESSON := {
 			{"say": "That's a card up close: its cost, what it is, what its moves do. Look at any card like that before you play it.", "focus": "detail"},
 			{"say": "(Tap the glowing space to call Brookfin into the Circle.)", "who": "", "do": "slot:1"},
 			{"say": "That cost one Essence. You get one more every turn, and it fills fresh each time. No sense hoarding it.", "focus": "essence"},
-			{"say": "Nobody attacks on the first turn. A Totem that's just been called needs a moment to find its feet."},
+			# (16 December, Gary: "Bram says no one attacks on first turn but it
+			# says cinderpub does so needs to make a note no one attacked unless
+			# they have an advantage that lets them". It was "Nobody attacks on
+			# the first turn. A Totem that's just been called needs a moment to
+			# find its feet.", flat against the duel's own rule on the banner
+			# before it, "Corin's Cinderpup always attacks the moment it can"
+			# (SHOWBOAT, reworded too). The two rules apart now, and his
+			# "unless": the words are the story critic's of the same day, 11,
+			# plainer than the first try, which named Swift hours before any
+			# Swift card is seen.)
+			{"say": "Nobody attacks on a duel's first turn. After that, a Totem waits one turn from when it's called before it can strike, unless its card says it needn't."},
 			{"say": "(Tap End Turn.)", "who": "", "do": "end"},
 		],
 		[
@@ -171,7 +181,12 @@ const CORIN_BARK_ON := {
 ## and played by the rules engine (DuelGame story_rules "showboat").
 ## (3 December, the critic's third review, 8: "Lantern rules", ten Life each, so
 ## the first win reads as the village's short festival game, not a handicap)
-const SHOWBOAT := ["Showboat", "Lantern rules: ten Life each. Corin's Cinderpup always attacks the moment it can, whatever's in its way."]
+## (16 December: it was "Corin's Cinderpup always attacks the moment it can,
+## whatever's in its way.", read as "on its first turn" beside Bram's "Nobody
+## attacks on the first turn". It attacks every turn from the one after it's
+## called, as any Totem may; the rule is that it must. The story critic's
+## words, 10: literal, and no card named that the player hasn't seen yet.)
+const SHOWBOAT := ["Showboat", "Lantern rules: ten Life each. Corin plays to the crowd: on any turn his Totem is able to attack, it must."]
 
 
 ## Who's in Ashford, where they stand and who answers (Master Script v7).

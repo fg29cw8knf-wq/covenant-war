@@ -18,6 +18,125 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's fifteen notes of 16 December (10:28)
+
+From a play-through on the Mac (the 16 December 02:17 build, shaders baked
+in). Nine were faults and are mended, each with a test that fails on the old
+code; one couldn't be looked at (the freezes: his Mac's speed log couldn't be
+read, below); five were asked of the story critic, whose review is
+`docs/critic/reviews/2026-12-16.md` (35 numbered suggestions: none built
+until he says yes, except the wording of his own first-turn note).
+
+- **"When Bram picks up baby his hand is deformed in a weird way."** The
+  hands' places under the child were measured for the first bundle, half a
+  metre long and as thick at its ends as its middle. Since 30 November the
+  child is his closed bundle, 42 cm long and egg-shaped. His wrists were past
+  its ends and his hands slanted down under them at nothing, the knuckles 5
+  cm and the fingertips 10 cm clear of the wool; from the side, where the
+  lift is seen from, the bundle rode on his forearm and the hand hung from
+  the wrist under it. Now (`WhiteSky.fit_hands`, `PALM_AT_FIT`, `HOLD_AT_FIT`,
+  `LIFT_PALM_FIT`, `HOLD_PALM_FIT`, `LIFT_FINGERS_FIT`, `HOLD_FINGERS_FIT`,
+  `HOLD_NEARER`, `HOLD_CURL`): on the snow the palms go under its ends, less
+  steeply; as it comes up they slide in under its belly, palms flat up, and
+  his fingers bend up round the front of it (`Figure3D.curl`), which is how
+  it's held as he stands. A palm tilted in towards the bundle can't have
+  level fingers pointing in under it (the fingers lie in the palm's plane):
+  that was the droop. `tests/lift_peek.tscn -- <dir> [close] [numbers] [old]`
+  plays the pick-up from the memory's own cameras or close on his hands, or
+  prints where each wrist, knuckle and fingertip is in the bundle's frame
+  (headless; `old` the before). `held_child_probe carry arms` still passes
+  (nothing of the child in him, his arms never in the bundle).
+- **"Click the hound doesn't disappear off screen."** The instruction line
+  ("(Click the hound, or press E, to strike it.)") came up over half a second
+  and went out over 0.4 s, each on a tween of its own. Clicked within a
+  tenth of a second of the words starting to come up (anyone who's made the
+  move before clicks as the ring closes), the fade out finished first and
+  the fade in finished after it, leaving the words up for good; clicked in
+  the first frame, it wasn't told to go at all. One tween now
+  (`WhiteSky._hint_tw`, `hint_one_tween`, `hint_shown`). `white_sky_test ...
+  duel quick max=27` at `--fixed-fps 60` makes each move as its instruction
+  comes up and fails if it's still there after (`hint_old`: fails, both
+  moves' words left at full).
+- **"Still freezes momentarily at parts."** Not found. The speed log on his
+  Mac says what each catch was during, but the Mac dropped off the bridge
+  three times while it was being read (screen capture refused, then no
+  answer): nothing was read. Next time: the log, or which parts.
+- **"When player is standing at window you can't see his head."** Not the
+  window shot (his head is a quarter of the way across it and under the
+  film's bar on his Mac's shape of screen). It was the room's own camera
+  once the walk is handed to him there: since 2 December that's by the west
+  gable, where the camera that comes along behind him has no room to, and
+  stands a metre from him at head height looking at his belt. The top of his
+  head was 46% of the picture's height above its top edge. A room's camera
+  now looks at the shoulders of whoever is near it (`AshfordP1.near_look`,
+  `NEAR_LOOK_UP`, `NEAR_LOOK_FROM`, `NEAR_LOOK_TO`, in `walk_room`, so the
+  taproom's too), easing back to their middle from across the room: 19% down
+  the picture. `mark_wake_test -- "" shape=2336x1510` measures both (the
+  window shot, and three seconds stood there with the walk his) on any
+  screen shape; `oldwindow` fails.
+- **"player's mouth is trying to move when he looks in the mirror ... he's
+  thinking then so his mouth shouldn't be moving."** His thoughts at the
+  glass have recordings (his own voice, `narrator`), and a line with a
+  recording moved its speaker's mouth. A thought is a whole line in italics:
+  nobody's mouth or hands move for one now (`DialogueBox.is_said`, used by
+  `World.run_steps`, the box's `spoken` and `Cine.say`).
+- **"Bram talking his mouth starts moving but then stops for the rest of
+  what he's saying."** In the dialogue box a line with its recording told the
+  mouth to move for as long as its words take to come up (a second or so),
+  not for the recording (nine seconds of "You left the shutter unlatched
+  again, Sprout..."). The recording's length now (`DialogueBox.say`'s
+  `spoken`). `talk_mouth_test` 6b and 6c (`oldmouth` fails 6b).
+- **"Bram says no one attacks on first turn but it says cinderpub does."**
+  The duel's banner said "Corin's Cinderpup always attacks the moment it
+  can". Bram's line is now "Nobody attacks on a duel's first turn. After
+  that, a Totem waits one turn from when it's called before it can strike,
+  unless its card says it needn't."; the banner, "Lantern rules: ten Life
+  each. Corin plays to the crowd: on any turn his Totem is able to attack, it
+  must." (`Ashford.LESSON`, `SHOWBOAT`; the critic's wording, 10 and 11); and
+  the How to Duel page has the exception (Swift).
+- **"Sometimes when you click on enemy to attack it goes back to chose
+  move."** A Totem's plate takes clicks round its feet; the creature stands
+  up out of it (the Infernal Warg 232 px tall on the stage, its plate 198).
+  A click on its head was the bare board's: nothing, or, a little further
+  out, a change of mind, back to the moves. And a click on an enemy the move
+  can't be aimed at, or on an empty place across the Circle, dropped the
+  move too. Now a click anywhere on a creature is a click on its Totem
+  (`DuelScreen._body_rect` by its own height, `_body_under`, `body_clicks`),
+  one being aimed at before one that isn't; and a click on something that
+  can't be the target says why and keeps the move (`_why_not_target`:
+  Veiled, Rooted, Charmed, Terrified, Enraged, "Nothing stands there. Tap
+  Corin's Life..."). `tests/duel_aim_test.tscn` (real clicks; `old` fails
+  three of its four).
+- **"Player takes letter off tam but there's nothing in their hands"** and
+  **"hands are a bit deformed."** The letter was there: a folded note 14 cm
+  across and 6 mm thick, held square to his own face, and the scene is seen
+  from the side, so the camera had only its edge (0.05 of its face), between
+  two stiff flat hands. Taken, it's opened out and turned towards whichever
+  side the camera is on, its seal to it, the fingers eased
+  (`AshfordP1.letter_shown`, `LETTER_OPEN`, `LETTER_TURN`, `LETTER_TILT`,
+  `LETTER_FLAT`, `LETTER_CURL`); folded small again as it goes back to Tam.
+  `tests/tam_letter_peek.tscn -- <dir> [short] [old]` plays his talk at the
+  mill and measures it (`old` fails).
+- **"I tried opening ledgee after talking with tam and you can't click
+  anything and tams letter messis is still at bottom."** The game's note was
+  up, waiting for its tap, and he did what it said with Esc. The film's
+  layer is drawn over the menu's and a waiting line takes every press; with
+  the game stopped for the menu, nothing was done with them. The layer is
+  put away while the menu is up (`CineOverlay.menu_up`, told by
+  `PauseMenu._set_paused`), and a note of the game's own that was waiting is
+  taken as read. `tests/menu_note_test.tscn` (real clicks on the Ledger tab
+  and Resume; `old` fails all three).
+- **The story critic, from waking to the Lantern being lit**, with his card
+  descriptions, battle explanations and one-Totem decks:
+  `docs/critic/reviews/2026-12-16.md`. Its deck suggestion was measured
+  (`tests/friendly_sim` takes `mine=`, `theirs=`, `d=` and `life=` now, for
+  trying decks before any is written into the game): as it is, Tam's game is
+  won 83% of the time and Nell's 84%; with the critic's Hearth Salamander for
+  the player, a Mossling for Tam and a Pebblit for Nell, 91% and 19% (her
+  water beats his fire); with a Mossling for the player instead, 99% and 73%
+  (80% with Nell on 40 Life). Two Totems a side is right; these cards aren't
+  yet. To be tuned into the band before any of it goes in, if he says yes.
+
 ## Gary's Mac, 16 December (01:08): "the game still keeps freezing and glitching"
 
 His speed logs from the Mac (read there, in `~/Library/Application Support/

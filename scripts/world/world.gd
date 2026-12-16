@@ -902,9 +902,11 @@ func run_steps(steps: Array, npc) -> void:
 			if director.is_valid():
 				director.call(who)
 			var talker = _figure_of(who)
-			if talker is Figure3D:
-				(talker as Figure3D).talking = true
 			var line := _fmt(st.say)
+			# (a thought, or a word in brackets, isn't said: no talking
+			# hands for it, as there's no mouth, DialogueBox.is_said)
+			if talker is Figure3D and DialogueBox.is_said(line):
+				(talker as Figure3D).talking = true
 			if st.has("during"):
 				_during(String(st.during), DialogueBox.reach_secs(line, String(st.get("at", ""))))
 			# a recording of the line (VoiceLines) plays with it and moves it on
@@ -1104,6 +1106,9 @@ func _on_spoken(speaker: String, secs: float) -> void:
 	if f is Figure3D and is_instance_valid(f):
 		# (a line with its recording playing: the mouth by the recording,
 		# VoiceLines.now; it began a moment ago, as the line came up)
+		# (16 December: `secs` is the recording's length for a line with one,
+		# DialogueBox.say; it was the time its words take to come up, and the
+		# mouth shut that soon with most of the line still to be heard)
 		var v := VoiceLines.now
 		var voiced := not v.is_empty() and Time.get_ticks_msec() - int(v.get("t0", 0)) < 1500
 		(f as Figure3D).talk_mouth(secs > 0.0, secs, v if voiced else {})

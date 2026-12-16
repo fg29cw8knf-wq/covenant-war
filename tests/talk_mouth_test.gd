@@ -152,6 +152,81 @@ func _ready() -> void:
 	Cine.overlay(world)._next.emit()
 	VoiceLines.stub.erase(stem)
 	VoiceLines.stub_env.erase(stem)
+	# 6b. (16 December, Gary: "Bram talking his mouth starts moving but then
+	# stops for the rest of what he's saying") the same in the dialogue box,
+	# where Bram's taproom lines are said: a recording three seconds long on a
+	# line whose words are up in a fraction of that. The mouth must still be
+	# moving on a word late in the recording, and shut after it. ("oldmouth":
+	# told only how long the words take to come up, as it was: must fail.)
+	var long_text := "Cold air costs firewood."
+	var long_stem := VoiceLines.line_id(long_text)
+	var long_env: Array = []
+	for i in 180:
+		long_env.append(90 if (i >= 6 and i < 30) or (i >= 120 and i < 165) else 0)
+	VoiceLines.stub[long_stem] = 3.0
+	VoiceLines.stub_env[long_stem] = long_env
+	var box_done := [false]
+	var box_go := func() -> void:
+		var secs := VoiceLines.play(world, fid, long_text)
+		await world.hud.dialogue.say(who, null, long_text, -1.0 if OS.get_cmdline_user_args().has("oldmouth") else secs)
+		box_done[0] = true
+	box_go.call()
+	var late_word := 0.0
+	var typed_at := -1.0
+	var t1 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t1 < 2900:
+		await get_tree().process_frame
+		# (a frame of the game's clock is a thirtieth of a second here,
+		# --fixed-fps 30: the wall's kept to the same, since the recording
+		# is followed by the wall's clock and the line's length by the game's)
+		OS.delay_msec(31)
+		var tt2 := (Time.get_ticks_msec() - t1) / 1000.0
+		if typed_at < 0.0 and not world.hud.dialogue._typing:
+			typed_at = tt2
+		if tt2 > 2.15 and tt2 < 2.65:
+			late_word = maxf(late_word, fig.jaw_now())
+	print("talk_mouth_test: a voiced line in the box: its words up at %.2f s, the recording 3 s; the mouth open %.2f on a word 2.2 s in" % [typed_at, late_word])
+	_expect(typed_at >= 0.0 and typed_at < 1.5, "the words took as long as the recording to come up: this isn't testing the late word (%.2f s)" % typed_at)
+	_expect(late_word > 0.5, "the mouth had stopped by a word late in the recording (%.2f open at 2.2 s, the words up at %.2f s)" % [late_word, typed_at])
+	world.hud.dialogue._advance.emit()
+	world.hud.dialogue._advance.emit()
+	VoiceLines.stop(world)
+	VoiceLines.stub.erase(long_stem)
+	VoiceLines.stub_env.erase(long_stem)
+	for k in 20:
+		await get_tree().process_frame
+	_expect(fig.jaw_now() <= 0.01, "the mouth is still open after the voiced line was moved on (%.2f)" % fig.jaw_now())
+	# 6c. (the same day: "player's mouth is trying to move when he looks in
+	# the mirror ... he's thinking then so his mouth shouldn't be moving") a
+	# thought, a whole line in italics, with its recording: nobody's mouth,
+	# and no talking hands
+	var thought := "[i]Twenty years. Bram tells it in one breath.[/i]"
+	var th_stem := VoiceLines.line_id(thought)
+	VoiceLines.stub[th_stem] = 1.0
+	VoiceLines.stub_env[th_stem] = env
+	var th_most := 0.0
+	var th_talking := false
+	var th_go := func() -> void:
+		await world.run_steps([{"who": "player", "say": thought}], null)
+	th_go.call()
+	var t2 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t2 < 700:
+		await get_tree().process_frame
+		OS.delay_msec(12)
+		th_most = maxf(th_most, me.jaw_now())
+		th_talking = th_talking or me.talking
+	print("talk_mouth_test: a thought with its recording: the player's mouth %.2f, talking hands %s" % [th_most, str(th_talking)])
+	_expect(th_most <= 0.01, "the player's mouth moved for a thought (%.2f)" % th_most)
+	_expect(not th_talking, "the player's hands talked for a thought")
+	_expect(DialogueBox.is_said("Aye. Go on, then.") and not DialogueBox.is_said("(He smiles.)") and not DialogueBox.is_said("[center][i]He glances up.[/i][/center]")
+		and DialogueBox.is_said("He said [i]no[/i], twice."), "is_said takes a spoken line for a thought, or a thought for a spoken line")
+	world.hud.dialogue._advance.emit()
+	world.hud.dialogue._advance.emit()
+	VoiceLines.stop(world)
+	VoiceLines.stub.erase(th_stem)
+	VoiceLines.stub_env.erase(th_stem)
+	for k in 10:
+		await get_tree().process_frame
 	# 7. Bram in the snow: his coat's wind shader moves his jaw too (his
 	# mouth isn't given the people's shader over it, which would lose the
 	# wind and the snow)

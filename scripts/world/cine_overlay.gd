@@ -48,6 +48,7 @@ var asking := false
 
 func _ready() -> void:
 	layer = 14
+	add_to_group("cine_overlay")   # (the pause menu tells every one of these it's up: menu_up)
 	_root = Control.new()
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -444,6 +445,7 @@ func say(who: String, text: String, hold := -1.0, timed := false, catch := true,
 	tw.tween_property(_who, "modulate:a", 1.0, 0.25)
 	_line_in = tw
 	_waiting = true
+	_waiting_note = who == ""
 	_shown_at = Time.get_ticks_msec()
 	_catch.mouse_filter = Control.MOUSE_FILTER_STOP if catch else Control.MOUSE_FILTER_IGNORE
 	var speed := maxf(0.4, float(Game.settings.get("text_speed", 1.0)))
@@ -769,6 +771,35 @@ func choose_deck(heading: String) -> String:
 
 func _tap() -> void:
 	if _waiting and Time.get_ticks_msec() - _shown_at > 250:
+		_next.emit()
+
+
+## The pause menu has come up over the game, or gone (PauseMenu._set_paused;
+## 16 December, Gary: "I tried opening ledger after talking with Tam and you
+## can't click anything and Tams letter message is still at bottom"). The
+## game's own note was up ("Tam's letter has gone into Morrowen's Ledger...
+## Open the menu and choose Ledger."), waiting for its tap, and he did what it
+## said with the Esc key. This layer is drawn over the menu's, and a line
+## that's waiting takes every press on the screen so that a tap anywhere moves
+## it on; but with the game stopped for the menu nothing here is run, so the
+## presses were taken and nothing was done with them: the note stayed where
+## it was, over the menu, and no tab, switch or Resume could be clicked. Now
+## the whole of this layer is put away while the menu is up (nothing of it is
+## drawn over the menu or takes a press), and comes back when the menu goes.
+## A note of the game's own that was waiting (a line in nobody's name) is
+## taken as read: opening the menu is its tap; a person's line is still
+## there to be tapped when the menu closes.
+## `menu_hides` false: as it was (the tests' before).
+static var menu_hides := true
+var _waiting_note := false
+var menu_is_up := false
+
+func menu_up(on: bool) -> void:
+	if not menu_hides:
+		return
+	menu_is_up = on
+	_root.visible = not on
+	if on and _waiting and _waiting_note and Time.get_ticks_msec() - _shown_at > 250:
 		_next.emit()
 
 

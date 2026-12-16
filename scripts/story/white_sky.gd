@@ -14439,6 +14439,37 @@ const MARK_OFF := Vector3(0.04, -0.03, 0.03)
 ## (false leaves the wrists and elbows to the reach alone, and the marks
 ## where they were, 2 cm under the axis at the ends: the peek's before)
 var turn_wrists := true
+## (16 December, Gary: "When Bram picks up baby his hand is deformed in a
+## weird way". The hands' places were measured for the first bundle, half a
+## metre long and as thick at its ends as its middle. Since 30 November the
+## child is Gary's closed bundle, 42 cm long and egg-shaped: it tapers to
+## nothing at each end, where the hands still went. So his wrists were past
+## its ends and his hands slanted down under them at nothing, the knuckles 5
+## cm and the fingertips 10 cm clear of the wool (tests/lift_peek.tscn
+## numbers old); from the side, where the lift is seen from, the bundle rode
+## on his forearm and the hand hung from the wrist under it like a glove.
+## Now: on the snow the palms go under the ends where there's room for them
+## (PALM_AT_FIT, the fingers nearly level, LIFT_FINGERS_FIT: they pointed 30
+## degrees down, 12 cm into the ground); and as it comes up in his hands they
+## slide in under its belly, the fingers level and in towards each other
+## across the middle of it (HOLD_AT_FIT, HOLD_FINGERS_FIT), where it's held
+## as he stands. `fit_hands` false: as it was (the tests' before).
+static var fit_hands := true
+const PALM_AT_FIT := Vector3(0.0, -0.12, 0.165)
+const HOLD_AT_FIT := Vector3(0.0, -0.088, 0.055)
+const LIFT_PALM_FIT := Vector3(-0.5, 0.87, 0.0)
+## (held: the palms flat up under its belly, where it's as thick as it gets,
+## the fingers on ahead under it and a little in; under its ends, which taper
+## away, a level hand had 4 cm of air over the wrist)
+const HOLD_PALM_FIT := Vector3(0.0, 1.0, 0.0)
+const LIFT_FINGERS_FIT := Vector3(-0.9, -0.5, 0.2)
+const HOLD_FINGERS_FIT := Vector3(-0.25, 0.0, 0.97)
+## (and held, his hands this much nearer him than under it on the snow (m),
+## so the fingertips end under the far side of it and not out past it)
+const HOLD_NEARER := 0.105
+## (and his fingers bent up round the front of it, Figure3D.curl: straight,
+## they stood out past it under its front edge)
+const HOLD_CURL := 0.75
 ## Where the elbows bend towards while he reaches down and lifts (his own
 ## frame, scaled to his size): out to his sides and a little forward, low,
 ## as arms do reaching down in front of the knees (the usual hint, up and
@@ -14447,6 +14478,8 @@ var turn_wrists := true
 const LIFT_ELBOW := Vector3(0.6, 0.5, 0.1)
 
 static var lift_low := true
+## (16 December, the tests': his hands slid in under the bundle as it came up)
+var lift_slid := false
 ## (6 December, the critic's 15 too) where the pick-up is seen from: low at
 ## his right side, a little behind, so the knee and the bent back are seen
 ## side on as the duel's knee is (`lift_side` false: behind his right
@@ -14482,18 +14515,31 @@ func _lift_child() -> void:
 	# which with the hands turned put the palms on top of the bundle)
 	var end_a := Vector3(0.0, -0.02, 0.19)
 	var end_b := Vector3(0.0, -0.02, -0.18)
+	# (16 December: and where they slide to under its belly as it comes up)
+	var hold_a := end_a
+	var hold_b := end_b
+	var lift_fingers: Vector3 = LIFT_FINGERS_FIT if fit_hands else LIFT_FINGERS
+	var hold_fingers: Vector3 = HOLD_FINGERS_FIT if fit_hands else HOLD_FINGERS
+	var lift_palm: Vector3 = LIFT_PALM_FIT if fit_hands else LIFT_PALM
+	var hold_palm: Vector3 = HOLD_PALM_FIT if fit_hands else HOLD_PALM
 	if turn_wrists:
 		var inv := _baby.global_basis.orthonormalized().inverse()
 		var fwd := inv * fig.facing()   # (his way ahead, in the bundle's frame)
 		fwd.y = 0.0
 		fwd = fwd.normalized()
-		end_a = Vector3(0.0, PALM_AT.y + MARK_OFF.y, PALM_AT.z + MARK_OFF.z) + fwd * MARK_OFF.x
-		end_b = Vector3(0.0, PALM_AT.y + MARK_OFF.y, -(PALM_AT.z + MARK_OFF.z)) + fwd * MARK_OFF.x
+		var pa: Vector3 = PALM_AT_FIT if fit_hands else PALM_AT
+		end_a = Vector3(0.0, pa.y + MARK_OFF.y, pa.z + MARK_OFF.z) + fwd * MARK_OFF.x
+		end_b = Vector3(0.0, pa.y + MARK_OFF.y, -(pa.z + MARK_OFF.z)) + fwd * MARK_OFF.x
+		hold_a = Vector3(0.0, HOLD_AT_FIT.y + MARK_OFF.y, HOLD_AT_FIT.z + MARK_OFF.z) + fwd * (MARK_OFF.x - HOLD_NEARER)
+		hold_b = Vector3(0.0, HOLD_AT_FIT.y + MARK_OFF.y, -(HOLD_AT_FIT.z + MARK_OFF.z)) + fwd * (MARK_OFF.x - HOLD_NEARER)
 	var left_way := fig.to_world(Vector3(1, 0, 0)) - fig.to_world(Vector3.ZERO)
 	if (_baby.global_basis * end_a).dot(left_way) < 0.0:
 		var sw := end_a
 		end_a = end_b
 		end_b = sw
+		sw = hold_a
+		hold_a = hold_b
+		hold_b = sw
 	l.position = end_a
 	r.position = end_b
 	# down on one knee and right over it, bent from the hips, the hands going
@@ -14516,8 +14562,8 @@ func _lift_child() -> void:
 		fig.elbow("right", LIFT_ELBOW * mirror * s, REACH_SECS)
 	fig.reach(l, r, REACH_SECS)
 	if turn_wrists:
-		fig.palm("left", LIFT_PALM, REACH_SECS, LIFT_FLAT, true, LIFT_FINGERS)
-		fig.palm("right", LIFT_PALM * mirror, REACH_SECS, LIFT_FLAT, true, LIFT_FINGERS * mirror)
+		fig.palm("left", lift_palm, REACH_SECS, LIFT_FLAT, true, lift_fingers)
+		fig.palm("right", lift_palm * mirror, REACH_SECS, LIFT_FLAT, true, lift_fingers * mirror)
 	# the bundle doesn't move till both hands are under it (their places as
 	# the skeleton finishes each frame, the reach included)
 	# (and the chest bone's, which the bundle is carried by: read between
@@ -14593,6 +14639,22 @@ func _lift_child() -> void:
 	if stoop != null:
 		create_tween().tween_property(stoop, "amount", 0.0, LIFT_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	el = 0.0
+	# (16 December) and his hands slide in under its belly as it comes up,
+	# the fingers coming level across the middle of it: fit_hands
+	var own_now := func(v: Vector3) -> Vector3:
+		return (fig.global_basis.orthonormalized() * Basis(Vector3.UP, fig._yaw) * v).normalized()
+	if fit_hands and turn_wrists:
+		create_tween().tween_method(func(u: float) -> void:
+			if not is_instance_valid(fig) or not is_instance_valid(l) or not is_instance_valid(r):
+				return
+			l.position = end_a.lerp(hold_a, u)
+			r.position = end_b.lerp(hold_b, u)
+			fig.palm_to("left", own_now.call(lift_palm.lerp(hold_palm, u)), own_now.call(lift_fingers.lerp(hold_fingers, u)))
+			fig.palm_to("right", own_now.call((lift_palm.lerp(hold_palm, u)) * mirror), own_now.call((lift_fingers.lerp(hold_fingers, u)) * mirror)),
+			0.0, 1.0, LIFT_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		fig.curl("left", HOLD_CURL, LIFT_SECS)
+		fig.curl("right", HOLD_CURL, LIFT_SECS)
+		lift_slid = true
 	# (the low camera's eye goes up with the bundle as it comes up to his
 	# chest, so as he stands he's in the picture and not cut off at the
 	# shoulders while the camera rises: the stills of 6 December)
@@ -14616,7 +14678,15 @@ func _lift_child() -> void:
 	fig.rise(RISE_SECS)
 	if lift_low:
 		_drift(_cam_pos, cam_to[0], _cam_look, cam_to[1], RISE_SECS + 0.5)
-	if turn_wrists:
+	if turn_wrists and fit_hands:
+		# (level under it already, since the lift: held so as he stands and turns)
+		create_tween().tween_method(func(_u: float) -> void:
+			if not is_instance_valid(fig):
+				return
+			fig.palm_to("left", own_now.call(hold_palm), own_now.call(hold_fingers))
+			fig.palm_to("right", own_now.call(hold_palm * mirror), own_now.call(hold_fingers * mirror)),
+			0.0, 1.0, RISE_SECS)
+	elif turn_wrists:
 		var own0 := func(v: Vector3) -> Vector3:
 			return (fig.global_basis.orthonormalized() * Basis(Vector3.UP, fig._yaw) * v).normalized()
 		create_tween().tween_method(func(u: float) -> void:
@@ -14906,6 +14976,9 @@ func hold_tucked(fig: Figure3D, secs := 0.4) -> void:
 	# back to the clip's (the lift's turn of them, LIFT_ELBOW, ends here)
 	fig.palm("left", TUCK_PALM, secs, 0.15, true, TUCK_FINGERS)
 	fig.palm("right", Vector3.ZERO, secs)
+	# (16 December: the hold's bent fingers, fit_hands, given back too)
+	fig.curl("left", 0.0, secs)
+	fig.curl("right", 0.0, secs)
 	fig.elbow("left", TUCK_ELBOW * fig.stature(), secs)
 	fig.elbow("right", Vector3.INF, secs)
 	_tuck_palm = inv * TUCK_PALM.normalized()
@@ -16142,14 +16215,44 @@ func _hint_clear_of_line() -> void:
 		_hint_raised = false
 
 
+## (16 December, Gary: "Click the hound doesn't disappear off screen". The
+## instruction came up over half a second and went out over 0.4 s, each on a
+## tween of its own that nothing stopped. Clicked within that half second (as
+## anyone does who's made the move before: the ring is on the hound before
+## the words are up), the two ran together: the fade out finished first, the
+## fade in finished after it and left the words up for good; clicked in the
+## very first frame, with nothing showing yet, it wasn't told to go at all.
+## One tween now, the last one asked for (_hint_tw), and gone means gone
+## whatever was showing. `hint_one_tween` false: as it was (the tests'
+## before). `hint_shown`: is it up, or coming up (the tests').
+static var hint_one_tween := true
+var _hint_tw: Tween
+var hint_shown := false
+
 func _show_hint(how: Dictionary) -> void:
 	_hint.text = String(how.get(_device(), how.phone))
-	create_tween().tween_property(_hint, "modulate:a", 1.0, 0.5)
+	hint_shown = true
+	if not hint_one_tween:
+		create_tween().tween_property(_hint, "modulate:a", 1.0, 0.5)
+		return
+	if _hint_tw != null and _hint_tw.is_valid():
+		_hint_tw.kill()
+	_hint_tw = create_tween()
+	_hint_tw.tween_property(_hint, "modulate:a", 1.0, 0.5)
 
 
 func _hide_hint() -> void:
+	hint_shown = false
+	if not hint_one_tween:
+		if _hint.modulate.a > 0.0:
+			create_tween().tween_property(_hint, "modulate:a", 0.0, 0.4)
+		return
+	if _hint_tw != null and _hint_tw.is_valid():
+		_hint_tw.kill()
+	_hint_tw = null
 	if _hint.modulate.a > 0.0:
-		create_tween().tween_property(_hint, "modulate:a", 0.0, 0.4)
+		_hint_tw = create_tween()
+		_hint_tw.tween_property(_hint, "modulate:a", 0.0, 0.4)
 
 
 # ================================================================= helpers ===

@@ -337,7 +337,60 @@ func _sync_field() -> void:
 			v.depth = (1.0 if side == me else RIVAL_DEPTH) * field.depth_k(side, v.slot)
 			var foot: Vector2 = field.foot_stage(side, v.slot)
 			v.position = foot - Vector2(v.size.x * 0.5, v.size.y * 0.6)
-			v.body_rect_3d = Rect2(field.body_stage(side, v.slot) - Vector2(90, 110), Vector2(180, 220)) if v.totem != null else Rect2()
+			v.body_rect_3d = _body_rect(side, v.slot) if v.totem != null else Rect2()
+
+
+## Where a Totem's creature is on the screen, in the stage's own pixels: from
+## its feet to the top of it as the camera sees it now, as wide as most
+## creatures stand, and never smaller than BODY_LEAST round its middle.
+## (16 December, Gary: "Sometimes when you click on enemy to attack it goes
+## back to chose move". It was a box of one size round every creature's
+## middle, 180 by 220: a tall creature, or any creature with the camera
+## closer in, stood a head and shoulders out of it, and a click up there
+## was a click on the bare board, which changes your mind: _gui_input.)
+const BODY_LEAST := Vector2(180, 220)
+const BODY_WIDE := 0.8    # how wide a creature is taken to be, of its height
+const BODY_OVER := 1.08   # over its head: ears, horns and flames
+## (`body_clicks` false: the one box, and a click on a creature off its plate
+## the bare board's, as it was: the tests' before)
+static var body_clicks := true
+
+func _body_rect(side: int, slot: int) -> Rect2:
+	var mid: Vector2 = field.body_stage(side, slot)
+	var least := Rect2(mid - BODY_LEAST * 0.5, BODY_LEAST)
+	if not body_clicks:
+		return least
+	var sl = field.slots[side][slot]
+	var h: float = sl.creature_h if sl.card_id != "" else 1.2
+	var foot3: Vector3 = field.foot_world(side, slot)
+	var foot: Vector2 = field.world_to_stage(foot3)
+	var top: Vector2 = field.world_to_stage(foot3 + Vector3(0, h * BODY_OVER, 0))
+	var tall := absf(foot.y - top.y)
+	if tall < 1.0 or tall > 2000.0:
+		return least   # (behind the camera in a close shot: the old box)
+	var wide := maxf(BODY_LEAST.x, tall * BODY_WIDE)
+	return least.merge(Rect2(minf(foot.x, top.x) - wide * 0.5 + absf(foot.x - top.x) * 0.5, minf(foot.y, top.y), wide, tall))
+
+
+## The Totem whose creature is under a point of the stage, or null: the one
+## whose middle is nearest when two stand over each other on the screen, and
+## while something is being aimed, one it can be aimed at before one it can't
+## (a tall creature of yours stands up the screen in front of theirs).
+func _body_under(p: Vector2):
+	var best = null
+	var best_d := INF
+	var best_aim := false
+	for side in 2:
+		for v in views[side]:
+			if v.totem == null or v.body_rect_3d.size == Vector2.ZERO or not v.body_rect_3d.has_point(p):
+				continue
+			var aim: bool = pending != "" and targets.has(v.totem)
+			var d: float = v.body_rect_3d.get_center().distance_to(p)
+			if (aim and not best_aim) or (aim == best_aim and d < best_d):
+				best_d = d
+				best = v
+				best_aim = aim
+	return best
 
 
 ## "Wren's", or "Your" for a duellist called You.
@@ -2122,6 +2175,11 @@ func _zoom_field(factor: float) -> void:
 	_view_save = 0.8
 
 
+## (for the tests: clicks on a creature, off its plate, taken as its Totem's)
+var body_taps := 0
+## (and: taps on something that can't be the target, told why and kept aiming)
+var miss_told := 0
+
 ## A tap on the bare board changes your mind, like Cancel. Only a tap well
 ## clear of every slot, creature and the card panel counts, so a tap that
 ## just misses a target doesn't throw the choice away.
@@ -2129,9 +2187,22 @@ func _gui_input(e: InputEvent) -> void:
 	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT):
 		return
 	accept_event()
+	var p: Vector2 = stage.get_global_transform_with_canvas().affine_inverse() * (get_global_transform_with_canvas() * e.position)
+	# (16 December) a click on a creature is a click on its Totem, wherever
+	# on it: its plate takes the clicks round its feet, and the rest of it
+	# stands up out of the plate, onto what was the bare board
+	if body_clicks and field != null and (mode == "main" or mode == "pick_slot") and not (detail.visible and Rect2(detail.position, detail.size).has_point(p)):
+		var on = _body_under(p)
+		if on != null:
+			# (aiming, a click up one of your own creatures that isn't what's
+			# being aimed at is left alone: only its plate picks it instead)
+			if pending != "" and on.side == me and not targets.has(on.totem):
+				return
+			body_taps += 1
+			_on_slot_tapped(on)
+			return
 	if mode != "main" or (pending == "" and sel_card == null and sel_totem == null):
 		return
-	var p: Vector2 = stage.get_global_transform_with_canvas().affine_inverse() * (get_global_transform_with_canvas() * e.position)
 	if detail.visible and Rect2(detail.position, detail.size).has_point(p):
 		return
 	for side in 2:
@@ -2467,8 +2538,40 @@ func _on_slot_tapped(v) -> void:
 					return
 	if v.totem != null and v.side == me:
 		_select_totem(v.totem)
+	elif body_clicks and pending == "move" and v.side != me and sel_totem != null:
+		# (16 December, Gary: "Sometimes when you click on enemy to attack it
+		# goes back to chose move": a tap on an enemy the move can't be aimed
+		# at, or on an empty place across the Circle, was taken as a change of
+		# mind. It's told why now, and the move is still being aimed.)
+		miss_told += 1
+		sfx.play("ui_back")
+		_toast(_why_not_target(v))
 	elif pending != "":
 		_cancel_pending()
+
+
+## Why the move being aimed can't be aimed at this place across the Circle.
+func _why_not_target(v) -> String:
+	var att: DuelTotem = sel_totem
+	var rival_name: String = game.players[rival].player_name
+	if att.move_target(sel_move) == "ally":
+		return "That move is for one of your own Totems."
+	if v.totem == null:
+		if targets.has(DuelGame.LIFE):
+			return "Nothing stands there. Tap %s's Life to strike at it." % rival_name
+		return "Nothing stands there. Tap a glowing Totem."
+	var tt: DuelTotem = v.totem
+	if tt.boons.has("veiled"):
+		return "%s is Veiled: nothing can single it out yet." % tt.card_name()
+	if att.has_status("rooted"):
+		return "%s is Rooted: it can only strike what's straight across from it." % att.card_name()
+	if att.has_status("charmed"):
+		return "%s is Charmed: it won't strike that side." % att.card_name()
+	if att.has_status("terrified"):
+		return "%s is Terrified of %s, and won't go near it." % [att.card_name(), tt.card_name()]
+	if att.has_status("enraged"):
+		return "%s is Enraged: it goes for the enemy with the most HP." % att.card_name()
+	return "%s can't reach %s with that move. Tap a glowing Totem." % [att.card_name(), tt.card_name()]
 
 
 ## Choosing the Totems given up for a Tribute call (Phase B), then the slot.

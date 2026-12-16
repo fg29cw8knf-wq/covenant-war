@@ -55,6 +55,18 @@ var _size_k := -1.0
 var _done := false
 var _taken := {}
 var _lesson := false
+## (16 December) his head in the window shot: the crown and the chin from his
+## Head bone (m; Player A's is at the base of his skull)
+const WIN_CROWN := 0.19
+const WIN_CHIN := 0.07
+var _win_seen := {}
+const WALK_SETTLE := 3.0
+var _walk_seen := 0.0
+var _walk_crown := Vector2(-1, -1)
+var _walk_behind := false
+var _walk_dist := 0.0
+var _win_last := {}
+var _win_frames := 0
 
 
 func _ready() -> void:
@@ -63,6 +75,15 @@ func _ready() -> void:
 		out = args[0]
 		DirAccess.make_dir_recursive_absolute(out)
 	get_tree().root.theme = UITheme.make()
+	# ("shape=<w>x<h>": the screen's shape, 16 December: a Mac's is 2336x1510,
+	# less wide than the 16:9 the shots were set on; "oldwindow": the room's
+	# camera looking at his middle however near it is, the before)
+	for a in args:
+		if String(a).begins_with("shape="):
+			var wh := String(a).substr(6).split("x")
+			if wh.size() == 2:
+				get_window().size = Vector2i(int(wh[0]), int(wh[1]))
+	AshfordP1.near_look = not args.has("oldwindow")
 	Game.new_game("Sprout", "")
 	Game.settings["first_steps"] = 0
 	Game.settings["seen_white_sky"] = true   # (so it can be skipped)
@@ -154,6 +175,39 @@ func _process(delta: float) -> void:
 	# (and the walk is handed to the player after it: the washbasin's lesson)
 	if _wake_t >= 0.0 and String(Game.flag("objective_key", "")) == "basin":
 		_lesson = true
+	# (16 December, Gary: "When player is standing at window you can't see
+	# his head") stood at the window, before the walk is his: where the top
+	# of his head and his chin are in the picture, under the film's top bar
+	if AshfordP1.at_window >= 1 and not _lesson and world.player_doll is Figure3D and world.cam != null:
+		var wf := world.player_doll as Figure3D
+		var hb := wf.bone_pos("Head")
+		var vs := get_viewport().get_visible_rect().size
+		var bar := Cine.overlay(world)._bar_h() / vs.y if Cine.overlay(world)._bars_on else 0.0
+		for pair in [["crown", Vector3(0, WIN_CROWN, 0)], ["chin", Vector3(0, -WIN_CHIN, 0)]]:
+			var p3: Vector3 = hb + pair[1]
+			var sp := world.cam.unproject_position(p3) / vs
+			var behind := world.cam.is_position_behind(p3)
+			var key := String(pair[0])
+			if not _win_seen.has(key):
+				_win_seen[key] = [sp, behind, bar, world.cam.global_position.distance_to(p3)]
+			# (the worst of it: the highest the crown got, the lowest the chin)
+			var was: Array = _win_seen[key]
+			if behind or (key == "crown" and sp.y < (was[0] as Vector2).y) or (key == "chin" and sp.y > (was[0] as Vector2).y):
+				_win_seen[key] = [sp, behind or bool(was[1]), bar, world.cam.global_position.distance_to(p3)]
+		_win_frames += 1
+		# (and at rest there, once the camera has settled)
+		_win_last = {"crown": world.cam.unproject_position(hb + Vector3(0, WIN_CROWN, 0)) / vs, "chin": world.cam.unproject_position(hb + Vector3(0, -WIN_CHIN, 0)) / vs, "bar": bar,
+			"side": world.cam.unproject_position(hb) / vs, "dist": world.cam.global_position.distance_to(hb)}
+	# (and once the walk is his, stood there still: the room's own camera has
+	# come round to him; where the top of his head is then, WALK_SETTLE s on)
+	if _lesson and world.player_doll is Figure3D and world.cam != null and _walk_seen < WALK_SETTLE:
+		_walk_seen += delta
+		var wf2 := world.player_doll as Figure3D
+		var hb2 := wf2.bone_pos("Head")
+		var vs2 := get_viewport().get_visible_rect().size
+		_walk_crown = world.cam.unproject_position(hb2 + Vector3(0, WIN_CROWN, 0)) / vs2
+		_walk_behind = world.cam.is_position_behind(hb2)
+		_walk_dist = Vector2(world.cam.global_position.x - hb2.x, world.cam.global_position.z - hb2.z).length()
 	# the memory, skipped a moment in (or at skipat=), by its button with
 	# "button", where the Prologue's been finished; without, there's none
 	if _m != null and is_instance_valid(_m) and not _button and _m._skip_btn != null:
@@ -360,7 +414,9 @@ func _process(delta: float) -> void:
 				var ci := _cloth_inside(lf as Figure3D)
 				_cloth_in = maxi(_cloth_in, ci)
 				_cloth_trace += " %.1f:%d" % [_t - _jolt_t - AshfordP1.JOLT_LIE, ci]
-		if _lesson or since > 40.0:
+		# (16 December: a moment stood at the window with the walk his, for
+		# where the room's own camera puts his head)
+		if (_lesson and _walk_seen >= WALK_SETTLE) or since > 40.0:
 			_finish()
 
 
@@ -513,6 +569,22 @@ func _finish() -> void:
 	if AshfordP1.jolt_wake and (_pant_most < 0.5 or _chest_hi - _chest_lo < 0.008):
 		fails.append("he sat stock still holding his neck (breathing %.2f, his chest moved %.1f cm)" % [_pant_most, (_chest_hi - _chest_lo) * 100.0])
 	print("mark_wake_test: over to the window %d time(s)" % AshfordP1.at_window)
+	# (16 December, Gary: "When player is standing at window you can't see his head")
+	if not _win_last.is_empty():
+		var cr: Vector2 = _win_last.crown
+		var ch: Vector2 = _win_last.chin
+		var shape := get_viewport().get_visible_rect().size
+		print("mark_wake_test: stood at the window (%d frames, the picture %.2f to 1): the top of his head %.0f%% down the picture, his chin %.0f%% (the film's bar ends at %.0f%%); across it %.0f%%; the camera %.2f m from his head" % [
+			_win_frames, shape.x / maxf(shape.y, 1.0), cr.y * 100.0, ch.y * 100.0, float(_win_last.bar) * 100.0, float((_win_last.side as Vector2).x) * 100.0, float(_win_last.dist)])
+		# (his head is about a ninth of the picture's height across: all of it in)
+		var hw := 0.06 * shape.y / maxf(shape.x, 1.0) * 1.2
+		if AshfordP1.to_window and (cr.y < float(_win_last.bar) + 0.02 or ch.y > 0.6 or cr.x < hw + 0.03 or cr.x > 1.0 - hw - 0.03):
+			fails.append("stood at the window his head isn't in the picture (its top %.0f%% down it, the bar to %.0f%%; across %.0f%%)" % [cr.y * 100.0, float(_win_last.bar) * 100.0, cr.x * 100.0])
+	if _walk_seen > 0.0:
+		print("mark_wake_test: the walk his, still stood at the window %.1f s: the top of his head %.0f%% down the picture (under 0: off the top of it), %.0f%% across; the room's camera %.2f m from him" % [
+			_walk_seen, _walk_crown.y * 100.0, _walk_crown.x * 100.0, _walk_dist])
+		if _walk_behind or _walk_crown.y < 0.04 or _walk_crown.x < 0.04 or _walk_crown.x > 0.96:
+			fails.append("with the walk his, stood at the window, his head is out of the picture (its top %.0f%% down it, %.0f%% across, the camera %.2f m off)" % [_walk_crown.y * 100.0, _walk_crown.x * 100.0, _walk_dist])
 	print("mark_wake_test: sweat %.2f asleep, %.2f sat up, %.2f as he set off walking" % [_sweat_asleep, _sweat_sat, _sweat_walking])
 	print("mark_wake_test: a drop down his face %d time(s), %.2f of the way down; the camera %.2f m off his head as it ran" % [AshfordP1.dripped, _drip_most, _drip_cam])
 	if AshfordP1.jolt_wake and AshfordP1.sweats and AshfordP1.drips and (AshfordP1.dripped != 1 or _drip_most < 0.95 or _drip_cam > 1.3):

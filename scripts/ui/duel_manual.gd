@@ -67,6 +67,7 @@ static func sections() -> Array:
 			"Each side has %d slots. A Totem is called into one of your empty slots, for its Essence cost." % DuelRules.SLOTS,
 			"A Totem fights the Totem standing across from it. If the slot across from it is empty, it can strike at your rival's Life instead.",
 			"Nobody attacks on the first turn of the duel, and a Totem that's just been called can't attack until your next turn: it needs a moment to find its feet.",
+			"Unless something gives it the edge. A Totem with Swift on its card can attack the turn it's called (though never on the duel's first turn), and now and then a duel's own rule says the same.",
 		]},
 	]})
 	if DuelRules.phases:
