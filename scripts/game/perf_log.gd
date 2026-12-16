@@ -40,6 +40,15 @@ static var place := "starting"
 static var parts := {}
 static var order: Array = []
 static var catches: Array = []     # ["<place>: <ms> ms at <s> s", ...], the last CATCHES_KEPT
+## What the game is busy with, named by the work itself (busy()) and written
+## after a catch as "(during: ...)" (16 December, Gary's Mac: "the game still
+## keeps freezing and glitching"; the log had catches of 8 to 22 seconds
+## under the title and in Bram's duel and nothing to say what they were).
+## `doing` is what's going on now; `_doing_seen` everything named since the
+## last frame was counted, since a step that starts and ends inside one
+## frame is gone again by the time that frame is measured.
+static var doing := ""
+static var _doing_seen: Array = []
 static var started_usec := 0
 
 var _last_usec := 0
@@ -91,6 +100,24 @@ static func at(where: String) -> void:
 		_me._settle = 3
 
 
+## Names what the game is doing from now on ("making Ashford: its people",
+## "Summon film orlanthe_full: opening"); "" when it's done.
+static func busy(what: String) -> void:
+	doing = what
+	if what != "" and not _doing_seen.has(what):
+		_doing_seen.append(what)
+		if _doing_seen.size() > 4:
+			_doing_seen.pop_front()
+
+
+## What a catch is put down to: what was named in its frame, and what's going on.
+static func _during() -> String:
+	var all: Array = _doing_seen.duplicate()
+	if doing != "" and not all.has(doing):
+		all.append(doing)
+	return "" if all.is_empty() else " (during: %s)" % "; ".join(PackedStringArray(all))
+
+
 static func _part(where: String) -> Dictionary:
 	if not parts.has(where):
 		parts[where] = {"secs": 0.0, "frames": 0, "low": INF, "worst": 0.0, "catches": 0, "size": 0.0, "load": 0.0, "pipes": 0}
@@ -115,6 +142,8 @@ func _process(_delta: float) -> void:
 	var built := pn - _pipes_was if _pipes_was >= 0 else 0
 	_pipes_was = pn
 	p.pipes = int(p.get("pipes", 0)) + built
+	var during := _during()
+	_doing_seen.clear()
 	if _settle > 0:
 		_settle -= 1
 		p.load += real
@@ -125,8 +154,8 @@ func _process(_delta: float) -> void:
 	p.size += Gfx.Guard.scale_now() * real
 	if real > CATCH:
 		p.catches += 1
-		catches.append("%s: %d ms at %d s%s" % [place, roundi(real * 1000.0), roundi((now - started_usec) / 1000000.0),
-			(", %d shaders built" % built) if built > 0 else ""])
+		catches.append("%s: %d ms at %d s%s%s" % [place, roundi(real * 1000.0), roundi((now - started_usec) / 1000000.0),
+			(", %d shaders built" % built) if built > 0 else "", during])
 		if catches.size() > CATCHES_KEPT:
 			catches.pop_front()
 	_sec_t += real

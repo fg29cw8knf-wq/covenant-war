@@ -197,14 +197,19 @@ func prepare() -> void:
 	held = true
 	busy = true
 	Cine.overlay(self)   # (made now, so a fade before release() finds it black)
+	# (16 December: what's being made named in the speed log's catches)
+	var what := "making " + area_id
+	PerfLog.busy(what + ": building")
 	await _build(true)
 	prepared = true
 	for i in 2:
 		await get_tree().process_frame
 	if held and area.has_method("warm"):
+		PerfLog.busy(what + ": drawn once")
 		await area.warm(self)   # the area's own first scene, shown to the camera
 	for i in 3:
 		await get_tree().process_frame
+	PerfLog.busy("")
 	if not held:
 		return
 	visible = false
@@ -241,6 +246,7 @@ func _build(spread: bool) -> void:
 	for def in area.npcs():
 		if spread:
 			await get_tree().process_frame
+			PerfLog.busy("making %s: %s" % [area_id, String(def.get("id", "someone"))])
 		_spawn_npc(def)
 	SigilShards.place(self)   # Sigilfall shards to pick up (after the Prologue)
 	_build_camera()

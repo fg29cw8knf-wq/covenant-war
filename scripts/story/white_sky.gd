@@ -496,6 +496,8 @@ func prepare() -> void:
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var all := Gfx.draw_all(_set)
 	_warmed = true
+	PerfLog.busy("making the White Sky: drawn once")
+	_ask_flash_models()
 	if warm_sigils:
 		_warm_sigils()
 	_warm_ice_sounds()
@@ -519,12 +521,15 @@ func prepare() -> void:
 	ahead_drawn = drawn
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if prep_early:
+		PerfLog.busy("making the White Sky: Bram's duel")
 		_prepare_duel()
 		var el := 0.0
 		while not _prep_done and el < DUEL_WARM_MAX + 2.0 and is_inside_tree():
 			await get_tree().process_frame
 			el += get_process_delta_time()
+		PerfLog.busy("making the White Sky: the duellists and the flashes")
 		await _warm_duellists()
+	PerfLog.busy("")
 	if not is_inside_tree():
 		return
 	Gfx.draw_all_end(all)
@@ -558,6 +563,9 @@ func _warm_duellists() -> void:
 	if is_instance_valid(_baby):
 		_baby.reparent(f.world, false)
 		_baby.position = BRAM_AT + Vector3(0.4, 0.9, 0.3)
+	# (16 December) the flashes' creatures drawn here too, as the flashes
+	# draw them (smoke or not), under the mat
+	await _warm_flash_models(f)
 	var all := Gfx.draw_all(f.world)
 	var mode := f.vp.render_target_update_mode if f.vp != null else SubViewport.UPDATE_DISABLED
 	if f.vp != null:
@@ -567,6 +575,7 @@ func _warm_duellists() -> void:
 		if not is_instance_valid(f) or not is_inside_tree():
 			break
 	Gfx.draw_all_end(all)
+	_flash_clear()
 	if is_instance_valid(f) and f.vp != null and not _screen_live:
 		f.vp.render_target_update_mode = mode
 	for k in kept:
@@ -8991,11 +9000,74 @@ func _flash_cut(f: DuelField3D, c: Array, to: Array) -> void:
 ## A creature for a flash: its model (the duel's own, dressed as the duel
 ## dresses it; `smoke`: as the hunter's are) stood at `at` facing `face`,
 ## `tall` high. Null if it has no model.
+## The flashes' creatures, smoke or not (as _flashes_run calls them; the
+## warden is the Loomwarden or the Weft Serpent, so both).
+const FLASH_MODELS := [["infernal_warg", true], ["blazehound", true], ["veilfox", true],
+		["scrivener", false], ["loomwarden", false], ["weft_serpent", false]]
+## Their models, loaded while the memory is made and held here, so the
+## flashes don't read them from disk as they come (16 December, Gary's Mac:
+## two catches of over two seconds in the flashes, each building shaders).
+var _flash_scenes := {}
+
+
+## Asks for the flashes' models in the background (made ahead).
+func _ask_flash_models() -> void:
+	for m in FLASH_MODELS:
+		var path := DuelField3D.model_path(String(m[0]))
+		if path != "" and not _flash_scenes.has(path) and ResourceLoader.exists(path):
+			ResourceLoader.load_threaded_request(path)
+			_flash_scenes[path] = null
+
+
+## Takes the flashes' models as they come (a few seconds at the most) and
+## puts each under the duel's mat, dressed as the flashes dress it, for the
+## frames the duellists are drawn; _flash_clear() takes them away after.
+func _warm_flash_models(f: DuelField3D) -> void:
+	var waited := 0.0
+	while waited < FLASH_LOAD_MAX and is_inside_tree():
+		var waiting := false
+		for path in _flash_scenes.keys():
+			if _flash_scenes[path] != null:
+				continue
+			var st := ResourceLoader.load_threaded_get_status(String(path))
+			if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				waiting = true
+			elif st == ResourceLoader.THREAD_LOAD_LOADED:
+				_flash_scenes[path] = ResourceLoader.load_threaded_get(String(path))
+		if not waiting:
+			break
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	# (any its background load didn't bring: the duel's own warm-up may have
+	# taken the same file's load first, or it's slow; read here, one a frame,
+	# while it's still being made, not in the middle of the flashes)
+	for path in _flash_scenes.keys():
+		if _flash_scenes[path] == null and is_inside_tree():
+			PerfLog.busy("making the White Sky: loading %s" % String(path).get_file())
+			_flash_scenes[path] = load(String(path))
+			await get_tree().process_frame
+	if not is_instance_valid(f) or f.world == null:
+		return
+	var x := -3.0
+	for m in FLASH_MODELS:
+		var path := DuelField3D.model_path(String(m[0]))
+		if _flash_scenes.get(path) == null:
+			continue
+		_flash_model(f, String(m[0]), Vector3(x, -3.0, 0.0), Vector3.BACK, 0.4, bool(m[1]))
+		x += 1.2
+
+
+const FLASH_LOAD_MAX := 4.0
+
+
 func _flash_model(f: DuelField3D, id: String, at: Vector3, face: Vector3, tall: float, smoke: bool) -> Node3D:
 	var path := DuelField3D.model_path(id)
 	if path == "":
 		return null
-	var scene := load(path) as PackedScene
+	if _flash_scenes.get(path) == null:
+		PerfLog.busy("the flashes: loading %s" % id)
+	var scene := (_flash_scenes.get(path) if _flash_scenes.get(path) != null else load(path)) as PackedScene
+	PerfLog.busy("")
 	if scene == null:
 		return null
 	var inst := scene.instantiate() as Node3D

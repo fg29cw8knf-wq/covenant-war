@@ -916,7 +916,10 @@ func _model_scene(path: String) -> PackedScene:
 		_warming.erase(path)
 		_warmed[path] = true
 		return sc
-	return load(path) as PackedScene
+	PerfLog.busy("duel: loading %s" % path.get_file().get_basename())
+	var loaded := load(path) as PackedScene
+	PerfLog.busy("")
+	return loaded
 
 
 ## Mesh shadows, and push emissive parts (fire, eyes) so they glow through

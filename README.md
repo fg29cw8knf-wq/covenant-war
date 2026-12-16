@@ -18,6 +18,46 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's Mac, 16 December (01:08): "the game still keeps freezing and glitching"
+
+His speed logs from the Mac (read there, in `~/Library/Application Support/
+Godot/app_userdata/The Covenant War/`): the 15 December 19:17 build's first
+launch spent 2½ minutes getting ready, the title at 8 frames a second with
+**781 shaders built** there and single frames of 22.7, 22.2, 16.7, 9.3 and 6.6
+seconds; the snow then ran at 90 to 95 frames a second, the flashes had two
+catches of 2.3 s (14 shaders built) and Bram's duel one of 8.4 s (6 built).
+The 14 December build's second launch had caught for 10.8 s under the title
+with only 4 built. An M1 Max, Best picture on, 3D at 100%.
+
+- **The Mac app's shaders baked in.** The iPhone's have been since 11
+  December; the Mac built every one itself on each build's first launch. The
+  Mac workflow (`.github/workflows/mac.yml`) now builds the app a second
+  time on one of GitHub's Macs (`baked`), with a window and Forward+, the
+  Mac's renderer, and the macOS preset's shader baker on, and puts that on
+  the "mac" release in place of the Linux build, titled "shaders baked in".
+  `tools/build_mac.sh` does it as `build_ios.sh` does for the phone (the
+  same eight-minute watchdog, three tries, a crash closing down after a
+  complete export kept), and also checks Godot really ran Forward+ for it:
+  if not, what it baked is of no use to the Mac and it's done headless.
+  Headless, or when it fails, the app is as before. Expect it a couple of
+  hours after the Linux build (the iPhone's took about two).
+- `tools/preset_option.py` sets one option of one named preset. `build_ios.sh`
+  used to change the first `shader_baker/enabled` line in
+  `export_presets.cfg`, which would have been the macOS preset's now.
+- **The flashes' creatures loaded while the memory is made.** The flashes
+  read six creature models from disk as each came (`_flash_model`). They're
+  asked for in the background when the White Sky is made under the title,
+  held (`_flash_scenes`), and drawn once under the duel's mat as the
+  flashes draw them (smoke or not) with the duellists. `white_sky_test ...
+  ahead` fails if any isn't held, or if one is left on the field.
+- **The speed log says what each catch was during.** `PerfLog.busy(what)`
+  names the work as it's done, and a catch ends "(during: ...)": the making
+  of Ashford (building, each person, drawn once) and of the White Sky (drawn
+  once, Bram's duel, the duellists and the flashes, any model read there),
+  a Summon film opening and playing, a duel model read from disk, the
+  flashes reading a model. The next log from the Mac will say what the 8.4 s
+  in Bram's duel was.
+
 ## Gary's Mac, 14 and 15 December: "so slow it wont even start the game"
 
 The 14 December build on his Mac: the first day "it ran real slow once it

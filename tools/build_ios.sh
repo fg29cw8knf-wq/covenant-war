@@ -22,14 +22,10 @@ FLAGS=${GODOT_EXPORT_FLAGS:---headless}
 python3 tools/web_packs.py presets
 rm -rf build/ios build/CovenantWar-iOS.zip && mkdir -p build/ios
 # bake: true/false, the iOS preset's shader_baker/enabled for this export (off
-# headless, where nothing could be baked: the app exactly as before)
+# headless, where nothing could be baked: the app exactly as before). Only the
+# iOS preset's: the macOS preset has its own since 16 December.
 bake() {
-	python3 - "$1" <<'PY'
-import re, sys
-t = open("export_presets.cfg").read()
-t2 = re.sub(r"^shader_baker/enabled=(true|false)$", "shader_baker/enabled=" + sys.argv[1], t, count=1, flags=re.M)
-open("export_presets.cfg", "w").write(t2)
-PY
+	python3 tools/preset_option.py iOS shader_baker/enabled "$1"
 }
 cp export_presets.cfg build/export_presets.cfg.kept
 trap 'rm -f build_info.cfg; test -f build/export_presets.cfg.kept && mv build/export_presets.cfg.kept export_presets.cfg' EXIT

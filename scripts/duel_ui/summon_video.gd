@@ -190,6 +190,11 @@ func _unhandled_input(e: InputEvent) -> void:
 ## The clip itself: the native player when it has the master, else the
 ## Theora copy in a VideoStreamPlayer over black.
 func _run(name: String) -> void:
+	await _run_film(name)
+	PerfLog.busy("")
+
+
+func _run_film(name: String) -> void:
 	var blended := not _blend.is_empty()
 	if blended:
 		_backdrop = ColorRect.new()
@@ -199,7 +204,9 @@ func _run(name: String) -> void:
 		add_child(_backdrop)
 	var p = _native()
 	var path: String = p.find_file(name + ".mp4") if p != null else ""
+	PerfLog.busy("Summon film %s: opening" % name)
 	if path != "" and p.open(path):
+		PerfLog.busy("Summon film %s" % name)
 		# (blended: its view is clear over the game until it's ready, then
 		# comes up; the game is showing the blend's colour under it)
 		if blended:
@@ -250,7 +257,9 @@ func _run(name: String) -> void:
 	var file := DIR + name + ".ogv"
 	if not ResourceLoader.exists(file):
 		return
+	PerfLog.busy("Summon film %s: opening" % name)
 	var stream = load(file)
+	PerfLog.busy("Summon film %s" % name)
 	if not (stream is VideoStream):
 		return
 	if not blended:

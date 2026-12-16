@@ -280,6 +280,19 @@ func _run() -> void:
 				print("white_sky_test: FAIL: made ahead, its picture was drawn %d frames (all of the making), not just while it was built" % drew[0])
 			if drew[1] > 0:
 				print("white_sky_test: FAIL: made ahead, the memory and the waiting duel were drawn together %d frames" % drew[1])
+			# (16 December: the flashes' creatures loaded and held while it's made)
+			var held_models := 0
+			for path in m._flash_scenes.keys():
+				if m._flash_scenes[path] is PackedScene:
+					held_models += 1
+			print("white_sky_test: made ahead, %d of the flashes' %d creatures held" % [held_models, WhiteSky.FLASH_MODELS.size()])
+			for fm in WhiteSky.FLASH_MODELS:
+				var fp := DuelField3D.model_path(String(fm[0]))
+				print("white_sky_test:   %s: %s, %s" % [fm[0], fp, "held" if m._flash_scenes.get(fp) is PackedScene else "status %d" % ResourceLoader.load_threaded_get_status(fp)])
+			if held_models < WhiteSky.FLASH_MODELS.size():
+				print("white_sky_test: FAIL: made ahead, only %d of the flashes' creatures were loaded and held" % held_models)
+			if not m._flash_bits.is_empty():
+				print("white_sky_test: FAIL: made ahead, the flashes' warm-up creatures were left on the duel's field")
 			if not m.made or not m.held or m.visible:
 				print("white_sky_test: FAIL: made ahead, it wasn't left made, held and hidden")
 			m.release()

@@ -84,3 +84,119 @@ jobs:
           gh release create mac build/CovenantWar-Mac.zip --target "$GITHUB_SHA" --latest=false \
             --title "Mac app (built $built)" \
             --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7}. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+
+  # The same app built again on a Mac, its shaders baked in (16 December,
+  # Gary's Mac: 781 shaders built on a build's first launch, frames of up to
+  # 22 seconds under the title; tools/build_mac.sh), put on the release in
+  # place of the Linux one when it's done. As the iPhone's (iphone.yml): if
+  # GitHub's Macs are busy, or Godot can't run Forward+ there, or the export
+  # fails, this job fails or bakes nothing and the Linux build stays, as
+  # before, and the run doesn't count as failed.
+  baked:
+    needs: build
+    continue-on-error: true
+    runs-on: macos-latest
+    # (a first import of every picture from scratch takes hours on a Mac)
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot and its macOS export template (cached)
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-macos-macos
+
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot/templates
+          cd ~/godot
+          base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
+          curl -sSLo godot.zip $base/Godot_v$GODOT_VERSION-stable_macos.universal.zip
+          unzip -q godot.zip && rm godot.zip
+          curl -sSLo templates.tpz $base/Godot_v$GODOT_VERSION-stable_export_templates.tpz
+          unzip -q -j templates.tpz templates/macos.zip templates/version.txt -d templates && rm templates.tpz
+
+      - name: Install Godot
+        run: |
+          dir="$HOME/Library/Application Support/Godot/export_templates/$GODOT_VERSION.stable"
+          mkdir -p "$dir" && cp ~/godot/templates/* "$dir"/
+          printf '#!/bin/sh\nexec "%s/godot/Godot.app/Contents/MacOS/Godot" "$@"\n' "$HOME" | sudo tee /usr/local/bin/godot > /dev/null
+          sudo chmod +x /usr/local/bin/godot
+          godot --version
+
+      # the shader baker's compiler (Xcode 26 and later download it apart)
+      - name: Apple's Metal compiler
+        run: |
+          xcrun -sdk macosx metal --version 2>/dev/null || xcodebuild -downloadComponent MetalToolchain || true
+          xcrun -sdk macosx metal --version || echo "No Metal compiler: nothing will be baked"
+
+      # the native video player's libraries and Gary's 4K films, as in the
+      # Linux build above
+      - name: Native video player and the 4K films
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/fetch_native.sh
+
+      # Godot's imported files, kept between builds (the Linux build's, the
+      # same files, if GitHub will give them to a Mac: a first import here
+      # takes hours). An import cut short is kept too ("-part-"), and the
+      # next build carries on from it; a finished one is kept as "-done".
+      - name: Godot's imported files (cached)
+        id: imported
+        uses: actions/cache/restore@v4
+        with:
+          path: .godot/imported
+          key: imported-mac-mac-${{ hashFiles('**/*.import') }}-done
+          restore-keys: |
+            imported-mac-mac-${{ hashFiles('**/*.import') }}-
+            imported-mac-mac-
+            imported-mac-${{ hashFiles('**/*.import') }}
+            imported-mac-
+
+      - name: Import the project
+        id: import
+        timeout-minutes: 240
+        run: godot --headless --import
+
+      - name: Keep the imported files
+        if: steps.import.outcome == 'success' && steps.imported.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .godot/imported
+          key: imported-mac-mac-${{ hashFiles('**/*.import') }}-done
+
+      - name: Keep the imported files so far
+        if: always() && steps.import.outcome != 'success' && steps.import.outcome != 'skipped'
+        uses: actions/cache/save@v4
+        with:
+          path: .godot/imported
+          key: imported-mac-mac-${{ hashFiles('**/*.import') }}-part-${{ github.run_id }}
+
+      # with a window and the Mac's renderer (Forward+), so the shaders are
+      # baked (tools/build_mac.sh; it falls back to headless, unbaked, if it must)
+      - name: Build the Mac app
+        timeout-minutes: 240
+        env:
+          GODOT_EXPORT_FLAGS: --rendering-method forward_plus
+        run: tools/build_mac.sh
+
+      - name: Put the baked app on the mac release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          baked=$(cat build/CovenantWar-Mac-baked.txt 2>/dev/null || echo 0)
+          latest=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$latest" != "$GITHUB_SHA" ]; then
+            echo "main has moved on since this bake began: the newer build stays on the release."
+          elif [ "$baked" -gt 0 ]; then
+            built=$(cat build/CovenantWar-Mac.txt)
+            gh release upload mac build/CovenantWar-Mac.zip --clobber
+            gh release edit mac --title "Mac app (built $built, shaders baked in)" \
+              --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+          else
+            echo "Nothing was baked: the Linux build stays on the release."
+          fi
