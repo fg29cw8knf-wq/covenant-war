@@ -45,6 +45,7 @@ jobs:
       - name: Download Godot
         if: steps.godot.outputs.cache-hit != 'true'
         run: |
+          rm -rf ~/godot   # (a cache of the other job's can be handed back here: its key starts the same)
           mkdir -p ~/godot/templates
           cd ~/godot
           base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
@@ -118,6 +119,7 @@ jobs:
       - name: Download Godot
         if: steps.godot.outputs.cache-hit != 'true'
         run: |
+          rm -rf ~/godot   # (a cache of the other job's can be handed back here: its key starts the same)
           mkdir -p ~/godot/templates
           cd ~/godot
           base=https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable
