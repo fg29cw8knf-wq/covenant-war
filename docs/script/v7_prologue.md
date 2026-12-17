@@ -729,10 +729,13 @@ _(The camera tracks behind the protagonist descending the creaking stairs into
 the taproom. Bram stands behind the counter, rubbing a rag over an oak surface
 that doesn't need cleaning.)_
 
-**[BRAM] (2 November: it's the player he's telling off):** "You left the shutter
-unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the
-one thing nobody in Ashford has enough of today. Eat something first. I'm not
-having you walking down to the green on an empty stomach."
+**[BRAM] (17 December: whether the player latched the attic shutter or not):**
+_(latched)_ "Shutter's latched. First time this winter. That's firewood saved, and
+coin's the one thing nobody in Ashford has enough of today."
+_(left)_ "You left the shutter unlatched again, Sprout. Cold air costs firewood,
+wood costs coin, and coin is the one thing nobody in Ashford has enough of today."
+_(then)_ "Eat something first. I'm not having you walking down to the green on an
+empty stomach."
 
 ### Interactive dialogue hub: Bram Holloway
 
@@ -758,7 +761,7 @@ Shards. Four thousand gold crowns, signed and sealed on a single page before his
 son Caldus took the desk. Gold I bled for. Some debts you pay off in coin,
 Sprout. Some you carry around in your ribs until your knees give out."
 
-**Option 4:** "I'm ready for the festival prep." _(Progress)_
+**Option 4:** "I'll get the lanterns down to the green." _(Progress)_
 **[BRAM]:** "Eat every crumb. Then grab the lantern crate from the corner and take
 it down to the green."
 
@@ -888,12 +891,12 @@ full, the millwheel and water rights revert to Ironvault."
 **[TAM]:** "Four hundred crowns? I took seventy crowns to buy seed. How in the
 Seven Courts does seventy crowns turn into four hundred in three winters?"
 ↳ **Sub-node:** "Why haven't you asked Nell to help you read this?"
-**[TAM]:** "Nell's carried enough weight in this valley since the night the sky
-tore open twenty years back. If she knows the mill is gone at midnight, she won't
-dance on the green tonight. I just want her to have one warm evening before the
-bailiffs come."
+**[TAM]:** "Nell's carried enough. Twenty years she's carried it, since the night the
+sky went white." _(17 December, Gary: what she's carried is a secret: this is its
+plant.)_ **[TAM]:** "If she knows the mill is gone at midnight, she won't dance on the
+green tonight. I just want her to have one warm evening before the bailiffs come."
 
-**Q2:** "How is the harvest coming along this year?"
+**Q2:** "Has the wheel been running slow, Tam?"
 **[TAM]:** "The stream's been running cold and dark ever since the Sigilfall up in
 the Shardlands two weeks back. Waterwheel grinds slow when the river magic goes sour."
 
@@ -937,10 +940,14 @@ November)_: "(I don't know why. Anyone can wake a Spark with some life left in i
 [GAME] "Tilly will remember that." (What people think of you is kept in the menu,
 under Standing.)
 
-**Q2:** [Speak to Nell] "Are you waiting for the lantern lighting, Nell?"
+**Q2 (17 December: it read as a yearly lighting):** [Speak to Nell] "Waiting for the lanterns, Nell?"
 **[NELL]:** "I'm waiting for Tam to come up from the mill. He thinks I don't know
 about the bank's letter. A man's pride is a heavy thing to carry on festival night."
-↳ **Sub-node:** "How long have you and Tam lived in Ashford?"
+_(If Tam made him promise:)_ **[NELL]:** "He'll have made you promise something, I expect."
+**Choice:** "He made me promise not to tell you." → **[NELL]:** "Then you've kept it,
+love. I knew before he did." [GAME] Nell will remember that. / "(Say nothing.)" →
+**[NELL]:** "Good. Then you keep it, love, and so shall I."
+↳ **Sub-node:** "You've been here longer than anyone, Nell."
 **[NELL]:** "Long enough to remember the night Bram walked in off the Shards with you tucked inside his coat. The sky was burning white, and he paid for the
 inn with gold that smelled of ash. I've never asked him where he found you."
 
@@ -976,13 +983,81 @@ Great Lantern (the tall lantern pole in the middle of the green).
 
 ---
 
+## Prologue P1 · Things to do between waking and the Great Lantern (new, 17 December)
+
+_(The story critic's night review, 12 to 21, Gary's "do all the suggestions".
+Each is a press on a glowing thing; none is asked for by the objective except
+the lanterns, which are part of the morning.)_
+
+**The attic shutter.** After Bram's call up the stairs the player walks; the
+stairs glow, and so does the shutter at the room's far end, standing open on
+its hinge. Latched, Bram's first line in the taproom is the first above.
+
+**Three lanterns on the Great Lantern's line.** With the crate down: three
+presses at the hoist's hook, each lantern hung under the last, the line taken
+up a lantern's length between. Before the third:
+**[BRAM]:** "Top hook's yours. It always has been."
+_(He hauls all three to the top hook. Corin sets off across the green as they go up.)_
+[GAME] Hang the lanterns on the line. (1 of 3) ... Hang the last, and haul them
+up to the top hook. (3 of 3)
+
+**Bram's riddle.** _(The afternoon, and on till midnight: three cards on a cider
+barrel by his stool.)_
+**[PROTAGONIST]:** _(thought)_ "Three cards on the barrel by his stool, laid out
+like the end of a game. He's left me one every festival. One turn wins it."
+[GAME] The riddle on the duel screen, one turn to win (Brookfin against two
+Cinderpups, thirty Life to take). It can't be lost.
+**[BRAM] (a first miss):** "Not quite. It doesn't have to stand where I put it."
+**[BRAM] (every miss after):** "Shift it, Sprout. One Essence, and it can still strike after."
+**[BRAM] (solved):** "The open place. Took me a winter to see that, the first time."
+[GAME] (More of Bram's Riddles are on the title screen: each is one turn to win.)
+
+**The winners' names.** _(The board on the hoist's stake, from the afternoon.
+He crouches to read them.)_
+**[PROTAGONIST]:** _(thought)_ "Every winner's name, cut in with a knife. Hob, the
+year it rained. Then Corin. Corin. Corin. Not one of them is Bram's."
+**Choice:** "Cut my name under them." / "Leave it."
+[GAME] Cut your name under them. (Press and hold the board.)
+**[PROTAGONIST] (cut):** _(thought)_ "{name}. Under Corin's three."
+
+**The barrel in the cellar.** _(The afternoon, and on till midnight: the inn's
+door glows. "And when the lanterns are hung, there's a barrel in the cellar wants
+moving.")_ Down in the cellar by daylight, he walks the cask aside on its rim
+(press and hold) and finds the timber behind it.
+**[PROTAGONIST]:** _(thought)_ "Knife cuts in the timber behind it, small and neat,
+in rows. Twenty-two. I've moved this barrel a hundred times and never once looked."
+_(Next at Bram's stool:)_
+**[PROTAGONIST]:** "There are marks cut behind the barrel."
+**[BRAM]:** "Twenty-two. I know how many. Put the barrel back."
+_(A breath. His eyes go up to the sky and stay there.)_
+
+**Tilly's moth** is woken by pressing and holding her card, two seconds, as Bram
+signed the Last Page.
+
+**[BRAM] (the afternoon's jobs done; changed):** "That's the jobs done, all but
+one. Look at that sky. Last sunset of the Age."
+
+---
+
 ## Prologue P1b · The Festival Evening (new)
 
-_(new) The sun drops behind the mill. The lanterns are lit one by one along the
-eaves. Ned's fiddle starts up properly. For an hour the green belongs to the
-player: walk anywhere, talk to anyone. Nobody here owes anybody anything tonight._
+_(The sun drops behind the mill. 17 December: the green's lights wait for his.
+The line is paid out, a taper in his hand.)_
 
-[GAME] The objective is the same: meet Bram at the Great Lantern before midnight. Tilly's thanks, Tam's bread and Nell's dance are optional, but each is marked on the green; Corin at the millpond is not optional (8 November, Gary): until the player has been to him, the objective puts him first, the arrow points down the lane, and Bram sends the player to him (below). The midnight objective lights only once the player has spoken to Bram.
+**[BRAM]:** "You hung them. You light them."
+_(A press each, from the lowest up. As his first catches, the green's lanterns
+and the stalls' come up with it; his second, the bunting's bulbs; his third, the
+cottage windows. Then all three are hauled back up under the Great Lantern.)_
+[GAME] Light your lanterns. (1 of 3) ...
+
+_Ned's fiddle starts up properly. For an hour the green belongs to the player:
+walk anywhere, talk to anyone. Nobody here owes anybody anything tonight._
+
+[GAME] The objective: meet Bram at the Great Lantern before midnight. Once Nell
+has sent the player to Tam: "Tell Tam that Nell's waiting." Until Hob has had his
+game: "Optional: Hob's on the stall fence with three cards and nobody to play."
+Corin at the millpond is not optional (8 November, Gary): until he's been seen,
+talking to Bram sends the player to him.
 
 ### Tilly's thanks (new)
 
@@ -995,7 +1070,8 @@ flutter."
 it likes. So."
 _(She holds the card out, arms straight, not looking at it.)_
 **[TILLY]:** "You keep it. I'll come and visit it."
-[GAME] NEW SIGIL: Tilly's Lantern Moth.
+[GAME] NEW SIGIL: Tilly's Lantern Moth. (A deck is twelve cards. Tilly's Lantern
+Moth takes the place of one of yours. Which?) Each button says what its card does.
 **Choice:** "I'll look after it." / "Are you sure, Tilly?"
 **[TILLY] (look after it):** "Every day. You promised. Everyone heard."
 **[TILLY] (are you sure):** "No. Take it quick before I'm sure."
@@ -1015,45 +1091,88 @@ You'd pull my ears to steer. Left for the cider, right for the cakes."
 "Look at her. Not tonight."
 **[TAM] (leaving him):** "Go on. Enjoy it. Nights like this are what the rest of
 the year's for."
+**[TAM] (if he's spoken to while he dances):** "Not now, Sprout. I'm concentrating."
 
-### Nell's dance (new, optional)
+### Nell's dance, the stall and the clap (new; changed 17 December)
 
-**[NELL]:** "Forty years married, and that man still pretends he can't dance. Go and tell him I'm waiting, and I've no intention of waiting long."
-_(If the player tells Tam:)_ **[TAM]:** "She said that? _(He wipes his hands on
-his apron, twice.)_ Hold the stall."
-[GAME] At midnight Tam is dancing with Nell, badly.
+**[NELL]:** "Forty years married, and that man still pretends he can't dance. Tell
+him my knees have one more in them for a night like this, and I've no intention
+of waiting long."
+_(The player tells Tam:)_ "Nell says she's waiting, and she's no intention of
+waiting long."
+**[TAM]:** "She said that? _(He wipes his hands on his apron, twice.)_ Hold the stall."
 
-### Corin, at the millpond (new: the private moment)
+_(He goes to her. The player is behind the loaf table where Tam stood. Ned has
+moved to the reel's far side to play. Three come for bread, one at a time, a
+press each:)_
+**[A VILLAGER]:** "Two, Sprout. One's for the bailiffs, if they've the nerve."
+[GAME] Hand him two.
+**[A CHILD]:** "Is Tam dancing? Tam can't dance."
+[GAME] Hand her a loaf.
+**[MAUDIE]:** "That's my loaf he gave you. I can tell by the crust."
+[GAME] Hand Maudie her loaf.
+_(Maudie comes round the table to stand by him. The picture finds Tam and Nell,
+dancing badly. One more press: he claps first, and the green follows.)_
+[GAME] Clap for them.
+_(Back at the stall:)_
+**[MAUDIE]:** "Go on. I'll mind it."
+**[MAUDIE]:** "And if you see my Corin, he's not too grand yet to carry a tray."
+_(She takes the stall for the rest of the night.)_
+
+### Corin, at the millpond (new: the private moment; rewritten 16 December)
 
 _(Away from the noise, Corin sits on the low wall of the mill race with his new
 coat off and folded beside him, flicking a card over and over in the lantern light.)_
 
 **[CORIN]:** "Don't. I'm not sulking. I'm resting my pride."
 **[CORIN]:** "You know the worst bit? You didn't even look surprised when you won."
+**[CORIN] (if the player cut his name on the stake):** "And your name's on the
+stake already. Under mine. I looked."
 
 **Hub:**
 "You were showing off for the crowd." → **[CORIN]:** "I was showing off for the
 crowd *beautifully*. There's a difference. You'll understand when you're famous."
-"Why Ironvault, Corin? Really." → **[CORIN]:** _(The card stops.)_ "Mam's note
-falls due in the spring. Two years clerking for the House and they write it off.
-That's the clerkship, Sprout. Not the warm rooms." **[CORIN]:** "Don't tell her.
+**[CORIN]:** "Every year. Me bowing like an idiot, and you at the rope, clapping
+first so the rest had to. Don't think I never saw."
+"Why Ironvault, Corin? Really." → _(The card stops.)_ **[CORIN]:** "Mam's note
+falls due in the spring. Two years clerking for the House and they write it off."
+**[CORIN]:** "That's the clerkship, Sprout. Not the warm rooms." **[CORIN]:**
+"You're the only one I've told. You usually are." **[CORIN]:** "Don't tell her.
 She thinks I want to go." [GAME] sets `corin_truth`.
 "Remember the millpond?" → **[CORIN]:** "We were eight. I went through the ice and
 you came in after me without even taking your boots off. Bram tanned you for
-ruining them." **[CORIN]:** "Never said thank you. So. There." _(beat)_ "Don't
-make it a thing."
-_(leave)_ "I should find Bram."
+ruining them." **[CORIN]:** "All I remember is your hand. Black water, and then a
+hand, and it wasn't letting go." **[PROTAGONIST]:** "I'd do it again."
+**[CORIN]:** "I know you would. Boots and all." **[CORIN]:** "Never said thank
+you. So. There." _(beat)_ "Don't go on about it."
+"You put my name down for it." _(if he showed the letter that morning)_ → _(beat)_
+**[CORIN]:** "I had a picture of it. Two desks. You doing the sums, because you
+can. Me doing the talking, because you can't." **[CORIN]:** "I looked at that
+picture most of the winter. Then I looked at Bram, and wrote your name anyway."
+**[PROTAGONIST]:** _(thought)_ "I'd have been good at the sums."
+_(leave, said aloud)_ "I should find Bram."
 
 **[CORIN] (as the player goes):** "Wait—"
 _(He twists one of the iron-plated buttons off his new coat and holds it out.)_
 **[CORIN]:** "Here. Best button in Ashford. When I'm rich and horrible in the
 city, you can sell it and buy a cow."
-[GAME] Corin's button goes into Items. (Things you're given are kept under Items
-in the menu.)
+**[PROTAGONIST]:** "That's off your new coat."
+**[CORIN]:** "It's got five. It only needs four." _(beat)_
+**[CORIN]:** "There's room on the cart when I go. I'm only saying it so I've said it."
 **Choice:** "I'll miss you, you know." / "You'll hate the city."
 **[CORIN] (miss you):** "Course you will. I'm wonderful." _(beat)_ "...Me too. Shut up."
 **[CORIN] (hate it):** "I'll hate it in a warm room, with dinner. You'll hate it
-here, in the cold, with Bram."
+here, in the cold, with Bram." _(beat)_ "Go on. Before I say something we'd both
+have to pretend I didn't."
+[GAME] Corin will remember that.
+_(The two of them sit. Three seconds on, a button: "(Get up.)". The player gets
+up when he chooses.)_
+**[CORIN] (if they're still sat there twelve seconds on, quietly):** "They can't
+light it without you, you know."
+**[PROTAGONIST] (only if he stayed a while):** _(thought)_ "I turned the button over
+in my pocket, and sat there longer than I'd any reason to."
+[GAME] _(Back on the green:)_ Corin's button has gone into your Items. Things people
+give you are kept in the menu, under Items.
 
 ### Bram, by the Great Lantern (new)
 
@@ -1067,11 +1186,11 @@ anybody anything."
 
 _(If the player hasn't been to Corin at the millpond yet, Bram sends them
 there and midnight waits; 8 November, Gary.)_
-**[BRAM]:** "Corin came looking for you while they were lighting the lanterns.
-Wouldn't say what for. He's gone off down by the mill, sat on the race wall on
-his own."
-**[BRAM]:** "Go and find him, Sprout. He's leaving soon enough, and he's too
-proud to come looking twice."
+**[BRAM] (17 December, the hero lit his own lanterns):** "Corin came by while you
+had the taper. Watched you light all three and went off without a word. He's down
+by the mill, sat on the race wall on his own."
+**[BRAM]:** "Go and find him, Sprout. He's leaving soon enough, and he'll not come
+looking twice."
 _(Talking to him again before then:)_ **[BRAM]:** "He's still down at the mill
 race, Sprout. Go on. Midnight'll keep."
 
@@ -1080,8 +1199,12 @@ race, Sprout. Go on. Midnight'll keep."
 It's not a mood. It's a hobby."
 "Why do you keep looking at the sky?" → **[BRAM]:** "Habit." _(beat)_ "The Shards
 had a bad night two weeks back. I like to know where the weather is."
+"Every roof but ours." → **[BRAM]:** "I paid Aurex Sterne in full the week I came
+down off the Shards. Four thousand gold crowns, signed and sealed on a single
+page, before the son took the desk." **[BRAM]:** "Gold I bled for. Some debts you
+pay off in coin, Sprout. Some you carry around in your ribs until your knees give out."
 "It's nearly midnight." _(Progress)_ → **[BRAM]:** "So it is. Go on, then. Winner
-lights the Lantern. Make it a good one."
+lights the Lantern. Nobody living's seen it lit. Make it a good one."
 
 ---
 
@@ -2295,3 +2418,54 @@ fine dusting of snow on it; 35, a soft halo round each of Orlanthe's pages.
   from him." is his first line in the duel. On his knee, after Morrowen's price and
   the hooded figure's "The child is owed.", it's his answer, then his decision. In
   the game: `WhiteSky.not_yet_at_page`, `_decide`.
+
+## Changes, 16 and 17 December 2026 (the story critic's reviews, Gary's yeses)
+
+The script was a day behind the game (yesterday evening's review, 12). It's
+brought up to the game as it is on 17 December: the taproom's first line, the
+two choices after the Lantern Duel, the ten things to do (above, "Things to do
+between waking and the Great Lantern"), the whole festival evening, and Bram's
+lines at the stool. The rest of what changed on those two days is in the game
+and in `docs/critic/decisions.md`; the recording sheet (`vo_lines.md`) has
+every line. In short:
+
+- **After the Lantern Duel** the two choices come together and each button says
+  what its card or skill does: "(A deck is twelve cards. The Hearth Salamander
+  takes the place of one of yours. Which?)" with "An Essence Flask: two more
+  Essence for one turn. (You have four.)" and so on; then "(Every duellist has
+  one skill. It works once a duel, by itself. You know two. Which will you duel
+  with today? You can change it once the Deck page opens.)" with "Second Wind:
+  ..." / "Showman, Corin's: ...". Bram's "Go on. Lose a game or two. It's cheaper
+  today than it'll ever be again." is the last thing said before the player is
+  free. A skill learned later (Tam's, Nell's) is asked about the same way.
+- **At the glass:** "All my life, and it's never once done that." (was "Twenty
+  years"). **Bram**, if the collar was done up: "Keep your collar up."
+- **Nell's bench**, if Tam made him promise: **[NELL]:** "He'll have made you promise
+  something, I expect." / "He made me promise not to tell you." → "Then you've
+  kept it, love. I knew before he did." / "(Say nothing.)" → "Good. Then you keep
+  it, love, and so shall I."
+- **Tilly's Standing note** follows her reply, for what he said: "You told Tilly
+  her moth was only asleep. She didn't believe you." / "You told Tilly you didn't
+  know. She didn't believe that either."
+- **Corin by the carts:** "Signed cards, a copper each. For you, two. You know why.
+  Or best of three, here and now." / "Lantern rules, then." / "I'll keep my
+  coppers." **Lantern rules are forty Life each** (Gary, 17 December: "more life");
+  the first Lantern Duel is the lesson's short game, ten each, and isn't called
+  Lantern rules. Won: "Twice. In one day. That wind's following me about." (and
+  every time after, "Stop counting. I have."). Lost: "That's more like it. Tell
+  Bram it was close. It wasn't, but tell him." Of the water: "Water again. You've
+  one trick, Sprout."
+- **Hob**, won: "Beaten by the innkeeper's boy and a moth. Don't tell Corin." (or,
+  with no moth in the deck, "Beaten by the innkeeper's boy. Don't tell Corin.");
+  at the lanterns: "There go the lanterns. Mind my cider."
+- **The cellar on That Day**, if the marks were found: **[BRAM]:** "You counted them
+  yesterday." then "Twenty-two marks. One for every roof in Ashford..."
+- **His naming:** "(You are the Unsworn: bound to no god. +1 to every attribute,
+  and a Gift of your own, Unbound Will. See Hero in the menu.)" The first time he
+  uses it: **[PROTAGONIST]:** _(thought)_ "Unbound Will. Two more cards, once a duel.
+  Bram never taught me this one."
+- **The look back:** the picture finds the pole, the Great Lantern lit and his
+  three under it, if he hung and lit them.
+- **Gary's answers:** Nell has carried a secret for twenty years (Tam's "Twenty
+  years she's carried it" is a plant, not only the worry). The top hook is the
+  whole village's custom: the foundling's lantern goes highest.

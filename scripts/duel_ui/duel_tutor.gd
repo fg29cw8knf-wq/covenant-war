@@ -124,29 +124,43 @@ func setup(p_screen, p_data: Dictionary, p_group: String = "The Lantern Duel") -
 ## The player's turn has begun: load its lesson.
 func begin_turn() -> void:
 	my_turn += 1
+	_prompts = 0
 	var turns: Array = data.get("turns", [])
 	queue = (turns[my_turn - 1] as Array).duplicate() if my_turn <= turns.size() else []
 
 
 ## Called before the player may act: explanations first, then the instruction;
 ## and a memory that had to wait its turn (the critic's 28), if it's a new turn.
-func at_main() -> void:
+func at_main(watching := false) -> void:
 	await _continue()
 	_idle_hint()   # (not waited for: it only speaks if the player doesn't)
-	# (17 December, the critic's night review, 4: the one that waited used up
-	# the turn's one memory, so whatever happened next waited a turn in its
-	# place: the lanterns flared, Tam said "Mind the lanterns, now.", and
-	# Bram explained them a turn late. A memory that waited doesn't count
-	# against the turn any more: what has just happened is still said at
-	# once, ahead of anything else waiting.)
-	while not _later.is_empty() and _lesson_turn != _turn_no() and _late_turn != _turn_no():
-		var l: Array = _later.pop_front()
-		if Game.learned(String(l[0])):
-			continue
-		_now_later = true
-		_late_turn = _turn_no()
-		await lesson(String(l[0]), l[1], String(l[2]))
-		break
+	# (17 December, the critic's review of the day, 15: "one box a turn means
+	# one". The night before, a memory that had waited stopped counting
+	# against its turn, so that what had just happened could still be said at
+	# once; and the one that waited, the turn's own and Dawn's then came back
+	# to back, 78 words before the player could touch a card. Now: one memory
+	# for each turn of the player's (his own turn and the rival's after it),
+	# and never a second until he's been handed the table since the last.
+	# What has just happened goes first; one that waited comes the second
+	# time the table is his in a turn that has had none, so anything his
+	# first play brings is ahead of it.)
+	_prompts += 1
+	if (_prompts >= 2 or watching) and _box_round != my_turn:
+		_chance = true
+		while not _later.is_empty():
+			var l: Array = _later.pop_front()
+			if Game.learned(String(l[0])):
+				continue
+			await lesson(String(l[0]), l[1], String(l[2]), "", String(l[3]) if l.size() > 3 else WHO)
+			break
+	_chance = true
+
+
+## The duel's own player, when the computer has his seat (the story duels
+## test), has just played: the table was his, as it is a player's at
+## at_main().
+func acted() -> void:
+	await at_main(_prompts >= 1)
 
 
 ## The game's own hint when a turn the lesson leaves to the player sits
@@ -181,9 +195,12 @@ func _idle_hint() -> void:
 
 ## Memories waiting their turn: [id, text, group].
 var _later: Array = []
-var _lesson_turn := -1
-var _now_later := false
-var _late_turn := -1   # the turn a memory that had waited was last said
+## The player's turn (my_turn) in which a memory was last shown.
+var _box_round := -1
+## Whether the table has been the player's since the last memory.
+var _chance := true
+## How many times this turn the table has been handed to him.
+var _prompts := 0
 
 
 ## The duel's turn, for the memories' pacing.
@@ -228,7 +245,7 @@ func _rival_done() -> void:
 ## Ward, Ascension): one gated line (or a few in turn, `text` an Array)
 ## remembered of Bram, kept on the How to Duel page, never taught twice.
 ## `focus` spotlights what it's about.
-func lesson(id: String, text, p_group: String, p_focus: String = "", _who: String = WHO) -> void:
+func lesson(id: String, text, p_group: String, p_focus: String = "", p_who: String = WHO) -> void:
 	if Game.learned(id) or bool(data.get("quiet", false)):
 		return
 	# (3 December, the critic's 6: a duel can leave a lesson for later, unlearned:
@@ -242,16 +259,16 @@ func lesson(id: String, text, p_group: String, p_focus: String = "", _who: Strin
 	# (3 December, the critic's 28: outside the Lantern Duel, one new memory a
 	# turn at most; the rest wait their turn, oldest first, and come as the
 	# player's next turn starts: five in one duel, three in a second, was a pile)
-	if not data.has("turns") and not _now_later:
-		var t := _turn_no()
-		if _lesson_turn == t:
+	var paced := not data.has("turns")
+	if paced:
+		if _box_round == my_turn or not _chance:
 			for l in _later:
 				if l[0] == id:
 					return
-			_later.append([id, text, p_group])
+			_later.append([id, text, p_group, p_who])
 			return
-		_lesson_turn = t
-	_now_later = false
+		_box_round = my_turn
+		_chance = false
 	var said: Array = (text as Array).duplicate() if text is Array else first_time_lines(id, String(text))
 	# (4 December, the critic's fourth review, 16: a card named by its name
 	# before the comma, "That Thalassa's a Demigod", not "That Thalassa, the
@@ -261,16 +278,32 @@ func lesson(id: String, text, p_group: String, p_focus: String = "", _who: Strin
 	# (16 December, the critic's 6, t: "at your Dawn" is on cards and in these
 	# memories and was said nowhere. The first memory that leans on the word
 	# says what it is first.)
+	# (17 December, 15: "and Dawn is never a second box". Where memories are
+	# rationed, Dawn's own is this turn's, and the one that leans on the word
+	# waits for the next, at the head of the queue. In the Lantern Duel,
+	# where every step is the lesson's, it's still said in front.)
 	if id != "dawn" and not Game.learned("dawn"):
 		for line in said:
 			if String(line).contains("Dawn"):
-				said.push_front(DAWN)
-				Game.learn("dawn", "The turn", WHO, DAWN)
+				if paced:
+					_later.push_front([id, text, p_group, p_who])
+					p_who = WHO
+					id = "dawn"
+					p_group = "The turn"
+					p_focus = ""
+					said = [DAWN]
+				else:
+					said.push_front(DAWN)
+					Game.learn("dawn", "The turn", WHO, DAWN)
 				break
-	Game.learn(id, p_group, WHO, " ".join(PackedStringArray(said)))
+	# (17 December, the critic's 20: a box can be the hero's own thought,
+	# p_who "player": his Gift is the one thing in a duel Bram never taught
+	# him, so it can't be a memory of Bram's)
+	var who := Game.player_name if p_who == "player" else p_who
+	Game.learn(id, p_group, who, " ".join(PackedStringArray(said)))
 	await _rival_done()
 	for line in said:
-		await _explain({"say": String(line), "who": WHO, "focus": p_focus, "keep": false})
+		await _explain({"say": String(line), "who": who, "look": "player" if p_who == "player" else "", "focus": p_focus, "keep": false})
 	_show_head()
 
 

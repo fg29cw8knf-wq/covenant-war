@@ -233,6 +233,25 @@ game and the script, and the line here can go.
     behind his hand at first light; the attic's bars on until the walk is
     his; the phone's walking words in the snow's order.
 
+### 17 December 2026 (07:11 and 08:51): "Yes to all", and three answers
+
+- **The 17 December review's 21 and yesterday evening's 6 to 12, all yes**, and
+  built (README, "Gary's 'yes to all' of 17 December").
+- **"Lantern rules" mean more Life**: forty each, three places as ever. Not the
+  one-Totem-in-the-middle rule the evening's 8 proposed (asked: "More Life,
+  normal three places"). The first Lantern Duel stays the lesson's short game,
+  ten each, and isn't called Lantern rules. The strongroom duel in Corin's
+  return is played under them too (`v8_corins_return.md`).
+- **Nell has carried a secret for twenty years.** Tam's "Twenty years she's
+  carried it, since the night the sky went white." is a plant, not only the
+  worry. What it is: not said yet.
+- **The top hook is the whole village's custom**: the foundling's lantern goes
+  highest. Someone other than Bram may say so one day; the green waiting for
+  his lanterns at sundown is the same custom.
+- **A godless rival's Gift, made up another way**: the later duels were tuned
+  with it; a rival with no god now starts with one or two more cards
+  (`godless_hand`). Not asked for; it keeps those duels where they were.
+
 ### 17 December 2026 (00:53): "do all the suggestions" (the night review)
 
 - **Every numbered suggestion of the night review is a yes**
@@ -371,31 +390,17 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   this list: on 8 December the critic withdrew its direction and Gary said no
   to a new one.)
 
-- The 16 December evening follow-up's 6 to 12
-  (`reviews/2026-12-16-evening.md`; 1 to 5 are built), and its question: do
-  "Lantern rules" mean anything more than ten Life each?
-- **The 17 December review (`reviews/2026-12-17.md`), all 21, none built**:
-  1 (the repeated presses count: "1 of 3"), 2 (the riddle's hints in Bram's
-  voice), 3 (the riddle and the cellar stay till midnight), 4 (the stake's
-  thought reads down the board), 5 (Corin: "your name's on the stake
-  already"), 6 and 14 (two of Bram's older lines the new things made
-  untrue: "That's the jobs done, then." said between two jobs, and "Corin
-  came looking for you while they were lighting the lanterns" said to the
-  one who lit them), 7 (the green's lanterns wait for his), 8 ("Two,
-  Sprout.", and two rolls), 9 (Maudie takes the stall back and names Corin
-  as hers), 10 (Ned out of the serving shot), 11 (the objective names who's
-  left), 12 and 13 (the wall's button and Corin's nudge), 15 (one box
-  between two chances to play: three came back to back in Tam's game), 16
-  (fewer rules switched on in the four free games), 17 (Tam's game longer),
-  18 (the later godless rivals measured), 19 (Bram on the night: "You
-  counted them yesterday."), 20 (the Unsworn note names his Gift, and its
-  first use isn't "bought with kneeling"), 21 (his three lanterns in the
-  look back from the hill). Its questions: what has Nell carried for twenty
-  years; whose doing is the top hook, Bram's or the village's; may the bot
-  save stills of the wall, the clap, the stall and the look back.
 - From the night review's 18, built without them: the name on the stake's
   later pay-offs ("frost at dawn, wood by noon, burnt by morning").
 - From the 16 December review, said yes to and not built yet: **3** (the
   cards reworded and laid out to read better, all their detail kept: wants
   before-and-after pictures for Gary) and **34** (three things to look at
   on his Mac). (13, 21, 22 and 32 were built on 17 December.)
+- **The 17 December afternoon review** (`reviews/2026-12-17-afternoon.md`), 20
+  suggestions, of which 9 (no Favour without a Gift), 15 (Dask measured), part
+  of 17 (Nell's and Tam's lines in the master script) and 18 (the sheet
+  numbers) were fixed as glitches the same day. Waiting: 1 to 8, 10 to 14, 16,
+  the rest of 17, 19, 20; and its questions: does Maudie know why Corin is
+  going; where is Nell's secret paid.
+- What Nell's twenty-year secret is (Gary: "a secret"), and where it's paid.
+- Ned has no fiddle-playing animation: in the evening he stands by the reel.

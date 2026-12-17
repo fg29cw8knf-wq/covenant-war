@@ -18,6 +18,168 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "yes to all" of 17 December (07:11, 08:51): the day's review and the evening's 6 to 12
+
+Gary, to the critic's review of the play-through (`docs/critic/reviews/2026-12-17.md`,
+21 numbered) and to yesterday evening's 6 to 12, still waiting: "Yes to all".
+And to the three questions: "1 more life 2 a secret 3 whole village" (then,
+asked: the rematch an ordinary game, three places).
+
+### The duels
+
+- **One memory of Bram between two chances to play** (15). `DuelTutor`
+  keeps one memory to each turn of the player's, and never a second until the
+  table has been handed to him since the last (`_box_round`, `_chance`,
+  `_prompts`): what has just happened goes first, one that waited comes the
+  second time the table is his. Dawn's own memory is now a turn's one memory,
+  not a box in front of another (the one that used the word waits behind it).
+  Tam's game had Guard, Dawn and Rekindle back to back, 78 words.
+- **Fewer rules in Ashford's four free games** (16). Families are off there
+  (`"synergy": ["side", "react"]`). **The Hearth Salamander is a plain
+  one-Essence card**, Rekindle only: it was 2 with Channel, one straight
+  back, the same Essence and a rule to explain on the first card of the first
+  free game. Changed on the card, not for the four games, so the Deck page
+  and the duel agree (it's in a Solhaven board and a riddle as a set piece,
+  where the cost doesn't count). Channel is Tilly's moth's now. Rekindle's
+  memory is said without "Dawn": "Your Hearth Salamander rekindles. Once a
+  duel, at the start of your turn, it climbs back out of the discard at half
+  strength. Put it down twice and it stays down."
+- **Tam's game is longer** (17): the player on 70 Life in all three friendly
+  games (`FRIENDLY_LIFE`, was 60), Tam on 100 (was 50) and playing at 0.3
+  (was 0.65): 80 to 82%, a median of twelve turns (was nine). Nell 75 (82%,
+  18 turns), Hob 45 (83%, eight turns).
+- **Lantern rules are forty Life each** (Gary, "more life", and the evening's
+  8): Corin's rematch is an ordinary game, three places, forty each, a second
+  Emberwisp in his deck where a Firebrand was: 81% (1,500 games, twice), a
+  median of eight turns (was four, and over on the player's second). The first
+  Lantern Duel is the lesson's short game, ten each, and its banner no longer
+  calls that Lantern rules (`SHOWBOAT`, `REMATCH_RULE`). (A one-Totem-in-the-
+  middle rule was built and measured first, 81% in fourteen turns, and taken
+  out at Gary's answer.)
+- **Corin's and Hob's lines** (the evening's 9 and 11d, e): "Or best of three,
+  here and now."; won, "Twice. In one day. That wind's following me about.",
+  then "Stop counting. I have."; lost, "That's more like it. Tell Bram it was
+  close..."; "Water again. You've one trick, Sprout."; Hob, "Beaten by the
+  innkeeper's boy. Don't tell Corin." when there's no moth; "There go the
+  lanterns. Mind my cider."
+- **Bram's riddle** (2): his own hints ("Not quite. It doesn't have to stand
+  where I put it." then "Shift it, Sprout. One Essence, and it can still strike
+  after."), the Shift button says "place", and solving it files Shift in How
+  to Duel (`DuelScreen.SHIFT_SAID`), so it isn't said again in Tam's game.
+- **The hero's Gift** (20): the note at his naming says it ("...+1 to every
+  attribute, and a Gift of your own, Unbound Will."); the first time he uses
+  it the box is his own thought, his face and name on it ("(Unbound Will. Two
+  more cards, once a duel. Bram never taught me this one.)", lesson
+  `gift_own`); Bram's "bought with kneeling" waits for the first god's Gift.
+  How to Duel says both (`DuelManual`). A memory box can now be someone
+  else's (`DuelTutor.lesson`'s last argument, "player").
+- **The later rivals with no god, measured** (18) (`tests/tail_sim`, which now
+  sets the Gift as the screen does; `oldgift` measures it the old way; new
+  `rivalx=`, `playerx=`). Without the Gift they'd lost, the player won 10 to 16
+  in a hundred more (Bram's lesson 54 to 65%, Wren 63 to 69%, Fen 47 to 60%, Pip
+  46 to 62%; the Sergeant and the Captain have a god and didn't move). Life
+  barely moves these duels (their clocks end them), so the Gift's two cards
+  come back another way: **a rival with no god in a duel that says so starts
+  with more cards in hand** (`spec.godless_hand`, `DuelGame.extra_hand`): two
+  for Wren, Fen and Pip, one for Bram. Now (600 games each, the four starting
+  decks): Bram's lesson 55%, Wren 63%, Fen 42%, Pip 49%.
+
+### The day
+
+- **Counted presses** (1): "Hang the lanterns on the line. (1 of 3)", "Light your
+  lanterns. (2 of 3)"; at the stall "Hand him two.", "Hand her a loaf.", "Hand
+  Maudie her loaf."
+- **The riddle and the cellar stay until midnight** (3).
+- **The names** (4): the thought reads down the board ("Hob, the year it
+  rained. Then Corin. Corin. Corin."), and the picture is closer.
+- **Bram at his stool** (6): "Put the barrel back." then a breath, his eyes on
+  the sky (scene `bram_sky`), then "That's the jobs done, all but one..." (14):
+  "Corin came by while you had the taper. Watched you light all three and went
+  off without a word..." Each only where it's true (`p1_hung`, `p1_lit`).
+- **The green lights from his hand** (7): at sundown, if his three are up and
+  dark, the village's lights wait (`AshfordVillage.lamp_hold`, `set_lamp_hold`:
+  lanterns and stalls, bunting, windows), and each of his three presses brings
+  up a part. Gary: the top hook is the whole village's custom, so this is the
+  same custom.
+- **The stall** (8, 9, 10): "Two, Sprout." and two rolls; the three come in from
+  off the picture by the green's west side; Ned plays by the reel, off the
+  serving shot, for the rest of the night (`NED_BY_REEL`; there's no
+  fiddle-playing animation in his model, so he stands); Maudie comes round the
+  table after her loaf, and after the clap takes the stall: "Go on. I'll mind
+  it." / "And if you see my Corin, he's not too grand yet to carry a tray."
+  She keeps it till midnight.
+- **The objective names who's left** (11, and the evening's 11h): after Tam,
+  "Tilly's by the well. Nell's on her bench beside it."; in the evening "Tell
+  Tam that Nell's waiting." and "Optional: Hob's on the stall fence with three
+  cards and nobody to play." (`AshfordDay.day_objective`, kept up to date while
+  it's what's showing).
+- **Corin's wall** (5, 12, 13, the evening's 11f): "And your name's on the stake
+  already. Under mine. I looked." if it's there; "Corin will remember that."
+  after either goodbye; the button reads "(Get up.)" and comes up three seconds
+  after they sit; at twelve, still sitting, Corin: "They can't light it without
+  you, you know."; the Items note waits until he's back on the green.
+- **After the Lantern Duel** (the evening's 6): the Salamander's place and the
+  skill asked together, each button saying what it does ("An Essence Flask: two
+  more Essence for one turn. (You have four.)", "Second Wind: the first time
+  your Life falls to half, each of your Totems heals 30."), and Bram's "Go on.
+  Lose a game or two." the last thing before the player is free. Tilly's moth
+  asks which card it replaces (`Ashford.ask_swap`), and Tam's and Nell's skills
+  ask whether to take them up (`_skill_ask`).
+- **Nell's bench** (the evening's 7): "He'll have made you promise something, I
+  expect." before the choice; saying nothing: "Good. Then you keep it, love,
+  and so shall I."
+- **Small fixes** (the evening's 11a, b, g): "All my life, and it's never once
+  done that."; Bram "Keep your collar up." if it's done up (`collar_done`);
+  Tilly's Standing note follows her reply, for what he said.
+- **The night** (19, 21): in the cellar, "You counted them yesterday." if the
+  marks were found; at the look back the picture finds the Great Lantern lit
+  and his three under it.
+- **Gary's answers** (in `docs/critic/decisions.md`): Nell has carried a secret
+  for twenty years, a plant; the top hook is the village's custom.
+
+### The pages
+
+- **The master script** (`docs/script/v7_prologue.md`, the evening's 12) is
+  brought up to the game: the taproom's first line, the things to do, the whole
+  festival evening from the code, Bram at the stool, and a section of the
+  changes of 16 and 17 December.
+- **Lines to record**: 16 new or reworded (17-13 to 17-28), in
+  `docs/script/vo_new_2026-12-17.md` and the Still to Make doc; the voice
+  sheet regenerated (683 lines). The three at the stall find their recordings
+  under their sheet names (`VoiceLines.PERSON`).
+- **Stills** (the critic's question 3): `tests/things_shot` also stages `wall`
+  (Corin's evening, played through) and `look_back`.
+
+### Checked, and what the critic found after it
+
+- **The bot**, thirteen parts (`/tmp/playtest/h11` here): waking, the
+  Prologue's day, the Lantern Duel, the evening's order, Lantern Night, Dask,
+  the story duels, random taps and the five rates: **all passed**. Tam 82%,
+  Nell 83%, Hob 82%, the rematch 81%. In the story duels test the four free
+  games show one memory between chances to play (Tam's: the Circle, Guard,
+  Rekindle, the empty deck; the rematch: Swift, then Dawn, then Burned).
+- `ladder_test`, `evening_order_test` (its checks brought up to the new
+  objective), `lantern_tutorial_test`, `road_duel_test`: pass. The headless
+  stills harness runs every scene through, the wall and the look back too.
+- **Drawn**: the lighting (the green dark, then lanterns, bunting and windows
+  at his three presses), the stall (no Ned between them; Maudie at his
+  side), the look back's push to the pole. The software renderer took 25
+  minutes over the stall and the wall's run hadn't finished.
+- **The critic, after it** (`docs/critic/reviews/2026-12-17-afternoon.md`):
+  8.5, 8, 9.5, 9, 9.5. "Nearly all of it landed, and the day is now the best
+  stretch in the game." Twenty suggestions and two questions, which wait on
+  Gary. Fixed straight away, as glitches:
+  - **No Favour fills for a seat with no Gift** (its 9): in Nell's twenty-turn
+    game, the day before the Herald names him, Bram's memory told the hero
+    "Your god's noticed you... Tap the Gift." (`DuelGame._add_favour`).
+  - **Dask measured** (its 15, the rest of this morning's 18): without his
+    Gift a plain player won 14%, with it 6%; one card more in his opening
+    hand, 7% (`godless_hand` 1).
+  - **The master script's Nell and Tam** (part of its 17): "Waiting for the
+    lanterns, Nell?" with her new lines, and Tam's planted "Twenty years she's
+    carried it". The rest of the morning and afternoon sweep waits.
+  - **The sheet numbers** in `vo_new_2026-12-17.md` (its 18).
+
 ## Gary's "do all the suggestions" of 17 December (00:53): the night review built
 
 Gary, to the critic's night review (`docs/critic/reviews/2026-12-16-night.md`,

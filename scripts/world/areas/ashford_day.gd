@@ -58,6 +58,58 @@ const FESTIVAL_TAM := "Explore Ashford and help prepare for the festival.\nFind 
 const EVENING_CORIN := "Enjoy the festival. Corin's gone off on his own, down by the mill race: find him. (Follow the arrow, or the light: the lane by the signpost, east of the green.)\nThen, before midnight, find Bram on his stool by the Great Lantern (the tall lantern pole in the middle of the green)."
 const SUN_GOING := "The sun's going down. Go back to Bram, on his stool by the Great Lantern (the tall lantern pole in the middle of the green)."
 const EVENING := "Enjoy the festival. Before midnight, find Bram on his stool by the Great Lantern (the tall lantern pole in the middle of the green)."
+## (17 December, the critic's 11, and yesterday evening's 11h: the objective
+## names who's still to see. After Tam, nobody was named, and the sun goes
+## down only once Tilly and Nell have both been seen; in the evening nothing
+## sent the player back to Tam with Nell's message, and nothing to Hob.)
+const LEFT_BOTH := "Tilly's by the well. Nell's on her bench beside it."
+const LEFT_TILLY := "Tilly's by the well."
+const LEFT_NELL := "Nell's on her bench by the well."
+const TELL_TAM := "Tell Tam that Nell's waiting."
+const HOB_OPTIONAL := "Optional: Hob's on the stall fence with three cards and nobody to play."
+
+
+## What the objective says at this time of day, as things stand.
+static func day_objective() -> String:
+	match phase():
+		"afternoon":
+			if jobs_done():
+				return SUN_GOING
+			if lane_pointed():
+				return FESTIVAL_TAM
+			if not Game.flag("ash_tam"):
+				return FESTIVAL
+			var left := LEFT_BOTH if not Game.flag("ash_tilly") and not Game.flag("ash_nell") else (LEFT_TILLY if not Game.flag("ash_tilly") else LEFT_NELL)
+			return FESTIVAL.replace("\nOptional:", "\n" + left + "\nOptional:")
+		"evening":
+			var t := EVENING_CORIN if lane_pointed() else EVENING
+			if Game.flag("nell_waiting") and not Game.flag("tam_dances"):
+				t += "\n" + TELL_TAM
+			if not Game.flag("beat_hob") and not Game.flag("hob_played"):
+				t += "\n" + HOB_OPTIONAL
+			return t
+	return ""
+
+
+## The objective set to the day's own (and remembered as the day's own, so
+## that _watching keeps it up to date and leaves anything else alone).
+static func set_day_objective(w: World) -> void:
+	var t := day_objective()
+	if t == "":
+		return
+	_set_objective(w, t)
+	Game.set_flag("day_objective", t)
+
+
+## Kept up to date while the day's own is what's showing (who's left changes
+## as they're seen).
+static func _refresh_objective(w: World) -> void:
+	var now := String(Game.flag("objective", ""))
+	if now != String(Game.flag("day_objective", "")) and now != "":
+		return
+	var t := day_objective()
+	if t != "" and t != now:
+		set_day_objective(w)
 
 
 static func village(w: World) -> AshfordVillage:
@@ -145,10 +197,8 @@ static func stage(w: World, place := true) -> void:
 			_dancing(w)
 		festival_loaf(w)
 	lane_sign(w)
-	if ph == "afternoon":
-		_set_objective(w, SUN_GOING if jobs_done() else (FESTIVAL_TAM if lane_pointed() else FESTIVAL))
-	elif ph == "evening":
-		_set_objective(w, EVENING_CORIN if lane_pointed() else EVENING)
+	if ph == "afternoon" or ph == "evening":
+		set_day_objective(w)
 	show_way(w)
 
 
@@ -425,13 +475,16 @@ static func _things(w: World, ph: String) -> void:
 	var base := Vector3(0, v.height(0, 0), 0)
 	# Bram's riddle, on the barrel by his stool: the afternoon, till it's solved
 	# (used from wherever he can stand within reach of it: Bram's stool is on one side)
-	_thing(w, "riddle", ph == "afternoon" and not Game.flag("bram_riddle"), AshfordP1.meta(v, "p1_riddle"),
+	# (17 December, the critic's 3: the riddle and the cellar stay until
+	# midnight, not sundown: both are a pace or a door from the man whose talk
+	# ends the afternoon)
+	_thing(w, "riddle", ph != "morning" and not Game.flag("bram_riddle"), AshfordP1.meta(v, "p1_riddle"),
 		Vector3.INF, 1.3, 0.34, _riddle)
 	# the winners' names on the hoist's stake: from the afternoon, till his own is cut
 	_thing(w, "names", ph != "morning" and not Game.flag("name_cut"), AshfordP1.meta(v, "p1_names"),
 		base + AshfordP1.HOOK_STAND, 1.3, 0.34, _names)
 	# the inn's door: the barrel in the cellar that "wants moving" (Bram, at breakfast)
-	_thing(w, "cellar", ph == "afternoon" and not Game.flag("cellar_marks"), _inn_door_mark(v),
+	_thing(w, "cellar", ph != "morning" and not Game.flag("cellar_marks"), _inn_door_mark(v),
 		Vector3.INF, 1.5, 0.5, cellar_barrel)
 
 
@@ -478,7 +531,12 @@ static func _thing(w: World, id: String, on: bool, target, stand: Vector3, reach
 			return
 		w.hud.dialogue.close()
 		if day_objective != "" and String(Game.flag("objective", "")) == "":
-			_set_objective(w, day_objective)
+			# (the day's own as things now stand, if it was the day's own: what's
+			# left may have changed in the scene)
+			if day_objective == String(Game.flag("day_objective", "")):
+				set_day_objective(w)
+			else:
+				_set_objective(w, day_objective)
 		await AshfordP1.home(w, 0.8)
 		w.end_cine()
 		AshfordP1.controls_on(w)
@@ -668,6 +726,11 @@ static func _riddle(w: World) -> void:
 	await w.run_steps((w.area.RIDDLE_BEFORE as Array) + [
 		{"duel": {"v1": true, "id": "bram_riddle", "name": "Bram's riddle"}, "win": w.area.RIDDLE_WON, "lose": []},
 	], null)
+	# (17 December, the critic's 2: he's just done a Shift in front of Bram,
+	# so Bram's memory of what one is isn't said again in Tam's game: it's
+	# filed in How to Duel as it would have been)
+	if Game.flag("bram_riddle") and not Game.learned("shift"):
+		Game.learn("shift", "Shift", DuelTutor.WHO, DuelScreen.SHIFT_SAID)
 
 
 ## The winners' names on the stake; and his own cut under them, if he likes,
@@ -680,7 +743,9 @@ static func _names(w: World) -> void:
 	# from in front his back was all the picture had while he read
 	var stand := base + AshfordP1.STAKE + Vector3(0.45, 0, 0.53)
 	var at := nb.global_position
-	Cine.shot(w, at + Vector3(-1.1, 0.75, 1.5), at + Vector3(0, 0.05, 0), 36.0)
+	# (17 December, the critic's 4: in, until the board is a third of the
+	# picture, so the names can be read on a phone)
+	Cine.shot(w, at + Vector3(-0.8, 0.55, 1.1), at + Vector3(0, 0.0, 0), 34.0)
 	await Cine.path(w, "player", [stand], 1.2)
 	Cine.look(w, "player", at)
 	# down on his heels to read them (they're cut low on the stake): standing,
@@ -733,8 +798,19 @@ static func _watching(w: World) -> void:
 			continue
 		var p := w.player.global_position
 		var ph := phase()
+		# (17 December, the critic's 12: what Corin's button is, once he's back
+		# from the mill race on the green, not the instant he stands up)
+		if Game.flag("button_note_due") and not at_mill(p):
+			Game.set_flag("button_note_due", false)
+			w.busy = true
+			await Cine.say(w, "", w.area.BUTTON_NOTE)
+			if not is_instance_valid(w) or not w.is_inside_tree():
+				break
+			w.busy = false
+			continue
 		_things(w, ph)
 		if ph != "morning":
+			_refresh_objective(w)
 			show_way(w)
 			# (and the light at the lane's gate, once Bram has said where Corin is)
 			if (AshfordP1.meta(village(w), "lane_glow") != null) != lane_pointed():
@@ -759,7 +835,7 @@ static func _watching(w: World) -> void:
 		if ph == "afternoon":
 			# the jobs done: the sun goes down when they find Bram (his talk)
 			if jobs_done() and String(Game.flag("objective", "")) != SUN_GOING:
-				_set_objective(w, SUN_GOING)
+				set_day_objective(w)
 			continue
 		# the evening: Tilly runs up with her card the first time they're near
 		if not Game.flag("tilly_thanks"):
@@ -889,7 +965,7 @@ static func afternoon(w: World) -> void:
 		to.y = v.height(to.x, to.z)
 		Cine.path(w, "tilly", AshfordP1.round_lantern(w, tb.global_position, to), 1.1)
 	lane_sign(w)
-	_set_objective(w, FESTIVAL_TAM if lane_pointed() else FESTIVAL)
+	set_day_objective(w)
 	show_way(w)
 	await AshfordP1.home(w, 0.9)
 	AshfordP1.controls_on(w)
@@ -1318,6 +1394,11 @@ static func sunset(w: World) -> void:
 	coach(w).light("")
 	w.hud.set_objective("")
 	var top: Vector3 = v.great_lantern_top if v.great_lantern_top != Vector3.ZERO else Vector3(0, 8.0, 0)
+	# (17 December, the critic's 7: if his three are up and dark, the green
+	# waits for them: the light goes and nothing comes on, until his hand)
+	if Game.flag("p1_hung") and not Game.flag("p1_lit"):
+		for g in ["lantern", "bulb", "window"]:
+			v.set_lamp_hold(g, 0.0)
 	Cine.drift(w, Vector3(5.5, 2.4, 15.5), Vector3(3.6, 3.1, 13.2), top * 0.4, top * 0.55, SUNSET_SECS + 1.5, 50.0)
 	var tw := w.create_tween()
 	tw.tween_method(func(k: float) -> void:
@@ -1332,6 +1413,8 @@ static func sunset(w: World) -> void:
 		await AshfordP1.light_three(w)
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
+	for g in ["lantern", "bulb", "window"]:
+		v.set_lamp_hold(g, 1.0)
 		await Cine.fade(w, 1.0, 0.6)
 	Game.set_flag("ash_evening")
 	Game.save_game()
@@ -1345,7 +1428,7 @@ static func sunset(w: World) -> void:
 	w.cam.fov = World.CAM_FOV
 	# (Bram first: his words are what send them to Corin at the mill race,
 	# lane_pointed; until 18 November the evening's words said so from the start)
-	_set_objective(w, EVENING_CORIN if lane_pointed() else EVENING)
+	set_day_objective(w)
 	await Cine.overlay(w).bars(false)
 	w.end_cine()
 	w._focus = w._cam_focus_target()
@@ -1563,9 +1646,9 @@ static func _dancing(w: World) -> void:
 ## (who, their look, the name on their line, and where they come from; their
 ## words are ashford.gd's STALL_SAY, in the same order)
 const STALL_LINES := [
-	["p1_cust_a", "trader", "A villager", Vector3(0.3, 0, -6.7)],
-	["p1_cust_kid", "girl", "A child", Vector3(0.6, 0, -5.7)],
-	["corin_mam", "refugee", "Maudie", Vector3(0.4, 0, -7.4)],
+	["p1_cust_a", "trader", "A villager", Vector3(-5.2, 0, -2.9), "serve_two"],
+	["p1_cust_kid", "girl", "A child", Vector3(-4.6, 0, -2.3), "serve_child"],
+	["corin_mam", "refugee", "Maudie", Vector3(-5.8, 0, -3.4), "serve_maudie"],
 ]
 ## How the place lies (measured 17 December, after two stagings that didn't
 ## know it): the stall is 3.55 by 2.05 m and turned, its south side running
@@ -1584,9 +1667,21 @@ const STALL_HERO := Vector3(-3.1, 0, -6.8)
 ## Where whoever's come for a loaf stands: across the table's corner from
 ## him, on the green's side.
 const STALL_SPOT := Vector3(-2.45, 0, -5.75)
-## Their way in and out: from the green's north side (the last column above),
-## between Ned and the reel.
-const STALL_VIA := Vector3(-1.5, 0, -5.8)
+## Their way in and out (17 December, the critic's 10: the first villager
+## was on screen as "Hold the stall." was said, and removed while still on
+## it): from the green's west side, off the picture's right edge, round the
+## reel's far side from the table.
+const STALL_VIA := Vector3(-3.9, 0, -4.4)
+## Where Ned plays while the player has the stall (the critic's 10: he stood
+## between the hero and whoever had come, in every serving shot, and wasn't
+## by the dancing he played for): by the reel, on the side away from the
+## table, off the serving shot's edge.
+const NED_BY_REEL := Vector3(1.0, 0, -4.0)
+## Where Maudie stands after her loaf, beside the player along the counter,
+## till she takes the stall from him (the critic's 9).
+const MAUDIE_WAITS := Vector3(-3.8, 0, -6.55)
+## Where the player steps out to when she does.
+const STALL_OUT := Vector3(-3.0, 0, -6.05)
 
 
 static func hold_stall(w: World) -> void:
@@ -1604,6 +1699,14 @@ static func hold_stall(w: World) -> void:
 	via.y = v.height(via.x, via.z)
 	var pf = w.player_doll
 	var me := pf as Figure3D if pf is Figure3D else null
+	# Ned by the reel, off the serving shot, for the rest of the evening
+	var nb := Cine.body(w, "ned")
+	if nb != null:
+		var np := NED_BY_REEL
+		np.y = v.height(np.x, np.z)
+		AshfordP1.put(w, "ned", np, AshfordP1.DANCE)
+		nb.set_meta("life_home", np)
+		nb.remove_meta("life_facing")
 	# to the table, where Tam served from; the camera south-west of it: the
 	# player and the stall's counter on the left, whoever's come on the
 	# right, both their faces to it, Ned and the dancing beyond
@@ -1625,6 +1728,7 @@ static func hold_stall(w: World) -> void:
 	var says: Array = w.area.STALL_SAY
 	var to_me := Vector3(behind.x - table.x, 0, behind.z - table.z).normalized()
 	var to_them := Vector3(spot.x - table.x, 0, spot.z - table.z).normalized()
+	var maudie_roll: Node3D = null
 	for i in STALL_LINES.size():
 		var row: Array = STALL_LINES[i]
 		var id := String(row[0])
@@ -1649,33 +1753,49 @@ static func hold_stall(w: World) -> void:
 		Cine.look(w, id, behind)
 		Cine.look(w, "player", spot)
 		await Cine.say(w, id, String((says[i] as Dictionary).say))
-		await AshfordP1.use(w, target, "serve_bread", 0.0, Vector3.INF, 0.34)
+		await AshfordP1.use(w, target, String(row[4]), 0.0, Vector3.INF, 0.34)
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
-		# a small loaf off the board and across the table to them
-		var roll := _bread_piece()   # (the piece Tam gave him, a round of crust)
-		v.add_child(roll)
-		roll.global_position = table + to_me * 0.15 + Vector3(0, LOAF_TABLE_H + 0.09, 0)
+		# a small loaf off the board and across the table to them (two, the
+		# first time: "Two, Sprout. One's for the bailiffs")
+		var rolls: Array = []
+		for k in (2 if i == 0 else 1):
+			var roll := _bread_piece()   # (the piece Tam gave him, a round of crust)
+			v.add_child(roll)
+			roll.global_position = table + to_me * 0.15 + Vector3(0.07 * k, LOAF_TABLE_H + 0.09 + 0.05 * k, 0)
+			rolls.append(roll)
 		if me != null:
-			me.reach(null, roll, 0.3)
+			me.reach(null, rolls[0], 0.3)
 		await Cine.wait(w, 0.35)
 		var cf = Cine.fig(w, id)
-		var give := w.create_tween()
-		give.tween_property(roll, "global_position", spot - to_them * 0.38 + Vector3(0, 1.0, 0), 0.4).set_trans(Tween.TRANS_SINE)
+		var give := w.create_tween().set_parallel(true)
+		for k in rolls.size():
+			give.tween_property(rolls[k], "global_position", spot - to_them * 0.38 + Vector3(0.06 * k, 1.0 + 0.05 * k, 0), 0.4).set_trans(Tween.TRANS_SINE)
 		await give.finished
 		Sfx.prop("crate_set", -14.0, 1.5)
 		if cf is Figure3D:
-			(cf as Figure3D).carry(roll, (cf as Figure3D).hold_point())
-			(cf as Figure3D).reach(roll, roll, 0.25)
+			(cf as Figure3D).carry(rolls[0], (cf as Figure3D).hold_point())
+			(cf as Figure3D).reach(rolls[0], rolls[0], 0.25)
+		for k in range(1, rolls.size()):
+			(rolls[k] as Node3D).reparent(rolls[0])
 		if me != null:
 			me.let_go(0.3)
 		await Cine.wait(w, 0.5)
+		if id == "corin_mam":
+			# (the critic's 9: she doesn't walk off with it. She comes round the
+			# table to stand by him, and after the clap she takes the stall.)
+			maudie_roll = rolls[0]
+			var mw := MAUDIE_WAITS
+			mw.y = v.height(mw.x, mw.z)
+			await Cine.path(w, id, [mw], 1.2)
+			Cine.look(w, id, AshfordP1.DANCE)
+			continue
 		# and off with it, the way they came (waited for only as far as the
-		# gap between Ned and the reel: the next comes in by it)
+		# corner of the green: the next comes in by it)
 		await Cine.path(w, id, [via], 1.4)
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
-		_stall_leaves(w, id, [from, home] if home != from else [from], roll, made.has(id))
+		_stall_leaves(w, id, [from, home] if home != from else [from], rolls[0], made.has(id))
 	# the picture finds Tam and Nell, dancing badly
 	var dance: Array = w.area.call("_dance_spot")
 	var mid: Vector3 = ((dance[0] as Vector3) + (dance[1] as Vector3)) * 0.5
@@ -1740,8 +1860,41 @@ static func hold_stall(w: World) -> void:
 	# the two of them again, the green clapping
 	Cine.shot(w, dance_cam, dance_look, 38.0)
 	await Cine.wait(w, 2.0)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	# (the critic's 9: Maudie takes the stall from him, and says whose mam she
+	# is, two minutes before Corin's "Don't tell her. She thinks I want to go.")
+	if Cine.body(w, "corin_mam") != null:
+		Cine.shot(w, AshfordP1.clear_cam(w, [Vector3(-5.2, table.y + 1.6, -5.6), Vector3(-5.0, table.y + 1.6, -4.7)], serve_look, ["player", "corin_mam"]), serve_look, 34.0)
+		var out := STALL_OUT
+		out.y = v.height(out.x, out.z)
+		Cine.look(w, "player", Cine.body(w, "corin_mam").global_position)
+		Cine.look(w, "corin_mam", w.player.global_position)
+		var mlines: Array = w.area.MAUDIE_MINDS
+		await Cine.say(w, "corin_mam", String((mlines[0] as Dictionary).say))
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		await Cine.path(w, "player", [out], 1.2)
+		var mb := Cine.body(w, "corin_mam")
+		await Cine.path(w, "corin_mam", [behind], 1.0)
+		if is_instance_valid(maudie_roll):
+			var mf = Cine.fig(w, "corin_mam")
+			if mf is Figure3D:
+				(mf as Figure3D).let_go(0.2)
+			maudie_roll.queue_free()
+		Cine.look(w, "corin_mam", out)
+		Cine.look(w, "player", behind)
+		await Cine.say(w, "corin_mam", String((mlines[1] as Dictionary).say))
+		if mb != null:
+			# (she keeps it till midnight: the village's life leaves her be)
+			mb.set_meta("life_home", behind)
+		Game.set_flag("maudie_minds")
 	if day_objective != "":
-		_set_objective(w, day_objective)
+		# (as things now stand: Nell's message has been taken)
+		if day_objective == String(Game.flag("day_objective", "")):
+			set_day_objective(w)
+		else:
+			_set_objective(w, day_objective)
 	Game.save_game()
 
 
@@ -1771,6 +1924,12 @@ static func _stall_leaves(w: World, id: String, way: Array, roll: Node3D, made: 
 ## seconds and his last thought is said, "sat there longer than I'd any
 ## reason to"; under it, that isn't true, and isn't said.
 const WALL_LONG := 5.0
+## (17 December, the critic's 12: the button comes up this long after they
+## sit, not 1.2 s: a button on a screen at once reads as an instruction, and
+## nearly everyone pressed it in a second. And 13: still sitting this long
+## after they sit, Corin says one thing, quietly, and nothing after it.)
+const WALL_BUTTON := 3.0
+const WALL_NUDGE := 12.0
 
 
 static func wall_sit(w: World) -> void:
@@ -1787,7 +1946,18 @@ static func wall_sit(w: World) -> void:
 	tm.wait_time = 3600.0
 	w.add_child(tm)
 	tm.start()
-	await Cine.wait(w, 1.2)
+	_wall_nudge(w, tm)
+	await Cine.wait(w, WALL_BUTTON)
+
+
+## Corin, if they're still sat there (13).
+static func _wall_nudge(w: World, tm: Timer) -> void:
+	await Cine.wait(w, WALL_NUDGE)
+	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(tm) or tm.is_queued_for_deletion():
+		return
+	Cine.look(w, "corin", w.player.global_position)
+	# (timed: it goes by itself, and the button under it stays the player's)
+	Cine.say(w, "corin", String(w.area.WALL_NUDGE_SAY.say), 3.6, true)
 
 
 static func wall_up(w: World) -> void:
@@ -1796,7 +1966,10 @@ static func wall_up(w: World) -> void:
 	if tm != null:
 		sat = 3600.0 - tm.time_left
 		tm.queue_free()
-	Game.set_flag("wall_sat_long", sat >= WALL_LONG + 1.2)
+	Game.set_flag("wall_sat_long", sat >= WALL_BUTTON + WALL_LONG)
+	# (12: the Items note waits until he's back on the green, AshfordDay._watching:
+	# the scene ends on the two of them, not on the menu)
+	Game.set_flag("button_note_due")
 
 
 ## Corin twists one of the iron-plated buttons off his new coat and holds it
@@ -2316,6 +2489,18 @@ static func scene(name: String, w: World) -> bool:
 			await _corin_beat(w)
 		"beat_bram":
 			await AshfordP1.beat(w, "bram")
+		"day_objective":
+			set_day_objective(w)
+		"bram_sky":
+			# (the critic's 6: after "Put the barrel back." a breath, Bram's
+			# eyes going up to the sky and staying there)
+			w.hud.dialogue.close()
+			var bb := Cine.body(w, "bram")
+			if bb != null:
+				Cine.look(w, "bram", bb.global_position + Vector3(-6.0, 5.0, 2.0))
+			await Cine.wait(w, 1.6)
+			if bb != null:
+				Cine.look(w, "bram", w.player.global_position)
 		"beat_tam":
 			await AshfordP1.beat(w, "tam")
 		"tam_deck_out":

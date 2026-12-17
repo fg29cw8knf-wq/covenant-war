@@ -704,7 +704,22 @@ var lit_by_night: Array = []
 
 ## How lit the lamps are at this time of day: 1 at night, a glimmer by day.
 func night_lamps() -> float:
-	return lerpf(0.06, 1.0, 1.0 - smoothstep(0.15, 0.55, daylight))
+	return lerpf(0.06, 1.0, 1.0 - smoothstep(0.15, 0.55, daylight)) * float(lamp_hold.lantern)
+
+
+## (17 December, the critic's 7: "the green lights from his hand". At sundown
+## the village's lights wait for his three lanterns: his first brings up the
+## lanterns and the stalls', his second the bunting's bulbs, his third the
+## cottage windows. Each a share of how lit it would be: 1 is as the daylight
+## has it, 0 dark. AshfordDay.sunset holds them; AshfordP1.light_three lets
+## them go.)
+var lamp_hold := {"lantern": 1.0, "bulb": 1.0, "window": 1.0}
+
+
+func set_lamp_hold(group: String, k: float) -> void:
+	lamp_hold[group] = clampf(k, 0.0, 1.0)
+	if not _night.is_empty():
+		set_daylight(daylight)
 ## The festival night as built, kept so the daylight can blend back into it
 ## (Master Script v7: P1 is a frosty morning and an afternoon, and the
 ## lanterns are lit as the sun drops behind the mill).
@@ -3210,21 +3225,23 @@ func set_daylight(k: float) -> void:
 	moon_light.light_angular_distance = lerpf(float(n.moon_ang), SUN_ANGLE, smoothstep(0.0, 0.5, k))
 	# the lanterns and the bunting's bulbs come on as the light goes
 	var lamps := 1.0 - smoothstep(0.15, 0.55, k)
-	mats.lantern.set_shader_parameter("energy", float(n.lantern) * lamps)
-	mats.bulb.set_shader_parameter("energy", float(n.bulb) * lamps)
-	festival_light.light_energy = float(n.fest) * lamps
-	(mats.lamp_glass_out as StandardMaterial3D).emission_energy_multiplier = float(n.lamp_out) * lerpf(0.04, 1.0, lamps)
+	var lan := lamps * float(lamp_hold.lantern)
+	var win := lamps * float(lamp_hold.window)
+	mats.lantern.set_shader_parameter("energy", float(n.lantern) * lan)
+	mats.bulb.set_shader_parameter("energy", float(n.bulb) * lamps * float(lamp_hold.bulb))
+	festival_light.light_energy = float(n.fest) * lan
+	(mats.lamp_glass_out as StandardMaterial3D).emission_energy_multiplier = float(n.lamp_out) * lerpf(0.04, 1.0, lan)
 	for pl in lit_by_night:
 		if pl[0] != null:
 			(pl[0] as ShaderMaterial).set_shader_parameter("energy", float(pl[1]) * night_lamps())
 	for wm in window_mats:
-		(wm[0] as StandardMaterial3D).emission_energy_multiplier = float(wm[1]) * lamps
+		(wm[0] as StandardMaterial3D).emission_energy_multiplier = float(wm[1]) * win
 	for hl in house_lights:
-		(hl as OmniLight3D).visible = lamps > 0.05
+		(hl as OmniLight3D).visible = win > 0.05
 	var vis: Array = n.ll_vis
 	for i in lantern_lights.size():
 		var was: bool = vis[i] if i < vis.size() else true
-		(lantern_lights[i][0] as Node3D).visible = was and lamps > 0.05
+		(lantern_lights[i][0] as Node3D).visible = was and lan > 0.05
 
 
 ## A shader's uniform as it stands, or `default` if nothing has set it yet

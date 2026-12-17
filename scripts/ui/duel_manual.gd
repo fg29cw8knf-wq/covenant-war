@@ -292,10 +292,15 @@ static func sections() -> Array:
 		out.append({"title": "Favour", "body": [
 			"Favour fills as you play your god's element and follow its way: the ring round your seal. Full, it opens your Gift again, or brings your god's Demigod down for nothing. Watch your rival's ring too: full, it means a second Gift coming, or worse.",
 		]})
-	if known("gift"):
-		out.append({"title": "Gifts", "body": [
-			"A Gift is a god's favour, bought with kneeling: one great thing, once. Nobody gets many.",
-		]})
+	# (17 December, the critic's 20: both kinds, each once it's been seen: a
+	# god's, and the Unsworn's own, which is no god's)
+	if any_known(["gift", "gift_own"]):
+		var gifts: Array = []
+		if known("gift_own"):
+			gifts.append("Yours is Unbound Will, the gift of the Unsworn, who kneel to no god: two more cards, once a duel.")
+		if known("gift"):
+			gifts.append("A god's Gift is that god's favour, bought with kneeling: one great thing, once. Nobody gets many.")
+		out.append({"title": "Gifts", "body": gifts})
 	if known("oath"):
 		out.append({"title": "Oaths", "body": [
 			"An Oath is sworn in the Circle, and words said there bind you. Keep it and the win's worth more; break it and it costs you %d Life." % DuelRules.oath_life_cost,

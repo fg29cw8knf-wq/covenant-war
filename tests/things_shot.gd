@@ -40,6 +40,11 @@ func _ready() -> void:
 		flags += ["ash_tam", "ash_tilly", "ash_nell", "tam_letter_seen"]
 	if which == "stall":
 		flags += ["ash_evening", "p1_lit", "tam_bread", "nell_waiting"]
+	# (17 December, the critic's question 3: stills of the wall and the look
+	# back as well, the two it most needed and couldn't see)
+	if which in ["wall", "look_back"]:
+		flags += ["ash_tam", "ash_tilly", "ash_nell", "tam_letter_seen", "ash_evening", "p1_lit", "held_stall",
+			"clapped_first", "bram_sent_corin", "corin_letter", "name_cut", "corin_truth"]
 	for f in flags:
 		Game.set_flag(f)
 	Game.set_flag("p1_stage", "done")
@@ -65,8 +70,26 @@ func _ready() -> void:
 			await AshfordP1._hang_three(world)
 		"light":
 			v.set_daylight(0.0)
+			# (as sunset leaves it: the green dark until his hand, the critic's 7)
+			for g in ["lantern", "bulb", "window"]:
+				v.set_lamp_hold(g, 0.0)
 			await _frames(6)
 			await AshfordP1.light_three(world)
+			for g in ["lantern", "bulb", "window"]:
+				v.set_lamp_hold(g, 1.0)
+		"wall":
+			v.set_daylight(0.0)
+			var cb := Cine.body(world, "corin")
+			var cp: Vector3 = cb.global_position
+			AshfordP1.put(world, "player", cp + Vector3(1.4, 0, 0.8), cp)
+			await _frames(6)
+			world.busy = false
+			world.cine = false
+			await world._talk(world._npc_by_id("corin"))
+			world.busy = true
+			await _frames(60)
+		"look_back":
+			await AshfordNight.look_back(world)
 		"names":
 			AshfordP1.put(world, "player", base + Vector3(3.6, 0, 1.6), base)
 			await _frames(6)

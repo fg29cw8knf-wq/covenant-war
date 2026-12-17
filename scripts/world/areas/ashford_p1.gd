@@ -1509,7 +1509,7 @@ const NAMED := [
 const MARK_BURNED := [
 	{"who": "player", "say": "[i]Cold as ever, now. A minute ago it had me out of bed like a brand.[/i]"},
 	# (Gary, 16 December, asked whether it had ever burned before: "no it hasn't")
-	{"who": "player", "say": "[i]Twenty years, and it's never once done that.[/i]"},
+	{"who": "player", "say": "[i]All my life, and it's never once done that.[/i]"},   # (17 December, yesterday evening's 11a: "Twenty years" three times in six boxes)
 ]
 ## The reflection hub (v7): both questions can be asked; stepping away moves on.
 const REFLECTION := [
@@ -1526,6 +1526,7 @@ const REFLECTION := [
 		# knows only that Bram makes him hide it and never says why. His
 		# thoughts are "I" throughout, as the name in the frost was.)
 		[
+			{"set": "collar_done"},
 			{"who": "player", "say": "[i]Because Bram's told me to, every morning since I could do up my own collar. \"Folk ask questions about marks,\" he says.[/i]"},
 			{"who": "player", "say": "[i]He's never once told me what the answer is. I stopped asking about the time I stopped growing.[/i]"},
 		],
@@ -1570,7 +1571,13 @@ const TAPROOM := [
 			{"scene": "rag_stops"},
 			{"who": "bram", "say": "Was it."},
 			{"scene": "rag_goes_on"},
-			{"who": "bram", "say": "Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving."},
+			# (17 December, yesterday evening's 11b: to a player who did it up at
+			# the glass a minute ago, "Do your collar up." was wrong)
+			{"if": "collar_done", "then": [
+				{"who": "bram", "say": "Keep your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving."},
+			], "else": [
+				{"who": "bram", "say": "Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving."},
+			]},
 		],
 		[
 			{"who": "bram", "say": "They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley."},
@@ -4976,7 +4983,9 @@ static func _hang_three(w: World) -> void:
 			await w.run_steps(AT_GREEN, null)
 			if not is_instance_valid(w) or not w.is_inside_tree():
 				return
-		await use(w, hook, "hang_lanterns" if k < 2 else "hang_last", 0.0, Vector3.INF, 0.4)
+		# (17 December, the critic's 1: counted, as the satchel is: the same
+		# sentence three times read as the game not having heard the press)
+		await use(w, hook, ("hang_lanterns|%d/3" % (k + 1)) if k < 2 else "hang_last|3/3", 0.0, Vector3.INF, 0.4)
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
 		var l: Node3D = mine[k]
@@ -5075,7 +5084,7 @@ static func light_three(w: World) -> void:
 		taper.position = HOOK_STAND + Vector3(0, 1.3, 0)
 	for k in 3:
 		var l: Node3D = mine[k]
-		await use(w, l, "light_lanterns", 0.0, Vector3.INF, 0.4)
+		await use(w, l, "light_lanterns|%d/3" % (k + 1), 0.0, Vector3.INF, 0.4)
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
 		var to := Node3D.new()
@@ -5086,6 +5095,14 @@ static func light_three(w: World) -> void:
 		await Cine.wait(w, 0.5)
 		light_own(v, l, 0.7)
 		Sfx.prop("fire_flare", -12.0, 1.35)
+		# (the critic's 7: and the green with it, a part at each: the stalls'
+		# and the green's lanterns, then the bunting, then the windows)
+		var grp: String = ["lantern", "bulb", "window"][k]
+		if float(v.lamp_hold.get(grp, 1.0)) < 1.0:
+			var up := w.create_tween()
+			up.tween_method(func(x: float) -> void:
+				if is_instance_valid(v):
+					v.set_lamp_hold(grp, x), float(v.lamp_hold[grp]), 1.0, 1.1).set_trans(Tween.TRANS_SINE)
 		await Cine.wait(w, 0.5)
 		if fig != null:
 			fig.let_go(0.25)

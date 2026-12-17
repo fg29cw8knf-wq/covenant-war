@@ -2738,7 +2738,7 @@ func _select_totem(t: DuelTotem) -> void:
 				"Rest mends it %s and pays you an Essence next turn. A choice is only a choice when it costs you something." % _in_words(DuelRules.rest_heal)], "Stances", "")
 	if game.phase_problem("shift") == "" and game.shift_problem(me, t, (t.slot + 1) % DuelRules.SLOTS) == "":
 		var sc := game.shift_cost(me)
-		_add_action("Shift", "Move to another slot (swaps if taken).", sc, true, func() -> void:
+		_add_action("Shift", "Move to another place (swaps if taken).", sc, true, func() -> void:
 			_clear_selection()
 			sel_totem = t
 			pending = "shift"
@@ -3331,8 +3331,16 @@ func fx_turn(pi: int) -> void:
 		await _ground_lesson()
 		# (the story duels test, with the computer in the player's seat: a
 		# memory that waited its turn comes now, as it does before a player acts)
-		if tutor != null and _watching():
-			await tutor.at_main()
+		# (17 December: at his first play now, as a player's comes the first
+		# time the table is his: _seat_acted)
+
+
+## The story duels test, with the computer in the player's seat: he's about
+## to play, so the table has been his (DuelTutor.acted: a memory that waited
+## its turn comes the second time in a turn, as it does for a player).
+func _seat_acted(pi: int) -> void:
+	if pi == me and tutor != null and _watching():
+		await tutor.acted()
 
 
 ## The turn moves into a phase (Phase A): the band, and a word for the player's own Clash.
@@ -4054,7 +4062,11 @@ func fx_revive(pi: int, card: DuelCard) -> void:
 	DuelFX.rise(fx_layer, at, DuelFX.light(card.element()), 110.0, 26)
 	_toast("%s returns" % card.card_name())
 	if tutor != null and (card.def.get("keywords", []) as Array).has("rekindle"):
-		await tutor.lesson("rekindle", "That one rekindles. Once a duel, at its owner's Dawn, it climbs out of the discard with half its strength. Put it down twice and it stays down.", "Echoes", "")
+		# (17 December, the critic's 16c: said of whose it is and without
+		# the word Dawn, which brought Dawn's own memory in with it)
+		var rk := ("Your %s rekindles. Once a duel, at the start of your turn, it climbs back out of the discard at half strength. Put it down twice and it stays down." % card.card_name()) if pi == me \
+			else "That one rekindles. Once a duel, at the start of their turn, it climbs back out of the discard at half strength. Put it down twice and it stays down."
+		await tutor.lesson("rekindle", rk, "Echoes", "")
 	await pause(0.4)
 
 
@@ -4093,6 +4105,7 @@ func fx_draw(pi: int, cards: Array) -> void:
 
 func fx_call(t: DuelTotem) -> void:
 	_hide_detail()
+	await _seat_acted(t.owner)
 	# (late, the follow-up's 2: Tam, of his Hound. Written for the leap; said
 	# when she's called in the ordinary way too, which with his game as
 	# measured is how she comes more often than not.)
@@ -4258,6 +4271,7 @@ func fx_ascend(t: DuelTotem) -> void:
 
 func fx_rite(pi: int, card: DuelCard, target) -> void:
 	_hide_detail()
+	await _seat_acted(pi)
 	_strike = {}
 	sfx.play("card_fly")
 	_layout_hand()
@@ -4330,6 +4344,7 @@ func fx_rite(pi: int, card: DuelCard, target) -> void:
 
 
 func fx_ward_set(pi: int, _card: DuelCard) -> void:
+	await _seat_acted(pi)
 	_coach("ward")
 	_strike = {}
 	sfx.play("card_fly")
@@ -4428,11 +4443,17 @@ func _ward_motif(pi: int, card: DuelCard, ctx: Dictionary) -> void:
 	await pause(minf(hold, 0.7))
 
 
+## Bram's memory of what a Shift is (and what's filed in How to Duel when
+## his riddle by the stool is solved: AshfordDay._riddle).
+const SHIFT_SAID := "A Shift moves a Totem to another place on your side, for one Essence. Use it to open a way to their Life, or to shut one to yours."
+
+
 func fx_shift(_pi: int) -> void:
+	await _seat_acted(_pi)
 	sfx.play("shift")
 	_strike = {}
 	if tutor != null:
-		await tutor.lesson("shift", "A Shift moves a Totem to another place on your side, for one Essence. Use it to open a way to their Life, or to shut one to yours.", "Shift")   # (the follow-up's 4c: it was 54 words, and said "slot" where Bram says "place")
+		await tutor.lesson("shift", SHIFT_SAID, "Shift")   # (the follow-up's 4c: it was 54 words, and said "slot" where Bram says "place")
 	for side in 2:
 		for v in views[side]:
 			v.set_totem(game.players[side].slots[v.slot])
@@ -4461,6 +4482,7 @@ func _target_point(t: DuelTotem, target) -> Vector2:
 
 func fx_attack(t: DuelTotem, i: int, target) -> void:
 	_hide_detail()
+	await _seat_acted(t.owner)
 	if t.owner == me and _coached.has("attack"):
 		_coach_hide(4.0)
 	elif t.owner != me:
@@ -5876,8 +5898,16 @@ func fx_gift(pi: int, g: String) -> void:
 	if pi == rival:
 		story_bark("rival_gift")
 	_refresh()
+	# (17 December, the critic's 20: Bram's "bought with kneeling" is untrue
+	# of the Unsworn's own, which kneels to nobody, and since the Gift went
+	# out of the Prologue's day his own is the first the player sees. His is
+	# his own thought; Bram's memory waits for the first god's Gift.)
 	if tutor != null:
-		await tutor.lesson("gift", "A Gift. A god's favour, bought with kneeling. Nobody gets many.", "Gifts")
+		if g == "unbound":
+			if pi == me:
+				await tutor.lesson("gift_own", "(Unbound Will. Two more cards, once a duel. Bram never taught me this one.)", "Gifts", "", "player")
+		else:
+			await tutor.lesson("gift", "A Gift. A god's favour, bought with kneeling. Nobody gets many.", "Gifts")
 
 
 ## Light Fingers (Wren): she's had a card out of your hand, and plays it as

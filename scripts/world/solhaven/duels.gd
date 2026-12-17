@@ -86,6 +86,7 @@ static func wren_spec() -> Dictionary:
 		"profiles": [Game.profile, wren],
 		"ai": [false, true],
 		"difficulty": 0.2,
+		"godless_hand": 2,   # (17 December: no god, so no Gift: DuelGame.gifts_from)
 		# (3 December, the critic's third review, 21: about 20 turns, from 37, by
 		# both sides' Life; tests/story_sim: 66% for a plain player, from 53%)
 		"life_scale": 0.3,

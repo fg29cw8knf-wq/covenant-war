@@ -10,8 +10,8 @@ extends Node
 ## middle, the ninth in ten (p90) and the longest, how many ran past 25, and
 ## how much of the player's Life went; and the same for the duel overall.
 ##   godot --headless res://tests/tail_sim.tscn -- <duels,comma|all> [games per deck] [decks,comma|all] [options]
-## Duels: lesson (Bram's by the fire), wren, mercy (the Sergeant), fen, pip,
-## hale (the Captain). Seeds 5000 + i: the same games each run.
+## Duels: lesson (Bram's by the fire), dask (the road; 17 December), wren,
+## mercy (the Sergeant), fen, pip, hale (the Captain). Seeds 5000 + i: the same games each run.
 ## Options, to try a change without editing the specs:
 ##   life=<x>          both sides' Life scale
 ##   lives=<p>,<r>     the player's and the rival's
@@ -66,7 +66,7 @@ func _ready() -> void:
 ## in place of the spec's Life, or [] for the spec's.
 func _run(d: String, mine: String, n: int, a: PackedStringArray, lives: Array) -> Dictionary:
 	Game.new_game("Sprout", mine)
-	Game.area = "thornwood" if d == "lesson" else "solhaven"
+	Game.area = "thornwood" if d in ["lesson", "dask"] else "solhaven"
 	var wins := 0
 	var turns := []
 	var lost := []
@@ -75,6 +75,8 @@ func _run(d: String, mine: String, n: int, a: PackedStringArray, lives: Array) -
 		match d:
 			"lesson":
 				spec = Prologue.practice_duel_spec(mine)
+			"dask":
+				spec = Prologue.road_duel_spec()
 			"wren":
 				spec = _Duels.wren_spec()
 			_:
@@ -83,6 +85,11 @@ func _run(d: String, mine: String, n: int, a: PackedStringArray, lives: Array) -
 		g.setup(spec.decks, ["Sprout", String(spec.names[1])], [DuelAI.new(0.3), DuelAI.new(_diff(a, float(spec.get("difficulty", 1.0))))],
 			[Lore.new_profile("Sprout"), spec.profiles[1]], 5000 + i)
 		g.story_rules = (spec.get("story_rules", {}) as Dictionary).duplicate(true)
+		# (17 December, the critic's review of the day, 18: the Gift as the
+		# screen gives it, DuelGame.gifts_from: the hero's from midnight on,
+		# and none for a rival with no god. "oldgift": as before, both)
+		if not a.has("oldgift"):
+			g.gifts_from(spec, 0, true)
 		g.arena = "" if (spec.has("rule") or not g.story_rules.is_empty()) else String(spec.get("arena", ""))
 		g.ai_oaths = not bool(spec.get("story", false))
 		g.life_scale = float(spec.get("life_scale", 1.0))
@@ -96,6 +103,17 @@ func _run(d: String, mine: String, n: int, a: PackedStringArray, lives: Array) -
 				g.life_scales = [float(two[0]), float(two[1])]
 			if String(x) == "noclock":
 				g.story_rules.erase("clock")
+			# (17 December: the rival's Life, times this, on top of the spec's)
+			if String(x).begins_with("playerx="):
+				var kp := float(String(x).trim_prefix("playerx="))
+				var lp: Array = (g.life_scales as Array).duplicate() if not (g.life_scales as Array).is_empty() else [g.life_scale, g.life_scale]
+				lp[0] = float(lp[0]) * kp
+				g.life_scales = lp
+			if String(x).begins_with("rivalx="):
+				var k := float(String(x).trim_prefix("rivalx="))
+				var ls: Array = (g.life_scales as Array).duplicate() if not (g.life_scales as Array).is_empty() else [g.life_scale, g.life_scale]
+				ls[1] = float(ls[1]) * k
+				g.life_scales = ls
 		if not lives.is_empty():
 			g.life_scales = lives
 		var plain := bool(spec.get("lessons", false))

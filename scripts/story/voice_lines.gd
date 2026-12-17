@@ -83,7 +83,10 @@ static func line_id(text: String) -> String:
 ## A film's stand-in for someone (an extra at the gate, on the roof) speaks
 ## with their voice: its folder is the person's.
 const PERSON := {"film_wren": "wren", "hale_gate": "hale", "hale_yard": "hale", "aldric_roof": "aldric",
-	"aldric_court": "aldric", "liora_hall": "liora", "gate_ysa": "ysa", "pip_roof": "pip", "player": "narrator"}
+	"aldric_court": "aldric", "liora_hall": "liora", "gate_ysa": "ysa", "pip_roof": "pip", "player": "narrator",
+	# (17 December: the three at Tam's stall are on the sheet as who they are,
+	# and on the green by their figures' ids)
+	"corin_mam": "maudie", "p1_cust_a": "villager", "p1_cust_kid": "child"}
 
 
 ## The speaker's folder: a figure's id, "narrator" for narration.

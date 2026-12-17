@@ -70,7 +70,7 @@ const CORIN_DECK := [
 	"firebrand", "essence_flask", "healing_draught",
 	"essence_flask", "healing_draught", "essence_flask",
 ]
-## Lantern rules: both start on 10 Life (the critic's third review, 8: it was
+## Both start on 10 Life (the critic's third review, 8: it was
 ## 25 to Corin's 10, which read as handed over). Corin never reaches the
 ## player's Life in his scripted turns, so it still can't be lost, and either
 ## of Brookfin's moves wins the last turn.
@@ -234,7 +234,20 @@ const CORIN_BARK_ON := {
 ## attacks on the first turn". It attacks every turn from the one after it's
 ## called, as any Totem may; the rule is that it must. The story critic's
 ## words, 10: literal, and no card named that the player hasn't seen yet.)
-const SHOWBOAT := ["Showboat", "Lantern rules: ten Life each. Corin plays to the crowd: on any turn his Totem is able to attack, it must."]
+## (17 December, Gary: "Lantern rules" mean more Life, not ten: the village's
+## festival game is forty Life each, three places as ever (the rematch, and
+## the strongroom in Corin's return). The first Lantern Duel is the lesson's
+## short game, ten each, and no longer calls that Lantern rules.)
+const SHOWBOAT := ["Showboat", "A first duel's short game: ten Life each. Corin plays to the crowd: whenever one of his Totems is able to attack, it must."]
+const REMATCH_RULE := ["Lantern rules", "Lantern rules: forty Life each. Corin plays to the crowd: whenever one of his Totems is able to attack, it must."]
+
+
+## His remarks in the rematch: the morning's, but for the water, which he
+## saw this morning (yesterday evening's 9f).
+static func rematch_barks() -> Dictionary:
+	var out := CORIN_BARK_ON.duplicate()
+	out["weakness_on_rival"] = "Water again. You've one trick, Sprout."
+	return out
 
 
 ## Who's in Ashford, where they stand and who answers (Master Script v7).
@@ -390,6 +403,8 @@ static func _bram() -> Array:
 				{"set": "cellar_asked"},
 				{"who": "player", "say": "There are marks cut behind the barrel."},
 				{"who": "bram", "say": "Twenty-two. I know how many. Put the barrel back."},
+				# (17 December, the critic's 6: a held breath, his eyes on the sky)
+				{"scene": "bram_sky"},
 			]},
 		]},
 		{"if": "ash_evening", "then": _bram_evening(), "else": [
@@ -403,7 +418,14 @@ static func _bram() -> Array:
 						{"who": "bram", "say": "Nell's on her bench by the well. Sit with her a minute. She'll not ask twice."},
 					], "else": [
 						# the afternoon's jobs done: the sun goes down
-						{"who": "bram", "say": "That's the jobs done, then. Look at that sky. Last sunset of the Age."},
+						# (17 December, the critic's 6: "then" said between two jobs: his
+						# three lanterns are still to light, and he says so, twelve
+						# seconds before "You hung them. You light them.")
+						{"if": "p1_hung", "then": [
+							{"who": "bram", "say": "That's the jobs done, all but one. Look at that sky. Last sunset of the Age."},
+						], "else": [
+							{"who": "bram", "say": "That's the jobs done, then. Look at that sky. Last sunset of the Age."},
+						]},
 						{"scene": "sunset"},
 					]},
 				]},
@@ -460,10 +482,17 @@ static func _bram_evening() -> Array:
 				{"who": "bram", "say": "He's still down at the mill race, Sprout. Go on. Midnight'll keep."},
 			], "else": [
 				{"set": "bram_sent_corin"},
-				{"who": "bram", "say": "Corin came looking for you while they were lighting the lanterns. Wouldn't say what for. He's gone off down by the mill, sat on the race wall on his own."},
+				# (17 December, the critic's 14: untrue once the hero lit them himself,
+				# Bram beside him. Corin, three years the winner, watched him light
+				# the winner's lanterns and went without a word.)
+				{"if": "p1_lit", "then": [
+					{"who": "bram", "say": "Corin came by while you had the taper. Watched you light all three and went off without a word. He's down by the mill, sat on the race wall on his own."},
+				], "else": [
+					{"who": "bram", "say": "Corin came looking for you while they were lighting the lanterns. Wouldn't say what for. He's gone off down by the mill, sat on the race wall on his own."},
+				]},
 				{"who": "bram", "say": "Go and find him, Sprout. He's leaving soon enough, and he'll not come looking twice."},   # (16 December, 17s: "too proud" was his word for Tam that morning)
 			]},
-			{"objective": AshfordDay.EVENING_CORIN},
+			{"scene": "day_objective"},   # (Corin first now, and whatever else is left: AshfordDay.day_objective)
 		]},
 		{"if": "ash_lantern_duel", "then": [], "else": [{"theme": "back"}]},
 	]
@@ -550,6 +579,7 @@ static func _tam_game() -> Array:
 				{"if": "told_loyal_hound", "then": [], "else": [
 					{"set": "told_loyal_hound"},
 					{"say": "[i](You've learned Tam's duel skill, Won't Let Go: the first time one of your Totems would be knocked out, it holds on.)[/i]"},
+					{"scene": "skill_ask:loyal_hound"},
 				]},
 				{"if": "told_chain", "then": [], "else": [{"if": "learned:chain", "then": [
 					{"set": "told_chain"},
@@ -638,6 +668,10 @@ static func _nell() -> Array:
 						# said she knows and he's promised Tam: tell her, or keep
 						# quiet. "Will remember that" follows it only if he speaks.)
 						{"if": "tam_told", "then": [
+							# (17 December, yesterday evening's 7: she asks first, so
+							# the choice answers something; and saying nothing gets
+							# an answer, so both ways show something)
+							{"who": "nell", "say": "He'll have made you promise something, I expect."},
 							{"choice": ["He made me promise not to tell you.", "(Say nothing.)"], "then": [
 								[
 									{"who": "nell", "say": "Then you've kept it, love. I knew before he did."},
@@ -647,7 +681,7 @@ static func _nell() -> Array:
 										{"say": "[i](What people think of you is kept in the menu, under Standing.)[/i]"},
 									]},
 								],
-								[],
+								[{"who": "nell", "say": "Good. Then you keep it, love, and so shall I."}],
 							]},
 						], "else": []},
 					],
@@ -675,6 +709,7 @@ static func _nell_game() -> Array:
 				{"if": "told_old_wards", "then": [], "else": [
 					{"set": "told_old_wards"},
 					{"say": "[i](You've learned Nell's duel skill, Old Wards: your first Ward costs no Essence.)[/i]"},
+					{"scene": "skill_ask:old_wards"},
 				]},
 				{"if": "told_ground", "then": [], "else": [{"if": "learned:ground", "then": [
 					{"set": "told_ground"},
@@ -734,13 +769,17 @@ static func _tilly() -> Array:
 					# child, another thought. And "The magic in this valley has
 					# always leaned towards me." was the mystery stated outright,
 					# in a grander voice than he has anywhere else.)
+					# (17 December, yesterday evening's 11g: the note straight after
+					# her reply, and for what he said: both answers had the same
+					# note, for a reason that wasn't the choice)
 					{"choice": ["It was only asleep, Tilly.", "I don't know, Tilly."], "then": [
-						[{"who": "tilly", "say": "It was not asleep. I shook it."}],
-						[{"who": "tilly", "say": "You do know. You're just not saying."}],
+						[{"who": "tilly", "say": "It was not asleep. I shook it."},
+							{"standing": {"tilly": 1}, "why": "You told Tilly her moth was only asleep. She didn't believe you."}],
+						[{"who": "tilly", "say": "You do know. You're just not saying."},
+							{"standing": {"tilly": 1}, "why": "You told Tilly you didn't know. She didn't believe that either."}],
 					]},
 					{"who": "player", "say": "[i](Anyone can wake a Spark with some life left in it. That one had none, and it woke for me anyway.)[/i]"},
 					{"who": "player", "say": "[i](They always have. Bram taught me to laugh it off before anyone looked twice.)[/i]"},
-					{"standing": {"tilly": 1}, "why": "You woke her Lantern Moth."},
 					# (the critic's 10 and 26: Standing explained at the first "will
 					# remember that" that follows something chosen: here, or Nell's)
 					{"if": "told_standing", "then": [], "else": [
@@ -789,23 +828,36 @@ static func _hob() -> Array:
 
 static func _hob_game() -> Array:
 	return [
+		{"set": "hob_played"},
 		{"duel": {"v1": true, "id": "hob_friendly", "name": "Hob"},
-			"win": [{"set": "beat_hob"}, {"who": "hob", "say": "Beaten by the innkeeper's boy and a moth. Don't tell Corin."}],
+			# (17 December, yesterday evening's 11d: the moth only if it's in the
+			# deck: his game doesn't wait for Tilly's gift)
+			"win": [{"set": "beat_hob"}, {"if": "has_lantern_moth",
+				"then": [{"who": "hob", "say": "Beaten by the innkeeper's boy and a moth. Don't tell Corin."}],
+				"else": [{"who": "hob", "say": "Beaten by the innkeeper's boy. Don't tell Corin."}]}],
 			"lose": [{"who": "hob", "say": "There. Cabbage wins."}]},
 	]
 
 
 ## Corin by the merchant carts, after the Lantern Duel (the critic's 23): the
-## same game again with nothing scripted. Lantern rules, ten Life each, so
-## whoever's Totem first stands across from an empty place wins; his rule is
-## live (his Totems must attack when they can, so he can be baited onto a
-## wall), and an Emberwisp is beside his Cinderpup: Swift, on the day Bram
-## named it. As often as the player likes; nothing's won or lost by it.
+## same two again with nothing scripted, under Lantern rules: forty Life each
+## (17 December, Gary: at ten, as it was, it ended at the first empty place,
+## on the player's second turn). His rule is live (his Totems must attack
+## when they can, so he can be baited onto a wall), and Emberwisps are beside
+## his Cinderpup: Swift, on the day Bram named it. As often as the player
+## likes; nothing's won or lost by it. The player wins 81 to 82%, in about
+## eight turns (REMATCH_DIFFICULTY).
 static func _corin_rematch() -> Array:
 	return [
 		{"duel": {"v1": true, "id": "corin_rematch", "name": "Corin"},
-			"win": [{"set": "beat_corin_again"}, {"who": "corin", "say": "Twice. In one day. Nobody hears about this."}],
-			"lose": [{"who": "corin", "say": "There he is. Tell Bram it was close. It wasn't, but tell him."}]},
+			# (17 December, yesterday evening's 9c to 9e: an excuse, not a third
+			# "don't tell"; a line of its own for every win after the first,
+			# where a third defeat was "Twice."; and "There he is." read as
+			# pointing at Bram, the next name said)
+			"win": [{"if": "beat_corin_again",
+				"then": [{"who": "corin", "say": "Stop counting. I have."}],
+				"else": [{"set": "beat_corin_again"}, {"who": "corin", "say": "Twice. In one day. That wind's following me about."}]}],
+			"lose": [{"who": "corin", "say": "That's more like it. Tell Bram it was close. It wasn't, but tell him."}]},
 	]
 
 
@@ -820,7 +872,7 @@ static func _corin() -> Array:
 	return [
 		{"if": "ash_evening", "then": _corin_evening(), "else": [
 			{"if": "ash_won_lantern", "then": [
-				{"who": "corin", "say": "Signed cards, a copper each. For you, two. You know why. Or play me for it."},
+				{"who": "corin", "say": "Signed cards, a copper each. For you, two. You know why. Or best of three, here and now."},   # (9a: "for it" was a stake nobody paid)
 				{"choice": ["Lantern rules, then.", "I'll keep my coppers."], "then": [_corin_rematch(), []]},
 			], "else": [
 				{"if": "first_deck", "then": [
@@ -936,10 +988,25 @@ static func _after_the_duel() -> Array:
 			{"who": "bram", "say": "One more for the box. The salamander out of the taproom hearth: twenty years asleep in my fire."},
 			{"who": "bram", "say": "One Totem's a lesson. Two's a duel."},
 			{"scene": "salamander"},
+		]},
+		# (17 December, yesterday evening's 6, Gary's "yes to all": the two
+		# choices together, each button saying what the card or the skill
+		# does (they were cards he'd never used or been told about), and
+		# Bram's "Go on. Lose a game or two." the last thing said before the
+		# player is free: it was followed by a 43-word note)
+		{"if": "has_salamander", "then": [], "else": [
 			{"say": "[i](A deck is twelve cards. The Hearth Salamander takes the place of one of yours. Which?)[/i]"},
-			{"choice": ["An Essence Flask. (You have four.)", "A Healing Draught. (You have three.)", "A Bulwark. (You have three.)"], "then": [
+			{"choice": ["An Essence Flask: two more Essence for one turn. (You have four.)", "A Healing Draught: mends one Totem fifty. (You have three.)", "A Bulwark: the stone wall, fifty. (You have three.)"], "then": [
 				[{"set": "sal_out_flask"}], [{"set": "sal_out_draught"}], [{"set": "sal_out_bulwark"}]]},
 			{"scene": "salamander_in"},
+		]},
+		# duel skills (27 October): the first the player hears of them
+		{"if": "told_skills", "then": [], "else": [
+			{"set": "told_skills"},
+			# (16 December, the critic's 29, and Gary's "showman today": the Deck
+			# page doesn't open until the shelter, so the choice is made here)
+			{"say": "[i](Every duellist has one skill. It works once a duel, by itself. You know two. Which will you duel with today? You can change it once the Deck page opens.)[/i]"},
+			{"choice": ["Second Wind: the first time your Life falls to half, each of your Totems heals 30.", "Showman, Corin's: your first attack in a duel deals 20 more."], "then": [[{"scene": "skill_second_wind"}], [{"scene": "skill_showman"}]]},
 		]},
 		{"who": "bram", "say": "Now you've got a deck in your hands, you might find a few folk around the village willing to give you a friendly game."},
 		{"who": "bram", "say": "Tam's always up for a duel when the mill isn't keeping him busy. And don't underestimate old Nell. She's been playing cards since before I knew which end of a deck to hold."},
@@ -948,18 +1015,6 @@ static func _after_the_duel() -> Array:
 		{"who": "bram", "say": "Tam'll be down at the mill this time of day. You can't miss the wheel."},
 		{"scene": "bram_smile"},
 		{"who": "bram", "say": "Go on. Lose a game or two. It's cheaper today than it'll ever be again."},
-		# duel skills (27 October): the first the player hears of them
-		{"if": "told_skills", "then": [], "else": [
-			{"set": "told_skills"},
-			# (16 December, the critic's 29, and Gary's "showman today": it was
-			# "Until you've a deck of your own, you duel with Second Wind",
-			# said minutes after YOUR FIRST DECK, and didn't say whether
-			# Showman could be used. The Deck page doesn't open until the
-			# shelter, so the choice is made here.)
-			{"say": "[i](Every duellist has one skill. Yours is Second Wind: the first time your Life falls to half, each of your Totems heals 30. You've also learned Corin's, Showman: your first attack in a duel deals 20 more. Which will you duel with today?)[/i]"},
-			{"choice": ["Second Wind.", "Showman."], "then": [[{"scene": "skill_second_wind"}], [{"scene": "skill_showman"}]]},
-			{"say": "[i](You can change it later in the menu, under Deck, once that page opens.)[/i]"},
-		]},
 		{"scene": "afternoon"},
 	]
 
@@ -975,6 +1030,10 @@ static func _corin_evening() -> Array:
 			{"set": "corin_pond"},
 			{"who": "corin", "say": "Don't. I'm not sulking. I'm resting my pride."},
 			{"who": "corin", "say": "You know the worst bit? You didn't even look surprised when you won."},
+			# (17 December, the critic's 5: every other thing done that day is
+			# answered, and this is the one he'd most want answered. Corin's
+			# vanity pays it: he went and looked.)
+			{"if": "name_cut", "then": [{"who": "corin", "say": "And your name's on the stake already. Under mine. I looked."}]},
 			# (16 December, late, Gary: "the evening scene with corin i want
 			# that to hit more emotionally really show there freindship, bond
 			# and secret love for each other". Every line the critic marked to
@@ -996,7 +1055,6 @@ static func _corin_evening() -> Array:
 			{"who": "corin", "say": "Wait—"},
 			{"scene": "corin_button"},
 			{"who": "corin", "say": "Here. Best button in Ashford. When I'm rich and horrible in the city, you can sell it and buy a cow."},
-			{"note": "[i](Corin's button has gone into your Items. Things people give you are kept in the menu, under Items.)[/i]"},
 			{"who": "player", "say": "That's off your new coat."},
 			# (the critic's read of the new scene, that night: a line here had
 			# him tell the hero to keep it in his boot. The button lives in the
@@ -1006,21 +1064,26 @@ static func _corin_evening() -> Array:
 			{"who": "corin", "say": "It's got five. It only needs four."},
 			{"scene": "beat"},
 			{"who": "corin", "say": "There's room on the cart when I go. I'm only saying it so I've said it."},
+			# (17 December, yesterday evening's 11f: "Corin will remember that."
+			# after either answer: the README said there was a note, and there
+			# was none)
 			{"choice": ["I'll miss you, you know.", "You'll hate the city."], "then": [
-				[{"who": "corin", "say": "Course you will. I'm wonderful."}, {"scene": "beat"}, {"who": "corin", "say": "...Me too. Shut up."}],
+				[{"who": "corin", "say": "Course you will. I'm wonderful."}, {"scene": "beat"}, {"who": "corin", "say": "...Me too. Shut up."},
+					{"standing": {"corin": 1}, "why": "You told Corin you'd miss him."}],
 				# ("Go on. Before I say something" is this answer's only: after
 				# "...Me too. Shut up." he has said it, and that's the ending)
 				[
 					{"who": "corin", "say": "I'll hate it in a warm room, with dinner. You'll hate it here, in the cold, with Bram."},
 					{"scene": "beat"},
 					{"who": "corin", "say": "Go on. Before I say something we'd both have to pretend I didn't."},
+					{"standing": {"corin": 1}, "why": "You told Corin he'd hate the city."},
 				],
 			]},
 			# (17 December, the night review's 14: the two sit, and the game
 			# waits. He gets up when the player says so; the thought is his
 			# only if he stayed.)
 			{"scene": "wall_sit"},
-			{"choice": ["Get up."], "then": [[]]},
+			{"choice": ["(Get up.)"], "then": [[]]},
 			{"scene": "wall_up"},
 			{"if": "wall_sat_long", "then": [
 				{"who": "player", "say": "[i](I turned the button over in my pocket, and sat there longer than I'd any reason to.)[/i]"},
@@ -1133,8 +1196,8 @@ const HOB_DECK := [
 ## Corin's for a rematch by the carts (the critic's 23): his Lantern deck with
 ## an Emberwisp in a Flask's place. Shuffled but for the pup, which he leads.
 const CORIN_REMATCH_DECK := [
-	"cinderpup", "emberwisp", "essence_flask", "healing_draught", "firebrand", "essence_flask",
-	"travellers_pack", "essence_flask", "healing_draught", "essence_flask", "healing_draught", "essence_flask",
+	"cinderpup", "emberwisp", "essence_flask", "healing_draught", "essence_flask", "essence_flask",
+	"emberwisp", "essence_flask", "healing_draught", "essence_flask", "healing_draught", "travellers_pack",
 ]
 ## The friendly games (Gary, 24 October): no experience, no card, can be lost,
 ## and played again as often as the player likes until the sun goes down.
@@ -1149,7 +1212,14 @@ const FRIENDLY := {
 	# rule Nell's game has, the critic's 27: nothing lost until both decks
 	# are out, then ten a turn from each. Not her other rule, no Guard two
 	# turns running: with it the player won 96%.)
-	"tam_friendly": {"name": "Tam", "deck": TAM_DECK, "difficulty": 0.65, "skill": "loyal_hound", "life": 50, "gentle_deck": true,
+	# (17 December, the critic's review of the day, 16 and 17: with families
+	# out of the free games and the Salamander a plain one-Essence card the
+	# player won 88% in nine turns; and "Tam's game is over before it has
+	# shown what it's for": the Hound was never on the table long enough to
+	# hold on. A longer game: the player on 70 in all three friendly games,
+	# Tam on 100 and playing a little less well: 82% of 1,500, a median of
+	# twelve turns.)
+	"tam_friendly": {"name": "Tam", "deck": TAM_DECK, "difficulty": 0.3, "skill": "loyal_hound", "life": 100, "gentle_deck": true,
 		# (evening: with the skill kept for her, a Hound held until 45 Life
 		# gave the player 94%; never held, 69%. Held for his first two turns
 		# and called from the duel's third if the Pebblit still stands: 82%.)
@@ -1178,7 +1248,7 @@ const FRIENDLY := {
 	# (16 December, the critic's 28: a Ward is explained once by Bram, as
 	# it's set, and once by Nell, as it springs: "That's a Ward, love. Face
 	# down till it bites." His memory of the springing isn't said over hers.)
-	"nell_friendly": {"name": "Nell Hayes", "deck": NELL_DECK, "difficulty": 0.3, "skill": "old_wards", "life": 60, "gentle": true,   # (Life 60 from 17 December: no Gift, 83% of 1,500)
+	"nell_friendly": {"name": "Nell Hayes", "deck": NELL_DECK, "difficulty": 0.3, "skill": "old_wards", "life": 75, "gentle": true,   # (Life 75 against the player's 70, 17 December)
 		"lesson_skip": ["ward_spring"],
 		# (28 October: Nell said whose ground the green is, in her own words,
 		# four lines from 1 November; since 2 November the grounds come back
@@ -1199,17 +1269,17 @@ const FRIENDLY := {
 			"rival_falls": "There. Well played, love.",
 		}},
 	# (16 December, the critic's 20: three small Totems, on 40 Life)
-	"hob_friendly": {"name": "Hob", "deck": HOB_DECK, "difficulty": 0.3, "skill": "", "life": 35, "gentle_deck": true, "group": "Hob's game",
+	"hob_friendly": {"name": "Hob", "deck": HOB_DECK, "difficulty": 0.3, "skill": "", "life": 45, "gentle_deck": true, "group": "Hob's game",   # (Life 45 against the player's 70, 17 December: a median of eight turns, where it was six)
 		"bark_on": {
 			"rival_burrow": "Goes under, that one. Did the same to my cabbages.",
 			"rival_ko_own": "Back in the ground with you.",
 			"my_big_hit": "Steady on. They're only cabbages.",
 			"rival_kos_mine": "Ha. Smell that? Cabbage.",
-			"arena_event": "There go the lanterns.",
+			"arena_event": "There go the lanterns. Mind my cider.",   # (11e: Tam minds the lanterns; Hob minds his drink)
 			"rival_falls": "Well. That's the barley safe, at least.",
 		}},
 }
-const FRIENDLY_LIFE := 60
+const FRIENDLY_LIFE := 70   # (60 until 17 December)
 
 
 ## The duel spec World hands to Main for the Lantern Duel and the friendly games.
@@ -1231,6 +1301,12 @@ static func duel_spec(spec: Dictionary) -> Dictionary:
 		rs["back_label"] = "Leave it for now"
 		rs["riddle"] = "open_lane"
 		rs["bark_who"] = "Bram"
+		# (17 December, the critic's review of the day, 2: his own two hints,
+		# the first a nudge after the first miss, not "Not quite. Again." and
+		# then the whole answer)
+		rs["reset_lines"] = RIDDLE_MISSES
+		rs["hint_after"] = 2
+		rs["hint_stays"] = true
 		return rs
 	var corin := Lore.new_profile("Corin")
 	corin["plate"] = "Ashford"   # (for the name plate: Corin is no Unsworn)
@@ -1279,16 +1355,16 @@ static func _rematch_spec(me: String, arena: String) -> Dictionary:
 	out["names"] = [me, "Corin"]
 	out["profiles"] = [Lore.new_profile(me), corin]
 	out["difficulty"] = REMATCH_DIFFICULTY
-	out["life"] = LANTERN_LIFE
-	out["lives"] = [LANTERN_LIFE, CORIN_LIFE]
-	out["rule"] = SHOWBOAT
+	out["life"] = REMATCH_LIFE
+	out["lives"] = [REMATCH_LIFE, REMATCH_LIFE]
+	out["rule"] = REMATCH_RULE
 	out["story_rules"] = {"showboat": 1}
 	out["rival_skill"] = ""
 	out["holds"] = [{}, {}]
 	out["skill_for"] = [{}, {}]
 	out["bark_of"] = {}
 	out["lesson_skip"] = []
-	out["bark_on"] = CORIN_BARK_ON
+	out["bark_on"] = rematch_barks()
 	out["lesson_group"] = "Corin, by the carts"
 	out["gentle_deck"] = true
 	out["practice_line"] = "Lantern rules, for nothing: no experience is won or lost."
@@ -1301,13 +1377,20 @@ static func _rematch_spec(me: String, arena: String) -> Dictionary:
 const RIDDLE_BEFORE := [
 	{"who": "player", "say": "[i](Three cards on the barrel by his stool, laid out like the end of a game. He's left me one every festival. One turn wins it.)[/i]"},
 ]
+## What Bram says over the riddle's board when a try doesn't win it: the
+## first miss, then every one after.
+const RIDDLE_MISSES := ["Not quite. It doesn't have to stand where I put it.", "Shift it, Sprout. One Essence, and it can still strike after."]
+## Corin on the wall, if they're still sat there twelve seconds on (AshfordDay._wall_nudge).
+const WALL_NUDGE_SAY := {"who": "corin", "say": "They can't light it without you, you know."}
+## What Corin's button is, said when the player is back on the green from the wall (AshfordDay._watching).
+const BUTTON_NOTE := "[i](Corin's button has gone into your Items. Things people give you are kept in the menu, under Items.)[/i]"
 const RIDDLE_WON := [
 	{"set": "bram_riddle"},
 	{"who": "bram", "say": "The open place. Took me a winter to see that, the first time."},
 	{"say": "[i](More of Bram's Riddles are on the title screen: each is one turn to win.)[/i]"},
 ]
 const NAMES_READ := [
-	{"who": "player", "say": "[i](Every winner's name, cut in with a knife. Corin. Corin. Corin. Hob, the year it rained. Not one of them is Bram's.)[/i]"},
+	{"who": "player", "say": "[i](Every winner's name, cut in with a knife. Hob, the year it rained. Then Corin. Corin. Corin. Not one of them is Bram's.)[/i]"},   # (17 December, the critic's 4: as the board reads, top to bottom)
 	{"choice": ["Cut my name under them.", "Leave it."], "then": [[{"set": "name_cutting"}], []]},
 ]
 const NAMES_CUT := [
@@ -1316,9 +1399,16 @@ const NAMES_CUT := [
 const CELLAR_SEEN := [
 	{"who": "player", "say": "[i](Knife cuts in the timber behind it, small and neat, in rows. Twenty-two. I've moved this barrel a hundred times and never once looked.)[/i]"},
 ]
+## Bram in the cellar on the night, if the player found the marks by daylight (the critic's 19).
+const MARKS_COUNTED := {"who": "bram", "say": "You counted them yesterday."}
+## Maudie, after the clap, taking the stall from him (the critic's 9).
+const MAUDIE_MINDS := [
+	{"who": "maudie", "say": "Go on. I'll mind it."},
+	{"who": "maudie", "say": "And if you see my Corin, he's not too grand yet to carry a tray."},
+]
 ## The three who come to Tam's stall for a loaf, in order.
 const STALL_SAY := [
-	{"who": "villager", "say": "Two, love. One's for the bailiffs, if they've the nerve."},
+	{"who": "villager", "say": "Two, Sprout. One's for the bailiffs, if they've the nerve."},   # (17 December, the critic's 8: "love" is Nell's word)
 	{"who": "child", "say": "Is Tam dancing? Tam can't dance."},
 	{"who": "maudie", "say": "That's my loaf he gave you. I can tell by the crust."},
 ]
@@ -1335,8 +1425,9 @@ const BRAM_RIDDLE := {
 	"board": [["brookfin", null, null], ["cinderpup", "cinderpup", null]],
 	"hand": [],
 }
+const REMATCH_LIFE := 40
 const REMATCH_FIXED := 2   # how many of his deck's first cards come in their written order (his two Totems)
-const REMATCH_DIFFICULTY := 0.6   # (the player wins about 82% of them, in about four rounds; with no Gift and only his pup dealt first it was 88%)
+const REMATCH_DIFFICULTY := 0.3   # (17 December, Gary: Lantern rules mean more Life: forty each, three places as normal, a second Emberwisp for a Firebrand: 81 and 82% of 1,500)
 
 
 ## A friendly game with Tam or Nell: the player's own deck (its Totems dealt
@@ -1387,7 +1478,11 @@ static func _friendly_spec(id: String, me: String, arena: String) -> Dictionary:
 		# chains and Combos (Bram's lesson in the shelter) and Rallying Light
 		# (Dask's duel, the first with something at stake). Families, side by
 		# side and reactions stay, and the Lanterns Flare: it's Ashford's own.)
-		"synergy": ["kin", "side", "react"],
+		# (17 December, the critic's review of the day, 16b: and families
+		# wait too, for the first duel after Ashford: the player's two Totems
+		# are both Scaled, so "Scaled Totems together" was a box on the
+		# second turn of his first free game)
+		"synergy": ["side", "react"],
 		"no_comeback": true,
 		# (late: and no face-down calls, which the ladder never listed and
 		# which were on in all four: a "Call it veiled" button on the
@@ -1442,6 +1537,8 @@ static func scene(name: String, w: World) -> void:
 			Game.save_game()
 		"skill_second_wind":
 			DuelSkills.choose("second_wind")
+		"skill_ask:loyal_hound", "skill_ask:old_wards":
+			await _skill_ask(w, name.get_slice(":", 1))
 		"skill_showman":
 			DuelSkills.choose("showman")
 		"coach_on":
@@ -3013,11 +3110,66 @@ static func _tilly_card(w: World) -> void:
 				var away := w.create_tween()
 				away.tween_property(glow, "scale", Vector3.ONE * 0.01, 0.3)
 				away.tween_callback(glow.queue_free)
-	# (16 December, the critic's deck table: it goes into the deck, in a
-	# Flask's place, so it can be played before midnight: against Hob)
-	deck_swap("lantern_moth", "essence_flask")
+	# (16 December, the critic's deck table: it goes into the deck, so it can
+	# be played before midnight: against Hob. 17 December, yesterday
+	# evening's 6: in whichever card's place he chooses, as the Salamander's)
+	var moth_out := "essence_flask"
+	if not (Game.v2.get("deck", []) as Array).has("lantern_moth"):
+		moth_out = await ask_swap(w, "lantern_moth", "Tilly's Lantern Moth")
+	deck_swap("lantern_moth", moth_out)
 	Game.set_flag("has_lantern_moth")
 	Game.set_flag("moth_given")
+
+
+## (17 December, yesterday evening's 6: a skill learned after the first is
+## asked about as the first was, each button saying what it does: keep the
+## one he has, or take the new.)
+static func _skill_ask(w: World, new_id: String) -> void:
+	var cur := DuelSkills.chosen()
+	if cur == new_id:
+		return
+	var who := String(DuelSkills.SKILLS.get(new_id, {}).get("from", ""))
+	var opts := ["%s: %s" % [DuelSkills.skill_name(cur), _lower_first(DuelSkills.text(cur))],
+		"%s%s: %s" % [DuelSkills.skill_name(new_id), (", %s's" % who) if who != "" else "", _lower_first(DuelSkills.text(new_id))]]
+	await w.hud.dialogue.say("", null, "[i](Which will you duel with?)[/i]")
+	var i := await w.hud.dialogue.choose(opts)
+	if i == 1:
+		DuelSkills.choose(new_id)
+
+
+static func _lower_first(t: String) -> String:
+	return t.substr(0, 1).to_lower() + t.substr(1) if t != "" else t
+
+
+## What the cards a new one can stand in for do, in the words of the
+## buttons that ask which (yesterday evening's 6).
+const CARD_SAID := {
+	"essence_flask": ["An Essence Flask", "two more Essence for one turn"],
+	"healing_draught": ["A Healing Draught", "mends one Totem fifty"],
+	"bulwark": ["A Bulwark", "the stone wall, fifty"],
+	"travellers_pack": ["A Traveller's Pack", "two more cards"],
+}
+const COUNT_SAID := ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+
+
+## Which of the deck's cards `new_id` (called `what`) goes in for: asked, as
+## the Salamander's place is (Tilly's moth; it went in for a Flask without a
+## word: the critic's J). Returns the card that comes out.
+static func ask_swap(w: World, new_id: String, what: String) -> String:
+	var deck: Array = Game.v2.get("deck", []) if not Game.v2.is_empty() else []
+	var ids: Array = []
+	var opts: Array = []
+	for id in ["essence_flask", "healing_draught", "bulwark", "travellers_pack"]:
+		var n := deck.count(id)
+		if n > 0:
+			ids.append(id)
+			opts.append("%s: %s. (You have %s.)" % [CARD_SAID[id][0], CARD_SAID[id][1], COUNT_SAID[mini(n, 12)]])
+	if ids.is_empty():
+		return "essence_flask"
+	await w.hud.dialogue.say("", null, "[i](A deck is twelve cards. %s takes the place of one of yours. Which?)[/i]" % what)
+	var i := await w.hud.dialogue.choose(opts)
+	w.hud.dialogue.close()
+	return String(ids[clampi(i, 0, ids.size() - 1)])
 
 
 ## A new card into the deck in place of one that's in it (the last `out_id`
@@ -4816,7 +4968,7 @@ static func _herald_3d(w: World) -> Dictionary:
 static func _dawn_hub(w: World, left: Dictionary) -> void:
 	var p := w.player.global_position
 	var tf = Cine.fig(w, "tam")
-	await Cine.note(w, "[i](You are the Unsworn: bound to no god, +1 to every attribute. See Hero in the menu.)[/i]")
+	await Cine.note(w, "[i](You are the Unsworn: bound to no god. +1 to every attribute, and a Gift of your own, Unbound Will. See Hero in the menu.)[/i]")
 	Game.set_flag("named_unsworn")
 	# Bram, at dawn: his hub
 	Cine.look(w, "bram", p)

@@ -78,9 +78,16 @@ const CARDS := {
 		],
 		"art": "a tiny floating spark spirit with a candle-flame body, wide curious eyes, trailing glowing cinders",
 	},
+	# (17 December, the critic's review of the day, 16a: "the Salamander's
+	# Channel waits... it costs one and gives nothing back". It was cost 2
+	# with Channel, one Essence straight back: the same Essence spent, and a
+	# rule to explain on the first card of the player's first free game.
+	# Asked for in Ashford's four free games only; done on the card itself,
+	# because a card that read "2, Channel" on the Deck page and played as 1
+	# in the duel would look like a mistake. Channel is Tilly's moth's now.)
 	"hearth_salamander": {
-		"kind": "totem", "name": "Hearth Salamander", "element": "fire", "tier": 1, "stage": 0, "cost": 2,
-		"hp": 80, "affinity": "presence", "keywords": ["channel", "rekindle"], "attuned": {"min": 5, "hp": 20},
+		"kind": "totem", "name": "Hearth Salamander", "element": "fire", "tier": 1, "stage": 0, "cost": 1,
+		"hp": 80, "affinity": "presence", "keywords": ["rekindle"], "attuned": {"min": 5, "hp": 20},
 		"moves": [
 			{"name": "Tail Whip", "cost": 0, "damage": 20},
 			{"name": "Fire Spit", "cost": 1, "damage": 30},

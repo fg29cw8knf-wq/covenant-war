@@ -110,6 +110,7 @@ static func practice_duel_spec(mine: String) -> Dictionary:
 		"profiles": [Game.profile, bram],
 		"ai": [false, true],
 		"difficulty": float(BRAM_STRENGTH.get(mine, 0.3)),
+		"godless_hand": 1,   # (17 December: Bram has no god, so no Gift: DuelGame.gifts_from. One card: with two the player won 47%, with the Gift 54%, with none 65%)
 		"arena": "tidegrove",
 		# (28 October) a shelter in the woods is no god's Circle: no card is
 		# Graced or Shunned for the ground (the Tidegrove look is only a look)
@@ -158,6 +159,7 @@ static func road_duel_spec() -> Dictionary:
 		"profiles": [Game.profile, dask],
 		"ai": [false, true],
 		"difficulty": 0.5,
+		"godless_hand": 1,   # (17 December, the critic's afternoon 15: Dask has no god, so no Gift; a plain player's wins went from 6% to 14% without it, 3% with two cards more: DuelGame.gifts_from)
 		"arena": "ironstone",
 		"place_god": "-",   # (28 October: a road, nobody's ground)
 		"story": true,

@@ -655,6 +655,7 @@ static func duel_spec(id: String) -> Dictionary:
 		"profiles": [Game.profile, prof],
 		"ai": [false, true],
 		"difficulty": float(d.difficulty),
+		"godless_hand": 2,   # (17 December: a rival with no god has no Gift: DuelGame.gifts_from)
 		"life_scale": float(d.get("life", 1.0)),
 		"life_scales": lives_for(id),
 		"arena": "solhaven",

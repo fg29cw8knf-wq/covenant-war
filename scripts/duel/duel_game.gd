@@ -145,6 +145,8 @@ var gentle_deck := false
 var veils := true
 ## Who has no Divine Gift in this duel, by seat (gifts_from).
 var no_gift: Array = [false, false]
+## Cards over the usual opening hand, by seat (gifts_from).
+var extra_hand: Array = [0, 0]
 const FRIENDLY_CLOCK := 10
 ## Both duellists start on this share of their usual Life (Hale's short duel
 ## at the gate is fought at half: "a test, not a fight").
@@ -322,7 +324,7 @@ func _setup_phase() -> void:
 				players[1].player_name, r1 + m1, players[first_player].player_name])
 			break
 	for p in players:
-		var n: int = DuelRules.start_hand
+		var n: int = DuelRules.start_hand + int(extra_hand[p.index])
 		if DuelRules.has_perk(p.attributes(), "intellect"):
 			n += DuelRules.intellect_hand_bonus
 		if p.index != first_player:
@@ -1837,10 +1839,18 @@ func summon_needs_target(card: DuelCard) -> bool:
 func gifts_from(spec: Dictionary, me: int, named: bool) -> void:
 	var all := bool(spec.get("no_gifts", false))
 	no_gift = [all, all]
+	extra_hand = [0, 0]
 	if bool(spec.get("story", false)):
 		var rival := 1 - me
 		if players[rival].patron() == "" and not bool(spec.get("rival_unsworn", false)):
 			no_gift[rival] = true
+			# (17 December, the critic's review of the day, 18: the later rivals
+			# with no god were tuned with the Unsworn's Gift in their hands, and
+			# without it the player won ten to fifteen in a hundred more. A duel
+			# that says so gives them its two cards another way, in the opening
+			# hand: spec "godless_hand")
+			if not all:
+				extra_hand[rival] = int(spec.get("godless_hand", 0))
 		if players[me].patron() == "" and not named:
 			no_gift[me] = true
 
@@ -2366,7 +2376,11 @@ func _favour_after(pi: int, action: Dictionary) -> void:
 
 
 func _add_favour(p: DuelPlayer, half_points: int) -> void:
-	if p.favour_ready or half_points <= 0:
+	# (17 December, the critic's afternoon review, 9: a seat with no Divine
+	# Gift in this duel fills no Favour, which opens the Gift again. In Nell's
+	# twenty-turn game, the day before the Herald names him, Bram's memory told
+	# the hero "Your god's noticed you... Tap the Gift.")
+	if p.favour_ready or half_points <= 0 or no_gift[p.index]:
 		return
 	p.favour2 = mini(DuelRules.favour_max * 2, p.favour2 + half_points)
 	if p.favour2 >= DuelRules.favour_max * 2:

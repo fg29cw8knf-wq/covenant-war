@@ -950,6 +950,10 @@ static func that_day(w: World) -> void:
 	Cine.shot(w, wall + Vector3(-0.15, 1.3, -1.3), kneel_at + Vector3(0, 0.9, 0), 36.0)
 	# (3 December, the critic's 21: the twenty-two mean something: a mark for
 	# every roof in Ashford, which Krell's twenty-two notes echo at dusk)
+	# (17 December, the critic's 19: he shut the door on it at sunset; if the
+	# player found the marks then, he answers now without being asked)
+	if Game.flag("cellar_marks"):
+		await Cine.say(w, "bram", String(w.area.MARKS_COUNTED.say))
 	await Cine.say(w, "bram", "Twenty-two marks. One for every roof in Ashford. I cut them the year we came, and I've never once had to use them.")
 	# (3 December, the critic's 19: the last mark is the player's: it glows
 	# until tapped, then they go over and kneel beside him at the timber and
@@ -3547,6 +3551,19 @@ static func look_back(w: World) -> void:
 	_bell_slow(w)
 	var crying := _nell_crying(w)
 	await Cine.wait(w, 4.0)
+	# (17 December, the critic's 21: the picture finds the pole, the Great
+	# Lantern lit and his three under it, if he hung and lit them: Bram's
+	# "a lantern's for whoever's out in the dark, so they know which way is
+	# home", paid with no words as he leaves it)
+	if Game.flag("p1_lit"):
+		var base := Vector3(0, v.height(0, 0), 0)
+		var look := base + AshfordP1.TOP_HOOK + Vector3(-0.4, 0.1, 0)
+		var eye := start + to_v * 0.5 + Vector3(0, 1.6, 0)
+		var d := eye.distance_to(look)
+		var fov := clampf(rad_to_deg(2.0 * atan(2.6 / maxf(d, 1.0))), 6.0, 30.0)
+		await Cine.drift(w, eye, eye + to_v * 0.3, look, look, 3.4, fov)
+		Cine.shot(w, over, VILLAGE_LOOK, 38.0)
+		await Cine.wait(w, 1.0)
 	# his own: nothing says what to do
 	var ground := func(p: Vector3) -> float: return hill_ground(v, hill, p)
 	# (2 December: the camera on his head and down the hill past him while

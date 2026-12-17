@@ -75,7 +75,12 @@ const OBJECTIVES := {
 	"bench": ["Sit with Nell.", {"phone": "(Tap the bench.)", "tablet": "(Tap the bench.)",
 		"computer": "(Click the bench, or press E.)", "controller": "(Press A.)"}],
 	# (17 December: holding Tam's stall, and clapping first)
-	"serve_bread": ["Hand them a loaf.", {"phone": "(Tap the bread.)", "tablet": "(Tap the bread.)",
+	# (17 December, the critic's 1, 8 and 9: each of the three by what they've come for)
+	"serve_two": ["Hand him two.", {"phone": "(Tap the bread.)", "tablet": "(Tap the bread.)",
+		"computer": "(Click the bread, or press E.)", "controller": "(Press A.)"}],
+	"serve_child": ["Hand her a loaf.", {"phone": "(Tap the bread.)", "tablet": "(Tap the bread.)",
+		"computer": "(Click the bread, or press E.)", "controller": "(Press A.)"}],
+	"serve_maudie": ["Hand Maudie her loaf.", {"phone": "(Tap the bread.)", "tablet": "(Tap the bread.)",
 		"computer": "(Click the bread, or press E.)", "controller": "(Press A.)"}],
 	"clap_first": ["Clap for them.", {"phone": "(Tap the dancers.)", "tablet": "(Tap the dancers.)",
 		"computer": "(Click the dancers, or press E.)", "controller": "(Press A.)"}],
