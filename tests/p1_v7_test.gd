@@ -142,6 +142,28 @@ func _run() -> void:
 	await _until(func() -> bool: return _objective() == "mirror", 90.0, "the mirror")
 	_goal = Callable()
 	await _until(func() -> bool: return Game.player_name == NAME, 200.0, "the name written in the frost")
+	# (17 December: on his own feet to the stairs after Bram's call; the
+	# shutter glows, and the tap every thing to use gets here latches it)
+	await _until(func() -> bool: return _objective() in ["down_or_shutter", "go_down"], 300.0, "Bram's call, and the way down")
+	await _go(func() -> Vector3: return a.shutter_stand, "the attic, to the shutter")
+	await _until(func() -> bool: return Game.flag("p1_shutter"), 60.0, "the shutter latched")
+	_goal = Callable()
+	_expect(_heard("door_latch"), "the shutter latched without a sound")
+	await _until(func() -> bool: return _objective() == "go_down", 40.0, "the way down, the shutter latched")
+	# back to the top of the stairs, and a tap on them once he's there (the
+	# stairs are behind this walk's camera from the window's end, where a
+	# tap on the floor can't reach: a player drags, or taps the near floor;
+	# the test is walked there)
+	_goal = Callable()
+	await _until(func() -> bool:
+		for u in world.get_children():
+			if u is AshfordP1.Use and u.name == "GoDown":
+				if u.near() and Time.get_ticks_msec() - int(u._armed) > 400:
+					hud.tapped.emit(world.cam.unproject_position(u.target.global_position))
+				elif not u.near():
+					world._move_target = a.hatch
+				return false
+		return true, 90.0, "down the attic stairs")
 	# ---- the taproom: Bram's hub, the crate from the corner, the door
 	await _until(func() -> bool: return _objective() == "take_crate", 400.0, "Take the lantern crate")
 	await _shot("taproom_crate")
@@ -169,6 +191,14 @@ func _run() -> void:
 	await _until(func() -> bool: return Game.flag("corin_met"), 40.0, "Corin calling")
 	await _until(func() -> bool: return Game.flag("ash_won_lantern") and not world.busy, 600.0, "the Lantern Duel and Bram's lines")
 	await _shot("afternoon")
+	# (17 December) the things left about by the Lantern: Bram's riddle on the
+	# barrel by his stool, and the winners' names on the stake, his own cut
+	# under them
+	await _thing("riddle", "bram_riddle", "Bram's riddle")
+	_expect("bram_riddle" in duels, "the riddle on the barrel didn't start its duel")
+	await _thing("names", "name_cut", "the names on the stake")
+	await _thing("cellar", "cellar_marks", "the barrel in the cellar", [Vector3(0.9, 0, 4.2), Vector3(-6.4, 0, 8.6)])
+	_expect(_heard("quill_write"), "the name was cut without a sound")
 	_expect(_heard("box_latch") and _heard("box_open"), "the card box's lid came up without a sound")
 	_expect(Game.flag("first_deck"), "no first deck")
 	_expect("corin_lantern" in duels, "no Lantern Duel")
@@ -228,6 +258,42 @@ func _run() -> void:
 
 ## Sets where the player walks to next; with "mischief", plays the round of
 ## mischief first, where they are (`where`: for the lines it prints).
+## One of the things left about (AshfordDay._things): walked up to and
+## tapped, and waited on until its flag is set.
+## `via`: places to walk by on the way (the taps go straight, and the well
+## stands between the Lantern and the inn's door). A thing that's behind the
+## camera can't be tapped: the player is walked to it, as a drag would.
+func _thing(id: String, flag: String, what: String, via: Array = []) -> void:
+	await _until(func() -> bool: return world.has_meta("thing_" + id) and not world.busy, 60.0, what + " there to be used")
+	if not world.has_meta("thing_" + id):
+		return
+	# (held by a weak reference: the thing is freed as it's used, and a
+	# lambda holding the thing itself printed "Lambda capture at index 0 was
+	# freed" on its next call, which the bot counts as an error in the game)
+	var held: WeakRef = weakref(world.get_meta("thing_" + id))
+	var way: Array = via.duplicate()
+	await _until(func() -> bool:
+		var u = held.get_ref()
+		if u == null or u._done:
+			return true
+		if world.busy:
+			return false
+		var p := world.player.global_position
+		while not way.is_empty() and Vector2(p.x - way[0].x, p.z - way[0].z).length() < 1.2:
+			way.pop_front()
+		if not way.is_empty():
+			world._move_target = way[0]
+		elif u.near():
+			if world.cam.is_position_behind(u.target.global_position):
+				u._use()
+			else:
+				hud.tapped.emit(world.cam.unproject_position(u.target.global_position))
+		else:
+			world._move_target = u._where()
+		return false, 120.0, what + " reached and used")
+	await _until(func() -> bool: return Game.flag(flag) and not world.busy, 200.0, what)
+
+
 func _go(goal: Callable, where: String) -> void:
 	if _mischief:
 		_goal = Callable()
@@ -438,7 +504,7 @@ func _duel(spec: Dictionary) -> bool:
 	var full: Dictionary = world.area.duel_spec(spec) if spec.get("v1", false) else spec
 	# (World hands the handler the full spec: its rival's name says which duel)
 	var rival := String((full.get("names", ["", ""]) as Array)[1])
-	var id: String = {"Corin": "corin_lantern", "Tam": "tam_friendly", "Nell Hayes": "nell_friendly"}.get(rival, rival)
+	var id: String = {"Corin": "corin_lantern", "Tam": "tam_friendly", "Nell Hayes": "nell_friendly", "Bram's Riddle": "bram_riddle"}.get(rival, rival)
 	duels.append(id)
 	print("  [duel] %s: practice %s, life %s, decks %s / %s" % [id, full.get("practice", false), full.get("life", 0), full.decks[0].size(), full.decks[1].size()])
 	_expect(full.get("practice", false), "%s gives experience (v7: none until Dask)" % id)
@@ -506,6 +572,10 @@ func _process(delta: float) -> void:
 		_wait = 0
 	# things to use: a tap on them
 	for u in world.get_children():
+		# (the top of the attic stairs waits its turn: the shutter first, so
+		# the latching is played every run)
+		if u is AshfordP1.Use and (u.name == "GoDown" or u.only_free):
+			continue
 		if u is AshfordP1.Use and not _uses.has(u.get_instance_id()):
 			_uses[u.get_instance_id()] = true
 			_use(u)
@@ -665,6 +735,14 @@ func _use(u) -> void:
 	# it's used.)
 	while is_instance_valid(u) and not u._done and Time.get_ticks_msec() - int(u._armed) < 400:
 		await get_tree().process_frame
+	# (17 December: a thing that's pressed and held is held)
+	if is_instance_valid(u) and u.hold > 0.0:
+		u._holding = true
+		for k in 60:
+			if not is_instance_valid(u) or u._done:
+				return
+			await _secs(0.2)
+		return
 	for k in 12:
 		if not is_instance_valid(u) or u._done:
 			return

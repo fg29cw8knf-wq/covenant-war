@@ -256,6 +256,15 @@ def judge(part, text, secs, timed_out, code, rec):
         if ln.startswith("WARNING:") and "Lambda capture" in ln:
             key = re.sub(r"\s+", " ", ln)[:300]
             errors.setdefault(key, [0, ""])[0] += 1
+        # (17 December: a room that's changed since its light was baked draws
+        # without it, and says so only in a warning. A hinge added to the
+        # attic's shutter did that, and the day passed with the warning in
+        # its log: it's a problem, once for each room)
+        if ln.startswith("WARNING:") and "isn't what was baked" in ln:
+            room = re.search(r"BakedLight: (\w+)'s", ln)
+            said = "PROBLEM: %s has lost its baked light (the room was changed: bake it again, or build it the way it was baked)" % (room.group(1) if room else "a room")
+            if said not in problems:
+                problems.append(said)
         if part.get("ok") and re.search(part["ok"], ln):
             passed = True
         for b in part.get("bad", []):

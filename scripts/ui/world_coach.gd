@@ -49,6 +49,19 @@ const OBJECTIVES := {
 	"crate": ["Carry the lantern crate to the green.", {"phone": "(Tap the ground to walk.)",
 		"tablet": "(Tap the ground, or drag, to walk.)", "computer": "(W A S D or the arrow keys to walk, or click the ground.)",
 		"controller": "(Left stick to walk.)"}],
+	# (17 December: the way down from the attic, the shutter to latch on the way)
+	"down_or_shutter": ["Go down to Bram, or latch the shutter first.", {"phone": "(Walk up to the stairs or the shutter and tap it.)",
+		"tablet": "(Walk up to the stairs or the shutter and tap it.)",
+		"computer": "(Walk up to the stairs or the shutter and press E, or click it.)", "controller": "(Walk up to the stairs or the shutter and press A.)"}],
+	"go_down": ["Go down to Bram.", {"phone": "(Walk up to the stairs and tap them.)", "tablet": "(Walk up to the stairs and tap them.)",
+		"computer": "(Walk up to the stairs and press E, or click them.)", "controller": "(Walk up to the stairs and press A.)"}],
+	# (17 December: three lanterns hung in the morning, lit at sundown)
+	"hang_lanterns": ["Hang the lanterns on the line.", {"phone": "(Tap the glowing hook.)", "tablet": "(Tap the glowing hook.)",
+		"computer": "(Click the glowing hook, or press E.)", "controller": "(Press A.)"}],
+	"hang_last": ["Hang the last, and haul them up to the top hook.", {"phone": "(Tap the glowing hook.)", "tablet": "(Tap the glowing hook.)",
+		"computer": "(Click the glowing hook, or press E.)", "controller": "(Press A.)"}],
+	"light_lanterns": ["Light your lanterns.", {"phone": "(Tap the glowing lantern.)", "tablet": "(Tap the glowing lantern.)",
+		"computer": "(Click the glowing lantern, or press E.)", "controller": "(Press A.)"}],
 	"hook": ["Hang the last lantern on the Great Lantern's pole.", {"phone": "(Walk up to the glowing hook and tap it.)",
 		"tablet": "(Walk up to the glowing hook and tap it.)", "computer": "(Walk up to the glowing hook and click it, or press E.)",
 		"controller": "(Walk up to the glowing hook and press A.)"}],
@@ -61,8 +74,17 @@ const OBJECTIVES := {
 	"after_tam": ["Duel Corin on the green. Nell's on the bench by the well, if you've time.", {}],
 	"bench": ["Sit with Nell.", {"phone": "(Tap the bench.)", "tablet": "(Tap the bench.)",
 		"computer": "(Click the bench, or press E.)", "controller": "(Press A.)"}],
-	"moth": ["Wake the Lantern Moth.", {"phone": "(Tap the card.)", "tablet": "(Tap the card.)",
-		"computer": "(Click the card, or press E.)", "controller": "(Press A.)"}],
+	# (17 December: holding Tam's stall, and clapping first)
+	"serve_bread": ["Hand them a loaf.", {"phone": "(Tap the bread.)", "tablet": "(Tap the bread.)",
+		"computer": "(Click the bread, or press E.)", "controller": "(Press A.)"}],
+	"clap_first": ["Clap for them.", {"phone": "(Tap the dancers.)", "tablet": "(Tap the dancers.)",
+		"computer": "(Click the dancers, or press E.)", "controller": "(Press A.)"}],
+	"move_barrel": ["Move the barrel.", {"phone": "(Press and hold it.)", "tablet": "(Press and hold it.)",
+		"computer": "(Hold E, or click and hold it.)", "controller": "(Hold A.)"}],
+	"cut_name": ["Cut your name under them.", {"phone": "(Press and hold the board.)", "tablet": "(Press and hold the board.)",
+		"computer": "(Hold E, or click and hold the board.)", "controller": "(Hold A.)"}],
+	"moth": ["Wake the Lantern Moth.", {"phone": "(Press and hold the card.)", "tablet": "(Press and hold the card.)",
+		"computer": "(Hold E, or click and hold the card.)", "controller": "(Hold A.)"}],
 }
 
 ## How to open the pause menu, in brackets, for Bram's line at the door

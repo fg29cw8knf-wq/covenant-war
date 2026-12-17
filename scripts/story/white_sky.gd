@@ -15388,7 +15388,9 @@ func _clear_lens() -> void:
 	# its glow at his brow. A card that lines up behind his head from where
 	# the camera is fades out, HEAD_CLEAR degrees round it)
 	var head := Vector3.INF
-	if head_clear and _bram is Figure3D and _bram.is_inside_tree() and _bram.get_parent() == _set:
+	# (is_instance_valid: a test that skips the filmed duel frees Bram with the
+	# film still running a frame, and "is" on a freed thing is an error)
+	if head_clear and is_instance_valid(_bram) and _bram is Figure3D and _bram.is_inside_tree() and _bram.get_parent() == _set:
 		head = (_bram as Figure3D).bone_pos("Head")
 	var to_head := (head - at).normalized() if head != Vector3.INF else Vector3.ZERO
 	var head_d := at.distance_to(head) if head != Vector3.INF else 0.0

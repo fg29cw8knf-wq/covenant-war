@@ -75,6 +75,7 @@ NOT_PLAYED = {}
 # the people, as the sheet names them (an id not here is shown capitalised)
 NAMES = {"hunter": "The hooded figure", 
 	"clerk": "Sterne's clerk",
+	"villager": "A villager (at Tam's stall)", "child": "A child (at Tam's stall)", "maudie": "Maudie",
 	"narrator": "Narrator", "bram": "Bram", "corin": "Corin", "tilly": "Tilly", "nell": "Nell Hayes", "tam": "Tam",
 	"ned": "Ned", "hob": "Hob", "herald": "The Pale Herald", "solmaris": "Solmaris", "dask": "Dask",
 	"wren": "Wren", "pip": "Pip", "maren": "Old Maren", "tamsin": "Bess", "liora": "Liora", "aldric": "Ser Aldric Vane",

@@ -857,6 +857,7 @@ func _start() -> void:
 	game.friendly = bool(spec.get("friendly", false))
 	game.gentle_deck = bool(spec.get("gentle_deck", false))
 	game.veils = not bool(spec.get("no_veils", false))
+	game.gifts_from(spec, me, bool(Game.flag("named_unsworn")) or Game.area != "ashford")
 	# the Circle's own rule (Phase D); a story duel's own rule stands in its place
 	game.arena = "" if (spec.has("rule") or not game.story_rules.is_empty()) else _arena_name
 	game.ai_oaths = not bool(spec.get("story", false))   # (story rivals don't swear)
@@ -1669,6 +1670,8 @@ func _refresh() -> void:
 	if game.current == me and not _watching():
 		end_btn.wait_label = "PLEASE WAIT"
 	var mp: DuelPlayer = game.players[me]
+	# (no Gift in this duel: no button, unless a Summon can be called from it)
+	gift_btn.visible = not game.no_gift[me] or game.demigod_problem(me) == ""
 	gift_btn.god = mp.patron()
 	gift_btn.gift_name = Lore.GIFTS[mp.gift()].name
 	gift_btn.used = mp.gift_used and not mp.favour_ready
@@ -3909,6 +3912,12 @@ func fx_arena_event(_pi: int, a: String, ev_name: String, text: String) -> void:
 		var joins := "Every few turns the Circle itself joins in, by one rule for both sides. "
 		if a == "ashford":
 			joins += "On Ashford's green the festival lanterns flare: every Totem's next blow lands %s harder, and a fire Totem mends twenty." % _in_words(DuelRules.empowered_bonus)
+			# (17 December, the critic's night review, 3: and then "Their
+			# Pebblit's Empowered now. Its next attack deals 20 more." in a
+			# box of its own, which this has just said. Empowered is known
+			# from here, with its Codex entry, and isn't said again.)
+			Game.meet_condition("empowered")
+			Game.learn("status:empowered", "Boons", "Bram", "Empowered: its next blow lands %s harder. It stays until it's used up." % _in_words(DuelRules.empowered_bonus))
 		else:
 			joins += "Read the banner when it comes: every Circle does something of its own."
 		await tutor.lesson("arena_event", joins, "The Circle", "")
@@ -4164,6 +4173,13 @@ func fx_call(t: DuelTotem) -> void:
 	# (late, the follow-up's 3: the Salamander gives an Essence back as it's
 	# called, the first thing the player does in his first free duel, and
 	# the number just read one higher)
+	# (the Fate bands, when a Totem of the player's own with a Fate move
+	# comes out: the night review's 4)
+	if tutor != null and t.owner == me and not hidden and not tutor.data.has("turns"):
+		for mv in t.moves():
+			if mv is Dictionary and (mv as Dictionary).has("fate"):
+				await tutor.lesson("fate_bands", FATE_BANDS, "Fate", "totem:" + t.id())
+				break
 	if tutor != null and t.owner == me and t.has_keyword("channel") and not tutor.data.has("turns"):
 		await tutor.lesson("channel", "That one Channels: the moment it's called, one Essence comes straight back to you. It's cheaper than its corner says.", "Essence", "essence")
 	if t.owner == rival and not hidden and t.has_keyword("burrow"):
@@ -4178,7 +4194,7 @@ func fx_call(t: DuelTotem) -> void:
 		# the day "straight across" was taught. He says it first, as Nell
 		# does her Ward; then Bram.)
 		if t.has_keyword("burrow"):
-			await tutor.lesson("burrow", "A Burrower. It digs under whatever stands across from it and comes up at the duellist. Only a Guardian stops it, so put it down first.", "Attacking", "foe:" + t.id())
+			await tutor.lesson("burrow", "A Burrower. It digs under whatever stands across from it and comes up at the duellist. Only a Guardian stops it. Without one, knock the mole out first.", "Attacking", "foe:" + t.id())
 		if t.has_keyword("guardian"):
 			# (16 December: it was "Everything goes through it first.", which
 			# isn't the rule: the Totems beside it can still be struck. What
@@ -4828,7 +4844,12 @@ func fx_roll(_pi: int, info: Dictionary) -> void:
 		await tutor.lesson("fate", "That's a Fate roll. High, and it hits hard; low, nothing. The die doesn't care who you are.", "Fate", "die")
 		# (16 December, the critic's j: two boxes, the second muddled: "A
 		# narrow one's steady money.")
-		await tutor.lesson("fate_bands", "Look close at a Fate move: it lists what each roll does, lowest to highest. Read it before you trust the die. A wide top band's worth a gamble; a narrow one isn't.", "Fate", "detail")
+		# (17 December, the critic's night review, 4: it was said when Tam's
+		# Hound rolled: advice on a choice the player couldn't make yet. Now
+		# it waits for a Fate move of his own: as his Totem that has one is
+		# called, fx_call, or here at his own first roll.)
+		if _pi == me:
+			await tutor.lesson("fate_bands", FATE_BANDS, "Fate", "detail")
 	_dice_view = null
 	var tw := dv.create_tween()
 	tw.tween_property(dv, "modulate:a", 0.0, 0.15 / speed)
@@ -5435,11 +5456,49 @@ func fx_status(t: DuelTotem, status: String) -> void:
 			("totem:" if t.owner == me else "foe:") + t.id())
 
 
+const FATE_BANDS := "Look close at a Fate move: it lists what each roll does, lowest to highest. Read it before you trust the die. A wide top band's worth a gamble; a narrow one isn't."
+
+## What a condition does, as Bram would say it (17 December, the critic's
+## night review, 3: "Rooted now. Can't Shift, and can attack only the slot
+## opposite." was the card's words, with "slot" and with Shift before it's
+## taught). {n}: its number, in words; {whose}: "your" or "their". Anything
+## not here is said from its card text, with the same words put right.
+const STATUS_SAID := {
+	"rooted": "it can't change places, and can only strike what's straight across from it",
+	"burn": "it takes {n} at each of {whose} Dawns",
+	"poison": "it takes {n} at each of {whose} Dawns, until it's cured",
+	"stun": "it misses its next attack",
+	"sleep": "it can't attack, and wakes when something hurts it",
+	"marked": "every blow on it lands {n} harder",
+	"shielded": "the next blow on it lands {n} lighter",
+	"empowered": "its next blow lands {n} harder",
+	"regenerating": "it mends {n} at each of {whose} Dawns",
+}
+const STATUS_N := {"burn": "burn_damage", "poison": "poison_damage", "marked": "marked_bonus",
+	"shielded": "shielded_amount", "empowered": "empowered_bonus", "regenerating": "regen_heal"}
+
+
 ## Bram's one line on a condition: what it does, and how long it lasts.
 func _status_lesson(t: DuelTotem, status: String) -> String:
 	var who := "Your %s" % t.card_name() if t.owner == me else "Their %s" % t.card_name()
 	var nm := DuelConditions.display_name(status)
-	var what := DuelConditions.describe(status)
+	if STATUS_SAID.has(status):
+		var n := int(DuelRules.get_value(String(STATUS_N[status]))) if STATUS_N.has(status) else 0
+		var said: String = String(STATUS_SAID[status]).replace("{n}", _in_words(n)).replace("{whose}", "your" if t.owner == me else "their")
+		var turns0 := DuelConditions.turns(status)
+		var tail := "."
+		if DuelConditions.breaks_free(status):
+			tail = ", until it breaks free or it's cured."
+		elif turns0 == 0:
+			tail = "." if said.contains("until") or said.contains("next") else (", until it's cured." if DuelConditions.is_condition(status) else ", until it's used up.")
+		elif said.contains("each of"):
+			tail = ", for %s." % ("one turn" if turns0 == 1 else "%s turns" % _in_words(turns0))
+		else:
+			tail = ". %s, then it's %s." % ["One turn" if turns0 == 1 else "%s turns" % _in_words(turns0).capitalize(),
+				"free" if DuelConditions.is_condition(status) else "gone"]
+		return "%s's %s: %s%s" % [who, nm, said, tail]
+	var what := DuelConditions.describe(status).replace("its owner's Dawn", "each of %s Dawns" % ("your" if t.owner == me else "their")) \
+		.replace("the slot opposite", "what's straight across from it")
 	var turns := DuelConditions.turns(status)
 	var lasts := ""
 	if DuelConditions.breaks_free(status):

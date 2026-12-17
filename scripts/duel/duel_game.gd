@@ -143,6 +143,8 @@ var gentle_deck := false
 ## Face-down calls allowed (off in Ashford's four free duels since 16
 ## December: the teaching ladder never listed them).
 var veils := true
+## Who has no Divine Gift in this duel, by seat (gifts_from).
+var no_gift: Array = [false, false]
 const FRIENDLY_CLOCK := 10
 ## Both duellists start on this share of their usual Life (Hale's short duel
 ## at the gate is fought at half: "a test, not a fight").
@@ -1823,8 +1825,30 @@ func summon_needs_target(card: DuelCard) -> bool:
 	return card.def.move.get("target", "foe_totem") == "foe_totem"
 
 
+## Who has no Divine Gift in this duel (17 December, the critic's night
+## review, 1 and 23). Every duellist built with no god was given the hero's
+## own Gift, Unbound Will, and the computer used it: Hob in 299 games of 300,
+## mostly on his first turn, which put his three Totems out by turn two; and
+## the hero's button read "A Divine Gift from the Unsworn" hours before the
+## Herald names him. `spec.no_gifts` takes the Gift from both sides. In a
+## story duel the Unsworn's Gift is the hero's alone, and his only once he
+## has been named (`named`): a rival with no god has none, unless the story
+## says they're Unsworn too ("rival_unsworn").
+func gifts_from(spec: Dictionary, me: int, named: bool) -> void:
+	var all := bool(spec.get("no_gifts", false))
+	no_gift = [all, all]
+	if bool(spec.get("story", false)):
+		var rival := 1 - me
+		if players[rival].patron() == "" and not bool(spec.get("rival_unsworn", false)):
+			no_gift[rival] = true
+		if players[me].patron() == "" and not named:
+			no_gift[me] = true
+
+
 func gift_problem(pi: int, target = null) -> String:
 	var p: DuelPlayer = players[pi]
+	if no_gift[pi]:
+		return "No Divine Gift in this duel."
 	if p.gift_used and not p.favour_ready:
 		return "You've already used your Divine Gift this duel."
 	if law == "ironvault":

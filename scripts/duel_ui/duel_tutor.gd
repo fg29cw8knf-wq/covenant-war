@@ -133,11 +133,18 @@ func begin_turn() -> void:
 func at_main() -> void:
 	await _continue()
 	_idle_hint()   # (not waited for: it only speaks if the player doesn't)
-	while not _later.is_empty() and _lesson_turn != _turn_no():
+	# (17 December, the critic's night review, 4: the one that waited used up
+	# the turn's one memory, so whatever happened next waited a turn in its
+	# place: the lanterns flared, Tam said "Mind the lanterns, now.", and
+	# Bram explained them a turn late. A memory that waited doesn't count
+	# against the turn any more: what has just happened is still said at
+	# once, ahead of anything else waiting.)
+	while not _later.is_empty() and _lesson_turn != _turn_no() and _late_turn != _turn_no():
 		var l: Array = _later.pop_front()
 		if Game.learned(String(l[0])):
 			continue
 		_now_later = true
+		_late_turn = _turn_no()
 		await lesson(String(l[0]), l[1], String(l[2]))
 		break
 
@@ -176,6 +183,7 @@ func _idle_hint() -> void:
 var _later: Array = []
 var _lesson_turn := -1
 var _now_later := false
+var _late_turn := -1   # the turn a memory that had waited was last said
 
 
 ## The duel's turn, for the memories' pacing.

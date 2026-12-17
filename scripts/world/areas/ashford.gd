@@ -382,6 +382,16 @@ static func arrival() -> Array:
 ## the mill-race wall: until then Bram sends the player to him).
 static func _bram() -> Array:
 	return [
+		# (17 December, the night review's 17: he's seen what's cut behind the
+		# barrel in the cellar. Said once, the next time he's at the stool,
+		# and Bram explains nothing.)
+		{"if": "cellar_marks", "then": [
+			{"if": "cellar_asked", "then": [], "else": [
+				{"set": "cellar_asked"},
+				{"who": "player", "say": "There are marks cut behind the barrel."},
+				{"who": "bram", "say": "Twenty-two. I know how many. Put the barrel back."},
+			]},
+		]},
 		{"if": "ash_evening", "then": _bram_evening(), "else": [
 			{"if": "!ash_tam", "then": [
 				{"who": "bram", "say": "Tam's at the mill, Sprout. Down the lane past the last cottage, where the sign is. He won't ask, so you'll have to."},
@@ -572,6 +582,9 @@ static func _tam_evening() -> Array:
 						{"scene": "tam_deck_out"},
 						{"who": "tam", "say": "Hold the stall."},
 						{"scene": "tam_to_nell"},
+						# (17 December: and he holds it. Three come for a loaf,
+						# a press each, Maudie last; then he claps first.)
+						{"scene": "hold_stall"},
 					],
 				]},
 			], "else": [
@@ -612,7 +625,7 @@ static func _nell() -> Array:
 				# (2 November: Nell's own music, Gary's nell_waltz when it's in)
 				{"theme": ["nell_waltz"]},
 				{"scene": "nell_face"},
-				{"ask": ["Are you waiting for the lantern lighting, Nell?", "Bram says not to underestimate you."],
+				{"ask": ["Waiting for the lanterns, Nell?", "Bram says not to underestimate you."],   # (it read as a yearly lighting: the night review's 5)
 					"follow": {0: ["You've been here longer than anyone, Nell.", [
 						{"who": "nell", "say": "Long enough to remember the night Bram walked in off the Shards with you tucked inside his coat."},
 						{"who": "nell", "say": "The sky was burning white, and he paid for the inn with gold that smelled of ash. I've never asked him where he found you."},
@@ -1003,8 +1016,15 @@ static func _corin_evening() -> Array:
 					{"who": "corin", "say": "Go on. Before I say something we'd both have to pretend I didn't."},
 				],
 			]},
-			{"scene": "beat"},
-			{"who": "player", "say": "[i](I turned the button over in my pocket, and sat there longer than I'd any reason to.)[/i]"},
+			# (17 December, the night review's 14: the two sit, and the game
+			# waits. He gets up when the player says so; the thought is his
+			# only if he stayed.)
+			{"scene": "wall_sit"},
+			{"choice": ["Get up."], "then": [[]]},
+			{"scene": "wall_up"},
+			{"if": "wall_sat_long", "then": [
+				{"who": "player", "say": "[i](I turned the button over in my pocket, and sat there longer than I'd any reason to.)[/i]"},
+			]},
 		]},
 	]
 
@@ -1069,9 +1089,13 @@ static func _corin_two_desks() -> Array:
 ## two are the other way round: stone at the mill, moss at the well. With
 ## Tam on 70 Life, and his skill kept for the Hound, a new player's plain
 ## play wins about 82%, in about nine rounds (tests/friendly_sim).)
+# (17 December: with no Divine Gift for either side, the night review's 1,
+# the player won 92% of these: Tam's Gift had been drawing him two cards a
+# game. His Bulwark comes fifth now, not eighth, and his Life is 50, not 70:
+# 82% of 1,500, in about nine rounds.)
 const TAM_DECK := [
-	"pebblit", "river_hound", "essence_flask", "healing_draught", "essence_flask", "travellers_pack",
-	"healing_draught", "bulwark", "essence_flask", "healing_draught", "travellers_pack", "essence_flask",
+	"pebblit", "river_hound", "essence_flask", "healing_draught", "bulwark", "essence_flask",
+	"travellers_pack", "healing_draught", "essence_flask", "healing_draught", "travellers_pack", "essence_flask",
 ]
 ## Nell's: one patient Totem and three Wards, face down till they bite
 ## (until 27 October two Totems and four Wards, against the player's one
@@ -1098,9 +1122,13 @@ const NELL_DECK := [
 ## the game goes and all three are out together by the end. (All three in
 ## his opening hand, the player won one game in three; on 40 Life with them
 ## spread like this, 81%, in eight rounds: tests/friendly_sim, 3,000 games.)
+# (17 December: with no Gift, 93%. Where his mole comes decides his game:
+# seventh card or sooner with the Mossling out and it's 70%, eighth or later
+# and it's 90%. So the mole comes sixth and the Mossling ninth, and his Life
+# is 35: 82% of 1,500, in about six rounds, and the Burrower is met early.)
 const HOB_DECK := [
-	"pebblit", "essence_flask", "healing_draught", "essence_flask", "bulwark", "mossling",
-	"essence_flask", "healing_draught", "burrowmole", "bulwark", "travellers_pack", "essence_flask",
+	"pebblit", "essence_flask", "healing_draught", "essence_flask", "bulwark", "burrowmole",
+	"essence_flask", "healing_draught", "mossling", "bulwark", "travellers_pack", "essence_flask",
 ]
 ## Corin's for a rematch by the carts (the critic's 23): his Lantern deck with
 ## an Emberwisp in a Flask's place. Shuffled but for the pup, which he leads.
@@ -1121,7 +1149,7 @@ const FRIENDLY := {
 	# rule Nell's game has, the critic's 27: nothing lost until both decks
 	# are out, then ten a turn from each. Not her other rule, no Guard two
 	# turns running: with it the player won 96%.)
-	"tam_friendly": {"name": "Tam", "deck": TAM_DECK, "difficulty": 0.65, "skill": "loyal_hound", "life": 70, "gentle_deck": true,
+	"tam_friendly": {"name": "Tam", "deck": TAM_DECK, "difficulty": 0.65, "skill": "loyal_hound", "life": 50, "gentle_deck": true,
 		# (evening: with the skill kept for her, a Hound held until 45 Life
 		# gave the player 94%; never held, 69%. Held for his first two turns
 		# and called from the duel's third if the Pebblit still stands: 82%.)
@@ -1150,7 +1178,7 @@ const FRIENDLY := {
 	# (16 December, the critic's 28: a Ward is explained once by Bram, as
 	# it's set, and once by Nell, as it springs: "That's a Ward, love. Face
 	# down till it bites." His memory of the springing isn't said over hers.)
-	"nell_friendly": {"name": "Nell Hayes", "deck": NELL_DECK, "difficulty": 0.3, "skill": "old_wards", "life": 50, "gentle": true,
+	"nell_friendly": {"name": "Nell Hayes", "deck": NELL_DECK, "difficulty": 0.3, "skill": "old_wards", "life": 60, "gentle": true,   # (Life 60 from 17 December: no Gift, 83% of 1,500)
 		"lesson_skip": ["ward_spring"],
 		# (28 October: Nell said whose ground the green is, in her own words,
 		# four lines from 1 November; since 2 November the grounds come back
@@ -1171,7 +1199,7 @@ const FRIENDLY := {
 			"rival_falls": "There. Well played, love.",
 		}},
 	# (16 December, the critic's 20: three small Totems, on 40 Life)
-	"hob_friendly": {"name": "Hob", "deck": HOB_DECK, "difficulty": 0.3, "skill": "", "life": 40, "gentle_deck": true, "group": "Hob's game",
+	"hob_friendly": {"name": "Hob", "deck": HOB_DECK, "difficulty": 0.3, "skill": "", "life": 35, "gentle_deck": true, "group": "Hob's game",
 		"bark_on": {
 			"rival_burrow": "Goes under, that one. Did the same to my cabbages.",
 			"rival_ko_own": "Back in the ground with you.",
@@ -1193,6 +1221,17 @@ static func duel_spec(spec: Dictionary) -> Dictionary:
 		return _friendly_spec(id, me, arena)
 	if id == "corin_rematch":
 		return _rematch_spec(me, arena)
+	if id == "bram_riddle":
+		# (17 December, the critic's night review, 13: three cards on the
+		# barrel by his stool, one turn to win, and it can't be lost: a wrong
+		# try and the board's set again. Solving it ticks "An Open Lane" on
+		# the title screen's Riddles, which it is, with his own Brookfin.)
+		var rs: Dictionary = DuelPuzzles.spec_of(BRAM_RIDDLE, me)
+		rs["arena"] = arena
+		rs["back_label"] = "Leave it for now"
+		rs["riddle"] = "open_lane"
+		rs["bark_who"] = "Bram"
+		return rs
 	var corin := Lore.new_profile("Corin")
 	corin["plate"] = "Ashford"   # (for the name plate: Corin is no Unsworn)
 	var out := {
@@ -1234,9 +1273,9 @@ static func _rematch_spec(me: String, arena: String) -> Dictionary:
 	var out := _friendly_spec("tam_friendly", me, arena)
 	var corin := Lore.new_profile("Corin")
 	corin["plate"] = "Ashford"
-	var theirs: Array = CORIN_REMATCH_DECK.slice(1)
+	var theirs: Array = CORIN_REMATCH_DECK.slice(REMATCH_FIXED)
 	theirs.shuffle()
-	out["decks"] = [out.decks[0], [CORIN_REMATCH_DECK[0]] + theirs]
+	out["decks"] = [out.decks[0], CORIN_REMATCH_DECK.slice(0, REMATCH_FIXED) + theirs]
 	out["names"] = [me, "Corin"]
 	out["profiles"] = [Lore.new_profile(me), corin]
 	out["difficulty"] = REMATCH_DIFFICULTY
@@ -1257,7 +1296,47 @@ static func _rematch_spec(me: String, arena: String) -> Dictionary:
 
 
 ## How well Corin plays the rematch (tests/friendly_sim corin_rematch).
-const REMATCH_DIFFICULTY := 0.6   # (the player wins about 83% of them, in about four rounds)
+## The words of the things left about the green (17 December; AshfordDay
+## plays them: _riddle, _names, cellar_barrel, hold_stall).
+const RIDDLE_BEFORE := [
+	{"who": "player", "say": "[i](Three cards on the barrel by his stool, laid out like the end of a game. He's left me one every festival. One turn wins it.)[/i]"},
+]
+const RIDDLE_WON := [
+	{"set": "bram_riddle"},
+	{"who": "bram", "say": "The open place. Took me a winter to see that, the first time."},
+	{"say": "[i](More of Bram's Riddles are on the title screen: each is one turn to win.)[/i]"},
+]
+const NAMES_READ := [
+	{"who": "player", "say": "[i](Every winner's name, cut in with a knife. Corin. Corin. Corin. Hob, the year it rained. Not one of them is Bram's.)[/i]"},
+	{"choice": ["Cut my name under them.", "Leave it."], "then": [[{"set": "name_cutting"}], []]},
+]
+const NAMES_CUT := [
+	{"who": "player", "say": "[i]({name}. Under Corin's three.)[/i]"},
+]
+const CELLAR_SEEN := [
+	{"who": "player", "say": "[i](Knife cuts in the timber behind it, small and neat, in rows. Twenty-two. I've moved this barrel a hundred times and never once looked.)[/i]"},
+]
+## The three who come to Tam's stall for a loaf, in order.
+const STALL_SAY := [
+	{"who": "villager", "say": "Two, love. One's for the bailiffs, if they've the nerve."},
+	{"who": "child", "say": "Is Tam dancing? Tam can't dance."},
+	{"who": "maudie", "say": "That's my loaf he gave you. I can tell by the crust."},
+]
+
+## The riddle Bram leaves on the barrel by his stool (see duel_spec): the
+## title screen's first, "An Open Lane", laid with the player's own Brookfin.
+## Two Essence: a Shift, and Undertow's thirty through the empty place.
+const BRAM_RIDDLE := {
+	"id": "open_lane_ashford", "title": "An Open Lane",
+	"riddle": "Thirty Life to take, and a Cinderpup stands across from your Brookfin. A Totem reaches the duellist only when the place straight across from it is empty.",
+	"hint": "Shift Brookfin to the empty place, for one Essence. It can still attack after.",
+	"lesson": "A Shift moves a Totem to another place on your side, for one Essence, and it can still attack after it moves.",
+	"life": [100, 30], "essence": 2,
+	"board": [["brookfin", null, null], ["cinderpup", "cinderpup", null]],
+	"hand": [],
+}
+const REMATCH_FIXED := 2   # how many of his deck's first cards come in their written order (his two Totems)
+const REMATCH_DIFFICULTY := 0.6   # (the player wins about 82% of them, in about four rounds; with no Gift and only his pup dealt first it was 88%)
 
 
 ## A friendly game with Tam or Nell: the player's own deck (its Totems dealt
@@ -1314,6 +1393,9 @@ static func _friendly_spec(id: String, me: String, arena: String) -> Dictionary:
 		# which were on in all four: a "Call it veiled" button on the
 		# player's own Totems whenever an Essence was spare)
 		"no_veils": true,
+		# (17 December, the night review's 1: and no Divine Gift for either
+		# side on the day before the Herald names him)
+		"no_gifts": true,
 		"rewards": {"opponent": "village"},
 		"practice": true,
 		"practice_line": "A friendly game: no experience is won or lost.",

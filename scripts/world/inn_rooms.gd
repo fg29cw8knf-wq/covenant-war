@@ -321,6 +321,11 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 ## mirror on the east gable and a little window in the west one, through
 ## which the green can be seen filling up with lanterns (the real village,
 ## seen from the inn's upper floor: view_of). The hatch to the stairs is in
+## How far the attic shutter stands open on its hinge (rad).
+## (0.35 until the stills of 17 December: pushed to from there its edge
+## moved a hand's width, and the latching couldn't be seen)
+const SHUTTER_AJAR := 0.75
+
 ## the floor by the south-east corner.
 static func attic(v: AshfordVillage) -> Dictionary:
 	if v.has_meta("attic"):
@@ -374,7 +379,17 @@ static func attic(v: AshfordVillage) -> Dictionary:
 	v.box(root, Vector3(0.06, 0.04, ww), Vector3(gx, win_c.y, 0), v.mats.beam)
 	# the shutter, swung half to on the inside, with the frost on the glass
 	# beside it (v7: "a frost-cracked shutter")
-	v.box(root, Vector3(0.05, wh + 0.04, ww * 0.52), Vector3(gx + 0.16, win_c.y, -ww * 0.27), v.mats.door_natural, Vector3(0, 0.35, 0))
+	# (17 December, the critic's night review, 20: it swings on its hinge now,
+	# at the window's south edge, so the player can push it to and latch it:
+	# AshfordP1._latch_shutter, shutter_to. Ajar it stands a little wider than
+	# it did, so the push to can be seen. It is still the room's own box, in
+	# its own place in the room's order: a hinge node of its own, the first
+	# way, moved every unnamed thing after it along by one, and the attic's
+	# baked light, which finds them by that order, was refused: BakedLight.)
+	var sh := v.box(root, Vector3(0.05, wh + 0.04, ww * 0.52), Vector3(gx + 0.16, win_c.y, -ww * 0.27), v.mats.door_natural, Vector3(0, 0.35, 0))
+	sh.set_meta("hinge", Vector3(gx + 0.096, win_c.y, -ww * 0.514))
+	sh.set_meta("half", ww * 0.26)
+	shutter_to(sh, 0.0 if Game.flag("p1_shutter") else SHUTTER_AJAR)
 	var rime := StandardMaterial3D.new()
 	rime.albedo_color = Color(0.9, 0.95, 1.0, 0.32)
 	rime.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -503,6 +518,8 @@ static func attic(v: AshfordVillage) -> Dictionary:
 		"hand_solids": [_world_box(root, bed + Vector3(BED_FOOT * 0.5, 0.4, 0), Vector3(2.05 + BED_FOOT - 0.2, (BED_TOP - 0.4) * 2.0, 1.0 - 0.16))],
 		"blanket": bed_parts.blanket, "blanket_off": bed_parts.blanket_off,
 		"mirror_stand": root.to_global(Vector3(mx - 0.82, 0, mz)), "window": root.to_global(win_c), "hatch": root.to_global(hatch),
+		# (the shutter on its hinge, its free edge, and where to stand to push it to)
+		"shutter": sh, "shutter_edge": Vector3(0.03, 0.0, ww * 0.26), "shutter_stand": root.to_global(Vector3(-2.5, 0, -0.15)),
 		"floor_y": ATTIC_AT.y, "view_quad": null,
 		"mirror_node": oval, "fog": fog, "fog_mat": fog_mat, "writing": writing,
 		# for walking it (AshfordP1.walk_room): the floor clear of the eaves,
@@ -2184,3 +2201,15 @@ static func _thin_box(x: float, y: float, z: float) -> BoxMesh:
 	var b := BoxMesh.new()
 	b.size = Vector3(x, y, z)
 	return b
+
+
+## The attic shutter's leaf swung to `angle` on its hinge (0 is shut): its
+## place and turn worked out from the hinge, so the leaf stays the one box
+## it always was (see attic()).
+static func shutter_to(leaf: Node3D, angle: float) -> void:
+	if leaf == null or not is_instance_valid(leaf) or not leaf.has_meta("hinge"):
+		return
+	var hinge: Vector3 = leaf.get_meta("hinge")
+	var half: float = leaf.get_meta("half")
+	leaf.rotation = Vector3(0, angle, 0)
+	leaf.position = hinge + Vector3(sin(angle), 0, cos(angle)) * half

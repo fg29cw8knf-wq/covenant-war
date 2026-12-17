@@ -152,7 +152,12 @@ static func get_puzzle(i: int) -> Dictionary:
 
 ## The duel spec for riddle `i`, as DuelScreen takes it.
 static func spec(i: int, player_name := "You") -> Dictionary:
-	var pz := get_puzzle(i)
+	return spec_of(get_puzzle(i), player_name)
+
+
+## The duel spec for a riddle given whole (17 December: the one Bram leaves
+## on the barrel by his stool on Lantern Night, Ashford.BRAM_RIDDLE).
+static func spec_of(pz: Dictionary, player_name := "You") -> Dictionary:
 	var me := Lore.new_profile(player_name, "", 3)
 	# Bram's side: no god, and no Guard (every number on the board is the number that lands)
 	var them := Lore.new_profile(RIVAL, "", 0)

@@ -411,6 +411,317 @@ static func watch(w: World) -> void:
 		w.hud.set_way(null, null)
 
 
+# ================================================= things left about ===
+
+## The things left about the green for the player to find (17 December,
+## Gary's "do all the suggestions": the critic's answer to "is there anything
+## we could add for the player to do"). Each glows while it's there to be
+## used; walked up to and tapped (or E, or A), it plays its scene. None is
+## asked for by the objective, and none is in the way.
+static func _things(w: World, ph: String) -> void:
+	var v := village(w)
+	if v == null:
+		return
+	var base := Vector3(0, v.height(0, 0), 0)
+	# Bram's riddle, on the barrel by his stool: the afternoon, till it's solved
+	# (used from wherever he can stand within reach of it: Bram's stool is on one side)
+	_thing(w, "riddle", ph == "afternoon" and not Game.flag("bram_riddle"), AshfordP1.meta(v, "p1_riddle"),
+		Vector3.INF, 1.3, 0.34, _riddle)
+	# the winners' names on the hoist's stake: from the afternoon, till his own is cut
+	_thing(w, "names", ph != "morning" and not Game.flag("name_cut"), AshfordP1.meta(v, "p1_names"),
+		base + AshfordP1.HOOK_STAND, 1.3, 0.34, _names)
+	# the inn's door: the barrel in the cellar that "wants moving" (Bram, at breakfast)
+	_thing(w, "cellar", ph == "afternoon" and not Game.flag("cellar_marks"), _inn_door_mark(v),
+		Vector3.INF, 1.5, 0.5, cellar_barrel)
+
+
+static func _thing(w: World, id: String, on: bool, target, stand: Vector3, reach: float, glow_size: float, act: Callable) -> void:
+	var key := "thing_" + id
+	var u = AshfordP1.meta(w, key)
+	if not on or target == null or not is_instance_valid(target):
+		if u != null and is_instance_valid(u):
+			if is_instance_valid(u.glow):
+				u.glow.queue_free()
+			u.queue_free()
+		if w.has_meta(key):
+			w.remove_meta(key)
+		return
+	if u != null and is_instance_valid(u):
+		return
+	var v := village(w)
+	var nu := AshfordP1.Use.new()
+	nu.name = "Thing_" + id
+	nu.w = w
+	nu.target = target
+	nu.reach = reach
+	nu.stand = stand
+	nu.glow = AshfordP1.light_up(v, target, Vector3.ZERO, glow_size)
+	nu.only_free = true
+	w.add_child(nu)
+	w.set_meta(key, nu)
+	nu.used.connect(func() -> void:
+		if is_instance_valid(nu.glow):
+			nu.glow.queue_free()
+		nu.queue_free()
+		w.remove_meta(key)
+		# (the scene has him from here: nothing else is used meanwhile)
+		w.busy = true
+		w.cine = true
+		w._move_target = null
+		w._talk_target = null
+		w.hud.set_controls_visible(false)
+		# (a press asked for inside the scene takes the objective's line, and
+		# leaves it empty: the day's own goes back after)
+		var day_objective := String(Game.flag("objective", ""))
+		await act.call(w)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		w.hud.dialogue.close()
+		if day_objective != "" and String(Game.flag("objective", "")) == "":
+			_set_objective(w, day_objective)
+		await AshfordP1.home(w, 0.8)
+		w.end_cine()
+		AshfordP1.controls_on(w)
+		w.busy = false)
+
+
+## A mark on the inn's door for its glow (the door's own node is the inn's).
+static func _inn_door_mark(v: AshfordVillage) -> Node3D:
+	var n: Node3D = AshfordP1.meta(v, "inn_door_mark")
+	if n != null and is_instance_valid(n):
+		return n
+	var front := InnRooms.inn_front(v)
+	n = Node3D.new()
+	n.name = "InnDoorMark"
+	v.add_child(n)
+	var door: Vector3 = front.door
+	var out: Vector3 = front.out
+	n.global_position = Vector3(door.x, v.height(door.x, door.z) + 1.1, door.z) + out * 0.35
+	v.set_meta("inn_door_mark", n)
+	return n
+
+
+## The barrel in the cellar (17 December, the critic's night review, 17).
+## At breakfast Bram said there's a barrel in the cellar wants moving; in the
+## afternoon the inn's door glows, and behind it the player is at the cask
+## that stands against the old timber. He presses and holds it, two seconds,
+## and walks it aside: knife cuts in the wood, in rows. Twenty-two. Nothing
+## explains them: that's Bram's, on the worst night of the story ("Twenty-two
+## marks. One for every roof in Ashford."), and at his stool he says only
+## "Twenty-two. I know how many. Put the barrel back." The cask is back in
+## its place when the cellar is next seen.
+const CELLAR_SHIFT := Vector3(0.4, 0, 0.78)     # how far the cask is walked: out from the wall, and along it (m, the cellar's measure)
+
+
+static func cellar_barrel(w: World) -> void:
+	var v := village(w)
+	await Cine.fade(w, 1.0, 0.6)
+	var r: Dictionary = AshfordNight.cellar(v)
+	var root: Node3D = r.root
+	var cask: Node3D = r.cask
+	var cask_home := cask.position
+	var back_at := w.player.global_position
+	AshfordP1.go_inside(v)
+	# (everything here is in the cellar's own measure: x east from its middle,
+	# z south, the floor at 0. The room is 6.5 by 5.5: the timber is on the
+	# west wall at x -3.2, from z 1.05 to 2.17; the cask stands in front of it
+	# at (-2.65, 1.6); the south wall is at z 2.75, a cask's width beyond; the
+	# barrels on their sides run up the west wall north of z 0.7; the stairs
+	# and the door are east. The first staging measured from the cask in the
+	# world's axes and took the room for bigger than it is: its camera stood
+	# outside the south wall, the cask was walked into that wall, and the
+	# player stood between the camera and the marks.)
+	var at := func(x: float, y: float, z: float) -> Vector3: return root.to_global(Vector3(x, y, z))
+	var c := cask.global_position
+	# daylight down the stairs from the door, and a little of it thrown back
+	# off the flags onto the timber
+	var day := OmniLight3D.new()
+	day.light_color = Color(0.86, 0.9, 1.0)
+	day.light_energy = 2.6
+	day.omni_range = 9.0
+	day.shadow_enabled = true
+	root.add_child(day)
+	day.position = Vector3(2.3, 2.1, 0.2)
+	var fill := OmniLight3D.new()
+	fill.light_color = Color(1.0, 0.86, 0.66)
+	fill.light_energy = 1.1
+	fill.omni_range = 4.0
+	root.add_child(fill)
+	fill.position = Vector3(-1.6, 1.4, 1.5)
+	var stand: Vector3 = at.call(-1.85, 0.0, 1.75)
+	AshfordP1.put(w, "player", at.call(-0.45, 0.0, 1.35), c)
+	# from the north, along the wall: his side to the camera, the cask beyond
+	# his hands, the timber edge-on at the picture's right (its cuts can't be
+	# read from here: they're the next shot's)
+	Cine.shot(w, at.call(-1.9, 1.5, -0.5), at.call(-2.45, 0.8, 1.65), 42.0)
+	await Cine.fade(w, 0.0, 0.7)
+	await Cine.path(w, "player", [stand], 1.1)
+	Cine.look(w, "player", c)
+	await Cine.wait(w, 0.3)
+	await AshfordP1.use(w, cask, "move_barrel", 0.0, Vector3.INF, 0.5, 2.0)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	# both hands to it, and walked aside on its rim: out from the wall and
+	# along it, into the corner
+	# (his hands on its top rim, on a holder that goes with the cask and
+	# doesn't turn with it: gripping the cask itself, his arms followed the
+	# grips round as it rolled on its rim, one of them behind his back)
+	var pf = w.player_doll
+	var hold := Node3D.new()
+	root.add_child(hold)
+	hold.position = cask_home
+	var gl := Node3D.new()
+	var gr := Node3D.new()
+	hold.add_child(gl)
+	hold.add_child(gr)
+	gl.position = Vector3(0.27, AshfordVillage.BARREL_HALF - 0.02, -0.15)
+	gr.position = Vector3(0.27, AshfordVillage.BARREL_HALF - 0.02, 0.15)
+	if pf is Figure3D:
+		(pf as Figure3D).reach(gl, gr, 0.35)
+	await Cine.wait(w, 0.4)
+	Sfx.prop("crate_lift", -2.0, 0.7)
+	# (he stays where he is and turns with it, his hands kept on the side of
+	# the rim that's towards him: walked alongside, he faced the way he
+	# walked, and the rim was behind his shoulder)
+	var turn0 := cask.rotation.y
+	var roll := w.create_tween()
+	roll.tween_method(func(u: float) -> void:
+		if not is_instance_valid(cask) or not is_instance_valid(hold) or not is_instance_valid(w) or w.player == null:
+			return
+		var p := cask_home + CELLAR_SHIFT * u
+		cask.position = p
+		cask.rotation.y = turn0 + 2.6 * u
+		hold.position = p
+		var away := w.player.global_position - hold.global_position
+		away.y = 0.0
+		if away.length() < 0.01:
+			return
+		away = away.normalized()
+		var side := away.cross(Vector3.UP)
+		gl.position = away * 0.27 + side * 0.15 + Vector3(0, AshfordVillage.BARREL_HALF - 0.02, 0)
+		gr.position = away * 0.27 - side * 0.15 + Vector3(0, AshfordVillage.BARREL_HALF - 0.02, 0)
+		if pf is Figure3D:
+			(pf as Figure3D).face(-away, w.cam), 0.0, 1.0, 1.5).set_trans(Tween.TRANS_SINE)
+	await roll.finished
+	Sfx.prop("crate_set", -4.0, 0.8)
+	if pf is Figure3D:
+		(pf as Figure3D).let_go(0.3)
+	hold.queue_free()
+	# the timber it stood against, and what's cut into it, as he sees it
+	Cine.look(w, "player", at.call(-3.16, 0.9, 1.55))
+	# (from just north of where he stands: he doesn't step aside any more, and
+	# from behind him the picture was his elbow)
+	Cine.move(w, at.call(-1.9, 1.2, 0.95), at.call(-3.16, 1.0, 1.6), 1.4, 50.0)
+	await Cine.wait(w, 1.5)
+	Game.set_flag("cellar_marks")
+	await w.run_steps(w.area.CELLAR_SEEN, null)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	w.hud.dialogue.close()
+	await Cine.fade(w, 1.0, 0.6)
+	# out again, the cask where the night will want it
+	cask.position = cask_home
+	day.queue_free()
+	fill.queue_free()
+	InnRooms.outside(v)
+	var front := InnRooms.inn_front(v)
+	AshfordP1.put(w, "player", back_at, back_at + (front.out as Vector3) * 3.0)
+	w.cam.fov = World.CAM_FOV
+	w._focus = w._cam_focus_target()
+	w._place_camera()
+	Game.save_game()
+	await Cine.fade(w, 0.0, 0.7)
+
+
+## Bram's riddle: the cards on the barrel, one turn to win.
+static func _riddle(w: World) -> void:
+	var v := village(w)
+	var top: Node3D = AshfordP1.meta(v, "p1_riddle")
+	var at: Vector3 = top.global_position
+	# to the barrel's end (whichever is nearer), Bram on his stool beyond it,
+	# and the camera across the barrel from Bram: the cards in the middle of
+	# the picture, his face over them, the player standing at its edge. (The
+	# first shot looked down on the barrel's top from beside the player, and
+	# all it had of Bram was his knees.)
+	var bb := Cine.body(w, "bram")
+	var to_bram := (bb.global_position - at) if bb != null else Vector3(0.9, 0, -0.95)
+	to_bram.y = 0.0
+	to_bram = to_bram.normalized()
+	var perp := to_bram.cross(Vector3.UP)
+	var from := w.player.global_position
+	if (from - at).dot(perp) < 0.0:
+		perp = -perp
+	var stand := at + perp * 0.9
+	stand.y = v.height(stand.x, stand.z)
+	if Vector2(from.x - stand.x, from.z - stand.z).length() > 0.25:
+		await Cine.path(w, "player", [stand], 1.2)
+	# (high enough, and tilted enough, that the barrel's top is above the
+	# talk box: level with their faces, the cards were behind his own words)
+	var cam := at - to_bram * 1.9
+	cam.y = v.height(cam.x, cam.z) + 2.0
+	var look := at + to_bram * 0.45
+	look.y = v.height(at.x, at.z) + 0.76
+	Cine.shot(w, cam, look, 46.0)
+	Cine.look(w, "player", at)
+	Cine.look(w, "bram", at)
+	# (the words are ashford.gd's, where the voice sheet finds them)
+	await w.run_steps((w.area.RIDDLE_BEFORE as Array) + [
+		{"duel": {"v1": true, "id": "bram_riddle", "name": "Bram's riddle"}, "win": w.area.RIDDLE_WON, "lose": []},
+	], null)
+
+
+## The winners' names on the stake; and his own cut under them, if he likes,
+## by pressing and holding the board.
+static func _names(w: World) -> void:
+	var v := village(w)
+	var nb: Node3D = AshfordP1.meta(v, "p1_names")
+	var base := Vector3(0, v.height(0, 0), 0)
+	# beside the board, not in front of it: the camera's south-west of it, and
+	# from in front his back was all the picture had while he read
+	var stand := base + AshfordP1.STAKE + Vector3(0.45, 0, 0.53)
+	var at := nb.global_position
+	Cine.shot(w, at + Vector3(-1.1, 0.75, 1.5), at + Vector3(0, 0.05, 0), 36.0)
+	await Cine.path(w, "player", [stand], 1.2)
+	Cine.look(w, "player", at)
+	# down on his heels to read them (they're cut low on the stake): standing,
+	# his shadow lay across the board and the names couldn't be read, and the
+	# picture, level with the board, had him from the belt down
+	var pf = w.player_doll
+	if pf is Figure3D:
+		(pf as Figure3D).pose("sit", 0.45, 0.4)
+	await Cine.wait(w, 0.45)
+	Game.set_flag("pole_read")
+	await w.run_steps(w.area.NAMES_READ, null)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	if not Game.flag("name_cutting"):
+		if pf is Figure3D:
+			(pf as Figure3D).release(0.5)
+		return
+	Game.set_flag("name_cutting", false)
+	w.hud.dialogue.close()
+	await AshfordP1.use(w, nb, "cut_name", 0.0, Vector3.INF, 0.3, 2.0)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	var grip := Node3D.new()
+	nb.add_child(grip)
+	grip.position = Vector3(0.02, float(nb.get_meta("next_y", -0.2)), 0.05)
+	if pf is Figure3D:
+		(pf as Figure3D).reach(null, grip, 0.3)
+	await AshfordP1.cut_name(w)
+	Game.set_flag("name_cut")
+	Game.save_game()
+	await Cine.wait(w, 0.4)
+	if pf is Figure3D:
+		(pf as Figure3D).let_go(0.3)
+	grip.queue_free()
+	await w.run_steps(w.area.NAMES_CUT, null)
+	if is_instance_valid(w) and w.is_inside_tree():
+		w.hud.dialogue.close()
+	if pf is Figure3D:
+		(pf as Figure3D).release(0.5)
+
+
 static func _watching(w: World) -> void:
 	while is_instance_valid(w) and w.is_inside_tree():
 		await w.get_tree().create_timer(0.15, false).timeout
@@ -422,6 +733,7 @@ static func _watching(w: World) -> void:
 			continue
 		var p := w.player.global_position
 		var ph := phase()
+		_things(w, ph)
 		if ph != "morning":
 			show_way(w)
 			# (and the light at the lane's gate, once Bram has said where Corin is)
@@ -1014,6 +1326,13 @@ static func sunset(w: World) -> void:
 	await tw.finished
 	await Cine.wait(w, 1.0)
 	await Cine.fade(w, 1.0, 0.6)
+	# (17 December, the night review's 21: the three he hung that morning are
+	# his to light, as the rest of the green's come on by themselves)
+	if Game.flag("p1_hung") and not Game.flag("p1_lit"):
+		await AshfordP1.light_three(w)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		await Cine.fade(w, 1.0, 0.6)
 	Game.set_flag("ash_evening")
 	Game.save_game()
 	for id in ["tam", "corin", "tilly"]:
@@ -1230,6 +1549,254 @@ static func _dancing(w: World) -> void:
 		var df = Cine.fig(w, who)
 		if df is Figure3D:
 			(df as Figure3D).hold("dance")
+
+
+# ===================================================== holding the stall ===
+
+## "Hold the stall." (17 December, the morning review's 22 and the night
+## review's 15 and 16, Gary's "do all the suggestions"): Tam has gone to
+## Nell, and the player is behind his bread. Three come up for a loaf, a
+## press each: a villager from the dancing, a child, and last Maudie, whose
+## loaf Tam said it was. Then the picture finds Tam and Nell, dancing badly,
+## and one more press: he claps first, and the green follows. An hour on,
+## Corin, on the wall: "you at the rope, clapping first so the rest had to".
+## (who, their look, the name on their line, and where they come from; their
+## words are ashford.gd's STALL_SAY, in the same order)
+const STALL_LINES := [
+	["p1_cust_a", "trader", "A villager", Vector3(0.3, 0, -6.7)],
+	["p1_cust_kid", "girl", "A child", Vector3(0.6, 0, -5.7)],
+	["corin_mam", "refugee", "Maudie", Vector3(0.4, 0, -7.4)],
+]
+## How the place lies (measured 17 December, after two stagings that didn't
+## know it): the stall is 3.55 by 2.05 m and turned, its south side running
+## from (-6.0, -8.2) to its corner post at (-2.7, -7.0), the counter and the
+## apples along it; the loaf's table is 0.45 m off that post, at (-2.35,
+## -6.65); Tam stood at the counter's edge, a step west of the table; Ned the
+## fiddler stands 0.8 m east of the table, at (-1.6, -6.4); and the reel
+## goes round (-1.4, -3.7), 1.5 m out, so its dancers pass 2.2 m south-east
+## of the table. (The first staging served the table eastwards: the three
+## stood on Ned, and the camera in the reel. The second, southwards with the
+## player north of the table, had no camera that wasn't looking through the
+## dancers or the stall's post.)
+## Where the player stands: at the table on the stall's side, the counter at
+## his back.
+const STALL_HERO := Vector3(-3.1, 0, -6.8)
+## Where whoever's come for a loaf stands: across the table's corner from
+## him, on the green's side.
+const STALL_SPOT := Vector3(-2.45, 0, -5.75)
+## Their way in and out: from the green's north side (the last column above),
+## between Ned and the reel.
+const STALL_VIA := Vector3(-1.5, 0, -5.8)
+
+
+static func hold_stall(w: World) -> void:
+	var v := village(w)
+	w.hud.dialogue.close()
+	# (each press takes the objective's line and leaves it empty: the evening's own goes back after)
+	var day_objective := String(Game.flag("objective", ""))
+	var table := TAM_BREAD + LOAF_TABLE
+	table.y = v.height(table.x, table.z)
+	var behind := STALL_HERO
+	behind.y = v.height(behind.x, behind.z)
+	var spot := STALL_SPOT
+	spot.y = v.height(spot.x, spot.z)
+	var via := STALL_VIA
+	via.y = v.height(via.x, via.z)
+	var pf = w.player_doll
+	var me := pf as Figure3D if pf is Figure3D else null
+	# to the table, where Tam served from; the camera south-west of it: the
+	# player and the stall's counter on the left, whoever's come on the
+	# right, both their faces to it, Ned and the dancing beyond
+	# (a long lens: at 38 degrees the reel's dancers, who go round just
+	# south-east of here, were half the picture)
+	var serve_look := Vector3(-2.55, table.y + 1.15, -6.45)
+	Cine.shot(w, AshfordP1.clear_cam(w, [Vector3(-5.2, table.y + 1.6, -5.6), Vector3(-5.0, table.y + 1.6, -4.7), table + Vector3(-1.5, 4.0, 3.6)],
+		serve_look, ["player", "ned"]), serve_look, 30.0)
+	await Cine.path(w, "player", [behind], 1.4)
+	Cine.look(w, "player", spot)
+	await Cine.wait(w, 0.3)
+	var loaf: Node3D = AshfordP1.meta(v, "festival_loaf")
+	var target: Node3D = loaf
+	if target == null:
+		target = Node3D.new()
+		v.add_child(target)
+		target.global_position = table + Vector3(0, LOAF_TABLE_H + 0.05, 0)
+	var made: Array = []
+	var says: Array = w.area.STALL_SAY
+	var to_me := Vector3(behind.x - table.x, 0, behind.z - table.z).normalized()
+	var to_them := Vector3(spot.x - table.x, 0, spot.z - table.z).normalized()
+	for i in STALL_LINES.size():
+		var row: Array = STALL_LINES[i]
+		var id := String(row[0])
+		var from: Vector3 = row[3]
+		from.y = v.height(from.x, from.z)
+		var home := from
+		var b := Cine.body(w, id)
+		if b == null:
+			Cine.spawn(w, id, String(row[1]), from, String(row[2]))
+			made.append(id)
+			b = Cine.body(w, id)
+		else:
+			Cine.call_by(w, id, String(row[2]))
+			home = b.global_position
+			b.set_meta("life_busy", true)
+			# (she's across the green at her door: she starts from the edge of
+			# the lantern light, as if she's walked over while he served)
+			AshfordP1.put(w, id, from, via)
+		await Cine.path(w, id, [via, spot], 1.5)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		Cine.look(w, id, behind)
+		Cine.look(w, "player", spot)
+		await Cine.say(w, id, String((says[i] as Dictionary).say))
+		await AshfordP1.use(w, target, "serve_bread", 0.0, Vector3.INF, 0.34)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		# a small loaf off the board and across the table to them
+		var roll := _bread_piece()   # (the piece Tam gave him, a round of crust)
+		v.add_child(roll)
+		roll.global_position = table + to_me * 0.15 + Vector3(0, LOAF_TABLE_H + 0.09, 0)
+		if me != null:
+			me.reach(null, roll, 0.3)
+		await Cine.wait(w, 0.35)
+		var cf = Cine.fig(w, id)
+		var give := w.create_tween()
+		give.tween_property(roll, "global_position", spot - to_them * 0.38 + Vector3(0, 1.0, 0), 0.4).set_trans(Tween.TRANS_SINE)
+		await give.finished
+		Sfx.prop("crate_set", -14.0, 1.5)
+		if cf is Figure3D:
+			(cf as Figure3D).carry(roll, (cf as Figure3D).hold_point())
+			(cf as Figure3D).reach(roll, roll, 0.25)
+		if me != null:
+			me.let_go(0.3)
+		await Cine.wait(w, 0.5)
+		# and off with it, the way they came (waited for only as far as the
+		# gap between Ned and the reel: the next comes in by it)
+		await Cine.path(w, id, [via], 1.4)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		_stall_leaves(w, id, [from, home] if home != from else [from], roll, made.has(id))
+	# the picture finds Tam and Nell, dancing badly
+	var dance: Array = w.area.call("_dance_spot")
+	var mid: Vector3 = ((dance[0] as Vector3) + (dance[1] as Vector3)) * 0.5
+	mid.y = v.height(mid.x, mid.z)
+	# (side on to the two of them, from the south: from the south-west, the
+	# first place, it was Tam's back, with Bram's shoulder and Tilly's stall
+	# at the picture's edges)
+	var pair: Vector3 = ((dance[1] as Vector3) - (dance[0] as Vector3))
+	pair.y = 0.0
+	pair = pair.normalized()
+	var dance_look := mid + Vector3(0, 1.0, 0)
+	var dance_cam := AshfordP1.clear_cam(w, [mid + Vector3(-pair.z, 0, pair.x) * 3.6 + Vector3(0, 1.5, 0), mid + Vector3(-2.9, 1.5, 2.6)],
+		dance_look, ["player", "tam", "nell"])
+	Cine.shot(w, dance_cam, dance_look, 38.0)
+	await Cine.wait(w, 2.4)
+	Game.set_flag("held_stall")
+	# he claps first
+	var them := Node3D.new()
+	v.add_child(them)
+	them.global_position = mid + Vector3(0, 1.1, 0)
+	await AshfordP1.use(w, them, "clap_first", 0.0, Vector3.INF, 0.5)
+	them.queue_free()
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	# him from the south, the stall's counter behind him, the loaf at the
+	# picture's right
+	Cine.shot(w, AshfordP1.clear_cam(w, [Vector3(-3.3, behind.y + 1.5, -4.4), Vector3(-3.9, behind.y + 1.5, -4.6)], behind + Vector3(0, 1.3, 0), ["player", "ned"]),
+		behind + Vector3(0, 1.3, 0), 36.0)
+	Cine.look(w, "player", mid)
+	if me != null:
+		var l := Node3D.new()
+		var r := Node3D.new()
+		var hp := me.hold_point(0.5, 0.35)
+		me.carry(l, hp + Vector3(0.1, 0, 0))
+		me.carry(r, hp + Vector3(-0.1, 0, 0))
+		me.reach(l, r, 0.25)
+		await Cine.wait(w, 0.3)
+		for k in 5:
+			var tin := w.create_tween().set_parallel(true)
+			tin.tween_property(l, "position:x", hp.x + 0.012, 0.1)
+			tin.tween_property(r, "position:x", hp.x - 0.012, 0.1)
+			await tin.finished
+			Sfx.prop("clap", -2.0)
+			if k == 2:
+				# the green follows
+				Sfx.prop("clap_crowd")
+				for id in AshfordLife.KIDS + ["p1_dance_a", "p1_dance_b", "p1_dance_c", "p1_dance_d", "hob"]:
+					if Cine.body(w, id) != null:
+						Cine.act(w, id, "cheer")
+			var tout := w.create_tween().set_parallel(true)
+			tout.tween_property(l, "position:x", hp.x + 0.1, 0.16)
+			tout.tween_property(r, "position:x", hp.x - 0.1, 0.16)
+			await tout.finished
+		me.let_go(0.3)
+		l.queue_free()
+		r.queue_free()
+	else:
+		Sfx.prop("clap", -2.0)
+		Sfx.prop("clap_crowd")
+		await Cine.wait(w, 1.0)
+	Game.set_flag("clapped_first")
+	# the two of them again, the green clapping
+	Cine.shot(w, dance_cam, dance_look, 38.0)
+	await Cine.wait(w, 2.0)
+	if day_objective != "":
+		_set_objective(w, day_objective)
+	Game.save_game()
+
+
+## One of the stall's three walks off with their loaf, back the way they came.
+static func _stall_leaves(w: World, id: String, way: Array, roll: Node3D, made: bool) -> void:
+	await Cine.path(w, id, way, 1.4)
+	if is_instance_valid(roll):
+		roll.queue_free()
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	var cf = Cine.fig(w, id)
+	if cf is Figure3D:
+		(cf as Figure3D).let_go(0.2)
+	if made:
+		Cine.despawn(w, id)
+	else:
+		var b := Cine.body(w, id)
+		if b != null:
+			b.remove_meta("life_busy")
+
+
+# ============================================================ on the wall ===
+
+## The two of them on the wall with nothing said: the game waits until the
+## player chooses to get up (the night review's 14: "the hero's side, done
+## by the player"). How long he sat is kept (wall_up): over WALL_LONG
+## seconds and his last thought is said, "sat there longer than I'd any
+## reason to"; under it, that isn't true, and isn't said.
+const WALL_LONG := 5.0
+
+
+static func wall_sit(w: World) -> void:
+	w.hud.dialogue.close()
+	var a := w.player.global_position
+	var cb := Cine.body(w, "corin")
+	var b: Vector3 = cb.global_position if cb != null else a
+	var mid := (a + b) * 0.5
+	# the two of them from the meadow, the picture coming in slowly
+	Cine.drift(w, mid + Vector3(-1.9, 1.35, 3.9), mid + Vector3(-1.3, 1.25, 2.9), mid + Vector3(0.2, 1.0, 0), mid + Vector3(0.2, 1.0, 0), 24.0, 36.0)
+	var tm := Timer.new()
+	tm.name = "WallSat"
+	tm.one_shot = true
+	tm.wait_time = 3600.0
+	w.add_child(tm)
+	tm.start()
+	await Cine.wait(w, 1.2)
+
+
+static func wall_up(w: World) -> void:
+	var tm := w.get_node_or_null("WallSat") as Timer
+	var sat := 0.0
+	if tm != null:
+		sat = 3600.0 - tm.time_left
+		tm.queue_free()
+	Game.set_flag("wall_sat_long", sat >= WALL_LONG + 1.2)
 
 
 ## Corin twists one of the iron-plated buttons off his new coat and holds it
@@ -1546,13 +2113,19 @@ static func _tilly_thrilled(w: World, tf: Figure3D) -> void:
 	tf.palm("left", Vector3(-1, 0, 0), 0.5, 0.3, true, Vector3(0, 0.8, 0.6))
 	tf.palm("right", Vector3(1, 0, 0), 0.5, 0.3, true, Vector3(0, 0.8, 0.6))
 
+## How long the grey card is held before the moth wakes (s).
+const MOTH_HOLD := 2.0
+
+
 static func moth_for_tilly(w: World) -> void:
 	var v := village(w)
 	var card: Node3D = AshfordP1.meta(w, "tilly_card_node")
 	if card == null or not is_instance_valid(card):
 		await AshfordP1.tilly_up(w)
 		card = w.get_meta("tilly_card_node")
-	await AshfordP1.use(w, card, "moth", 0.0, Vector3.INF, 0.32)
+	# (17 December, the morning review's 32 and the night review's 19: by
+	# pressing and holding it, two seconds, as Bram signed the Last Page)
+	await AshfordP1.use(w, card, "moth", 0.0, Vector3.INF, 0.32, MOTH_HOLD)
 	w.busy = true
 	w.cine = true
 	var pf = w.player_doll
@@ -1730,6 +2303,12 @@ static func scene(name: String, w: World) -> bool:
 			await tam_to_nell(w)
 		"corin_button":
 			await corin_button(w)
+		"hold_stall":
+			await hold_stall(w)
+		"wall_sit":
+			await wall_sit(w)
+		"wall_up":
+			wall_up(w)
 		"beat":
 			# (Corin's beats: on the race wall his head turns, not his body)
 			if not _corin_on_wall(w):

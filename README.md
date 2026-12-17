@@ -18,6 +18,169 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "do all the suggestions" of 17 December (00:53): the night review built
+
+Gary, to the critic's night review (`docs/critic/reviews/2026-12-16-night.md`,
+23 numbered): "do all the suggestions". Its 6 to 11 (Corin's wall) and 22
+(the child on the green) were already in. Built here: 1 to 5 and 23 (the
+duels), and 12 to 21, the ten things for the player to do between waking and
+the Great Lantern. The evening review's 6 to 12 are a different list and
+still wait on him.
+
+### The duels (1 to 5, 23)
+
+- **No Divine Gift on the day before the Herald names him** (1, 23).
+  `DuelGame.no_gift`, by seat, set by `gifts_from(spec, me, named)`:
+  `"no_gifts"` on a spec takes it from both sides; and in any story duel the
+  Unsworn's Gift is the hero's alone, his only once `named_unsworn` is set
+  (midnight), so **a rival with no god has no Gift anywhere in the story**
+  (`"rival_unsworn": true` on a spec gives one back). Before, every godless
+  duellist was given the hero's Unbound Will and the computer used it: Hob
+  on his first turn in most games. The Gift button isn't shown where there's
+  no Gift.
+- **All four free games measured again and retuned** (the rivals had been
+  leaning on the Gift's two cards: without it the player won 88 to 93%).
+  Tam: his Bulwark comes fifth, not eighth, and his Life is 50, not 70: 84%.
+  Nell: Life 60, not 50: 84%. Hob: his mole comes sixth and his Mossling
+  ninth, Life 35: 80 to 82%, in about six rounds (where the mole comes
+  decides his game: a card sooner with the Mossling out and it's 70%, a
+  card later and it's 90%). The rematch: Corin's two Totems are both dealt
+  first (`REMATCH_FIXED`): 80 to 82%. Hob's and the rematch sit at the
+  band's lower edge: a run of the bot can read 79. **Not measured:** the
+  later godless rivals who lose the Gift (Bram's lesson, Dask, Wren, a side
+  duel or two): each is a little easier than it was.
+- **Tam's game thinned** (2 to 4): the Burrower memory ends "Only a Guardian
+  stops it. Without one, knock the mole out first."; a condition is said in
+  Bram's words (`DuelScreen.STATUS_SAID`: "Your Hearth Salamander's Rooted:
+  it can't change places, and can only strike what's straight across from
+  it. Two turns, then it's free."); Empowered isn't said again after the
+  Circle's memory has said it; the Fate bands wait for a Fate move of the
+  player's own (as his Totem that has one is called, or at his own first
+  roll); a memory that waited its turn no longer uses up the turn's one.
+  Tam's game shows six now, with no Gift and no Empowered box.
+- **5**: "Waiting for the lanterns, Nell?"
+
+### The ten things to do (12 to 21)
+
+In the day's order. Each is a press on a glowing thing; none is asked for by
+the objective except the lanterns, which are part of the morning.
+
+| | What the player does | Where it is in the code |
+|---|---|---|
+| 20 | **Latches the attic shutter.** After Bram's call up the stairs ("The draught blew out the lamp") he's on his own feet: the stairs glow, and so does the shutter at the room's far end. Latched, Bram's first words are "Shutter's latched. First time this winter."; left, "You left the shutter unlatched again, Sprout." | `AshfordP1._leave_attic`, `_latch_shutter`; the shutter on its hinge, `InnRooms.attic` (`"shutter"`); flag `p1_shutter` |
+| 12 | **Hangs three lanterns** from the crate on the Great Lantern's line, a press each, each hung under the last; before the third, Bram's "Top hook's yours. It always has been." (written long ago, never said); then he hauls all three to the top hook. Corin sets off across the green as they go up. | `AshfordP1._hang_three`, `_haul`, `own_lantern`; flag `p1_hung` |
+| 13 | **Bram's riddle**: three cards on a barrel by his stool, the afternoon. One turn to win, with his own Brookfin: Shift to the open place, then Undertow. It can't be lost; solving it ticks "An Open Lane" on the title screen's Riddles. | `AshfordDay._riddle`; `Ashford.BRAM_RIDDLE`, `duel_spec("bram_riddle")`; `DuelPuzzles.spec_of`; flag `bram_riddle` |
+| 18 | **Reads the winners' names** on the hoist's stake ("Corin. Corin. Corin. Hob, the year it rained. Not one of them is Bram's.") and, if he likes, **cuts his own under them** by pressing and holding the board. | `AshfordDay._names`, `AshfordP1.cut_name`, `_dress_names`; flags `pole_read`, `name_cut` |
+| 17 | **Moves the barrel in the cellar** (the inn's door glows in the afternoon): press and hold, two seconds, and behind it the knife cuts in the timber. "Twenty-two." Nothing explains them; at his stool Bram says "Twenty-two. I know how many. Put the barrel back." | `AshfordDay.cellar_barrel` (the night's own cellar, `AshfordNight.cellar`); flags `cellar_marks`, `cellar_asked` |
+| 19 | **Wakes Tilly's moth by pressing and holding** her card, two seconds, as Bram signed the Last Page. | `AshfordDay.moth_for_tilly` (`MOTH_HOLD`) |
+| 21 | **Lights his three lanterns at sundown**: the line paid out, a press each from the lowest up with a taper, and hauled back lit. Bram: "You hung them. You light them." | `AshfordP1.light_three`, `light_own`, from `AshfordDay.sunset`; flag `p1_lit` |
+| 15 | **Holds Tam's stall**: three come for a loaf, a press each: a villager ("Two, love. One's for the bailiffs, if they've the nerve."), a child ("Is Tam dancing? Tam can't dance."), and Maudie ("That's my loaf he gave you. I can tell by the crust."). Maudie is Corin's mam, the baker. | `AshfordDay.hold_stall`; `Ashford.STALL_SAY`; flag `held_stall` |
+| 16 | **Claps first**: the picture finds Tam and Nell dancing; one press, he claps, and the green follows. An hour later Corin says "you at the rope, clapping first so the rest had to". | the end of `hold_stall`; flag `clapped_first` |
+| 14 | **Gets up from the wall when he chooses**: after Corin's last line the two sit and the game waits on "Get up." His last thought ("sat there longer than I'd any reason to") is said only if he did: five seconds or more. | `AshfordDay.wall_sit`, `wall_up`; flag `wall_sat_long` |
+
+What they're built on:
+
+- **`AshfordP1.Use` learned two things**: `hold` (pressed and held for so
+  long, the glow's ring closing as it's held: a finger, the mouse, E or A)
+  and `only_free` (a thing left about: no press while a scene or a talk has
+  the player).
+- **`AshfordDay._things`** (from the day's watcher) keeps the three things
+  left about the green there while their time holds: the riddle, the names,
+  the inn's door. After a thing's scene the day's objective is put back.
+- **`tests/things_shot`** stages each of the ten straight from its own
+  routine, for stills in a minute or two (`hang`, `light`, `names`, `riddle`,
+  `stall`, `shutter`, `cellar`); headless it says each finishes.
+- **`tests/p1_v7_test`** (the bot's Prologue day) does all of them: the
+  shutter and the stairs, the three lanterns, the riddle, the names and his
+  own, the cellar, the moth held, the lighting, the stall and the clap, and
+  "Get up."
+- **Sounds**: `assets/sfx/clap.wav` and `clap_crowd.wav`, made by
+  `tools/make_claps.py`. This machine can't import a new sound, so they
+  were not heard here: the builds import them.
+
+### What the stills found, and what was changed for it
+
+Each of the ten was drawn (software renderer, `tests/things_shot`) and looked
+at. Five were restaged:
+
+- **The stall** was staged twice blind and was wrong both times: served
+  eastwards, the three stood on Ned the fiddler's own spot and the camera
+  stood in the middle of the reel, a dancer's back filling the picture; then
+  southwards, with no camera that wasn't looking through the dancers or the
+  stall's corner post. The place was then measured (`AshfordDay.STALL_HERO`
+  and the note over it): the player is at the table where Tam served, the
+  counter at his back; whoever's come stands across the table's corner on
+  the green's side and comes and goes by the gap between Ned and the reel;
+  the camera is south-west, both faces to it.
+- **The cellar** was measured from the cask in the world's axes and took the
+  room for bigger than it is: the camera stood outside the south wall, the
+  cask was walked into that wall, and the player stood between the camera
+  and the marks. It's in the cellar's own measure now: seen from the north
+  along the wall as he shifts the cask into the corner, then the timber
+  square on. His hands are on a holder that goes with the cask and doesn't
+  turn with it (they had followed the cask round, one arm behind his back).
+- **The names**: he stands beside the board, not in front of it (his back
+  was the picture), and goes down on his heels to read (standing, his shadow
+  lay over the names).
+- **The riddle**: the camera is across the barrel from Bram, his face over
+  the cards (it had looked down on the barrel's top, with Bram's knees).
+- **The lighting**: Bram stands in the picture as he speaks (he was off its
+  edge); his line's box closes before the line is paid out.
+- **The shutter** stands wider open (0.75 rad, was 0.35), so pushing it to
+  can be seen; its shot is tighter. **And it is the room's own box again,
+  swung by sums** (`InnRooms.shutter_to`): the first way gave it a hinge
+  node of its own, which moved every unnamed thing after it in the attic
+  along by one, and the attic's baked light, which finds them by that order,
+  was refused ("attic's n100 isn't what was baked"): the game's first room
+  would have been drawn without it on the Mac and the iPhone. The day's
+  play-through passed with that warning in its log, so **the bot now reports
+  a room that has lost its baked light as a problem**.
+- **Any press a scene waits on** hides the day's pointer ("Tam's mill, 36
+  m"), which the controls had brought back with them.
+- **The lanterns can't be hung twice** by a game shut between the hanging
+  and the morning's save.
+
+### Checked
+
+- The bot, fourteen parts on the final code (`/tmp/playtest/h10` here):
+  waking, the Prologue's day (all ten things done in it), the Lantern Duel,
+  the evening's order, Lantern Night, Dask's duel, Chapter 1's duels, the
+  story duels, duels by random taps and the five win rates: **all passed**.
+  The win rates over three runs of 1,500: Tam 84, 84, 82; Nell 84, 84, 83;
+  Hob 84, 84, 81; the rematch 82, 82, 81 (3,000 more: 81). **The rematch
+  sits at the band's lower edge**: about one run in twenty-five will read 79.
+- `ladder_test` (its figure for Tam's Life brought up to 50), `speed_log_test`,
+  `menu_note_test`, `lantern_tutorial_test`: pass. `ashford_test` printed
+  "Left operand of 'is' is a previously freed instance" two thousand times
+  from the White Sky (`_clear_lens`, when a test skips the filmed duel and
+  frees Bram): guarded; it prints none now.
+- `p1_v7_test`'s own helper held a thing it had just used (a lambda's
+  capture, freed): the bot counted its three warnings as errors in the game.
+  It holds a weak reference now.
+- **Not run**: the bot's other eleven parts (the opening, the White Sky,
+  the Thornwood, the skips, Solhaven, the side stories, the films, the
+  controls): nothing in them was changed, but the Gift's rule reaches
+  Solhaven's godless rivals and only their duels were replayed, not their
+  win rates.
+- **Not seen in the Mac's renderer**: every picture here is the software
+  renderer's. **Not heard**: the two claps (this machine can't import a new
+  sound).
+
+### The critic, after it
+
+`docs/critic/reviews/2026-12-17.md`: the panel 8, 7.5, 9.5, 8.5, 9 (was 7.5,
+7.5, 9, 8, 8.5). "The ten things work"; what's wrong is at the joins: two of
+Bram's older lines are untrue now ("That's the jobs done, then." between two
+jobs; "while they were lighting the lanterns" to the one who lit them),
+Tam's game still shows seven memories in the player's five turns (three of
+them back to back), the rematch is over on the player's second turn, and
+the hero's Gift arrives at midnight unannounced. Twenty-one suggestions and
+three questions, none built: they wait on Gary (`docs/critic/decisions.md`).
+
+Not built, from the same suggestions: 18's later pay-offs ("frost at dawn,
+wood by noon, burnt by morning": the name on the stake seen again in three
+later scenes).
+
 ## Gary's answers of 16 December (21:55): the follow-up's five, Corin's evening, the lines to record
 
 Gary: "1 yes 2 yes 3 yes 4 yes 5 yes 600 fine - add all the new lines to

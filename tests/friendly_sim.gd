@@ -86,6 +86,7 @@ func _ready() -> void:
 		g.friendly = bool(spec.get("friendly", false))
 		g.gentle_deck = bool(spec.get("gentle_deck", false))
 		g.veils = not bool(spec.get("no_veils", false))
+		g.gifts_from(spec, 0, false)
 		g.holds = (spec.get("holds", [{}, {}]) as Array).duplicate(true)
 		g.skill_for = (spec.get("skill_for", [{}, {}]) as Array).duplicate(true)
 		if hold_try != "":

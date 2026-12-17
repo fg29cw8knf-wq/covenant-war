@@ -430,9 +430,110 @@ static func _dress_hoist(v: AshfordVillage, g: Node3D) -> void:
 	hm.material_override = v.mats.metal
 	hook.add_child(hm)
 	_set_hook(v, LOW_HOOK)
+	_dress_names(v, hoist)
+	_dress_riddle(v, g)
+	# (17 December: the player's own three, hung that morning, are up on the
+	# top hook in a game picked up later; lit if he lit them at sundown)
+	if Game.flag("p1_hung"):
+		var lit: bool = Game.flag("p1_lit")
+		for k in 3:
+			var l := own_lantern(v)
+			hook.add_child(l)
+			l.position = Vector3(0, -0.03 - k * HANG_GAP, 0)
+			if lit:
+				light_own(v, l, 0.0)
+		_set_hook(v, TOP_HOOK + Vector3(0, -0.08, 0))
 
 ## The pulley on the crossbeam's east end, over the top hook.
 const PULLEY := Vector3(1.44, 6.25, 0.0)
+
+## The board on the hoist's stake (17 December, the morning review's 21 and
+## the night review's 18): every Lantern Duel's winner, cut in with a knife,
+## newest lowest. Corin's three, Hob's above them, older ones worn smooth;
+## no Bram. The player's own goes under them once he's cut it (cut_name).
+const NAMES_AT := Vector3(0.0, 0.8, 0.07)      # from the stake's foot, on its south face
+const NAMES_SIZE := Vector3(0.3, 0.52, 0.025)
+const NAMES := ["HOB", "CORIN", "CORIN", "CORIN"]
+const NAMES_INK := Color(0.13, 0.085, 0.05)
+
+
+static func _dress_names(v: AshfordVillage, hoist: Node3D) -> void:
+	var nb := Node3D.new()
+	nb.name = "Names"
+	hoist.add_child(nb)
+	nb.position = STAKE + NAMES_AT
+	v.box(nb, NAMES_SIZE, Vector3.ZERO, v.mats.wood_h)
+	var y := NAMES_SIZE.y * 0.5 - 0.05
+	# two older years, worn nearly smooth
+	for worn in ["· · · · ·", "· · · ·"]:
+		_name_line(nb, worn, y, 0.35)
+		y -= 0.06
+	for nm in NAMES:
+		_name_line(nb, nm, y, 0.9)
+		y -= 0.06
+	v.set_meta("p1_names", nb)
+	nb.set_meta("next_y", y)
+	if Game.flag("name_cut"):
+		_name_line(nb, Game.player_name.to_upper(), y, 1.0).name = "Mine"
+
+
+static func _name_line(nb: Node3D, text: String, y: float, alpha: float) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 40
+	l.pixel_size = 0.0011
+	l.modulate = Color(NAMES_INK.r, NAMES_INK.g, NAMES_INK.b, alpha)
+	l.outline_size = 0
+	l.double_sided = false
+	l.shaded = false
+	l.position = Vector3(0, y, NAMES_SIZE.z * 0.5 + 0.002)
+	nb.add_child(l)
+	return l
+
+
+## The player's name cut under the rest, a letter at a time.
+static func cut_name(w: World) -> void:
+	var v := village(w)
+	var nb: Node3D = meta(v, "p1_names")
+	if nb == null or nb.get_node_or_null("Mine") != null:
+		return
+	var nm := Game.player_name.to_upper()
+	var l := _name_line(nb, "", float(nb.get_meta("next_y", -0.2)), 1.0)
+	l.name = "Mine"
+	for i in nm.length():
+		l.text = nm.left(i + 1)
+		if i % 2 == 0:
+			Sfx.prop("quill_write", -4.0, 0.8)
+		await Cine.wait(w, 0.16)
+
+
+## Bram's riddle (the night review's 13): a cider barrel by his stool with
+## three cards laid on its head like the end of a game: two across the top
+## (the Cinderpups), one below (the player's Brookfin), a place left open.
+## (West of his stool: east of it is where Tam and Nell dance in the evening.)
+const RIDDLE_AT := Vector3(2.6, 0.0, 3.9)
+
+
+static func _dress_riddle(v: AshfordVillage, g: Node3D) -> void:
+	var at := RIDDLE_AT
+	at.y = v.height(at.x, at.z)
+	var b := v.make_barrel()
+	b.position = at + Vector3(0, AshfordVillage.BARREL_HALF, 0)
+	g.add_child(b)
+	v.solid_round(at, 0.36)
+	var top := Node3D.new()
+	top.name = "RiddleCards"
+	g.add_child(top)
+	top.position = at + Vector3(0, AshfordVillage.BARREL_HALF * 2.0 + 0.004, 0)
+	var paper := StandardMaterial3D.new()
+	paper.albedo_color = Color(0.86, 0.8, 0.66)
+	paper.roughness = 0.9
+	var back := StandardMaterial3D.new()
+	back.albedo_color = Color(0.32, 0.12, 0.1)
+	back.roughness = 0.85
+	for c in [[Vector3(-0.09, 0, -0.07), back], [Vector3(0.0, 0, -0.07), back], [Vector3(-0.09, 0, 0.06), paper]]:
+		v.box(top, Vector3(0.068, 0.004, 0.096), c[0], c[1], Vector3(0, v.rng.randf_range(-0.06, 0.06), 0))
+	v.set_meta("p1_riddle", top)
 
 
 ## A length of rope (a unit-tall box) stretched from `a` to `b`.
@@ -903,7 +1004,7 @@ static func mute_all_but(w: World, allowed: Array, everyone := false) -> void:
 ## further off walks them there and uses it when they arrive); with 0 it's
 ## right in front of them in a conversation and only it can be tapped. A
 ## wrong tap flares its glow. Shows the objective `key` while it waits.
-static func use(w: World, target: Node3D, key: String, reach := 0.0, stand := Vector3.INF, glow_size := 0.45) -> void:
+static func use(w: World, target: Node3D, key: String, reach := 0.0, stand := Vector3.INF, glow_size := 0.45, hold := 0.0) -> void:
 	# (the critic's 17: a note held through the scene is said before the
 	# player's hands are needed)
 	await w.notes_now()
@@ -915,6 +1016,7 @@ static func use(w: World, target: Node3D, key: String, reach := 0.0, stand := Ve
 	u.reach = reach
 	u.stand = stand
 	u.glow = glow
+	u.hold = hold
 	w.add_child(u)
 	var was_cine := w.cine
 	if reach <= 0.0:
@@ -924,6 +1026,10 @@ static func use(w: World, target: Node3D, key: String, reach := 0.0, stand := Ve
 		w.cine = false
 	w.hud.dialogue.close()
 	controls_on(w)
+	# (a press the scene waits on: the day's pointer to somewhere else, which
+	# the controls bring back with them, would point away from it)
+	if reach <= 0.0:
+		w.hud.way.shown = false
 	coach(w).objective(key)
 	await u.used
 	u.queue_free()
@@ -945,6 +1051,16 @@ class Use:
 	var reach := 0.0
 	var stand := Vector3.INF
 	var glow: Node3D
+	## (17 December) A thing left about for the player to find while he's
+	## free to walk (Bram's riddle, the names on the stake): it takes no
+	## press while a scene or a talk has him.
+	var only_free := false
+	## (17 December) Used by pressing and holding it this long (s), as the
+	## Last Page was signed (Tilly's moth, a name cut, a barrel shifted). The
+	## glow's ring closes as it's held and springs back if it's let go.
+	var hold := 0.0
+	var _held := 0.0
+	var _holding := false
 	var _pending := false
 	var _done := false
 	var _armed := 0
@@ -975,12 +1091,17 @@ class Use:
 		var sp := w.cam.unproject_position(p)
 		return sp.distance_to(pos) <= maxf(80.0, get_viewport().get_visible_rect().size.y * 0.1)
 
+	## Not now: a scene or a talk has the player (only_free).
+	func _busy() -> bool:
+		return only_free and (w.busy or w.cine or w._talk_target != null or w.hud.dialogue.visible)
+
 	func _on_tap(pos: Vector2) -> void:
-		if _done or Time.get_ticks_msec() - _armed < 300 or w.hud.menu_open() or not is_instance_valid(target):
+		if _done or Time.get_ticks_msec() - _armed < 300 or w.hud.menu_open() or not is_instance_valid(target) or _busy():
 			return
 		if hits(pos):
 			if near():
-				_use()
+				if hold <= 0.0:
+					_use()
 			else:
 				# walk them up to it, and use it when they get there
 				_pending = true
@@ -992,13 +1113,39 @@ class Use:
 			_pending = false
 
 	func _unhandled_input(e: InputEvent) -> void:
-		if _done or w.hud.menu_open():
+		if _done or w.hud.menu_open() or _busy():
+			return
+		if hold > 0.0:
+			if e.is_action_pressed("interact") and near():
+				get_viewport().set_input_as_handled()
+				_holding = true
+			elif e.is_action_released("interact"):
+				_holding = false
 			return
 		if e.is_action_pressed("interact") and near():
 			get_viewport().set_input_as_handled()
 			_use()
 
-	func _process(_d: float) -> void:
+	## A finger or the mouse held on it (hold).
+	func _input(e: InputEvent) -> void:
+		if hold <= 0.0 or _done or w.hud.menu_open() or _busy() or not is_instance_valid(target):
+			return
+		if e is InputEventScreenTouch or (e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT):
+			if e.is_pressed():
+				if Time.get_ticks_msec() - _armed >= 300 and near() and hits(e.position):
+					_holding = true
+			else:
+				_holding = false
+
+	func _process(d: float) -> void:
+		if hold > 0.0 and not _done:
+			_held = minf(hold, _held + d) if _holding and near() else maxf(0.0, _held - d * 2.0)
+			var k := clampf(_held / hold, 0.0, 1.0)
+			if glow != null and is_instance_valid(glow):
+				glow.scale = Vector3.ONE * lerpf(1.0, 0.35, k)
+			if _held >= hold:
+				_use()
+			return
 		if _pending and not _done and near():
 			_use()
 
@@ -1403,7 +1550,13 @@ const BRAM_CALLS := [
 ## for afterwards.
 const TAPROOM := [
 	# (2 November, Gary: say who left it: it's the player he's telling off)
-	{"who": "bram", "say": "You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today."},
+	# (17 December, the night review's 20: or he latched it, and Bram has
+	# noticed before he's off the last stair)
+	{"if": "p1_shutter", "then": [
+		{"who": "bram", "say": "Shutter's latched. First time this winter. That's firewood saved, and coin's the one thing nobody in Ashford has enough of today."},
+	], "else": [
+		{"who": "bram", "say": "You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today."},
+	]},
 	{"who": "bram", "say": "Eat something first. I'm not having you walking down to the green on an empty stomach."},
 	# (16 December, the critic's 8, Gary's "fix": a first thing to say that's
 	# the hero's own. He tells Bram the mark burned; the rag stops; two
@@ -1463,6 +1616,8 @@ const LANE_TOO_SOON := [
 	{"who": "bram", "say": "Lanterns first. The green: the big pole in the middle of it. Then you can go where you like."},
 ]
 const AT_GREEN := [{"who": "bram", "say": "Top hook's yours. It always has been."}]
+## At sundown, by the line (17 December, the night review's 21).
+const LIGHT_THEM := [{"who": "bram", "say": "You hung them. You light them."}]
 const HUNG := [
 	{"who": "bram", "say": "Good. Now go and be useful."},
 	{"who": "bram", "say": "Tam first. He's been carrying a letter round all day like it's hot."},
@@ -2811,7 +2966,135 @@ static func _at_the_glass(w: World, a: Dictionary) -> void:
 		reflection.stop()
 	w.hud.dialogue.close()
 	await Cine.wait(w, 0.3)
+	# (17 December: on his own feet to the stairs, the shutter to latch on
+	# the way if he likes: Bram has just said what the draught did)
+	await _leave_attic(w, a)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
 	await Cine.fade(w, 1.0, 0.7)
+
+
+## The attic's camera coming along behind the player as he walks it, under
+## the collar beams (see the walk to the washbasin).
+static func _attic_follow(root: Node3D) -> Callable:
+	return func(p: Vector3) -> Vector3:
+		var lp := root.to_local(p)
+		return root.to_global(Vector3(clampf(lp.x - 2.4, -2.55, 0.3), 1.62, clampf(lp.z + 1.0, 0.6, 1.35)))
+
+
+## The same, from the mirror's end of the attic, looking down its length to
+## the window: for the walk after the mirror, where the shutter is the thing
+## to see (the camera that comes along behind him stands at the window's end
+## and has it at its back).
+static func _attic_follow_east(root: Node3D) -> Callable:
+	return func(p: Vector3) -> Vector3:
+		var lp := root.to_local(p)
+		return root.to_global(Vector3(clampf(lp.x + 2.6, -0.3, 2.72), 1.66, clampf(lp.z - 0.9, -1.25, -0.5)))
+
+
+## The player walks to the top of the stairs after Bram's call; the shutter
+## glows, and can be pushed to and latched on the way (the critic's night
+## review, 20: one press, and Bram notices in the first minute. The game
+## opens on a boy told off for leaving it unlatched "again": now it's his to
+## leave or not). Both lessons, walking and using a thing, are behind him.
+static func _leave_attic(w: World, a: Dictionary) -> void:
+	var v := village(w)
+	var root: Node3D = a.root
+	var hatch: Vector3 = a.hatch
+	controls_on(w)
+	w.hud._menu_btn.visible = false
+	var latch := [false]
+	var down := [false]
+	var su: Use = null
+	var glow: Node3D = null
+	var sh: Node3D = a.get("shutter")
+	if sh != null and not Game.flag("p1_shutter"):
+		glow = light_up(v, sh, Vector3(0.04, 0.0, 0.19), 0.34)
+		su = Use.new()
+		su.w = w
+		su.target = glow
+		su.reach = 1.25
+		su.stand = a.shutter_stand
+		su.glow = glow
+		w.add_child(su)
+		su.used.connect(func() -> void: latch[0] = true)
+	# (the glass is beside the top of the stairs: he's standing at them, so
+	# going down is a press on them, not a walk that would end where it began)
+	var top := Node3D.new()
+	top.name = "StairsTop"
+	root.add_child(top)
+	top.global_position = hatch + Vector3(0, 0.25, 0)
+	var top_glow := light_up(v, top, Vector3.ZERO, 0.5)
+	var du := Use.new()
+	du.name = "GoDown"
+	du.w = w
+	du.target = top
+	du.reach = 1.45
+	du.glow = top_glow
+	w.add_child(du)
+	du.used.connect(func() -> void: down[0] = true)
+	coach(w).objective("down_or_shutter" if su != null else "go_down")
+	a["cam_follow"] = _attic_follow_east(root)
+	while true:
+		await walk_room(w, a, root.to_global(Vector3(2.72, 1.66, -0.5)), func(_p: Vector3) -> bool:
+			return latch[0] or down[0])
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		if down[0] or not latch[0]:
+			break
+		latch[0] = false
+		if is_instance_valid(su):
+			su.queue_free()
+		if is_instance_valid(glow):
+			glow.queue_free()
+		a.erase("cam_follow")
+		await _latch_shutter(w, a)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		a["cam_follow"] = _attic_follow_east(root)
+		controls_on(w)
+		w.hud._menu_btn.visible = false
+		coach(w).objective("go_down")
+	a.erase("cam_follow")
+	for n in [su, glow, du, top]:
+		if n != null and is_instance_valid(n):
+			n.queue_free()
+	coach(w).objective("")
+	w.hud.set_controls_visible(false)
+	w.busy = true
+	w._move_target = null
+
+
+## He steps to the window, pushes the shutter to and drops its latch.
+static func _latch_shutter(w: World, a: Dictionary) -> void:
+	var root: Node3D = a.root
+	var sh: Node3D = a.shutter
+	var pf = w.player_doll
+	w.hud.set_controls_visible(false)
+	coach(w).objective("")
+	w.busy = true
+	w._move_target = null
+	Cine.shot(w, root.to_global(Vector3(-0.9, 1.75, 1.25)), a.window + Vector3(0.25, -0.15, 0), 36.0)
+	await Cine.path(w, "player", [a.shutter_stand], 1.0)
+	Cine.look(w, "player", a.window)
+	await Cine.wait(w, 0.25)
+	var grip := Node3D.new()
+	sh.add_child(grip)
+	grip.position = a.shutter_edge
+	if pf is Figure3D:
+		(pf as Figure3D).reach(null, grip, 0.4)
+	await Cine.wait(w, 0.45)
+	var t := w.create_tween()
+	t.tween_method(func(ang: float) -> void: InnRooms.shutter_to(sh, ang), InnRooms.SHUTTER_AJAR, 0.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	await t.finished
+	Sfx.prop("door_latch")
+	Game.set_flag("p1_shutter")
+	await Cine.wait(w, 0.35)
+	if pf is Figure3D:
+		(pf as Figure3D).let_go(0.3)
+	grip.queue_free()
+	await Cine.wait(w, 0.3)
+	w.busy = false
 
 
 ## Writing in the frost (5 November, Gary: "When you write player's name on
@@ -4495,7 +4778,7 @@ static func _green(w: World) -> void:
 	# of as soon as you put crates down": he set off as the crate started
 	# down, after the wait for Bram to come up, and was still four seconds
 	# off when it was on the grass)
-	corin_sets_off(w)
+	# (17 December: he sets off as the third lantern is hauled up, _hang_three)
 	# Bram up beside them
 	t = 0.0
 	while t < 8.0 and not bram_there[0]:
@@ -4531,9 +4814,19 @@ static func _green(w: World) -> void:
 	village(w).dust_puff(crate_at)
 	w.remove_meta("p1_crate")
 	await Cine.wait(w, 0.25)
-	if pf is Figure3D:
-		(pf as Figure3D).release(0.6)
 	Game.set_flag("p1_crate_down")
+	# (17 December, Gary's "do all the suggestions": the morning review's 13
+	# and the night review's 12. He hangs three lanterns from the crate on
+	# the Great Lantern's line and hauls them to the top hook: three presses,
+	# the last after Bram's "Top hook's yours. It always has been.", which
+	# had been written and never said. Preparing the festival is something
+	# he does; at sundown he lights them, and at midnight the Great one.)
+	# (not twice: a game shut after they were up and before the morning was
+	# saved as done comes back here with them already on the top hook)
+	if not Game.flag("p1_hung"):
+		await _hang_three(w)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
 	# Bram back to his stool by the Lantern while the camera comes up behind
 	# the player, who straightens and looks up to Corin coming across the
 	# green (8 November, Gary: "Corin is back to taking ages to walk over to
@@ -4549,6 +4842,266 @@ static func _green(w: World) -> void:
 		Cine.look(w, "player", cb.global_position)
 	await Cine.wait(w, 0.3)
 	await home(w, 0.9)
+
+
+## How far one of the player's lanterns hangs under the last, on the line.
+const HANG_GAP := 0.4
+## How long the full haul to the top hook takes (s).
+const HAUL_SECS := 3.4
+
+
+## One of the player's own three: a paper lantern that stays dark until he
+## lights it (light_own): the village's dusk doesn't light it for him.
+static func own_lantern(v: AshfordVillage) -> Node3D:
+	var l := paper_lantern(v)
+	var by: Array = v.lit_by_night.pop_back()
+	(by[0] as ShaderMaterial).set_shader_parameter("energy", 0.0)
+	l.set_meta("lit_by", by)
+	l.name = "OwnLantern"
+	return l
+
+
+## Lights one of them: its paper glows up over `secs`, and from then on it's
+## the village's to keep lit by night like the rest.
+static func light_own(v: AshfordVillage, l: Node3D, secs := 0.6) -> void:
+	if not l.has_meta("lit_by"):
+		return
+	var by: Array = l.get_meta("lit_by")
+	l.remove_meta("lit_by")
+	var m := by[0] as ShaderMaterial
+	var full: float = float(by[1]) * maxf(v.night_lamps(), 0.6)
+	if secs <= 0.0:
+		m.set_shader_parameter("energy", full)
+	else:
+		var t := l.create_tween()
+		t.tween_method(func(e: float) -> void: m.set_shader_parameter("energy", e), 0.0, full * 1.5, secs * 0.5)
+		t.tween_method(func(e: float) -> void: m.set_shader_parameter("energy", e), full * 1.5, full, secs * 0.5)
+	v.lit_by_night.append(by)
+	v.glow_sprite(l, Vector3(0, -0.2, 0), Color(1.0, 0.62, 0.25), 0.9, 0.6)
+
+
+## Where the hoist's hook is, `u` of the way from hand height to the top hook.
+static func _hook_at(u: float) -> Vector3:
+	return LOW_HOOK.lerp(TOP_HOOK + Vector3(0, -0.08, 0), u)
+
+
+## How far up the line one lantern's length is.
+static func _hang_notch() -> float:
+	return HANG_GAP / (TOP_HOOK.y - 0.08 - LOW_HOOK.y)
+
+
+## Where the camera stands for the work at the line's hook: north-east of it,
+## so the hook and the lanterns are in front, the player's face and hands
+## behind them and Bram beyond (from the south, behind the two of them, it
+## was their backs, and Bram's filled a third of the picture: the stills of
+## 17 December); east or south-east if something stands there.
+static func _hook_cam(w: World) -> Vector3:
+	var v := village(w)
+	var base := Vector3(0, v.height(0, 0), 0)
+	var look := base + LOW_HOOK
+	return clear_cam(w, [look + Vector3(2.1, 0.15, -2.0), look + Vector3(3.0, 0.15, 0.5), base + HOOK_STAND + Vector3(2.6, 1.5, 2.6)], look)
+
+
+## The line hauled (or paid out) from `u0` to `u1` of the way up, the
+## player's hands going hand over hand on the hauling end.
+static func _haul(w: World, u0: float, u1: float, secs: float) -> void:
+	var v := village(w)
+	var hoist: Node3D = v.get_meta("p1_hoist")
+	var pf = w.player_doll
+	var grip_a := Node3D.new()
+	var grip_b := Node3D.new()
+	hoist.add_child(grip_a)
+	hoist.add_child(grip_b)
+	grip_a.position = fall_at(0.86)
+	grip_b.position = fall_at(0.8)
+	if pf is Figure3D:
+		(pf as Figure3D).reach(grip_a, grip_b, 0.3)
+	var top_k := 1.0 - (1.85 - 1.1) / (PULLEY.y - 1.1)
+	var low_k := 1.0 - (1.25 - 1.1) / (PULLEY.y - 1.1)
+	var pulls := maxf(1.0, absf(u1 - u0) * 6.0)
+	var haul := w.create_tween()
+	haul.tween_method(func(k0: float) -> void:
+		_set_hook(v, _hook_at(lerpf(u0, u1, k0)))
+		var k := fmod(k0 * pulls, 1.0)
+		grip_a.position = fall_at(lerpf(top_k, low_k, k))
+		grip_b.position = fall_at(lerpf(low_k, top_k, k)), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE)
+	await haul.finished
+	if pf is Figure3D:
+		(pf as Figure3D).let_go(0.3)
+	grip_a.queue_free()
+	grip_b.queue_free()
+
+
+## The player's three lanterns out of the crate and onto the Great Lantern's
+## line, one press each; after the third, Bram's line, and all three hauled
+## to the top hook.
+static func _hang_three(w: World) -> void:
+	var v := village(w)
+	var base := Vector3(0, v.height(0, 0), 0)
+	var hoist: Node3D = v.get_meta("p1_hoist")
+	var hook: Node3D = hoist.get_node("Hook")
+	var pf = w.player_doll
+	var fig := pf as Figure3D if pf is Figure3D else null
+	var stand := base + HOOK_STAND
+	var notch := _hang_notch()
+	# three out of the crate by their rings, held in front of him
+	var bunch := Node3D.new()
+	bunch.name = "LanternBunch"
+	var mine: Array = []
+	for k in 3:
+		var l := own_lantern(v)
+		bunch.add_child(l)
+		l.position = Vector3((k - 1) * 0.15, 0.0, 0.0)
+		l.rotation.z = (k - 1) * -0.12
+		mine.append(l)
+	if fig != null:
+		fig.carry(bunch, fig.hold_point(0.5, 0.3))
+		fig.reach(bunch, bunch, 0.35)
+	else:
+		hoist.add_child(bunch)
+		bunch.position = HOOK_STAND + Vector3(0, 1.2, 0)
+	Sfx.prop("crate_lift")
+	await Cine.wait(w, 0.45)
+	if fig != null:
+		fig.release(0.6)
+	# to the line's hook, the camera on him and the hook
+	Cine.move(w, _hook_cam(w), base + LOW_HOOK + Vector3(0, 0.25, 0), 1.2, 40.0)
+	await Cine.path(w, "player", [stand], 1.3)
+	Cine.look(w, "player", base + LOW_HOOK)
+	await Cine.wait(w, 0.3)
+	for k in 3:
+		if k == 2:
+			# Bram, beside him, before the last
+			Cine.look(w, "bram", w.player.global_position)
+			await w.run_steps(AT_GREEN, null)
+			if not is_instance_valid(w) or not w.is_inside_tree():
+				return
+		await use(w, hook, "hang_lanterns" if k < 2 else "hang_last", 0.0, Vector3.INF, 0.4)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		var l: Node3D = mine[k]
+		var to := Node3D.new()
+		hook.add_child(to)
+		to.position = Vector3(0, -0.04 - k * HANG_GAP, 0.06)
+		if fig != null:
+			fig.reach(bunch if k < 2 else null, to, 0.4)
+		await Cine.wait(w, 0.45)
+		l.reparent(hook)
+		l.position = Vector3(0, -0.03 - k * HANG_GAP, 0)
+		l.rotation = Vector3.ZERO
+		Sfx.prop("box_latch")
+		to.queue_free()
+		await Cine.wait(w, 0.2)
+		if k < 2:
+			# up one lantern's length, so the next goes on at hand height
+			if fig != null:
+				fig.reach(bunch, null, 0.25)
+			var up := w.create_tween()
+			up.tween_method(func(u: float) -> void: _set_hook(v, _hook_at(u)), k * notch, (k + 1) * notch, 0.5).set_trans(Tween.TRANS_SINE)
+			await up.finished
+	bunch.queue_free()
+	if fig != null:
+		fig.let_go(0.25)
+	# Corin sets off across the green as they go up, to where the player will
+	# be when they're up: back by the crate, where the day has always met him
+	var spot := GREEN_SPOT
+	spot.y = v.height(spot.x, spot.z)
+	corin_sets_off(w, spot)
+	var hc := _hook_cam(w)
+	Cine.drift(w, hc, hc + (hc - base - LOW_HOOK).normalized() * 2.2 + Vector3(0, -0.4, 0), base + LOW_HOOK + Vector3(0, 0.25, 0), base + TOP_HOOK, HAUL_SECS, 42.0)
+	await _haul(w, 2.0 * notch, 1.0, HAUL_SECS)
+	await Cine.wait(w, 0.4)
+	Game.set_flag("p1_hung")
+	await Cine.path(w, "player", [spot], 1.3)
+
+
+## The player lights his three at sundown (the night review's 21): the line
+## paid out until they're in reach, one press each from the lowest up, and
+## hauled back to the top hook, lit. Bram: "You hung them. You light them."
+static func light_three(w: World) -> void:
+	var v := village(w)
+	if not Game.flag("p1_hung") or Game.flag("p1_lit"):
+		return
+	var hoist: Node3D = meta(v, "p1_hoist")
+	if hoist == null:
+		return
+	var hook: Node3D = hoist.get_node("Hook")
+	var mine: Array = []
+	for c in hook.get_children():
+		if c.name.begins_with("OwnLantern") or c.has_meta("lit_by"):
+			mine.append(c)
+	if mine.size() < 3:
+		return
+	mine.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.y < b.position.y)   # lowest first
+	var base := Vector3(0, v.height(0, 0), 0)
+	var pf = w.player_doll
+	var fig := pf as Figure3D if pf is Figure3D else null
+	var stand := base + HOOK_STAND
+	var notch := _hang_notch()
+	put(w, "player", stand, base + LOW_HOOK)
+	# Bram where he stood that morning as they went up: beside the player
+	# and a step behind, in the picture past his shoulder (a first try had
+	# him east of the hook, off the picture's edge as he spoke)
+	var spot := GREEN_SPOT
+	var to_c := Vector3(-spot.x, 0, -spot.z).normalized()
+	var bram_at := spot + to_c.cross(Vector3.UP).normalized() * 1.3 - to_c * 0.3
+	bram_at.y = v.height(bram_at.x, bram_at.z)
+	put(w, "bram", bram_at, stand)
+	Cine.shot(w, _hook_cam(w), base + LOW_HOOK + Vector3(0, 0.6, 0), 42.0)
+	await Cine.fade(w, 0.0, 0.6)
+	await w.run_steps(LIGHT_THEM, null)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	w.hud.dialogue.close()
+	# paid out until the lowest is in reach
+	var hc := _hook_cam(w)
+	var far := hc + (hc - base - LOW_HOOK).normalized() * 2.2 + Vector3(0, -0.4, 0)
+	Cine.drift(w, far, hc, base + TOP_HOOK, base + LOW_HOOK + Vector3(0, 0.6, 0), 2.6, 42.0)
+	await _haul(w, 1.0, 2.0 * notch, 2.6)
+	# a taper in his right hand
+	var taper := Node3D.new()
+	v.cyl(taper, 0.008, 0.008, 0.26, Vector3(0, 0.13, 0), v.mats.wood, 6)
+	v.glow_sprite(taper, Vector3(0, 0.29, 0), Color(1.0, 0.7, 0.3), 0.16, 0.95)
+	var tl := OmniLight3D.new()
+	tl.light_color = Color(1.0, 0.68, 0.34)
+	tl.light_energy = 0.9
+	tl.omni_range = 2.4
+	tl.position = Vector3(0, 0.3, 0)
+	taper.add_child(tl)
+	if fig != null:
+		fig.in_palm(taper, "right", 0.01, 0.0)
+	else:
+		hoist.add_child(taper)
+		taper.position = HOOK_STAND + Vector3(0, 1.3, 0)
+	for k in 3:
+		var l: Node3D = mine[k]
+		await use(w, l, "light_lanterns", 0.0, Vector3.INF, 0.4)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		var to := Node3D.new()
+		l.add_child(to)
+		to.position = Vector3(0, -0.3, 0.1)
+		if fig != null:
+			fig.reach(null, to, 0.4)
+		await Cine.wait(w, 0.5)
+		light_own(v, l, 0.7)
+		Sfx.prop("fire_flare", -12.0, 1.35)
+		await Cine.wait(w, 0.5)
+		if fig != null:
+			fig.let_go(0.25)
+		to.queue_free()
+		if k < 2:
+			var dn := w.create_tween()
+			dn.tween_method(func(u: float) -> void: _set_hook(v, _hook_at(u)), (2 - k) * notch, (1 - k) * notch, 0.5).set_trans(Tween.TRANS_SINE)
+			await dn.finished
+	if fig != null:
+		fig.hand_light(null)
+	elif is_instance_valid(taper):
+		taper.queue_free()
+	Game.set_flag("p1_lit")
+	Cine.drift(w, hc, far, base + LOW_HOOK + Vector3(0, 0.6, 0), base + TOP_HOOK, HAUL_SECS, 42.0)
+	await _haul(w, 0.0, 1.0, HAUL_SECS)
+	await Cine.wait(w, 0.8)
 
 
 ## The player hangs the lantern on the hook and hauls it up to the top hook.
@@ -5706,17 +6259,22 @@ const CORIN_WALK := 2.0
 ## lets it run on from wherever he's got to, and only walks him the rest of
 ## the way if it's been cut short; where he's coming to is kept
 ## (`corin_meet`).
-static func corin_sets_off(w: World) -> void:
+## (`player_at`: where the player will be standing when he gets there, if not
+## where they are now: 17 December, he sets off while they're still at the
+## hoist's line on the Lantern's far side, and a meeting place worked out from
+## there fell inside the Lantern's foot.)
+static func corin_sets_off(w: World, player_at := Vector3.INF) -> void:
 	var cb := Cine.body(w, "corin")
 	if cb == null or Game.flag("corin_met") or w.has_meta("corin_coming"):
 		return
 	var c := cb.global_position
-	var dn := w.player.global_position - c
+	var pp: Vector3 = player_at if player_at != Vector3.INF else w.player.global_position
+	var dn := pp - c
 	dn.y = 0.0
 	if dn.length() < CORIN_MEET + 0.3:
 		return
 	dn = dn.normalized()
-	var meet := w.player.global_position - dn * CORIN_MEET
+	var meet := pp - dn * CORIN_MEET
 	meet.y = village(w).height(meet.x, meet.z)
 	w.set_meta("corin_coming", true)
 	w.set_meta("corin_meet", meet)

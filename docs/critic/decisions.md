@@ -233,6 +233,23 @@ game and the script, and the line here can go.
     behind his hand at first light; the attic's bars on until the walk is
     his; the phone's walking words in the snow's order.
 
+### 17 December 2026 (00:53): "do all the suggestions" (the night review)
+
+- **Every numbered suggestion of the night review is a yes**
+  (`reviews/2026-12-16-night.md`, 1 to 23), built the same night: no Divine
+  Gift on the day before the Herald names him, and none for any rival with no
+  god; Tam's game thinned; and the ten things to do (the shutter, the three
+  lanterns hung and lit, Bram's riddle, the names on the stake and his own,
+  the cellar barrel, the moth held, the stall, the clap, leaving the wall).
+- Taken as answered by it: **the cellar's marks may be seen before That
+  Day** (the night review's question 2: the barrel shows them and explains
+  nothing); "that first bit" is the whole day (question 3).
+- **Maudie is Corin's mam, the baker** (`docs/script/v8_return_to_ashford.md`):
+  she is the third at Tam's stall, and her voice there is hers from then on.
+- **The Unsworn's Gift is the hero's alone, and his only from midnight.**
+  Nothing before the Herald names him may show or use it, and no rival with
+  no god has one, unless the story says they are Unsworn too.
+
 ### 16 December 2026 (21:55): Gary's answers to the evening follow-up
 
 - **1 to 5 yes** (`reviews/2026-12-16-evening.md`), built the same night:
@@ -357,21 +374,28 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 - The 16 December evening follow-up's 6 to 12
   (`reviews/2026-12-16-evening.md`; 1 to 5 are built), and its question: do
   "Lantern rules" mean anything more than ten Life each?
-- The 16 December night review (`reviews/2026-12-16-night.md`), all but its
-  6 to 11 (notes on Corin's new lines, taken that night) and 22 (the child
-  on the green, fixed and replayed): **1 and 23** (no Gift for either side
-  in the Lantern Duel or Ashford's four free duels; every rival with no god
-  has the hero's Gift now, and Hob's game turns on it), **2 to 5** (Tam's
-  game thinned: the Burrower's last clause, Rooted and Burned in Bram's
-  words, Empowered and Fate bands held back, "Waiting for the lanterns,
-  Nell?"), and the things to do, **12 to 21** (of which 12, 15, 18 and 19
-  are his agreed 13, 22, 21 and 32; new are Bram's riddle, leaving the wall
-  when the player chooses, clapping first, the barrel, cutting his name,
-  the shutter, lighting the three lanterns). Its questions: may the cellar's
-  marks be seen before That Day; did "that first bit" mean the whole day or
-  only the morning.
+- **The 17 December review (`reviews/2026-12-17.md`), all 21, none built**:
+  1 (the repeated presses count: "1 of 3"), 2 (the riddle's hints in Bram's
+  voice), 3 (the riddle and the cellar stay till midnight), 4 (the stake's
+  thought reads down the board), 5 (Corin: "your name's on the stake
+  already"), 6 and 14 (two of Bram's older lines the new things made
+  untrue: "That's the jobs done, then." said between two jobs, and "Corin
+  came looking for you while they were lighting the lanterns" said to the
+  one who lit them), 7 (the green's lanterns wait for his), 8 ("Two,
+  Sprout.", and two rolls), 9 (Maudie takes the stall back and names Corin
+  as hers), 10 (Ned out of the serving shot), 11 (the objective names who's
+  left), 12 and 13 (the wall's button and Corin's nudge), 15 (one box
+  between two chances to play: three came back to back in Tam's game), 16
+  (fewer rules switched on in the four free games), 17 (Tam's game longer),
+  18 (the later godless rivals measured), 19 (Bram on the night: "You
+  counted them yesterday."), 20 (the Unsworn note names his Gift, and its
+  first use isn't "bought with kneeling"), 21 (his three lanterns in the
+  look back from the hill). Its questions: what has Nell carried for twenty
+  years; whose doing is the top hook, Bram's or the village's; may the bot
+  save stills of the wall, the clap, the stall and the look back.
+- From the night review's 18, built without them: the name on the stake's
+  later pay-offs ("frost at dawn, wood by noon, burnt by morning").
 - From the 16 December review, said yes to and not built yet: **3** (the
   cards reworded and laid out to read better, all their detail kept: wants
-  before-and-after pictures for Gary), **13** (hanging the lanterns), **21**
-  (the pole to look at), **22** (holding Tam's stall), **32** (the moth woken
-  by press and hold), **34** (three things to look at on his Mac).
+  before-and-after pictures for Gary) and **34** (three things to look at
+  on his Mac). (13, 21, 22 and 32 were built on 17 December.)
