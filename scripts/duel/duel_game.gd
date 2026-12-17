@@ -143,6 +143,10 @@ var gentle_deck := false
 ## Face-down calls allowed (off in Ashford's four free duels since 16
 ## December: the teaching ladder never listed them).
 var veils := true
+## Echo from the discard (a fallen Totem's last word): off in Ashford's four
+## free games, as the families are (17 December, the critic's Prologue 20),
+## and first met in Solhaven.
+var echoes := true
 ## Who has no Divine Gift in this duel, by seat (gifts_from).
 var no_gift: Array = [false, false]
 ## Cards over the usual opening hand, by seat (gifts_from).
@@ -3579,7 +3583,7 @@ func _after_fall(pi: int, fallen: DuelTotem, killer) -> void:
 		if over:
 			return
 		var card: DuelCard = c
-		if not card.is_totem() or not card.def.has("echo") or fallen.stack.has(card):
+		if not echoes or not card.is_totem() or not card.def.has("echo") or fallen.stack.has(card):
 			continue
 		var key := "echo:%d" % card.uid
 		if p.once_used.has(key):

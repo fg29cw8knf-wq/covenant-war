@@ -84,6 +84,16 @@ const OBJECTIVES := {
 		"computer": "(Click the bread, or press E.)", "controller": "(Press A.)"}],
 	"clap_first": ["Clap for them.", {"phone": "(Tap the dancers.)", "tablet": "(Tap the dancers.)",
 		"computer": "(Click the dancers, or press E.)", "controller": "(Press A.)"}],
+	# (17 December, the critic's Prologue 1: Tam's wheel)
+	"call_brookfin": ["Call Brookfin into the race.", {"phone": "(Tap the water by the wheel.)", "tablet": "(Tap the water by the wheel.)",
+		"computer": "(Click the water by the wheel, or press E.)", "controller": "(Press A.)"}],
+	# (the critic's Prologue 2 and 5: the basket at the hatch, the copper)
+	"take_loaf": ["Take the loaf.", {"phone": "(Tap it.)", "tablet": "(Tap it.)",
+		"computer": "(Click it, or press E.)", "controller": "(Press A.)"}],
+	"take_card": ["Take the card.", {"phone": "(Tap it.)", "tablet": "(Tap it.)",
+		"computer": "(Click it, or press E.)", "controller": "(Press A.)"}],
+	"take_copper": ["Pocket the copper.", {"phone": "(Tap it.)", "tablet": "(Tap it.)",
+		"computer": "(Click it, or press E.)", "controller": "(Press A.)"}],
 	"move_barrel": ["Move the barrel.", {"phone": "(Press and hold it.)", "tablet": "(Press and hold it.)",
 		"computer": "(Hold E, or click and hold it.)", "controller": "(Hold A.)"}],
 	"cut_name": ["Cut your name under them.", {"phone": "(Press and hold the board.)", "tablet": "(Press and hold the board.)",

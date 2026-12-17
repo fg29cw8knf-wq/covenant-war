@@ -409,7 +409,9 @@ static func _bram() -> Array:
 		]},
 		{"if": "ash_evening", "then": _bram_evening(), "else": [
 			{"if": "!ash_tam", "then": [
-				{"who": "bram", "say": "Tam's at the mill, Sprout. Down the lane past the last cottage, where the sign is. He won't ask, so you'll have to."},
+				# (17 December, the critic's Prologue 17: a reminder's shorter than
+				# the first telling)
+				{"who": "bram", "say": "Tam, Sprout. The mill. Down the lane, past the sign. Go on."},
 			], "else": [
 				{"if": "!ash_tilly", "then": [
 					{"who": "bram", "say": "Tilly's been sat by the well with a face like a wet week. Go and see what's wrong."},
@@ -459,24 +461,9 @@ static func _bram_evening() -> Array:
 			# "Every roof on this green is written down in Sterne's book", and
 			# "Some you carry around in your ribs" is the last thing he says
 			# about himself before his own debt comes due.)
-			{"ask": ["Are you all right?", "Why do you keep looking at the sky?", "Every roof but ours.", "It's nearly midnight."], "ends": [3],
-				"leave": "I'll have a last look round.", "then": [
-				[{"who": "bram", "say": "I'm old, Sprout. Old men go quiet at parties. It's not a mood. It's a hobby."}],
-				[
-					{"who": "bram", "say": "Habit."},
-					{"scene": "bram_stars"},
-					{"who": "bram", "say": "The Shards had a bad night two weeks back. I like to know where the weather is."},
-				],
-				[
-					{"who": "bram", "say": "I paid Aurex Sterne in full the week I came down off the Shards. Four thousand gold crowns, signed and sealed on a single page, before the son took the desk."},
-					{"who": "bram", "say": "Gold I bled for. Some debts you pay off in coin, Sprout. Some you carry around in your ribs until your knees give out."},
-				],
-				[
-					{"who": "bram", "say": "So it is. Go on, then. Winner lights the Lantern. Nobody living's seen it lit. Make it a good one."},
-					{"set": "ash_lantern_duel"},
-					{"scene": "midnight"},
-				],
-			]},
+			# (17 December, the critic's Prologue 6: a fifth question once Ned's
+			# last verse has been heard)
+			{"if": "ned_verse", "then": [_bram_hub(true)], "else": [_bram_hub(false)]},
 		], "else": [
 			{"if": "bram_sent_corin", "then": [
 				{"who": "bram", "say": "He's still down at the mill race, Sprout. Go on. Midnight'll keep."},
@@ -496,6 +483,39 @@ static func _bram_evening() -> Array:
 		]},
 		{"if": "ash_lantern_duel", "then": [], "else": [{"theme": "back"}]},
 	]
+
+## Bram's hub at his stool in the evening, once Corin's been seen; with
+## `verse`, Ned's last verse asked about too (the critic's Prologue 6).
+static func _bram_hub(verse: bool) -> Dictionary:
+	var qs := ["Are you all right?", "Why do you keep looking at the sky?", "Every roof but ours."]
+	var branches: Array = BRAM_HUB_ANSWERS.duplicate()
+	if verse:
+		qs.append(BRAM_VERSE_ASK)
+		branches.append(BRAM_VERSE)
+	qs.append("It's nearly midnight.")
+	branches.append(BRAM_MIDNIGHT)
+	return {"ask": qs, "ends": [qs.size() - 1], "leave": "I'll have a last look round.", "then": branches}
+
+
+## Bram's answers at his stool (_bram_hub), the first three questions'.
+const BRAM_HUB_ANSWERS := [
+	[{"who": "bram", "say": "I'm old, Sprout. Old men go quiet at parties. It's not a mood. It's a hobby."}],
+	[
+		{"who": "bram", "say": "Habit."},
+		{"scene": "bram_stars"},
+		{"who": "bram", "say": "The Shards had a bad night two weeks back. I like to know where the weather is."},
+	],
+	[
+		{"who": "bram", "say": "I paid Aurex Sterne in full the week I came down off the Shards. Four thousand gold crowns, signed and sealed on a single page, before the son took the desk."},
+		{"who": "bram", "say": "Gold I bled for. Some debts you pay off in coin, Sprout. Some you carry around in your ribs until your knees give out."},
+	],
+]
+const BRAM_MIDNIGHT := [
+	{"who": "bram", "say": "So it is. Go on, then. Winner lights the Lantern. Nobody living's seen it lit. Make it a good one."},
+	{"set": "ash_lantern_duel"},
+	{"scene": "midnight"},
+]
+
 
 
 ## Master Script v7, Tam Hayes. The afternoon at his mill (his hub: the
@@ -523,7 +543,10 @@ static func _tam_mill() -> Array:
 			"follow": {0: ["Why haven't you asked Nell to help you read this?", [
 				{"who": "tam", "say": "Nell's carried enough. Twenty years she's carried it, since the night the sky went white."},
 				{"who": "tam", "say": "If she knows the mill is gone at midnight, she won't dance on the green tonight. I just want her to have one warm evening before the bailiffs come."},
-			]]},
+			]],
+				# (17 December, the critic's Prologue 1: the one time the player
+				# works beside Tam)
+				1: [TAM_WHEEL_ASK, TAM_WHEEL]},
 			# (3 December, the critic's third review, 10: the promise is the way
 			# out only once there's something to promise; until the letter's
 			# been read, it's "Later, Tam.")
@@ -641,9 +664,20 @@ static func _tam_letter_no() -> Array:
 static func _nell() -> Array:
 	return [
 		{"if": "ash_evening", "then": [
-			{"if": "tam_dances", "then": [
-				{"who": "nell", "say": "Hush. He's nearly in time."},
+			# (17 December, the critic's Prologue 8: once Corin's wall is done,
+			# sat out on her bench: your own line from v3, which the game had
+			# dropped. It doesn't say what her twenty years are; it warns, an
+			# hour early, that what's coming due is Bram's.)
+			{"if": "tam_dances", "then": [{"if": "corin_button", "then": [
+				{"if": "nell_warned", "then": [
+					{"who": "nell", "say": "Go on, love. Mind what I said."},
+				], "else": [
+					{"who": "nell", "say": "Stay near Bram tonight. I don't know why I'm saying it. Old women get notions."},
+					{"set": "nell_warned"},
+				]},
 			], "else": [
+				{"who": "nell", "say": "Hush. He's nearly in time."},
+			]}], "else": [
 				{"who": "nell", "say": "Forty years married, and that man still pretends he can't dance. Tell him my knees have one more in them for a night like this, and I've no intention of waiting long."},
 				{"set": "nell_waiting"},
 			]},
@@ -656,8 +690,8 @@ static func _nell() -> Array:
 				{"theme": ["nell_waltz"]},
 				{"scene": "nell_face"},
 				{"ask": ["Waiting for the lanterns, Nell?", "Bram says not to underestimate you."],   # (it read as a yearly lighting: the night review's 5)
-					"follow": {0: ["You've been here longer than anyone, Nell.", [
-						{"who": "nell", "say": "Long enough to remember the night Bram walked in off the Shards with you tucked inside his coat."},
+					"follow": {0: ["You were here the night Bram came, weren't you?", [   # (17 December, the critic's Prologue 16: the hero's want)
+						{"who": "nell", "say": "I was. He walked in off the Shards with you tucked inside his coat."},
 						{"who": "nell", "say": "The sky was burning white, and he paid for the inn with gold that smelled of ash. I've never asked him where he found you."},
 						# (17 December, the critic's Prologue 32: the Ledger's "The
 						# Night Bram Came" waits for her memory to be heard)
@@ -756,45 +790,46 @@ static func _tilly() -> Array:
 			], "else": [
 				{"theme": ["tilly_moth"]},
 				{"scene": "tilly_face"},
-				{"ask": ["What's the matter with your moth, Tilly?"], "then": [[
-					{"who": "tilly", "say": "It won't wake up. Father bought it from a merchant last winter, but the wings just stay flat."},
-					{"who": "tilly", "say": "Even Tam couldn't wake it, and he calls down a River Hound every morning!"},
-					{"scene": "moth_for_tilly"},
-					{"who": "tilly", "say": "It flew! Why does it only fly for you?"},
-					# (1 November, Gary: a thought, not speech: in brackets and
-					# italics; "You don't know. Anyone in Ashford..." read as
-					# "you don't know anyone in Ashford")
-					# (28 November, Gary's "8": the hero's thoughts are "I", as
-					# at the mirror; it was "You don't know why...")
-					# (16 December, the critic's 15: she asked him something and he
-					# said nothing. He's been taught for twenty years to keep his
-					# head down; here he's seen doing it: one thing said to the
-					# child, another thought. And "The magic in this valley has
-					# always leaned towards me." was the mystery stated outright,
-					# in a grander voice than he has anywhere else.)
-					# (17 December, yesterday evening's 11g: the note straight after
-					# her reply, and for what he said: both answers had the same
-					# note, for a reason that wasn't the choice)
-					{"choice": ["It was only asleep, Tilly.", "I don't know, Tilly."], "then": [
-						[{"who": "tilly", "say": "It was not asleep. I shook it."},
-							{"standing": {"tilly": 1}, "why": "You told Tilly her moth was only asleep. She didn't believe you."}],
-						[{"who": "tilly", "say": "You do know. You're just not saying."},
-							{"standing": {"tilly": 1}, "why": "You told Tilly you didn't know. She didn't believe that either."}],
-					]},
-					{"who": "player", "say": "[i](Anyone can wake a Spark with some life left in it. That one had none, and it woke for me anyway.)[/i]"},
-					{"who": "player", "say": "[i](They always have. Bram taught me to laugh it off before anyone looked twice.)[/i]"},
-					# (the critic's 10 and 26: Standing explained at the first "will
-					# remember that" that follows something chosen: here, or Nell's)
-					{"if": "told_standing", "then": [], "else": [
-						{"set": "told_standing"},
-						{"say": "[i](What people think of you is kept in the menu, under Standing.)[/i]"},
-					]},
-					# (the game's own note says "Tilly will remember that"; the gods
-					# aren't mentioned here any more: they mean nothing to the
-					# player yet, and Nell's game teaches that the gods keep
-					# score too)
-					{"set": "ash_tilly"},
-				]]},
+				# (17 December, the critic's Prologue 18: a choice of one isn't a
+				# question he's asked; he says it as he crouches to her)
+				{"who": "player", "say": "What's the matter with your moth, Tilly?"},
+				{"who": "tilly", "say": "It won't wake up. Father bought it from a merchant last winter, but the wings just stay flat."},
+				{"who": "tilly", "say": "Even Tam couldn't wake it, and he calls down a River Hound every morning!"},
+				{"scene": "moth_for_tilly"},
+				{"who": "tilly", "say": "It flew! Why does it only fly for you?"},
+				# (1 November, Gary: a thought, not speech: in brackets and
+				# italics; "You don't know. Anyone in Ashford..." read as
+				# "you don't know anyone in Ashford")
+				# (28 November, Gary's "8": the hero's thoughts are "I", as
+				# at the mirror; it was "You don't know why...")
+				# (16 December, the critic's 15: she asked him something and he
+				# said nothing. He's been taught for twenty years to keep his
+				# head down; here he's seen doing it: one thing said to the
+				# child, another thought. And "The magic in this valley has
+				# always leaned towards me." was the mystery stated outright,
+				# in a grander voice than he has anywhere else.)
+				# (17 December, yesterday evening's 11g: the note straight after
+				# her reply, and for what he said: both answers had the same
+				# note, for a reason that wasn't the choice)
+				{"choice": ["It was only asleep, Tilly.", "I don't know, Tilly."], "then": [
+					[{"who": "tilly", "say": "It was not asleep. I shook it."},
+						{"standing": {"tilly": 1}, "why": "You told Tilly her moth was only asleep. She didn't believe you."}],
+					[{"who": "tilly", "say": "You do know. You're just not saying."},
+						{"standing": {"tilly": 1}, "why": "You told Tilly you didn't know. She didn't believe that either."}],
+				]},
+				{"who": "player", "say": "[i](Anyone can wake a Spark with some life left in it. That one had none, and it woke for me anyway.)[/i]"},
+				{"who": "player", "say": "[i](They always have. Bram taught me to laugh it off before anyone looked twice.)[/i]"},
+				# (the critic's 10 and 26: Standing explained at the first "will
+				# remember that" that follows something chosen: here, or Nell's)
+				{"if": "told_standing", "then": [], "else": [
+					{"set": "told_standing"},
+					{"say": "[i](What people think of you is kept in the menu, under Standing.)[/i]"},
+				]},
+				# (the game's own note says "Tilly will remember that"; the gods
+				# aren't mentioned here any more: they mean nothing to the
+				# player yet, and Nell's game teaches that the gods keep
+				# score too)
+				{"set": "ash_tilly"},
 				{"theme": "back"},
 			]},
 		]},
@@ -806,6 +841,14 @@ static func _ned() -> Array:
 	return [
 		{"who": "ned", "say": "This reel's as old as the Age, they say. Somebody stood on this green and played it the last time the sky changed hands."},
 		{"who": "ned", "say": "I do wonder how his night went."},
+		# (17 December, the critic's Prologue 6, Gary's "add all": in the
+		# evening his two lines lead somewhere: the verse nobody sings)
+		{"if": "ash_evening", "then": [
+			{"if": "ned_verse", "then": [], "else": [
+				{"ask": [NED_VERSE_ASK[0]], "leave": "Leave him to his reel.", "then": [[NED_WORDS]],
+					"follow": {0: [NED_VERSE_ASK[1], NED_VERSE]}},
+			]},
+		], "else": []},
 	]
 
 
@@ -1276,9 +1319,12 @@ const FRIENDLY := {
 		"bark_on": {
 			"rival_burrow": "Goes under, that one. Did the same to my cabbages.",
 			"rival_ko_own": "Back in the ground with you.",
-			"my_big_hit": "Steady on. They're only cabbages.",
+			"my_big_hit": "Steady on. I've only just patched that roof.",   # (17 December, the critic's Prologue 19)
 			"rival_kos_mine": "Ha. Smell that? Cabbage.",
 			"arena_event": "There go the lanterns. Mind my cider.",   # (11e: Tam minds the lanterns; Hob minds his drink)
+			# (17 December, the critic's Prologue 12: Tilly's moth called, and
+			# she's at the rope: "I'll come and visit it", the same night)
+			"my_calls:lantern_moth": "That's Tilly's moth. She's at the rope, mind. Lose it and you'll hear about it.",
 			"rival_falls": "Well. That's the barley safe, at least.",
 		}},
 }
@@ -1311,6 +1357,18 @@ static func duel_spec(spec: Dictionary) -> Dictionary:
 		rs["hint_after"] = 2
 		rs["hint_stays"] = true
 		return rs
+	if id == "bram_riddle2":
+		# (17 December, the critic's Prologue 9: his second, after sundown,
+		# with the two cards the day gave: the Salamander and Tilly's moth)
+		var r2: Dictionary = DuelPuzzles.spec_of(BRAM_RIDDLE2, me)
+		r2["arena"] = arena
+		r2["back_label"] = "Leave it for now"
+		r2["riddle"] = "she_pays_her_way"
+		r2["bark_who"] = "Bram"
+		r2["reset_lines"] = RIDDLE2_MISSES
+		r2["hint_after"] = 2
+		r2["hint_stays"] = true
+		return r2
 	var corin := Lore.new_profile("Corin")
 	corin["plate"] = "Ashford"   # (for the name plate: Corin is no Unsworn)
 	var out := {
@@ -1375,6 +1433,165 @@ static func _rematch_spec(me: String, arena: String) -> Dictionary:
 
 
 ## How well Corin plays the rematch (tests/friendly_sim corin_rematch).
+# ================================ the critic's Prologue review, 17 December ===
+# (Gary's "Add all the critics suggestions", 13:15: the things to add, 1 to
+# 12. The words are here, where the voice sheet finds them; AshfordDay,
+# AshfordNight and ThornwoodShelter play them.)
+
+## 1. Tam's wheel: "Can I help with it?", once he's said it grinds slow.
+const TAM_WHEEL_ASK := "Can I help with it?"
+const TAM_WHEEL := [
+	{"who": "tam", "say": "You can watch. She does this every morning."},
+	{"scene": "tam_wheel"},
+	{"who": "tam", "say": "Not enough on her own. Not since the Shards went bad."},
+	{"scene": "tam_wheel_push"},
+	{"who": "tam", "say": "There. Hear that? That's a mill that's paying."},
+	{"scene": "pause"},
+	{"who": "tam", "say": "Till midnight, anyway."},
+	{"scene": "tam_wheel_boot"},
+	{"who": "tam", "say": "She likes you. She doesn't like anybody."},
+	{"standing": {"tam": 1}, "why": "You got Tam's wheel turning with him."},
+	{"set": "tam_wheel"},
+	{"scene": "tam_wheel_end"},
+]
+## His River Hound's leap in his game, once she's sat on the player's boot.
+const TAM_HOUND_KNOWS := "There she is. She knows you now."
+
+## 2. The basket at the cellar hatch, on That Day (AshfordNight).
+const BASKET := [
+	{"who": "player", "say": "[i](Maudie's. I can tell by the crust.)[/i]"},
+	{"who": "player", "say": "[i](Dirt still on it. One of Hob's nine.)[/i]"},
+	{"who": "bram", "say": "Nobody saw anybody. Understand?"},
+	{"say": "[i](Hob's Burrowmole is with your cards. You'll see it when the Deck page opens.)[/i]"},
+]
+
+## 3. Ashford heard in passing on the green (AshfordDay.overhearing): who
+## stands nearest says the first line, the next the second; each heard
+## once, never during a scene, twenty seconds apart. "when": the time of
+## day, flags ("!" for not), "corin_here" (Corin on the green, not at the
+## mill). Each line: [who's figure, the name on it, the words]. Text only:
+## not on the voice sheet until Gary wants them voiced.
+const OVERHEARD := [
+	{"id": "beat_corin", "when": ["afternoon", "corin_here"], "lines": [
+		["p1_kid_a", "A child", "Innkeeper's lad beat Corin. With Bram's old Sparks."],
+		["p1_kid_b", "Another child", "Never."],
+		["p1_kid_a", "A child", "Corin says it was the wind."]]},
+	{"id": "same_hand", "when": ["afternoon"], "lines": [
+		["p1_dance_a", "A villager", "Did yours come?"],
+		["p1_dance_c", "Another villager", "Tuesday. Says midnight."],
+		["p1_dance_a", "A villager", "Same hand as mine, then."]]},
+	{"id": "this_door", "when": ["afternoon"], "lines": [
+		["p1_dance_b", "A villager", "Twenty years we've paid on that door."],
+		["p1_dance_d", "Another villager", "Not today, Ellen. Not today."]]},
+	{"id": "maudie_coat", "when": ["afternoon", "corin_here"], "lines": [
+		["corin_mam", "Maudie", "Corin! Mind that coat, it's not paid for!"]]},
+	{"id": "bell_rope", "when": ["!morning"], "lines": [
+		["hob", "Hob", "Bell-rope's mended. It'll do for twelve."]]},
+	{"id": "moth_flew", "when": ["!morning", "ash_tilly"], "lines": [
+		["p1_kid_c", "A child", "It flew for him. Tilly said."],
+		["p1_kid_b", "Another child", "Tilly says a lot."]]},
+	{"id": "two_thousand", "when": ["afternoon"], "lines": [
+		["p1_dance_c", "A villager", "Two thousand years since anyone lit that, they say."],
+		["p1_dance_a", "Another villager", "Who says?"],
+		["p1_dance_c", "A villager", "Everyone."]]},
+	{"id": "bram_sky", "when": ["evening"], "lines": [
+		["p1_dance_b", "A villager", "First time I've seen Bram sat out past dark."],
+		["p1_dance_d", "Another villager", "He's watching the sky."],
+		["p1_dance_b", "A villager", "We're all watching the sky."]]},
+	{"id": "name_cut", "when": ["evening", "name_cut"], "lines": [
+		["p1_kid_a", "A child", "Somebody's cut the innkeeper's lad under Corin."],
+		["p1_kid_c", "Another child", "About time."]]},
+	{"id": "who_clapped", "when": ["evening", "clapped_first"], "lines": [
+		["p1_dance_d", "A villager", "Who clapped first?"],
+		["p1_dance_a", "Another villager", "Who d'you think?"]]},
+	{"id": "forty_years", "when": ["evening", "tam_dances", "!corin_button"], "lines": [
+		["p1_dance_c", "A villager", "Forty years, and he still can't find the beat."],
+		["p1_dance_b", "Another villager", "She doesn't mind."]]},
+]
+
+## 4. The cot blanket behind Bram's provisions (ThornwoodShelter): the
+## thought and his line are Cine.say there, for the voice sheet.
+
+## 5. Tam's copper: the stall's first customer drops it on the board, and
+## That Day it's found at the satchel (AshfordNight).
+const COPPER_FOUND := {"who": "player", "say": "[i](Tam's copper, from the stall. I meant to give it him after the dancing.)[/i]"}
+
+## 6. Ned's last verse (Gary's "add all": the world may have known).
+const NED_VERSE_ASK := ["Does it have words?", "How does the last verse go?"]
+const NED_WORDS := {"who": "ned", "say": "It did. Nobody sings the last verse now. My gran wouldn't have it sung on a night like this."}
+const NED_VERSE := [
+	{"scene": "ned_stops"},
+	{"who": "ned", "say": "Seven at the table when the old sky's done, and a chair at the bottom for the one who owes none."},
+	{"scene": "pause"},
+	{"who": "ned", "say": "Bad luck, she said. Never said for who."},
+	{"set": "ned_verse"},
+	{"scene": "ned_plays"},
+]
+## At Bram's stool, once the verse is heard.
+const BRAM_VERSE_ASK := "Ned's reel has a last verse."
+const BRAM_VERSE := [
+	{"who": "bram", "say": "I know it."},
+	{"scene": "pause"},
+	{"who": "bram", "say": "Don't ask him to sing it."},
+]
+
+## 7. Mr Hendry, the House's clerk, counting roofs by the chapel in the
+## afternoon, and over the pass by dark (AshfordDay._hendry, _hendry_goes).
+const HENDRY := [
+	{"who": "hendry", "say": "Twenty-one. I make it twenty-one roofs. Is that right?"},
+	{"choice": ["Twenty-two. You've missed the inn.", "Twenty-one's right."], "then": [
+		[
+			{"set": "hendry_inn"},
+			{"who": "hendry", "say": "The inn's paid. I'm not to count it."},
+			{"scene": "pause"},
+			{"who": "hendry", "say": "Lucky inn."},
+		],
+		[
+			{"who": "hendry", "say": "Thank you. Nobody else would say."},
+		],
+	]},
+	{"who": "hendry", "say": "I'm to count by daylight and be over the pass by dark."},
+	{"scene": "pause"},
+	{"who": "hendry", "say": "They told me Ashford would be quiet."},
+	{"standing": {"hendry": 1}, "why": "You helped Mr Hendry count Ashford's roofs."},
+	{"set": "hendry_met"},
+]
+## At sundown, as the third lantern's lit, passing with his chair.
+const HENDRY_GOES := [
+	{"who": "hendry", "say": "Happy Lantern Night."},
+	{"scene": "pause"},
+	{"who": "hendry", "say": "I mean it."},
+]
+
+## 9. Bram's second riddle, on the barrel after sundown, once the first is solved.
+const RIDDLE2_BEFORE := [
+	{"who": "player", "say": "[i](Another riddle on the barrel. He's never left two in a day.)[/i]"},
+]
+const RIDDLE2_MISSES := ["The moth's not for show, Sprout.", "Call her first. She pays her way."]
+const RIDDLE2_WON := [
+	{"set": "bram_riddle2"},
+	{"who": "bram", "say": "Last festival of the Age. No sense saving it."},
+]
+## Bram's riddle board for it (and the title screen's "She Pays Her Way",
+## DuelPuzzles): a Riptide Snare face down takes back the first Totem
+## called; the Lantern Moth's Channel gives back the Essence she cost, so
+## she's the bait, and the Emberwisp beside the Salamander wins it.
+const BRAM_RIDDLE2 := {
+	"id": "she_pays_her_way_ashford", "title": "She Pays Her Way",
+	"riddle": "Forty Life to take, your Salamander in an open lane, and one Essence. Something waits face down on their side.",
+	"hint": "Call the Lantern Moth first. She gives back what she cost, and the Ward goes off on her. Then the Emberwisp, beside your Salamander.",
+	"lesson": "A Channel Totem gives back the Essence it cost, the turn it's called: the cheapest bait there is for a Ward.",
+	"life": [100, 40], "essence": 1, "synergy": ["side"],
+	"board": [[null, "hearth_salamander", null], ["cinderpup", null, "cinderpup"]],
+	"hand": ["lantern_moth", "emberwisp"], "wards": ["riptide_snare"],
+}
+
+## 11. Maudie at the bakery door in the afternoon (Gary's "add all": she
+## doesn't know why he's going, which keeps Corin's "She thinks I want to
+## go." true; the afternoon review's question 1 still Gary's to answer).
+const MAUDIE_DOOR := {"who": "maudie", "say": "Off to the city, my Corin. Warm rooms and a desk. I'll not stand in his way."}
+
+
 ## The words of the things left about the green (17 December; AshfordDay
 ## plays them: _riddle, _names, cellar_barrel, hold_stall).
 const RIDDLE_BEFORE := [
@@ -1433,6 +1650,16 @@ const REMATCH_FIXED := 2   # how many of his deck's first cards come in their wr
 const REMATCH_DIFFICULTY := 0.3   # (17 December, Gary: Lantern rules mean more Life: forty each, three places as normal, a second Emberwisp for a Firebrand: 81 and 82% of 1,500)
 
 
+## A friendly game's remarks as the day has gone (17 December, the critic's
+## Prologue 1: Tam's Hound has sat on the player's boot).
+static func _barks_for(id: String, barks: Dictionary) -> Dictionary:
+	if id == "tam_friendly" and Game.flag("tam_wheel"):
+		var out := barks.duplicate()
+		out["rival_loyal"] = TAM_HOUND_KNOWS
+		return out
+	return barks
+
+
 ## A friendly game with Tam or Nell: the player's own deck (its Totems dealt
 ## first, so there's one in the opening hand), theirs in its written order.
 static func _friendly_spec(id: String, me: String, arena: String) -> Dictionary:
@@ -1467,7 +1694,7 @@ static func _friendly_spec(id: String, me: String, arena: String) -> Dictionary:
 		"skill_for": [{}, (f.get("skill_for", {}) as Dictionary).duplicate()],
 		"bark_of": f.get("bark_of", {}),
 		"lesson_skip": f.get("lesson_skip", []),
-		"bark_on": f.bark_on,
+		"bark_on": _barks_for(id, f.bark_on),
 		# (2 November) each new thing taught once, as a memory of Bram, and
 		# the game keeps its skills while it does
 		"lessons": true,
@@ -1491,6 +1718,9 @@ static func _friendly_spec(id: String, me: String, arena: String) -> Dictionary:
 		# which were on in all four: a "Call it veiled" button on the
 		# player's own Totems whenever an Essence was spare)
 		"no_veils": true,
+		# (17 December, the critic's Prologue 20: and no Echo, a fifth rule on
+		# day one that nothing in the Prologue needs; first met in Solhaven)
+		"no_echo": true,
 		# (17 December, the night review's 1: and no Divine Gift for either
 		# side on the day before the Herald names him)
 		"no_gifts": true,
@@ -4951,7 +5181,22 @@ static func _herald_3d(w: World) -> Dictionary:
 		else:
 			_stand(w, String(d[0]), 0.6)
 		await Cine.wait(w, 0.22)
-	await Cine.wait(w, 1.4)
+	# (17 December, the critic's Prologue 26: Tam doesn't step back. Head
+	# down where he stands, then he lifts it and holds the hero's eye for a
+	# breath, no words, so that dusk is a choice he made here)
+	if tf is Figure3D and is_instance_valid(tf):
+		var tff := tf as Figure3D
+		var tb := Cine.body(w, "tam").global_position
+		var down := tb + (p - tb).normalized() * 0.9
+		tff.eyes_on(Vector3(down.x, tb.y, down.z))
+		await Cine.wait(w, 0.9)
+		Cine.over_shoulder(w, "player", "tam", 1.0, 28.0)
+		await Cine.wait(w, 0.9)
+		tff.eyes_on(Cine.head(w, "player"))
+		await Cine.wait(w, TAM_HOLDS_EYE)
+		tff.eyes_on(null)
+	else:
+		await Cine.wait(w, 1.4)
 	# Bram steps firmly into the empty space between you and the village: a
 	# step out to the side of you first (he stood at your shoulder), then in
 	var bp := Cine.body(w, "bram").global_position
@@ -4964,6 +5209,10 @@ static func _herald_3d(w: World) -> Dictionary:
 	Cine.shot(w, p - village_dir.normalized() * 2.6 + village_dir.normalized().cross(Vector3.UP) * 1.2 + Vector3(0, 1.6, 0), between + Vector3(0, 1.3, 0), 38.0)
 	await Cine.wait(w, 1.4)
 	return {"herald": herald, "mist": mist, "blaze": blaze, "shoulder": shoulder}
+
+
+## How long Tam holds the hero's eye at dawn (s): a breath.
+const TAM_HOLDS_EYE := 1.8
 
 
 ## After the Herald (the 3D version or the film): the Hero note, and Bram's
@@ -4979,7 +5228,8 @@ static func _dawn_hub(w: World, left: Dictionary) -> void:
 	Cine.over_shoulder(w, "player", "bram", 1.0, 30.0)
 	await Cine.ask(w, ["What was that thing, Bram?", "Why are they looking at me like that?"], func(q: int) -> void:
 		if q == 0:
-			await Cine.say(w, "bram", "The Covenant's shadow. The Pale Herald. It's the thing the gods send to enforce the rules they wrote for themselves.")
+			# (17 December, the critic's Prologue 24: he named it at the window)
+			await Cine.say(w, "bram", "The Covenant's shadow. The gods send it to keep the rules they wrote for themselves.")
 			await Cine.say(w, "bram", "It doesn't judge, and it doesn't fight. It just records who dies, who owes what, and who holds a Champion's mark.")
 		else:
 			await Cine.say(w, "bram", "Because a Champion's mark brings duels, armies, and gods to your doorstep. And Ashford doesn't even have a wall.")

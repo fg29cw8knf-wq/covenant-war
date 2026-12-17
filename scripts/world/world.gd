@@ -1128,6 +1128,9 @@ func _speaker(who: String) -> String:
 	var n = _npc_by_id(who)
 	if n != null:
 		return n.def.name
+	# (17 December: an extra with a name of its own, Cine.spawn's: "Mr Hendry")
+	if has_meta("extra_names") and (get_meta("extra_names") as Dictionary).has(who):
+		return String(get_meta("extra_names")[who])
 	return who.capitalize()
 
 

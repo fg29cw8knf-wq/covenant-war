@@ -137,6 +137,17 @@ const PUZZLES := [
 		"board": [["brassback", null, null], ["emberwisp", null, null]],
 		"hand": ["firebrand"],
 	},
+	# (17 December, the critic's Prologue 9: Bram's second riddle on Lantern
+	# Night, Ashford.BRAM_RIDDLE2, kept here too: Channel, and a Ward baited)
+	{
+		"id": "she_pays_her_way", "title": "She Pays Her Way",
+		"riddle": "Forty Life to take, your Salamander in an open lane, and one Essence. Something waits face down on their side.",
+		"hint": "Call the Lantern Moth first. She gives back what she cost, and the Ward goes off on her. Then the Emberwisp, beside your Salamander.",
+		"lesson": "A Channel Totem gives back the Essence it cost, the turn it's called: the cheapest bait there is for a Ward. Send what matters after it.",
+		"life": [100, 40], "essence": 1, "synergy": ["side"],
+		"board": [[null, "hearth_salamander", null], ["cinderpup", null, "cinderpup"]],
+		"hand": ["lantern_moth", "emberwisp"], "wards": ["riptide_snare"],
+	},
 ]
 
 const RIVAL := "Bram's Riddle"

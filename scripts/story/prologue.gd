@@ -10,7 +10,8 @@ const HOB_SPARKS := ["mossling", "mossling", "sparkkit", "sparkkit", "emberwisp"
 
 ## Dask's duel rule, as the duel's banner shows it.
 ## (Master Script v7: +2 Attack for every turn that passes, in the game's tens.)
-const RUN_TO_GROUND := ["Run to Ground", "Dask's hounds hit 10 harder for every round that passes."]
+## (17 December, the critic's Prologue 21: his extra card said, as Pip's is)
+const RUN_TO_GROUND := ["Run to Ground", "Dask starts with a card more than you. His hounds hit 10 harder for every round that passes."]
 ## Bram's lesson's rule (DuelGame._rule_old_hand; 4 December, the critic's
 ## fourth review, 15).
 const OLD_HAND := ["Old Hand", "Every blow Bram's Totems land on one of yours that isn't on Guard costs you 10 Life as well."]

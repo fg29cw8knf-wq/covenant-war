@@ -290,8 +290,8 @@ they write their name in what's left: {name}.)_
 
 _(Bram stands at the stone with his hands behind his back.)_
 
-**Bram:** Tam ground my flour from the day I opened the inn. Never once weighed
-it in his own favour.
+**Bram:** I said what he was, the night we ran. It's still true, and it's still
+not enough.
 
 **Bram:** He stood there and lied to that woman's face for you. And I took you
 out the back.
@@ -481,10 +481,12 @@ the player in Part 2 about the note.
 Nell's "Bench is still here. So am I." (turned to the stones). Corin's "Don't.
 I'm not sulking." Bram's bar that never needed wiping. The name written in the
 frost (here, in soot). The look back, the other way: walked away from this
-time, with Bram's voice instead of his hand. Bram's three lines at Tam's stone
-are v3's campfire lines ("Tam ground my flour ...", "He stood there and lied to
-that woman's face for you ...", "I'd do it again tomorrow."), which v7 cut with
-the campfire; they find their place here.
+time, with Bram's voice instead of his hand. Bram's last two lines at Tam's
+stone are v3's campfire lines ("He stood there and lied to that woman's face
+for you ...", "I'd do it again tomorrow."), which v7 cut with the campfire;
+they find their place here. His first ("I said what he was, the night we
+ran.") points back to "Tam ground my flour ...", which he says in the shelter
+since 28 November (17 December, the critic's Prologue 34).
 
 ### New things it needs
 

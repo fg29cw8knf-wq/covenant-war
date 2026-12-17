@@ -1527,7 +1527,9 @@ const REFLECTION := [
 		# thoughts are "I" throughout, as the name in the frost was.)
 		[
 			{"set": "collar_done"},
-			{"who": "player", "say": "[i]Because Bram's told me to, every morning since I could do up my own collar. \"Folk ask questions about marks,\" he says.[/i]"},
+			# (17 December, the critic's Prologue 13: the choice is an action now, so
+			# no "Because")
+			{"who": "player", "say": "[i]Every morning since I could manage the buttons, Bram's had me do this. \"Folk ask questions about marks,\" he says.[/i]"},
 			{"who": "player", "say": "[i]He's never once told me what the answer is. I stopped asking about the time I stopped growing.[/i]"},
 		],
 		# (12 November, Gary: "The mirror's crater answer should add something
@@ -1554,7 +1556,10 @@ const TAPROOM := [
 	# (17 December, the night review's 20: or he latched it, and Bram has
 	# noticed before he's off the last stair)
 	{"if": "p1_shutter", "then": [
-		{"who": "bram", "say": "Shutter's latched. First time this winter. That's firewood saved, and coin's the one thing nobody in Ashford has enough of today."},
+		# (17 December, the critic's Prologue 14: dry, and he's noticed the boy
+		# is different today; "The mark woke me." answers it)
+		{"who": "bram", "say": "Shutter's latched. First time this winter."},
+		{"who": "bram", "say": "You sickening for something?"},
 	], "else": [
 		{"who": "bram", "say": "You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today."},
 	]},
@@ -1594,8 +1599,10 @@ const TAPROOM := [
 		# (19: the inn's roof is asked about at his stool in the evening now,
 		# Ashford._bram_evening)
 	], "follow": {1: ["Is Sterne really as dangerous as people say?", [
-		{"who": "bram", "say": "Sterne doesn't raise a sword. He takes off his reading glasses, looks at your ledger page, and gives you a price that sounds completely fair..."},
-		{"who": "bram", "say": "...until you realise it costs you everything you own three years down the line."},
+		# (17 December, the critic's Prologue 15: in winters, as Tam's letter
+		# counts it an hour later)
+		{"who": "bram", "say": "Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair."},
+		{"who": "bram", "say": "Three winters on, it's cost you the roof."},
 	]]}},
 	{"who": "bram", "say": "Finish your porridge. Then the lantern crate, from the corner: take it down to the green."},   # (17d: porridge has no crumbs)
 ]
@@ -5115,6 +5122,11 @@ static func light_three(w: World) -> void:
 		fig.hand_light(null)
 	elif is_instance_valid(taper):
 		taper.queue_free()
+	# (17 December, the critic's Prologue 7: Mr Hendry, over the pass by dark,
+	# passing on the ring road with his chair, if he was met)
+	await AshfordDay.hendry_goes(w)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
 	Game.set_flag("p1_lit")
 	Cine.drift(w, hc, far, base + LOW_HOOK + Vector3(0, 0.6, 0), base + TOP_HOOK, HAUL_SECS, 42.0)
 	await _haul(w, 0.0, 1.0, HAUL_SECS)

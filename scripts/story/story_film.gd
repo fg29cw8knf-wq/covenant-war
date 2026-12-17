@@ -197,7 +197,7 @@ const FILMS := {
 			{"music": "stop"},
 			{"id": "rk_03", "len": 4.0, "see": "Nobody speaks. The silence stretches across the frightened faces, Nell's among them."},
 			{"id": "rk_04", "len": 12.0, "see": "Tam steps forward, between her horse and the path up to the inn, and slaps his note down on a rain barrel.",
-				"lines": [{"at": 2.0, "who": "tam", "say": "The note says midnight. Take the mill, Huntmaster. It's yours. But you leave the people out of this."},
+				"lines": [{"at": 2.0, "who": "tam", "say": "It fell due at midnight. Take the mill, Huntmaster. It's yours. But you leave the people out of this."},
 					{"at": 7.4, "who": "tam", "say": "The one you're looking for, the Unsworn, they fled over the northern ridge hours ago."}]},
 			{"id": "rk_05", "len": 15.0, "see": "Krell looks down at the note, then at Tam, and leans from the saddle with a cold, almost sympathetic smile, her eyes on where he's planted his boots.",
 				"lines": [{"at": 1.6, "who": "krell", "say": "A brave lie, Miller. But you're a terrible card player."},

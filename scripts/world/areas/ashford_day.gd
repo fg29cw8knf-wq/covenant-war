@@ -455,6 +455,8 @@ static func watch(w: World) -> void:
 	w.set_meta("day_watch", true)
 	# (1 November) the people on the green get on with their afternoon
 	AshfordLife.start(w)
+	# (17 December, the critic's Prologue 3: and talk as the player passes)
+	overhearing(w)
 	await _watching(w)
 	# (midnight, or the village left: the way to the mill goes)
 	if is_instance_valid(w) and w.hud != null:
@@ -486,6 +488,18 @@ static func _things(w: World, ph: String) -> void:
 	# the inn's door: the barrel in the cellar that "wants moving" (Bram, at breakfast)
 	_thing(w, "cellar", ph != "morning" and not Game.flag("cellar_marks"), _inn_door_mark(v),
 		Vector3.INF, 1.5, 0.5, cellar_barrel)
+	# (17 December, the critic's Prologue 9: his second riddle, after sundown,
+	# once the first is solved: "He's never left two in a day.")
+	_thing(w, "riddle2", ph == "evening" and Game.flag("bram_riddle") and not Game.flag("bram_riddle2"), AshfordP1.meta(v, "p1_riddle"),
+		Vector3.INF, 1.3, 0.34, _riddle2)
+	# (the critic's Prologue 11: Maudie at her bakery door, the afternoon)
+	_thing(w, "maudie", ph == "afternoon" and not Game.flag("maudie_door"), _maudie_mark(w),
+		Vector3.INF, 1.6, 0.3, _maudie_door)
+	# (the critic's Prologue 7: Mr Hendry on his chair, counting roofs: put
+	# there, and taken away at sundown, as the time of day has it)
+	_hendry_place(w, ph)
+	_thing(w, "hendry", ph == "afternoon" and not Game.flag("hendry_met") and Cine.body(w, "hendry") != null, _hendry_mark(w) if Cine.body(w, "hendry") != null else null,
+		Vector3.INF, 1.7, 0.3, _hendry)
 
 
 static func _thing(w: World, id: String, on: bool, target, stand: Vector3, reach: float, glow_size: float, act: Callable) -> void:
@@ -693,6 +707,17 @@ static func cellar_barrel(w: World) -> void:
 
 ## Bram's riddle: the cards on the barrel, one turn to win.
 static func _riddle(w: World) -> void:
+	await _barrel_riddle(w, w.area.RIDDLE_BEFORE, {"v1": true, "id": "bram_riddle", "name": "Bram's riddle"}, w.area.RIDDLE_WON)
+	# (17 December, the critic's 2: he's just done a Shift in front of Bram,
+	# so Bram's memory of what one is isn't said again in Tam's game: it's
+	# filed in How to Duel as it would have been)
+	if Game.flag("bram_riddle") and not Game.learned("shift"):
+		Game.learn("shift", "Shift", DuelTutor.WHO, DuelScreen.SHIFT_SAID)
+
+
+## One of Bram's riddles on the barrel by his stool: to the barrel, his face
+## over the cards, the thought, the board, and his words if it's solved.
+static func _barrel_riddle(w: World, before: Array, duel: Dictionary, won: Array) -> void:
 	var v := village(w)
 	var top: Node3D = AshfordP1.meta(v, "p1_riddle")
 	var at: Vector3 = top.global_position
@@ -723,14 +748,9 @@ static func _riddle(w: World) -> void:
 	Cine.look(w, "player", at)
 	Cine.look(w, "bram", at)
 	# (the words are ashford.gd's, where the voice sheet finds them)
-	await w.run_steps((w.area.RIDDLE_BEFORE as Array) + [
-		{"duel": {"v1": true, "id": "bram_riddle", "name": "Bram's riddle"}, "win": w.area.RIDDLE_WON, "lose": []},
+	await w.run_steps(before + [
+		{"duel": duel, "win": won, "lose": []},
 	], null)
-	# (17 December, the critic's 2: he's just done a Shift in front of Bram,
-	# so Bram's memory of what one is isn't said again in Tam's game: it's
-	# filed in How to Duel as it would have been)
-	if Game.flag("bram_riddle") and not Game.learned("shift"):
-		Game.learn("shift", "Shift", DuelTutor.WHO, DuelScreen.SHIFT_SAID)
 
 
 ## The winners' names on the stake; and his own cut under them, if he likes,
@@ -1622,6 +1642,18 @@ static func tam_to_nell(w: World) -> void:
 
 ## Tam and Nell on the dancing grass (she's up off her bench).
 static func _dancing(w: World) -> void:
+	# (17 December, the critic's Prologue 8: once Corin's wall is done, she
+	# sits a dance out on her bench, her knees, and Tam stands by her)
+	if Game.flag("corin_button"):
+		for who in ["tam", "nell"]:
+			var hf = Cine.fig(w, who)
+			if hf is Figure3D:
+				(hf as Figure3D).release(0.0)
+		AshfordP1.nell_sit(w)
+		var seat := AshfordP1.bench_seat(w)
+		var by := seat + AshfordP1.bench_facing(w) * 0.9 + AshfordP1.bench_facing(w).cross(Vector3.UP).normalized() * 0.5
+		AshfordP1.put(w, "tam", by, seat)
+		return
 	var dance: Array = w.area.call("_dance_spot")
 	var nf = Cine.fig(w, "nell")
 	if nf is Figure3D:
@@ -1781,6 +1813,12 @@ static func hold_stall(w: World) -> void:
 		if me != null:
 			me.let_go(0.3)
 		await Cine.wait(w, 0.5)
+		# (17 December, the critic's Prologue 5: the first drops a copper on
+		# the board, and the hero's hand closes on it. Nothing is said.)
+		if i == 0 and not Game.flag("tam_copper"):
+			await _stall_copper(w, v, table, to_them)
+			if not is_instance_valid(w) or not w.is_inside_tree():
+				return
 		if id == "corin_mam":
 			# (the critic's 9: she doesn't walk off with it. She comes round the
 			# table to stand by him, and after the clap she takes the stall.)
@@ -2205,6 +2243,11 @@ static func corin_button(w: World) -> void:
 		b.queue_free()
 	give.queue_free()
 	Game.set_flag("corin_button")
+	# (17 December, the critic's Prologue 8: back on the green, Nell is sat
+	# out on her bench for her knees, Tam stood by her; the player's at the
+	# mill, so they're put there now)
+	if Game.flag("tam_dances"):
+		_dancing(w)
 	await Cine.wait(w, 0.3)
 
 
@@ -2491,6 +2534,24 @@ static func scene(name: String, w: World) -> bool:
 			await AshfordP1.beat(w, "bram")
 		"day_objective":
 			set_day_objective(w)
+		# (17 December, the critic's Prologue review)
+		"pause":
+			w.hud.dialogue.close()
+			await Cine.wait(w, 0.8)
+		"tam_wheel":
+			await tam_wheel(w)
+		"tam_wheel_push":
+			await tam_wheel_push(w)
+		"tam_wheel_boot":
+			await tam_wheel_boot(w)
+		"tam_wheel_end":
+			await tam_wheel_end(w)
+		"ned_stops", "ned_plays":
+			# (his fiddle stops for the verse: he says it low, not sung)
+			w.hud.dialogue.close()
+			if name == "ned_stops":
+				Music.duck(9.0, 12.0)
+			await Cine.wait(w, 0.6)
 		"bram_sky":
 			# (the critic's 6: after "Put the barrel back." a breath, Bram's
 			# eyes going up to the sky and staying there)
@@ -2511,3 +2572,467 @@ static func scene(name: String, w: World) -> bool:
 		_:
 			return false
 	return true
+
+
+# ================================ the critic's Prologue review, 17 December ===
+# (Gary's "Add all the critics suggestions", 13:15. The words are ashford.gd's,
+# where the voice sheet finds them.)
+
+# ----------------------------------------------------------- Tam's wheel ---
+
+## The critic's Prologue 1: "Can I help with it?" Tam calls his River Hound
+## into the race; she puts her shoulder to the paddles and the wheel groans a
+## quarter-turn and sticks. The player calls his Brookfin in beside her, and
+## works it up to speed on the meter that lifts the cart off Corin at
+## midnight (CartHeave, its words the wheel's), so the meter is met in calm.
+## The wheel catches and runs on by itself, faster for the rest of the day;
+## the Hound comes out, shakes herself, and sits on his boot.
+## Where things stand, in the mill set's own frame (MillSet.spot): the Hound
+## and Brookfin in the race just south of the wheel's rim, the player and Tam
+## on the meadow by the mill's south gable, the camera on the race's far bank.
+const WHEEL_HOUND := Vector3(2.3, 0.06, 1.2)
+const WHEEL_FIN := Vector3(3.1, 0.12, 1.45)
+const WHEEL_ME := Vector3(1.05, 0, 4.5)
+const WHEEL_TAM := Vector3(0.3, 0, 4.0)
+const WHEEL_CAM := Vector3(5.4, 2.0, 6.6)
+const WHEEL_LOOK := Vector3(2.2, 0.8, 1.0)
+## The meter's words for the wheel.
+const WHEEL_HEAVE := {"title": "Get the wheel turning.", "heave": "PUSH", "pull": "LET GO", "how": {
+	"phone": ["(Tap PUSH again and again.)", "(Tap LET GO when the marker's in the gold.)"],
+	"tablet": ["(Tap PUSH again and again.)", "(Tap LET GO when the marker's in the gold.)"],
+	"computer": ["(Press E again and again.)", "(Press F when the marker's in the gold.)"],
+	"controller": ["(Press A again and again.)", "(Press X when the marker's in the gold.)"]}}
+
+
+static func _wheel_spin(w: World):
+	var v := village(w)
+	if v == null or not v.has_meta("mill_set"):
+		return null
+	return (v.get_meta("mill_set") as Dictionary).get("spin")
+
+
+static func tam_wheel(w: World) -> void:
+	w.hud.dialogue.close()
+	var v := village(w)
+	var spin = _wheel_spin(w)
+	var at_hound := MillSet.spot(WHEEL_HOUND)
+	var at_wheel := MillSet.spot(Vector3(2.45, 0.6, -0.3))
+	await Cine.fade(w, 1.0, 0.4)
+	AshfordP1.put(w, "player", MillSet.spot(WHEEL_ME), at_wheel)
+	AshfordP1.put(w, "tam", MillSet.spot(WHEEL_TAM), at_wheel)
+	Cine.shot(w, MillSet.spot(WHEEL_CAM), MillSet.spot(WHEEL_LOOK), 40.0)
+	await Cine.fade(w, 0.0, 0.5)
+	# he calls her down out of his card, into the race
+	var tf = Cine.fig(w, "tam")
+	if tf is Figure3D:
+		(tf as Figure3D).act("talk", 1.0)
+	Sfx.prop("call_totem", -6.0)
+	Cine.beast(w, "wheel_hound", "river_hound", at_hound + Vector3(0, 0, 1.4))
+	Cine.look(w, "wheel_hound", at_wheel)
+	v.glow_sprite(v, at_hound + Vector3(0, 0.6, 1.4), Color(0.5, 0.8, 1.0), 1.2, 0.6)
+	Sfx.prop("step_water", -4.0)
+	await Cine.wait(w, 0.6)
+	# her shoulder to the paddles: the wheel groans a quarter-turn, and sticks
+	var hb := Cine.body(w, "wheel_hound")
+	if hb != null:
+		var tw := w.create_tween()
+		tw.tween_property(hb, "global_position", at_hound, 0.7).set_trans(Tween.TRANS_SINE)
+	Cine.beast_play(w, "wheel_hound", "attack", 0.7)
+	await Cine.wait(w, 0.5)
+	if spin != null:
+		Sfx.prop("crate_lift", -2.0, 0.55)
+		var wheel: Node3D = spin.wheel
+		spin.k = 0.0
+		if is_instance_valid(wheel):
+			var turn := w.create_tween()
+			turn.tween_property(wheel, "rotation:x", wheel.rotation.x - PI * 0.5, 1.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			await turn.finished
+	await Cine.wait(w, 0.4)
+
+
+static func tam_wheel_push(w: World) -> void:
+	w.hud.dialogue.close()
+	var v := village(w)
+	var spin = _wheel_spin(w)
+	var at_fin := MillSet.spot(WHEEL_FIN)
+	var at_wheel := MillSet.spot(Vector3(2.45, 0.6, -0.3))
+	# (Call Brookfin into the race.): the water beside her, glowing
+	var mark := Node3D.new()
+	mark.name = "BrookfinMark"
+	w.add_child(mark)
+	mark.global_position = at_fin + Vector3(0, 0.35, 0)
+	await AshfordP1.use(w, mark, "call_brookfin", 0.0, Vector3.INF, 0.45)
+	mark.queue_free()
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	Sfx.prop("cast_tide", -6.0)
+	Cine.beast(w, "wheel_fin", "brookfin", at_fin + Vector3(0, 0, 0.8))
+	Cine.look(w, "wheel_fin", at_wheel)
+	v.glow_sprite(v, at_fin + Vector3(0, 0.4, 0.8), Color(0.45, 0.8, 1.0), 1.0, 0.6)
+	var fb := Cine.body(w, "wheel_fin")
+	if fb != null:
+		w.create_tween().tween_property(fb, "global_position", at_fin, 0.6).set_trans(Tween.TRANS_SINE)
+	await Cine.wait(w, 0.7)
+	# the meter: push, push, and let go in the gold
+	var hb := Cine.body(w, "wheel_hound")
+	var hound_at: Vector3 = hb.global_position if hb != null else Vector3.ZERO
+	var fin_at := at_fin
+	var qte := CartHeave.open(Cine.overlay(w)._root, WorldCoach.of(w.hud).device(), func(lift: float) -> void:
+		if spin != null:
+			spin.k = lift * 1.3
+		# both straining at the paddles, a little further in as it comes
+		if hb != null and is_instance_valid(hb):
+			hb.global_position = hound_at + Vector3(0, 0, -0.18 * lift)
+		if fb != null and is_instance_valid(fb):
+			fb.global_position = fin_at + Vector3(0, 0, -0.15 * lift), WHEEL_HEAVE)
+	await qte.done
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	# it catches the race and runs on by itself; the stones start up inside
+	Sfx.prop("step_water", -2.0, 0.8)
+	if spin != null:
+		var up := w.create_tween()
+		up.tween_property(spin, "k", MillSet.WHEEL_HELPED, 1.4).set_trans(Tween.TRANS_SINE)
+	await Cine.wait(w, 1.6)
+
+
+static func tam_wheel_boot(w: World) -> void:
+	w.hud.dialogue.close()
+	# she comes out of the race, shakes herself over him, and sits on his boot
+	var hb := Cine.body(w, "wheel_hound")
+	if hb == null:
+		return
+	var me := w.player.global_position
+	var fwd := (MillSet.spot(Vector3(2.45, 0, -0.3)) - me)
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var boot := me + fwd * 0.55 + fwd.cross(Vector3.UP) * 0.12
+	boot.y = me.y
+	Cine.beast_play(w, "wheel_hound", "run", 1.0)
+	await Cine.path(w, "wheel_hound", [MillSet.spot(Vector3(1.0, 0, 2.4)), boot], 2.2)
+	if not is_instance_valid(hb):
+		return
+	Cine.look(w, "wheel_hound", me)
+	Sfx.prop("step_water", -8.0, 1.3)
+	var shake := w.create_tween()
+	for k in 4:
+		shake.tween_property(hb, "rotation:z", 0.22 if k % 2 == 0 else -0.22, 0.09)
+	shake.tween_property(hb, "rotation:z", 0.0, 0.1)
+	Cine.beast_play(w, "wheel_hound", "idle", 1.0)
+	Cine.shot(w, me + fwd.cross(Vector3.UP) * -1.9 + fwd * 1.6 + Vector3(0, 1.0, 0), boot + Vector3(0, 0.45, 0), 38.0)
+	Cine.look(w, "player", boot)
+	await Cine.wait(w, 0.9)
+
+
+static func tam_wheel_end(w: World) -> void:
+	w.hud.dialogue.close()
+	await Cine.fade(w, 1.0, 0.5)
+	Cine.despawn(w, "wheel_hound")
+	Cine.despawn(w, "wheel_fin")
+	Cine.place(w, "tam", MillSet.spot(MillSet.TAM), w.player.global_position)
+	Cine.look(w, "player", Cine.body(w, "tam").global_position)
+	Cine.over_shoulder(w, "player", "tam", 1.0, 34.0)
+	await Cine.fade(w, 0.0, 0.5)
+
+
+# ------------------------------------------------------- overheard Ashford ---
+
+## The critic's Prologue 3: the village talking in passing as the player
+## walks the green, in the box Bram's "The green. Big pole, middle of it."
+## uses (nothing to press, and it doesn't stop the walk). Who's nearest says
+## the first line; each exchange is heard once (Game flag "overheard"),
+## never during a scene, OVERHEAR_GAP apart. Ashford.OVERHEARD has the words.
+const OVERHEAR_NEAR := 4.0
+const OVERHEAR_GAP := 20.0
+
+
+static func overhearing(w: World) -> void:
+	if w == null or w.has_meta("overhearing"):
+		return
+	w.set_meta("overhearing", true)
+	var since := OVERHEAR_GAP - 4.0
+	while is_instance_valid(w) and w.is_inside_tree():
+		await w.get_tree().create_timer(0.5, false).timeout
+		if not is_instance_valid(w) or not w.is_inside_tree() or Game.flag("ash_lantern_duel"):
+			break
+		since += 0.5
+		if since < OVERHEAR_GAP or not Game.flag("ash_started") or w.hud == null:
+			continue
+		if w.busy or w.cine or w.hud.menu_open() or w._talk_target != null or w.hud.dialogue.visible:
+			continue
+		var ph := phase()
+		if ph == "morning":
+			continue
+		var heard: Array = Game.flag("overheard", [])
+		for o in w.area.OVERHEARD:
+			if heard.has(o.id) or not _overhear_ok(w, o, ph):
+				continue
+			var b := Cine.body(w, String((o.lines[0] as Array)[0]))
+			if b == null or not b.is_visible_in_tree() or _flat(b.global_position, w.player.global_position) > OVERHEAR_NEAR:
+				continue
+			heard = heard.duplicate()
+			heard.append(o.id)
+			Game.set_flag("overheard", heard)
+			since = 0.0
+			await _overhear(w, o)
+			break
+	if is_instance_valid(w):
+		w.remove_meta("overhearing")
+
+
+static func _overhear_ok(w: World, o: Dictionary, ph: String) -> bool:
+	for c in o.get("when", []):
+		var cond := String(c)
+		match cond:
+			"afternoon", "evening", "morning":
+				if ph != cond:
+					return false
+			"!morning":
+				if ph == "morning":
+					return false
+			"corin_here":
+				var cb := Cine.body(w, "corin")
+				if cb == null or at_mill(cb.global_position):
+					return false
+			_:
+				if cond.begins_with("!"):
+					if Game.flag(cond.substr(1)):
+						return false
+				elif not Game.flag(cond):
+					return false
+	return true
+
+
+## One exchange, a line at a time, each speaker turned to the one before.
+static func _overhear(w: World, o: Dictionary) -> void:
+	var prev := ""
+	for l in o.lines:
+		if not is_instance_valid(w) or not w.is_inside_tree() or w.busy or w.cine or w._talk_target != null:
+			return
+		var who := String(l[0])
+		var f = Cine.fig(w, who)
+		if prev != "" and Cine.body(w, prev) != null:
+			Cine.look(w, who, Cine.body(w, prev).global_position)
+		if f is Figure3D:
+			(f as Figure3D).talk_mouth(true, clampf(String(l[2]).length() / 15.0, 0.7, 4.0))
+		await w.hud.dialogue.bark(String(l[1]), null, String(l[2]))
+		prev = who
+
+
+# ---------------------------------------------- Maudie at the bakery door ---
+
+## The critic's Prologue 11: Maudie talkable at her door in the afternoon,
+## her side before Corin's "She thinks I want to go." (Gary's "add all": she
+## doesn't know why he's going.)
+static func _maudie_mark(w: World) -> Node3D:
+	var b := Cine.body(w, "corin_mam")
+	if b == null:
+		return null
+	var n: Node3D = AshfordP1.meta(w, "maudie_mark")
+	if n == null or not is_instance_valid(n):
+		n = Node3D.new()
+		n.name = "MaudieMark"
+		b.add_child(n)
+		n.position = Vector3(0, 1.05, 0)
+		w.set_meta("maudie_mark", n)
+	return n
+
+
+static func _maudie_door(w: World) -> void:
+	var mb := Cine.body(w, "corin_mam")
+	if mb == null:
+		return
+	Cine.look(w, "player", mb.global_position)
+	Cine.look(w, "corin_mam", w.player.global_position)
+	Cine.over_shoulder(w, "player", "corin_mam", 1.0, 32.0)
+	var line: Dictionary = w.area.MAUDIE_DOOR
+	Cine.call_by(w, "corin_mam", "Maudie")
+	await Cine.say(w, "corin_mam", String(line.say))
+	Game.set_flag("maudie_door")
+	Game.set_flag("met_maudie")
+
+
+# ------------------------------------------------- Bram's second riddle ---
+
+## The critic's Prologue 9: after sundown, once his first is solved, a second
+## board on the barrel, with the Salamander and Tilly's moth.
+static func _riddle2(w: World) -> void:
+	await _barrel_riddle(w, w.area.RIDDLE2_BEFORE, {"v1": true, "id": "bram_riddle2", "name": "Bram's riddle"}, w.area.RIDDLE2_WON)
+
+
+# ---------------------------------------------------------- Mr Hendry ---
+
+## The critic's Prologue 7: the House's clerk for the valley, a thin young man
+## on a kitchen chair outside a cottage south of the green, a ledger on his
+## knee, counting doors (Bram: "They're always early when a note falls
+## due"). Afternoon only; over the pass by dark. (A stand-in look until
+## Gary's model: "merchant".)
+const HENDRY_DOOR := Vector3(-13.0, 0, 16.0)   # (near here: the cottage nearest it, north-east of the inn, by the way to the green)
+const HENDRY_LOOK := "merchant"
+const HENDRY_NAME := "Mr Hendry"
+const CHAIR_H := 0.46
+
+
+static func _hendry_spot(v: AshfordVillage) -> Dictionary:
+	# (outside the front of the cottage nearest HENDRY_DOOR, as Maudie's door
+	# is found: AshfordP1.mam_spot; a door-step out and a little more)
+	var best: Dictionary = {}
+	var bd := INF
+	for h in v.houses:
+		if h.get("inn", false):
+			continue
+		var d := (h.root as Node3D).global_position.distance_to(HENDRY_DOOR)
+		if d < bd:
+			bd = d
+			best = h
+	if best.is_empty():
+		var tg := (Vector3.ZERO - HENDRY_DOOR)
+		tg.y = 0.0
+		var a := HENDRY_DOOR + tg.normalized() * 1.7
+		a.y = v.height(a.x, a.z)
+		return {"at": a, "faces": tg.normalized()}
+	var root: Node3D = best.root
+	var out := root.global_transform.basis.z
+	out.y = 0.0
+	out = out.normalized()
+	var at: Vector3 = root.global_position + out * (float(best.D) * 0.5 + 1.5) + out.cross(Vector3.UP) * 0.9
+	at.y = v.height(at.x, at.z)
+	return {"at": at, "faces": out}
+
+
+static func _hendry_place(w: World, ph: String) -> void:
+	var v := village(w)
+	if v == null:
+		return
+	var there := Cine.body(w, "hendry") != null
+	if ph != "afternoon" or Game.flag("ash_evening"):
+		if there:
+			Cine.despawn(w, "hendry")
+		var ch: Node3D = AshfordP1.meta(v, "hendry_chair")
+		if ch != null and is_instance_valid(ch):
+			ch.queue_free()
+			v.remove_meta("hendry_chair")
+		return
+	if there:
+		return
+	var sp := _hendry_spot(v)
+	var at: Vector3 = sp.at
+	var faces: Vector3 = sp.faces
+	var chair := Node3D.new()
+	chair.name = "HendryChair"
+	v.add_child(chair)
+	chair.global_position = at
+	chair.rotation.y = atan2(faces.x, faces.z)
+	_kitchen_chair(v, chair)
+	v.set_meta("hendry_chair", chair)
+	Cine.spawn(w, "hendry", HENDRY_LOOK, at, HENDRY_NAME)
+	AshfordP1.sit_down(w, "hendry", at, faces, CHAIR_H, 0.0)
+	AshfordLife.solid(w, "hendry")
+
+
+## A plain kitchen chair: four legs, a seat, a back (in its own frame, facing +z).
+static func _kitchen_chair(v: AshfordVillage, chair: Node3D) -> void:
+	var m = v.mats.wood
+	v.box(chair, Vector3(0.44, 0.04, 0.42), Vector3(0, CHAIR_H - 0.02, 0), m)
+	for sx in [-0.19, 0.19]:
+		for sz in [-0.18, 0.18]:
+			v.box(chair, Vector3(0.04, CHAIR_H - 0.04, 0.04), Vector3(sx, (CHAIR_H - 0.04) * 0.5, sz), m)
+	for sx in [-0.19, 0.19]:
+		v.box(chair, Vector3(0.04, 0.5, 0.04), Vector3(sx, CHAIR_H + 0.25, -0.19), m)
+	v.box(chair, Vector3(0.42, 0.1, 0.03), Vector3(0, CHAIR_H + 0.42, -0.19), m)
+
+
+static func _hendry_mark(w: World) -> Node3D:
+	var b := Cine.body(w, "hendry")
+	if b == null:
+		return null
+	var n: Node3D = AshfordP1.meta(w, "hendry_mark")
+	if n == null or not is_instance_valid(n):
+		n = Node3D.new()
+		n.name = "HendryMark"
+		b.add_child(n)
+		n.position = Vector3(0, 0.85, 0)
+		w.set_meta("hendry_mark", n)
+	return n
+
+
+static func _hendry(w: World) -> void:
+	var hb := Cine.body(w, "hendry")
+	if hb == null:
+		return
+	Cine.look(w, "player", hb.global_position)
+	Cine.call_by(w, "hendry", HENDRY_NAME)
+	Cine.over_shoulder(w, "player", "hendry", 1.0, 32.0)
+	await w.run_steps(w.area.HENDRY, null)
+
+
+## At sundown, as the third lantern's lit: over the pass by dark, his chair
+## under his arm, passing on the ring road ("Happy Lantern Night. I mean
+## it."). Only if he was met.
+static func hendry_goes(w: World) -> void:
+	if not Game.flag("hendry_met") or Game.flag("hendry_gone"):
+		return
+	Game.set_flag("hendry_gone")
+	var v := village(w)
+	var p := w.player.global_position
+	var side := (p - Vector3.ZERO)
+	side.y = 0.0
+	side = side.normalized() if side.length() > 0.1 else Vector3.BACK
+	var along := side.cross(Vector3.UP)
+	var from := p + side * 3.2 - along * 5.0
+	var to := p + side * 3.2 + along * 6.0
+	from.y = v.height(from.x, from.z)
+	to.y = v.height(to.x, to.z)
+	if Cine.body(w, "hendry") != null:
+		Cine.despawn(w, "hendry")
+	Cine.spawn(w, "hendry", HENDRY_LOOK, from, HENDRY_NAME)
+	var mid := (from + to) * 0.5
+	Cine.shot(w, p - side * 1.4 + Vector3(0, 1.6, 0), mid + Vector3(0, 1.2, 0), 40.0)
+	await Cine.path(w, "hendry", [mid], 1.3)
+	Cine.look(w, "hendry", p)
+	await w.run_steps(w.area.HENDRY_GOES, null)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	w.hud.dialogue.close()
+	await Cine.path(w, "hendry", [to], 1.4)
+	Cine.despawn(w, "hendry")
+
+
+
+# ------------------------------------------------------------ Tam's copper ---
+
+## The critic's Prologue 5: the first customer's copper on the board, and the
+## player's hand on it: a press. It's found again That Day, at the satchel
+## (AshfordNight), kept after Tam's death, and Morrowen notices it beside
+## "paid in full".
+static func _stall_copper(w: World, v: AshfordVillage, table: Vector3, to_them: Vector3) -> void:
+	var coin := copper_coin(v)
+	v.add_child(coin)
+	coin.global_position = table + to_them * 0.12 + Vector3(0, LOAF_TABLE_H + 0.16, 0)
+	var drop := w.create_tween()
+	drop.tween_property(coin, "global_position:y", table.y + LOAF_TABLE_H + 0.012, 0.25).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	await drop.finished
+	Sfx.prop("dice_land", -16.0, 1.8)
+	await AshfordP1.use(w, coin, "take_copper", 0.0, Vector3.INF, 0.2)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	var pf = w.player_doll
+	if pf is Figure3D:
+		(pf as Figure3D).reach(null, coin, 0.25)
+	await Cine.wait(w, 0.35)
+	if pf is Figure3D:
+		(pf as Figure3D).let_go(0.3)
+	coin.queue_free()
+	Game.set_flag("tam_copper")
+
+
+## A copper coin, small and dull (the stall's, and the one found That Day).
+static func copper_coin(v: AshfordVillage) -> Node3D:
+	var coin := Node3D.new()
+	coin.name = "Copper"
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.62, 0.36, 0.2)
+	m.metallic = 0.8
+	m.roughness = 0.45
+	v.cyl(coin, 0.012, 0.012, 0.004, Vector3.ZERO, m, 12)
+	return coin

@@ -37,6 +37,10 @@ const ACCOUNTS := [
 		"parts": [[
 			["", "Tam Hayes couldn't read, so you read him Ironvault's letter: seventy crowns for seed-barley, grown to four hundred in three winters, due at midnight. You promised not to tell Nell until the festival was over."],
 			["pro_part=burning,cellar,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "Tam Hayes couldn't read, so you read him Ironvault's letter. The next evening he stood between Krell and the inn and challenged the debt, and Krell set the stakes. The note was settled with him. He came to me."],
+		], [
+			# (17 December, the critic's Prologue 1)
+			["", ""],
+			["tam_wheel", "You put your Brookfin in his race beside his River Hound, and the wheel turned. Till midnight, he said."],
 		]]},
 	{"id": "a_nell", "title": "The Night Bram Came", "place": "Ashford", "kind": "side", "when": "nell_bram_night", "open": "!nell_bram_night",
 		"parts": [[
@@ -149,6 +153,8 @@ const PEOPLE := [
 		["", "Bram. Kept the Crooked Lantern twenty years, and you in it."],
 		["nell_bram_night", "Bram. Came down the Shardlands road with you in his coat, and paid for an inn in gold. He has never said where the gold came from."],
 		["pro_part=that_day,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "Bram. Not who you thought he was. Twenty years of lies, and every one of them kept you alive."],
+		# (17 December, the critic's Prologue 4: what was behind the provisions)
+		["bram_blanket", "Bram. Not who you thought he was. Twenty years of lies, and every one of them kept you alive. Kept a shelter under the Thornwood ready for twenty years, with a blanket in it for a cot."],
 	]},
 	{"id": "tam", "look": "farmer", "place": "Ashford", "met": "met_tam | ash_tam", "lines": [
 		["", "Tam Hayes. Ashford's miller. Couldn't read, and didn't want his wife to know."],
@@ -158,6 +164,8 @@ const PEOPLE := [
 		# Morrowen's hand, after it. It was "...Challenged the debt for you.
 		# A terrible card player, Krell said. She was wrong.")
 		["pro_part=cellar,tunnel | pro_tunnel_done | arrived_thornwood", "Tam Hayes. Miller of Ashford. A terrible card player, Krell said. She was wrong. Seventy crowns borrowed. Paid in full."],
+		# (17 December, the critic's Prologue 5: the copper from his stall)
+		["pro_part=cellar,tunnel & tam_copper | pro_tunnel_done & tam_copper | arrived_thornwood & tam_copper", "Tam Hayes. Miller of Ashford. A terrible card player, Krell said. She was wrong. Seventy crowns borrowed. Paid in full. You still owe him a copper."],
 	]},
 	{"id": "nell", "look": "elder", "place": "Ashford", "met": "met_nell | ash_nell", "lines": [
 		# (17 December, the critic's Prologue 32: "the first through the
@@ -180,9 +188,23 @@ const PEOPLE := [
 		["", "Hob. Grew his cabbages early this year, and Sparks came up with them."],
 		# (17 December, the critic's Prologue 32: "Skimmed nine Sparks across
 		# the river to you" is gone; v7 has no river and no gift)
+		# (17 December, the critic's Prologue 2: the basket at the hatch)
+		["hob_basket", "Hob. Found nine Sparks in his cabbages the morning after, and one of them came to you in a basket nobody left."],
 	]},
 	{"id": "ned", "look": "fiddler", "place": "Ashford", "met": "met_ned | met_seamus", "lines": [
 		["", "Ned. Plays a reel as old as the Age, and wonders how the last night of the last one went."],
+		# (17 December, the critic's Prologue 6)
+		["ned_verse", "Ned. Knows the last verse of a reel as old as the Age, and won't sing it on the night."],
+	]},
+	# (17 December, the critic's Prologue 11 and 2: Corin's mam)
+	{"id": "maudie", "look": "refugee", "place": "Ashford", "met": "met_maudie | held_stall | hob_basket", "lines": [
+		["", "Maudie. Corin's mam. Bakes the festival loaves, and knows her own by the crust."],
+		["hob_basket", "Maudie. Corin's mam. Nobody saw her at the hatch."],
+	]},
+	# (17 December, the critic's Prologue 7)
+	{"id": "hendry", "look": "merchant", "place": "Ashford", "met": "hendry_met", "lines": [
+		["", "Mr Hendry. Counted Ashford's roofs on Lantern Night: twenty-one."],
+		["hendry_gone", "Mr Hendry. Counted Ashford's roofs on Lantern Night: twenty-one. Wished you a happy one, and meant it."],
 	]},
 	{"id": "herald", "look": "herald", "place": "Ashford", "met": "pro_part=taproom,burning,cellar,that_day,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "lines": [
 		["", "My Herald. It says what the Covenant gives it to say, and nothing else."],

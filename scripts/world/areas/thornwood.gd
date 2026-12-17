@@ -381,6 +381,8 @@ const HOUND_TRACK := [Vector3(-4.6, 0, -7.4), Vector3(-2.2, 0, -6.1), Vector3(-0
 	Vector3(0.9, 0, -5.4), Vector3(1.6, 0, -4.4), Vector3(0.4, 0, -3.5), Vector3(1.3, 0, -1.8),
 	Vector3(2.2, 0, 0.6), Vector3(3.0, 0, 3.0)]
 static var hound_prints: Node3D   # (the tests')
+## How near the player walks to the prints before they can be pressed (m).
+const ROAD_REACH := 2.2
 
 static func _hound_sign(w: World, r: Vector3) -> void:
 	var v := village(w)
@@ -390,13 +392,32 @@ static func _hound_sign(w: World, r: Vector3) -> void:
 		q.y = v.height(q.x, q.z)
 		pts.append(q)
 	hound_prints = _paw_prints(w, pts)
-	# they come up the road; Bram, ahead, stops short of the prints
 	var stop := r + Vector3(-0.2, 0, -6.2)
-	Cine.walk(w, "player", r + Vector3(-0.9, 0, -7.5), 1.1)
-	await Cine.walk(w, "bram", stop, 1.1)
 	var pm: Vector3 = (pts[2] as Vector3).lerp(pts[3] as Vector3, 0.4)
+	# (17 December, the critic's Prologue 10: the Thornwood's one stretch of
+	# the player's own walking. Bram goes on ahead, past the prints; they
+	# glow faintly in the mud as the player comes up the road behind him, and
+	# it's the player who finds them and calls him back.)
+	var ahead := r + Vector3(0.6, 0, -2.6)
+	ahead.y = v.height(ahead.x, ahead.z)
+	Cine.walk(w, "bram", ahead, 0.9)
+	var mark := Node3D.new()
+	mark.name = "HoundPrintsMark"
+	w.add_child(mark)
+	mark.global_position = pm + Vector3(0, 0.12, 0)
+	w.get_tree().create_timer(0.05, false).timeout.connect(func() -> void:
+		if is_instance_valid(w) and w.hud != null:
+			w.hud.set_objective("Follow Bram up the road."))
+	await AshfordP1.use(w, mark, "", ROAD_REACH, Vector3.INF, 0.3)
+	mark.queue_free()
+	w.hud.set_objective("")
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	Cine.look(w, "player", pm)
+	await Cine.say(w, "player", "Bram.", 1.0)
+	# he comes back to them, and kneels
+	await Cine.walk(w, "bram", stop, 1.2)
 	Cine.look(w, "bram", pm)
-	await Cine.say(w, "bram", "Hold up.", 1.2)
 	var bf = Cine.fig(w, "bram")
 	if bf is Figure3D:
 		(bf as Figure3D).kneel(0.9, 0.7)

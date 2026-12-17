@@ -24,6 +24,9 @@ const PEOPLE := {
 	"nell": {"name": "Nell Hayes", "role": "Ashford's oldest memory.", "look": "elder"},
 	"ned": {"name": "Ned", "role": "Fiddler. Knows one reel, three ways.", "look": "fiddler"},
 	"hob": {"name": "Hob", "role": "Farmer. Grows suspiciously early cabbages.", "look": "hob"},
+	# (17 December, the critic's Prologue 7 and 11)
+	"maudie": {"name": "Maudie", "role": "Corin's mam. Bakes the festival loaves.", "look": "refugee"},
+	"hendry": {"name": "Mr Hendry", "role": "The House's clerk for the valley. Counted Ashford's roofs.", "look": "merchant"},
 	"hale": {"name": "Warden Hale", "role": "Keeps Solhaven's Golden Gate.", "look": "guard"},
 	"wren": {"name": "Wren", "role": "A thief who goes where the money is.", "look": "wren"},
 	"refugees": {"name": "The refugees", "role": "Families from the burned villages, at Solhaven's gate.", "look": "farmer"},

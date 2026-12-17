@@ -410,7 +410,10 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   "We can't stay here." is said when the dawn questions run out) and 32 (the
   Ledger's "The Night Bram Came" and Bram's People line wait for Nell's memory
   to be heard; Hob's river line and Nell's "first through the door" are gone).
-  Waiting: 1 to 24, 26 to 31, 33 (the four freezes, on Gary's Mac) and 34; and
-  its questions: may Ned's verse (6) exist; is Mr Hendry (7) gone by sundown.
+  Gary's "Add all the critics suggestions" (13:15) built the rest the same
+  afternoon, his two questions taken as yes: Ned's verse exists, and Mr Hendry
+  is over the pass by dark. 11 is built with Maudie not knowing why Corin is
+  going (the afternoon review's question 1, still Gary's to answer). 33 is
+  waiting on Gary's Mac (the four stalls).
 - What Nell's twenty-year secret is (Gary: "a secret"), and where it's paid.
 - Ned has no fiddle-playing animation: in the evening he stands by the reel.

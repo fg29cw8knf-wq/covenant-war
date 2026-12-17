@@ -343,7 +343,9 @@ static func awakening(w: World) -> void:
 	# side by side on the bed's edge, from in front, a slow drift
 	var front := two + Vector3(0, 0, 1.0)
 	Cine.drift(w, front + Vector3(0.2, 1.05, 0.95), front + Vector3(-0.1, 1.08, 0.75), two + Vector3(0, 0.95, 0), two + Vector3(0, 0.98, 0), 9.0, 40.0)
-	await Cine.say(w, "bram", "But the dreams started again. Visions from an old master I haven't heard from in a very long time. I was going to train you slowly, but that card falling forced my hand.")
+	# (17 December, the critic's Prologue 23, Gary's "add all": said plainly,
+	# and the master tied to the night of the finding, unnamed)
+	await Cine.say(w, "bram", "Then the dreams came back. A master I'd not heard from since the night I found you. I meant to teach you slowly. That card didn't wait.")
 	# the Artifact
 	# (3 December, the critic's 20: a choice with one answer isn't one; it's
 	# the hero's own line now)
@@ -424,7 +426,9 @@ static func awakening(w: World) -> void:
 	# the two of them at the little window, the grey light on their faces
 	var wm := (bram_win + me_win) * 0.5 + Vector3(0, 1.5, 0)
 	Cine.drift(w, wm + Vector3(1.25, 0.0, 0.35), wm + Vector3(1.05, 0.02, 0.25), wm + Vector3(-0.4, 0.0, 0.0), wm + Vector3(-0.5, 0.0, 0.0), 6.0, 38.0)
-	await Cine.say(w, "", "[i]Villagers, outside:[/i] \"Look at the mist! A Herald! A Herald is approaching!\"")
+	# (17 December, the critic's Prologue 22: nobody in Ashford has seen a
+	# Herald, so the voice outside doesn't name it; Bram does, at the window)
+	await Cine.say(w, "hob", "Bram! Bram, get out here. There's something stood in the mist.")
 	# he turns to them, and once he has, his hand comes up onto their near
 	# shoulder (8 November, Gary: "After it mentions about the Herald, Bram's
 	# arm distorts": the shoulder was picked before either had turned, the
@@ -940,6 +944,10 @@ static func that_day(w: World) -> void:
 	await Cine.wait(w, 1.2)
 	await _pack_satchel(w, sat, things)
 	await Cine.say(w, "", "[i]The white card last, wrapped in a handkerchief, buttoned into the inside pocket.[/i]")
+	# (17 December, the critic's Prologue 5: a fifth thing on the bench, the
+	# copper from Tam's stall)
+	if Game.flag("tam_copper"):
+		await _copper_found(w, v, sat)
 	if pf is Figure3D:
 		(pf as Figure3D).release(0.5)
 	# he turns on his knees from the timber for it, MARKS_TURN to his right,
@@ -1023,6 +1031,11 @@ static func that_day(w: World) -> void:
 		await Cine.say(w, "bram", "Ironvault wants roofs and a card. It doesn't want a village full of corpses: corpses don't pay interest.")
 		await Cine.wait(w, 0.6)
 		await Cine.say(w, "bram", "They'll be frightened. They'll be all right.")
+	# (17 December, the critic's Prologue 2: a knock at the street hatch, and
+	# a basket nobody left)
+	if whittle != null and whittle.is_valid():
+		whittle.kill()
+	await _basket(w, v, sat, bf, wall)
 	await Cine.fade(w, 1.0, 1.0)
 	if whittle != null and whittle.is_valid():
 		whittle.kill()
@@ -3001,7 +3014,8 @@ static func _krell_arrives(w: World, hunters: Array, KRELL_AT: Vector3, stand: V
 	_sfx(w, "hit_light", 0.9)
 	var tam_cam := stand + (KRELL_AT - stand).normalized().cross(Vector3.UP) * -1.6 + Vector3(0, 1.55, 0) + (KRELL_AT - stand).normalized() * 1.3
 	Cine.shot(w, tam_cam, Cine.head(w, "tam"), 30.0)
-	await Cine.say(w, "tam", "The note says midnight. Take the mill, Huntmaster. It's yours. But you leave the people out of this.")
+	# (17 December, the critic's Prologue 27: the letter's midnight, last night)
+	await Cine.say(w, "tam", "It fell due at midnight. Take the mill, Huntmaster. It's yours. But you leave the people out of this.")
 	await Cine.say(w, "tam", "The one you're looking for, the Unsworn, they fled over the northern ridge hours ago.")
 	# she looks down at the note, then at Tam, and leans forward with a cold,
 	# almost sympathetic smile, her eyes on where he's planted his boots
@@ -4735,3 +4749,122 @@ static func _nell_crying(w: World) -> Node:
 	w.add_child(p)
 	p.play()
 	return p
+
+
+
+# ===================== the critic's Prologue review, 17 December (That Day) ===
+
+## The critic's Prologue 5: Tam's copper, from the stall, on the bench by the
+## satchel: a press, and the thought (Ashford.COPPER_FOUND). It goes in his
+## pocket; at dusk Tam dies; Morrowen's Ledger notices it.
+static func _copper_found(w: World, v: AshfordVillage, sat: Node3D) -> void:
+	var coin := AshfordDay.copper_coin(v)
+	sat.add_child(coin)
+	coin.position = COPPER_AT
+	await AshfordP1.use(w, coin, "take_copper", 0.0, Vector3.INF, 0.2)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	var pf = w.player_doll
+	if pf is Figure3D:
+		(pf as Figure3D).reach(null, coin, 0.35)
+	await Cine.wait(w, 0.45)
+	if pf is Figure3D:
+		(pf as Figure3D).let_go(0.3)
+	if is_instance_valid(coin):
+		coin.queue_free()
+	await Cine.say(w, "player", String(w.area.COPPER_FOUND.say))
+
+
+## Where the copper lies (the satchel's frame: in front of it, towards the player).
+const COPPER_AT := Vector3(-0.1, 0.006, 0.12)
+## The basket on the bench (the satchel's frame: where the bread was laid out).
+const BASKET_AT := Vector3(-0.42, 0.0, 0.04)
+
+
+## The critic's Prologue 2: the green stepped back from him at dawn; here,
+## before Corin's "We all swore to keep you hidden", the village is seen
+## keeping him. A knock at the street hatch; Bram goes still, goes up, and
+## comes back down with a basket: a loaf in a cloth (Maudie's, by the crust)
+## and a card with dirt still on it (one of Hob's nine, the Burrowmole). Two
+## presses; "Nobody saw anybody. Understand?"; the card into the collection.
+static func _basket(w: World, v: AshfordVillage, sat: Node3D, bf, wall: Vector3) -> void:
+	# the knock
+	Sfx.prop("door_latch", -6.0, 0.7)
+	await Cine.wait(w, 0.25)
+	Sfx.prop("door_latch", -6.0, 0.65)
+	if bf is Figure3D:
+		(bf as Figure3D).eyes_on(Cine.head(w, "bram") + Vector3(1.5, 1.2, 0))
+	await Cine.wait(w, 1.0)
+	# he goes up, and comes back down with it
+	await Cine.fade(w, 1.0, 0.5)
+	if bf is Figure3D:
+		(bf as Figure3D).eyes_on(null)
+	var basket := _basket_prop(v)
+	sat.add_child(basket)
+	basket.position = BASKET_AT
+	sat.visible = true
+	var sp := sat.global_position
+	Cine.shot(w, sp + PACK_CAM, sp + PACK_LOOK + Vector3(-0.2, 0, 0), PACK_LENS)
+	await Cine.fade(w, 0.0, 0.5)
+	var lines: Array = w.area.BASKET
+	var loaf: Node3D = basket.get_node("Loaf")
+	var card: Node3D = basket.get_node("Card")
+	await AshfordP1.use(w, loaf, "take_loaf", 0.0, Vector3.INF, 0.22)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	await Cine.say(w, "player", String((lines[0] as Dictionary).say))
+	await AshfordP1.use(w, card, "take_card", 0.0, Vector3.INF, 0.18)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	await Cine.say(w, "player", String((lines[1] as Dictionary).say))
+	# the loaf into the satchel, the card with his own
+	var tw := w.create_tween().set_parallel(true)
+	tw.tween_property(loaf, "position", Vector3(0.42, 0.12, -0.04), 0.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(card, "scale", Vector3.ONE * 0.01, 0.5)
+	await tw.finished
+	Cine.shot(w, wall + TALK_CAM, wall + TALK_LOOK, TALK_LENS)
+	await Cine.say(w, "bram", String((lines[2] as Dictionary).say))
+	Prologue._give(["burrowmole"])
+	Game.set_flag("hob_basket")
+	await Cine.say(w, "", String((lines[3] as Dictionary).say))
+	if is_instance_valid(basket):
+		basket.queue_free()
+
+
+## A small wicker basket with a cloth, a round loaf and a card on top.
+static func _basket_prop(v: AshfordVillage) -> Node3D:
+	var b := Node3D.new()
+	b.name = "Basket"
+	var wick := StandardMaterial3D.new()
+	wick.albedo_color = Color(0.55, 0.4, 0.22)
+	wick.roughness = 0.95
+	v.cyl(b, 0.15, 0.12, 0.12, Vector3(0, 0.06, 0), wick, 14)
+	# the handle, an arch over it
+	var handle := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.125
+	tm.outer_radius = 0.14
+	handle.mesh = tm
+	handle.material_override = wick
+	handle.rotation = Vector3(PI * 0.5, 0, 0)
+	handle.position = Vector3(0, 0.12, 0)
+	b.add_child(handle)
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color(0.86, 0.82, 0.72)
+	cloth.roughness = 0.9
+	v.box(b, Vector3(0.24, 0.01, 0.24), Vector3(0, 0.125, 0), cloth, Vector3(0, 0.3, 0))
+	var loaf := Node3D.new()
+	loaf.name = "Loaf"
+	b.add_child(loaf)
+	loaf.position = Vector3(-0.03, 0.13, 0.0)
+	_loaf(loaf)
+	var card := Node3D.new()
+	card.name = "Card"
+	b.add_child(card)
+	card.position = Vector3(0.08, 0.135, 0.05)
+	card.rotation = Vector3(-0.15, 0.5, 0)
+	var dirt := StandardMaterial3D.new()
+	dirt.albedo_color = Color(0.42, 0.33, 0.24)
+	dirt.roughness = 1.0
+	v.box(card, Vector3(0.063, 0.003, 0.088), Vector3.ZERO, dirt)
+	return b

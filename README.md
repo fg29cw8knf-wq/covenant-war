@@ -18,6 +18,68 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "Add all the critics suggestions" (17 December, 13:15): the whole Prologue's review built
+
+All 34 of `docs/critic/reviews/2026-12-17-prologue.md` (25 and 32 were fixed
+as glitches before). Gary's "add all" took the critic's two questions as yes:
+Ned's verse may exist, and Mr Hendry is over the pass by dark. Maudie (11)
+doesn't know why Corin is going, which keeps "She thinks I want to go." true;
+the afternoon review's question 1 is still Gary's.
+
+**Things added** (the words in `ashford.gd`'s block "the critic's Prologue
+review, 17 December", where the voice sheet finds them):
+
+- **1 Tam's wheel** (`AshfordDay.tam_wheel*`): "Can I help with it?" follows
+  the wheel question; his River Hound (Gary's model) into the race, the wheel
+  sticks, (Call Brookfin into the race.), and the midnight meter (`CartHeave`
+  now takes its words: PUSH / LET GO). The wheel runs faster for the rest of
+  the day (`MillTurn.k`, `MillSet.WHEEL_HELPED`); she sits on his boot; Tam's
+  game's Hound line becomes "There she is. She knows you now."
+- **2 The basket** (`AshfordNight._basket`, That Day, after the question): a
+  knock, a loaf and Hob's Burrowmole (to the collection, `hob_basket`).
+- **3 Overheard Ashford** (`AshfordDay.overhearing`, `Ashford.OVERHEARD`): eleven
+  exchanges in the passing box, each once, 20 s apart, by whoever stands
+  nearest (the children, the dancers, Maudie, Hob). Text only.
+- **4 The cot blanket** (`ThornwoodShelter._cot_blanket`), at the shelves' foot.
+- **5 Tam's copper** (`AshfordDay._stall_copper`, `AshfordNight._copper_found`):
+  pocketed at the stall, found That Day; the Ledger's Tam ends "You still owe
+  him a copper."
+- **6 Ned's verse** (his evening hub) and Bram's fifth question at his stool
+  (`Ashford._bram_hub`).
+- **7 Mr Hendry** (`AshfordDay._hendry*`): on a kitchen chair outside the
+  cottage north-east of the inn in the afternoon ("merchant" stands in for
+  him), and passing as the third lantern's lit (`hendry_goes`). Standing and
+  the Ledger know him.
+- **8 Nell's warning**: once Corin's wall is done she sits the dance out on her
+  bench, Tam by her (`AshfordDay._dancing`).
+- **9 Bram's second riddle** "She Pays Her Way" (`Ashford.BRAM_RIDDLE2`, and on
+  the title screen, `DuelPuzzles`): the critic's board needed the moth's Channel
+  to pay for a blow, but Channel only gives back what she cost; so a Riptide
+  Snare face down takes back the first Totem called, the moth is the bait (her
+  Essence back), and the Emberwisp beside the Salamander wins it.
+  `tests/puzzles_test.gd` plays its answer and a wrong try.
+- **10 The Thornwood road**: the player walks up behind Bram and finds the
+  prints (`Thornwood._hound_sign`, `ROAD_REACH`); "Bram."
+- **11 Maudie at her door** (a thing to use, the afternoon).
+- **12 Hob of Tilly's moth**: a new remark key, "my_calls:<card id>".
+
+**Lines and code**: 13 to 17, 19, 21 to 24, 27, 29, 30 and 34 reworded; 18
+Tilly's first line said, not chosen; 20 Echo off in Ashford's four free games
+(spec "no_echo", `DuelGame.echoes`); 26 Tam's look at dawn; 28 the Thornwood
+table reordered; 31 the hero's hand to his coat and the card's light through
+it. 33 (four stalls on this machine) is for Gary's Mac.
+
+**Voices**: 49 lines to record, 17-29 to 17-77, in
+`docs/script/vo_new_2026-12-17.md` and on the Still to Make doc; the voice
+sheet is 714 lines.
+
+**Checked**: the bot from the opening to the ridge, 14 parts with the four
+friendly games' win rates (`/tmp/playtest/h16`): every part passed; Tam 82%,
+Nell 84%, Hob 83%, the rematch 81% (Echo off). The day test now plays the
+wheel, Mr Hendry, Maudie, the second riddle, Ned's verse and Nell's warning;
+the night test the basket; the Thornwood test walks to the prints.
+`puzzles_test` and `ladder_test` pass.
+
 ## The critic's review of the whole Prologue (17 December, 12:24)
 
 Gary asked for a review from the start of the game to the end of the Prologue,

@@ -198,6 +198,11 @@ func _run() -> void:
 	_expect("bram_riddle" in duels, "the riddle on the barrel didn't start its duel")
 	await _thing("names", "name_cut", "the names on the stake")
 	await _thing("cellar", "cellar_marks", "the barrel in the cellar", [Vector3(0.9, 0, 4.2), Vector3(-6.4, 0, 8.6)])
+	# (17 December, the critic's Prologue 11 and 7: Maudie at her door, and Mr
+	# Hendry counting roofs on his chair)
+	await _thing("hendry", "hendry_met", "Mr Hendry's count", [Vector3(-6.4, 0, 8.6)])
+	await _thing("maudie", "maudie_door", "Maudie at the bakery door", [Vector3(-6.4, 0, 8.6)])
+	_expect(Standing.value("hendry") > 0, "Mr Hendry won't remember the count")
 	_expect(_heard("quill_write"), "the name was cut without a sound")
 	_expect(_heard("box_latch") and _heard("box_open"), "the card box's lid came up without a sound")
 	_expect(Game.flag("first_deck"), "no first deck")
@@ -214,6 +219,7 @@ func _run() -> void:
 	_goal = Callable()
 	await _shot("back_from_mill")
 	_expect(Game.flag("tam_letter_seen"), "Tam's letter wasn't read")
+	_expect(Game.flag("tam_wheel"), "Tam's wheel wasn't turned (the critic's Prologue 1)")
 	_expect("tam_friendly" in duels, "no friendly game with Tam")
 	# ---- Tilly by the well
 	await _talk_to("tilly")
@@ -242,6 +248,13 @@ func _run() -> void:
 	await _talk_to("tam")
 	await _until(func() -> bool: return Game.flag("tam_dances") and not world.busy, 300.0, "Tam's bread and the dance")
 	await _shot("tam_dances")
+	_expect(Game.flag("tam_copper"), "no copper from the stall (the critic's Prologue 5)")
+	# (17 December, the critic's Prologue 9 and 6: Bram's second riddle, and
+	# Ned's last verse)
+	await _thing("riddle2", "bram_riddle2", "Bram's second riddle")
+	_expect("bram_riddle2" in duels, "the second riddle didn't start its duel")
+	await _talk_to("ned")
+	await _until(func() -> bool: return Game.flag("ned_verse") and not world.busy, 120.0, "Ned's last verse")
 	# ---- Corin on the mill-race wall
 	await _to_mill()
 	await _go(func() -> Vector3: return Cine.body(world, "corin").global_position, "the mill at night")
@@ -249,6 +262,9 @@ func _run() -> void:
 	_goal = Callable()
 	_expect(Game.flag("corin_button"), "no button from Corin")
 	_expect(Items.story_items().has("corin_button"), "Corin's button isn't in Items")
+	# (17 December, the critic's Prologue 8: Nell, sat out on her bench)
+	await _talk_to("nell")
+	await _until(func() -> bool: return Game.flag("nell_warned") and not world.busy, 120.0, "Nell's \"Stay near Bram tonight.\"")
 	# ---- Bram by the Lantern: midnight
 	await _talk_to("bram")
 	await _until(func() -> bool: return Game.flag("ash_lantern_duel"), 300.0, "Bram's \"It's nearly midnight.\"")
@@ -291,6 +307,9 @@ func _thing(id: String, flag: String, what: String, via: Array = []) -> void:
 		else:
 			world._move_target = u._where()
 		return false, 120.0, what + " reached and used")
+	var left = held.get_ref()
+	if left != null and not left._done:
+		print("  [thing] %s not reached: the player at %s, it at %s, stand %s" % [id, world.player.global_position, left.target.global_position, left._where()])
 	await _until(func() -> bool: return Game.flag(flag) and not world.busy, 200.0, what)
 
 
@@ -505,6 +524,8 @@ func _duel(spec: Dictionary) -> bool:
 	# (World hands the handler the full spec: its rival's name says which duel)
 	var rival := String((full.get("names", ["", ""]) as Array)[1])
 	var id: String = {"Corin": "corin_lantern", "Tam": "tam_friendly", "Nell Hayes": "nell_friendly", "Bram's Riddle": "bram_riddle"}.get(rival, rival)
+	if String(spec.get("id", "")) == "bram_riddle2" or String(full.get("riddle", "")) == "she_pays_her_way":
+		id = "bram_riddle2"
 	duels.append(id)
 	print("  [duel] %s: practice %s, life %s, decks %s / %s" % [id, full.get("practice", false), full.get("life", 0), full.decks[0].size(), full.decks[1].size()])
 	_expect(full.get("practice", false), "%s gives experience (v7: none until Dask)" % id)
@@ -589,6 +610,16 @@ func _process(delta: float) -> void:
 				if c is DeckReveal and not c.has_meta("seen"):
 					c.set_meta("seen", true)
 					_reveal(c)
+	# (17 December: the meter at Tam's wheel, as the night's cart: push,
+	# push, then let go in the gold)
+	for q in Cine.overlay(world).find_children("*", "CartHeave", true, false):
+		var qh := q as CartHeave
+		if qh.phase == "heave" and _frame % 2 == 0:
+			qh.heave()
+		elif qh.phase == "pull":
+			var g := qh.gold()
+			if qh.marker > g.x + 0.02 and qh.marker < g.y - 0.02:
+				qh.pull()
 	# (mischief) pushing the keys the way it's walking at something
 	_press_steer()
 	# walking somewhere: a tap on the ground there now and then

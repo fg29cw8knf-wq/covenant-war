@@ -170,6 +170,14 @@ func _ready() -> void:
 func _use_later(u) -> void:
 	for i in 8:
 		await get_tree().process_frame
+	# (17 December: a thing the player walks up to first, the Thornwood's
+	# hound prints: walked there, as a tap on it would)
+	if is_instance_valid(u) and u.reach > 0.0:
+		for i in 600:
+			if not is_instance_valid(u) or u._done or u.near():
+				break
+			world._move_target = u._where()
+			await get_tree().process_frame
 	if is_instance_valid(u) and not u._done:
 		# E does it (headless, the card may sit off the screen for a tap)
 		var down := InputEventAction.new()

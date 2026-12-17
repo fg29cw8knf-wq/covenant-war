@@ -857,6 +857,7 @@ func _start() -> void:
 	game.friendly = bool(spec.get("friendly", false))
 	game.gentle_deck = bool(spec.get("gentle_deck", false))
 	game.veils = not bool(spec.get("no_veils", false))
+	game.echoes = not bool(spec.get("no_echo", false))
 	game.gifts_from(spec, me, bool(Game.flag("named_unsworn")) or Game.area != "ashford")
 	# the Circle's own rule (Phase D); a story duel's own rule stands in its place
 	game.arena = "" if (spec.has("rule") or not game.story_rules.is_empty()) else _arena_name
@@ -4115,6 +4116,9 @@ func fx_call(t: DuelTotem) -> void:
 		tutor.lesson("loyal", "Loyal. When one of its own falls, it comes out of the hand by itself, free, and takes the empty place. Hounds are like that.", "Echoes", "")
 	if t.owner == me:
 		_coach("essence")
+		# (17 December, the critic's Prologue 12: a remark keyed to one of the
+		# player's cards called, "my_calls:<card id>": Hob of Tilly's moth)
+		story_bark("my_calls:" + t.id())
 	var hidden: bool = t.face_down and t.owner != me   # a veiled call keeps its secret (Phase C)
 	if not hidden and not _filmed() and SummonVideo.pick(t.id()) != "":
 		await SummonVideo.play(overlay, t.id())

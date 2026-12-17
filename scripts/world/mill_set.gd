@@ -31,6 +31,7 @@ const WHEEL_MODEL := "res://assets/models/ashford/waterwheel.glb"
 const WHEEL_R := 1.9
 const WHEEL_W := 0.9
 const WHEEL_SPEED := 0.55      # radians a second: a slow, heavy turn (the river's gone sour)
+const WHEEL_HELPED := 1.9      # its share once the player's helped Tam get it going (a mill that's paying)
 ## The wheel's axle, above the set's floor: the lower third of the wheel is
 ## under the race's water, in its pit.
 const WHEEL_Y := WHEEL_R - 0.55
@@ -280,7 +281,12 @@ static func build(v: AshfordVillage) -> Dictionary:
 	var spin := MillTurn.new()
 	spin.wheel = wheel
 	spin.water = wm
+	# (17 December, the critic's Prologue 1: once the player's helped Tam get
+	# it going, the wheel runs on faster for the rest of the day)
+	if Game.flag("tam_wheel"):
+		spin.k = WHEEL_HELPED
 	root.add_child(spin)
+	out["spin"] = spin
 	return out
 
 
@@ -346,11 +352,13 @@ class MillTurn:
 	extends Node
 	var wheel: Node3D
 	var water: StandardMaterial3D
+	## How fast, as a share of WHEEL_SPEED (Tam's wheel sets it: 0 stuck).
+	var k := 1.0
 	var _t := 0.0
 
 	func _process(delta: float) -> void:
 		_t += delta
 		if is_instance_valid(wheel):
-			wheel.rotation.x = fposmod(wheel.rotation.x - WHEEL_SPEED * delta, TAU)
+			wheel.rotation.x = fposmod(wheel.rotation.x - WHEEL_SPEED * k * delta, TAU)
 		if water != null:
 			water.uv1_offset = Vector3(0.0, -_t * 0.35, 0.0)

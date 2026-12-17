@@ -58,6 +58,10 @@ const LINES := {
 		"answer": [["call", "brookfin", 1], ["attack", 0, 2, "none"]],
 		"wrong": [["attack", 0, 0, 0]],
 	},
+	"she_pays_her_way": {
+		"answer": [["call", "lantern_moth", 0], ["call", "emberwisp", 2], ["attack", 1, 0, "life"]],
+		"wrong": [["call", "emberwisp", 2], ["attack", 1, 0, "life"]],
+	},
 	"whose_ground": {
 		"answer": [["rite", "firebrand", "foe:0"], ["attack", 0, 1, 0]],
 		"wrong": [["rite", "firebrand", "foe:0"], ["attack", 0, 0, 0]],

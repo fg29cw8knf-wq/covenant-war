@@ -28,6 +28,10 @@ const HOW := {
 }
 
 var device := "phone"
+## Its words, for another heave than the cart's (17 December, the critic's
+## Prologue 1: Tam's wheel): "title", "heave" and "pull" (the buttons), and
+## "how" (the two lines for each device, as HOW).
+var words := {}
 var lift := 0.0
 var phase := "heave"
 var marker := 0.0
@@ -45,10 +49,11 @@ var _heave: Button
 var _pull: Button
 
 
-static func open(parent: Control, dev: String, lift_cb := Callable()) -> CartHeave:
+static func open(parent: Control, dev: String, lift_cb := Callable(), p_words := {}) -> CartHeave:
 	var q := CartHeave.new()
 	q.device = dev
 	q.on_lift = lift_cb
+	q.words = p_words
 	parent.add_child(q)
 	return q
 
@@ -71,10 +76,10 @@ func _ready() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 18)
 	panel.add_child(v)
-	var title := UITheme.label("Heave the cart off Corin.", 34, UITheme.GOLD, "display_bold")
+	var title := UITheme.label(String(words.get("title", "Heave the cart off Corin.")), 34, UITheme.GOLD, "display_bold")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
-	_how = UITheme.label(String(HOW.get(device, HOW.phone)[0]), 26)
+	_how = UITheme.label(_how_line(0), 26)
 	_how.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_how)
 	# the meter: how far the cart's up
@@ -104,10 +109,10 @@ func _ready() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 40)
 	v.add_child(row)
-	_heave = UITheme.button("HEAVE", true, 300)
+	_heave = UITheme.button(String(words.get("heave", "HEAVE")), true, 300)
 	_heave.pressed.connect(heave)
 	row.add_child(_heave)
-	_pull = UITheme.button("PULL", false, 300)
+	_pull = UITheme.button(String(words.get("pull", "PULL")), false, 300)
 	_pull.pressed.connect(pull)
 	_pull.disabled = true
 	row.add_child(_pull)
@@ -122,7 +127,7 @@ func heave() -> void:
 	if lift >= 1.0 and phase == "heave":
 		phase = "pull"
 		_pull.disabled = false
-		_how.text = String(HOW.get(device, HOW.phone)[1])
+		_how.text = _how_line(1)
 		create_tween().tween_property(_sweep, "modulate:a", 1.0, 0.2)
 
 
@@ -145,8 +150,14 @@ func pull() -> void:
 	lift = maxf(0.0, lift - 0.28)
 	phase = "heave"
 	_pull.disabled = true
-	_how.text = String(HOW.get(device, HOW.phone)[0])
+	_how.text = _how_line(0)
 	create_tween().tween_property(_sweep, "modulate:a", 0.25, 0.2)
+
+
+## What to do now (0 heave, 1 pull), in words for this device.
+func _how_line(i: int) -> String:
+	var how: Dictionary = words.get("how", HOW)
+	return String((how.get(device, how.get("phone", HOW.phone)) as Array)[i])
 
 
 ## The gold, a little wider the longer it's taking.

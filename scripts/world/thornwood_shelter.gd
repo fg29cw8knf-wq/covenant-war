@@ -421,6 +421,10 @@ static func night(w: World) -> void:
 		glint.queue_free()
 	if bf is Figure3D:
 		(bf as Figure3D).release(0.4)
+	# (17 December, the critic's Prologue 4: behind the provisions, a cot
+	# blanket folded small and a child's tin cup. Bram is at the pot and
+	# doesn't turn round.)
+	await _cot_blanket(w, v, r)
 	Cine.look(w, "player", Cine.body(w, "bram").global_position)
 	Cine.two_shot(w, "player", "bram", 2.6, 1.3, 1.0, 36.0)
 	await Cine.say(w, "player", "You can do that? You never used magic at the inn.")
@@ -437,8 +441,9 @@ static func night(w: World) -> void:
 	await Cine.wait(w, 0.8)
 	Cine.shot(w, tm + Vector3(0.5, 0.65, -1.4), (r.player_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
 	await Cine.say(w, "player", "Bram... what happened to Tam?")
-	await Cine.say(w, "player", "And a tunnel, and this place, all ready and waiting. What else haven't you told me?")
-	# he lowers his food and lets the questions hang in the dark
+	# he lowers his food and lets the question hang in the dark
+	# (17 December, the critic's Prologue 28: the grief is answered before
+	# the anger is asked, so the anger comes out of it; every line kept)
 	Cine.shot(w, tm + Vector3(-0.4, 0.65, 1.4), (r.bram_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
 	await Cine.wait(w, 1.4)
 	await Cine.say(w, "bram", "I don't know what happened to Tam after we went below. I won't pretend otherwise.")
@@ -447,8 +452,19 @@ static func night(w: World) -> void:
 	# to know how Tam died)
 	await Cine.wait(w, 0.9)
 	await Cine.say(w, "bram", "Tam ground my flour from the day I opened the inn. Never once weighed it in his own favour.")
+	# a long beat; the hero looks round the shelter, at the shelves
+	await Cine.wait(w, 1.2)
+	# (sat: the head turns, not the body: eyes_on)
+	var sat_f = Cine.fig(w, "player")
+	if sat_f is Figure3D:
+		(sat_f as Figure3D).eyes_on((r.shelf as Vector3) + Vector3(0, 1.0, 0))
+	Cine.shot(w, tm + Vector3(0.5, 0.65, -1.4), (r.player_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
 	await Cine.wait(w, 1.0)
-	await Cine.say(w, "bram", "And yes, I prepared a way out. I hoped it would never be needed.")
+	if sat_f is Figure3D:
+		(sat_f as Figure3D).eyes_on(null)
+	await Cine.say(w, "player", "And a tunnel. And this place, stocked and waiting. What else haven't you told me?")
+	Cine.shot(w, tm + Vector3(-0.4, 0.65, 1.4), (r.bram_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
+	await Cine.say(w, "bram", "Aye. I prepared a way out. I hoped it would never be needed.")
 	await Cine.say(w, "bram", "As for the rest... you deserve answers, Sprout. You do. But answers won't stop Krell's hounds when they find our trail.")
 	# what the player says (v7: their own feeling, remembered)
 	# (28 November, Gary's "4 do that": the hero was in the tunnel when Tam
@@ -478,8 +494,9 @@ static func night(w: World) -> void:
 	Cine.shot(w, tm + Vector3(0.5, 0.65, -1.4), (r.player_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
 	await Cine.say(w, "player", "Then tell me what I need to know. Just that much.")
 	Cine.shot(w, tm + Vector3(-0.4, 0.65, 1.4), (r.bram_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
-	await Cine.say(w, "bram", "The Herald named you before the whole valley. That makes you a target, and the white card is the reason Ironvault came.")
-	await Cine.say(w, "bram", "It's part of the Last Seal, not an ordinary duelling card. Keep it hidden. Don't try to play it, don't show it to anyone, and don't let anyone take it.")
+	# (17 December, the critic's Prologue 29: no recap of what he watched;
+	# "just that much" is this much)
+	await Cine.say(w, "bram", "That card's no duelling card. Keep it hidden. Don't play it, don't show it, and don't let anyone take it.")
 	await Cine.say(w, "bram", "The rest of what I know has waited twenty years. It can wait one more night.")
 	# four worn deck-boxes out of his coat, onto the table
 	var ids: Array = DuelCards.DECKS.keys()
@@ -487,8 +504,9 @@ static func night(w: World) -> void:
 	# (2 December: his face and the boxes together while he talks; the boxes'
 	# own shot had his head out of the top for all three lines)
 	_boxes_and_bram(w, r.table, 0.8)
-	await Cine.say(w, "bram", "I wasn't always an innkeeper. There was a time I travelled the kingdoms and lived by my deck. I'm not proud of everything I did.")
-	await Cine.say(w, "bram", "The one I lent you for the Lantern Duel was only a start. Now you need a hand you can trust when I'm not there to tell you what to do.")
+	# (17 December, the critic's Prologue 30: his way, and he gave it)
+	await Cine.say(w, "bram", "I lived by a deck once, up and down the kingdoms. I'm not proud of all of it.")
+	await Cine.say(w, "bram", "The one I gave you on the green was only a start. Now you need a hand you can trust when I'm not there to tell you what to do.")
 	await Cine.say(w, "bram", "Choose one. I'll teach you what matters.")
 	w.hud.set_objective("Choose your starting class deck: Scrivener, Mercenary, Ferryman or Mummer.")
 	var deck := await _choose(w, boxes, ids, r.table)
@@ -496,16 +514,77 @@ static func night(w: World) -> void:
 	A.call("_take_deck", deck)
 	Game.set_flag("starter_class", String(CLASS_NAMES.get(deck, "")))
 	await A.call("_deck_tour", w)
-	# he sees the player glance at the white card inside their coat
+	# he sees the player's hand go to the white card inside their coat
+	# (17 December, the critic's Prologue 31: seen now, the hand to the coat
+	# and the card's cold light through the cloth, before "Not that one.")
+	var coat := await _hand_to_coat(w, r)
 	Cine.shot(w, tm + Vector3(-0.4, 0.65, 1.4), (r.bram_seat as Vector3) + Vector3(0, 1.05, 0), 36.0)
-	await Cine.wait(w, 0.6)
-	await Cine.say(w, "bram", "Not that one. These walls carry old Wards, enough to keep a practice hand from signalling beyond the hill.")
-	await Cine.say(w, "bram", "My warning on the green still stands: don't reveal your power to anyone hunting us. We practise with ordinary cards tonight.")
+	await Cine.wait(w, 0.5)
+	await Cine.say(w, "bram", "Not that one. These walls will hide a practice hand. They'll not hide that.")
+	_hand_from_coat(w, coat)
+	await Cine.say(w, "bram", "Ordinary cards tonight.")
 	w.hud.set_objective("Begin Bram's sheltered practice duel.")
 	await Cine.say(w, "bram", "Corin taught you to swing. Tonight you learn to wait. Essence you keep back on your turn is still there on theirs, to answer with.")
 	w.hud.set_objective("")
 	await lesson(w, r, boxes)
 	await after_lesson(w, r)
+
+
+## The hero's right hand goes to the inside of his coat, where the white card
+## is, and its cold light shows through the cloth (the critic's Prologue 31):
+## a shot on him from Bram's side. Gives back what _hand_from_coat undoes.
+static func _hand_to_coat(w: World, r: Dictionary) -> Array:
+	var pf = Cine.fig(w, "player")
+	if not (pf is Figure3D):
+		return []
+	var f := pf as Figure3D
+	var chest := f.bone_pos("Spine2")
+	var fwd := f.facing()
+	var left := Vector3.UP.cross(fwd).normalized()
+	var at := chest + fwd * COAT_OUT + left * COAT_SIDE + Vector3(0, COAT_DOWN, 0)
+	var hand := Node3D.new()
+	hand.name = "CoatHand"
+	w.add_child(hand)
+	hand.global_position = at
+	var light := OmniLight3D.new()
+	light.name = "CoatCardLight"
+	light.light_color = Color(0.85, 0.9, 1.0)
+	light.light_energy = 0.0
+	light.omni_range = 0.9
+	light.shadow_enabled = false
+	w.add_child(light)
+	light.global_position = at + fwd * 0.04
+	var seat: Vector3 = r.player_seat
+	Cine.shot(w, seat + fwd * 1.15 - left * 0.45 + Vector3(0, 1.15, 0), at + Vector3(0, 0.12, 0), 34.0)
+	f.reach(null, hand, 0.5)
+	await Cine.wait(w, 0.45)
+	var tw := w.create_tween()
+	tw.tween_property(light, "light_energy", 0.9, 0.5)
+	await Cine.wait(w, 1.0)
+	return [f, hand, light]
+
+
+static func _hand_from_coat(w: World, coat: Array) -> void:
+	if coat.size() < 3:
+		return
+	var f = coat[0]
+	if is_instance_valid(f):
+		(f as Figure3D).let_go(0.5)
+	var light = coat[2]
+	if is_instance_valid(light):
+		var tw := w.create_tween()
+		tw.tween_property(light, "light_energy", 0.0, 0.6)
+		tw.tween_callback((light as Node).queue_free)
+	var hand = coat[1]
+	if is_instance_valid(hand):
+		w.get_tree().create_timer(0.7, false).timeout.connect((hand as Node).queue_free)
+
+
+## Where the hand rests on the coat over the card: out from the chest bone,
+## to his left (the inside pocket, under the right hand), and down (m).
+const COAT_OUT := 0.13
+const COAT_SIDE := 0.07
+const COAT_DOWN := -0.04
 
 
 ## Bram reaches into his coat and sets the four worn boxes on the table, one
@@ -760,3 +839,51 @@ static func _use(w: World, target: Node3D, objective: String) -> void:
 			w.hud.set_objective(objective))
 	await AshfordP1.use(w, target, "", 0.0, Vector3.INF, 0.45)
 	w.hud.set_objective("")
+
+
+
+## The critic's Prologue 4: the one thing in the Thornwood that's found, not
+## said. At the shelves' foot, under the bottom board where the provisions
+## stood in front of it: a blanket folded small, for a cot, and a tin cup no
+## bigger than a fist. Bram stays at the pot, his back to it.
+const COT_AT := Vector3(0.28, 0.0, 0.42)      # (from the shelves' wall: out, up, along; the room's frame)
+const CUP_AT := Vector3(0.3, 0.0, 0.7)
+
+
+static func _cot_blanket(w: World, v, r: Dictionary) -> void:
+	var root: Node3D = r.root
+	var W := 4.2
+	var wall_x := -W * 0.5
+	var wool := StandardMaterial3D.new()
+	wool.albedo_color = Color(0.62, 0.55, 0.46)
+	wool.roughness = 1.0
+	var tin := StandardMaterial3D.new()
+	tin.albedo_color = Color(0.6, 0.6, 0.58)
+	tin.metallic = 0.7
+	tin.roughness = 0.5
+	var blanket := Node3D.new()
+	blanket.name = "CotBlanket"
+	root.add_child(blanket)
+	blanket.position = Vector3(wall_x + COT_AT.x, COT_AT.y, COT_AT.z)
+	for k in 3:
+		v.box(blanket, Vector3(0.26, 0.022, 0.2), Vector3(0, 0.011 + k * 0.022, 0), wool)
+	var cup := Node3D.new()
+	cup.name = "CotCup"
+	root.add_child(cup)
+	cup.position = Vector3(wall_x + CUP_AT.x, CUP_AT.y, CUP_AT.z)
+	v.cyl(cup, 0.034, 0.03, 0.07, Vector3(0, 0.035, 0), tin, 12)
+	var at := blanket.global_position
+	Cine.look(w, "player", at)
+	var pf = w.player_doll
+	if pf is Figure3D:
+		(pf as Figure3D).kneel(0.5)
+	Cine.shot(w, at + Vector3(0.95, 0.75, 0.55), at + Vector3(0, 0.1, 0.1), 36.0)
+	await Cine.wait(w, 0.9)
+	await Cine.say(w, "player", "[i](A cot blanket, folded small, and a tin cup no bigger than my fist. Older than anything else on these shelves.)[/i]")
+	await Cine.wait(w, 0.5)
+	await Cine.say(w, "bram", "First thing I put on that shelf. You were smaller then.")
+	Game.set_flag("bram_blanket")
+	await Cine.wait(w, 0.6)
+	if pf is Figure3D:
+		(pf as Figure3D).release(0.5)
+	await Cine.wait(w, 0.4)
