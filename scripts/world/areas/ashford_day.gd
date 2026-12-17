@@ -493,12 +493,14 @@ static func _things(w: World, ph: String) -> void:
 	_thing(w, "riddle2", ph == "evening" and Game.flag("bram_riddle") and not Game.flag("bram_riddle2"), AshfordP1.meta(v, "p1_riddle"),
 		Vector3.INF, 1.3, 0.34, _riddle2)
 	# (the critic's Prologue 11: Maudie at her bakery door, the afternoon)
-	_thing(w, "maudie", ph == "afternoon" and not Game.flag("maudie_door"), _maudie_mark(w),
+	var maudie_on: bool = ph == "afternoon" and not Game.flag("maudie_door")
+	_thing(w, "maudie", maudie_on, _maudie_mark(w) if maudie_on else null,
 		Vector3.INF, 1.6, 0.3, _maudie_door)
 	# (the critic's Prologue 7: Mr Hendry on his chair, counting roofs: put
 	# there, and taken away at sundown, as the time of day has it)
 	_hendry_place(w, ph)
-	_thing(w, "hendry", ph == "afternoon" and not Game.flag("hendry_met") and Cine.body(w, "hendry") != null, _hendry_mark(w) if Cine.body(w, "hendry") != null else null,
+	var hendry_on: bool = ph == "afternoon" and not Game.flag("hendry_met") and Cine.body(w, "hendry") != null
+	_thing(w, "hendry", hendry_on, _hendry_mark(w) if hendry_on else null,
 		Vector3.INF, 1.7, 0.3, _hendry)
 
 
@@ -2770,11 +2772,16 @@ static func overhearing(w: World) -> void:
 			var b := Cine.body(w, String((o.lines[0] as Array)[0]))
 			if b == null or not b.is_visible_in_tree() or _flat(b.global_position, w.player.global_position) > OVERHEAR_NEAR:
 				continue
-			heard = heard.duplicate()
-			heard.append(o.id)
-			Game.set_flag("overheard", heard)
+			# (17 December, the build check's 1: not while the player's in
+			# talking reach of someone, who'd cut it off; and heard only once
+			# its last line has been shown, so one cut off comes round again)
+			if _in_talk_reach(w):
+				continue
 			since = 0.0
-			await _overhear(w, o)
+			if await _overhear(w, o):
+				heard = (Game.flag("overheard", []) as Array).duplicate()
+				heard.append(o.id)
+				Game.set_flag("overheard", heard)
 			break
 	if is_instance_valid(w):
 		w.remove_meta("overhearing")
@@ -2803,12 +2810,26 @@ static func _overhear_ok(w: World, o: Dictionary, ph: String) -> bool:
 	return true
 
 
+## How near someone the player can talk to has to be for a passing exchange
+## to wait (m): they'd walk into a talk mid-exchange.
+const TALK_REACH := 3.0
+
+
+static func _in_talk_reach(w: World) -> bool:
+	var p := w.player.global_position
+	for n in w.npcs:
+		if n.body != null and is_instance_valid(n.body) and _flat(n.body.global_position, p) < TALK_REACH:
+			return true
+	return false
+
+
 ## One exchange, a line at a time, each speaker turned to the one before.
-static func _overhear(w: World, o: Dictionary) -> void:
+## True if every line was shown.
+static func _overhear(w: World, o: Dictionary) -> bool:
 	var prev := ""
 	for l in o.lines:
 		if not is_instance_valid(w) or not w.is_inside_tree() or w.busy or w.cine or w._talk_target != null:
-			return
+			return false
 		var who := String(l[0])
 		var f = Cine.fig(w, who)
 		if prev != "" and Cine.body(w, prev) != null:
@@ -2817,6 +2838,7 @@ static func _overhear(w: World, o: Dictionary) -> void:
 			(f as Figure3D).talk_mouth(true, clampf(String(l[2]).length() / 15.0, 0.7, 4.0))
 		await w.hud.dialogue.bark(String(l[1]), null, String(l[2]))
 		prev = who
+	return is_instance_valid(w) and not w.busy and not w.cine and w._talk_target == null
 
 
 # ---------------------------------------------- Maudie at the bakery door ---
@@ -2828,8 +2850,11 @@ static func _maudie_mark(w: World) -> Node3D:
 	var b := Cine.body(w, "corin_mam")
 	if b == null:
 		return null
-	var n: Node3D = AshfordP1.meta(w, "maudie_mark")
-	if n == null or not is_instance_valid(n):
+	# (untyped: the mark goes with its figure, and a freed one can't be held
+	# in a typed variable)
+	var held = w.get_meta("maudie_mark") if w.has_meta("maudie_mark") else null
+	var n: Node3D = held if held != null and is_instance_valid(held) else null
+	if n == null:
 		n = Node3D.new()
 		n.name = "MaudieMark"
 		b.add_child(n)
@@ -2906,7 +2931,8 @@ static func _hendry_place(w: World, ph: String) -> void:
 		return
 	var there := Cine.body(w, "hendry") != null
 	if ph != "afternoon" or Game.flag("ash_evening"):
-		if there:
+		# (not while he's passing to say goodbye: hendry_goes has him)
+		if there and not w.has_meta("hendry_passing"):
 			Cine.despawn(w, "hendry")
 		var ch: Node3D = AshfordP1.meta(v, "hendry_chair")
 		if ch != null and is_instance_valid(ch):
@@ -2946,8 +2972,11 @@ static func _hendry_mark(w: World) -> Node3D:
 	var b := Cine.body(w, "hendry")
 	if b == null:
 		return null
-	var n: Node3D = AshfordP1.meta(w, "hendry_mark")
-	if n == null or not is_instance_valid(n):
+	# (untyped: the mark goes with its figure, and a freed one can't be held
+	# in a typed variable)
+	var held = w.get_meta("hendry_mark") if w.has_meta("hendry_mark") else null
+	var n: Node3D = held if held != null and is_instance_valid(held) else null
+	if n == null:
 		n = Node3D.new()
 		n.name = "HendryMark"
 		b.add_child(n)
@@ -2966,36 +2995,74 @@ static func _hendry(w: World) -> void:
 	await w.run_steps(w.area.HENDRY, null)
 
 
-## At sundown, as the third lantern's lit: over the pass by dark, his chair
-## under his arm, passing on the ring road ("Happy Lantern Night. I mean
-## it."). Only if he was met.
+## At sundown, once the lanterns are lit and the player has the green again:
+## over the pass by dark, his chair under his arm, along the ring road past
+## the player, and his goodbye in the passing box ("Happy Lantern Night. I
+## mean it."). Only if he was met. (The build check's 4: it ran inside the
+## lighting, and the camera turned from the lit green to him.)
+
+
 static func hendry_goes(w: World) -> void:
 	if not Game.flag("hendry_met") or Game.flag("hendry_gone"):
 		return
 	Game.set_flag("hendry_gone")
+	# the player's own again first
+	var t := 0.0
+	while is_instance_valid(w) and w.is_inside_tree() and (w.busy or w.cine or w.hud.dialogue.visible) and t < 60.0:
+		await w.get_tree().create_timer(0.25, false).timeout
+		t += 0.25
+	if not is_instance_valid(w) or not w.is_inside_tree() or Game.flag("ash_lantern_duel"):
+		return
 	var v := village(w)
 	var p := w.player.global_position
-	var side := (p - Vector3.ZERO)
-	side.y = 0.0
-	side = side.normalized() if side.length() > 0.1 else Vector3.BACK
-	var along := side.cross(Vector3.UP)
-	var from := p + side * 3.2 - along * 5.0
-	var to := p + side * 3.2 + along * 6.0
-	from.y = v.height(from.x, from.z)
-	to.y = v.height(to.x, to.z)
+	var out := Vector3(p.x, 0, p.z)
+	out = out.normalized() if out.length() > 0.5 else Vector3.BACK
+	var along := out.cross(Vector3.UP)
+	var at := func(q: Vector3) -> Vector3:
+		q.y = v.height(q.x, q.z)
+		return Cine.off_blockers(w, q)
+	# across the green past the player, a couple of paces off, and on out
+	# towards the ring road and the pass
+	var from: Vector3 = at.call(p - along * 8.0 + out * 2.5)
+	var near: Vector3 = at.call(p + out * 2.2)
+	var to: Vector3 = at.call(p + along * 9.0 + out * 6.0)
 	if Cine.body(w, "hendry") != null:
 		Cine.despawn(w, "hendry")
+	w.set_meta("hendry_passing", true)
 	Cine.spawn(w, "hendry", HENDRY_LOOK, from, HENDRY_NAME)
-	var mid := (from + to) * 0.5
-	Cine.shot(w, p - side * 1.4 + Vector3(0, 1.6, 0), mid + Vector3(0, 1.2, 0), 40.0)
-	await Cine.path(w, "hendry", [mid], 1.3)
-	Cine.look(w, "hendry", p)
-	await w.run_steps(w.area.HENDRY_GOES, null)
+	AshfordLife.solid(w, "hendry")
+	# his chair under his arm
+	var hb := Cine.body(w, "hendry")
+	if hb != null:
+		var chair := Node3D.new()
+		chair.name = "HendryChair"
+		hb.add_child(chair)
+		_kitchen_chair(v, chair)
+		chair.scale = Vector3.ONE * 0.85
+		chair.position = Vector3(0.32, 0.55, -0.05)
+		chair.rotation = Vector3(0.0, PI * 0.5, 0.25)
+	await Cine.path(w, "hendry", [near], 1.25)
+	if not is_instance_valid(w) or not w.is_inside_tree() or Cine.body(w, "hendry") == null:
+		if is_instance_valid(w):
+			w.remove_meta("hendry_passing")
+		return
+	Cine.look(w, "hendry", w.player.global_position)
+	# (he waits a moment if the player's in the middle of something)
+	var wait := 0.0
+	while is_instance_valid(w) and w.is_inside_tree() and (w.busy or w.cine or w.hud.dialogue.visible) and wait < 20.0:
+		await w.get_tree().create_timer(0.25, false).timeout
+		wait += 0.25
+	if is_instance_valid(w) and w.is_inside_tree() and not w.busy and not w.cine and not w.hud.dialogue.visible:
+		Cine.look(w, "hendry", w.player.global_position)
+		for st in w.area.HENDRY_GOES:
+			if (st as Dictionary).has("say"):
+				await w.hud.dialogue.bark(HENDRY_NAME, null, String(st.say))
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
-	w.hud.dialogue.close()
-	await Cine.path(w, "hendry", [to], 1.4)
-	Cine.despawn(w, "hendry")
+	await Cine.path(w, "hendry", [to], 1.3)
+	if is_instance_valid(w):
+		w.remove_meta("hendry_passing")
+		Cine.despawn(w, "hendry")
 
 
 

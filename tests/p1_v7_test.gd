@@ -251,7 +251,9 @@ func _run() -> void:
 	_expect(Game.flag("tam_copper"), "no copper from the stall (the critic's Prologue 5)")
 	# (17 December, the critic's Prologue 9 and 6: Bram's second riddle, and
 	# Ned's last verse)
-	await _thing("riddle2", "bram_riddle2", "Bram's second riddle")
+	# (round the reel, not through it: the bot walks straight lines, and the
+	# dancers' bodies stop it)
+	await _thing("riddle2", "bram_riddle2", "Bram's second riddle", [Vector3(-4.6, 0, -1.5), Vector3(0.9, 0, 2.5)])
 	_expect("bram_riddle2" in duels, "the second riddle didn't start its duel")
 	await _talk_to("ned")
 	await _until(func() -> bool: return Game.flag("ned_verse") and not world.busy, 120.0, "Ned's last verse")

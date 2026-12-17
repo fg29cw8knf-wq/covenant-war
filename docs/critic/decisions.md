@@ -415,5 +415,11 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   is over the pass by dark. 11 is built with Maudie not knowing why Corin is
   going (the afternoon review's question 1, still Gary's to answer). 33 is
   waiting on Gary's Mac (the four stalls).
+- **The 17 December build check** (`reviews/2026-12-17-prologue-build.md`), 16
+  suggestions on how the Prologue review's 34 landed: 1 to 5 and 7 mended the
+  same day as slips in the build. Waiting: 6 (Hendry names himself), 8 (That
+  Day's two questions both askable), 9 ("Market day"), 10 (the second riddle's
+  banner names the Ward), 11 to 16; and its questions: did "Add all" mean the
+  afternoon review's 20 too; settle Maudie not knowing as built.
 - What Nell's twenty-year secret is (Gary: "a secret"), and where it's paid.
 - Ned has no fiddle-playing animation: in the evening he stands by the reel.

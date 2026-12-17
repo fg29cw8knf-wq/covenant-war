@@ -73,6 +73,17 @@ it. 33 (four stalls on this machine) is for Gary's Mac.
 `docs/script/vo_new_2026-12-17.md` and on the Still to Make doc; the voice
 sheet is 714 lines.
 
+**The critic's check of the build** (`docs/critic/reviews/2026-12-17-prologue-build.md`,
+16 suggestions): its 1 to 5 and 7 were slips in this build of what Gary said
+yes to, mended the same afternoon: a passing exchange counts as heard only once
+its last line is shown, and none starts within talking reach of someone; the
+cot blanket comes before Bram warms the pot; "Eat something first..." is only
+in the unlatched-shutter branch; Mr Hendry's goodbye comes after the haul to
+the top hook, in the passing box, as he walks past with his chair; the
+Thornwood walk starts at the thorn road's south end (about 16 m to the prints:
+the set has no longer stretch of road); Tam's copper is found before the white
+card. The rest (6, 8 to 16) and its two questions wait on Gary.
+
 **Checked**: the bot from the opening to the ridge, 14 parts with the four
 friendly games' win rates (`/tmp/playtest/h16`): every part passed; Tam 82%,
 Nell 84%, Hob 83%, the rematch 81% (Echo off). The day test now plays the

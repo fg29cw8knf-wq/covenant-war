@@ -1559,11 +1559,13 @@ const TAPROOM := [
 		# (17 December, the critic's Prologue 14: dry, and he's noticed the boy
 		# is different today; "The mark woke me." answers it)
 		{"who": "bram", "say": "Shutter's latched. First time this winter."},
+		# (17 December, the build check's 3: the question waits for the
+		# player's answer, "The mark woke me. It was burning.")
 		{"who": "bram", "say": "You sickening for something?"},
 	], "else": [
 		{"who": "bram", "say": "You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today."},
+		{"who": "bram", "say": "Eat something first. I'm not having you walking down to the green on an empty stomach."},
 	]},
-	{"who": "bram", "say": "Eat something first. I'm not having you walking down to the green on an empty stomach."},
 	# (16 December, the critic's 8, Gary's "fix": a first thing to say that's
 	# the hero's own. He tells Bram the mark burned; the rag stops; two
 	# words; and then there's a barrel wants moving, as the mirror said
@@ -5122,15 +5124,14 @@ static func light_three(w: World) -> void:
 		fig.hand_light(null)
 	elif is_instance_valid(taper):
 		taper.queue_free()
-	# (17 December, the critic's Prologue 7: Mr Hendry, over the pass by dark,
-	# passing on the ring road with his chair, if he was met)
-	await AshfordDay.hendry_goes(w)
-	if not is_instance_valid(w) or not w.is_inside_tree():
-		return
 	Game.set_flag("p1_lit")
 	Cine.drift(w, hc, far, base + LOW_HOOK + Vector3(0, 0.6, 0), base + TOP_HOOK, HAUL_SECS, 42.0)
 	await _haul(w, 0.0, 1.0, HAUL_SECS)
 	await Cine.wait(w, 0.8)
+	# (17 December, the critic's Prologue 7 and the build check's 4: Mr Hendry,
+	# over the pass by dark, passing on the ring road with his chair once the
+	# player has the green again, in the passing box; the camera stays)
+	AshfordDay.hendry_goes(w)
 
 
 ## The player hangs the lantern on the hook and hauls it up to the top hook.

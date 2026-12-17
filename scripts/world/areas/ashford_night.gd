@@ -944,10 +944,7 @@ static func that_day(w: World) -> void:
 	await Cine.wait(w, 1.2)
 	await _pack_satchel(w, sat, things)
 	await Cine.say(w, "", "[i]The white card last, wrapped in a handkerchief, buttoned into the inside pocket.[/i]")
-	# (17 December, the critic's Prologue 5: a fifth thing on the bench, the
-	# copper from Tam's stall)
-	if Game.flag("tam_copper"):
-		await _copper_found(w, v, sat)
+
 	if pf is Figure3D:
 		(pf as Figure3D).release(0.5)
 	# he turns on his knees from the timber for it, MARKS_TURN to his right,
@@ -1459,6 +1456,11 @@ static func _pack_satchel(w: World, sat: Node3D, things: Array) -> void:
 		var nd := things[i] as Node3D
 		if not is_instance_valid(nd):
 			continue
+		# (17 December, the critic's Prologue 5 and the build check's 7: Tam's
+		# copper on the bench, found before the white card, so the card is last)
+		if String(nd.name) == "Pack_card" and Game.flag("tam_copper"):
+			await _copper_found(w, village(w), sat)
+			Cine.shot(w, sp + PACK_CAM, sp + PACK_LOOK, PACK_LENS)
 		await AshfordP1.use(w, nd, "pack_satchel|%d/%d" % [i, n], 0.0, Vector3.INF, 0.22)
 		if not is_instance_valid(nd):
 			continue

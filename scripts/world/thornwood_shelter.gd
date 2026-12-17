@@ -406,6 +406,12 @@ static func night(w: World) -> void:
 	await Cine.path(w, "bram", [(r.flat as Vector3) + Vector3(0.55, 0, 0.3)], 1.1)
 	Cine.look(w, "bram", r.flat)
 	pot.global_position = r.flat
+	# (17 December, the critic's Prologue 4: behind the provisions, a cot
+	# blanket folded small and a child's tin cup. Bram is at the pot and
+	# doesn't turn round. Before the warmth (the build check's 2), so "You can
+	# do that?" follows the magic it's about.)
+	await _cot_blanket(w, v, r)
+	Cine.look(w, "bram", r.flat)
 	if bf is Figure3D:
 		(bf as Figure3D).pose("lift", 0.42, 0.4)
 	Cine.shot(w, (r.flat as Vector3) + Vector3(1.0, 0.7, 0.9), (r.flat as Vector3) + Vector3(0, 0.15, 0), 34.0)
@@ -421,10 +427,6 @@ static func night(w: World) -> void:
 		glint.queue_free()
 	if bf is Figure3D:
 		(bf as Figure3D).release(0.4)
-	# (17 December, the critic's Prologue 4: behind the provisions, a cot
-	# blanket folded small and a child's tin cup. Bram is at the pot and
-	# doesn't turn round.)
-	await _cot_blanket(w, v, r)
 	Cine.look(w, "player", Cine.body(w, "bram").global_position)
 	Cine.two_shot(w, "player", "bram", 2.6, 1.3, 1.0, 36.0)
 	await Cine.say(w, "player", "You can do that? You never used magic at the inn.")

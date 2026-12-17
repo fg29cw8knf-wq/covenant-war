@@ -217,8 +217,16 @@ static func _road(w: World) -> void:
 	Cine.keep(w, "res://assets/models/creatures/shieldhound.glb")
 	var r: Vector3 = ThornwoodSet.SPOTS.road
 	r.y = v.height(r.x, r.z)
-	Cine.place(w, "bram", r + Vector3(0.3, 0, -9.0), r + Vector3(0, 0, 10))
-	Cine.place(w, "player", r + Vector3(-0.5, 0, -10.4), r + Vector3(0, 0, 10))
+	# (17 December, the critic's Prologue 10 and the build check's 5: from
+	# the thorn road's south end, so the walk up it to the prints is the
+	# player's own, not three metres of it; the oaks stand clear of the road
+	# north of z 14, ThornwoodSet.build_trees)
+	var start_b := r + ROAD_START + Vector3(0.8, 0, 2.0)
+	var start_p := r + ROAD_START
+	start_b.y = v.height(start_b.x, start_b.z)
+	start_p.y = v.height(start_p.x, start_p.z)
+	Cine.place(w, "bram", start_b, r + Vector3(0, 0, 10))
+	Cine.place(w, "player", start_p, r + Vector3(0, 0, 10))
 	var dask_at := r + Vector3(0.0, 0, 3.4)
 	var dask_cam := dask_at + Vector3(-3.0, 1.6, -4.0)
 	var mid := (r + Vector3(-0.5, 0, -2.4) + dask_at) * 0.5
@@ -383,6 +391,9 @@ const HOUND_TRACK := [Vector3(-4.6, 0, -7.4), Vector3(-2.2, 0, -6.1), Vector3(-0
 static var hound_prints: Node3D   # (the tests')
 ## How near the player walks to the prints before they can be pressed (m).
 const ROAD_REACH := 2.2
+## Where the walk up the road starts, from the narrow place (the thorn road's
+## south end is at z 10 in the set; past z 14 nothing stands on it).
+const ROAD_START := Vector3(-0.5, 0, -21.0)
 
 static func _hound_sign(w: World, r: Vector3) -> void:
 	var v := village(w)
@@ -400,7 +411,7 @@ static func _hound_sign(w: World, r: Vector3) -> void:
 	# it's the player who finds them and calls him back.)
 	var ahead := r + Vector3(0.6, 0, -2.6)
 	ahead.y = v.height(ahead.x, ahead.z)
-	Cine.walk(w, "bram", ahead, 0.9)
+	Cine.walk(w, "bram", ahead, 1.4)
 	var mark := Node3D.new()
 	mark.name = "HoundPrintsMark"
 	w.add_child(mark)
@@ -618,7 +629,9 @@ static func _front_shot(w: World, who: String, toward: Vector3, fov: float) -> v
 static func _road_meeting(w: World, r: Vector3, dask_at: Vector3, dask_cam: Vector3, mid: Vector3) -> void:
 	var v := village(w)
 	v.fireflies.amount_ratio = 0.0
-	Cine.shot(w, r + Vector3(1.8, 1.4, 4.0), r + Vector3(0, 1.4, -8.0), 40.0)
+	# (from behind them at the road's south end, up the road ahead)
+	var rs := r + ROAD_START
+	Cine.shot(w, rs + Vector3(1.4, 1.7, -3.4), rs + Vector3(0, 1.2, 8.0), 40.0)
 	Cine.fade(w, 0.0, 1.6)
 	await _hound_sign(w, r)
 	Cine.shot(w, r + Vector3(1.8, 1.4, 4.0), r + Vector3(0, 1.4, -8.0), 40.0)
