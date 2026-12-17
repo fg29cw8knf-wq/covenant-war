@@ -49,6 +49,22 @@ const PLAYER_DECK := [
 	"healing_draught", "bulwark", "essence_flask",
 	"healing_draught", "essence_flask", "bulwark", "travellers_pack",
 ]
+## From Bram's "Not bad, Sprout" on: the Hearth Salamander out of the
+## taproom's fire takes the place of one card (16 December, Gary: "you only
+## have one totem for a while might be boring for players"; the story
+## critic's 1, his yes, and "hearth" to the Salamander or a Mossling). The
+## Lantern Duel stays one Totem each, as a lesson should; every duel after
+## it opens with two creatures in the hand. Which card it replaces is the
+## player's to choose (the critic's 31): this is the deck with a Flask out,
+## which the friendly games are measured with (tests/friendly_sim; a Draught
+## or a Bulwark out is measured too).
+const SECOND_TOTEM := "hearth_salamander"
+const SECOND_OUT := ["essence_flask", "healing_draught", "bulwark"]
+const AFTERNOON_DECK := [
+	"brookfin", "hearth_salamander", "bulwark", "essence_flask", "healing_draught",
+	"healing_draught", "bulwark", "essence_flask",
+	"healing_draught", "essence_flask", "bulwark", "travellers_pack",
+]
 const CORIN_DECK := [
 	"cinderpup", "essence_flask", "healing_draught", "essence_flask", "travellers_pack", "essence_flask",
 	"firebrand", "essence_flask", "healing_draught",
@@ -86,6 +102,9 @@ const LESSON := {
 	# for Dask's duel; every "do this" is the game's own words, in brackets,
 	# Bram's memory keeping the why; and the last turn is the player's own)
 	"skip": ["stance", "fate_bands"],
+	# (16 December, the critic's 33: the last turn is the player's own, and
+	# if nothing's pressed for six seconds the game says what wins it)
+	"idle_hint": {"turn": 4, "after": 6.0, "say": "(Tap Brookfin, choose a move, then tap Corin's Life.)"},
 	"events": {
 		"intro": [
 			{"say": "(Bram's voice comes back to you, from a hundred evenings at the taproom table.)", "who": "", "keep": false},
@@ -97,10 +116,16 @@ const LESSON := {
 			{"say": "A Cinderpup. That's fire. Mark what element every Totem is the moment it's called: it decides what hurts it."},
 		],
 		"weakness": [
-			{"say": "See that? Water puts fire out. Hit a Totem where it's weak and it hurts a good deal more. The sign on every card says what it fears.", "learn": "weakness"},
+			# (16 December, the critic's 6d: the first number the player ever
+			# causes didn't add up, Undertow's 30 landing as 50 under a tag
+			# that says "x1.5". Late that day, the follow-up's 5: in one box,
+			# not two. The lesson is about 600 words now; Gary: "600 fine".)
+			{"say": "See that? Water puts fire out. A Totem hit where it's weak takes half as much again, counted in tens: thirty lands as fifty. The sign on every card says what it fears.", "learn": "weakness"},
 		],
 		"rival_fate": [
 			{"say": "That's Fate. Some moves roll the die: high, and they hit hard; low, nothing. A fire deck's full of them.", "learn": "fate"},
+			# (16 December, 6e: "Rolled 12 +1 = 13", and nobody said what the +1 was)
+			{"say": "See the small number added to the roll? That's the duellist. Every Totem draws on something in whoever calls it, and the more you have of it, the kinder the die.", "focus": "die"},
 		],
 		"absorbed": [
 			{"say": "And when the stone's up, the stone takes the lot. That's what you paid for."},
@@ -117,9 +142,16 @@ const LESSON := {
 		[
 			{"say": "That's your hand. Five to start, and one more every turn after this.", "focus": "hand"},
 			{"say": "Start with your Totem, always. It's what does the fighting.\n(Tap Brookfin.)", "do": "card:brookfin"},
-			{"say": "That's a card up close: its cost, what it is, what its moves do. Look at any card like that before you play it.", "focus": "detail"},
+			# (16 December, the critic's 9, Gary's "fix": it was one box, "That's
+			# a card up close: its cost, what it is, what its moves do. Look at
+			# any card like that before you play it.", pointing at a card with a
+			# dozen things on it and naming none. Three, each said)
+			{"say": "That's a card up close. Top corner: what it costs in Essence to call it.", "focus": "detail"},
+			{"say": "The big number's its Health. When that's gone, so is the Totem.", "focus": "detail"},
+			{"say": "Two moves. The first is free; the second costs Essence and hits harder. Read any card like this before you play it.", "focus": "detail"},
 			{"say": "(Tap the glowing space to call Brookfin into the Circle.)", "who": "", "do": "slot:1"},
-			{"say": "That cost one Essence. You get one more every turn, and it fills fresh each time. No sense hoarding it.", "focus": "essence"},
+			# (9: "You get one more every turn" read as plus one or as one bigger)
+			{"say": "That cost one Essence. Each turn you start with one more than the turn before, up to ten. What you don't spend is gone when your turn ends, so spend it.", "focus": "essence"},
 			# (16 December, Gary: "Bram says no one attacks on first turn but it
 			# says cinderpub does so needs to make a note no one attacked unless
 			# they have an advantage that lets them". It was "Nobody attacks on
@@ -133,11 +165,26 @@ const LESSON := {
 			{"say": "Nobody attacks on a duel's first turn. After that, a Totem waits one turn from when it's called before it can strike, unless its card says it needn't."},
 			{"say": "(Tap End Turn.)", "who": "", "do": "end"},
 		],
+		# (16 December, the critic's 9, Gary's "fix": the second and third
+		# turns the other way round. It was Splash first ("Use the free one
+		# first, while the other side's fresh", the opposite of good play and
+		# of "No sense hoarding it" a turn before, with an Essence left
+		# unspent), then Undertow to finish. Now the paid move on the fresh
+		# Totem, both Essence spent (Undertow and the Bulwark), and the free
+		# one to finish: 50 of the pup's 70, then Splash's 20. Corin's turns
+		# are as they were and the duel is the same length.)
 		[
 			{"say": "(Tap Brookfin.)", "who": "", "do": "totem:brookfin"},
-			{"say": "A free move costs nothing; a paid one costs Essence and does more. Use the free one first, while the other side's fresh.\n(Tap Splash, then the Cinderpup.)", "do": "move:0"},
-			{"say": "(Tap Splash, then the Cinderpup.)", "who": "", "do": "target:cinderpup"},
-			{"say": "Not every card's a Totem. That Bulwark's a Rite: magic you cast once, then it's gone. It throws a wall of stone round one of your Totems, and the stone takes the next hit, up to fifty.", "focus": "card:bulwark"},
+			{"say": "Spend Essence on a fresh Totem: the paid move hits harder. Save the free one for finishing.\n(Tap Undertow, then the Cinderpup.)", "do": "move:1"},
+			{"say": "(Tap Undertow, then the Cinderpup.)", "who": "", "do": "target:cinderpup"},
+			# (6b: said nowhere in the game until now)
+			{"say": "One attack a turn from each Totem, Sprout. Make it the right one."},
+			# (9: two boxes for 37 words in one; and it was "the stone takes
+			# the next hit, up to fifty", which isn't what a Bulwark does: in
+			# this duel it takes 40 of Corin's bite and, two turns on, the
+			# first 10 of his Firebrand)
+			{"say": "Not every card's a Totem. That Bulwark's a Rite: magic you cast once, then it's gone.", "focus": "card:bulwark"},
+			{"say": "It throws a wall of stone round one of your Totems. The wall takes the next fifty damage for it, however many blows that is.", "focus": "card:bulwark"},
 			{"say": "A fire deck goes straight for your Totem the moment it can. So the wall goes up before it comes.", "focus": "foe:cinderpup"},
 			{"say": "(Tap Bulwark, then tap Brookfin.)", "who": "", "do": "card:bulwark"},
 			{"say": "(Tap Bulwark, then tap Brookfin.)", "who": "", "do": "target:brookfin"},
@@ -145,10 +192,11 @@ const LESSON := {
 		],
 		[
 			{"say": "A Totem that's hurting, you finish. Leave it standing on ten and it still bites."},
-			{"say": "(Tap Brookfin, then Undertow, then the Cinderpup.)", "who": "", "do": "totem:brookfin"},
-			{"say": "(Tap Brookfin, then Undertow, then the Cinderpup.)", "who": "", "do": "move:1"},
-			{"say": "(Tap Brookfin, then Undertow, then the Cinderpup.)", "who": "", "do": "target:cinderpup"},
-			{"say": "Nothing stands across from Brookfin now. Next turn it goes straight at the duellist.", "focus": "life"},
+			{"say": "(Tap Brookfin, then Splash, then the Cinderpup.)", "who": "", "do": "totem:brookfin"},
+			{"say": "(Tap Brookfin, then Splash, then the Cinderpup.)", "who": "", "do": "move:0"},
+			{"say": "(Tap Brookfin, then Splash, then the Cinderpup.)", "who": "", "do": "target:cinderpup"},
+			# (6c: the rule the three places are for, said at the moment it's seen)
+			{"say": "Nothing stands across from Brookfin now. That's the way in: a Totem only reaches the duellist when the place straight across from it is empty.", "focus": "life"},
 			{"say": "(Tap End Turn.)", "who": "", "do": "end"},
 		],
 		[
@@ -170,7 +218,7 @@ const CORIN_SCRIPT := [
 
 ## Corin's barks, each on the moment v3 gives it (DuelScreen.story_bark).
 const CORIN_BARK_ON := {
-	"rival_first_fate": "Six. Give me a six.",
+	"rival_first_fate": "Twenty. Come on. Twenty.",   # (16 December, the critic's 9: it was "Six. Give me a six.", on a twenty-sided die)
 	"weakness_on_rival": "Water. Course you'd bring water.",
 	"rival_ko_own": "Cinderpup! Get up!",
 	"my_big_hit": "Lucky. That was lucky.",
@@ -372,7 +420,14 @@ static func _bram_evening() -> Array:
 		# mill." Until Corin's evening on the race wall is done, Bram sends
 		# the player to him and midnight waits; after it, his hub as before.)
 		{"if": "corin_pond", "then": [
-			{"ask": ["Are you all right?", "Why do you keep looking at the sky?", "It's nearly midnight."], "ends": [2],
+			# (16 December, the critic's 19, Gary's yes to all: "Every roof but
+			# ours." was the taproom's "Why is this inn the only roof Ironvault
+			# doesn't own?", a thing he'd have known for twenty years, asked
+			# before the player had stepped outside. Here it answers Bram's own
+			# "Every roof on this green is written down in Sterne's book", and
+			# "Some you carry around in your ribs" is the last thing he says
+			# about himself before his own debt comes due.)
+			{"ask": ["Are you all right?", "Why do you keep looking at the sky?", "Every roof but ours.", "It's nearly midnight."], "ends": [3],
 				"leave": "I'll have a last look round.", "then": [
 				[{"who": "bram", "say": "I'm old, Sprout. Old men go quiet at parties. It's not a mood. It's a hobby."}],
 				[
@@ -381,7 +436,11 @@ static func _bram_evening() -> Array:
 					{"who": "bram", "say": "The Shards had a bad night two weeks back. I like to know where the weather is."},
 				],
 				[
-					{"who": "bram", "say": "So it is. Go on, then. Winner lights the Lantern. Make it a good one."},
+					{"who": "bram", "say": "I paid Aurex Sterne in full the week I came down off the Shards. Four thousand gold crowns, signed and sealed on a single page, before the son took the desk."},
+					{"who": "bram", "say": "Gold I bled for. Some debts you pay off in coin, Sprout. Some you carry around in your ribs until your knees give out."},
+				],
+				[
+					{"who": "bram", "say": "So it is. Go on, then. Winner lights the Lantern. Nobody living's seen it lit. Make it a good one."},
 					{"set": "ash_lantern_duel"},
 					{"scene": "midnight"},
 				],
@@ -392,7 +451,7 @@ static func _bram_evening() -> Array:
 			], "else": [
 				{"set": "bram_sent_corin"},
 				{"who": "bram", "say": "Corin came looking for you while they were lighting the lanterns. Wouldn't say what for. He's gone off down by the mill, sat on the race wall on his own."},
-				{"who": "bram", "say": "Go and find him, Sprout. He's leaving soon enough, and he's too proud to come looking twice."},
+				{"who": "bram", "say": "Go and find him, Sprout. He's leaving soon enough, and he'll not come looking twice."},   # (16 December, 17s: "too proud" was his word for Tam that morning)
 			]},
 			{"objective": AshfordDay.EVENING_CORIN},
 		]},
@@ -419,11 +478,11 @@ static func _tam_mill() -> Array:
 	return [
 		# (2 November: Tam's own music at the mill, Gary's tam_mill when it's in)
 		{"theme": ["tam_mill"]},
-		{"who": "tam", "say": "Ah, Sprout. Mind the flour dust on your boots. The draught's blowing hard through the timber seams today."},
+		{"who": "tam", "say": "Ah, Sprout. Mind your boots, there's flour on everything. Wind's coming straight through the boards today."},
 		{"who": "tam", "say": "I was just... checking the alignment on the lower stone. Making sure we get a fine grind for the festival loaves before the sun drops."},
-		{"ask": ["Is that a notice from Ironvault, Tam?", "How is the harvest coming along this year?", "Bram says you're always up for a game."],
+		{"ask": ["Is that a notice from Ironvault, Tam?", "Has the wheel been running slow, Tam?", "Bram says you're always up for a game."],
 			"follow": {0: ["Why haven't you asked Nell to help you read this?", [
-				{"who": "tam", "say": "Nell's carried enough weight in this valley since the night the sky tore open twenty years back."},
+				{"who": "tam", "say": "Nell's carried enough. Twenty years she's carried it, since the night the sky went white."},
 				{"who": "tam", "say": "If she knows the mill is gone at midnight, she won't dance on the green tonight. I just want her to have one warm evening before the bailiffs come."},
 			]]},
 			# (3 December, the critic's third review, 10: the promise is the way
@@ -440,8 +499,8 @@ static func _tam_mill() -> Array:
 				{"scene": "tam_letter_read"},
 				{"who": "player", "say": "It says four hundred crowns by midnight, Tam. Or the wheel and the water go to Ironvault."},
 				{"scene": "letter_back"},
-				{"who": "tam", "say": "Four hundred crowns? I took seventy crowns to buy seed."},
-				{"who": "tam", "say": "How in the Seven Courts does seventy crowns turn into four hundred in three winters?"},
+				{"who": "tam", "say": "Four hundred? I took seventy. For seed."},
+				{"who": "tam", "say": "How in the Seven Courts does seventy turn into four hundred in three winters?"},
 				{"scene": "tam_folds"},
 				{"set": "tam_told"},
 			],
@@ -480,7 +539,7 @@ static func _tam_game() -> Array:
 			"win": [{"set": "beat_tam"}, {"who": "tam", "say": "Ha! Bram's been teaching you more than sums down there."},
 				{"if": "told_loyal_hound", "then": [], "else": [
 					{"set": "told_loyal_hound"},
-					{"say": "[i](You've learned Tam's duel skill, Loyal Hound: the first time one of your Totems would be knocked out, it holds on.)[/i]"},
+					{"say": "[i](You've learned Tam's duel skill, Won't Let Go: the first time one of your Totems would be knocked out, it holds on.)[/i]"},
 				]},
 				{"if": "told_chain", "then": [], "else": [{"if": "learned:chain", "then": [
 					{"set": "told_chain"},
@@ -542,7 +601,7 @@ static func _nell() -> Array:
 			{"if": "tam_dances", "then": [
 				{"who": "nell", "say": "Hush. He's nearly in time."},
 			], "else": [
-				{"who": "nell", "say": "Forty years married, and that man still pretends he can't dance. Go and tell him I'm waiting, and I've no intention of waiting long."},
+				{"who": "nell", "say": "Forty years married, and that man still pretends he can't dance. Tell him my knees have one more in them for a night like this, and I've no intention of waiting long."},
 				{"set": "nell_waiting"},
 			]},
 		], "else": [
@@ -554,7 +613,7 @@ static func _nell() -> Array:
 				{"theme": ["nell_waltz"]},
 				{"scene": "nell_face"},
 				{"ask": ["Are you waiting for the lantern lighting, Nell?", "Bram says not to underestimate you."],
-					"follow": {0: ["How long have you and Tam lived in Ashford?", [
+					"follow": {0: ["You've been here longer than anyone, Nell.", [
 						{"who": "nell", "say": "Long enough to remember the night Bram walked in off the Shards with you tucked inside his coat."},
 						{"who": "nell", "say": "The sky was burning white, and he paid for the inn with gold that smelled of ash. I've never asked him where he found you."},
 					]]},
@@ -562,6 +621,22 @@ static func _nell() -> Array:
 					[
 						{"who": "nell", "say": "I'm waiting for Tam to come up from the mill. He thinks I don't know about the bank's letter."},
 						{"who": "nell", "say": "A man's pride is a heavy thing to carry on festival night."},
+						# (16 December, the critic's 26: a real choice, once she's
+						# said she knows and he's promised Tam: tell her, or keep
+						# quiet. "Will remember that" follows it only if he speaks.)
+						{"if": "tam_told", "then": [
+							{"choice": ["He made me promise not to tell you.", "(Say nothing.)"], "then": [
+								[
+									{"who": "nell", "say": "Then you've kept it, love. I knew before he did."},
+									{"standing": {"nell": 1}, "why": "You told Nell what Tam made you promise, once she'd said she knew."},
+									{"if": "told_standing", "then": [], "else": [
+										{"set": "told_standing"},
+										{"say": "[i](What people think of you is kept in the menu, under Standing.)[/i]"},
+									]},
+								],
+								[],
+							]},
+						], "else": []},
 					],
 					[
 						{"who": "nell", "say": "My knees gave up dancing years ago. My hands never did."},
@@ -630,9 +705,9 @@ static func _tilly() -> Array:
 			], "else": [
 				{"theme": ["tilly_moth"]},
 				{"scene": "tilly_face"},
-				{"ask": ["Is your moth card not working, Tilly?"], "then": [[
+				{"ask": ["What's the matter with your moth, Tilly?"], "then": [[
 					{"who": "tilly", "say": "It won't wake up. Father bought it from a merchant last winter, but the wings just stay flat."},
-					{"who": "tilly", "say": "Even Tam couldn't summon it, and he calls down a River Hound every morning!"},
+					{"who": "tilly", "say": "Even Tam couldn't wake it, and he calls down a River Hound every morning!"},
 					{"scene": "moth_for_tilly"},
 					{"who": "tilly", "say": "It flew! Why does it only fly for you?"},
 					# (1 November, Gary: a thought, not speech: in brackets and
@@ -640,9 +715,25 @@ static func _tilly() -> Array:
 					# "you don't know anyone in Ashford")
 					# (28 November, Gary's "8": the hero's thoughts are "I", as
 					# at the mirror; it was "You don't know why...")
-					{"who": "player", "say": "[i](I don't know why. Anyone can wake a Spark with some life left in it. That one had none, and it woke for me anyway.)[/i]"},
-					{"who": "player", "say": "[i](The magic in this valley has always leaned towards me. I learned to hide it a long time ago.)[/i]"},
+					# (16 December, the critic's 15: she asked him something and he
+					# said nothing. He's been taught for twenty years to keep his
+					# head down; here he's seen doing it: one thing said to the
+					# child, another thought. And "The magic in this valley has
+					# always leaned towards me." was the mystery stated outright,
+					# in a grander voice than he has anywhere else.)
+					{"choice": ["It was only asleep, Tilly.", "I don't know, Tilly."], "then": [
+						[{"who": "tilly", "say": "It was not asleep. I shook it."}],
+						[{"who": "tilly", "say": "You do know. You're just not saying."}],
+					]},
+					{"who": "player", "say": "[i](Anyone can wake a Spark with some life left in it. That one had none, and it woke for me anyway.)[/i]"},
+					{"who": "player", "say": "[i](They always have. Bram taught me to laugh it off before anyone looked twice.)[/i]"},
 					{"standing": {"tilly": 1}, "why": "You woke her Lantern Moth."},
+					# (the critic's 10 and 26: Standing explained at the first "will
+					# remember that" that follows something chosen: here, or Nell's)
+					{"if": "told_standing", "then": [], "else": [
+						{"set": "told_standing"},
+						{"say": "[i](What people think of you is kept in the menu, under Standing.)[/i]"},
+					]},
 					# (the game's own note says "Tilly will remember that"; the gods
 					# aren't mentioned here any more: they mean nothing to the
 					# player yet, and Nell's game teaches that the gods keep
@@ -669,6 +760,39 @@ static func _hob() -> Array:
 	return [
 		{"who": "hob", "say": "Barley's in. Roof's patched. If the Age wants to end, it can end tonight."},
 		{"who": "hob", "say": "Ploughed these three up with the cabbages. Can't think why."},
+		# (16 December, the story critic's 20, Gary's "implement all": an
+		# evening game with the three he ploughed up, all out at once. It's
+		# the one place before midnight to play Tilly's Lantern Moth, and
+		# the first full board. No card, no experience, as Tam's and Nell's.
+		# Corin named him that morning: "Hob and his cabbage-patch Sparks".)
+		{"if": "ash_evening", "then": [
+			{"if": "ash_lantern_duel", "then": [], "else": [
+				{"who": "hob", "say": "Corin won't play me any more. Says my Sparks smell of cabbage. They do."},
+				{"choice": ["Deal me in.", "Later, Hob."], "then": [_hob_game(), []]},
+			]},
+		], "else": []},
+	]
+
+
+static func _hob_game() -> Array:
+	return [
+		{"duel": {"v1": true, "id": "hob_friendly", "name": "Hob"},
+			"win": [{"set": "beat_hob"}, {"who": "hob", "say": "Beaten by the innkeeper's boy and a moth. Don't tell Corin."}],
+			"lose": [{"who": "hob", "say": "There. Cabbage wins."}]},
+	]
+
+
+## Corin by the merchant carts, after the Lantern Duel (the critic's 23): the
+## same game again with nothing scripted. Lantern rules, ten Life each, so
+## whoever's Totem first stands across from an empty place wins; his rule is
+## live (his Totems must attack when they can, so he can be baited onto a
+## wall), and an Emberwisp is beside his Cinderpup: Swift, on the day Bram
+## named it. As often as the player likes; nothing's won or lost by it.
+static func _corin_rematch() -> Array:
+	return [
+		{"duel": {"v1": true, "id": "corin_rematch", "name": "Corin"},
+			"win": [{"set": "beat_corin_again"}, {"who": "corin", "say": "Twice. In one day. Nobody hears about this."}],
+			"lose": [{"who": "corin", "say": "There he is. Tell Bram it was close. It wasn't, but tell him."}]},
 	]
 
 
@@ -683,7 +807,8 @@ static func _corin() -> Array:
 	return [
 		{"if": "ash_evening", "then": _corin_evening(), "else": [
 			{"if": "ash_won_lantern", "then": [
-				{"who": "corin", "say": "Signed cards, a copper each. For you, two. You know why."},
+				{"who": "corin", "say": "Signed cards, a copper each. For you, two. You know why. Or play me for it."},
+				{"choice": ["Lantern rules, then.", "I'll keep my coppers."], "then": [_corin_rematch(), []]},
 			], "else": [
 				{"if": "first_deck", "then": [
 					# (back after leaving the duel part-way)
@@ -699,10 +824,10 @@ static func _corin_morning() -> Array:
 		{"set": "corin_met"},
 		# he comes over twirling a brass-bound card between his knuckles
 		{"scene": "corin_calls"},
-		{"who": "corin", "say": "Well, look who finally came down! I was starting to think Bram locked you in the attic so you wouldn't embarrass yourself in front of everyone during the Lantern Duel.",
+		{"who": "corin", "say": "Look who's finally down! I'd started to think Bram had locked you in the attic to spare you the Lantern Duel.",
 			"during": "bram_sets_off"},
-		{"ask": ["What's that letter tucked into your coat?", "You really think you can just walk away from Ashford tonight?"],
-			"follow": {0: ["What exactly does an Ironvault Notary do?", [
+		{"ask": ["What's that letter tucked into your coat?", "You'd really leave Ashford?"],
+			"follow": {0: ["A notary. You.", [
 				{"who": "corin", "say": "They calculate the interest on the world, Sprout. They sit in warm rooms while the rest of Veyl freezes, deciding whose fields get watered and whose roofs get taken."},
 				{"who": "corin", "say": "It's better to hold the pen than the plough."},
 			]]},
@@ -713,17 +838,33 @@ static func _corin_morning() -> Array:
 			"leave": "You were serious about the Lantern Duel?", "then": [
 			[
 				{"set": "corin_letter"},
-				{"who": "corin", "say": "My ticket out of this mud-hole! A clerkship offer from the Ironvault Notary Guild."},
+				{"who": "corin", "say": "My way out of this mud-hole! A clerkship, from the Ironvault Notary Guild."},
 				{"scene": "corin_glances"},
 				{"who": "corin", "say": "I put your name down for an apprenticeship too."},
+				# (16 December, the critic's 14: it's the plant for Corin's
+				# return, and nobody reacted to it. He has asked him something,
+				# in effect, so it's one answer of two.)
+				{"choice": ["Without asking me?", "I'm not leaving Ashford."], "then": [
+					[{"who": "corin", "say": "You'd have said no. You always say no. Then Bram says it again, in case you've changed your mind."}],
+					[{"who": "corin", "say": "No. You're not. That's why I wrote it for you."}],
+				]},
 			],
 			[
-				{"who": "corin", "say": "The Turning year starts at midnight. Every Seat in Veyl is up for grabs! I'm not staying in a village dying on credit."},
+				{"who": "corin", "say": "The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit."},
 			],
 		]},
 		# (said whether or not they asked: the questions can run out first)
-		{"who": "corin", "say": "Last Lantern Night before I'm off to the city, and I'm not going out on a win over Hob and his cabbage-patch Sparks. You and me, in front of the whole green. Cards out, Sprout."},
-		{"who": "player", "say": "I would, but I don't have a deck."},
+		# (16 December, the critic's 12, Gary's yes: the prize named where
+		# the challenge is made, so the first duel has a stake and Bram's
+		# "Winner lights the Lantern" that evening has been heard before. Two
+		# boxes: it was 35 words in one.)
+		{"who": "corin", "say": "Last Lantern Night before I'm off to the city, and I'm not going out on a win over Hob and his cabbage-patch Sparks."},
+		# (16 December, late: the follow-up review's 1, Gary's yes. He'd said
+		# the Great Lantern is lit only when an Age ends, and nothing on the
+		# page said so: this, Bram's last line that evening and the duel's
+		# own line all read as a yearly custom.)
+		{"who": "corin", "say": "You and me, in front of the whole green. Winner lights the Great Lantern at midnight: first hand on it in two thousand years. Cards out, Sprout."},
+		{"who": "player", "say": "With what? Bram's never let me have a deck."},   # (17j: it was "I would, but I don't have a deck.", news to nobody)
 		# a heavy hand lands on the player's shoulder: Bram, pulling a worn
 		# leather deck-box from his coat
 		{"scene": "bram_comes"},
@@ -733,14 +874,14 @@ static func _corin_morning() -> Array:
 		{"theme": ["bram_theme"]},
 		{"who": "bram", "say": "You do now."},
 		{"scene": "box_out"},
-		{"who": "bram", "say": "I've always told you, when you were ready, I'd let you start using cards. I suppose the end of an Age is as good a time as any. So let's start you with this lot."},
+		{"who": "bram", "say": "I always said: when you're ready. I suppose the end of an Age is as good a time as any. Start with this lot."},
 		# the player takes it: YOUR FIRST DECK
 		{"scene": "first_deck"},
 		# (2 November, Gary: no coaching offer; "all the years I've been
 		# teaching you about duels, you know how to do them, just remember
 		# what I taught you", and what he taught comes back in the duel
 		# itself as memories of him, DuelTutor)
-		{"who": "bram", "say": "All the years I've been teaching you about duels, Sprout: you know how to do them. You've sat at my elbow through more of them than Corin's had hot dinners."},
+		{"who": "bram", "say": "You know how this goes, Sprout. You've sat at my elbow through more duels than Corin's had hot dinners."},
 		{"who": "bram", "say": "Just remember what I taught you. It'll come back to you when you need it."},
 		{"say": "[i](Whenever a duel shows you something new, what Bram taught you about it over the years comes back to you. Everything you remember is kept in the menu, under How to Duel.)[/i]"},
 	] + _the_duel()
@@ -770,14 +911,23 @@ static func _after_the_duel() -> Array:
 		{"scene": "after_lantern"},
 		{"who": "corin", "say": "All right, all right! Your year, Sprout. Signed cards by the merchant carts, everyone, while I'm still cheap!"},
 		{"scene": "corin_off"},
-		# (the critic's 10: Standing explained at the first "will remember that",
-		# Corin's, not at Tilly's)
-		{"if": "told_standing", "then": [], "else": [
-			{"set": "told_standing"},
-			{"say": "[i](What people think of you is kept in the menu, under Standing.)[/i]"},
-		]},
+		# (16 December, the critic's 26: no "Corin will remember that" here:
+		# the duel couldn't be lost. Standing is explained at the first one
+		# that follows a choice: Tilly's answer, or Nell's)
 		{"scene": "bram_pleased"},
 		{"who": "bram", "say": "Not bad, Sprout. You've remembered more of what I taught you than I expected."},
+		# (16 December, the critic's 1, Gary's yes and "hearth": a second
+		# Totem, out of the inn's own fire; and 31, which card it replaces is
+		# the first thing the player decides about a deck)
+		{"if": "has_salamander", "then": [], "else": [
+			{"who": "bram", "say": "One more for the box. The salamander out of the taproom hearth: twenty years asleep in my fire."},
+			{"who": "bram", "say": "One Totem's a lesson. Two's a duel."},
+			{"scene": "salamander"},
+			{"say": "[i](A deck is twelve cards. The Hearth Salamander takes the place of one of yours. Which?)[/i]"},
+			{"choice": ["An Essence Flask. (You have four.)", "A Healing Draught. (You have three.)", "A Bulwark. (You have three.)"], "then": [
+				[{"set": "sal_out_flask"}], [{"set": "sal_out_draught"}], [{"set": "sal_out_bulwark"}]]},
+			{"scene": "salamander_in"},
+		]},
 		{"who": "bram", "say": "Now you've got a deck in your hands, you might find a few folk around the village willing to give you a friendly game."},
 		{"who": "bram", "say": "Tam's always up for a duel when the mill isn't keeping him busy. And don't underestimate old Nell. She's been playing cards since before I knew which end of a deck to hold."},
 		# 29 October (Gary: "It's not clear for players how to get to Tam's
@@ -788,7 +938,14 @@ static func _after_the_duel() -> Array:
 		# duel skills (27 October): the first the player hears of them
 		{"if": "told_skills", "then": [], "else": [
 			{"set": "told_skills"},
-			{"say": "[i](You've learned Corin's skill, Showman: your first attack each duel hits 20 harder. Until you've a deck of your own, you duel with Second Wind: at half Life, your Totems each heal 30.)[/i]"},
+			# (16 December, the critic's 29, and Gary's "showman today": it was
+			# "Until you've a deck of your own, you duel with Second Wind",
+			# said minutes after YOUR FIRST DECK, and didn't say whether
+			# Showman could be used. The Deck page doesn't open until the
+			# shelter, so the choice is made here.)
+			{"say": "[i](Every duellist has one skill. Yours is Second Wind: the first time your Life falls to half, each of your Totems heals 30. You've also learned Corin's, Showman: your first attack in a duel deals 20 more. Which will you duel with today?)[/i]"},
+			{"choice": ["Second Wind.", "Showman."], "then": [[{"scene": "skill_second_wind"}], [{"scene": "skill_showman"}]]},
+			{"say": "[i](You can change it later in the menu, under Deck, once that page opens.)[/i]"},
 		]},
 		{"scene": "afternoon"},
 	]
@@ -805,32 +962,90 @@ static func _corin_evening() -> Array:
 			{"set": "corin_pond"},
 			{"who": "corin", "say": "Don't. I'm not sulking. I'm resting my pride."},
 			{"who": "corin", "say": "You know the worst bit? You didn't even look surprised when you won."},
-			{"ask": ["You were showing off for the crowd.", "Why Ironvault, Corin? Really.", "Remember the millpond?"], "leave": "I should find Bram.", "then": [
-				[{"who": "corin", "say": "I was showing off for the crowd [i]beautifully[/i]. There's a difference. You'll understand when you're famous."}],
-				[
-					# the card stops
-					{"scene": "beat"},
-					{"who": "corin", "say": "Mam's note falls due in the spring. Two years clerking for the House and they write it off."},
-					{"who": "corin", "say": "That's the clerkship, Sprout. Not the warm rooms."},
-					{"who": "corin", "say": "Don't tell her. She thinks I want to go."},
-					{"set": "corin_truth"},
-				],
-				[
-					{"who": "corin", "say": "We were eight. I went through the ice and you came in after me without even taking your boots off. Bram tanned you for ruining them."},
-					{"who": "corin", "say": "Never said thank you. So. There."},
-					{"scene": "beat"},
-					{"who": "corin", "say": "Don't make it a thing."},
-				],
+			# (16 December, late, Gary: "the evening scene with corin i want
+			# that to hit more emotionally really show there freindship, bond
+			# and secret love for each other". Every line the critic marked to
+			# protect is as it was. What's added is what each has always done
+			# for the other and never said: who clapped first, whose hand it
+			# was under the ice, who is told things. The fourth question is
+			# the morning's plant, "I put your name down", paid off: asked
+			# only if he showed the letter. And after the button, the asking
+			# he does "so I've said it". Neither says the thing itself. The
+			# critic read the draft the same night (reviews/2026-12-16-night.md,
+			# part B) and its notes on the new lines are in: 6 to 11 there.)
+			{"if": "corin_letter", "then": [
+				{"ask": ["You were showing off for the crowd.", "Why Ironvault, Corin? Really.", "Remember the millpond?", "You put my name down for it."],
+					"leave": "I should find Bram.", "say_leave": true, "then": _corin_wall() + [_corin_two_desks()]},
+			], "else": [
+				{"ask": ["You were showing off for the crowd.", "Why Ironvault, Corin? Really.", "Remember the millpond?"],
+					"leave": "I should find Bram.", "say_leave": true, "then": _corin_wall()},
 			]},
 			{"who": "corin", "say": "Wait—"},
 			{"scene": "corin_button"},
 			{"who": "corin", "say": "Here. Best button in Ashford. When I'm rich and horrible in the city, you can sell it and buy a cow."},
 			{"note": "[i](Corin's button has gone into your Items. Things people give you are kept in the menu, under Items.)[/i]"},
+			{"who": "player", "say": "That's off your new coat."},
+			# (the critic's read of the new scene, that night: a line here had
+			# him tell the hero to keep it in his boot. The button lives in the
+			# hero's coat pocket: Corin sees it in his hand on the hill at
+			# midnight, "Sell it, I said. Don't you dare sell it.", and it
+			# comes out of that pocket in his return. So he stops at "four".)
+			{"who": "corin", "say": "It's got five. It only needs four."},
+			{"scene": "beat"},
+			{"who": "corin", "say": "There's room on the cart when I go. I'm only saying it so I've said it."},
 			{"choice": ["I'll miss you, you know.", "You'll hate the city."], "then": [
 				[{"who": "corin", "say": "Course you will. I'm wonderful."}, {"scene": "beat"}, {"who": "corin", "say": "...Me too. Shut up."}],
-				[{"who": "corin", "say": "I'll hate it in a warm room, with dinner. You'll hate it here, in the cold, with Bram."}],
+				# ("Go on. Before I say something" is this answer's only: after
+				# "...Me too. Shut up." he has said it, and that's the ending)
+				[
+					{"who": "corin", "say": "I'll hate it in a warm room, with dinner. You'll hate it here, in the cold, with Bram."},
+					{"scene": "beat"},
+					{"who": "corin", "say": "Go on. Before I say something we'd both have to pretend I didn't."},
+				],
 			]},
+			{"scene": "beat"},
+			{"who": "player", "say": "[i](I turned the button over in my pocket, and sat there longer than I'd any reason to.)[/i]"},
 		]},
+	]
+
+
+## Corin's answers on the mill-race wall, in the order of the questions.
+static func _corin_wall() -> Array:
+	return [
+		[
+			{"who": "corin", "say": "I was showing off for the crowd [i]beautifully[/i]. There's a difference. You'll understand when you're famous."},
+			{"who": "corin", "say": "Every year. Me bowing like an idiot, and you at the rope, clapping first so the rest had to. Don't think I never saw."},
+		],
+		[
+			# the card stops
+			{"scene": "beat"},
+			{"who": "corin", "say": "Mam's note falls due in the spring. Two years clerking for the House and they write it off."},
+			{"who": "corin", "say": "That's the clerkship, Sprout. Not the warm rooms."},
+			# (who gets told things. It comes before "Don't tell her", which
+			# keeps the last word, and it doesn't say the thing itself.)
+			{"who": "corin", "say": "You're the only one I've told. You usually are."},
+			{"who": "corin", "say": "Don't tell her. She thinks I want to go."},
+			{"set": "corin_truth"},
+		],
+		[
+			{"who": "corin", "say": "We were eight. I went through the ice and you came in after me without even taking your boots off. Bram tanned you for ruining them."},
+			{"who": "corin", "say": "All I remember is your hand. Black water, and then a hand, and it wasn't letting go."},
+			{"who": "player", "say": "I'd do it again."},
+			{"who": "corin", "say": "I know you would. Boots and all."},
+			{"who": "corin", "say": "Never said thank you. So. There."},
+			{"scene": "beat"},
+			{"who": "corin", "say": "Don't go on about it."},
+		],
+	]
+
+
+## "You put my name down for it.": what he saw when he wrote it.
+static func _corin_two_desks() -> Array:
+	return [
+		{"scene": "beat"},
+		{"who": "corin", "say": "I had a picture of it. Two desks. You doing the sums, because you can. Me doing the talking, because you can't."},
+		{"who": "corin", "say": "I looked at that picture most of the winter. Then I looked at Bram, and wrote your name anyway."},
+		{"who": "player", "say": "[i](I'd have been good at the sums.)[/i]"},
 	]
 
 
@@ -840,10 +1055,22 @@ static func _corin_evening() -> Array:
 ## and the Rites any miller keeps. Dealt in this order, so she's always in
 ## his opening hand. (27 October, Gary: "is Tam's battle easy enough to win?
 ## The player only had one Totem and Tam has more than one": his Shellguard
-## is gone, so it's one Totem against one, and he plays her well; a new
-## player's plain play wins about four games in five, tests/friendly_sim.)
+## went, so it was one Totem against one.)
+## (16 December, Gary: "those you face only have 1 card which might be
+## boring after a bit"; the story critic's 2 and 24, his yes to both: the
+## player has two Totems now, so Tam has two. A Pebblit goes down first, a
+## chip off the millstone, and he keeps the River Hound in his hand
+## (FRIENDLY "holds") until the Pebblit falls: then she comes out by
+## herself, free, into the gap, which is what her card says Loyal does and
+## what "Mind my River Hound" promised. From the duel's third turn, or if
+## his Life is under 45, he calls her himself. The critic's Mossling for him and Pebblit for Nell didn't
+## balance against the Salamander Gary chose (fire burns moss and fears
+## stone and water: the player won 96% of Tam's and 23% of Nell's), so the
+## two are the other way round: stone at the mill, moss at the well. With
+## Tam on 70 Life, and his skill kept for the Hound, a new player's plain
+## play wins about 82%, in about nine rounds (tests/friendly_sim).)
 const TAM_DECK := [
-	"river_hound", "essence_flask", "healing_draught", "essence_flask", "travellers_pack", "essence_flask",
+	"pebblit", "river_hound", "essence_flask", "healing_draught", "essence_flask", "travellers_pack",
 	"healing_draught", "bulwark", "essence_flask", "healing_draught", "travellers_pack", "essence_flask",
 ]
 ## Nell's: one patient Totem and three Wards, face down till they bite
@@ -855,9 +1082,31 @@ const TAM_DECK := [
 ## then 10 a turn each; no Guard two turns running; and she starts on 50
 ## Life to the player's 60. A new player's plain play wins about 4 in 5, in
 ## about 15 turns (tests/friendly_sim).
+## (16 December: and a second Totem, a Mossling, moss off the well-head by
+## her bench, in place of a Flask. It's her ninth card, so the Shellguard
+## holds the bench alone for a while first, and it gives her Ambush Snare a
+## second Totem to fight beside and the Salamander something that fears it.
+## Earlier in the deck the player won two games in three; as her tenth
+## card, nineteen in twenty. Ninth, on her 50 Life: 82% (3,000 games).)
 const NELL_DECK := [
 	"shellguard", "iron_bastion", "essence_flask", "healing_draught", "essence_flask", "ambush_snare",
-	"essence_flask", "healing_draught", "iron_bastion", "travellers_pack", "healing_draught", "essence_flask",
+	"healing_draught", "iron_bastion", "mossling", "travellers_pack", "healing_draught", "essence_flask",
+]
+## Hob's (16 December, the critic's 20): the three Sparks he ploughed up with
+## the cabbages, and what a farmer keeps. Dealt in this order: a Pebblit to
+## open, his Mossling sixth and the Burrowmole ninth, so the board fills as
+## the game goes and all three are out together by the end. (All three in
+## his opening hand, the player won one game in three; on 40 Life with them
+## spread like this, 81%, in eight rounds: tests/friendly_sim, 3,000 games.)
+const HOB_DECK := [
+	"pebblit", "essence_flask", "healing_draught", "essence_flask", "bulwark", "mossling",
+	"essence_flask", "healing_draught", "burrowmole", "bulwark", "travellers_pack", "essence_flask",
+]
+## Corin's for a rematch by the carts (the critic's 23): his Lantern deck with
+## an Emberwisp in a Flask's place. Shuffled but for the pup, which he leads.
+const CORIN_REMATCH_DECK := [
+	"cinderpup", "emberwisp", "essence_flask", "healing_draught", "firebrand", "essence_flask",
+	"travellers_pack", "essence_flask", "healing_draught", "essence_flask", "healing_draught", "essence_flask",
 ]
 ## The friendly games (Gary, 24 October): no experience, no card, can be lost,
 ## and played again as often as the player likes until the sun goes down.
@@ -868,7 +1117,19 @@ const FRIENDLY := {
 	# a new player's plain play winning 74% to 79% at 0.75, under the early
 	# story band, 80-85% for the computer stand-in (85-90% for people); 0.65
 	# wins 82% to 84% over 1,600 games, tests/friendly_sim)
-	"tam_friendly": {"name": "Tam", "deck": TAM_DECK, "difficulty": 0.65, "skill": "loyal_hound",
+	# (16 December: 70 Life, the River Hound held back, and the empty-deck
+	# rule Nell's game has, the critic's 27: nothing lost until both decks
+	# are out, then ten a turn from each. Not her other rule, no Guard two
+	# turns running: with it the player won 96%.)
+	"tam_friendly": {"name": "Tam", "deck": TAM_DECK, "difficulty": 0.65, "skill": "loyal_hound", "life": 70, "gentle_deck": true,
+		# (evening: with the skill kept for her, a Hound held until 45 Life
+		# gave the player 94%; never held, 69%. Held for his first two turns
+		# and called from the duel's third if the Pebblit still stands: 82%.)
+		"holds": {"river_hound": {"life": 45, "turn": 3}},
+		# (16 December evening, the critic's follow-up: his skill and his
+		# remarks about "her" are the Hound's, not the Pebblit's)
+		"skill_for": {"loyal_hound": "river_hound"},
+		"bark_of": {"rival_ko_own": "river_hound", "rival_kos_mine": "river_hound", "rival_loyal": "river_hound"},
 		# (28 October: Tam taught the chain and the combo in his own words;
 		# since 2 November every new thing in any story duel comes back as a
 		# memory of Bram, DuelTutor, so his game teaches as the rest do)
@@ -877,6 +1138,7 @@ const FRIENDLY := {
 			"rival_first_fate": "Come on, girl. Bite.",
 			"rival_ko_own": "Steady, girl. Back you come.",
 			"rival_skill": "Told you. She doesn't let go.",
+			"rival_loyal": "There she is. Told you to mind her.",   # (the follow-up's 2: as the Hound leaps out by herself)
 			"my_big_hit": "Ha! Where'd you learn that one?",
 			"rival_kos_mine": "Sorry, Sprout. She's quicker than she looks.",
 			"my_skill": "Oho. Bram's been teaching you tricks.",
@@ -885,22 +1147,38 @@ const FRIENDLY := {
 			"my_lethal": "Go on, then. Finish it.",
 			"rival_falls": "Ha! Good. That's good, Sprout.",
 		}},
+	# (16 December, the critic's 28: a Ward is explained once by Bram, as
+	# it's set, and once by Nell, as it springs: "That's a Ward, love. Face
+	# down till it bites." His memory of the springing isn't said over hers.)
 	"nell_friendly": {"name": "Nell Hayes", "deck": NELL_DECK, "difficulty": 0.3, "skill": "old_wards", "life": 50, "gentle": true,
+		"lesson_skip": ["ward_spring"],
 		# (28 October: Nell said whose ground the green is, in her own words,
 		# four lines from 1 November; since 2 November the grounds come back
 		# as a memory of Bram the first time a card's played on anyone's
 		# ground, DuelScreen._ground_lesson)
 		"bark_on": {
-			"rival_graced": "Hers, that one. The Lantern Keeper's. She looks after her own on festival night.",
 			# Bram isn't at her bench to explain a Ward, so she does
 			"rival_ward_springs": "That's a Ward, love. Face down till it bites.",
 			"rival_skill": "Old Wards, love. They don't cost what new ones do.",
 			"my_big_hit": "Oh, my.",
 			"my_skill": "Clever. Who taught you that?",
 			"rival_life_third": "Don't fuss. I'm old, not done.",
-			"arena_event": "Pretty, aren't they? The lanterns.",
+			# (16 December: her line about the Lantern Keeper was said of a
+			# Graced card, "Hers, that one."; with the gods' grace waiting for
+			# Solhaven it's said of the lanterns, so the remark is kept)
+			"arena_event": "Pretty, aren't they? The Lantern Keeper's. She looks after her own on festival night.",
 			"rival_comeback": "Not yet, love. I've a little left.",
 			"rival_falls": "There. Well played, love.",
+		}},
+	# (16 December, the critic's 20: three small Totems, on 40 Life)
+	"hob_friendly": {"name": "Hob", "deck": HOB_DECK, "difficulty": 0.3, "skill": "", "life": 40, "gentle_deck": true, "group": "Hob's game",
+		"bark_on": {
+			"rival_burrow": "Goes under, that one. Did the same to my cabbages.",
+			"rival_ko_own": "Back in the ground with you.",
+			"my_big_hit": "Steady on. They're only cabbages.",
+			"rival_kos_mine": "Ha. Smell that? Cabbage.",
+			"arena_event": "There go the lanterns.",
+			"rival_falls": "Well. That's the barley safe, at least.",
 		}},
 }
 const FRIENDLY_LIFE := 60
@@ -913,6 +1191,8 @@ static func duel_spec(spec: Dictionary) -> Dictionary:
 	var id := String(spec.get("id", ""))
 	if FRIENDLY.has(id):
 		return _friendly_spec(id, me, arena)
+	if id == "corin_rematch":
+		return _rematch_spec(me, arena)
 	var corin := Lore.new_profile("Corin")
 	corin["plate"] = "Ashford"   # (for the name plate: Corin is no Unsworn)
 	var out := {
@@ -932,7 +1212,7 @@ static func duel_spec(spec: Dictionary) -> Dictionary:
 		"rewards": {"opponent": "village"},
 		# v7: no experience until Dask
 		"practice": true,
-		"practice_line": "The Lantern Duel is the village's game: nothing is won but the Lantern.",
+		"practice_line": "The Lantern Duel is the village's game. Nothing is won but the lighting of the Great Lantern, tonight.",
 	}
 	# dealt in order, the player first, and it can't be lost: a first duel
 	# should teach, not punish. Every step is gated (the memories of Bram);
@@ -948,11 +1228,43 @@ static func duel_spec(spec: Dictionary) -> Dictionary:
 	return out
 
 
+## Corin again, by the carts: Lantern rules and his Showboat, nothing dealt
+## in order but his pup, the player's own deck with its Totems first.
+static func _rematch_spec(me: String, arena: String) -> Dictionary:
+	var out := _friendly_spec("tam_friendly", me, arena)
+	var corin := Lore.new_profile("Corin")
+	corin["plate"] = "Ashford"
+	var theirs: Array = CORIN_REMATCH_DECK.slice(1)
+	theirs.shuffle()
+	out["decks"] = [out.decks[0], [CORIN_REMATCH_DECK[0]] + theirs]
+	out["names"] = [me, "Corin"]
+	out["profiles"] = [Lore.new_profile(me), corin]
+	out["difficulty"] = REMATCH_DIFFICULTY
+	out["life"] = LANTERN_LIFE
+	out["lives"] = [LANTERN_LIFE, CORIN_LIFE]
+	out["rule"] = SHOWBOAT
+	out["story_rules"] = {"showboat": 1}
+	out["rival_skill"] = ""
+	out["holds"] = [{}, {}]
+	out["skill_for"] = [{}, {}]
+	out["bark_of"] = {}
+	out["lesson_skip"] = []
+	out["bark_on"] = CORIN_BARK_ON
+	out["lesson_group"] = "Corin, by the carts"
+	out["gentle_deck"] = true
+	out["practice_line"] = "Lantern rules, for nothing: no experience is won or lost."
+	return out
+
+
+## How well Corin plays the rematch (tests/friendly_sim corin_rematch).
+const REMATCH_DIFFICULTY := 0.6   # (the player wins about 83% of them, in about four rounds)
+
+
 ## A friendly game with Tam or Nell: the player's own deck (its Totems dealt
 ## first, so there's one in the opening hand), theirs in its written order.
 static func _friendly_spec(id: String, me: String, arena: String) -> Dictionary:
 	var f: Dictionary = FRIENDLY[id]
-	var mine: Array = PLAYER_DECK.duplicate()
+	var mine: Array = AFTERNOON_DECK.duplicate()
 	if not Game.v2.is_empty() and Game.v2.get("deck", []) is Array and not (Game.v2.deck as Array).is_empty():
 		mine = (Game.v2.deck as Array).duplicate()
 	var totems: Array = []
@@ -978,12 +1290,30 @@ static func _friendly_spec(id: String, me: String, arena: String) -> Dictionary:
 		"story": true,
 		"stacked": [true, true],
 		"rival_skill": String(f.get("skill", "")),
+		"holds": [{}, (f.get("holds", {}) as Dictionary).duplicate()],
+		"skill_for": [{}, (f.get("skill_for", {}) as Dictionary).duplicate()],
+		"bark_of": f.get("bark_of", {}),
+		"lesson_skip": f.get("lesson_skip", []),
 		"bark_on": f.bark_on,
 		# (2 November) each new thing taught once, as a memory of Bram, and
 		# the game keeps its skills while it does
 		"lessons": true,
 		"skills_on": true,
-		"lesson_group": "Tam's game" if id == "tam_friendly" else "Nell's game",
+		"lesson_group": String(f.get("group", "Tam's game" if id == "tam_friendly" else "Nell's game")),
+		# (16 December, the critic's 7, Gary's yes: a teaching ladder, with
+		# fewer things switched on. Tam's game is for two Totems, stances,
+		# Guard, spill-over, the Fate bands and a skill; Nell's for a
+		# Guardian, Wards and the empty deck. Three things wait for the place
+		# each belongs: the gods' grace (Solhaven, on Solmaris's own ground),
+		# chains and Combos (Bram's lesson in the shelter) and Rallying Light
+		# (Dask's duel, the first with something at stake). Families, side by
+		# side and reactions stay, and the Lanterns Flare: it's Ashford's own.)
+		"synergy": ["kin", "side", "react"],
+		"no_comeback": true,
+		# (late: and no face-down calls, which the ladder never listed and
+		# which were on in all four: a "Call it veiled" button on the
+		# player's own Totems whenever an Essence was spare)
+		"no_veils": true,
 		"rewards": {"opponent": "village"},
 		"practice": true,
 		"practice_line": "A friendly game: no experience is won or lost.",
@@ -991,6 +1321,7 @@ static func _friendly_spec(id: String, me: String, arena: String) -> Dictionary:
 		# turn": Nell's game is played gently, DuelGame.friendly: no Life
 		# lost to an empty deck, no Guard two turns running)
 		"friendly": bool(f.get("gentle", false)),
+		"gentle_deck": bool(f.get("gentle_deck", false)),
 	}
 
 
@@ -1016,6 +1347,21 @@ static func scene(name: String, w: World) -> void:
 			await _first_deck(w)
 		"box_away":
 			_box_away(w)
+		"salamander":
+			await Cine.reveal(w, [SECOND_TOTEM], "NEW SIGIL", "The Hearth Salamander, out of Bram's fire")
+		"salamander_in":
+			var out_id: String = SECOND_OUT[0]
+			if Game.flag("sal_out_draught"):
+				out_id = SECOND_OUT[1]
+			elif Game.flag("sal_out_bulwark"):
+				out_id = SECOND_OUT[2]
+			deck_swap(SECOND_TOTEM, out_id)
+			Game.set_flag("has_salamander")
+			Game.save_game()
+		"skill_second_wind":
+			DuelSkills.choose("second_wind")
+		"skill_showman":
+			DuelSkills.choose("showman")
 		"coach_on":
 			Game.set_flag("coach_off", false)
 		"tilly_gift":
@@ -1864,7 +2210,7 @@ static func _bram_sets_off(w: World) -> void:
 	w.set_meta("bram_stop", stop)
 	# the Spark deck's twelve cards fan out on screen in a minute: their
 	# paintings start loading now, so it opens without a stall
-	CardFace.warm_art(PLAYER_DECK + ["lantern_moth"])
+	CardFace.warm_art(PLAYER_DECK + ["lantern_moth", SECOND_TOTEM])
 	await AshfordP1.bram_stand(w)
 	# (the box stays in his apron pocket until "You do now." (29 October):
 	# carried over in both hands it hung in front of him, not in them)
@@ -2585,9 +2931,38 @@ static func _tilly_card(w: World) -> void:
 				var away := w.create_tween()
 				away.tween_property(glow, "scale", Vector3.ONE * 0.01, 0.3)
 				away.tween_callback(glow.queue_free)
-	_give_card("lantern_moth")
+	# (16 December, the critic's deck table: it goes into the deck, in a
+	# Flask's place, so it can be played before midnight: against Hob)
+	deck_swap("lantern_moth", "essence_flask")
 	Game.set_flag("has_lantern_moth")
 	Game.set_flag("moth_given")
+
+
+## A new card into the deck in place of one that's in it (the last `out_id`
+## in the deck; any Essence Flask, then any Rite, if there's none), and into
+## the collection. The card that comes out is still the player's. Nothing
+## changes if the new card is already in the deck.
+static func deck_swap(new_id: String, out_id: String) -> void:
+	var v: Dictionary = Game.v2
+	if v.is_empty() or not DuelCards.CARDS.has(new_id):
+		return
+	_give_card(new_id)
+	var deck: Array = v.get("deck", [])
+	if deck.has(new_id):
+		return
+	var at := deck.rfind(out_id)
+	if at < 0:
+		at = deck.rfind("essence_flask")
+	if at < 0:
+		for i in range(deck.size() - 1, -1, -1):
+			if String(DuelCards.CARDS.get(String(deck[i]), {}).get("kind", "")) != "totem":
+				at = i
+				break
+	if at < 0:
+		deck.append(new_id)
+	else:
+		deck[at] = new_id
+	v.deck = deck
 
 
 ## Puts a card in the player's v2 collection (owned, and in the Codex).

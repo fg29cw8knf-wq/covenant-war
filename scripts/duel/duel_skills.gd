@@ -17,7 +17,10 @@ const SKILLS := {
 		"text": "Your first Fate roll is rolled twice, and the better roll counts."},
 	"keen_eye": {"name": "Keen Eye",
 		"text": "Your rival's first Ward is set face up, where you can read it."},
-	"loyal_hound": {"name": "Loyal Hound", "from": "Tam",
+	# (16 December, the critic's 24: it was "Loyal Hound", beside a keyword
+	# called Loyal on the same hound's card that does something else. Named
+	# from Tam's own "She doesn't let go.")
+	"loyal_hound": {"name": "Won't Let Go", "from": "Tam",
 		"text": "The first time one of your Totems would be knocked out, it holds on with 10 HP."},
 	"old_wards": {"name": "Old Wards", "from": "Nell",
 		"text": "Your first Ward costs no Essence."},

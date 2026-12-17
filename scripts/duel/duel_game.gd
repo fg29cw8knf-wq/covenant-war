@@ -137,6 +137,12 @@ var story_rules := {}
 ## turn while Nell's Shellguard sat in Guard behind her Wards, and the empty
 ## deck took 30 of their 60 Life a turn.
 var friendly := false
+## Only the friendly game's empty-deck rule, without its other (no Guard two
+## turns running): Tam's game since 16 December, the critic's 27.
+var gentle_deck := false
+## Face-down calls allowed (off in Ashford's four free duels since 16
+## December: the teaching ladder never listed them).
+var veils := true
 const FRIENDLY_CLOCK := 10
 ## Both duellists start on this share of their usual Life (Hale's short duel
 ## at the gate is fought at half: "a test, not a fight").
@@ -146,6 +152,44 @@ var life_scales: Array = []
 ## Cards a story duellist keeps off their deck until a rule brings them out
 ## ([side] -> card ids): Aldric's Dawnmane, for when he's losing.
 var kept_back: Array = [[], []]
+## Totems a story duellist holds in the hand rather than call ([side] -> {card
+## id: the Life under which they're called after all}; 16 December, the
+## critic's 24: Tam keeps his River Hound back until his other Totem falls,
+## so Loyal brings her out by herself as "Mind my River Hound" promised). A
+## held card is still called if there's nothing else of theirs to stand.
+var holds: Array = [{}, {}]
+## A duel skill kept for one Totem ([side] -> {skill id: card id}; 16
+## December evening, the critic's follow-up: with a Pebblit beside her, Tam's
+## Won't Let Go was spent on the first of his Totems to fall, the stone, and
+## "Told you. She doesn't let go." was said of it). His waits for the Hound.
+var skill_for: Array = [{}, {}]
+
+
+func _skill_fits(pi: int, id: String, t: DuelTotem) -> bool:
+	var m: Dictionary = skill_for[pi] if pi < skill_for.size() and skill_for[pi] is Dictionary else {}
+	return not m.has(id) or (t != null and t.id() == String(m[id]))
+
+
+## True while `c` is one of `pi`'s held Totems and they've another on the
+## field, or another they could call, and Life enough not to need it.
+func held(pi: int, c: DuelCard) -> bool:
+	var h: Dictionary = holds[pi] if pi < holds.size() and holds[pi] is Dictionary else {}
+	if not h.has(c.id):
+		return false
+	var p: DuelPlayer = players[pi]
+	# (a number: the Life under which it's called after all; or {"life": n,
+	# "turn": t}: and from the duel's turn t on, whatever their Life)
+	var rule = h[c.id]
+	var life_under := int((rule as Dictionary).get("life", 0)) if rule is Dictionary else int(rule)
+	var from_turn := int((rule as Dictionary).get("turn", 0)) if rule is Dictionary else 0
+	if p.life < life_under or (from_turn > 0 and turn >= from_turn):
+		return false
+	if not p.totems().is_empty():
+		return true
+	for o in p.hand:
+		if o != c and (o as DuelCard).is_basic_totem() and not h.has((o as DuelCard).id) and call_problem(pi, o) == "":
+			return true
+	return false
 ## A fixed board instead of the usual start (the Trial of Light): first, life,
 ## essence_max (before the first turn's +1), board (per side, three slots of a
 ## card id, an [id, ascension...] stack or null), hand, deck (drawn in the
@@ -946,6 +990,8 @@ func action_problem(pi: int, action: Dictionary) -> String:
 	match kind:
 		"call":
 			var cp := call_problem(pi, action.get("card"), int(action.get("slot", -1)), action.get("tributes", []) if tributes_needed(action.get("card")) > 0 else null)
+			if cp == "" and bool(action.get("veiled", false)) and not veils:
+				return "No face-down calls in this duel."
 			if cp == "" and bool(action.get("veiled", false)) and not free_veil(pi) and call_cost(pi, action.get("card")) + 1 > players[pi].essence:
 				return "Calling it veiled costs %d Essence." % (call_cost(pi, action.get("card")) + 1)
 			return cp
@@ -3292,7 +3338,7 @@ func _damage_totem(t: DuelTotem, amount: int, info: Dictionary = {}) -> int:
 	if int(totem_floor[t.owner]) > 0:
 		amount = mini(amount, maxi(0, before - int(totem_floor[t.owner])))
 	var held := false
-	if amount >= before and before > 0 and has_skill(t.owner, "loyal_hound"):
+	if amount >= before and before > 0 and has_skill(t.owner, "loyal_hound") and _skill_fits(t.owner, "loyal_hound", t):
 		# (Tam's skill: the first of his Totems to be knocked out holds on)
 		amount = maxi(0, before - DuelSkills.LOYAL_HOLD)
 		held = true
@@ -3340,7 +3386,13 @@ func _hit_life(pi: int, amount: int, info: Dictionary = {}) -> int:
 	if info.get("attacker") != null or info.get("spill", false):
 		players[1 - pi].stats.life_damage_dealt += amt
 	_log("%s loses %d Life (%d left)." % [p.player_name, amt, maxi(0, p.life)], pi)
-	await _fx("fx_life_hit", [pi, amt, info])
+	# (16 December: what their Guard took off it, for the screen to say why
+	# a 30 landed as 26)
+	var shown := info
+	if amount - amt > 0:
+		shown = info.duplicate()
+		shown["guarded"] = amount - amt
+	await _fx("fx_life_hit", [pi, amt, shown])
 	await _rule_sunspire_mirror_check(pi)
 	await _check_life(pi)
 	await _after_life_loss(pi)
@@ -4200,7 +4252,7 @@ func preview_attack(pi: int, t: DuelTotem, i: int, target) -> Dictionary:
 				amt = _half(amt)
 			if int(totem_floor[d.owner]) > 0:
 				amt = mini(amt, maxi(0, d.hp_left() - int(totem_floor[d.owner])))
-			var hold := has_skill(d.owner, "loyal_hound")
+			var hold := has_skill(d.owner, "loyal_hound") and _skill_fits(d.owner, "loyal_hound", d)
 			if amt >= d.hp_left() and not hold:
 				kos = amt > 0
 				life_lost = amt - d.hp_left() if pierce else _life_after_guard(d.owner, amt - d.hp_left())
@@ -4250,7 +4302,7 @@ func _draw_raw(p: DuelPlayer, n: int) -> Array:
 func _draw(p: DuelPlayer, n: int) -> Array:
 	var out := []
 	for i in n:
-		if p.deck.is_empty() and friendly:
+		if p.deck.is_empty() and (friendly or gentle_deck):
 			# a friendly game: an empty deck just means nothing to draw, until
 			# both are empty; then the evening's getting on, and it costs each
 			# of them a little a turn, so a game that's stuck still ends

@@ -27,20 +27,29 @@ extends RefCounted
 # ================================================================ families ===
 
 const FAMILIES := {
+	# ("plain" and "same": the family as Bram's memory says it, DuelScreen.fx_kin,
+	# 16 December: each by its own name, in his words, with no "Dawn" in it)
 	"hound": {"name": "Hound", "plural": "Hounds", "trait": "Pack",
-		"text": "deals 10 more for each other Hound on your side"},
+		"text": "deals 10 more for each other Hound on your side",
+		"plain": "while both stand, each hits ten harder", "same": "a Hound is a Hound"},
 	"fox": {"name": "Fox", "plural": "Foxes", "trait": "Trickery",
-		"text": "+3 on its Fate rolls"},
+		"text": "+3 on its Fate rolls",
+		"plain": "while both stand, each adds three to its Fate rolls", "same": "a Fox is a Fox"},
 	"cat": {"name": "Cat", "plural": "Cats", "trait": "Prowl",
-		"text": "Swift: it can attack the turn it's called"},
+		"text": "Swift: it can attack the turn it's called",
+		"plain": "while both stand, a Cat can strike on the turn it's called", "same": "a Cat is a Cat"},
 	"winged": {"name": "Winged", "plural": "Winged Totems", "trait": "Flight",
-		"text": "it can strike your rival's Life over the Totem across from it (never past a Guardian)"},
+		"text": "it can strike your rival's Life over the Totem across from it (never past a Guardian)",
+		"plain": "while both stand, each can strike over the Totem across from it, though never past a Guardian", "same": "Winged is Winged"},
 	"scaled": {"name": "Scaled", "plural": "Scaled Totems", "trait": "Shed Skin",
-		"text": "at your Dawn it heals 10 for each other Scaled Totem on your side"},
+		"text": "at your Dawn it heals 10 for each other Scaled Totem on your side",
+		"plain": "while both stand, each mends ten at the start of your turn", "same": "Scaled is Scaled"},
 	"shell": {"name": "Shell", "plural": "Shells", "trait": "Hardened",
-		"text": "takes 10 less from every attack"},
+		"text": "takes 10 less from every attack",
+		"plain": "while both stand, each takes ten less from every blow", "same": "a Shell is a Shell"},
 	"stoneborn": {"name": "Stoneborn", "plural": "Stoneborn", "trait": "Rockslide",
-		"text": "its free Strike deals 20 more"},
+		"text": "its free Strike deals 20 more",
+		"plain": "while both stand, each one's free Strike lands twenty harder", "same": "Stoneborn is Stoneborn"},
 }
 
 ## Every card's family, by card (an Ascension can change it: Sparkkit is a

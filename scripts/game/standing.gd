@@ -19,11 +19,11 @@ const PATRON_BONUS := 4
 const PEOPLE := {
 	"bram": {"name": "Bram", "role": "Your guardian. Keeper of the Crooked Lantern.", "look": "bram"},
 	"corin": {"name": "Corin", "role": "Ashford's self-declared best duellist.", "look": "corin"},
-	"tam": {"name": "Tam", "role": "Ashford farmer. Generous with the cider.", "look": "farmer"},
-	"tilly": {"name": "Tilly", "role": "Tam's daughter. Owner of one Lantern Moth.", "look": "child"},
+	"tam": {"name": "Tam", "role": "Ashford's miller. Nell's husband of forty years.", "look": "farmer"},   # (16 December: he was "Ashford farmer", and Hob the miller)
+	"tilly": {"name": "Tilly", "role": "A girl from the green, with a Lantern Moth that wouldn't wake.", "look": "child"},   # (she isn't Tam's daughter)
 	"nell": {"name": "Nell Hayes", "role": "Ashford's oldest memory.", "look": "elder"},
 	"ned": {"name": "Ned", "role": "Fiddler. Knows one reel, three ways.", "look": "fiddler"},
-	"hob": {"name": "Hob", "role": "Miller. Grows suspiciously early cabbages.", "look": "hob"},
+	"hob": {"name": "Hob", "role": "Farmer. Grows suspiciously early cabbages.", "look": "hob"},
 	"hale": {"name": "Warden Hale", "role": "Keeps Solhaven's Golden Gate.", "look": "guard"},
 	"wren": {"name": "Wren", "role": "A thief who goes where the money is.", "look": "wren"},
 	"refugees": {"name": "The refugees", "role": "Families from the burned villages, at Solhaven's gate.", "look": "farmer"},
@@ -42,10 +42,13 @@ const OLD_IDS := {"ned": ["seamus"]}
 ## Choices the story already remembers, and what they mean to whom.
 ## value: only when the flag holds that value (for flags that store a word).
 const FLAG_EFFECTS := [
-	{"flag": "ash_tam", "who": "tam", "by": 1, "why": "You gave Tam a hand with the cider barrel."},
+	# (16 December, the critic's 26: "quiet": it counts, but no "will remember
+	# that" is shown: it followed a line there was no way round, a question,
+	# and a duel that can't be lost. The note is kept for what was chosen.)
+	{"flag": "ash_tam", "who": "tam", "by": 1, "why": "You looked in on Tam at the mill.", "quiet": true},
 	{"flag": "ash_tilly", "who": "tilly", "by": 2, "why": "You woke Tilly's Lantern Moth for her."},
-	{"flag": "ash_nell", "who": "nell", "by": 1, "why": "You sat with Nell while the village danced."},
-	{"flag": "ash_won_lantern", "who": "corin", "by": 1, "why": "You beat Corin in the Lantern Duel, fair and square."},
+	{"flag": "ash_nell", "who": "nell", "by": 1, "why": "You sat with Nell on her bench by the well.", "quiet": true},
+	{"flag": "ash_won_lantern", "who": "corin", "by": 1, "why": "You beat Corin in the Lantern Duel, fair and square.", "quiet": true},
 	{"flag": "let_refugees_in", "who": "refugees", "by": 3, "why": "You got the refugees through Solhaven's gate."},
 	{"flag": "beat_wren", "who": "wren", "by": 1, "why": "You beat Wren, and she keeps her deals."},
 	{"flag": "gate_children", "who": "refugees", "by": 1, "why": "You got the refugees' children through Solhaven's gate."},

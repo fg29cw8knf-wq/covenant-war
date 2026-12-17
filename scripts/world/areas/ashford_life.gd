@@ -115,7 +115,8 @@ static func _warm_duels() -> void:
 		return
 	var area = load("res://scripts/world/areas/ashford.gd")
 	var ids := {}
-	for deck in [area.PLAYER_DECK, area.CORIN_DECK, area.TAM_DECK, area.NELL_DECK, ["lantern_moth"]]:
+	for deck in [area.PLAYER_DECK, area.CORIN_DECK, area.TAM_DECK, area.NELL_DECK, ["lantern_moth"],
+			area.AFTERNOON_DECK, area.HOB_DECK, area.CORIN_REMATCH_DECK]:   # (16 December: the second Totems, Hob's three, Corin's Emberwisp)
 		for id in deck:
 			if String(DuelCards.CARDS.get(String(id), {}).get("kind", "")) in ["totem", "summon"]:
 				ids[String(id)] = true
@@ -349,6 +350,16 @@ static func _clear_run(w: World, from: Vector3, to: Vector3, r: float) -> bool:
 
 ## Would someone `r` wide standing at `p` be in the player (their capsule,
 ## and a little)?
+## The point on the stretch from `a` to `b` nearest `at`, over the ground.
+static func _nearest_on(a: Vector3, b: Vector3, at: Vector3) -> Vector3:
+	var ab := Vector2(b.x - a.x, b.z - a.z)
+	var l2 := ab.length_squared()
+	if l2 < 0.000001:
+		return a
+	var t := clampf(Vector2(at.x - a.x, at.z - a.z).dot(ab) / l2, 0.0, 1.0)
+	return a.lerp(b, t)
+
+
 static func _on_player(w: World, p: Vector3, r: float) -> bool:
 	if w.player == null:
 		return false
@@ -457,6 +468,7 @@ static func _walk(w: World, id: String, to: Vector3, speed: float, gait := "walk
 static func _give_way(w: World, id: String, b: Node3D) -> void:
 	var r := KID_BODY_R if id in KIDS else BODY_R
 	var last := b.global_position
+	var last_pp := w.player.global_position if w.player != null else Vector3.ZERO
 	while is_instance_valid(w) and is_instance_valid(b) and b.has_meta("life_busy"):
 		await w.get_tree().process_frame
 		if not is_instance_valid(w) or not is_instance_valid(b) or not b.has_meta("life_busy"):
@@ -464,8 +476,21 @@ static func _give_way(w: World, id: String, b: Node3D) -> void:
 		var p := b.global_position
 		# where they'll be a few frames on, at the pace they're going
 		var ahead := p + (p - last) * 4.0
+		# (16 December, late, the bot again, twice: a child stopped 0.26 m
+		# and then 0.29 m from the player's middle. Two things. Only the two
+		# ends of the next few frames' run were looked at, and the player
+		# can stand between them: so the whole stretch is, by its nearest
+		# point to them. And both are moving: by the next look each has
+		# gone a frame's worth further, which at a slow frame rate is more
+		# than the room that was left. So the room allowed is wider by what
+		# the two of them covered in the frame just gone.)
+		var pp := w.player.global_position if w.player != null else last_pp
+		var pad := Vector2(p.x - last.x, p.z - last.z).length() + Vector2(pp.x - last_pp.x, pp.z - last_pp.z).length()
+		pad = minf(pad, 1.5)   # (a cut to another place isn't a step)
 		last = p
-		if _on_player(w, p, r) or _on_player(w, ahead, r):
+		last_pp = pp
+		var near := ahead if w.player == null else _nearest_on(p, ahead, pp)
+		if _on_player(w, p, r + pad) or _on_player(w, ahead, r) or _on_player(w, near, r + pad):
 			# (stopped where they are, then turned to look, not snapped round)
 			Cine.place(w, id, p)
 			Cine.look(w, id, w.player.global_position)

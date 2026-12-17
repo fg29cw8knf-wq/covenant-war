@@ -59,6 +59,11 @@ func _ready() -> void:
 	await _frames(20)
 	_expect(ov.waiting(), "the note isn't up and waiting")
 	_expect(ov._line.text.contains("Tam's letter"), "the note up isn't Tam's (%s)" % ov._line.text.left(60))
+	# (16 December, late: a note is taken as read by the menu only once it's
+	# been up a quarter of a second of real time, CineOverlay.menu_up, and
+	# on a quick machine with no screen twenty frames can be less than that:
+	# the test failed or passed by how busy the machine was)
+	OS.delay_msec(300)
 	# the menu key, as he pressed it
 	var k := InputEventAction.new()
 	k.action = "menu"

@@ -20,12 +20,14 @@ var n := 0
 var Ashford: GDScript
 var Side: GDScript
 
-const ALL := ["tam", "nell", "lesson", "mercy", "fen", "pip", "hale"]
-const NAMES := {"tam": "Tam's friendly game", "nell": "Nell's friendly game", "lesson": "Bram's lesson in the shelter",
+const ALL := ["tam", "nell", "hob", "rematch", "lesson", "mercy", "fen", "pip", "hale"]   # (16 December: Hob's evening game and Corin's rematch)
+const NAMES := {"tam": "Tam's friendly game", "nell": "Nell's friendly game", "hob": "Hob's evening game", "rematch": "Corin's rematch by the carts", "lesson": "Bram's lesson in the shelter",
 	"mercy": "the Sergeant (Under the Bridge)", "fen": "Fen", "pip": "Pip's errand", "hale": "Hale's stand-in (the barracks yard)"}
 
 
 var _normal := false
+var _own_deck: Array = []
+const ASHFORD_FREE := ["tam", "nell", "hob", "rematch"]
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -37,6 +39,14 @@ func _ready() -> void:
 	for f in ["ash_marked", "first_deck", "bram_deck", "ash_won_lantern"]:
 		Game.set_flag(f)
 	Game.settings["duel_3d"] = true
+	# (16 December, late: Ashford's four free duels are played with Bram's
+	# memories on, as a first-time player meets them: whatever the Lantern
+	# Duel teaches is already learned, and each memory shown goes in the
+	# record, for the critic and for anyone asking "did that line come up")
+	_learn_all(Ashford.LESSON)
+	Game.learn("rite", "Rites", "Bram", "")   # (taught as the Bulwark is cast there, not by a step's "learn")
+	if not Game.v2.is_empty():
+		_own_deck = (Game.v2.get("deck", []) as Array).duplicate()
 	# (4 December, the critic's fourth review, 21: "normal" plays them at the
 	# Normal battle speed, as a new player has it, for judging the words on
 	# the field; stills every 6 s of the first minute then)
@@ -55,6 +65,18 @@ func _ready() -> void:
 	get_tree().quit(0 if fails == 0 else 1)
 
 
+## Everything a lesson teaches by name, learned ("learn": id on a step).
+func _learn_all(v) -> void:
+	if v is Dictionary:
+		if v.has("learn"):
+			Game.learn(String(v.learn), "The Lantern Duel", "Bram", String(v.get("say", "")))
+		for k in v:
+			_learn_all(v[k])
+	elif v is Array:
+		for x in v:
+			_learn_all(x)
+
+
 func _spec(which: String) -> Dictionary:
 	match which:
 		"tam":
@@ -63,6 +85,12 @@ func _spec(which: String) -> Dictionary:
 		"nell":
 			Game.area = "ashford"
 			return Ashford.duel_spec({"id": "nell_friendly"})
+		"hob":
+			Game.area = "ashford"
+			return Ashford.duel_spec({"id": "hob_friendly"})
+		"rematch":
+			Game.area = "ashford"
+			return Ashford.duel_spec({"id": "corin_rematch"})
 		"lesson":
 			Game.area = "thornwood"
 			return Prologue.practice_duel_spec(String(Game.starter))
@@ -73,6 +101,12 @@ func _spec(which: String) -> Dictionary:
 func _one(which: String) -> String:
 	print("--- ", which)
 	Game.settings["debug_autoplay"] = true
+	# (Ashford's four: Bram's twelve with the Salamander in, and his memories
+	# on; every other duel as it always was here, with the deck new_game gave)
+	var free := ASHFORD_FREE.has(which)
+	Game.settings["debug_autoplay_memories"] = free
+	if not Game.v2.is_empty():
+		Game.v2["deck"] = (Ashford.AFTERNOON_DECK if free else _own_deck).duplicate()
 	var spec := _spec(which)
 	var ds := DuelScreen.new().configure(spec)
 	layer.add_child(ds)

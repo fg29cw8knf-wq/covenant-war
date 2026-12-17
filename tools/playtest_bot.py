@@ -113,7 +113,7 @@ PARTS = [
     # (3 December, the story critic's 47, Gary's "apply all": the duels the
     # play-through used to settle by itself, played out on the duel screen,
     # each with its turn count, so the critic can judge them too)
-    dict(name="story_duels", title="Tam's and Nell's games, Bram's lesson and the four side duels, played out on the duel screen (turns counted)",
+    dict(name="story_duels", title="Tam's, Nell's and Hob's games, Corin's rematch, Bram's lesson and the four side duels, played out on the duel screen (turns counted)",
          scene="story_duels_test", args=[], fps=0, timeout=3600,
          ok=r"STORY DUELS: PASS", bad=[r"STORY DUELS: \d+ FAILED", r"STORY DUELS FAIL"]),
     dict(name="veyl_dawn", title="The end of Chapter 1: the dawn and the map of Veyl",
@@ -140,11 +140,22 @@ PARTS = [
     # (no rematch with Corin: v7 took it out of the story, and lantern_sim's
     # "rematch" only plays the Lantern Duel again, which can't be lost; the
     # first run's "100%, easier than its band" was that, not the game)
+    # (16 December: 1,500 games each, not 600. The player's deck is shuffled
+    # by an unseeded generator, and 600 games of the same thing gave 78% and
+    # 84%. And two more games to measure: Hob's, with the evening's deck, the
+    # moth in it, and Corin's rematch by the carts.)
     dict(name="rate_tam", title="Win rate: Tam's friendly game (early story: test band 80-85%)",
-         scene="friendly_sim", args=["tam_friendly", "0.3", "600"], fps=0, timeout=1800,
+         scene="friendly_sim", args=["tam_friendly", "0.3", "1500"], fps=0, timeout=2400,
          rate=(80, 85), outdir=False, quick=False, record=False),
     dict(name="rate_nell", title="Win rate: Nell's friendly game (early story: test band 80-85%)",
-         scene="friendly_sim", args=["nell_friendly", "0.3", "600"], fps=0, timeout=1800,
+         scene="friendly_sim", args=["nell_friendly", "0.3", "1500"], fps=0, timeout=2400,
+         rate=(80, 85), outdir=False, quick=False, record=False),
+    dict(name="rate_hob", title="Win rate: Hob's evening game (early story: test band 80-85%)",
+         scene="friendly_sim", args=["hob_friendly", "0.3", "1500", "second_wind",
+              "mine=brookfin,hearth_salamander,lantern_moth,bulwark,healing_draught,healing_draught,bulwark,essence_flask,healing_draught,essence_flask,bulwark,travellers_pack"],
+         fps=0, timeout=2400, rate=(80, 85), outdir=False, quick=False, record=False),
+    dict(name="rate_rematch", title="Win rate: Corin's rematch by the carts (early story: test band 80-85%)",
+         scene="friendly_sim", args=["corin_rematch", "0.3", "1500"], fps=0, timeout=2400,
          rate=(80, 85), outdir=False, quick=False, record=False),
 ]
 

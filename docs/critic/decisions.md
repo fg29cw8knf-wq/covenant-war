@@ -233,6 +233,67 @@ game and the script, and the line here can go.
     behind his hand at first light; the attic's bars on until the walk is
     his; the phone's walking words in the snow's order.
 
+### 16 December 2026 (21:55): Gary's answers to the evening follow-up
+
+- **1 to 5 yes** (`reviews/2026-12-16-evening.md`), built the same night:
+  the Great Lantern lit only tonight; Tam's remark of his Hound; the Channel,
+  Burrow and "beside" memories, and no face-down calls in Ashford's four
+  free duels; six memories reworded; the Lantern lesson's two cuts.
+- **The Lantern lesson may be about 600 words** ("600 fine").
+- **Corin's evening is to hit harder**: "really show their friendship, bond
+  and secret love for each other". Rewritten the same night. The love is
+  never said by either of them; that is the brief as built, and any later
+  change to the scene keeps it unsaid unless Gary asks otherwise. **The
+  button lives in the hero's coat pocket** (the hill at midnight and Corin's
+  return both use it there). Protected lines, added to the scene's list:
+  "clapping first so the rest had to", "All I remember is your hand...",
+  "...and wrote your name anyway.", "There's room on the cart when I go."
+- He asked what the player could be given to DO between waking and the
+  lighting of the Great Lantern that the critics would enjoy more: the
+  critic's answer is in `reviews/2026-12-16-night.md`, part C. Nothing from
+  it is built without his yes (13, 21, 22 and 32 he has already agreed).
+
+### 16 December 2026: Gary's answers to the review's five questions
+
+- **The mark has never burned before the morning the game starts** ("no it
+  hasn't"). At the glass he thinks "Twenty years, and it's never once done
+  that."
+- **Showman can be chosen on the first day** ("showman today"). The Deck
+  page still opens in the shelter, so the choice is offered in the note
+  after the Lantern Duel: Second Wind or Showman.
+- **Nell dances at the festival because of the occasion**, not because she
+  knows about the letter and not as a slip ("she dances because of the
+  Occasion"). Her evening line: "Tell him my knees have one more in them for
+  a night like this".
+- **Bram's second Totem for the player is the Hearth Salamander** ("hearth"),
+  out of the taproom's fire, not a Mossling.
+- **The Great Lantern is lit only when an Age ends, once in two thousand
+  years**; lighting it isn't a yearly custom ("thought they were only
+  lighting because its end of age which means they only do it every 2000
+  years"). The Lantern Duel and Lantern Night are yearly; the lighting is
+  tonight's alone. Nothing may say or imply the Lantern was lit in living
+  memory. (The review's 21, winners' names on the pole, has to be written
+  round this: a name a year for the duel, the Lantern above them dark.)
+
+### 16 December 2026: the review of the day from waking to the Lantern
+
+Gary, 18:47: "1 yes 2 yes 3 i still like detail on the cards just want it
+to look and read better 4 no 5 no 6 yes 7 yes but what if someone chooses to
+not battle tam or nell 8 fix 9 fix 12 yes". Then, 19:26: "implement all of
+the suggestions from the reviewers". Taken as: everything not answered
+before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
+
+- **Skipping Tam's or Nell's game loses no lesson.** Every memory of Bram
+  belongs to the thing it teaches, not to the person across the table: it
+  comes the first time that thing happens in any duel, one new memory a
+  turn at most, the rest waiting their turn.
+- **The decks that went in are not the review's.** With the Salamander, the
+  review's Mossling for Tam and Pebblit for Nell gave the player 96% of
+  Tam's games and 23% of Nell's. In the game: Tam a Pebblit and his River
+  Hound (held in his hand until the Pebblit falls or his Life is under 45),
+  on 70 Life; Nell her Shellguard and a Mossling as her ninth card, on 50.
+  Don't offer the other way round again without a simulation.
+
 ## Turned down (don't offer again)
 
 - From the build that moved "Not yet. Not yet." to his knee (9 Dec 2026,
@@ -271,6 +332,12 @@ game and the script, and the line here can go.
   turned down the same day, but Gary said yes to snow settling on his
   shoulders on 14 November: it's in the game.)
 
+- From the 16 December review (Gary, 18:47): **4**, cards that show less
+  at first and more as Bram teaches each system ("4 no": he likes the detail
+  on the cards); **5**, each target showing what it will really take and why
+  before the blow, and a reason tagged on every hit that differs from the
+  printed number ("5 no").
+
 ## Waiting on Gary
 
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
@@ -286,3 +353,25 @@ game and the script, and the line here can go.
   0177 as a pair, 0023): not answered yet. (0012 "Not yet. Not yet." is off
   this list: on 8 December the critic withdrew its direction and Gary said no
   to a new one.)
+
+- The 16 December evening follow-up's 6 to 12
+  (`reviews/2026-12-16-evening.md`; 1 to 5 are built), and its question: do
+  "Lantern rules" mean anything more than ten Life each?
+- The 16 December night review (`reviews/2026-12-16-night.md`), all but its
+  6 to 11 (notes on Corin's new lines, taken that night) and 22 (the child
+  on the green, fixed and replayed): **1 and 23** (no Gift for either side
+  in the Lantern Duel or Ashford's four free duels; every rival with no god
+  has the hero's Gift now, and Hob's game turns on it), **2 to 5** (Tam's
+  game thinned: the Burrower's last clause, Rooted and Burned in Bram's
+  words, Empowered and Fate bands held back, "Waiting for the lanterns,
+  Nell?"), and the things to do, **12 to 21** (of which 12, 15, 18 and 19
+  are his agreed 13, 22, 21 and 32; new are Bram's riddle, leaving the wall
+  when the player chooses, clapping first, the barrel, cutting his name,
+  the shutter, lighting the three lanterns). Its questions: may the cellar's
+  marks be seen before That Day; did "that first bit" mean the whole day or
+  only the morning.
+- From the 16 December review, said yes to and not built yet: **3** (the
+  cards reworded and laid out to read better, all their detail kept: wants
+  before-and-after pictures for Gary), **13** (hanging the lanterns), **21**
+  (the pole to look at), **22** (holding Tam's stall), **32** (the moth woken
+  by press and hold), **34** (three things to look at on his Mac).

@@ -184,7 +184,10 @@ static func describe(id: String) -> String:
 			lines.append(hp_line)
 			var weak: Array = Lore.weak_to(el)
 			if not weak.is_empty():
-				lines.append("Weak to %s: takes ×%s damage from them." % [" and ".join(weak.map(func(w): return Lore.element_name(w))), str(DuelRules.weakness_mult)])
+				# (16 December, the critic's 30: it read "Weak to Frost and Storm
+				# and Venom: takes ×1.5 damage", and ten times one and a half
+				# isn't the twenty that lands)
+				lines.append("Weak to %s: takes half as much again from them, in tens, rounded up (10 lands as 20)." % ", ".join(weak.map(func(w): return Lore.element_name(w))))
 			for k in d.get("keywords", []):
 				var kd: Dictionary = DuelCards.KEYWORDS[k]
 				lines.append("[color=#%s][b]%s[/b][/color]: %s" % [gold, kd.name, DuelCards.keyword_text(k, d)])
@@ -203,10 +206,10 @@ static func describe(id: String) -> String:
 					lines.append("[color=#%s][b]Bond[/b][/color]: %s" % [gold, one])
 			var tl := Game.temper_of(id)
 			if tl > 0:
-				var marks := ["+20 Life", "the best Fate band on its first Fate move starts two lower", "a Tempered move (its strongest, +20, one more Essence)"]
+				var marks := ["+20 Health", "the best Fate band on its first Fate move starts two lower", "a Tempered move (its strongest, +20, one more Essence)"]
 				lines.append("[color=#%s][b]Tempered %s[/b][/color]: %s." % [gold, "I".repeat(tl), ", ".join(marks.slice(0, tl))])
 			elif DuelCards.is_basic_totem(id):
-				lines.append("[color=#%s]Re-absorb a spare copy to Temper it: +20 Life, then a kinder Fate, then a new move (three at most).[/color]" % dim)
+				lines.append("[color=#%s]Re-absorb a spare copy to Temper it: +20 Health, then a kinder Fate, then a new move (three at most).[/color]" % dim)
 			if DuelCards.is_ascension(id):
 				lines.append("Played on top of [b]%s[/b] to Ascend it." % DuelCards.CARDS[d.ascends_from].name)
 			elif tier >= DuelRules.tribute_tier:

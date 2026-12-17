@@ -132,6 +132,7 @@ func begin_turn() -> void:
 ## and a memory that had to wait its turn (the critic's 28), if it's a new turn.
 func at_main() -> void:
 	await _continue()
+	_idle_hint()   # (not waited for: it only speaks if the player doesn't)
 	while not _later.is_empty() and _lesson_turn != _turn_no():
 		var l: Array = _later.pop_front()
 		if Game.learned(String(l[0])):
@@ -139,6 +140,36 @@ func at_main() -> void:
 		_now_later = true
 		await lesson(String(l[0]), l[1], String(l[2]))
 		break
+
+
+## The game's own hint when a turn the lesson leaves to the player sits
+## untouched (16 December, the critic's 33: "You know the rest." assumes the
+## player knows to tap Corin's Life, and they've never tapped a duellist's
+## Life): data.idle_hint = {"turn": n, "after": secs, "say": "(...)"}. Once,
+## on that turn, after that long with nothing pressed; a tap puts it away.
+var idle_said := false
+
+func _idle_hint() -> void:
+	var h: Dictionary = data.get("idle_hint", {})
+	if h.is_empty() or idle_said or int(h.get("turn", 0)) != my_turn:
+		return
+	var turn_was := _turn_no()
+	var idle := 0.0
+	var touched: int = screen.touches
+	while is_instance_valid(screen) and screen.is_inside_tree() and screen.game != null and not screen.game.over and _turn_no() == turn_was and my_turn == int(h.turn):
+		await screen.get_tree().process_frame
+		if not is_instance_valid(screen) or not screen.is_inside_tree():
+			return
+		if screen.touches != touched or blocking:
+			touched = screen.touches
+			idle = 0.0
+			continue
+		idle += screen.get_process_delta_time()
+		if idle >= float(h.get("after", 6.0)):
+			idle_said = true
+			await _explain({"say": String(h.say), "who": "", "keep": false})
+			_show_head()
+			return
 
 
 ## Memories waiting their turn: [id, text, group].
@@ -196,6 +227,10 @@ func lesson(id: String, text, p_group: String, p_focus: String = "", _who: Strin
 	# the Lantern Duel leaves stances and the Fate bands for Bram's lesson)
 	if (data.get("skip", []) as Array).has(id):
 		return
+	# (16 December: or the duel's own list, where someone at the table says
+	# it instead: Nell, of her Ward springing)
+	if screen != null and screen.spec is Dictionary and (screen.spec.get("lesson_skip", []) as Array).has(id):
+		return
 	# (3 December, the critic's 28: outside the Lantern Duel, one new memory a
 	# turn at most; the rest wait their turn, oldest first, and come as the
 	# player's next turn starts: five in one duel, three in a second, was a pile)
@@ -215,12 +250,24 @@ func lesson(id: String, text, p_group: String, p_focus: String = "", _who: Strin
 	# Deep Mother's a Demigod", which reads as belonging to the Deep Mother)
 	for i in said.size():
 		said[i] = short_names(String(said[i]))
+	# (16 December, the critic's 6, t: "at your Dawn" is on cards and in these
+	# memories and was said nowhere. The first memory that leans on the word
+	# says what it is first.)
+	if id != "dawn" and not Game.learned("dawn"):
+		for line in said:
+			if String(line).contains("Dawn"):
+				said.push_front(DAWN)
+				Game.learn("dawn", "The turn", WHO, DAWN)
+				break
 	Game.learn(id, p_group, WHO, " ".join(PackedStringArray(said)))
 	await _rival_done()
 	for line in said:
 		await _explain({"say": String(line), "who": WHO, "focus": p_focus, "keep": false})
 	_show_head()
 
+
+## What Dawn is, said before the first memory that uses the word.
+const DAWN := "Dawn's the start of your turn, before you draw. Anything that says 'at your Dawn' happens then, by itself."
 
 ## Whose words every lesson is: Bram's, remembered.
 const WHO := "Bram"
@@ -237,7 +284,8 @@ const HEAD := "A MEMORY OF BRAM"
 ## the words are what Bram taught, years ago.
 const FIRST_TIME := {
 	"fate": "That's a Fate roll. Some moves don't say what they'll do: they ask the die. High, and the move hits hard; low, and it does nothing at all. The die doesn't care who you are, so don't lean on a Fate move when a plain one would do the job.",
-	"ward_set": "A Ward. It goes down face down, so nobody can read it, and it waits. It springs by itself when the right thing happens: a Totem called, a Rite cast, a hit coming in. Mind what you give it: if you can't tell what it's waiting for, don't do the obvious thing next.",
+	# (16 December, the critic's 28 and table, p: said once, as it's set)
+	"ward_set": "A Ward. It lies face down and waits for one thing: a Totem called, a Rite cast, a blow coming in. Then it springs by itself, once, and it's spent.",
 	"ward_mine": "Yours is down. It'll spring on its own when its moment comes, and your rival can't see what it is. Set them early, while they're cheap, and let the other side walk into them.",
 	"ward_spring": "There it goes. A Ward springs once and then it's spent: into the discard with it. Next time one's lying face down, think what it's waiting for, and don't give it that.",
 	# (3 December, the critic's third review, 22: one box)

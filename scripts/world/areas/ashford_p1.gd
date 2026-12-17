@@ -1353,9 +1353,23 @@ const ATTIC := [
 const NAMED := [
 	{"who": "player", "say": "[i]{name}. Same as every winter. Bram still calls me Sprout.[/i]"},
 ]
+## The first thing at the glass, with the mark in it (16 December, the story
+## critic's 8, Gary's "fix": the film had just shown the mark white on his
+## neck and him bolt upright, and thirty seconds later at the glass he
+## thought about collars. "The one alarming thing that has happened to him
+## today ... is dropped by the man it happened to." And it never
+## has before: Gary's answer the same evening.)
+const MARK_BURNED := [
+	{"who": "player", "say": "[i]Cold as ever, now. A minute ago it had me out of bed like a brand.[/i]"},
+	# (Gary, 16 December, asked whether it had ever burned before: "no it hasn't")
+	{"who": "player", "say": "[i]Twenty years, and it's never once done that.[/i]"},
+]
 ## The reflection hub (v7): both questions can be asked; stepping away moves on.
 const REFLECTION := [
-	{"ask": ["Why do I hide this mark under my collar?", "How long have I lived under Bram's roof?"], "leave": "Step away from the glass.", "then": [
+	# (16 December, the critic's 16: the two were questions he asked himself,
+	# "How long have I lived under Bram's roof?", there for the player. Now
+	# they're things he does; every answer is as it was.)
+	{"ask": ["Do up my collar over the mark.", "Look round the attic."], "leave": "Step away from the glass.", "then": [
 		# (28 November, Gary's "8": "we can't have player as only one or he
 		# would of known he was always unique which doesn't really work". It
 		# was "Because you are unbound. The gods hold no mortgage on your
@@ -1391,26 +1405,39 @@ const TAPROOM := [
 	# (2 November, Gary: say who left it: it's the player he's telling off)
 	{"who": "bram", "say": "You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today."},
 	{"who": "bram", "say": "Eat something first. I'm not having you walking down to the green on an empty stomach."},
-	{"ask": ["Ironvault's bailiffs are on the road early today.", "Is Tam Hayes going to lose the mill tonight?", "Why is this inn the only roof Ironvault doesn't own?"],
-		"leave": "I'm ready for the festival prep.", "then": [
+	# (16 December, the critic's 8, Gary's "fix": a first thing to say that's
+	# the hero's own. He tells Bram the mark burned; the rag stops; two
+	# words; and then there's a barrel wants moving, as the mirror said
+	# there would be: "Ask what he was doing out there ... and he finds a
+	# barrel that needs moving." No thought of the hero's after it: the
+	# player gets there first.)
+	{"ask": ["The mark woke me. It was burning.", "Ironvault's bailiffs are on the road early today.", "Is Tam going to lose the mill tonight?"],
+		"leave": "I'll get the lanterns down to the green.", "then": [
+		[
+			{"scene": "rag_stops"},
+			{"who": "bram", "say": "Was it."},
+			{"scene": "rag_goes_on"},
+			{"who": "bram", "say": "Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving."},
+		],
 		[
 			{"who": "bram", "say": "They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley."},
 			{"who": "bram", "say": "They hold paper on every roof in Ashford but this one."},
 		],
 		[
 			{"who": "bram", "say": "Tam's down there right now counting flour sacks he hasn't even ground yet."},
-			{"who": "bram", "say": "Poor bastard can't read the legal script on the letter in his own pocket, and he's too proud to ask Nell to look at it."},
+			{"who": "bram", "say": "Poor bastard can't read the letter in his own pocket, and he's too proud to ask Nell."},
+			# (16 December, the critic's 18: why Bram, his friend of twenty
+			# years, hasn't read it for him)
+			{"who": "bram", "say": "He'd not show it to me: I'm the one man here who owes them nothing."},
 			{"who": "bram", "say": "Look in on him once Corin's had his duel. He won't ask, so you'll have to."},
 		],
-		[
-			{"who": "bram", "say": "Because I paid Aurex Sterne in full the week I came down off the Shards. Four thousand gold crowns, signed and sealed on a single page before his son Caldus took the desk."},
-			{"who": "bram", "say": "Gold I bled for. Some debts you pay off in coin, Sprout. Some you carry around in your ribs until your knees give out."},
-		],
-	], "follow": {0: ["Is Sterne really as dangerous as people say?", [
+		# (19: the inn's roof is asked about at his stool in the evening now,
+		# Ashford._bram_evening)
+	], "follow": {1: ["Is Sterne really as dangerous as people say?", [
 		{"who": "bram", "say": "Sterne doesn't raise a sword. He takes off his reading glasses, looks at your ledger page, and gives you a price that sounds completely fair..."},
 		{"who": "bram", "say": "...until you realise it costs you everything you own three years down the line."},
 	]]}},
-	{"who": "bram", "say": "Eat every crumb. Then grab the lantern crate from the corner and take it down to the green."},
+	{"who": "bram", "say": "Finish your porridge. Then the lantern crate, from the corner: take it down to the green."},   # (17d: porridge has no crumbs)
 ]
 ## As the player reaches the door; the pause square glows once while it's up.
 ## (Gary, 20 October: his first line and this one reworded; the master doc
@@ -2743,6 +2770,9 @@ static func _at_the_glass(w: World, a: Dictionary) -> void:
 	_glass_shot(w, glass_at, face)
 	SealMark.show_on(w, true)
 	await Cine.wait(w, 1.6)
+	# (16 December: and the one thought it asks for, MARK_BURNED)
+	await w.run_steps(MARK_BURNED, null)
+	w.hud.dialogue.close()
 	# the frost already creeping back; without thinking he writes his name in it
 	var back := w.create_tween()
 	back.tween_method(func(k: float) -> void: fog_mat.albedo_color.a = k, 0.12, 0.6, 1.6)
@@ -3791,6 +3821,9 @@ const RAG_PALM := 0.034
 ## and how fast (radians a second).
 const WIPE_SWEEP := Vector2(0.1, 0.035)
 const WIPE_RATE := 2.0
+## The rag held where it is, his hand on it (16 December: "Was it.", and the
+## rag stops; the scenes "rag_stops" and "rag_goes_on").
+static var rag_still := false
 
 
 static func _wipe(w: World, root: Node3D, state: Array) -> void:
@@ -3833,8 +3866,10 @@ static func _wipe(w: World, root: Node3D, state: Array) -> void:
 		if is_instance_valid(fig):
 			fig.press("right", lerpf(fig.palm_seen.get("right", Vector3(0, top + 0.3, 0)).y, top + RAG_PALM, k)), 0.0, 1.0, 0.5)
 	var t := 0.0
+	rag_still = false
 	while state[0] and is_instance_valid(w) and is_instance_valid(hand) and is_instance_valid(fig):
-		t += w.get_process_delta_time()
+		if not rag_still:
+			t += w.get_process_delta_time()
 		place.call(t)
 		await w.get_tree().process_frame
 	# the rag stays on the counter where he leaves it
@@ -4726,6 +4761,17 @@ static func scene(name: String, w: World) -> bool:
 			mute_all_but(w, [])
 			coach(w).light("")
 			Game.set_flag("objective_key", "")
+		"rag_stops":
+			# his hand stops on the rag and he looks at the boy, a beat
+			# before he says anything
+			rag_still = true
+			Cine.look(w, "bram", w.player.global_position)
+			await Cine.wait(w, 0.9)
+		"rag_goes_on":
+			# and back to the oak, not looking up
+			await Cine.wait(w, 0.5)
+			rag_still = false
+			await Cine.wait(w, 0.4)
 		"bram_stops":
 			var st: Array = w.get_meta("p1_stacking", [false, false])
 			st[1] = true

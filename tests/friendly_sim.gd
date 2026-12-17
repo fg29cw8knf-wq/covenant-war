@@ -14,6 +14,9 @@ extends Node
 ##   theirs=<id,id,...> the rival's deck in its written order
 ##   d=<0..1>           the rival's strength
 ##   life=<n>           the rival's Life
+##   mylife=<n>         the player's Life
+##   hold=<id>:<life>   the rival holds that Totem in the hand while their Life is that or more; nohold: nobody holds
+##   allrules           the gods' grace, chains and Combos and Rallying Light on, as before 16 December
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
 	var id: String = a[0] if a.size() > 0 else "tam_friendly"
@@ -25,6 +28,9 @@ func _ready() -> void:
 	var theirs_try: Array = []
 	var d_try := -1.0
 	var life_try := -1
+	var mylife_try := -1
+	var hold_try := ""   # ("river_hound:40": the rival holds that card back while their Life is 40 or more)
+	var old_rules := a.has("allrules")   # (everything switched on, as before 16 December)
 	for x in a:
 		var sx := String(x)
 		if sx.begins_with("mine="):
@@ -35,6 +41,10 @@ func _ready() -> void:
 			d_try = float(sx.substr(2))
 		elif sx.begins_with("life="):
 			life_try = int(sx.substr(5))
+		elif sx.begins_with("mylife="):
+			mylife_try = int(sx.substr(7))
+		elif sx.begins_with("hold="):
+			hold_try = sx.substr(5)
 	for cid in mine_try + theirs_try:
 		if not DuelCards.CARDS.has(String(cid)):
 			print("FRIENDLY SIM: no card '%s'" % cid)
@@ -61,6 +71,8 @@ func _ready() -> void:
 			spec["difficulty"] = d_try
 		if life_try > 0:
 			spec["lives"] = [int((spec.get("lives", [spec.life, spec.life]) as Array)[0]), life_try]
+		if mylife_try > 0:
+			spec["lives"] = [mylife_try, int((spec.get("lives", [spec.life, spec.life]) as Array)[1])]
 		var g := DuelGame.new()
 		g.stacked = spec.get("stacked", [false, false])
 		g.setup(spec.decks, ["Sprout", String(spec.names[1])], [DuelAI.new(pa), DuelAI.new(float(spec.difficulty))],
@@ -69,9 +81,29 @@ func _ready() -> void:
 		g.start_lives = spec.get("lives", [])
 		# (27 October: as the screen sets them up: the Circle and its events,
 		# the comeback card, the rival's skill and the player's)
-		g.arena = String(spec.get("arena", ""))
+		g.story_rules = spec.get("story_rules", {})   # (Corin's Showboat, in his rematch)
+		g.arena = "" if (spec.has("rule") or not g.story_rules.is_empty()) else String(spec.get("arena", ""))
 		g.friendly = bool(spec.get("friendly", false))
+		g.gentle_deck = bool(spec.get("gentle_deck", false))
+		g.veils = not bool(spec.get("no_veils", false))
+		g.holds = (spec.get("holds", [{}, {}]) as Array).duplicate(true)
+		g.skill_for = (spec.get("skill_for", [{}, {}]) as Array).duplicate(true)
+		if hold_try != "":
+			var hp := hold_try.split(":")
+			g.holds = [{}, {hp[0]: ({"life": int(hp[1]), "turn": int(hp[2])} if hp.size() > 2 else int(hp[1]))}]
+		elif a.has("nohold"):
+			g.holds = [{}, {}]
 		g.skills = [skill, String(spec.get("rival_skill", ""))]
+		# (16 December: and what the spec switches off, as the screen does:
+		# the ways cards work together it doesn't name, and the comeback card)
+		if spec.has("synergy"):
+			for k in g.synergy:
+				g.synergy[k] = (spec.synergy as Array).has(k)
+		if bool(spec.get("no_comeback", false)) or old_rules:
+			g.comeback = not bool(spec.get("no_comeback", false)) if not old_rules else true
+		if old_rules:
+			for k in g.synergy:
+				g.synergy[k] = true
 		var peak := [0, 0]
 		g.state_changed.connect(func() -> void:
 			for side in 2:

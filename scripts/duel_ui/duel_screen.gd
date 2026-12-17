@@ -847,17 +847,24 @@ func _start() -> void:
 	# (2 November: every story duel teaches each new thing once, as a memory
 	# of Bram, DuelTutor; the friendly games used to teach only their own
 	# things in Tam's or Nell's words, spec.teach)
-	if (not lesson.is_empty() or spec.get("lessons", false)) and not ai_flags[me]:
+	# (16 December, late: the story duels test turns the memories on with the
+	# computer in the player's seat, debug_autoplay_memories, so the record
+	# shows which a first-time player is given in each free duel)
+	if (not lesson.is_empty() or spec.get("lessons", false)) and (not ai_flags[me] or Game.settings.get("debug_autoplay_memories", false)):
 		tutor = DuelTutor.new().setup(self, lesson, String(spec.get("lesson_group", "The Lantern Duel")))
 	game.law = String(spec.get("law", ""))
 	game.story_rules = spec.get("story_rules", {})
 	game.friendly = bool(spec.get("friendly", false))
+	game.gentle_deck = bool(spec.get("gentle_deck", false))
+	game.veils = not bool(spec.get("no_veils", false))
 	# the Circle's own rule (Phase D); a story duel's own rule stands in its place
 	game.arena = "" if (spec.has("rule") or not game.story_rules.is_empty()) else _arena_name
 	game.ai_oaths = not bool(spec.get("story", false))   # (story rivals don't swear)
 	game.life_scale = float(spec.get("life_scale", 1.0))
 	game.life_scales = spec.get("life_scales", [])
 	game.kept_back = (spec.get("kept_back", [[], []]) as Array).duplicate(true)
+	game.holds = (spec.get("holds", [{}, {}]) as Array).duplicate(true)
+	game.skill_for = (spec.get("skill_for", [{}, {}]) as Array).duplicate(true)
 	game.puzzle = spec.get("puzzle", {})
 	# 27 October (Gary: "add all the go battles"): each side's duel skill
 	# (spec.skills for both, else the player's chosen one and spec.rival_skill),
@@ -2062,6 +2069,11 @@ func _unhandled_input(e: InputEvent) -> void:
 ## clicks for themselves, so it's caught here, before they see it. So is the
 ## zoom (the cards and Totems would keep the wheel too).
 func _input(e: InputEvent) -> void:
+	# (16 December: every press counted, for the lesson's "nothing tapped
+	# for six seconds" hint, DuelTutor._idle_hint)
+	if (e is InputEventMouseButton and e.pressed) or (e is InputEventScreenTouch and e.pressed) or (e is InputEventKey and e.pressed and not e.echo) \
+			or (e is InputEventJoypadButton and e.pressed):
+		touches += 1
 	if _summon_hurry_ok and not _summon_hurried and ((e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) \
 			or (e is InputEventScreenTouch and e.pressed)):
 		_summon_hurry()
@@ -2176,6 +2188,8 @@ func _zoom_field(factor: float) -> void:
 
 
 ## (for the tests: clicks on a creature, off its plate, taken as its Totem's)
+## How many times the player has pressed anything (mouse, finger, key, pad).
+var touches := 0
 var body_taps := 0
 ## (and: taps on something that can't be the target, told why and kept aiming)
 var miss_told := 0
@@ -2420,7 +2434,7 @@ func _on_hand_tapped(hv) -> void:
 					_set_hint("Tap an empty slot to call %s." % c.card_name())
 					_show_cancel()
 					# veiled (Phase C): face down, for one more Essence
-					if game.call_cost(me, c) + 1 <= p.essence:
+					if game.veils and game.call_cost(me, c) + 1 <= p.essence:
 						var reveal := c.def.has("reveal")
 						_add_action("Call it veiled", ("Face down, +1 Essence. Its Reveal springs when it's turned up." if reveal else "Face down, +1 Essence: your rival won't know what it is until it fights."),
 							game.call_cost(me, c) + 1, true, func() -> void:
@@ -2715,7 +2729,10 @@ func _select_totem(t: DuelTotem) -> void:
 			_add_action(title, sub, 0, true, func() -> void: _respond({"type": "stance", "totem": t, "stance": stance}), "stance:" + stance)
 			offered = true
 		if offered and tutor != null:
-			tutor.lesson("stance", ["Every Totem stands in a stance, and you set it. Strike fights. Guard turns half of every blow aside, but doesn't attack.", "Rest mends it a little and pays you an Essence next turn. A choice is only a choice when it costs you something."], "Stances", "")
+			# (16 December, the critic's table, i: how long a stance lasts and
+			# how much Rest mends were missing)
+			tutor.lesson("stance", ["Every Totem stands in a stance, and you set it, till your turn comes round again. Strike fights. Guard turns half of every blow aside, but doesn't attack.",
+				"Rest mends it %s and pays you an Essence next turn. A choice is only a choice when it costs you something." % _in_words(DuelRules.rest_heal)], "Stances", "")
 	if game.phase_problem("shift") == "" and game.shift_problem(me, t, (t.slot + 1) % DuelRules.SLOTS) == "":
 		var sc := game.shift_cost(me)
 		_add_action("Shift", "Move to another slot (swaps if taken).", sc, true, func() -> void:
@@ -3309,6 +3326,10 @@ func fx_turn(pi: int) -> void:
 		if _my_turns == 0:
 			_coach("start")
 		await _ground_lesson()
+		# (the story duels test, with the computer in the player's seat: a
+		# memory that waited its turn comes now, as it does before a player acts)
+		if tutor != null and _watching():
+			await tutor.at_main()
 
 
 ## The turn moves into a phase (Phase A): the band, and a word for the player's own Clash.
@@ -3513,11 +3534,21 @@ func fx_kin(pi: int, family: String, totems: Array) -> void:
 		DuelFX.lightning(fx_layer, _center(_view(totems[k - 1])), _center(_view(totems[k])), col, 0.5, 5.0)
 	_toast("%s together: %s" % [String(d.plural), String(d.trait)])
 	story_bark("my_kin" if pi == me else "rival_kin")
-	var line := "%s together. %s look out for their own: %s, %s. A family runs across elements: a Hound is a Hound, fire or water. Tap a Totem to see its family." % [
-		String(d.plural), String(d.plural), String(d.trait), String(d.text)]
+	# (late, the follow-up's 4a: 46 words, "a Hound is a Hound" said over a
+	# serpent and a salamander, and its "at your Dawn" put the Dawn memory in
+	# front of it on the first turn of the first free duel)
+	var line := _family_line(family)
 	_seen("family", "Families", line)
 	if tutor != null and pi == me:
 		tutor.lesson("family", line, "Families", "")
+
+
+## Bram's memory of a family, by its own name (the same words whether it
+## comes as the two meet, fx_kin, or as the family's bonus first adds up).
+func _family_line(family: String) -> String:
+	var d: Dictionary = DuelSynergy.FAMILIES[family]
+	return "%s together. A family looks out for its own: %s. Family runs across elements: fire or water, %s.\n(Tap a Totem to see its family.)" % [
+		String(d.plural), String(d.get("plain", "%s, %s" % [String(d.trait), String(d.text)])), String(d.get("same", "a %s is a %s" % [String(d.name), String(d.name)]))]
 
 
 ## Two Totems of one element side by side, for the first time.
@@ -3564,8 +3595,12 @@ func _synergy_lesson(kind: String, what: String, att: DuelTotem, defn, helped: D
 			for o in game.neighbours(att if kind != "shelter" else defn):
 				if o.has_keyword(kind):
 					helper = o.card_name()
-			line = "%s helps whoever stands beside it. %s: %s Put your best fighter next to it." % [helper if helper != "" else "That one",
-				DuelCards.KEYWORDS[kind].name, DuelCards.KEYWORDS[kind].text]
+			# (late, the follow-up's 3: said of the rival's too: Nell's
+			# Shellguard makes the Mossling beside it take ten less, and no
+			# reason was given for the number)
+			var does: String = {"shelter": "its neighbours take ten less from every blow", "rally": "its neighbours hit ten harder",
+				"tend": "its neighbours mend ten at the start of its owner's turn"}[kind]
+			line = "%s looks after whoever stands beside it: %s. Mind who stands next to what." % [helper if helper != "" else "That one", does]
 			_seen("beside", "Side by side", "Shelter, Rally and Tend Totems help the Totems standing beside them.")
 		"grace":
 			var g := game.grace_of(att.owner, att.id())
@@ -3576,9 +3611,9 @@ func _synergy_lesson(kind: String, what: String, att: DuelTotem, defn, helped: D
 			var fam := DuelSynergy.family_of(helped.id())
 			if fam != "":
 				id = "family"
-				line = "%s: that's %s (Kinship). %s look out for their own: %s." % [what, DuelSynergy.family_plural(fam), DuelSynergy.family_plural(fam), String(DuelSynergy.FAMILIES[fam].text)]
+				line = _family_line(fam)   # (late: it had its own older wording, "Shed Skin: that's Scaled Totems (Kinship)", met first by anyone who skipped the afternoon's games)
 				_seen("family", "Families", line)
-	if id == "" or tutor == null or helped == null or helped.owner != me:
+	if id == "" or tutor == null or helped == null or (helped.owner != me and id != "beside"):
 		return
 	await tutor.lesson(id, line, String({"beside": "Side by side", "graced": "The gods' grace", "shunned": "The gods' grace"}.get(id, "Families")), "")
 
@@ -3632,8 +3667,11 @@ func fx_chain(pi: int, n: int) -> void:
 func fx_combo(pi: int, card: DuelCard) -> void:
 	sfx.play("gift")
 	_toast("Combo: %s" % card.card_name())
-	var line := "%s is a Combo card. Played as the third card of your turn or later, it does more: %s" % [card.card_name(),
-		DuelSynergy.combo_text(card.def).trim_prefix("Combo: ")]
+	# (16 December, the critic's 30: it said its rule twice: "Played as the
+	# third card of your turn or later, it does more: played as the third
+	# card or later this turn, it gives 20 more.")
+	var does := DuelSynergy.combo_text(card.def).trim_prefix("Combo: ")
+	var line := "%s is a Combo card. %s" % [card.card_name(), does.left(1).to_upper() + does.substr(1)]
 	_seen("combo", "Chains and Combos", line)
 	if tutor != null and pi == me:
 		await tutor.lesson("combo", line, "Chains and Combos", "")
@@ -3759,7 +3797,12 @@ func fx_skill(pi: int, id: String, line: String) -> void:
 	var who := "YOUR SKILL" if pi == me and not _watching() else "%s SKILL" % _whose(String(game.players[pi].player_name)).to_upper()
 	await _banner(DuelSkills.skill_name(id).to_upper(), UITheme.GOLD, 0.7, 56, "", "%s  ·  %s" % [who, line])
 	story_bark("my_skill" if pi == me else "rival_skill")
-	_learn("skills", "Duel skills", "Every duellist has one skill, on their plate. It works once a duel, by itself.")
+	# (16 December, the critic's 6, k: it was a line in How to Duel that
+	# nobody said. Where there's a teacher, Bram's memory of it.)
+	if tutor != null and not _watching():
+		await tutor.lesson("skills", "A skill's on the ribbon over each duellist's Life. It works once a duel, by itself. Beat someone and you learn theirs.\n(Tap a ribbon to read it.)", "Duel skills", "")
+	else:
+		_learn("skills", "Duel skills", "Every duellist has one skill, on their plate. It works once a duel, by itself.")
 
 
 ## Something the How to Duel manual covers has happened in a duel the player
@@ -3860,7 +3903,17 @@ func fx_arena_event(_pi: int, a: String, ev_name: String, text: String) -> void:
 	DuelFX.shockwave(fx_layer, Vector2(FIELD_CX, 476), col, 620.0, 0.9)
 	await _banner(ev_name.to_upper(), col, 0.9, 60, "", text)
 	story_bark("arena_event")
-	_learn("arena_event", "The Circle", "Every few turns the Circle itself joins in, for both sides alike.")
+	# (16 December, the critic's 6, l: a banner, and then Bram only on
+	# "Empowered". What the Circle did, said once.)
+	if tutor != null and (not _watching() or Game.settings.get("debug_autoplay_memories", false)):
+		var joins := "Every few turns the Circle itself joins in, by one rule for both sides. "
+		if a == "ashford":
+			joins += "On Ashford's green the festival lanterns flare: every Totem's next blow lands %s harder, and a fire Totem mends twenty." % _in_words(DuelRules.empowered_bonus)
+		else:
+			joins += "Read the banner when it comes: every Circle does something of its own."
+		await tutor.lesson("arena_event", joins, "The Circle", "")
+	else:
+		_learn("arena_event", "The Circle", "Every few turns the Circle itself joins in, for both sides alike.")
 	_refresh()
 
 
@@ -3954,7 +4007,7 @@ func fx_echo(pi: int, card: DuelCard) -> void:
 	DuelFX.rise(fx_layer, at, DuelFX.light(card.element()), 90.0, 22)
 	_toast("Echo: %s" % card.card_name())
 	if tutor != null:
-		await tutor.lesson("echo", "An Echo. A fallen Totem doesn't always go quiet: some answer once from the discard, when another of yours falls. Read what lies in the discard. Tap it on the plate.", "Echoes", "")
+		await tutor.lesson("echo", "An Echo. A fallen Totem doesn't always go quiet: some answer once from the discard, when another of yours falls. Read what lies in the discard.\n(Tap the discard on the plate to read it.)", "Echoes", "")
 	await pause(0.6)
 
 
@@ -4031,6 +4084,11 @@ func fx_draw(pi: int, cards: Array) -> void:
 
 func fx_call(t: DuelTotem) -> void:
 	_hide_detail()
+	# (late, the follow-up's 2: Tam, of his Hound. Written for the leap; said
+	# when she's called in the ordinary way too, which with his game as
+	# measured is how she comes more often than not.)
+	if t.owner == rival and t.has_keyword("loyal") and _bark_of("rival_loyal", t):
+		story_bark("rival_loyal")
 	if tutor != null and t.has_keyword("loyal") and game.current != t.owner:
 		tutor.lesson("loyal", "Loyal. When one of its own falls, it comes out of the hand by itself, free, and takes the empty place. Hounds are like that.", "Echoes", "")
 	if t.owner == me:
@@ -4103,10 +4161,29 @@ func fx_call(t: DuelTotem) -> void:
 	await pause(clampf(clip_len * 0.8, CALL_WAIT_MIN, CALL_WAIT_MAX))
 	if field != null:
 		field.cam_home(0.5 / speed)
+	# (late, the follow-up's 3: the Salamander gives an Essence back as it's
+	# called, the first thing the player does in his first free duel, and
+	# the number just read one higher)
+	if tutor != null and t.owner == me and t.has_keyword("channel") and not tutor.data.has("turns"):
+		await tutor.lesson("channel", "That one Channels: the moment it's called, one Essence comes straight back to you. It's cheaper than its corner says.", "Essence", "essence")
+	if t.owner == rival and not hidden and t.has_keyword("burrow"):
+		story_bark("rival_burrow")   # (Hob says what his mole does before Bram does; said with or without the memory)
 	if tutor != null and t.owner == rival and not hidden:
 		await tutor.event("rival_call")
+		# (16 December, the critic's 11: Swift has its own memory, the first
+		# time one is called, and Bram's first-turn line doesn't name it)
+		if t.has_keyword("swift"):
+			await tutor.lesson("swift", "That one's Swift: its card says so. It needn't wait: it can strike on the turn it's called. Never on a duel's first turn, mind.", "Attacking", "foe:" + t.id())
+		# (late, the follow-up's 3: Hob's mole strikes Life past a Totem, on
+		# the day "straight across" was taught. He says it first, as Nell
+		# does her Ward; then Bram.)
+		if t.has_keyword("burrow"):
+			await tutor.lesson("burrow", "A Burrower. It digs under whatever stands across from it and comes up at the duellist. Only a Guardian stops it, so put it down first.", "Attacking", "foe:" + t.id())
 		if t.has_keyword("guardian"):
-			await tutor.lesson("guardian", "That's a Guardian. Everything goes through it first. Break it, or go nowhere.", "Guardians", "foe:" + t.id())
+			# (16 December: it was "Everything goes through it first.", which
+			# isn't the rule: the Totems beside it can still be struck. What
+			# it stops is a blow at the duellist.)
+			await tutor.lesson("guardian", "That's a Guardian. While it stands, nothing can be aimed at the duellist behind it. Break it, or go nowhere.", "Guardians", "foe:" + t.id())
 
 
 func fx_ascend(t: DuelTotem) -> void:
@@ -4339,7 +4416,7 @@ func fx_shift(_pi: int) -> void:
 	sfx.play("shift")
 	_strike = {}
 	if tutor != null:
-		await tutor.lesson("shift", "A Shift: two of your Totems change places, for an Essence. Where a Totem stands matters: who it faces across the Circle, and who stands beside it. A Shift is the only way to move one once it's called, so a slot you've put the wrong Totem in isn't a slot you're stuck with.", "Shift")
+		await tutor.lesson("shift", "A Shift moves a Totem to another place on your side, for one Essence. Use it to open a way to their Life, or to shut one to yours.", "Shift")   # (the follow-up's 4c: it was 54 words, and said "slot" where Bram says "place")
 	for side in 2:
 		for v in views[side]:
 			v.set_totem(game.players[side].slots[v.slot])
@@ -4708,7 +4785,7 @@ func fx_roll(_pi: int, info: Dictionary) -> void:
 	if rattle:
 		sfx.play("dice_roll")
 	if _pi == rival:
-		story_bark("rival_first_fate")   # (a plea as it rolls: "Six. Give me a six.")
+		story_bark("rival_first_fate")   # (a plea as it rolls: "Twenty. Come on. Twenty.")
 	for k in steps:
 		dv.face = randi_range(1, 20)
 		dv.spin += 0.5
@@ -4749,7 +4826,9 @@ func fx_roll(_pi: int, info: Dictionary) -> void:
 		# line, or the one-off lesson in a later duel)
 		await tutor.event("fate" if _pi == me else "rival_fate")
 		await tutor.lesson("fate", "That's a Fate roll. High, and it hits hard; low, nothing. The die doesn't care who you are.", "Fate", "die")
-		await tutor.lesson("fate_bands", ["Look close at a Fate move and you'll see bands: what the die must make for the small thing, and for the big one.", "A wide top band's a gamble that pays. A narrow one's steady money. Read the bands before you trust the die."], "Fate", "detail")
+		# (16 December, the critic's j: two boxes, the second muddled: "A
+		# narrow one's steady money.")
+		await tutor.lesson("fate_bands", "Look close at a Fate move: it lists what each roll does, lowest to highest. Read it before you trust the die. A wide top band's worth a gamble; a narrow one isn't.", "Fate", "detail")
 	_dice_view = null
 	var tw := dv.create_tween()
 	tw.tween_property(dv, "modulate:a", 0.0, 0.15 / speed)
@@ -5100,21 +5179,38 @@ func fx_life_hit(pi: int, amount: int, info: Dictionary) -> void:
 			_cam_home_soon(CAM_HOME_AFTER)   # (4 November: home after the attack, not after each blow)
 	if fatigue and tutor != null and not finishing:
 		await tutor.lesson("fatigue", _fatigue_lesson(pi, amount), "Running dry", "life")
+	# (16 December, the critic's 6, g and h, Gary's yes: a 30 took 26 off
+	# Tam's Life and nobody said why; SPILL-OVER was a tag with no words)
+	if tutor != null and not finishing and not fatigue:
+		if info.get("spill", false):
+			await tutor.lesson("spill", "Hit a Totem for more than it has left and the rest spills over onto its duellist's Life. Save your heavy move for the one that's nearly down.", "Life and Guard", "life" if pi == rival else "")
+		if int(info.get("guarded", 0)) > 0:
+			await tutor.lesson("guard_life", "The number by a duellist's Life is their own Guard: the person's, not the stance. It comes off every blow that reaches them, but no blow lands for less than %s." % _in_words(DuelRules.guard_min_hit), "Life and Guard", "life" if pi == rival else "")
 	if pi == me:
 		await _blank_eye_check()
+
+
+## A small number as it's said ("twenty"), for Bram's lines; figures past a hundred.
+static func _in_words(n: int) -> String:
+	var tens := {10: "ten", 20: "twenty", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty", 90: "ninety", 100: "a hundred"}
+	var ones := ["nought", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+	if n >= 0 and n < 10:
+		return ones[n]
+	return String(tens.get(n, str(n)))
 
 
 ## Why Life goes when a deck runs out (2 November): a friendly game's
 ## evening clock, or a real duel's price for an empty deck.
 func _fatigue_lesson(pi: int, amount: int) -> Array:
-	if game.friendly:
+	if game.friendly or game.gentle_deck:
+		# (16 December, the critic's 27 and table, r: one box for two of 43
+		# and 28 words, "the game itself wears you both down")
 		return [
-			"Both decks are empty now, so there's nothing left to draw. A friendly game can't go on all night, so from here the game itself wears you both down: %d Life from each of you at every draw, until one of you falls." % amount,
-			"Nothing to do about it but make every card you still hold count. When you see a deck running low, think about how you'll finish before it does.",
+			"Deck's empty: nothing to draw. In a friendly that costs you nothing till both decks are out. Then the evening's getting on, and it takes %s Life from each of you, every turn." % _in_words(amount),
 		]
 	var whose := "Your" if pi == me else "Their"
 	return [
-		"%s deck's run dry. There's nothing left to draw, and the Circle doesn't let that pass: every draw from an empty deck costs %d Life instead of a card. It never stops, and it only gets worse." % [whose, amount],
+		"%s deck's run dry. There's nothing left to draw, and the Circle doesn't let that pass: every draw from an empty deck costs %d Life instead of a card, every turn until the duel's over." % [whose, amount],
 		"So a deck is a clock. Twelve cards is a short one; a bigger deck, or cards that go back into it, keep you in the duel longer. Count what's left on both sides, and finish the duel before the cards do.",
 	]
 
@@ -5371,11 +5467,15 @@ func fx_ko(t: DuelTotem) -> void:
 	if not t.is_knocked_out():
 		await _recall(t, v)
 		return
+	# (16 December evening: a remark that's about one Totem is said only of
+	# it, spec.bark_of: Tam's "Steady, girl. Back you come." of his Hound,
+	# not of the Pebblit beside her)
 	if t.owner == rival:
-		story_bark("rival_ko_own")
+		if _bark_of("rival_ko_own", t):
+			story_bark("rival_ko_own")
 		if t.has_keyword("guardian"):
 			story_bark("rival_guardian_ko")
-	else:
+	elif _bark_of("rival_kos_mine", _strike.get("attacker") if not _strike.is_empty() else null):
 		story_bark("rival_kos_mine")
 	var gem := DuelFXStyle.gem(t.element())
 	var glass := Color(0.82, 0.94, 1.0).lerp(gem, 0.3)
@@ -6000,6 +6100,13 @@ func _bark() -> void:
 ## "rival_shunned" (a Graced or Shunned card played). Their line for
 ## winning is spec.win_line (StoryLoss).
 var _barked := {}
+
+
+## True unless the duel keeps `event`'s remark for one Totem (spec.bark_of =
+## {event: card id}) and `t` isn't it.
+func _bark_of(event: String, t) -> bool:
+	var only := String((spec.get("bark_of", {}) as Dictionary).get(event, ""))
+	return only == "" or (t is DuelTotem and (t as DuelTotem).id() == only)
 
 
 func story_bark(event: String) -> void:

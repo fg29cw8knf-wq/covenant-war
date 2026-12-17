@@ -135,6 +135,7 @@ static func setup(tree: SceneTree) -> void:
 		Best.apply_all(tree)
 	FpsMeter.show_on(tree, bool(Game.settings.get("show_fps", false)))
 	PerfLog.start(tree)   # (24 November: how fast each part of the game ran, kept as it's played)
+	ShaderCensus.start(tree)   # (16 December: only when a census is asked for, COVENANT_CENSUS)
 
 
 ## The frame-rate guard, on a Mac or PC (11 November, Gary: "Whole Game

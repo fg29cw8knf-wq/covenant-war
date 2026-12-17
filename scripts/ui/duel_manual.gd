@@ -65,7 +65,10 @@ static func sections() -> Array:
 	out.append({"title": "The Circle", "body": [
 		{"bullets": [
 			"Each side has %d slots. A Totem is called into one of your empty slots, for its Essence cost." % DuelRules.SLOTS,
-			"A Totem fights the Totem standing across from it. If the slot across from it is empty, it can strike at your rival's Life instead.",
+			# (16 December: it was "A Totem fights the Totem standing across from
+			# it", which isn't the rule: it may strike any of theirs. What the
+			# slot across decides is whether it can reach their Life.)
+			"A Totem can strike any of your rival's Totems. It reaches your rival's Life only when the slot straight across from it is empty.",
 			"Nobody attacks on the first turn of the duel, and a Totem that's just been called can't attack until your next turn: it needs a moment to find its feet.",
 			"Unless something gives it the edge. A Totem with Swift on its card can attack the turn it's called (though never on the duel's first turn), and now and then a duel's own rule says the same.",
 		]},
@@ -97,6 +100,9 @@ static func sections() -> Array:
 			"Tap one of your Totems, pick one of its moves, then pick what to hit.",
 			"Some moves are free; some cost Essence. A dearer move usually hits harder, or does something more.",
 			"Each Totem attacks once a turn.",
+			"A Totem hit on the element it fears takes half as much again, counted in tens and rounded up: 10 lands as 20, 30 as 50.",
+			"Every duellist has a Guard, the number by their Life. It comes off each blow that reaches their Life, though no blow lands for less than %d." % DuelRules.guard_min_hit,
+			"Hit a Totem for more than it has left and the rest spills over onto its duellist's Life.",
 		]},
 	]})
 	out.append({"title": "Knockouts", "body": [

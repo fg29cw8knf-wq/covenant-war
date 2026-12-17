@@ -186,12 +186,16 @@ func _candidates(game: DuelGame, pi: int) -> Array:
 								for tr in tributes:
 									lost += _totem_value(game, pi, tr) + 6.0
 								out.append({"score": _call_score(game, pi, c, slot) + c.tier() * 6.0 - lost, "action": {"type": "call", "card": c, "slot": slot, "tributes": tributes}})
+					elif game.held(pi, c):
+						pass   # (kept in the hand: Tam's River Hound, till she's wanted)
 					elif game.call_problem(pi, c) == "":
 						var slot := _best_slot(game, pi, c)
 						var cs := _call_score(game, pi, c, slot)
 						out.append({"score": cs, "action": {"type": "call", "card": c, "slot": slot}})
 						# veiled (Phase C): worth the extra Essence when it has a Reveal to spring
-						if game.free_veil(pi):
+						if not game.veils:
+							pass
+						elif game.free_veil(pi):
 							# (Shadow Veil: the veil costs nothing, so a Reveal Totem always wears it)
 							out.append({"score": cs + (_reveal_value(game, pi, c, slot) if c.def.has("reveal") else 1.0), "action": {"type": "call", "card": c, "slot": slot, "veiled": true}})
 						elif c.def.has("reveal") and game.call_cost(pi, c) + 1 <= p.essence:

@@ -712,7 +712,7 @@ func set_flag(key: String, value = true) -> void:
 		_quest_shards(key, value)
 	if before == null or str(before) != str(value):
 		var e := Standing.effect_of(key, value)
-		if not e.is_empty():
+		if not e.is_empty() and not bool(e.get("quiet", false)):
 			standing_changed.emit(String(e.who), int(e.by), String(e.why))
 	changed.emit()
 

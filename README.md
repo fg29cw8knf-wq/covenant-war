@@ -18,6 +18,329 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's answers of 16 December (21:55): the follow-up's five, Corin's evening, the lines to record
+
+Gary: "1 yes 2 yes 3 yes 4 yes 5 yes 600 fine - add all the new lines to
+record to the still to do list - also is there anything we could add for the
+player to do in the game in that first bit between waking and lighting the
+lanterns that would make the game more enjoyable to the critics - also the
+evening scene with corin i want that to hit more emotionally really show
+their friendship, bond and secret love for each other - and push". The
+numbers are the evening follow-up's (`docs/critic/reviews/2026-12-16-evening.md`).
+
+### The five, built
+
+- **1, the Great Lantern is lit only tonight.** Corin's challenge ("Winner
+  lights the Great Lantern at midnight: first hand on it in two thousand
+  years."), Bram at "It's nearly midnight." ("Nobody living's seen it lit.")
+  and the Lantern Duel's own line.
+- **2, Tam's remark of his Hound**: "There she is. Told you to mind her."
+  (`rival_loyal`, kept for her by `bark_of`). Written for the leap; said when
+  she's called in the ordinary way too, which with his game as measured
+  (held back till his third turn) is how she comes more often than not.
+- **3, three memories that were missing.** Channel, as the Salamander is
+  called in the first free duel; Burrow, where Hob says it first ("Goes
+  under, that one. Did the same to my cabbages.", `rival_burrow`) and then
+  Bram; and the Totem that looks after whoever stands beside it, now said of
+  the rival's too (Nell's Shellguard), in one plain line for Shelter, Rally
+  and Tend. **Face-down calls are off in Ashford's four free duels**
+  (`"no_veils"` on the spec; `DuelGame.veils`, which the "Call it veiled"
+  button, the computer, the rules themselves and `friendly_sim` all read):
+  the ladder never listed them.
+- **4, six memories reworded**: families, each by its own name and with no
+  "Dawn" in it (`"plain"` and `"same"` on every family in
+  `DuelSynergy.FAMILIES`, said by `DuelScreen._family_line`; the older
+  wording a player met if the family's bonus added up first, "Shed Skin:
+  that's Scaled Totems (Kinship)", is gone: it's the one line now); the
+  Circle (and that a fire Totem mends twenty, which is true of Ashford's);
+  Shift (it was 54 words); skills; a duellist's own Guard; Swift.
+- **5, the Lantern lesson**: the two weakness boxes are one, and the
+  straight-across line is shorter. About 600 words ("600 fine").
+
+Measured after (the bot, 1,500 games each): the Lantern Duel 100%, Tam 82%,
+Nell 80%, Hob 83%, the rematch 84%. `tests/ladder_test` passes.
+
+### Corin's evening on the mill-race wall
+
+`Ashford._corin_evening()`, with his answers in `_corin_wall()` and
+`_corin_two_desks()`. Every line the critic had marked to protect is as it
+was. What's added is what each has always done for the other and never
+said: who clapped first ("you at the rope, clapping first so the rest had
+to. Don't think I never saw."); who is told things ("You're the only one
+I've told. You usually are."); whose hand it was under the ice ("Black
+water, and then a hand, and it wasn't letting go." / "I'd do it again." / "I
+know you would. Boots and all."). A fourth question, **only if he showed the
+letter that morning** (`corin_letter`), pays off "I put your name down":
+"You put my name down for it." / "I had a picture of it. Two desks." / "I
+looked at that picture most of the winter. Then I looked at Bram, and wrote
+your name anyway." / the hero, to himself: "(I'd have been good at the
+sums.)" After the button: "That's off your new coat." / "It's got five. It
+only needs four." / "There's room on the cart when I go. I'm only saying it
+so I've said it." After "You'll hate the city." only: "Go on. Before I say
+something we'd both have to pretend I didn't." And the hero's last thought,
+still sitting: "(I turned the button over in my pocket, and sat there
+longer than I'd any reason to.)" Neither says the thing itself. None of
+these lines has a recording (Corin and the hero's spoken lines have none
+yet).
+
+The critic read the draft the same night
+(`docs/critic/reviews/2026-12-16-night.md`, part B: "It hits."; the story
+fan 8.5 to 9.5, the reviewer 8 to 9, the newcomer 7 to 7.5, the duellist 6.5
+to 7, the script editor 9 and holding) and its notes on the new lines are
+in, as the finishing of what Gary asked for, not as new suggestions (its 6
+to 11). The one that mattered: the draft had Corin tell him to keep the
+button in his boot, and **the button lives in the hero's coat pocket**:
+Corin sees it in his hand on the hill at midnight ("Sell it, I said. Don't
+you dare sell it.") and it comes out of that pocket in his return. Also: "It's
+always just you" said the thing, and is now "You usually are.", ahead of
+"Don't tell her. She thinks I want to go.", which keeps the last word; "Go
+on. Before I say something" no longer follows "...Me too. Shut up.", which
+had already said it; when the questions run out the hero says "I should
+find Bram." before Corin's "Wait—" (`"say_leave"`). To protect from here
+on, by the critic's list: clapping first, the hand, "wrote your name
+anyway", room on the cart.
+
+### The lines to record, in the Still to Make doc
+
+Fifty-odd spoken lines came in or were reworded on 16 December. They are in
+the doc ("Still to Make: The Covenant War"), a new job under each of 3 to 7
+(the attic, the taproom, the Lantern, the afternoon, the festival evening),
+each written out for ElevenLabs with its direction. Each has a **label**
+(16-01 on) to save its take under, not the voice sheet's number: the sheet
+is renumbered whenever a line is added and the doc's older jobs carry an
+older sheet's numbers. `docs/script/vo_new_2026-12-16.md` has every label
+with its line and the path its recording goes to. The game's own bracketed
+notes aren't listed: nobody speaks them.
+
+### The free duels' memories can now be read
+
+`tests/story_duels_test` plays Tam's, Nell's and Hob's games and the rematch
+with Bram's memories on and the computer in the player's seat
+(`Game.settings["debug_autoplay_memories"]`; the player's deck Bram's
+twelve with the Salamander in; whatever the Lantern Duel teaches already
+learned), so the bot's `playthrough.md` lists, in order, every memory and
+remark a first-time player is given there. Nobody had seen that list before:
+the critic had judged the free duels from the rules and the source. It is
+how the three new memories and Tam's remark were checked. It also showed
+that **the Gift button is live in these four duels** ("A Gift. A god's
+favour, bought with kneeling. Nobody gets many." in Tam's game, on the day
+the hero has no god): not changed, put to the critic and to Gary.
+
+### The critic's night review, and what waits on Gary
+
+`docs/critic/reviews/2026-12-16-night.md` (on the run in `/tmp/playtest/late`:
+eleven parts, the one failure the child above). All five landed. Its answer
+to Gary's question, things to DO between waking and the Great Lantern,
+ranked: hang the lanterns (agreed, 13), **Bram's riddle by his stool** (new:
+a one-turn puzzle from the Riddles the game already has, after the Lantern
+Duel), **getting up from the wall when the player chooses** (new, code
+only), hold the stall (agreed, 22) and clap first, move the barrel in the
+cellar, read the pole (agreed, 21) and cut his own name, wake the moth by
+press and hold (agreed, 32), latch the attic shutter, light the three
+lanterns at sundown. It would build the first three first. **None of it is
+built**: he asked a question, and answers by number.
+
+Also waiting, from the same review:
+
+- **1 and 23, the Gift.** A real fault, and wider than asked: every
+  duellist with no god is given the hero's own Gift, Unbound Will, and the
+  computer uses it. Hob used it in 299 of the critic's 300 games, 260 times
+  on his first turn; it draws him two cards, so his three Totems are out on
+  turn two. The hero's banner reads "A Divine Gift from the Unsworn" hours
+  before the Herald names him, and Bram's memory of a Gift ("bought with
+  kneeling") is untrue of him. Its fix: no Gift for either side in the
+  Lantern Duel or the four free duels, then all four measured again. Not
+  done tonight: it changes the rules of four measured games.
+- **2 to 5**: Tam's game is too full (eight memories in eight turns). The
+  Burrower memory's last clause reads as "put a Guardian down" and wants
+  rewording; Rooted and Burned in Bram's words; Empowered not said after
+  the lanterns; Fate bands held until the player has a Fate move of his own;
+  a memory of what has just happened ahead of any waiting; "Waiting for the
+  lanterns, Nell?".
+- Its questions: may the cellar's marks be seen before That Day; and did
+  "that first bit" mean the whole day or only the morning (only hanging the
+  lanterns and the shutter fall before the first duel).
+- The evening follow-up's 6 to 12, as before.
+
+### Fixed on the way
+
+- **A child's run stopped 0.26 m, then 0.29 m, from the player's middle**
+  (the bot's walking-at-people round, the evening green; two runs in five).
+  `AshfordLife._give_way` looked only at the two ends of the next few frames
+  of a run, and the player can stand between them: it looks at the whole
+  stretch now (`_nearest_on`). And both are moving, so by the next look the
+  room left can be gone at a slow frame rate (the bot plays at eight frames
+  a second; a phone in a bad moment isn't far off): the room allowed is
+  wider by what the two covered in the frame just gone. Three runs clean
+  after.
+- **`tests/menu_note_test` failed or passed by how busy the machine was**: a
+  note is taken as read by the menu only after a quarter of a second of real
+  time, and twenty frames with no screen can be less. The test waits.
+
+## Gary's answers of 16 December (18:47 and 19:26): the freeze log read, the review built
+
+Gary: "check freeze logs and push - 1 yes 2 yes 3 i still like detail on the
+cards just want it to look and read better 4 no 5 no 6 yes 7 yes but what if
+someone chooses to not battle tam or nell 8 fix 9 fix 12 yes", and forty
+minutes on: "implement all of the suggestions from the reviewers", with his
+answers to the review's five questions (`docs/critic/decisions.md` has
+them). The morning's nine fixes were pushed first (`f8bae63`). The review is
+`docs/critic/reviews/2026-12-16.md`; the numbers below are its.
+
+### The freezes: what his Mac's log says
+
+His speed log of the 02:17 build's first launch, read on the Mac (TextEdit,
+the device bridge won't give that folder): 198 s to get ready, 108 s of it
+under the title at 13 frames a second with frames of 23.0, 17.3, 15.4, 8.7
+and 4.5 s and **783 shaders built**; then in play 2.4 s in the flashes, 2.8
+s in Bram's duel, **9.5 s as the walk out begins** (under the white, 39
+built), 2.4 and 1.7 s in the attic, 5.5 s for the taproom to come up and
+1.8 s in it, 2.0 s in the street, 2.6 s in a duel and 4.0 s on the green,
+every one with a few shaders built. The street ran at 30 frames a second,
+the green at 38, a duel at 47.
+
+- **Baking the Mac app's shaders (last night) barely helped, and why.** The
+  bake ran (108 shaders, on GitHub's Mac, in Metal and Forward+), and the
+  first launch took as long as the day before's. Frame for frame against
+  the unbaked log: where the shaders are files (Ashford's 22) the long
+  frames were a third shorter (22.7 to 17.3 s, 6.6 to 2.0 s); where they're
+  written in the code (the White Sky's) no shorter at all (22.2 and 23.0
+  s). Godot's baker only reaches materials that are in the project's
+  files, and this game makes nearly all of its own as it goes: 234 places
+  make a StandardMaterial3D, 49 write a shader as text, 39 make a particle
+  material, and there isn't one material file in the project.
+- **The code-made materials are in a file now, for the builds to bake.**
+  `ShaderCensus` (off unless the game is started with `COVENANT_CENSUS=
+  <folder>`) looks at every drawn thing as it joins the scene and keeps one
+  of each kind of material that has no file (kinds differ by what's switched
+  on in them, not by colours, numbers or which picture: those don't change
+  the shader), its pictures swapped for a tiny stand-in.
+  `tests/shader_census_merge.tscn -- <folder>` puts the runs together into
+  `assets/baked/code_shaders.res` (`BakedShaders`; 46 KB). The playtest
+  bot's whole game found **174 kinds**: 104 StandardMaterial3D, 21 particle
+  materials, 47 shaders written in code, a sky and a flat one. The game
+  never loads the file; the export reads it. **Not proven yet**: that the
+  Mac's baker takes them (the bake job's log will say "Shaders baked into
+  the app:" with more than 108) and that the first launch is shorter for
+  it (his next log). If the bake fails the build is as before.
+  `tests/baked_shaders_check.tscn` checks the file; drawn here on the
+  software renderer it ran out of memory before it finished.
+  Run the census again after adding anything that makes a material in
+  code: `COVENANT_CENSUS=/tmp/census python3 tools/playtest_bot.py --quick`
+  then the merge (`check` in place of writing fails if the runs found a
+  kind the file hasn't got).
+- **The speed log says what each catch was.** A catch gave "N shaders
+  built" and nothing else. It now says which kind (Godot counts five
+  apart; the ones built as a thing is drawn hold the frame, the ones built
+  in the background don't) and names the drawn things that joined the
+  picture or were shown in the second and a half before it, by the names
+  the code gave them ("new: MeshInstance3D in TinyHand, OmniLight3D
+  HearthGlow"). A place that takes over half a second to come up is listed
+  too, and the catches are a line each. `tests/speed_log_test.tscn`
+  (`old` fails).
+- **Not found**: what each of the fifteen stops in play was. The next log
+  names them.
+- **The iPhone build failed on the push**, in "Download Godot": GitHub
+  handed the Linux job the Mac job's cache (a cache key that starts with
+  the one asked for is given when the exact one has gone), and unzip
+  stopped to ask about a file that was already there. Both workflows
+  clear the folder before downloading now (`2108a53`).
+
+### The review, built
+
+- **Two Totems a side from the first free duel (1, 2, 24, 31).** After
+  "Not bad, Sprout" Bram hands over the Hearth Salamander, "out of the
+  taproom hearth: twenty years asleep in my fire. One Totem's a lesson.
+  Two's a duel.", and the player chooses which card it replaces (a Flask,
+  a Draught or a Bulwark). Tam plays a Pebblit and keeps his River Hound in
+  his hand (`DuelGame.holds`) for his first two turns: if the Pebblit falls
+  in them Loyal brings her out by herself; from the duel's third turn, or
+  under 45 Life, he calls her. He's on 70 Life, and Won't Let Go and his
+  remarks about "her" are kept for the Hound (`skill_for`, `bark_of`: the
+  evening's follow-up review found them landing on the stone). Nell
+  has a Mossling as her ninth card. Tilly's moth goes into the deck in a
+  Flask's place. The review's cards (a Mossling for Tam, a Pebblit for
+  Nell) gave the player 96% and 23% against the Salamander Gary chose, so
+  they're the other way round. Measured, `tests/friendly_sim`, 3,000 games
+  each: Tam's 83% in nine rounds, Nell's 82% in fourteen. His skill is
+  called Won't Let Go, so Loyal is one thing.
+- **Fewer rules switched on in the friendly games (7).** The gods' grace,
+  chains and Combos, and Rallying Light are off in Tam's, Nell's and Hob's
+  (`synergy`, `no_comeback`); they're first met where each belongs
+  (Solhaven, Bram's lesson in the shelter, Dask's duel). **A player who
+  skips Tam or Nell loses no lesson**: each memory of Bram comes the first
+  time its thing happens in any duel, one a turn.
+- **Bram's missing memories (6, 11, 28).** One attack a turn; a Totem
+  reaches the duellist only when the place straight across is empty; a
+  weak Totem takes half as much again, in tens ("ten lands as twenty, and
+  thirty as fifty"); the number added to the die; Guard on Life (the rules
+  engine now tells the screen what a Guard took off a blow); spill-over;
+  duel skills; the Circle joining in; Dawn (said before the first memory
+  that uses the word); Swift, the first time one is called. A Ward is
+  explained once by Bram and once by Nell. Both friendly games have the
+  gentle empty deck (27).
+- **The Lantern lesson put right (9, 33).** Turns two and three the other
+  way round (Undertow on the fresh Totem and the Bulwark, both Essence
+  spent; Splash to finish); the card up close in three boxes; Essence;
+  the Bulwark's fifty damage "however many blows that is"; Corin prays for
+  a twenty. On the last turn, six seconds with nothing pressed brings "(Tap
+  Brookfin, choose a move, then tap Corin's Life.)". How to Duel said "A
+  Totem fights the Totem standing across from it", which isn't the rule,
+  and the Guardian's memory "Everything goes through it first": both put
+  right.
+- **The hero's own want (8).** At the glass: "Cold as ever, now. A minute
+  ago it had me out of bed like a brand." / "Twenty years, and it's never
+  once done that." In the taproom he can tell Bram; the rag stops; "Was
+  it."; then there's a barrel wants moving.
+- **Things to say (14, 15, 26).** An answer to Corin's apprenticeship, to
+  Tilly's "Why does it only fly for you?", and at Nell's bench, once she's
+  said she knows, whether to tell her what Tam made him promise. "Will
+  remember that" follows only those (and Corin's goodbye): helping Tam,
+  sitting with Nell and winning a duel that can't be lost still count, with
+  no note (`Standing.FLAG_EFFECTS` "quiet").
+- **The script's lines (12, 16 to 19, 25, 29, 30, 35).** Corin names the
+  prize; the mirror's two choices are things he does; the nineteen lettered
+  lines; why Bram hasn't read Tam's letter; "Every roof but ours." asked
+  at Bram's stool in the evening, not in the taproom; Nell's knees "for a
+  night like this"; the skill note, with a choice of Second Wind or Showman
+  (the Deck page opens in the shelter); Bram's two hand-over lines
+  shortened. None of the changed lines had a recording
+  (`docs/script/vo_lines.md` is the new sheet: 43 lines new on it).
+- **Two more games (20, 23).** Hob in the evening, his three cabbage Sparks
+  arriving one by one, on 40 Life: the one place before midnight to play
+  the moth (81%, eight rounds). Corin by the carts: "Or play me for
+  it.", Lantern rules, his Showboat live and an Emberwisp beside his pup
+  (about 84%, four rounds).
+- `tests/ladder_test.tscn` checks the decks, the held Hound, the deck swap,
+  the quiet notes and the lesson's order.
+
+### The critic's follow-up, the same evening
+
+`docs/critic/reviews/2026-12-16-evening.md`, on the play-through of the
+above (`/tmp/playtest/final`: fourteen parts, all clean; Tam 82%, Nell 80%,
+Hob 81%, the rematch 84%, the Lantern Duel 100%). Scores: newcomer 7 to 7.5,
+duellist 6 to 7.5, story fan 8.5 to 9, reviewer 7.5 to 8, script editor 8 to
+8.5. Fixed from it at once, as glitches of the day's own making: Tam's
+skill and his "Steady, girl" were landing on his Pebblit (above; his game
+measured again); "Keep your coppers." was the wrong way round ("I'll keep
+my coppers."); the Standing page had Tam a farmer, Hob the miller and Tilly
+Tam's daughter, and a cider barrel and an afternoon dance that aren't in
+the game. Its twelve suggestions wait on Gary, the first
+of them that nothing on the page yet says the Great Lantern is lit only
+tonight.
+
+### Not built
+
+- **4 and 5**: turned down by Gary ("4 no 5 no"), taken as still standing
+  after "implement all".
+- **3, the cards reworded and laid out**: only the Codex's weakness line
+  and "+20 Health". The faces need drawing and looking at; he should see
+  before and after.
+- **13** (hanging the lanterns), **21** (the pole to read), **22** (holding
+  Tam's stall), **32** (the moth by press and hold): each is staging in 3D
+  that wants stills.
+- **34**: three things to look at on his Mac.
+
 ## Gary's fifteen notes of 16 December (10:28)
 
 From a play-through on the Mac (the 16 December 02:17 build, shaders baked
