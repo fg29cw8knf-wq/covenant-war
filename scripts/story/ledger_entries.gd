@@ -38,7 +38,7 @@ const ACCOUNTS := [
 			["", "Tam Hayes couldn't read, so you read him Ironvault's letter: seventy crowns for seed-barley, grown to four hundred in three winters, due at midnight. You promised not to tell Nell until the festival was over."],
 			["pro_part=burning,cellar,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "Tam Hayes couldn't read, so you read him Ironvault's letter. The next evening he stood between Krell and the inn and challenged the debt, and Krell set the stakes. The note was settled with him. He came to me."],
 		]]},
-	{"id": "a_nell", "title": "The Night Bram Came", "place": "Ashford", "kind": "side", "when": "ash_nell", "open": "!ash_nell",
+	{"id": "a_nell", "title": "The Night Bram Came", "place": "Ashford", "kind": "side", "when": "nell_bram_night", "open": "!nell_bram_night",
 		"parts": [[
 			["", "Nell remembered the night Bram walked in off the Shards with you tucked inside his coat, the sky burning white. He paid for the inn in gold that smelled of ash. She has never asked him where he found you."],
 		]]},
@@ -147,7 +147,7 @@ const PEOPLE := [
 	# ---------------------------------------------------------------- Ashford
 	{"id": "bram", "look": "bram", "place": "Ashford", "met": "met_bram | arrived_ashford | ash_started", "lines": [
 		["", "Bram. Kept the Crooked Lantern twenty years, and you in it."],
-		["ash_nell", "Bram. Came down the Shardlands road with you in his coat, and paid for an inn in gold. He has never said where the gold came from."],
+		["nell_bram_night", "Bram. Came down the Shardlands road with you in his coat, and paid for an inn in gold. He has never said where the gold came from."],
 		["pro_part=that_day,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "Bram. Not who you thought he was. Twenty years of lies, and every one of them kept you alive."],
 	]},
 	{"id": "tam", "look": "farmer", "place": "Ashford", "met": "met_tam | ash_tam", "lines": [
@@ -160,7 +160,9 @@ const PEOPLE := [
 		["pro_part=cellar,tunnel | pro_tunnel_done | arrived_thornwood", "Tam Hayes. Miller of Ashford. A terrible card player, Krell said. She was wrong. Seventy crowns borrowed. Paid in full."],
 	]},
 	{"id": "nell", "look": "elder", "place": "Ashford", "met": "met_nell | ash_nell", "lines": [
-		["", "Nell Hayes. Tam's wife, and the first through the Crooked Lantern's door."],
+		# (17 December, the critic's Prologue 32: "the first through the
+		# Crooked Lantern's door" was never said in the game)
+		["", "Nell Hayes. Tam's wife. Sits by the well, and misses very little."],
 		["pro_part=cellar,tunnel | pro_tunnel_done | arrived_thornwood", "Nell. I heard her from the hill, under the bell."],
 	]},
 	{"id": "tilly", "look": "child", "place": "Ashford", "met": "met_tilly | ash_tilly_seen | ash_tilly | has_lantern_moth", "lines": [
@@ -176,7 +178,8 @@ const PEOPLE := [
 	]},
 	{"id": "hob", "look": "hob", "place": "Ashford", "met": "met_hob | hob_gift", "lines": [
 		["", "Hob. Grew his cabbages early this year, and Sparks came up with them."],
-		["hob_gift", "Hob. Skimmed nine Sparks across the river to you, because Tam said you'd need them more than him."],
+		# (17 December, the critic's Prologue 32: "Skimmed nine Sparks across
+		# the river to you" is gone; v7 has no river and no gift)
 	]},
 	{"id": "ned", "look": "fiddler", "place": "Ashford", "met": "met_ned | met_seamus", "lines": [
 		["", "Ned. Plays a reel as old as the Age, and wonders how the last night of the last one went."],

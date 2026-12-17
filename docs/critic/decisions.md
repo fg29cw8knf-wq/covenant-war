@@ -402,5 +402,15 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   numbers) were fixed as glitches the same day. Waiting: 1 to 8, 10 to 14, 16,
   the rest of 17, 19, 20; and its questions: does Maudie know why Corin is
   going; where is Nell's secret paid.
+- **The 17 December Prologue review** (`reviews/2026-12-17-prologue.md`), the
+  whole of the Prologue from the opening to the ridge, asked for by Gary at
+  12:24 ("side quests ... the story and dialogue throughout better and more
+  real"): 34 suggestions, 1 to 12 things to add (ranked), 13 to 34 the talk,
+  the duels and the fixes. Fixed the same day as glitches: 25 (the hero's
+  "We can't stay here." is said when the dawn questions run out) and 32 (the
+  Ledger's "The Night Bram Came" and Bram's People line wait for Nell's memory
+  to be heard; Hob's river line and Nell's "first through the door" are gone).
+  Waiting: 1 to 24, 26 to 31, 33 (the four freezes, on Gary's Mac) and 34; and
+  its questions: may Ned's verse (6) exist; is Mr Hendry (7) gone by sundown.
 - What Nell's twenty-year secret is (Gary: "a secret"), and where it's paid.
 - Ned has no fiddle-playing animation: in the evening he stands by the reel.

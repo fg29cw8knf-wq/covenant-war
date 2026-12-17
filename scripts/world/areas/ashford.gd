@@ -659,6 +659,9 @@ static func _nell() -> Array:
 					"follow": {0: ["You've been here longer than anyone, Nell.", [
 						{"who": "nell", "say": "Long enough to remember the night Bram walked in off the Shards with you tucked inside his coat."},
 						{"who": "nell", "say": "The sky was burning white, and he paid for the inn with gold that smelled of ash. I've never asked him where he found you."},
+						# (17 December, the critic's Prologue 32: the Ledger's "The
+						# Night Bram Came" waits for her memory to be heard)
+						{"set": "nell_bram_night"},
 					]]},
 					"leave": "Step away from the well.", "then": [
 					[
@@ -4980,7 +4983,7 @@ static func _dawn_hub(w: World, left: Dictionary) -> void:
 			await Cine.say(w, "bram", "It doesn't judge, and it doesn't fight. It just records who dies, who owes what, and who holds a Champion's mark.")
 		else:
 			await Cine.say(w, "bram", "Because a Champion's mark brings duels, armies, and gods to your doorstep. And Ashford doesn't even have a wall.")
-			await Cine.say(w, "bram", "They've kept you a secret for twenty years. That silence just ended."), "We can't stay here. I'm putting everyone in danger.")
+			await Cine.say(w, "bram", "They've kept you a secret for twenty years. That silence just ended."), "We can't stay here. I'm putting everyone in danger.", true)
 	await Cine.say(w, "bram", "No. We can't. Come back inside. We have to pack.")
 	await Cine.say(w, "bram", "Not in daylight, though. That thing tore through every Ward I've laid on this valley in twenty years. Anything with the Sight could pick you out from the ridge right now.")
 	await Cine.say(w, "bram", "I need the day to put them back over the tunnel. We go after dark.")

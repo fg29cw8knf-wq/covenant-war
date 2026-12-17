@@ -113,8 +113,11 @@ static func choose(w: World, options: Array) -> int:
 ## question needn't cost the others): the questions are offered, the leave
 ## line last when there is one; `answer(i)` is awaited for the one picked;
 ## the questions not yet asked come back until the leave line is picked or
-## nothing's left to ask.
-static func ask(w: World, questions: Array, answer: Callable, leave := "") -> void:
+## nothing's left to ask. With `say_leave`, a leave line the scene goes on
+## from (the critic's 17 December Prologue 25: Bram answers "We can't stay
+## here") is still said by the hero when the questions run out, as
+## World._ask's "say_leave" does.
+static func ask(w: World, questions: Array, answer: Callable, leave := "", say_leave := false) -> void:
 	var left: Array = range(questions.size())
 	while not left.is_empty() and is_instance_valid(w) and w.is_inside_tree():
 		var options: Array = []
@@ -128,6 +131,8 @@ static func ask(w: World, questions: Array, answer: Callable, leave := "") -> vo
 		var q: int = left[k]
 		left.remove_at(k)
 		await answer.call(q)
+	if say_leave and leave != "" and is_instance_valid(w) and w.is_inside_tree():
+		await say(w, "player", leave)
 
 
 ## Where the camera is now.

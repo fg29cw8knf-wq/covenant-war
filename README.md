@@ -18,6 +18,27 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## The critic's review of the whole Prologue (17 December, 12:24)
+
+Gary asked for a review from the start of the game to the end of the Prologue,
+for things to add (side quests) and for the story and talk to be better and
+more real. The bot played the opening to Dask and the ridge (10 parts, all
+passed, build 88ea2ee) and the critic wrote
+`docs/critic/reviews/2026-12-17-prologue.md`: 34 numbered suggestions, all
+waiting on Gary but two glitches fixed the same day:
+
+- **25:** at dawn, once both questions to Bram are asked, the hero now says
+  "We can't stay here. I'm putting everyone in danger." before Bram's "No. We
+  can't." (`Cine.ask` has a `say_leave` argument, as `World._ask` has).
+- **32:** the Ledger's "The Night Bram Came", and Bram's People line, wait for
+  `nell_bram_night`, set when Nell's memory is heard (not `ash_nell`, set when
+  any talk with her ends). Hob's "skimmed across the river" line is gone (v7
+  has no river), and Nell's People line no longer says she was "the first
+  through the Crooked Lantern's door", which the game never says.
+
+Checked: the bot's day and Lantern Night parts passed, with the hero's line at
+8:41 before Bram's answer.
+
 ## Gary's "yes to all" of 17 December (07:11, 08:51): the day's review and the evening's 6 to 12
 
 Gary, to the critic's review of the play-through (`docs/critic/reviews/2026-12-17.md`,
