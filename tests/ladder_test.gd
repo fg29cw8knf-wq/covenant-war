@@ -44,6 +44,13 @@ func _ready() -> void:
 	# (18 December, the evening review's 6: 55 Life to the player's 40, his Hound on 50 Health)
 	_expect((tam.holds as Array)[1].has("river_hound") and (tam.lives as Array)[1] == 55 and (tam.lives as Array)[0] == 40, "he holds the Hound, on 55 Life to the player's 40 (%s)" % [tam.lives])
 	_expect(int(((tam.get("hp_mods", [{}, {}]) as Array)[1] as Dictionary).get("river_hound", 0)) == -50, "his Hound has 50 Health in his game")
+	# (18 December, the evening review's 7: his line when he wins on the
+	# clock, the duel screen's duel_end_clock; by blows, the Hound's)
+	var tam_lose: Array = (A.call("_tam_game") as Array)[0].get("lose", [])
+	var clock_ok := tam_lose.size() == 1 and String(tam_lose[0].get("if", "")) == "duel_end_clock" \
+		and String(((tam_lose[0].then as Array)[0] as Dictionary).say) == "Slow gets there, Sprout. Ask my wheel." \
+		and String((((tam_lose[0] as Dictionary)["else"] as Array)[0] as Dictionary).say).begins_with("Forty years of mornings")
+	_expect(clock_ok, "Tam wins on the clock with 'Slow gets there', by blows with the Hound's line")
 	_expect(bool(tam.get("gentle_deck", false)) and not bool(tam.get("friendly", false)), "his game has the gentle empty deck, and only that")
 	_expect((nell.decks[1] as Array).count("mossling") == 1 and (nell.decks[1] as Array)[0] == "shellguard", "Nell has her Shellguard and a Mossling")
 	_expect((nell.get("lesson_skip", []) as Array).has("ward_spring"), "Bram's memory of a Ward springing is left to Nell in her game")

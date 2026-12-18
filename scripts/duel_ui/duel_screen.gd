@@ -976,6 +976,11 @@ func _start() -> void:
 		r = "won"
 	elif game.winner == rival:
 		r = "lost"
+	# (18 December, the evening review's 7: whether the game was settled by the
+	# empty decks' clock, the loser's last blow; Tam's line after it says so)
+	if game.winner == me or game.winner == rival:
+		var loser: int = rival if game.winner == me else me
+		Game.set_flag("duel_end_clock", String(game.last_life_source[loser]) == "fatigue")
 	var choice: String = await _show_result(r)
 	finished.emit(choice if choice != "" else r)
 

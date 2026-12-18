@@ -80,10 +80,12 @@ sun with a ledger on his knee: the House's factor for the valley, Mr Hendry.
 He stands up when he sees who's on the wagon, and then doesn't know what to do
 next.)_
 
-_(Gary, 18 December, "3 yes": Ellen, who said "Twenty years we've paid on that
-door.", still lives behind it, the House renting her own roof back to her, its
-clerk's chair outside. How she's seen here is the critic's 9, still waiting on
-Gary.)_
+_(As the wagon reaches the green, the rose cottage's door opens behind his
+chair: a woman of fifty, Ellen, shakes a cloth out over the step, sees the
+wagon, and goes back in without a word. (Gary, 18 December, "3 yes": she still
+lives behind it, who said "Twenty years we've paid on that door.", the House
+renting her own roof back to her, its clerk's chair outside; and his yes to
+the critic's 9 the same day.))_
 
 _(If the player met him on Lantern Night (hendry_met):)_ **Mr Hendry:** Unsworn.
 _(beat)_ I was gone before the bell. I want you to know that. _(beat)_ I've had
@@ -95,6 +97,11 @@ player who'd seen him under the lit lanterns would take for a lie.)_
 _(If not:)_ **Mr Hendry:** Unsworn. _(beat)_ I've had no instructions about you.
 
 **Bram:** Then sit down, lad. You'll get some.
+
+_(Mr Hendry sits. Then, quieter, with a glance at the grey door behind him:)_
+**Mr Hendry:** It's still her house. The House owns it, that's all. _(He hears
+what he's said. Flat, a clerk's distinction.)_ _(18 December, the evening
+review's 9, Gary's yes: recorded with this chapter, not now.)_
 
 [GAME] Maudie at the bakery, Tilly by the well, and Nell at the mill are
 marked, in any order. (When you're ready, go to Bram at the top of the path.)

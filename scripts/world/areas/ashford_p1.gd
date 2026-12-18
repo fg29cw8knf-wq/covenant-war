@@ -462,6 +462,10 @@ const NAMES_AT := Vector3(0.0, 0.8, 0.07)      # from the stake's foot, on its s
 const NAMES_SIZE := Vector3(0.3, 0.52, 0.025)
 const NAMES := ["HOB", "CORIN", "CORIN", "CORIN"]
 const NAMES_INK := Color(0.13, 0.085, 0.05)
+## (18 December, the evening review's 1) His own name, fresh cut: pale, raw
+## timber against the weathered ones, lit by the scene (the old names are
+## dark cuts and drawn unlit); pale the rest of the Prologue.
+const NAMES_FRESH := Color(0.88, 0.76, 0.56)
 
 
 static func _dress_names(v: AshfordVillage, hoist: Node3D) -> void:
@@ -481,37 +485,80 @@ static func _dress_names(v: AshfordVillage, hoist: Node3D) -> void:
 	v.set_meta("p1_names", nb)
 	nb.set_meta("next_y", y)
 	if Game.flag("name_cut"):
-		_name_line(nb, Game.player_name.to_upper(), y, 1.0).name = "Mine"
+		_name_line(nb, Game.player_name.to_upper(), y, 1.0, true).name = "Mine"
 
 
-static func _name_line(nb: Node3D, text: String, y: float, alpha: float) -> Label3D:
+static func _name_line(nb: Node3D, text: String, y: float, alpha: float, fresh := false) -> Label3D:
 	var l := Label3D.new()
 	l.text = text
 	l.font_size = 40
 	l.pixel_size = 0.0011
-	l.modulate = Color(NAMES_INK.r, NAMES_INK.g, NAMES_INK.b, alpha)
+	var ink := NAMES_FRESH if fresh else NAMES_INK
+	l.modulate = Color(ink.r, ink.g, ink.b, alpha)
 	l.outline_size = 0
 	l.double_sided = false
-	l.shaded = false
+	l.shaded = fresh
 	l.position = Vector3(0, y, NAMES_SIZE.z * 0.5 + 0.002)
 	nb.add_child(l)
 	return l
 
 
-## The player's name cut under the rest, a letter at a time.
+## The player's name cut under the rest, a letter at a time (the rest of it,
+## if holding the board has cut some already: name_line_held).
 static func cut_name(w: World) -> void:
 	var v := village(w)
 	var nb: Node3D = meta(v, "p1_names")
-	if nb == null or nb.get_node_or_null("Mine") != null:
+	if nb == null:
 		return
 	var nm := Game.player_name.to_upper()
-	var l := _name_line(nb, "", float(nb.get_meta("next_y", -0.2)), 1.0)
-	l.name = "Mine"
-	for i in nm.length():
+	var l := nb.get_node_or_null("Mine") as Label3D
+	if l == null:
+		l = _name_line(nb, "", float(nb.get_meta("next_y", -0.2)), 1.0, true)
+		l.name = "Mine"
+	for i in range(l.text.length(), nm.length()):
 		l.text = nm.left(i + 1)
 		if i % 2 == 0:
 			Sfx.prop("quill_write", -4.0, 0.8)
 		await Cine.wait(w, 0.16)
+
+
+## Where his name goes on the board, under the last name (the press-and-hold's
+## bar is drawn there, not across the names he's reading: the evening
+## review's 1), and his line, empty, ready to be cut.
+static func name_slot(v: AshfordVillage) -> Node3D:
+	var nb: Node3D = meta(v, "p1_names")
+	if nb == null:
+		return null
+	var slot := Node3D.new()
+	slot.name = "NameSlot"
+	nb.add_child(slot)
+	slot.position = Vector3(0, float(nb.get_meta("next_y", -0.2)), NAMES_SIZE.z * 0.5 + 0.01)
+	if nb.get_node_or_null("Mine") == null:
+		_name_line(nb, "", float(nb.get_meta("next_y", -0.2)), 1.0, true).name = "Mine"
+	return slot
+
+
+## While the board's held, his letters come up as the bar fills (and go back
+## if he lets go); returns when the hold's done or the slot's gone.
+static func name_line_held(w: World, slot: Node3D) -> void:
+	var nb := slot.get_parent() as Node3D
+	var l := nb.get_node_or_null("Mine") as Label3D
+	if l == null:
+		return
+	var nm := Game.player_name.to_upper()
+	while is_instance_valid(w) and is_instance_valid(slot) and is_instance_valid(l):
+		var u: Use = null
+		for c in w.get_children():
+			if c is Use and (c as Use).target == slot:
+				u = c
+		if u != null and u._done:
+			return
+		if u != null and u.hold > 0.0:
+			var n := int(floor(nm.length() * clampf(u._held / u.hold, 0.0, 1.0)))
+			if n > l.text.length() and n % 2 == 1:
+				Sfx.prop("quill_write", -4.0, 0.8)
+			l.text = nm.left(n)
+		await w.get_tree().process_frame
 
 
 ## Bram's riddle (the night review's 13): a cider barrel by his stool with

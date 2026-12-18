@@ -23,7 +23,9 @@ const CAMERA_X_LIMIT := 60.0
 ## them too). The oaks are kept off the bank between the path and the water:
 ## ThornwoodSet.build_forest.)
 const CAMERA_REACH := [
-	{"rect": Rect2(-48.0, 3.0, 46.0, 12.0), "yaw": PI * 0.5 + 0.35, "offset": Vector3(0, 2.8, 6.5)},
+	# (further out over the water, the afternoon check's G8: from 0.35 the
+	# river was a pale curve in the corner that read as a second path)
+	{"rect": Rect2(-48.0, 3.0, 46.0, 12.0), "yaw": PI * 0.5 + 0.55, "offset": Vector3(0, 3.0, 6.5)},
 	{"rect": Rect2(-47.5, 15.0, 11.0, 20.0), "yaw": PI, "offset": Vector3(0, 2.0, 6.6)},
 ]
 const CUSTOM_ENV := true

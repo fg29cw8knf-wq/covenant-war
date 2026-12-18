@@ -81,6 +81,12 @@ func _ready() -> void:
 			AshfordP1.put(world, "bram", wall + AshfordNight.TALK_BRAM, wall + AshfordNight.TALK_PLAYER)
 			AshfordP1.put(world, "player", wall + AshfordNight.TALK_PLAYER, wall + AshfordNight.TALK_BRAM)
 			Cine.shot(world, wall + AshfordNight.TALK_CAM, wall + AshfordNight.TALK_LOOK, AshfordNight.TALK_LENS)
+			# (on their knees, as the basket scene leaves them: the afternoon
+			# check's G9, the stills stood them up and cut them at the neck)
+			for who in ["bram", "player"]:
+				var kf = Cine.fig(world, who)
+				if kf is Figure3D:
+					(kf as Figure3D).kneel(0.9, 0.0)
 			await _frames(12)
 			await AshfordNight._apron_off(world, r)
 			await _frames(12)

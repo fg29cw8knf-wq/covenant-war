@@ -442,4 +442,9 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   The critic's build check of it (`reviews/2026-12-18-build-check.md`): its
   glitches G1 to G13 fixed; its suggestions 1 to 4 and its question (the apron
   on the peg: a model of Gary's, or code) wait for Gary.
-
+- **18 December, 13:34**: Gary, "1-4 yes and well build model of the coat and
+  yes to all the eveing review suggestions". The build check's 1 to 4 built; the
+  evening review's 1, 2, 5, 7, 9, 10, 12 and 13 built (9: Ellen and Hendry's
+  line taken). The question (the apron on the peg, model or code): Gary builds
+  the hung coat in Tripo (prompt on the Still to Make list); the apron is done in
+  code from his own atlas. Nothing from the evening review still waits.

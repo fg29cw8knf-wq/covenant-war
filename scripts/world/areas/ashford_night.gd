@@ -1198,7 +1198,11 @@ const APRON_STAND := Vector3(-2.05, 0, 2.28)
 ## the two of them cut at the neck by the barrel: further back and higher)
 const APRON_CAM := Vector3(-0.45, 1.85, 0.25)
 const APRON_CAM_LOOK := Vector3(-2.0, 1.45, 2.55)
-const APRON_CLOSE := Vector3(0.62, -0.12, -1.55)   # (at 0.8 m the apron filled the picture, flat: the stills)
+## (the build check's 2: from the side, wider, his hand on its strap; the
+## close-up on the apron, APRON_CLOSE, is now just the moment he changes)
+const APRON_CLOSE := Vector3(0.62, -0.12, -1.55)
+const APRON_SIDE_CAM := Vector3(-3.1, 1.5, 1.75)
+const APRON_SIDE_LOOK := Vector3(-2.08, 1.38, 2.6)   # (the afternoon check's G6: it cut his face at the top)
 const APRON_OUT_BRAM := Vector3(0.5, 0, -1.6)
 const APRON_OUT_PLAYER := Vector3(0.95, 0, -1.95)
 
@@ -1206,28 +1210,40 @@ static func _coat_pegs(v: AshfordVillage, root: Node3D, r: Dictionary) -> void:
 	var peg_mat := v.shader_mat("wood", {"wood_a": Color(0.16, 0.11, 0.07), "wood_b": Color(0.08, 0.055, 0.035)})
 	for p in [PEG_APRON, PEG_COAT]:
 		v.box(root, Vector3(0.035, 0.035, 0.1), p + Vector3(0, 0, -0.03), peg_mat)
-	# the apron: worn brown leather, its neck strap over the peg. (The stills:
-	# a plain slab read as a red box on the wall. Now a bib and a wider skirt,
-	# hanging in three folds, a pocket, its ties loose, a darker hem.)
+	# the apron: his own (the build check's 2: the hung one read as a red bag,
+	# not the apron he'd worn all day). Its leather is the apron's own, cut
+	# from his atlas (bram_apron_leather.png, the pocket with it), on a bib and
+	# a skirt hanging in three folds, with his belt and its buckle, the neck
+	# strap over the peg and the ties loose.
 	var apron := Node3D.new()
 	apron.name = "BramsApron"
 	root.add_child(apron)
-	var leather := v.shader_mat("leather")
-	var hem := v.shader_mat("leather", {"col_a": Color(0.1, 0.062, 0.038), "col_b": Color(0.05, 0.03, 0.02)})
+	var tex := _apron_tex()
+	var backing := v.shader_mat("leather", {"col_a": Color(0.3, 0.165, 0.1), "col_b": Color(0.16, 0.085, 0.05)})
+	var strap := v.shader_mat("leather", {"col_a": Color(0.14, 0.085, 0.05), "col_b": Color(0.07, 0.04, 0.025)})
 	var a := PEG_APRON
 	for sx in [-1.0, 1.0]:
-		v.box(apron, Vector3(0.02, 0.15, 0.006), a + Vector3(sx * 0.07, -0.07, -0.02), hem, Vector3(0, 0, sx * 0.5))   # (the neck strap)
-	v.box(apron, Vector3(0.25, 0.26, 0.01), a + Vector3(0, -0.27, -0.022), leather)   # (the bib)
-	v.box(apron, Vector3(0.25, 0.018, 0.012), a + Vector3(0, -0.145, -0.022), hem)
+		v.box(apron, Vector3(0.022, 0.15, 0.006), a + Vector3(sx * 0.07, -0.07, -0.02), strap, Vector3(0, 0, sx * 0.5))   # (the neck strap)
+	v.box(apron, Vector3(0.25, 0.27, 0.008), a + Vector3(0, -0.275, -0.02), backing)   # (the bib)
+	_apron_face(apron, tex, Vector2(0.25, 0.27), a + Vector3(0, -0.275, -0.0245), Vector3.ZERO, [0.2, 0.8, 0.0, 0.3])
 	# the skirt, in three panels a little turned: it hangs in folds off the peg
-	var folds := [[-0.155, 0.16, 0.12], [0.0, 0.17, -0.05], [0.155, 0.16, 0.1]]
+	var folds := [[-0.155, 0.16, 0.12, 0.0], [0.0, 0.17, -0.05, 0.333], [0.155, 0.16, 0.1, 0.666]]
 	for f in folds:
-		v.box(apron, Vector3(f[1], 0.52, 0.012), a + Vector3(f[0], -0.66, -0.03 - absf(f[2]) * 0.06), leather, Vector3(0.035, f[2], 0))
-		v.box(apron, Vector3(f[1], 0.022, 0.014), a + Vector3(f[0], -0.915, -0.039 - absf(f[2]) * 0.06), hem, Vector3(0.035, f[2], 0))   # (the hem)
-	v.box(apron, Vector3(0.18, 0.13, 0.008), a + Vector3(0.02, -0.56, -0.045), hem)   # (the pocket)
-	v.box(apron, Vector3(0.48, 0.03, 0.016), a + Vector3(0, -0.405, -0.026), hem)   # (the waist)
-	v.box(apron, Vector3(0.014, 0.4, 0.006), a + Vector3(-0.255, -0.6, -0.03), hem, Vector3(0, 0, 0.1))   # (the ties, hanging loose)
-	v.box(apron, Vector3(0.014, 0.34, 0.006), a + Vector3(0.26, -0.57, -0.032), hem, Vector3(0, 0, -0.16))
+		var at: Vector3 = a + Vector3(f[0], -0.66, -0.03 - absf(f[2]) * 0.06)
+		var rot := Vector3(0.035, f[2], 0)
+		v.box(apron, Vector3(f[1], 0.52, 0.01), at, backing, rot)
+		_apron_face(apron, tex, Vector2(f[1], 0.52), at + Basis.from_euler(rot) * Vector3(0, 0, -0.0055), rot, [f[3], f[3] + 0.333, 0.3, 1.0])
+	v.box(apron, Vector3(0.5, 0.042, 0.018), a + Vector3(0, -0.405, -0.034), strap)   # (his belt)
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.52, 0.41, 0.24)
+	brass.metallic = 0.85
+	brass.roughness = 0.38
+	var bk := a + Vector3(0.07, -0.405, -0.046)
+	for e in [[Vector3(0.056, 0.008, 0.008), Vector3(0, 0.024, 0)], [Vector3(0.056, 0.008, 0.008), Vector3(0, -0.024, 0)],
+			[Vector3(0.008, 0.056, 0.008), Vector3(0.024, 0, 0)], [Vector3(0.008, 0.056, 0.008), Vector3(-0.024, 0, 0)]]:
+		v.box(apron, e[0], bk + e[1], brass)   # (the buckle)
+	v.box(apron, Vector3(0.014, 0.4, 0.006), a + Vector3(-0.255, -0.6, -0.03), strap, Vector3(0, 0, 0.1))   # (the ties, hanging loose)
+	v.box(apron, Vector3(0.014, 0.34, 0.006), a + Vector3(0.26, -0.57, -0.032), strap, Vector3(0, 0, -0.16))
 	apron.visible = false
 	# the coat: long, heavy, brown wool (bram_coat's own brown), hung by its
 	# collar. (The build check's G6: a flat dark slab with stepped edges. Now
@@ -1242,6 +1258,13 @@ static func _coat_pegs(v: AshfordVillage, root: Node3D, r: Dictionary) -> void:
 	var seam := v.shader_mat("leather", {"col_a": Color(0.2, 0.145, 0.115), "col_b": Color(0.11, 0.08, 0.06),
 		"rough_lo": 0.86, "rough_hi": 0.97, "sheen": 0.12})
 	var c := PEG_COAT
+	# (18 December, Gary's "we'll build model of the coat": his model, once
+	# it's in, hung by its collar from the peg in place of this one)
+	if _coat_model(coat, c):
+		coat.visible = not Figure3D.bram_in_coat()
+		r["coat"] = coat
+		_coat_pegs_end(apron, coat, r)
+		return
 	v.box(coat, Vector3(0.2, 0.09, 0.07), c + Vector3(0, -0.04, -0.04), seam)   # (the collar over the peg)
 	for sx in [-1.0, 1.0]:
 		v.box(coat, Vector3(0.2, 0.06, 0.11), c + Vector3(sx * 0.12, -0.12, -0.07), wool, Vector3(0, 0, -sx * 0.5))   # (the shoulders, falling away from the collar)
@@ -1252,10 +1275,85 @@ static func _coat_pegs(v: AshfordVillage, root: Node3D, r: Dictionary) -> void:
 		v.box(coat, Vector3(0.05, 0.42, 0.02), c + Vector3(sx * 0.07, -0.34, -0.11), seam, Vector3(0, 0, sx * -0.22))   # (the fronts, open at the top)
 		v.box(coat, Vector3(0.1, 0.74, 0.1), c + Vector3(sx * 0.255, -0.5, -0.13), wool, Vector3(0.12, 0, sx * 0.05))   # (the sleeves)
 		v.box(coat, Vector3(0.105, 0.04, 0.105), c + Vector3(sx * 0.27, -0.87, -0.175), seam, Vector3(0.12, 0, sx * 0.05))   # (a cuff)
+	_coat_pegs_end(apron, coat, r)
+
+
+static func _coat_pegs_end(apron: Node3D, coat: Node3D, r: Dictionary) -> void:
 	coat.visible = not Figure3D.bram_in_coat()
 	apron.visible = Figure3D.bram_in_coat()
 	r["apron"] = apron
 	r["coat"] = coat
+
+
+## Gary's model of the old coat hung by its collar (Tripo, from the prompt in
+## the Still to Make list), if it's in: fitted so it's COAT_HANG_H tall with
+## the top of its collar at the peg, hanging out from the wall.
+const COAT_MODEL := "res://assets/models/ashford/bram_coat_hung.glb"
+const COAT_HANG_H := 1.15
+
+static func _coat_model(coat: Node3D, peg: Vector3) -> bool:
+	if not ResourceLoader.exists(COAT_MODEL):
+		return false
+	var inst: Node3D = (load(COAT_MODEL) as PackedScene).instantiate()
+	coat.add_child(inst)
+	var box := AABB()
+	var first := true
+	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		var bb := (inst.global_transform.affine_inverse() * mi.global_transform) * mi.get_aabb()
+		box = bb if first else box.merge(bb)
+		first = false
+	if first or box.size.y <= 0.0:
+		return true
+	var k := COAT_HANG_H / box.size.y
+	inst.scale = Vector3.ONE * k
+	# (its front, +z in Tripo's models, out of the wall: -z here)
+	inst.rotation.y = PI
+	var top := Vector3(box.get_center().x, box.end.y, box.get_center().z) * k
+	top = Basis(Vector3.UP, PI) * top
+	inst.position = peg + Vector3(0, 0.02, -0.06) - top
+	return true
+
+
+## His apron's leather, cut from his own atlas: imported when the project's
+## been opened in the editor (so in every build), read straight from the file
+## before that (the bot's runs).
+const APRON_TEX := "res://assets/models/ashford/bram_apron_leather.png"
+static var _apron_tex_cache: Texture2D
+
+static func _apron_tex() -> Texture2D:
+	if _apron_tex_cache != null:
+		return _apron_tex_cache
+	if ResourceLoader.exists(APRON_TEX):
+		_apron_tex_cache = load(APRON_TEX) as Texture2D
+	elif FileAccess.file_exists(APRON_TEX):
+		var img := Image.load_from_file(APRON_TEX)
+		if img != null:
+			img.generate_mipmaps()
+			_apron_tex_cache = ImageTexture.create_from_image(img)
+	return _apron_tex_cache
+
+
+## A face of the apron: a part of its leather (`uv`: [u0, u1, v0, v1]) on a
+## quad facing out of the wall (-z in the cellar's axes).
+static func _apron_face(parent: Node3D, tex: Texture2D, size: Vector2, pos: Vector3, rot: Vector3, uv: Array) -> void:
+	var m := StandardMaterial3D.new()
+	if tex != null:
+		m.albedo_texture = tex
+		# (flat to the lamp, straight off the atlas it read orange: the stills)
+		m.albedo_color = Color(0.5, 0.45, 0.43)   # (the afternoon check's G7: still redder and brighter than the one he wore)
+	else:
+		m.albedo_color = Color(0.27, 0.145, 0.09)
+	m.uv1_scale = Vector3(float(uv[1]) - float(uv[0]), float(uv[3]) - float(uv[2]), 1.0)
+	m.uv1_offset = Vector3(float(uv[0]), float(uv[2]), 0.0)
+	m.roughness = 0.74
+	var q := QuadMesh.new()
+	q.size = size
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = m
+	mi.transform = Transform3D(Basis.from_euler(rot) * Basis(Vector3.UP, PI), pos)
+	parent.add_child(mi)
 
 
 ## That Day's end (18 December, the evening review's 8, Gary's "4 yes": the
@@ -1266,6 +1364,13 @@ static func _apron_off(w: World, r: Dictionary) -> void:
 	var root: Node3D = r.root
 	var stand := root.to_global(APRON_STAND)
 	var peg := root.to_global(PEG_APRON)
+	# (the afternoon check's G2: both up off their knees first; he walked to
+	# the peg on them)
+	for who in ["bram", "player"]:
+		var kf = Cine.fig(w, who)
+		if kf is Figure3D:
+			(kf as Figure3D).release(0.5)
+	await Cine.wait(w, 0.55)
 	Cine.shot(w, root.to_global(APRON_CAM), root.to_global(APRON_CAM_LOOK), 40.0)
 	await Cine.path(w, "bram", [stand], 1.0)
 	# (the build check's G5: at the peg itself; a step "into the wall" in the
@@ -1274,23 +1379,101 @@ static func _apron_off(w: World, r: Dictionary) -> void:
 	var bf = Cine.fig(w, "bram")
 	var tip := Node3D.new()
 	w.add_child(tip)
-	tip.global_position = peg + Vector3(0, -0.04, -0.1)
+	tip.global_position = root.to_global(PEG_APRON + Vector3(0, -0.04, -0.1))
 	if bf is Figure3D:
 		(bf as Figure3D).reach(tip, null, 0.7)
 	await Cine.wait(w, 1.4)
-	# the apron on its peg, the coat gone from beside it
+	# behind a cut: the apron on its peg, the coat gone from beside it and on
+	# him. (The build check's 2: from the side, his hand on its strap, and
+	# leaving it; it was a close-up of the apron alone, studied. In the coat
+	# already: in the apron he'd have worn two.)
 	(r.apron as Node3D).visible = true
 	(r.coat as Node3D).visible = false
+	# (a moment on the apron alone, close, while he changes: the coat's figure
+	# stood a frame with its arms out as it came on, and the wide shot saw it)
 	Cine.shot(w, peg + APRON_CLOSE, peg + Vector3(0.2, -0.36, 0), 40.0)
-	if bf is Figure3D:
-		(bf as Figure3D).let_go(0.01)
-	tip.queue_free()
 	Game.set_flag("bram_in_coat")
 	var ready = r.get("coat_doll")
 	w.swap_npc_look("bram", ready if ready is PaperDoll and is_instance_valid(ready) else null)
-	Cine.place(w, "bram", root.to_global(APRON_OUT_BRAM), root.to_global(APRON_OUT_PLAYER))
-	Cine.place(w, "player", root.to_global(APRON_OUT_PLAYER), root.to_global(APRON_OUT_BRAM))
-	await Cine.wait(w, 1.8)
+	var nf = Cine.fig(w, "bram")
+	if nf is Figure3D:
+		(nf as Figure3D).snap_face(peg - stand)
+	await w.get_tree().process_frame
+	if nf is Figure3D:
+		(nf as Figure3D).reach(tip, null, 0.12)
+	await Cine.wait(w, 0.7)
+	Cine.shot(w, root.to_global(APRON_SIDE_CAM), root.to_global(APRON_SIDE_LOOK), 44.0)
+	# (his hand stays on the strap a moment: the afternoon check's 2)
+	await Cine.wait(w, 1.5)
+	if nf is Figure3D:
+		(nf as Figure3D).let_go(0.6)
+	await Cine.wait(w, 1.3)
+	tip.queue_free()
+	# (the build check's 1: one look at him in it, the coat he walked out of
+	# the Shards in, the child inside it: he does it up, the lamp low on him,
+	# the hero at the edge of the picture. No line. (His hands never reached
+	# the collar, the afternoon check's G3: the coat done up instead.))
+	var ob := root.to_global(APRON_OUT_BRAM)
+	var op := root.to_global(APRON_OUT_PLAYER)
+	Cine.place(w, "bram", ob, op)
+	Cine.place(w, "player", op, ob)
+	var to_b := ob - op
+	to_b.y = 0.0
+	to_b = to_b.normalized()
+	var side := to_b.cross(Vector3.UP)
+	# (over his shoulder, far enough to the side that his head doesn't cover
+	# Bram's face: at 0.42 it did, in the stills)
+	# (a little lower, the afternoon check's G4: the cellar's hanging lamp was
+	# a blown-out box beside his head)
+	Cine.shot(w, op - to_b * 0.7 + side * 0.78 + Vector3(0, 1.5, 0), ob + Vector3(0, 1.32, 0) + side * 0.12, 36.0)
+	var lamp := Cine.light(w, ob - to_b * 0.55 - side * 0.3 + Vector3(0, 0.7, 0), Color(1.0, 0.66, 0.36), 1.3, 3.0)
+	# (the cellar's hanging lantern, beyond him, was a blown-out box at the top
+	# of the picture, the afternoon check's G4: dimmed for the shot)
+	var hung := _hung_lantern(r.root as Node3D)
+	var hung_was: Material = hung.material_override if hung != null else null
+	if hung != null and hung_was is StandardMaterial3D:
+		var dim := (hung_was as StandardMaterial3D).duplicate() as StandardMaterial3D
+		dim.emission_energy_multiplier *= 0.3
+		hung.material_override = dim
+	await Cine.wait(w, 0.5)
+	var cf = Cine.fig(w, "bram")
+	if cf is Figure3D:
+		await _coat_done_up(w, cf as Figure3D)
+	await Cine.wait(w, 1.3)
+	if is_instance_valid(lamp):
+		lamp.queue_free()
+	# (left low: put back at the end of the shot it flared up again before the
+	# fade, in the stills; the lamp's "turned low" for the evening anyway)
+
+
+## The cellar's hanging lantern (InnRooms.cellar: a glass box under the beam).
+static func _hung_lantern(root: Node3D) -> MeshInstance3D:
+	for c in root.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh is BoxMesh:
+			var bm := (c as MeshInstance3D).mesh as BoxMesh
+			if bm.size.is_equal_approx(Vector3(0.18, 0.26, 0.18)):
+				return c
+	return null
+
+
+## Both hands to the coat's front, at his chest, and down it: he does it up.
+static func _coat_done_up(w: World, f: Figure3D) -> void:
+	var l := Node3D.new()
+	var rr := Node3D.new()
+	var y := f.hold_point(0.0, 0.0).y - 0.22
+	f.carry(l, Vector3(0.06, y, 0.2))
+	f.carry(rr, Vector3(-0.06, y, 0.2))
+	f.reach(l, rr, 0.35)
+	await Cine.wait(w, 0.45)
+	var down := w.create_tween().set_parallel(true)
+	down.tween_property(l, "position:y", y - 0.16, 0.5).set_trans(Tween.TRANS_SINE)
+	down.tween_property(rr, "position:y", y - 0.16, 0.5).set_trans(Tween.TRANS_SINE)
+	await down.finished
+	await Cine.wait(w, 0.3)
+	f.let_go(0.45)
+	await Cine.wait(w, 0.45)
+	l.queue_free()
+	rr.queue_free()
 
 
 ## The mark nearest `to` that isn't in `skip`.

@@ -885,7 +885,9 @@ static func _cot_blanket(w: World, v, r: Dictionary) -> void:
 	await Cine.wait(w, 0.5)
 	await Cine.say(w, "bram", "First thing I put on that shelf. You were smaller then.")
 	Game.set_flag("bram_blanket")
-	await Cine.wait(w, 0.6)
+	# (18 December, the evening review's 10: the one moment here that's the
+	# hero's own; he stays on his knees with it a breath longer, 0.6 s was)
+	await Cine.wait(w, 1.5)
 	if pf is Figure3D:
 		(pf as Figure3D).release(0.5)
 	await Cine.wait(w, 0.4)

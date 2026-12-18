@@ -18,6 +18,85 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "1-4 yes and well build model of the coat and yes to all the eveing review suggestions" (18 December, 13:34)
+
+The build check's four (`docs/critic/reviews/2026-12-18-build-check.md`) and the
+evening review's eight still waiting (1, 2, 5, 7, 9, 10, 12, 13). "We'll build
+model of the coat": Gary makes the hung coat in Tripo (its prompt is on the
+Still to Make list); the apron is done in code.
+
+- **Bram seen in the coat** (build check 1): after the apron goes on its peg,
+  one look at him in the old coat as he does it up, a low warm lamp on him,
+  over the hero's shoulder; about two seconds, no line
+  (`AshfordNight._apron_off`, `_coat_done_up`).
+- **His own apron on the peg** (2): its leather is cut from his own atlas
+  (`assets/models/ashford/bram_apron_leather.png`, the pocket with it) on the
+  bib and the three folds of the skirt, with his belt and a brass buckle; the
+  shot is from the side, wider, his hand on its strap and leaving it (he's in
+  the coat by then: in the apron he'd have worn two). The coat on its peg is
+  Gary's model when `assets/models/ashford/bram_coat_hung.glb` is in
+  (`_coat_model`: hung by its collar, 1.15 m), the one built in code till then.
+- **The reel in the serving shot** (3): the serving look swings towards the
+  dancing, so it shows over the counter beside whoever's come; the child comes
+  to the counter's open end (`AshfordDay._kid_spot`), and he turns to her, Tam
+  and Nell dancing behind her.
+- **The README's clock** (4): said in the morning's section (a clock loss is now
+  judged by the loser's last blow).
+- **The name cut fresh** (evening 1): the bar under the last "CORIN", his letters
+  coming up as it fills (`AshfordP1.name_slot`, `name_line_held`), pale and lit
+  (`NAMES_FRESH`), pale for the rest of the Prologue; he stands and steps back
+  after his thought, so his shadow's off the board.
+- **A breath after "Lucky inn."** (2): a pause before Hendry gives his name.
+- **Tam takes Nell's hand** (5): in the dance, his right and her free left meet
+  between them for the clap's press, and let go after (`_hands_held`).
+- **Tam's clock line** (7): won on the clock, "Slow gets there, Sprout. Ask my
+  wheel." (18-01); won by blows, the Hound's line. The duel screen records how
+  the game ended (`duel_end_clock`: the loser's last blow was the empty decks').
+- **Ellen** (9): at the rose cottage's door behind Hendry in the return draft,
+  and his "It's still her house. The House owns it, that's all."
+- **On his knees** (10): 1.5 s held after "You were smaller then." (was 0.6).
+- **The master script** (12): the shelter's blanket, the hero's one question,
+  "Not that one... They'll not hide that." / "Ordinary cards.", That Day's
+  basket, and today's stall, name and coat, in the scene bodies.
+- **Directions** (2, 13): 17-46 "[catching himself, remembering his manners]",
+  17-79 "[brisk and proud, swallowing a catch]". Tam's new line went in at sheet
+  number 0091, so every sheet number after it moved up one: record and save by
+  the label (18-01, 17-46...) and the file name, not the sheet number.
+
+**The critic's check of it** (`docs/critic/reviews/2026-12-18-afternoon.md`):
+- **G2** Both up off their knees before Bram walks to the peg (he walked there
+  on them), and the change happens behind a moment's close-up on the apron (the
+  coat's figure came on with its arms out for a frame in the wide shot).
+- **G3** The collar gesture never reached his collar: he does the coat up
+  instead, both hands at his chest and down it (`_coat_done_up`).
+- **G4** The coat shot is a little lower, and the cellar's hanging lantern is
+  turned low as it starts (it stays low for the evening): it was a blown-out
+  box at the top of the picture.
+- **G5** The child's shot is over his other shoulder, and Tam and Nell dance at
+  the reel's near edge while he holds the stall, behind her
+  (`_stall_dance_spots`): the awning's post and the reel's dancers hid them.
+- **G6** The side shot on the apron is higher and wider (it cut his face), and
+  his hand stays on its strap 1.5 s before it leaves (its suggestion 2).
+- **G7** The hung apron darker, nearer the one he wore.
+- **G8** Along the bank the camera's turned further out over the water. In the
+  stills the river is still only a pale strip at the top right of the picture,
+  so this one is only half mended: worth another look.
+- **G9** The apron stills are staged on their knees, as the basket leaves them,
+  and the bot draws That Day itself too.
+- **G10** Two missing quote marks in the master script.
+- **G11** `ladder_test` checks Tam's two lose lines and their flag.
+- **G12** This "Checked" line, and the note on sheet numbers above.
+- **G1**, the snow painted into the coat's texture, is a question for Gary: a
+  dry copy can't be cut from the atlas safely (his white hair and beard are in
+  it too).
+
+Checked: the bot's full play-through, 14 parts, all passed with 0 errors (Tam
+81%, Nell, Hob and Corin's rematch 82%, all in their bands); `puzzles_test`,
+`ladder_test` (with the clock line) and `controls_test` (179 checks) pass;
+drawn stills of the names cut fresh, the stall (the reel, the child, Tam and
+Nell's hands meeting for the clap, Maudie's takeover), the apron and coat, That
+Day, and the road.
+
 ## Gary's "Critics top changes - yes to all of them" (18 December, 09:47): the evening review's five
 
 The critic's evening review (`docs/critic/reviews/2026-12-17-evening.md`) top

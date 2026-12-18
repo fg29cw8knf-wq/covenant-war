@@ -632,7 +632,10 @@ static func _tam_game() -> Array:
 					{"set": "told_chain"},
 					{"say": "[i](You've learned about chains: the third card you play in a turn costs 1 less, and a Combo card does more as the third card or later. It's in How to Duel, in the menu.)[/i]"},
 				], "else": []}]}],
-			"lose": [{"who": "tam", "say": "Forty years of mornings with that hound, Sprout. You'll get there."}]},
+			# (18 December, the evening review's 7: won on the clock, both decks
+			# out, his joke against himself; won by blows, the Hound's line)
+			"lose": [{"if": "duel_end_clock", "then": [{"who": "tam", "say": "Slow gets there, Sprout. Ask my wheel."}],
+				"else": [{"who": "tam", "say": "Forty years of mornings with that hound, Sprout. You'll get there."}]}]},
 	]
 
 
@@ -1594,6 +1597,9 @@ const HENDRY := [
 			{"who": "hendry", "say": "The inn's paid. I'm not to count it."},
 			{"scene": "pause"},
 			{"who": "hendry", "say": "Lucky inn."},
+			# (18 December, the evening review's 2: a breath, then he
+			# remembers his manners; his name stepped on his aside)
+			{"scene": "pause"},
 		],
 		[
 			{"who": "hendry", "say": "Thank you. Nobody else would say."},

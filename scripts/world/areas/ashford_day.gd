@@ -801,7 +801,13 @@ static func _names(w: World) -> void:
 		return
 	Game.set_flag("name_cutting", false)
 	w.hud.dialogue.close()
-	await AshfordP1.use(w, nb, "cut_name", 0.0, Vector3.INF, 0.3, 2.0)
+	# (18 December, the evening review's 1: the bar under the last "CORIN",
+	# where his name goes, and his letters come up as it fills)
+	var slot := AshfordP1.name_slot(v)
+	AshfordP1.name_line_held(w, slot)
+	await AshfordP1.use(w, slot, "cut_name", 0.0, Vector3.INF, 0.3, 2.0)
+	if is_instance_valid(slot):
+		slot.queue_free()
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
 	var grip := Node3D.new()
@@ -821,6 +827,9 @@ static func _names(w: World) -> void:
 		w.hud.dialogue.close()
 	if pf is Figure3D:
 		(pf as Figure3D).release(0.5)
+		# (the evening review's 1: standing, his shadow fell across the board
+		# and the new name: up, and a step back from it, out of its light)
+		await Cine.path(w, "player", [stand + Vector3(0.5, 0, 0.36)], 0.9)
 
 
 static func _watching(w: World) -> void:
@@ -1800,6 +1809,39 @@ const MAUDIE_WAITS := Vector3(-4.9, 0, -9.84)
 const STALL_OUT := Vector3(-1.91, 0, -7.95)
 
 
+## Where Tam and Nell dance while he holds the stall: [Tam, Nell], a step
+## apart across the child's shot, about 2.4 m beyond her, at the reel's near
+## edge (the afternoon check's G5).
+static func _stall_dance_spots(v: AshfordVillage, behind: Vector3) -> Array:
+	var here := _kid_spot(v)
+	var to_here := Vector3(here.x - behind.x, 0, here.z - behind.z).normalized()
+	var sk := Vector3(-to_here.z, 0, to_here.x)
+	var cam := behind - to_here * 1.3 - sk * 0.55
+	var d := Vector3(here.x - cam.x, 0, here.z - cam.z).normalized()
+	var across := Vector3(-d.z, 0, d.x)
+	var c := here + d * 2.4
+	var out: Array = []
+	for k in [-1.0, 1.0]:
+		var p: Vector3 = c + across * 0.3 * k
+		p.y = v.height(p.x, p.z)
+		out.append(p)
+	return out
+
+
+## Where the child stands for her loaf: at the counter's open end, east, by
+## the jars (the build check's G1 and 3), in the stall's own axes; or the
+## serving spot without the stall.
+static func _kid_spot(v: AshfordVillage) -> Vector3:
+	var stall := _bread_stall(v)
+	var p := STALL_SPOT
+	if stall != null:
+		p = stall.to_global(KID_AT)
+	p.y = v.height(p.x, p.z)
+	return p
+
+const KID_AT := Vector3(2.15, 0, 0.35)
+
+
 ## Where the serving shot looks: whoever's come, a little towards him (lower
 ## for a child).
 static func _serve_look(behind: Vector3, spot: Vector3, child := false) -> Vector3:
@@ -1822,6 +1864,60 @@ static func _serve_cams(behind: Vector3, spot: Vector3) -> Array:
 		b - d * 1.3 - sd * 0.62 + Vector3(0, behind.y + 2.37, 0)]
 
 
+## Tam's right hand and Nell's free left (her right has the stick) meeting
+## between them, in the dance: the point they hold, for _hands_go.
+static func _hands_held(w: World) -> Node3D:
+	var tb := Cine.body(w, "tam")
+	var nb := Cine.body(w, "nell")
+	var tf = Cine.fig(w, "tam")
+	var nf = Cine.fig(w, "nell")
+	if tb == null or nb == null or not (tf is Figure3D) or not (nf is Figure3D):
+		return null
+	var hold := Node3D.new()
+	hold.name = "TamNellHands"
+	w.add_child(hold)
+	var b := nb.global_position
+	var a := tb.global_position
+	var across := (b - a)
+	across.y = 0.0
+	across = across.normalized()
+	var mid := a.lerp(b, 0.5)
+	# (a little to her free side of the line between them)
+	var side := across.cross(Vector3.UP)
+	hold.global_position = mid + side * 0.1 + Vector3(0, 0.95, 0)
+	(tf as Figure3D).reach(null, hold, 0.8)
+	(nf as Figure3D).reach(hold, null, 0.8)
+	return hold
+
+
+## Tam a step nearer Nell, behind the cut to the dance (from where they
+## dance, nearly a metre apart, their hands reached for each other and didn't
+## meet, in the stills).
+static func _tam_steps_in(w: World) -> void:
+	var tb := Cine.body(w, "tam")
+	var nb := Cine.body(w, "nell")
+	if tb == null or nb == null:
+		return
+	var across := nb.global_position - tb.global_position
+	across.y = 0.0
+	var gap := across.length()
+	if gap <= 0.66:
+		return
+	AshfordP1.put(w, "tam", tb.global_position + across.normalized() * (gap - 0.62), nb.global_position)
+	var tf = Cine.fig(w, "tam")
+	if tf is Figure3D:
+		(tf as Figure3D).hold("dance")
+
+
+static func _hands_go(w: World, hold: Node3D) -> void:
+	for who in ["tam", "nell"]:
+		var f = Cine.fig(w, who)
+		if f is Figure3D:
+			(f as Figure3D).let_go(0.5)
+	if is_instance_valid(hold):
+		hold.queue_free()
+
+
 static func hold_stall(w: World) -> void:
 	var v := village(w)
 	w.hud.dialogue.close()
@@ -1836,6 +1932,16 @@ static func hold_stall(w: World) -> void:
 	via.y = v.height(via.x, via.z)
 	var pf = w.player_doll
 	var me := pf as Figure3D if pf is Figure3D else null
+	# (the afternoon check's G5: Tam and Nell dance at the reel's near edge
+	# while he holds the stall, behind the child as she asks "Is Tam
+	# dancing?"; across the green, the reel's dancers stood in front of them)
+	var near_reel := _stall_dance_spots(v, behind)
+	AshfordP1.put(w, "tam", near_reel[0], near_reel[1])
+	AshfordP1.put(w, "nell", near_reel[1], near_reel[0])
+	for who in ["tam", "nell"]:
+		var df = Cine.fig(w, who)
+		if df is Figure3D:
+			(df as Figure3D).hold("dance")
 	# Ned by the reel, off the serving shot, for the rest of the evening
 	var nb := Cine.body(w, "ned")
 	if nb != null:
@@ -1855,7 +1961,13 @@ static func hold_stall(w: World) -> void:
 	# (not through clear_cam: the stall's solid, up to its awning, is in the
 	# way of every shot from behind its counter, and the counter's all there
 	# is between; the first try fell back to the green's side, his face)
-	var serve_look := _serve_look(behind, spot)
+	# (18 December, the build check's 3: the look swung towards the reel, so
+	# its lanterns and dancers show over the counter beside whoever's come;
+	# it was at the picture's edge, half behind the awning's post)
+	var reel: Array = w.area.call("_dance_spot")
+	var reel_mid: Vector3 = ((reel[0] as Vector3) + (reel[1] as Vector3)) * 0.5
+	var to_reel := Vector3(reel_mid.x - spot.x, 0, reel_mid.z - spot.z).normalized()
+	var serve_look := _serve_look(behind, spot) + to_reel * 1.4
 	Cine.shot(w, _serve_cams(behind, spot)[0], serve_look, 32.0)
 	await Cine.path(w, "player", [behind], 1.4)
 	Cine.look(w, "player", spot)
@@ -1889,16 +2001,23 @@ static func hold_stall(w: World) -> void:
 			# (she's across the green at her door: she starts from the edge of
 			# the lantern light, as if she's walked over while he served)
 			AshfordP1.put(w, id, from, via)
-		await Cine.path(w, id, [via, spot], 1.5)
+		# (18 December, the build check's G1 and 3: the child, a head shorter
+		# than the counter's loaves, comes to the counter's open end, and he
+		# turns to her: over his shoulder, Tam and Nell dancing behind her.
+		# "Tam can't dance.")
+		var child := id == "p1_cust_kid"
+		var here := _kid_spot(v) if child else spot
+		await Cine.path(w, id, [via, here], 1.5)
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
 		Cine.look(w, id, behind)
-		Cine.look(w, "player", spot)
-		# (the build check's G1: the child, a head shorter than the counter's
-		# loaves, from higher over his shoulder, looking down to her)
-		var child := id == "p1_cust_kid"
+		Cine.look(w, "player", here)
+		var to_here := Vector3(here.x - behind.x, 0, here.z - behind.z).normalized()
 		if child:
-			Cine.shot(w, _serve_cams(behind, spot)[4], _serve_look(behind, spot, true), 32.0)
+			var sk := Vector3(-to_here.z, 0, to_here.x)
+			# (over his other shoulder, the afternoon check's G5: over this one
+			# the awning's post and its lantern stood in front of Tam and Nell)
+			Cine.shot(w, behind - to_here * 1.3 - sk * 0.55 + Vector3(0, 1.8, 0), here + Vector3(0, 1.05, 0), 34.0)
 		await Cine.say(w, id, String((says[i] as Dictionary).say))
 		await AshfordP1.use(w, target, String(row[4]), 0.0, Vector3.INF, 0.34)
 		if not is_instance_valid(w) or not w.is_inside_tree():
@@ -1910,6 +2029,9 @@ static func hold_stall(w: World) -> void:
 			var roll := _roll()   # (a small whole loaf, crust showing: the afternoon review's 5)
 			v.add_child(roll)
 			roll.global_position = table + to_me * 0.15 + Vector3(0.07 * k, LOAF_TABLE_H + 0.09 + 0.05 * k, 0)
+			if child:
+				# (from his own hand at the counter's end, not along it from the board)
+				roll.global_position = behind + to_here * 0.4 + Vector3(0, 1.0, 0)
 			rolls.append(roll)
 		if me != null:
 			me.reach(null, rolls[0], 0.3)
@@ -1917,7 +2039,7 @@ static func hold_stall(w: World) -> void:
 		var cf = Cine.fig(w, id)
 		var give := w.create_tween().set_parallel(true)
 		for k in rolls.size():
-			give.tween_property(rolls[k], "global_position", spot - to_them * 0.38 + Vector3(0.06 * k, 1.0 + 0.05 * k, 0), 0.4).set_trans(Tween.TRANS_SINE)
+			give.tween_property(rolls[k], "global_position", here - to_here * 0.38 + Vector3(0.06 * k, (0.8 if child else 1.0) + 0.05 * k, 0), 0.4).set_trans(Tween.TRANS_SINE)
 		await give.finished
 		Sfx.prop("crate_set", -14.0, 1.5)
 		if cf is Figure3D:
@@ -1946,13 +2068,14 @@ static func hold_stall(w: World) -> void:
 		# and off with it, the way they came (waited for only as far as the
 		# corner of the green: the next comes in by it)
 		if child:
+			Cine.look(w, "player", spot)
 			Cine.shot(w, _serve_cams(behind, spot)[0], serve_look, 32.0)
 		await Cine.path(w, id, [via], 1.4)
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
 		_stall_leaves(w, id, [from, home] if home != from else [from], rolls[0], made.has(id))
 	# the picture finds Tam and Nell, dancing badly
-	var dance: Array = w.area.call("_dance_spot")
+	var dance: Array = near_reel
 	var mid: Vector3 = ((dance[0] as Vector3) + (dance[1] as Vector3)) * 0.5
 	mid.y = v.height(mid.x, mid.z)
 	# (side on to the two of them, from the south: from the south-west, the
@@ -1964,8 +2087,14 @@ static func hold_stall(w: World) -> void:
 	var dance_look := mid + Vector3(0, 1.0, 0)
 	var dance_cam := AshfordP1.clear_cam(w, [mid + Vector3(-pair.z, 0, pair.x) * 3.6 + Vector3(0, 1.5, 0), mid + Vector3(-2.9, 1.5, 2.6)],
 		dance_look, ["player", "tam", "nell"])
+	_tam_steps_in(w)
 	Cine.shot(w, dance_cam, dance_look, 38.0)
-	await Cine.wait(w, 2.4)
+	await Cine.wait(w, 0.9)
+	# (18 December, the evening review's 5: in the dance, Tam takes Nell's
+	# free hand, the one without the stick; the clap's press is on it. "Forty
+	# years married, and that man still pretends he can't dance.")
+	var hands := _hands_held(w)
+	await Cine.wait(w, 1.5)
 	Game.set_flag("held_stall")
 	# he claps first
 	var them := Node3D.new()
@@ -2015,6 +2144,7 @@ static func hold_stall(w: World) -> void:
 	# the two of them again, the green clapping
 	Cine.shot(w, dance_cam, dance_look, 38.0)
 	await Cine.wait(w, 2.0)
+	_hands_go(w, hands)
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
 	# (the critic's 9: Maudie takes the stall from him, and says whose mam she

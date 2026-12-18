@@ -966,6 +966,7 @@ player's 40, said on the DUEL! banner; his Hound has 50 Health in it, and holds
 on in about half his games: 18 December, Gary's "1 hound")_ / "Later, Tam."
 **[TAM] (new, if you win):** "Ha! Bram's been teaching you more than sums down there."
 **[TAM] (new, if you lose):** "Forty years of mornings with that hound, Sprout. You'll get there."
+**[TAM] (new 18 December, if you lose with both decks out, on the clock):** "Slow gets there, Sprout. Ask my wheel."
 **[TAM] (back again):** "Back again? She's still keen if you are."
 
 **Leave:** "I won't say a word to Nell until the festival ends." _(Progress, once
@@ -1094,8 +1095,12 @@ He crouches to read them.)_
 **[PROTAGONIST]:** _(thought)_ "Every winner's name, cut in with a knife. Hob, the
 year it rained. Then Corin. Corin. Corin. Not one of them is Bram's."
 **Choice:** "Cut my name under them." / "Leave it."
-[GAME] Cut your name under them. (Press and hold the board.)
-**[PROTAGONIST] (cut):** _(thought)_ "{name}. Under Corin's three."
+[GAME] Cut your name under them. (Press and hold the board.) _(The bar fills under
+the last "CORIN", where his name goes, and his letters come up as it fills: pale,
+fresh-cut timber against the weathered names, and pale for the rest of the
+Prologue.)_
+**[PROTAGONIST] (cut):** _(thought)_ "{name}. Under Corin's three." _(He stands, and
+steps back from it.)_
 
 **The barrel in the cellar.** _(The afternoon, and on till midnight: the inn's
 door glows. "And when the lanterns are hung, there's a barrel in the cellar wants
@@ -1190,12 +1195,15 @@ the reel's far side to play. Three come for bread, one at a time, across the
 counter, a press each:)_
 **[A VILLAGER]:** "Two, Sprout. One's for the bailiffs, if they've the nerve."
 [GAME] Hand him two.
+_(The child comes to the counter's open end, and he turns to her: Tam and Nell
+dancing behind her.)_
 **[A CHILD]:** "Is Tam dancing? Tam can't dance."
 [GAME] Hand her a loaf.
 **[MAUDIE]:** "That's my loaf he gave you. I can tell by the crust."
 [GAME] Hand Maudie her loaf.
 _(Maudie comes round behind the counter to stand by him. The picture finds Tam and Nell,
-dancing badly. One more press: he claps first, and the green follows.)_
+dancing badly. Tam takes Nell's free hand, the one without the stick. One more
+press: he claps first, and the green follows.)_
 [GAME] Clap for them.
 _(Back at the stall:)_
 **[MAUDIE]:** "Go on. I'll mind it."
@@ -1475,7 +1483,7 @@ the menu.)
 
 **Q1:** "What was that thing, Bram?"
 **[BRAM]:** "The Covenant's shadow. The gods send it to keep the rules they
-wrote for themselves." _(17 December, the critic's Prologue 24)_ It doesn't judge, and it doesn't
+wrote for themselves." _(17 December, the critic's Prologue 24)_ "It doesn't judge, and it doesn't
 fight. It just records who dies, who owes what, and who holds a Champion's mark."
 
 **Q2:** "Why are they looking at me like that?"
@@ -1513,9 +1521,22 @@ walked that bank in a generation."
 doesn't want a village full of corpses: corpses don't pay interest." _(beat)_
 "They'll be frightened. They'll be all right."
 
+_(Both questions can be asked, either first. Then a knock at the street hatch.
+Bram goes still, goes up, and comes back down with a small basket: a round loaf
+in a cloth, and a card with dirt still on it.)_
+
+[GAME] Take the loaf.
+**[INNER VOICE]:** "(Maudie's. I can tell by the crust.)"
+[GAME] Take the card.
+**[INNER VOICE]:** "(Dirt still on it. One of Hob's nine.)"
+**[BRAM]:** "Nobody saw anybody. Understand?"
+[GAME] (Hob's Burrowmole is with your cards. You'll see it when the Deck page opens.)
+
 _(Before they go, Bram hangs his leather apron on the peg by the cask and takes
 down the coat from the peg beside it: the long brown coat he came down off the
-Shards in. No line. The camera holds on the apron on its peg as they go.)_
+Shards in. His hand rests on the apron's strap a moment, and leaves it. Then
+one look at him in the coat: he does it up, the lamp low on him, the
+protagonist watching. No line.)_
 
 **Caption:** Dusk
 
@@ -1707,6 +1728,16 @@ in waxed cloth, dried meat and a battered cooking pot. Old Ward marks have been 
 into the walls. Bram shuts the door behind them and tests the latch. There is no
 fire, no lantern, and no window for an enemy to watch.)_
 
+_(Behind the provisions, on the bottom shelf, the protagonist finds a cot blanket
+folded small and a child's tin cup, and goes down on his knees to them. Bram is at
+the pot and doesn't turn round.)_
+
+**[INNER VOICE]:** "(A cot blanket, folded small, and a tin cup no bigger than my
+fist. Older than anything else on these shelves.)"
+**[BRAM]:** "First thing I put on that shelf. You were smaller then."
+
+_(The protagonist stays on his knees with it a breath longer before he gets up.)_
+
 _(While the protagonist lays out the food, Bram rests the cooking pot on a flat
 stone. He passes his fingers over the metal. A low warmth spreads through it,
 heating the meal without a spark. For an instant, a faint pattern moves across his
@@ -1720,19 +1751,20 @@ before it goes cold."
 _(They sit on opposite sides of a small table and begin to eat. The silence only
 lasts a moment.)_
 
-**[PROTAGONIST]:** "Bram... what happened to Tam? What are you hiding from me?
-What am I? And that white card - what has it done to me?"
+**[PROTAGONIST]:** "Bram... what happened to Tam?"
 
-_(Bram lowers his food. He lets the questions hang in the dark.)_
+_(Bram lowers his food. He lets the question hang in the dark.)_
 
 **[BRAM]:** "I don't know what happened to Tam after we went below. I won't pretend
 otherwise."
 **[BRAM] (new, 28 November, Gary's "4 do that": Bram never grieved Tam; the
 line is the old v3 campfire's):** _(a beat)_ "Tam ground my flour from the day I
 opened the inn. Never once weighed it in his own favour."
-**[BRAM]:** "And yes, I prepared a way out. I hoped it would never be needed. As for
-the rest... you deserve answers, Sprout. You do. But answers won't stop Krell's
-hounds when they find our trail."
+**[PROTAGONIST]:** "And a tunnel. And this place, stocked and waiting. What else
+haven't you told me?"
+**[BRAM]:** "Aye. I prepared a way out. I hoped it would never be needed." _(beat)_
+"As for the rest... you deserve answers, Sprout. You do. But answers won't stop
+Krell's hounds when they find our trail."
 
 **What do you say? (new: the player's own feeling)**
 "You could have stopped her." _(angry)_ → **[BRAM]:** "Maybe. And then she'd have
@@ -1751,7 +1783,7 @@ the one thing I'm sure I can do."
 
 **[BRAM]:** "That card's no duelling card. Keep it hidden. Don't play it, don't
 show it, and don't let anyone take it." _(17 December, the critic's Prologue 29:
-no recap of what the hero watched)_ The rest of what I know has waited twenty
+no recap of what the hero watched)_ "The rest of what I know has waited twenty
 years. It can wait one more night."
 
 _(changed: four boxes, not three) (Bram reaches into his coat and sets four worn
@@ -1786,12 +1818,11 @@ declaration, Ironvault's pursuit, and the need to hide the white card. He does n
 reveal his former master, true identity, exact age, or full history. Bram does not
 claim to know Tam's ultimate fate from what he personally witnessed.]
 
-_(Bram notices the protagonist glance toward the white card tucked inside their
-coat. He shakes his head.)_
+_(The protagonist's hand goes to the white card inside his coat; its cold light
+shows through the cloth. Bram sees it.)_
 
-**[BRAM]:** "Not that one. These walls carry old Wards, enough to keep a practice
-hand from signalling beyond the hill. My warning on the green still stands: don't
-reveal your power to anyone hunting us. We practise with ordinary cards tonight."
+**[BRAM]:** "Not that one. These walls will hide a practice hand. They'll not hide
+that." _(The hand comes away from the coat.)_ "Ordinary cards."
 
 **[OBJECTIVE]** Begin Bram's sheltered practice duel.
 
@@ -2610,8 +2641,9 @@ used here. Every line below is in the game; none is recorded yet.
   verse." → **[BRAM]:** "I know it." _(beat)_ "Don't ask him to sing it."
 - **7. Mr Hendry (the afternoon, a kitchen chair outside the rose cottage just south-east of the inn, on the way to the green; the same cottage the return to Ashford gives him).** **[MR HENDRY]:** "Twenty-one. I make it twenty-one roofs. Is that
   right?" / "Twenty-two. You've missed the inn." → "The inn's paid. I'm not to
-  count it." _(beat)_ "Lucky inn." / "Twenty-one's right." → "Thank you. Nobody
-  else would say." Then: "Hendry, clerk to the House. I'm to count by daylight and
+  count it." _(beat)_ "Lucky inn." _(beat: 18 December, the evening review's 2)_ /
+  "Twenty-one's right." → "Thank you. Nobody else would say." Then: "Hendry, clerk
+  to the House. I'm to count by daylight and
   be over the pass by dark." _(beat)_ "They told me Ashford would be quiet." At
   sundown, once the lanterns are hauled up to the top hook and the player has the
   green, passing with his chair: "Happy Lantern Night." _(beat)_ "I mean it."
@@ -2740,3 +2772,32 @@ The evening review's top five; his answers "1 hound 2 b 3 yes 4 yes".
   the small loaves on the counter in front of him. Holding the stall, the hero
   serves across the counter, the dancing beyond whoever's come.
 
+
+
+## Changes, 18 December 2026, afternoon (Gary's "1-4 yes and we'll build model of the coat and yes to all the evening review suggestions")
+
+The build check's 1 to 4, and the evening review's 1, 2, 5, 7, 9, 10, 12 and 13.
+
+- **The name cut fresh**: the press-and-hold bar under the last "CORIN", his
+  letters coming up as it fills, pale new timber; he stands and steps back from
+  it after his thought, so his shadow is off the board.
+- **Mr Hendry**: a breath after "Lucky inn." before he gives his name (17-46's
+  take now "[catching himself, remembering his manners]").
+- **The stall**: whoever comes stands beside the counter's basket, with the reel
+  over the counter beside them; the child comes to the counter's open end, Tam
+  and Nell dancing behind her; in the dance Tam takes Nell's free hand, and the
+  clap is pressed on it.
+- **Tam's game**: won on the clock, "Slow gets there, Sprout. Ask my wheel."
+  (18-01); won by blows, the Hound's line as before.
+- **That Day's end**: the hung apron is his own apron's leather, belt and buckle;
+  his hand leaves its strap, seen from the side, and one look at him in the
+  coat as he does it up, the protagonist watching. The coat on the peg is to be
+  Gary's model (Still to Make).
+- **The shelter**: the hero stays on his knees with the cot blanket a breath
+  longer (about a second and a half) after "You were smaller then."
+- **The bodies brought up to the game**: the shelter's blanket, the hero's one
+  question ("Bram... what happened to Tam?", then "And a tunnel..."), "Not that
+  one... They'll not hide that." / "Ordinary cards.", and That Day's basket.
+- **The return draft**: Ellen at the rose cottage's door behind Hendry's chair,
+  and his "It's still her house. The House owns it, that's all."
+- Maudie's 17-79 directed "[brisk and proud, swallowing a catch]".
