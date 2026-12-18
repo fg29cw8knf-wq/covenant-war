@@ -399,9 +399,10 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 - **The 17 December afternoon review** (`reviews/2026-12-17-afternoon.md`), 20
   suggestions, of which 9 (no Favour without a Gift), 15 (Dask measured), part
   of 17 (Nell's and Tam's lines in the master script) and 18 (the sheet
-  numbers) were fixed as glitches the same day. Waiting: 1 to 8, 10 to 14, 16,
-  the rest of 17, 19, 20; and its questions: does Maudie know why Corin is
-  going; where is Nell's secret paid.
+  numbers) were fixed as glitches the same day. The rest (1 to 8, 10 to 14,
+  16, the rest of 17, 19, 20) built the same evening: Gary's "1 yes" (15:27)
+  said "Add all" covered them. Its question 1 answered: Maudie doesn't know why
+  Corin is going ("2 yes"). Still open: where Nell's secret is paid.
 - **The 17 December Prologue review** (`reviews/2026-12-17-prologue.md`), the
   whole of the Prologue from the opening to the ridge, asked for by Gary at
   12:24 ("side quests ... the story and dialogue throughout better and more
@@ -417,9 +418,18 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   waiting on Gary's Mac (the four stalls).
 - **The 17 December build check** (`reviews/2026-12-17-prologue-build.md`), 16
   suggestions on how the Prologue review's 34 landed: 1 to 5 and 7 mended the
-  same day as slips in the build. Waiting: 6 (Hendry names himself), 8 (That
-  Day's two questions both askable), 9 ("Market day"), 10 (the second riddle's
-  banner names the Ward), 11 to 16; and its questions: did "Add all" mean the
-  afternoon review's 20 too; settle Maudie not knowing as built.
+  same day as slips in the build. Gary's "yes to all 5 points - 1 yes 2 yes"
+  (15:27): 6 and 8 to 15 built the same evening; 16 (the freezes) is on the
+  Still to Make doc for his Mac, and "Inside!"'s stall is mended (the
+  afternoon review's 13). Both questions yes: "Add all" meant the afternoon's
+  20 too; Maudie not knowing stands.
 - What Nell's twenty-year secret is (Gary: "a secret"), and where it's paid.
 - Ned has no fiddle-playing animation: in the evening he stands by the reel.
+- **The 17 December evening review** (`reviews/2026-12-17-evening.md`), of the
+  build of Gary's "yes to all 5 points": 13 suggestions, waiting on Gary (top
+  five: 6 re-tune Tam's game so his Hound beats you, not the clock; 8 Bram's
+  old coat from That Day; 11 a longer Thornwood road; 3 Hendry after dark, A or
+  B; 4 Tam's stall served from behind its own counter). Its glitches G1 to G6
+  were mended the same evening (README). Questions for Gary: Tam's Hound or
+  his Life; Hendry A or B; does Ellen still live behind the grey door in the
+  return; is `bram_coat` the coat Bram wore down off the Shards.

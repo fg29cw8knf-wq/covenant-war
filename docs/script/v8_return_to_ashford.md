@@ -73,12 +73,18 @@ across with a sack on his shoulder; he puts it down.)_
 **Hob:** Barley's in. Roof's patched. _(He looks at the grey door behind him.)_
 Neither of them's mine.
 
-_(Outside a cottage on the green with a grey door and a brass plate, a young
-man in a grey coat is sitting on a kitchen chair in the sun with a ledger on
-his knee: the House's factor for the valley, Mr Hendry. He stands up when he
-sees who's on the wagon, and then doesn't know what to do next.)_
+_(Outside the rose cottage south-east of the inn, the one he sat outside
+counting on Lantern Night, its door painted the House's grey now and a brass
+plate on it, a young man in a grey coat is sitting on a kitchen chair in the
+sun with a ledger on his knee: the House's factor for the valley, Mr Hendry.
+He stands up when he sees who's on the wagon, and then doesn't know what to do
+next.)_
 
-**Mr Hendry:** Unsworn. _(beat)_ I've had no instructions about you.
+_(If the player met him on Lantern Night (hendry_met):)_ **Mr Hendry:** Unsworn.
+_(beat)_ I was over the pass by dark. I want you to know that. _(beat)_ I've had
+no instructions about you.
+
+_(If not:)_ **Mr Hendry:** Unsworn. _(beat)_ I've had no instructions about you.
 
 **Bram:** Then sit down, lad. You'll get some.
 

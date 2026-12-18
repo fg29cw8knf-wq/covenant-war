@@ -75,6 +75,12 @@ static func caption(w: World, text: String, sub := "", secs := 2.6, timed := fal
 ## A recording of the line (VoiceLines: by the words' id, or `vo` named
 ## outright) plays with it and times it.
 static func say(w: World, who: String, text: String, hold := -1.0, timed := false, vo := "") -> void:
+	# (a line timed by its caller, a film's to its picture, takes a lingering
+	# line's place at once; any other waits for it to have had its reading
+	# time before its own voice starts: CineOverlay._linger)
+	var kept_to_time := timed
+	if not kept_to_time:
+		await overlay(w)._linger_out()
 	var f = fig(w, who) if who != "" else null
 	if f is Figure3D:
 		# (their mouth too, for about as long as the words take to say; not
@@ -97,7 +103,12 @@ static func say(w: World, who: String, text: String, hold := -1.0, timed := fals
 			# (the mouth by the recording itself: wider on the louder words)
 			if f is Figure3D and not VoiceLines.now.is_empty() and DialogueBox.is_said(text):
 				(f as Figure3D).talk_mouth(true, secs, VoiceLines.now)
-	await overlay(w).say(nm, w._fmt(text), hold, timed)
+	# (a take shorter than the words' reading time: the line stays up the
+	# rest of it, CineOverlay._linger; the afternoon review's 14)
+	var min_up := CineOverlay.read_secs(text) if (voiced or (kept_to_time and hold > 0.0)) else 0.0
+	await overlay(w).say(nm, w._fmt(text), hold, timed, true, -1, min_up,
+		func() -> bool: return is_instance_valid(w) and w.hud != null and w.hud.dialogue.visible and w.hud.dialogue.modulate.a > 0.5,
+		kept_to_time)
 	if voiced:
 		VoiceLines.stop(w)
 	if f is Figure3D:
@@ -642,20 +653,26 @@ static func route(w: World, from: Vector3, to: Vector3, clear := 0.35, walker :=
 					break
 			if clear_of_rest:
 				nodes.append(pt)
-	# the shortest way over the legs that cross nothing (Dijkstra)
+	# the shortest way over the legs that cross nothing (A*: Dijkstra taking
+	# the nearest to the end first, by the straight distance left, which
+	# finds the same shortest way; 17 December, the afternoon review's 13:
+	# Dijkstra alone took up to 0.4 s a walker on the long runs from the
+	# green, 1.3 s for the fourteen under "Inside! Everyone inside!")
 	var n := nodes.size()
 	var dist: Array = []
 	var prev: Array = []
 	var done: Array = []
+	var left: Array = []
 	for i in n:
 		dist.append(INF)
 		prev.append(-1)
 		done.append(false)
+		left.append((nodes[i] as Vector2).distance_to(b))
 	dist[0] = 0.0
 	while true:
 		var i := -1
 		for k in n:
-			if not done[k] and dist[k] < INF and (i < 0 or dist[k] < dist[i]):
+			if not done[k] and dist[k] < INF and (i < 0 or dist[k] + left[k] < dist[i] + left[i]):
 				i = k
 		if i < 0 or i == 1:
 			break
@@ -721,6 +738,29 @@ static func _keep_off(bl: Array, a: Vector2, b: Vector2, clear: float, a_end := 
 
 ## Walks someone through a list of points, going round anything solid in
 ## the way of each leg (route).
+## Finds now the way a path() about to be walked will take (the things in
+## it, and the people where they stand now), so a crowd's walks can be
+## worked out at a cut, before the moment they set off (17 December, the
+## afternoon review's 13: the fourteen runs from the green, worked out as
+## they started, stopped the game under "Inside! Everyone inside!"). The
+## walk uses it if they haven't moved since.
+static func plan(w: World, who: String, points: Array) -> void:
+	var b := body(w, who)
+	if b == null:
+		return
+	var at := b.global_position
+	var legs: Array = []
+	for pi in points.size():
+		var p: Vector3 = points[pi]
+		if pi < points.size() - 1:
+			p = off_blockers(w, p)
+		var r := route(w, at, p, 0.35, who)
+		legs.append(r)
+		var end: Vector3 = r[-1]
+		at = Vector3(end.x, at.y, end.z)
+	b.set_meta("cine_plan", {"at": b.global_position, "points": points, "legs": legs})
+
+
 static func path(w: World, who: String, points: Array, speed := 1.5, gait := "walk") -> void:
 	var b := body(w, who)
 	var f = fig(w, who)
@@ -738,6 +778,13 @@ static func path(w: World, who: String, points: Array, speed := 1.5, gait := "wa
 	b.set_meta("cine_path", token)
 	# over the village's slopes, feet stay on the grass
 	var follow := _on_terrain(w, b)
+	# (a way plan()ned for this walk, from where they still stand)
+	var planned: Array = []
+	if b.has_meta("cine_plan"):
+		var pl: Dictionary = b.get_meta("cine_plan")
+		b.remove_meta("cine_plan")
+		if pl.points == points and (pl.at as Vector3).distance_to(b.global_position) < 0.25:
+			planned = pl.legs
 	for pi in points.size():
 		var p: Vector3 = points[pi]
 		# a point on the way (not the walk's own end) that's on or against
@@ -745,11 +792,12 @@ static func path(w: World, who: String, points: Array, speed := 1.5, gait := "wa
 		# ending on that thing and go straight through it (1 November, Gary:
 		# "Bram walks through bench on way to lantern": his swing out wide
 		# round the player put a point on the end of Nell's bench)
-		if pi < points.size() - 1:
+		if pi < points.size() - 1 and planned.is_empty():
 			p = off_blockers(w, p)
 		# the way to each point is found as its walk starts (the things in
 		# it, and the people, where they stand then)
-		for leg in route(w, b.global_position, p, 0.35, who):
+		var legs: Array = planned[pi] if not planned.is_empty() else route(w, b.global_position, p, 0.35, who)
+		for leg in legs:
 			var to: Vector3 = leg
 			var from := b.global_position
 			to.y = from.y

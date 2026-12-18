@@ -18,6 +18,119 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "yes to all 5 points - 1 yes 2 yes" (17 December, 15:27): the build check and the afternoon's twenty
+
+The critic's check of the build (`docs/critic/reviews/2026-12-17-prologue-build.md`)
+6 and 8 to 16, and, by his "1 yes", the afternoon review's twenty that were
+still waiting (`reviews/2026-12-17-afternoon.md` 1 to 8, 10 to 14, 16, the rest
+of 17, 19, 20). "2 yes": Maudie doesn't know why Corin is going, as built.
+
+**The build check's**: Mr Hendry names himself (6); That Day's two questions
+are both askable, the basket after (8); "Market day. Says midnight." (9); the
+second riddle's banner names the Ward (10); Ned's verse on two lines (11);
+"Ordinary cards." (12); Hendry's chair at the rose cottage, where "that door"
+is overheard (13); the return draft's Hendry line (14); one place for Hendry
+everywhere, and the shelter's biscuit (15). 16 (the freezes on Gary's Mac) is
+on the Still to Make doc; "Inside!" is mended below.
+
+**The afternoon review's**:
+
+- **1 to 8, 10, 19** (the duels' and the evening's words): Showboat "A short
+  game, for the green: ten Life each."; Lantern rules "Forty Life each: the
+  proper game."; a learned skill asked in one box; Second Wind "half or less";
+  Tilly's deck question after her answer, and her "I'm still coming to visit
+  it. Every day." if he asked whether she was sure; the evening objective
+  shortened; the stall's small loaves; the Favour for the Unsworn and the
+  Continuous Rite's memory end with their taps in brackets.
+- **11** Burned without "Dawn" (`DuelScreen.STATUS_SAID`): "Your Hearth
+  Salamander's Burned: it loses twenty as each of your next two turns starts."
+  Dawn's own memory now waits for a card that needs the word, as Rekindle's does.
+- **12** `friendly_sim` also prints how often the rival's skill fired and how
+  the player's losses came. Tam's game, 600 games: the Hound held on in 7% of
+  games; of 104 losses, 9 to blows and 95 with both decks out (the friendly
+  clock). His Life (100 to 70) is what decides the long games, not his blows.
+- **13** The stall under "Inside! Everyone inside!" (1.3 s on the bot's
+  machine) was the fourteen runs for the doors each finding its way round
+  the green as it set off (`Cine.route`, Dijkstra over up to 260 points, up
+  to 0.4 s a runner). Now the ways are worked out over the still shot of their
+  faces under the Lantern, one runner a frame (`Ashford._plan_the_run`,
+  `Cine.plan`; nobody moves between there and the run), and `Cine.route`
+  takes the nearest-to-the-end point first (A*, the same shortest way): the
+  worst frame there is 64 ms, and "If anyone interferes" went from 1.2 s to
+  0.36 s.
+- **14** A voiced line whose take is shorter than its reading time (at least a
+  second) stays up the rest of it without holding the scene
+  (`CineOverlay._linger`, `say_over`'s `min_up`); the next line (before its
+  voice starts) or a choice waits for it, and the dialogue box takes it down.
+  A film's line, kept to its picture, stays up the same way when there's room
+  and takes a lingering line's place at once when there isn't. Nell's "Tam!"
+  first. The glitch watch's "too quick to read" is by the game's clock and
+  the line's reading time now (it was 20 frames, whatever the line): the
+  midnight film has none.
+- **16** The banners say who starts with more: Bram's Old Hand, Wren's Light
+  Fingers, Fen's Patter and Pip's Scrapper (the words given); the friendly
+  games' DUEL! banner has a line of its own, "Tam starts on 100 Life to your
+  70." / "Nell starts on 75 to your 70." / "Hob starts on 45 to your 70.", and
+  waits to be read (spec "start_line").
+- **17** The master script's attic, taproom, Lantern Pole, mill and green are
+  the game's (`docs/script/v7_prologue.md`); Hob's two afternoon lines are kept,
+  as the game still says them.
+- **20** The playtest bot draws the things stills into its run
+  (`stills_names`, `stills_stall`, `stills_wall`, `stills_look_back`: a virtual
+  screen, `runs/stills_*/`).
+
+**Voices**: 17-46 and 17-74 reworded (no recording yet), 17-78 and 17-79 added
+(Tilly, Maudie), in `docs/script/vo_new_2026-12-17.md` (every "Sheet no."
+brought up to the regenerated sheet) and on the Still to Make doc. The sheet is
+714 lines.
+
+**Found on the way**: the green's place name read "The Last Night of the Age"
+in daylight (a game saved on the green in the afternoon; the stills). It's
+"The Last Day of the Age" until sundown now (`Ashford.subtitle()`), as the
+attic's caption has been since 28 November.
+
+**The critic's check of it** (`docs/critic/reviews/2026-12-17-evening.md`): 13
+suggestions and 4 questions wait on Gary. Its glitches, mended the same
+evening:
+
+- **G1** `EVENING_CORIN` and `SUN_GOING` don't describe the pole any more.
+- **G2** The Thornwood has no ground collider, and the player walking the thorn
+  road himself kept the height he started at (0.85 m into the rise by the
+  prints). A set with `FOLLOW_GROUND` keeps the player's feet on its
+  `height()` as he walks (`World._physics_process`); the Thornwood says so.
+- **G3** The picture's stops: Corin's farewell on the hill (0.45 s) was the
+  hooded figure being built as it appeared; it's built behind the black at the
+  look back's start and shown at its moment (`AshfordNight._collector_make`).
+  "If anyone interferes" (0.33 s): the six hunters' ways are planned a frame
+  apiece over Morrowen's words on Tam (`_plan_restraint`). Maudie's door
+  (0.15 s) was the mill being built as the bot turned down the lane: it's
+  built behind the Lantern Duel's black now (`Ashford.behind_duel`, called by
+  `World._duel`), or with the village for a game picked up later.
+- **G4** Mr Hendry's timing in the README, the master script, the voice list
+  and the Still to Make doc: he passes once the lanterns are hauled up.
+- **G5** The dark block on the names board's top edge was the hauling end's
+  cleat, a 22 cm bar through the board; it's an iron horn cleat on the stake's
+  west face now, clear above the board (`AshfordP1.CLEAT`).
+- **G6** The drawn stills: the wall is staged as the game has it (down the lane
+  to the race, `AshfordDay.to_mill`); the look back and the Thornwood shelter
+  are drawn by `film_test` from the game's own state (`stills_look_back`,
+  `stills_shelter`), and the lighting has a set too (`stills_light`). Every
+  line and choice stays up until a still has it.
+
+  Checked after them (`h23`, `h24`): the day, the Lantern Duel, the evening's
+  order, Lantern Night, the Thornwood and Dask's duel all pass with no script
+  errors; nobody stands off the ground; the farewell and "If anyone
+  interferes" have no stop in the picture (the hunters' planning shows as two
+  frames of 0.08 and 0.11 s over Morrowen's drift); the mill is built behind
+  the Lantern Duel's black. The wall, the names and the lighting stills are
+  drawn as the game has them.
+
+**Checked**: the bot from the opening to the ridge, Dask's duel and the story
+duels (`/tmp/playtest/h22`): all ten parts passed, no script errors; the
+midnight and Thornwood films have no "too quick to read" lines. The win rates
+(`h20`): Tam 83%, Nell 82%, Hob 82%, the rematch 82%. The four drawn stills
+parts (`h21`) passed. `puzzles_test` and `ladder_test` pass.
+
 ## Gary's "Add all the critics suggestions" (17 December, 13:15): the whole Prologue's review built
 
 All 34 of `docs/critic/reviews/2026-12-17-prologue.md` (25 and 32 were fixed
@@ -47,8 +160,10 @@ review, 17 December", where the voice sheet finds them):
 - **6 Ned's verse** (his evening hub) and Bram's fifth question at his stool
   (`Ashford._bram_hub`).
 - **7 Mr Hendry** (`AshfordDay._hendry*`): on a kitchen chair outside the
-  cottage north-east of the inn in the afternoon ("merchant" stands in for
-  him), and passing as the third lantern's lit (`hendry_goes`). Standing and
+  rose cottage just south-east of the inn, on the way to the green, in the
+  afternoon (the cottage the return gives him; "merchant" stands in for
+  him), and passing with his chair once the lanterns are hauled up to the top
+  hook and the player has the green (`hendry_goes`). Standing and
   the Ledger know him.
 - **8 Nell's warning**: once Corin's wall is done she sits the dance out on her
   bench, Tam by her (`AshfordDay._dancing`).

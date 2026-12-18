@@ -3192,7 +3192,14 @@ func fx_start() -> void:
 ## it"). Both are on the duel's Menu for the rest of the duel too.
 func _opening_banners() -> void:
 	sfx.play("duel_start")
-	await _banner("DUEL!", UITheme.GOLD, 0.9, 130, "", "Empty your rival's Life to win.")
+	# (17 December, the afternoon review's 16b: a friendly game's rival who
+	# starts on more Life says so on a line of its own, and the banner waits
+	# to be read)
+	var start_line := String(spec.get("start_line", ""))
+	if start_line != "":
+		await _banner("DUEL!", UITheme.GOLD, 2.2, 130, "", "Empty your rival's Life to win.\n" + start_line, true)
+	else:
+		await _banner("DUEL!", UITheme.GOLD, 0.9, 130, "", "Empty your rival's Life to win.")
 	if game.law != "":
 		var god: String = game.law if Lore.GODS.has(game.law) else ""
 		await _banner(DuelLaws.law_name(game.law).to_upper(), UITheme.GOLD, 1.6, 72, god, DuelLaws.describe(game.law), true)
@@ -3951,7 +3958,7 @@ func fx_continuous(pi: int, card: DuelCard, gone: bool) -> void:
 		_toast("%s is gone" % card.card_name())
 	await pause(0.5)
 	if tutor != null and not gone:
-		await tutor.lesson("continuous", "That one doesn't go to the discard. A Continuous Rite stands beside the Wards and keeps working, two a side, till it's unbound or a third pushes the oldest out. Tap it to read it.", "Continuous Rites", "")
+		await tutor.lesson("continuous", "That one doesn't go to the discard. A Continuous Rite stands beside the Wards and keeps working, two a side, till it's unbound or a third pushes the oldest out. (Tap it to read it.)", "Continuous Rites", "")
 
 
 ## Favour fills to the brim (Phase D).
@@ -3969,8 +3976,13 @@ func fx_favour(pi: int, full: bool) -> void:
 	DuelFX.rise(fx_layer, at, col, 90.0, 20)
 	_toast("%s Favour is full" % ("Your" if pi == me else _whose(p.player_name)))
 	await pause(0.6)
-	if tutor != null and pi == me:
-		await tutor.lesson("favour", "Feel that? Your god's noticed you. Favour fills as you play your god's element and follow its way; full, it opens your Gift again, or brings your god's Demigod down for nothing. Tap the Gift.", "Favour", "")
+	# (17 December, the afternoon review's 10: "your god" is never true of the
+	# Unsworn: his own Favour filling is his thought, and the instruction in
+	# brackets; Bram's memory stays for a player sworn to a god)
+	if tutor != null and pi == me and p.patron() == "":
+		await tutor.lesson("favour_own", "(The ring round my seal has filled. No god did that. Unbound Will again: three cards and an Essence.) (Tap the Gift.)", "Favour", "", "player")
+	elif tutor != null and pi == me:
+		await tutor.lesson("favour", "Feel that? Your god's noticed you. Favour fills as you play your god's element and follow its way; full, it opens your Gift again, or brings your god's Demigod down for nothing. (Tap the Gift.)", "Favour", "")
 	elif tutor != null:
 		await tutor.lesson("favour_rival", "Their god's noticed them: the ring round their seal is full. That's a second Gift coming, or worse. Be ready.", "Favour", "")
 
@@ -5491,7 +5503,9 @@ const FATE_BANDS := "Look close at a Fate move: it lists what each roll does, lo
 ## not here is said from its card text, with the same words put right.
 const STATUS_SAID := {
 	"rooted": "it can't change places, and can only strike what's straight across from it",
-	"burn": "it takes {n} at each of {whose} Dawns",
+	# (17 December, the afternoon review's 11: without "Dawn", the last Ashford
+	# memory that said it; {t}: how many turns, in words)
+	"burn": "it loses {n} as {each}{whose} next {t} starts",
 	"poison": "it takes {n} at each of {whose} Dawns, until it's cured",
 	"stun": "it misses its next attack",
 	"sleep": "it can't attack, and wakes when something hurts it",
@@ -5513,6 +5527,9 @@ func _status_lesson(t: DuelTotem, status: String) -> String:
 		var said: String = String(STATUS_SAID[status]).replace("{n}", _in_words(n)).replace("{whose}", "your" if t.owner == me else "their")
 		var turns0 := DuelConditions.turns(status)
 		var tail := "."
+		if said.contains("{t}"):
+			said = said.replace("{each}", "" if turns0 <= 1 else "each of ").replace("{t}", "turn" if turns0 <= 1 else "%s turns" % _in_words(turns0))
+			return "%s's %s: %s." % [who, nm, said]
 		if DuelConditions.breaks_free(status):
 			tail = ", until it breaks free or it's cured."
 		elif turns0 == 0:

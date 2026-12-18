@@ -141,7 +141,7 @@ const PUZZLES := [
 	# Night, Ashford.BRAM_RIDDLE2, kept here too: Channel, and a Ward baited)
 	{
 		"id": "she_pays_her_way", "title": "She Pays Her Way",
-		"riddle": "Forty Life to take, your Salamander in an open lane, and one Essence. Something waits face down on their side.",
+		"riddle": "Forty Life to take, your Salamander in an open lane, and one Essence. A Ward waits face down on their side, for the first Totem you call.",
 		"hint": "Call the Lantern Moth first. She gives back what she cost, and the Ward goes off on her. Then the Emberwisp, beside your Salamander.",
 		"lesson": "A Channel Totem gives back the Essence it cost, the turn it's called: the cheapest bait there is for a Ward. Send what matters after it.",
 		"life": [100, 40], "essence": 1, "synergy": ["side"],

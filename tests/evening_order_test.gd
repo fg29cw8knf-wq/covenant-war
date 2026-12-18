@@ -30,7 +30,10 @@ func _ready() -> void:
 	Game.new_game("Sprout", "")
 	Game.set_flag("arrived_ashford")
 	for f in ["ash_started", "p1_crate_down", "corin_met", "first_deck", "ash_won_lantern", "ash_tam", "ash_tilly", "ash_nell",
-			"tam_letter_seen", "ash_evening", "tilly_thanks", "has_lantern_moth"]:
+			"tam_letter_seen", "ash_evening", "tilly_thanks", "has_lantern_moth",
+			# (17 December, the afternoon review's 8: as a real evening starts,
+			# the lanterns hung and lit, so Bram's line is the one a player hears)
+			"p1_hung", "p1_lit"]:
 		Game.set_flag(f)
 	Game.settings["first_steps"] = 2
 	world = World.new().setup("ashford", "green")

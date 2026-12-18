@@ -29,8 +29,10 @@ const Places := preload("res://scripts/world/areas/solhaven/side_places.gd")
 ## The duel rules, as the duel's banner and the swear screen show them (v3).
 const RULES := {
 	"licensed": ["Licensed", "The Sergeant's Rites cost nothing while you have more Totems than he does; the Temple's rules favour the Temple."],
-	"patter": ["Patter", "Fen's Wards are face up, but once a turn he can swap one for a card in his hand: he talks too much to keep a secret."],
-	"scrapper": ["Scrapper", "Pip's Totems hit 10 harder while he's behind."],
+	# (17 December, the afternoon review's 16a: Fen's and Pip's two cards
+	# more, godless_hand, said on the banner)
+	"patter": ["Patter", "Fen deals himself two cards more than you. His Wards are face up, but once a turn he can swap one for a card in his hand: he talks too much to keep a secret."],
+	"scrapper": ["Scrapper", "Pip starts with two cards more than you: he's been saving them. His Totems hit 10 harder while he's behind."],
 	"discipline": ["Discipline", "The Captain's Totems can't be Burned, Poisoned or Frozen. She plays by the book because the book is all she has."],
 }
 

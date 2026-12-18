@@ -55,7 +55,7 @@ const CAMP_DECK := [
 	# (3 December, the critic's 9: skills explained properly here, once, with
 	# what Second Wind does; the notes in Ashford say only what each one does)
 	{"say": "One more thing on the Deck page: your duel skill, over the cards. Every duellist has one, shown on their plate, and it works once a duel, by itself."},
-	{"say": "Second Wind's yours from the start: the first time your Life falls to half, each of your Totems heals 30. Every skill you've learned is here too, Corin's Showman and any you won off Tam or Nell. Choose the one that suits the duel."},
+	{"say": "Second Wind's yours from the start: the first time your Life falls to half or less, each of your Totems heals 30. Every skill you've learned is here too, Corin's Showman and any you won off Tam or Nell. Choose the one that suits the duel."},
 	{"do": "resume"},
 ]
 

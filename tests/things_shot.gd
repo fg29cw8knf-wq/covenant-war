@@ -78,16 +78,16 @@ func _ready() -> void:
 			for g in ["lantern", "bulb", "window"]:
 				v.set_lamp_hold(g, 1.0)
 		"wall":
+			# (17 December, the evening review's G6a: as the game has it, down
+			# the lane to the mill race, the set built and the player arriving;
+			# it was Corin's talk on the green, in a black void)
 			v.set_daylight(0.0)
-			var cb := Cine.body(world, "corin")
-			var cp: Vector3 = cb.global_position
-			AshfordP1.put(world, "player", cp + Vector3(1.4, 0, 0.8), cp)
+			var lane := AshfordDay.LANE
+			lane.y = v.height(lane.x, lane.z)
+			AshfordP1.put(world, "player", lane - AshfordDay.LANE_DIR * 0.6, lane + AshfordDay.LANE_DIR)
 			await _frames(6)
-			world.busy = false
-			world.cine = false
-			await world._talk(world._npc_by_id("corin"))
-			world.busy = true
-			await _frames(60)
+			await AshfordDay.to_mill(world)
+			await _frames(20)
 		"look_back":
 			await AshfordNight.look_back(world)
 		"names":
@@ -130,6 +130,11 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+## Frames a line stays up: drawn, long enough that a still has every line.
+func _line_wait() -> int:
+	return maxi(10, every + 2) if out != "" and DisplayServer.get_name() != "headless" else 10
+
+
 func _frames(n: int) -> void:
 	for k in n:
 		await get_tree().process_frame
@@ -148,16 +153,22 @@ func _process(_d: float) -> void:
 		if _wait > 6:
 			_wait = 0
 			dlg._chosen.emit(0)
+	elif ov._choices.visible and ov._choices.get_child_count() > 0:
+		# (a choice in a cutscene: the first, once a still has it)
+		_wait += 1
+		if _wait > _line_wait():
+			_wait = 0
+			ov._chosen.emit(0)
 	elif ov._waiting and not ov._choices.visible:
 		_wait += 1
-		if _wait > 10:
+		if _wait > _line_wait():
 			_wait = 0
 			ov._next.emit()
 	elif dlg._waiting:
 		if dlg._typing:
 			dlg._tap()
 		_wait += 1
-		if _wait > 10 and not _hold_lines:
+		if _wait > _line_wait() and not _hold_lines:
 			_wait = 0
 			dlg._advance.emit()
 	else:

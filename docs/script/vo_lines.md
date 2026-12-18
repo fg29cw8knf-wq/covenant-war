@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 714 lines, 41 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-17 (632b9b9); run it again after the words change.
+Every line the game speaks, in the order it's played: 714 lines, 41 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-17 (d941fdf); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves: say "you", or leave that line out. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -144,233 +144,233 @@ Every line the game speaks, in the order it's played: 714 lines, 41 of them reco
 | No. | Who | Line | Id |
 |---|---|---|---|
 | 0089 | Tam | Ha! Bram's been teaching you more than sums down there. | `85997f50` |
-| 0090 | Narrator | (You've learned Tam's duel skill, Won't Let Go: the first time one of your Totems would be knocked out, it holds on.) | `8162c876` |
-| 0091 | Narrator | (You've learned about chains: the third card you play in a turn costs 1 less, and a Combo card does more as the third card or later. It's in How to Duel, in the menu.) | `b16e8a50` |
-| 0092 | Tam | Forty years of mornings with that hound, Sprout. You'll get there. | `f5565d81` |
+| 0090 | Narrator | (You've learned about chains: the third card you play in a turn costs 1 less, and a Combo card does more as the third card or later. It's in How to Duel, in the menu.) | `b16e8a50` |
+| 0091 | Tam | Forty years of mornings with that hound, Sprout. You'll get there. | `f5565d81` |
 
 ### Tam evening
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0093 | Tam | Not now, Sprout. I'm concentrating. | `6ad18487` |
-| 0094 | Tam | Here. First loaf off the stone. Don't tell Maudie, she thinks it's hers. | `089b47a3` |
-| 0095 | Tam | I used to carry you round this green on my shoulders, festival nights. You'd pull my ears to steer. Left for the cider, right for the cakes. | `84f3481f` |
-| 0096 | Tam | Bram never let me take you near the fiddler. Said you'd get ideas. | `7710762f` |
-| 0097 | Tam | She said that? | `a340a561` |
-| 0098 | Tam | Hold the stall. | `820c0641` |
-| 0099 | Tam | Go on. Enjoy it. Nights like this are what the rest of the year's for. | `7dde94cd` |
+| 0092 | Tam | Not now, Sprout. I'm concentrating. | `6ad18487` |
+| 0093 | Tam | Here. First loaf off the stone. Don't tell Maudie, she thinks it's hers. | `089b47a3` |
+| 0094 | Tam | I used to carry you round this green on my shoulders, festival nights. You'd pull my ears to steer. Left for the cider, right for the cakes. | `84f3481f` |
+| 0095 | Tam | Bram never let me take you near the fiddler. Said you'd get ideas. | `7710762f` |
+| 0096 | Tam | She said that? | `a340a561` |
+| 0097 | Tam | Hold the stall. | `820c0641` |
+| 0098 | Tam | Go on. Enjoy it. Nights like this are what the rest of the year's for. | `7dde94cd` |
 
 ### Tam letter no
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0100 | Tam | Not tonight. You promised. | `dff37d6a` |
-| 0101 | Tam | Look at her. Not tonight. | `a5b07067` |
+| 0099 | Tam | Not tonight. You promised. | `dff37d6a` |
+| 0100 | Tam | Look at her. Not tonight. | `a5b07067` |
 
 ### Talking to Nell Hayes
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0102 | Nell Hayes | Go on, love. Mind what I said. | `41d168f6` |
-| 0103 | Nell Hayes | Stay near Bram tonight. I don't know why I'm saying it. Old women get notions. | `6cced4d1` |
-| 0104 | Nell Hayes | Hush. He's nearly in time. | `25f4213b` |
-| 0105 | Nell Hayes | Forty years married, and that man still pretends he can't dance. Tell him my knees have one more in them for a night like this, and I've no intention of waiting long. | `fd4d9a7c` |
-| 0106 | Nell Hayes | Bench is still here. So am I. | `7a4e6fea` |
-| 0107 | Nell Hayes | I was. He walked in off the Shards with you tucked inside his coat. | `ebba3def` |
-| 0108 | Nell Hayes | The sky was burning white, and he paid for the inn with gold that smelled of ash. I've never asked him where he found you. | `e8d9c6f9` |
-| 0109 | Nell Hayes | I'm waiting for Tam to come up from the mill. He thinks I don't know about the bank's letter. | `053046e2` |
-| 0110 | Nell Hayes | A man's pride is a heavy thing to carry on festival night. | `4536e15d` |
-| 0111 | Nell Hayes | He'll have made you promise something, I expect. | `a530daf6` |
-| 0112 | Nell Hayes | Then you've kept it, love. I knew before he did. | `6e147dc2` |
-| 0113 | Narrator | (What people think of you is kept in the menu, under Standing.) *(said in 2 places: one recording)* | `901dbb6f` |
-| 0114 | Nell Hayes | Good. Then you keep it, love, and so shall I. | `659c171b` |
-| 0115 | Nell Hayes | My knees gave up dancing years ago. My hands never did. | `592c969f` |
-| 0116 | Nell Hayes | Sit down, love. Let's see what that old fox has been teaching you in his cellar. | `17e82ca1` |
+| 0101 | Nell Hayes | Go on, love. Mind what I said. | `41d168f6` |
+| 0102 | Nell Hayes | Stay near Bram tonight. I don't know why I'm saying it. Old women get notions. | `6cced4d1` |
+| 0103 | Nell Hayes | Hush. He's nearly in time. | `25f4213b` |
+| 0104 | Nell Hayes | Forty years married, and that man still pretends he can't dance. Tell him my knees have one more in them for a night like this, and I've no intention of waiting long. | `fd4d9a7c` |
+| 0105 | Nell Hayes | Bench is still here. So am I. | `7a4e6fea` |
+| 0106 | Nell Hayes | I was. He walked in off the Shards with you tucked inside his coat. | `ebba3def` |
+| 0107 | Nell Hayes | The sky was burning white, and he paid for the inn with gold that smelled of ash. I've never asked him where he found you. | `e8d9c6f9` |
+| 0108 | Nell Hayes | I'm waiting for Tam to come up from the mill. He thinks I don't know about the bank's letter. | `053046e2` |
+| 0109 | Nell Hayes | A man's pride is a heavy thing to carry on festival night. | `4536e15d` |
+| 0110 | Nell Hayes | He'll have made you promise something, I expect. | `a530daf6` |
+| 0111 | Nell Hayes | Then you've kept it, love. I knew before he did. | `6e147dc2` |
+| 0112 | Narrator | (What people think of you is kept in the menu, under Standing.) *(said in 2 places: one recording)* | `901dbb6f` |
+| 0113 | Nell Hayes | Good. Then you keep it, love, and so shall I. | `659c171b` |
+| 0114 | Nell Hayes | My knees gave up dancing years ago. My hands never did. | `592c969f` |
+| 0115 | Nell Hayes | Sit down, love. Let's see what that old fox has been teaching you in his cellar. | `17e82ca1` |
 
 ### Nell game
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0117 | Nell Hayes | Hm. Tam owes me a ribbon. I told him you would. | `22357710` |
-| 0118 | Narrator | (You've learned Nell's duel skill, Old Wards: your first Ward costs no Essence.) | `eb269b14` |
-| 0119 | Narrator | (You've learned about the gods' grace: every card answers to a god. On its god's ground, or when that god is Pleased with you, it's Graced; on its rival's, or when it's Displeased with you, Shunned. It's in How to Duel, in the menu.) | `5dde6085` |
-| 0120 | Nell Hayes | There. Now you know what a long life's for. | `4a9b0fb0` |
+| 0116 | Nell Hayes | Hm. Tam owes me a ribbon. I told him you would. | `22357710` |
+| 0117 | Narrator | (You've learned about the gods' grace: every card answers to a god. On its god's ground, or when that god is Pleased with you, it's Graced; on its rival's, or when it's Displeased with you, Shunned. It's in How to Duel, in the menu.) | `5dde6085` |
+| 0118 | Nell Hayes | There. Now you know what a long life's for. | `4a9b0fb0` |
 
 ### Talking to Tilly
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0121 | Tilly | Every day. You promised. | `1d39d161` |
-| 0122 | Tilly | It flew for you this afternoon! I told everyone, and nobody believed me. | `336e266b` |
-| 0123 | Tilly | So I tried and tried to make it fly again, and it wouldn't. Not even a flutter. | `cc41383b` |
-| 0124 | Tilly | Father says a Spark goes grey for good if it's kept away from the one it likes. So. | `f7cb0849` |
-| 0125 | Tilly | You keep it. I'll come and visit it. | `6617816f` |
-| 0126 | Tilly | Every day. You promised. Everyone heard. | `936f6d1c` |
-| 0127 | Tilly | No. Take it quick before I'm sure. | `c908a489` |
-| 0128 | Tilly | It's gone grey again. It always goes grey again. | `8ed39146` |
-| 0129 | Narrator | What's the matter with your moth, Tilly? | `0af43aa0` |
-| 0130 | Tilly | It won't wake up. Father bought it from a merchant last winter, but the wings just stay flat. | `685759c3` |
-| 0131 | Tilly | Even Tam couldn't wake it, and he calls down a River Hound every morning! | `dbc55105` |
-| 0132 | Tilly | It flew! Why does it only fly for you? | `2cb47969` |
-| 0133 | Tilly | It was not asleep. I shook it. | `bd6dc372` |
-| 0134 | Tilly | You do know. You're just not saying. | `4ca471b2` |
-| 0135 | Narrator | (Anyone can wake a Spark with some life left in it. That one had none, and it woke for me anyway.) | `f3f10750` |
-| 0136 | Narrator | (They always have. Bram taught me to laugh it off before anyone looked twice.) | `a2c99143` |
+| 0119 | Tilly | I'm still coming to visit it. Every day. | `9f2df7f7` |
+| 0120 | Tilly | Every day. You promised. | `1d39d161` |
+| 0121 | Tilly | It flew for you this afternoon! I told everyone, and nobody believed me. | `336e266b` |
+| 0122 | Tilly | So I tried and tried to make it fly again, and it wouldn't. Not even a flutter. | `cc41383b` |
+| 0123 | Tilly | Father says a Spark goes grey for good if it's kept away from the one it likes. So. | `f7cb0849` |
+| 0124 | Tilly | You keep it. I'll come and visit it. | `6617816f` |
+| 0125 | Tilly | Every day. You promised. Everyone heard. | `936f6d1c` |
+| 0126 | Tilly | No. Take it quick before I'm sure. | `c908a489` |
+| 0127 | Tilly | It's gone grey again. It always goes grey again. | `8ed39146` |
+| 0128 | Narrator | What's the matter with your moth, Tilly? | `0af43aa0` |
+| 0129 | Tilly | It won't wake up. Father bought it from a merchant last winter, but the wings just stay flat. | `685759c3` |
+| 0130 | Tilly | Even Tam couldn't wake it, and he calls down a River Hound every morning! | `dbc55105` |
+| 0131 | Tilly | It flew! Why does it only fly for you? | `2cb47969` |
+| 0132 | Tilly | It was not asleep. I shook it. | `bd6dc372` |
+| 0133 | Tilly | You do know. You're just not saying. | `4ca471b2` |
+| 0134 | Narrator | (Anyone can wake a Spark with some life left in it. That one had none, and it woke for me anyway.) | `f3f10750` |
+| 0135 | Narrator | (They always have. Bram taught me to laugh it off before anyone looked twice.) | `a2c99143` |
 
 ### Talking to Ned
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0137 | Ned | This reel's as old as the Age, they say. Somebody stood on this green and played it the last time the sky changed hands. | `060ec4b3` |
-| 0138 | Ned | I do wonder how his night went. | `d3b99d86` |
+| 0136 | Ned | This reel's as old as the Age, they say. Somebody stood on this green and played it the last time the sky changed hands. | `060ec4b3` |
+| 0137 | Ned | I do wonder how his night went. | `d3b99d86` |
 
 ### Talking to Hob
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0139 | Hob | Barley's in. Roof's patched. If the Age wants to end, it can end tonight. | `72a90f31` |
-| 0140 | Hob | Ploughed these three up with the cabbages. Can't think why. | `124cff96` |
-| 0141 | Hob | Corin won't play me any more. Says my Sparks smell of cabbage. They do. | `ea641f68` |
+| 0138 | Hob | Barley's in. Roof's patched. If the Age wants to end, it can end tonight. | `72a90f31` |
+| 0139 | Hob | Ploughed these three up with the cabbages. Can't think why. | `124cff96` |
+| 0140 | Hob | Corin won't play me any more. Says my Sparks smell of cabbage. They do. | `ea641f68` |
 
 ### Hob game
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0142 | Hob | Beaten by the innkeeper's boy and a moth. Don't tell Corin. | `2082127d` |
-| 0143 | Hob | Beaten by the innkeeper's boy. Don't tell Corin. | `587ac80a` |
-| 0144 | Hob | There. Cabbage wins. | `71aa9158` |
+| 0141 | Hob | Beaten by the innkeeper's boy and a moth. Don't tell Corin. | `2082127d` |
+| 0142 | Hob | Beaten by the innkeeper's boy. Don't tell Corin. | `587ac80a` |
+| 0143 | Hob | There. Cabbage wins. | `71aa9158` |
 
 ### Corin rematch
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0145 | Corin | Stop counting. I have. | `4ccfd3d9` |
-| 0146 | Corin | Twice. In one day. That wind's following me about. | `528222a5` |
-| 0147 | Corin | That's more like it. Tell Bram it was close. It wasn't, but tell him. | `c425fd4a` |
+| 0144 | Corin | Stop counting. I have. | `4ccfd3d9` |
+| 0145 | Corin | Twice. In one day. That wind's following me about. | `528222a5` |
+| 0146 | Corin | That's more like it. Tell Bram it was close. It wasn't, but tell him. | `c425fd4a` |
 
 ### Talking to Corin
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0148 | Corin | Signed cards, a copper each. For you, two. You know why. Or best of three, here and now. | `0e808b66` |
-| 0149 | Corin | Deck in hand and everything. Come on, before you think better of it. | `8a6a5d9a` |
+| 0147 | Corin | Signed cards, a copper each. For you, two. You know why. Or best of three, here and now. | `0e808b66` |
+| 0148 | Corin | Deck in hand and everything. Come on, before you think better of it. | `8a6a5d9a` |
 
 ### Corin morning
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0150 | Corin | Look who's finally down! I'd started to think Bram had locked you in the attic to spare you the Lantern Duel. | `cd49f216` |
-| 0151 | Corin | They calculate the interest on the world, Sprout. They sit in warm rooms while the rest of Veyl freezes, deciding whose fields get watered and whose roofs get taken. | `19145782` |
-| 0152 | Corin | It's better to hold the pen than the plough. | `528a5b31` |
-| 0153 | Corin | My way out of this mud-hole! A clerkship, from the Ironvault Notary Guild. | `bca898d2` |
-| 0154 | Corin | I put your name down for an apprenticeship too. | `9b44b89f` |
-| 0155 | Corin | You'd have said no. You always say no. Then Bram says it again, in case you've changed your mind. | `487a84ca` |
-| 0156 | Corin | No. You're not. That's why I wrote it for you. | `e00b6a3e` |
-| 0157 | Corin | The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit. | `585cefba` |
-| 0158 | Corin | Last Lantern Night before I'm off to the city, and I'm not going out on a win over Hob and his cabbage-patch Sparks. | `81523848` |
-| 0159 | Corin | You and me, in front of the whole green. Winner lights the Great Lantern at midnight: first hand on it in two thousand years. Cards out, Sprout. | `6c1b9e2b` |
-| 0160 | Narrator | With what? Bram's never let me have a deck. | `0280aa05` |
-| 0161 | Bram | You do now. | `758ed7f2` |
-| 0162 | Bram | I always said: when you're ready. I suppose the end of an Age is as good a time as any. Start with this lot. | `e4335481` |
-| 0163 | Bram | You know how this goes, Sprout. You've sat at my elbow through more duels than Corin's had hot dinners. | `467be746` |
-| 0164 | Bram | Just remember what I taught you. It'll come back to you when you need it. | `d64a5368` |
-| 0165 | Narrator | (Whenever a duel shows you something new, what Bram taught you about it over the years comes back to you. Everything you remember is kept in the menu, under How to Duel.) | `136626e6` |
+| 0149 | Corin | Look who's finally down! I'd started to think Bram had locked you in the attic to spare you the Lantern Duel. | `cd49f216` |
+| 0150 | Corin | They calculate the interest on the world, Sprout. They sit in warm rooms while the rest of Veyl freezes, deciding whose fields get watered and whose roofs get taken. | `19145782` |
+| 0151 | Corin | It's better to hold the pen than the plough. | `528a5b31` |
+| 0152 | Corin | My way out of this mud-hole! A clerkship, from the Ironvault Notary Guild. | `bca898d2` |
+| 0153 | Corin | I put your name down for an apprenticeship too. | `9b44b89f` |
+| 0154 | Corin | You'd have said no. You always say no. Then Bram says it again, in case you've changed your mind. | `487a84ca` |
+| 0155 | Corin | No. You're not. That's why I wrote it for you. | `e00b6a3e` |
+| 0156 | Corin | The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit. | `585cefba` |
+| 0157 | Corin | Last Lantern Night before I'm off to the city, and I'm not going out on a win over Hob and his cabbage-patch Sparks. | `81523848` |
+| 0158 | Corin | You and me, in front of the whole green. Winner lights the Great Lantern at midnight: first hand on it in two thousand years. Cards out, Sprout. | `6c1b9e2b` |
+| 0159 | Narrator | With what? Bram's never let me have a deck. | `0280aa05` |
+| 0160 | Bram | You do now. | `758ed7f2` |
+| 0161 | Bram | I always said: when you're ready. I suppose the end of an Age is as good a time as any. Start with this lot. | `e4335481` |
+| 0162 | Bram | You know how this goes, Sprout. You've sat at my elbow through more duels than Corin's had hot dinners. | `467be746` |
+| 0163 | Bram | Just remember what I taught you. It'll come back to you when you need it. | `d64a5368` |
+| 0164 | Narrator | (Whenever a duel shows you something new, what Bram taught you about it over the years comes back to you. Everything you remember is kept in the menu, under How to Duel.) | `136626e6` |
 
 ### The duel
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0166 | Morrowen | No. That isn't how it went. *(recorded already: morrowen_loss_01)* | `morrowen_loss_01` |
+| 0165 | Morrowen | No. That isn't how it went. *(recorded already: morrowen_loss_01)* | `morrowen_loss_01` |
 
 ### After the duel
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0167 | Corin | All right, all right! Your year, Sprout. Signed cards by the merchant carts, everyone, while I'm still cheap! | `63a8b3e3` |
-| 0168 | Bram | Not bad, Sprout. You've remembered more of what I taught you than I expected. | `9ee6ce66` |
-| 0169 | Bram | One more for the box. The salamander out of the taproom hearth: twenty years asleep in my fire. | `3a3b7056` |
-| 0170 | Bram | One Totem's a lesson. Two's a duel. | `419547f6` |
-| 0171 | Narrator | (A deck is twelve cards. The Hearth Salamander takes the place of one of yours. Which?) | `181b176d` |
-| 0172 | Narrator | (Every duellist has one skill. It works once a duel, by itself. You know two. Which will you duel with today? You can change it once the Deck page opens.) | `7461904c` |
-| 0173 | Bram | Now you've got a deck in your hands, you might find a few folk around the village willing to give you a friendly game. | `c25289ad` |
-| 0174 | Bram | Tam's always up for a duel when the mill isn't keeping him busy. And don't underestimate old Nell. She's been playing cards since before I knew which end of a deck to hold. | `d9c77e16` |
-| 0175 | Bram | Tam'll be down at the mill this time of day. You can't miss the wheel. | `5336ded8` |
-| 0176 | Bram | Go on. Lose a game or two. It's cheaper today than it'll ever be again. | `d3b6ca17` |
+| 0166 | Corin | All right, all right! Your year, Sprout. Signed cards by the merchant carts, everyone, while I'm still cheap! | `63a8b3e3` |
+| 0167 | Bram | Not bad, Sprout. You've remembered more of what I taught you than I expected. | `9ee6ce66` |
+| 0168 | Bram | One more for the box. The salamander out of the taproom hearth: twenty years asleep in my fire. | `3a3b7056` |
+| 0169 | Bram | One Totem's a lesson. Two's a duel. | `419547f6` |
+| 0170 | Narrator | (A deck is twelve cards. The Hearth Salamander takes the place of one of yours. Which?) | `181b176d` |
+| 0171 | Narrator | (Every duellist has one skill. It works once a duel, by itself. You know two. Which will you duel with today? You can change it once the Deck page opens.) | `7461904c` |
+| 0172 | Bram | Now you've got a deck in your hands, you might find a few folk around the village willing to give you a friendly game. | `c25289ad` |
+| 0173 | Bram | Tam's always up for a duel when the mill isn't keeping him busy. And don't underestimate old Nell. She's been playing cards since before I knew which end of a deck to hold. | `d9c77e16` |
+| 0174 | Bram | Tam'll be down at the mill this time of day. You can't miss the wheel. | `5336ded8` |
+| 0175 | Bram | Go on. Lose a game or two. It's cheaper today than it'll ever be again. | `d3b6ca17` |
 
 ### Corin evening
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0177 | Corin | Go on. Bram'll be looking for you. | `f840fa3d` |
-| 0178 | Corin | Don't. I'm not sulking. I'm resting my pride. | `e8ffe097` |
-| 0179 | Corin | You know the worst bit? You didn't even look surprised when you won. | `18dbf404` |
-| 0180 | Corin | And your name's on the stake already. Under mine. I looked. | `59d5aa42` |
-| 0181 | Corin | Wait— | `6bfca28c` |
-| 0182 | Corin | Here. Best button in Ashford. When I'm rich and horrible in the city, you can sell it and buy a cow. | `d1a34606` |
-| 0183 | Narrator | That's off your new coat. | `7ea80480` |
-| 0184 | Corin | It's got five. It only needs four. | `78c11e11` |
-| 0185 | Corin | There's room on the cart when I go. I'm only saying it so I've said it. | `9ee58f36` |
-| 0186 | Corin | Course you will. I'm wonderful. | `0e19a7f4` |
-| 0187 | Corin | ...Me too. Shut up. | `5145c976` |
-| 0188 | Corin | I'll hate it in a warm room, with dinner. You'll hate it here, in the cold, with Bram. | `0d07e079` |
-| 0189 | Corin | Go on. Before I say something we'd both have to pretend I didn't. | `c70445b0` |
-| 0190 | Narrator | (I turned the button over in my pocket, and sat there longer than I'd any reason to.) | `a9198cbd` |
+| 0176 | Corin | Go on. Bram'll be looking for you. | `f840fa3d` |
+| 0177 | Corin | Don't. I'm not sulking. I'm resting my pride. | `e8ffe097` |
+| 0178 | Corin | You know the worst bit? You didn't even look surprised when you won. | `18dbf404` |
+| 0179 | Corin | And your name's on the stake already. Under mine. I looked. | `59d5aa42` |
+| 0180 | Corin | Wait— | `6bfca28c` |
+| 0181 | Corin | Here. Best button in Ashford. When I'm rich and horrible in the city, you can sell it and buy a cow. | `d1a34606` |
+| 0182 | Narrator | That's off your new coat. | `7ea80480` |
+| 0183 | Corin | It's got five. It only needs four. | `78c11e11` |
+| 0184 | Corin | There's room on the cart when I go. I'm only saying it so I've said it. | `9ee58f36` |
+| 0185 | Corin | Course you will. I'm wonderful. | `0e19a7f4` |
+| 0186 | Corin | ...Me too. Shut up. | `5145c976` |
+| 0187 | Corin | I'll hate it in a warm room, with dinner. You'll hate it here, in the cold, with Bram. | `0d07e079` |
+| 0188 | Corin | Go on. Before I say something we'd both have to pretend I didn't. | `c70445b0` |
+| 0189 | Narrator | (I turned the button over in my pocket, and sat there longer than I'd any reason to.) | `a9198cbd` |
 
 ### Corin wall
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0191 | Corin | I was showing off for the crowd beautifully. There's a difference. You'll understand when you're famous. | `d72ec0c8` |
-| 0192 | Corin | Every year. Me bowing like an idiot, and you at the rope, clapping first so the rest had to. Don't think I never saw. | `bf711776` |
-| 0193 | Corin | Mam's note falls due in the spring. Two years clerking for the House and they write it off. | `fb6bf37d` |
-| 0194 | Corin | That's the clerkship, Sprout. Not the warm rooms. | `d483dd33` |
-| 0195 | Corin | You're the only one I've told. You usually are. | `17e74cf8` |
-| 0196 | Corin | Don't tell her. She thinks I want to go. | `b5f99702` |
-| 0197 | Corin | We were eight. I went through the ice and you came in after me without even taking your boots off. Bram tanned you for ruining them. | `97f06d29` |
-| 0198 | Corin | All I remember is your hand. Black water, and then a hand, and it wasn't letting go. | `6b85ac98` |
-| 0199 | Narrator | I'd do it again. | `854aaedc` |
-| 0200 | Corin | I know you would. Boots and all. | `eef98071` |
-| 0201 | Corin | Never said thank you. So. There. | `0afaf3e0` |
-| 0202 | Corin | Don't go on about it. | `03d1bba0` |
+| 0190 | Corin | I was showing off for the crowd beautifully. There's a difference. You'll understand when you're famous. | `d72ec0c8` |
+| 0191 | Corin | Every year. Me bowing like an idiot, and you at the rope, clapping first so the rest had to. Don't think I never saw. | `bf711776` |
+| 0192 | Corin | Mam's note falls due in the spring. Two years clerking for the House and they write it off. | `fb6bf37d` |
+| 0193 | Corin | That's the clerkship, Sprout. Not the warm rooms. | `d483dd33` |
+| 0194 | Corin | You're the only one I've told. You usually are. | `17e74cf8` |
+| 0195 | Corin | Don't tell her. She thinks I want to go. | `b5f99702` |
+| 0196 | Corin | We were eight. I went through the ice and you came in after me without even taking your boots off. Bram tanned you for ruining them. | `97f06d29` |
+| 0197 | Corin | All I remember is your hand. Black water, and then a hand, and it wasn't letting go. | `6b85ac98` |
+| 0198 | Narrator | I'd do it again. | `854aaedc` |
+| 0199 | Corin | I know you would. Boots and all. | `eef98071` |
+| 0200 | Corin | Never said thank you. So. There. | `0afaf3e0` |
+| 0201 | Corin | Don't go on about it. | `03d1bba0` |
 
 ### Corin two desks
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0203 | Corin | I had a picture of it. Two desks. You doing the sums, because you can. Me doing the talking, because you can't. | `00e017dd` |
-| 0204 | Corin | I looked at that picture most of the winter. Then I looked at Bram, and wrote your name anyway. | `e01bbf34` |
-| 0205 | Narrator | (I'd have been good at the sums.) | `7bd6ddfe` |
+| 0202 | Corin | I had a picture of it. Two desks. You doing the sums, because you can. Me doing the talking, because you can't. | `00e017dd` |
+| 0203 | Corin | I looked at that picture most of the winter. Then I looked at Bram, and wrote your name anyway. | `e01bbf34` |
+| 0204 | Narrator | (I'd have been good at the sums.) | `7bd6ddfe` |
 
 ### Rematch spec
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0206 | Tam | You can watch. She does this every morning. | `af08b225` |
-| 0207 | Tam | Not enough on her own. Not since the Shards went bad. | `7f226d39` |
-| 0208 | Tam | There. Hear that? That's a mill that's paying. | `fd88d20f` |
-| 0209 | Tam | Till midnight, anyway. | `d20cc093` |
-| 0210 | Tam | She likes you. She doesn't like anybody. | `d7e89349` |
-| 0211 | Narrator | (Maudie's. I can tell by the crust.) | `7110456a` |
-| 0212 | Narrator | (Dirt still on it. One of Hob's nine.) | `c66b60ce` |
-| 0213 | Bram | Nobody saw anybody. Understand? | `accb3b70` |
-| 0214 | Narrator | (Hob's Burrowmole is with your cards. You'll see it when the Deck page opens.) | `c17523f0` |
-| 0215 | Narrator | (Tam's copper, from the stall. I meant to give it him after the dancing.) | `791c7f6c` |
-| 0216 | Ned | It did. Nobody sings the last verse now. My gran wouldn't have it sung on a night like this. | `00e8787d` |
-| 0217 | Ned | Seven at the table when the old sky's done, and a chair at the bottom for the one who owes none. | `07c49ce2` |
-| 0218 | Ned | Bad luck, she said. Never said for who. | `1c3b36eb` |
-| 0219 | Bram | I know it. | `cb93e0f6` |
-| 0220 | Bram | Don't ask him to sing it. | `112f0c60` |
-| 0221 | Mr Hendry | Twenty-one. I make it twenty-one roofs. Is that right? | `e5dfacdb` |
-| 0222 | Mr Hendry | The inn's paid. I'm not to count it. | `b09ae989` |
-| 0223 | Mr Hendry | Lucky inn. | `85ada891` |
-| 0224 | Mr Hendry | Thank you. Nobody else would say. | `cb52c4e4` |
-| 0225 | Mr Hendry | I'm to count by daylight and be over the pass by dark. | `c8addeac` |
-| 0226 | Mr Hendry | They told me Ashford would be quiet. | `9f142ae9` |
-| 0227 | Mr Hendry | Happy Lantern Night. | `430c5deb` |
-| 0228 | Mr Hendry | I mean it. | `a2c62187` |
-| 0229 | Narrator | (Another riddle on the barrel. He's never left two in a day.) | `da6b1400` |
-| 0230 | Bram | Last festival of the Age. No sense saving it. | `9c917239` |
-| 0231 | Maudie | Off to the city, my Corin. Warm rooms and a desk. I'll not stand in his way. | `994dd1a2` |
+| 0205 | Tam | You can watch. She does this every morning. | `af08b225` |
+| 0206 | Tam | Not enough on her own. Not since the Shards went bad. | `7f226d39` |
+| 0207 | Tam | There. Hear that? That's a mill that's paying. | `fd88d20f` |
+| 0208 | Tam | Till midnight, anyway. | `d20cc093` |
+| 0209 | Tam | She likes you. She doesn't like anybody. | `d7e89349` |
+| 0210 | Narrator | (Maudie's. I can tell by the crust.) | `7110456a` |
+| 0211 | Narrator | (Dirt still on it. One of Hob's nine.) | `c66b60ce` |
+| 0212 | Bram | Nobody saw anybody. Understand? | `accb3b70` |
+| 0213 | Narrator | (Hob's Burrowmole is with your cards. You'll see it when the Deck page opens.) | `c17523f0` |
+| 0214 | Narrator | (Tam's copper, from the stall. I meant to give it him after the dancing.) | `791c7f6c` |
+| 0215 | Ned | It did. Nobody sings the last verse now. My gran wouldn't have it sung on a night like this. | `00e8787d` |
+| 0216 | Ned | Seven at the table when the old sky's done, and a chair at the bottom for the one who owes none. | `07c49ce2` |
+| 0217 | Ned | Bad luck, she said. Never said for who. | `1c3b36eb` |
+| 0218 | Bram | I know it. | `cb93e0f6` |
+| 0219 | Bram | Don't ask him to sing it. | `112f0c60` |
+| 0220 | Mr Hendry | Twenty-one. I make it twenty-one roofs. Is that right? | `e5dfacdb` |
+| 0221 | Mr Hendry | The inn's paid. I'm not to count it. | `b09ae989` |
+| 0222 | Mr Hendry | Lucky inn. | `85ada891` |
+| 0223 | Mr Hendry | Thank you. Nobody else would say. | `cb52c4e4` |
+| 0224 | Mr Hendry | Hendry, clerk to the House. I'm to count by daylight and be over the pass by dark. | `0e27bbbc` |
+| 0225 | Mr Hendry | They told me Ashford would be quiet. | `9f142ae9` |
+| 0226 | Mr Hendry | Happy Lantern Night. | `430c5deb` |
+| 0227 | Mr Hendry | I mean it. | `a2c62187` |
+| 0228 | Narrator | (Another riddle on the barrel. He's never left two in a day.) | `da6b1400` |
+| 0229 | Bram | Last festival of the Age. No sense saving it. | `9c917239` |
+| 0230 | Maudie | Off to the city, my Corin. Warm rooms and a desk. I'll not stand in his way. | `994dd1a2` |
+| 0231 | Maudie | Found you, did he? Good. I've told him: go, and don't you dare look back. | `669a62d2` |
 | 0232 | Narrator | (Three cards on the barrel by his stool, laid out like the end of a game. He's left me one every festival. One turn wins it.) | `1a86c106` |
 | 0233 | Corin | They can't light it without you, you know. | `9dc7c4b1` |
 | 0234 | Bram | The open place. Took me a winter to see that, the first time. | `99b6e393` |
@@ -581,7 +581,7 @@ Every line the game speaks, in the order it's played: 714 lines, 41 of them reco
 | 0363 | Bram | The one I gave you on the green was only a start. Now you need a hand you can trust when I'm not there to tell you what to do. | `89cba161` |
 | 0364 | Bram | Choose one. I'll teach you what matters. | `de1309dc` |
 | 0365 | Bram | Not that one. These walls will hide a practice hand. They'll not hide that. | `9b5424db` |
-| 0366 | Bram | Ordinary cards tonight. | `6c421772` |
+| 0366 | Bram | Ordinary cards. | `6dbc9757` |
 | 0367 | Bram | Corin taught you to swing. Tonight you learn to wait. Essence you keep back on your turn is still there on theirs, to answer with. | `5c65ad8e` |
 
 ### Choose

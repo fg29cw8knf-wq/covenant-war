@@ -394,6 +394,8 @@ const ROAD_REACH := 2.2
 ## Where the walk up the road starts, from the narrow place (the thorn road's
 ## south end is at z 10 in the set; past z 14 nothing stands on it).
 const ROAD_START := Vector3(-0.5, 0, -21.0)
+## The player walks on the set's height() (it has no ground collider): World.
+const FOLLOW_GROUND := true
 
 static func _hound_sign(w: World, r: Vector3) -> void:
 	var v := village(w)

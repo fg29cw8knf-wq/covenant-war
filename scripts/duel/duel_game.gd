@@ -3400,7 +3400,7 @@ func _damage_totem(t: DuelTotem, amount: int, info: Dictionary = {}) -> int:
 		_log("%s takes %d damage." % [t.card_name(), amount], t.owner)
 	await _fx("fx_totem_hit", [t, amount, info.merged({"absorbed": absorbed, "guarded": guarded})])
 	if held:
-		await _skill_shown(t.owner, "loyal_hound", "%s holds on with %d HP." % [t.card_name(), t.hp_left()])
+		await _skill_shown(t.owner, "loyal_hound", "%s holds on with %d Health." % [t.card_name(), t.hp_left()])
 	if amount > 0 and info.get("attacker") != null and String(info.get("source", "")) == "":
 		await _on_hit(t, info.get("attacker"))
 		await _rule_old_hand(t, info.get("attacker"))

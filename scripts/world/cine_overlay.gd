@@ -427,7 +427,11 @@ func fade(to_alpha: float, secs := 0.8) -> void:
 ## line itself (line_rect) or the interact key still moves it on, and the
 ## walk has the rest of the screen: whoever plays under it sends taps on the
 ## line here (tap()).)
-func say(who: String, text: String, hold := -1.0, timed := false, catch := true, voiced := -1) -> void:
+func say(who: String, text: String, hold := -1.0, timed := false, catch := true, voiced := -1, min_up := 0.0, stop_if := Callable(), cut := false) -> void:
+	# (a voiced line still up after its recording waits out its reading time
+	# before this one takes its place, _linger; `cut`: a film's line, kept to
+	# its picture, takes its place at once)
+	await _linger_out(cut)
 	if _pass_out != null:
 		_pass_out.kill()   # (a say_over's line going out as this one comes)
 		_pass_out = null
@@ -451,6 +455,7 @@ func say(who: String, text: String, hold := -1.0, timed := false, catch := true,
 	var speed := maxf(0.4, float(Game.settings.get("text_speed", 1.0)))
 	var secs := hold if hold > 0.0 else (READ_BASE + text.length() * READ_PER_CHAR) / speed
 	var timer: SceneTreeTimer = null
+	var by_timer := [false]
 	_line_no += 1
 	var this_line := _line_no
 	if auto or timed:
@@ -459,6 +464,7 @@ func say(who: String, text: String, hold := -1.0, timed := false, catch := true,
 		# through early still has its timer running)
 		timer.timeout.connect(func() -> void:
 			if _waiting and _line_no == this_line:
+				by_timer[0] = true
 				_next.emit())
 	_hint.modulate.a = 0.0
 	var ht := create_tween()
@@ -468,7 +474,57 @@ func say(who: String, text: String, hold := -1.0, timed := false, catch := true,
 	ht.kill()
 	_waiting = false
 	_catch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hide_line()
+	if by_timer[0] and timed and min_up > secs + 0.05:
+		_linger(this_line, min_up - secs, stop_if)
+	else:
+		_hide_line()
+
+
+## (17 December, the afternoon review's 14: "every subtitle in a cutscene
+## stays up for at least about a second, or as long as its words need at
+## reading speed, whichever is longer, even when the take is shorter":
+## Nell's "Tam!" went in 13 frames, its take that short.) A voiced line
+## whose recording is shorter than its reading time stays up the rest of it
+## without holding the scene: what's done next goes on under it. The next
+## line, or a choice, waits for it; anything else that wants the screen
+## (`stop_if`: the dialogue box opening) takes it down. A line tapped
+## through doesn't stay.
+var _lingering := 0   # (the line staying up, by its number; 0, none)
+
+
+## How long a line needs up to be read at the player's text speed, and at
+## least a second (`brisk`: a word in a fight, read quicker).
+static func read_secs(text: String, brisk := false) -> float:
+	var speed := maxf(0.4, float(Game.settings.get("text_speed", 1.0)))
+	var base := (1.2 + text.length() * 0.045) if brisk else (READ_BASE + text.length() * READ_PER_CHAR)
+	return maxf(1.0, base / speed)
+signal _linger_done
+
+func _linger(line: int, secs: float, stop_if: Callable) -> void:
+	_lingering = line
+	var t := 0.0
+	while t < secs and _lingering == line and _line_no == line and is_inside_tree():
+		if stop_if.is_valid() and bool(stop_if.call()):
+			break
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	if _lingering == line:
+		_lingering = 0
+		if _line_no == line and not _waiting:
+			_hide_line()
+		_linger_done.emit()
+
+
+## Waits for a line staying up (_linger) to have had its time (`cut`: ends
+## it now, the next line taking its place).
+func _linger_out(cut := false) -> void:
+	if _lingering == 0:
+		return
+	if cut:
+		_lingering = 0
+		_linger_done.emit()
+		return
+	await _linger_done
 
 
 ## A line over something the player is doing (15 November: Bram's "Come on
@@ -481,7 +537,7 @@ var passing := false
 var _pass_no := 0
 var _pass_out: Tween
 
-func say_over(who: String, text: String, secs: float, voiced := false) -> void:
+func say_over(who: String, text: String, secs: float, voiced := false, min_up := 0.0) -> void:
 	# (`voiced`: the caller is playing its recording; for the play-through's
 	# record only, 3 December: the White Sky's voiced lines over play were
 	# written down as if they had none)
@@ -507,6 +563,27 @@ func say_over(who: String, text: String, secs: float, voiced := false) -> void:
 	await get_tree().create_timer(maxf(0.3, secs), false).timeout
 	if _line_no != this_line:
 		# (another line has its place, or it was ended: end_over)
+		if _pass_no == this_line:
+			passing = false
+		return
+	# (a take shorter than the words' reading time: the line stays up the
+	# rest of it, though whoever waited on it goes on now; the afternoon
+	# review's 14)
+	if min_up > secs + 0.05:
+		_over_rest(this_line, tw, min_up - secs)
+		return
+	tw.kill()
+	_pass_out = create_tween().set_parallel(true)
+	_pass_out.tween_property(_line, "modulate:a", 0.0, 0.3)
+	_pass_out.tween_property(_who, "modulate:a", 0.0, 0.3)
+	await get_tree().create_timer(0.3, false).timeout
+	if _pass_no == this_line:
+		passing = false
+
+
+func _over_rest(this_line: int, tw: Tween, secs: float) -> void:
+	await get_tree().create_timer(secs, false).timeout
+	if _line_no != this_line:
 		if _pass_no == this_line:
 			passing = false
 		return
@@ -557,6 +634,7 @@ func _hide_line() -> void:
 
 ## The player's answer, from the choices shown low on the screen.
 func choose(options: Array) -> int:
+	await _linger_out()
 	for c in _choices.get_children():
 		c.queue_free()
 	for i in options.size():

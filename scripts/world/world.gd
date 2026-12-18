@@ -55,6 +55,7 @@ var busy := false:         # talking, in a menu or a cutscene
 		if was and not v and is_inside_tree():
 			_refresh_markers.call_deferred()   # (hidden while busy: back now)
 var _move_target = null    # Vector3 or null
+var _follows_ground := false   # (the area's FOLLOW_GROUND: the player walks on its height(), not a collider)
 var _talk_target = null    # npc dict to talk to on arrival
 var _near = null           # npc dict in range
 var _focus := Vector3.ZERO
@@ -106,6 +107,7 @@ func resume_music() -> void:
 func setup(p_area: String, spawn: String) -> World:
 	area_id = p_area if AREAS.has(p_area) else "solhaven"
 	area = load(AREAS[area_id])
+	_follows_ground = bool(area.get_script_constant_map().get("FOLLOW_GROUND", false))
 	Game.area = area_id
 	Game.spawn = spawn
 	return self
@@ -304,7 +306,7 @@ func _arrive() -> void:
 	await hud.fade(0.0, 0.6)
 	# no place-name card over a story film picking up part-way
 	if not (area.get_script_constant_map().has("RESUMES") and area.starts_black()):
-		hud.show_area_title(area.NAME, area.SUBTITLE)
+		hud.show_area_title(area.NAME, area.subtitle() if area.get_script_method_list().any(func(m: Dictionary) -> bool: return m.name == "subtitle") else area.SUBTITLE)
 	if not Game.flag(key):
 		Game.set_flag(key)
 		busy = true
@@ -687,6 +689,14 @@ func _move(delta: float) -> void:
 	# door (23 October)
 	if not busy:
 		player.move_and_slide()
+		# (17 December, the evening review's G2: the Thornwood's ground has no
+		# collider, and the player walking the thorn road himself kept the
+		# height he started at: 0.85 m into the rise by the prints. A set that
+		# says so keeps the player's feet on its ground, as Cine.path does)
+		if _follows_ground:
+			var g := Cine.ground(self, player.global_position)
+			if absf(player.global_position.y - g) < 3.0:
+				player.global_position.y = g
 	var moving := Vector2(player.velocity.x, player.velocity.z).length() > 0.4
 	if not cine:   # a cutscene walks the player itself
 		player_doll.walking = moving
@@ -1166,6 +1176,10 @@ func _duel(spec: Dictionary) -> bool:
 	if spec.get("v1", false) and area.get_script_constant_map().has("PLAYER_DECK"):
 		spec = area.duel_spec(spec)
 	await hud.fade(1.0, 0.5)
+	# (what the area would build behind the black: Ashford's mill, 17
+	# December, the evening review's G3)
+	if area.get_script_method_list().any(func(m: Dictionary) -> bool: return m.name == "behind_duel"):
+		area.behind_duel(self)
 	var won := false
 	var foe := ""
 	if PlayRecord.on():
@@ -1173,7 +1187,11 @@ func _duel(spec: Dictionary) -> bool:
 		if names is Array and (names as Array).size() > 1:
 			foe = str(names[1])
 		var rule = spec.get("rule", spec.get("law", ""))
-		PlayRecord.note("duel", foe, str(spec.get("name", spec.get("id", ""))), {"rule": str(rule.get("name", rule.get("id", ""))) if rule is Dictionary else str(rule)})
+		var rs := str(rule.get("name", rule.get("id", ""))) if rule is Dictionary else str(rule)
+		# (the DUEL! banner's own line, a friendly game's Life: the afternoon review's 16b)
+		if String(spec.get("start_line", "")) != "":
+			rs = (rs + "; " if rs != "" else "") + "DUEL! banner: " + String(spec.start_line)
+		PlayRecord.note("duel", foe, str(spec.get("name", spec.get("id", ""))), {"rule": rs})
 	var t0: float = PlayRecord.now()
 	# (a duel is the player's: a Prologue scene being skipped stops here)
 	var cs = get_node_or_null("CineSkip")

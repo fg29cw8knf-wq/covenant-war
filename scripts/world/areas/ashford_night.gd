@@ -1014,20 +1014,23 @@ static func that_day(w: World) -> void:
 	if bf is Figure3D:
 		whittle = _whittle(w, bf as Figure3D, held)
 	await Cine.wait(w, 0.8)
-	var c := await Cine.choose(w, ["Where does it come out?", "Will they be all right? Tam, Nell, Tilly..."])
-	if c == 0:
-		await Cine.say(w, "bram", "The far side of the hill, under the thorn trees. Nobody's walked that bank in a generation.")
-	else:
-		# the knife stops
-		if whittle != null and whittle.is_valid():
-			whittle.kill()
-		knife_stopped = true
-		if bf is Figure3D:
-			(bf as Figure3D).eyes_on(w.player.global_position + Vector3(0, 0.9, 0))
-		await Cine.wait(w, 0.9)
-		await Cine.say(w, "bram", "Ironvault wants roofs and a card. It doesn't want a village full of corpses: corpses don't pay interest.")
-		await Cine.wait(w, 0.6)
-		await Cine.say(w, "bram", "They'll be frightened. They'll be all right.")
+	# (17 December, the build check's 8: both questions can be asked, as
+	# questions come back everywhere; the basket's knock comes after both,
+	# so it answers "They'll be all right.")
+	await Cine.ask(w, ["Where does it come out?", "Will they be all right? Tam, Nell, Tilly..."], func(c: int) -> void:
+		if c == 0:
+			await Cine.say(w, "bram", "The far side of the hill, under the thorn trees. Nobody's walked that bank in a generation.")
+		else:
+			# the knife stops
+			if whittle != null and whittle.is_valid():
+				whittle.kill()
+			knife_stopped = true
+			if bf is Figure3D:
+				(bf as Figure3D).eyes_on(w.player.global_position + Vector3(0, 0.9, 0))
+			await Cine.wait(w, 0.9)
+			await Cine.say(w, "bram", "Ironvault wants roofs and a card. It doesn't want a village full of corpses: corpses don't pay interest.")
+			await Cine.wait(w, 0.6)
+			await Cine.say(w, "bram", "They'll be frightened. They'll be all right."))
 	# (17 December, the critic's Prologue 2: a knock at the street hatch, and
 	# a basket nobody left)
 	if whittle != null and whittle.is_valid():
@@ -2207,6 +2210,7 @@ static func reckoning(w: World) -> void:
 		Cine.shot(w, kc[0], kc[1], 34.0)
 		await Cine.say(w, "krell", "The debt is settled. Search every building. Start with the Crooked Lantern. Whatever's still standing stays standing; it's worth more that way.")
 		# (2 December) and Morrowen's answer to it, over Tam where he fell
+		_plan_restraint(w, hunters)
 		await _tam_paid(w, stand)
 		Cine.shot(w, kc[0], kc[1], 34.0)
 		await Cine.say(w, "krell", "If anyone interferes, subdue them. I want the white card, not a heap of ashes.")
@@ -3295,16 +3299,45 @@ static func _tam_film(w: World, krell_at: Vector3, tam_at: Vector3) -> bool:
 ## summons a controlled line of fire to stop the villagers passing, touching
 ## no house; the other binds a resisting villager in glowing strands and
 ## forces them to their knees. Soldiers search the houses behind. No roof burns.
+const RESTRAINT_A := Vector3(-3.0, 0, 9.0)
+const RESTRAINT_B := Vector3(4.0, 0, 9.6)
+
+
+## Where each hunter runs as the restraint falls.
+static func _restraint_ways(hunters: Array) -> Array:
+	var out: Array = []
+	for k in hunters.size():
+		if k == 0:
+			out.append([RESTRAINT_A + Vector3(0, 0, -1.4)])
+		elif k == 1:
+			out.append([Vector3(-6.4, 0, 5.4)])
+		else:
+			out.append([Vector3(-14.0 + k * 6.0, 0, -12.0 + (k % 2) * 4.0)])
+	return out
+
+
+## (17 December, the evening review's G3: the six hunters' ways round the
+## green worked out a frame apiece over Morrowen's words on Tam, where nobody
+## moves; worked out as they set off, they stopped the picture for a third
+## of a second under "If anyone interferes", Cine.plan)
+static func _plan_restraint(w: World, hunters: Array) -> void:
+	var ways := _restraint_ways(hunters)
+	for k in hunters.size():
+		await w.get_tree().process_frame
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		Cine.plan(w, String(hunters[k]), ways[k])
+
+
 static func _restraint(w: World, hunters: Array) -> void:
 	var v := village(w)
 	var A = _area(w)
 	var fire_line: Array = []
-	var a := Vector3(-3.0, 0, 9.0)
-	var b := Vector3(4.0, 0, 9.6)
-	Cine.path(w, String(hunters[0]), [a + Vector3(0, 0, -1.4)], 3.0, "run")
-	Cine.path(w, String(hunters[1]), [Vector3(-6.4, 0, 5.4)], 3.0, "run")
-	for k in range(2, hunters.size()):
-		Cine.path(w, String(hunters[k]), [Vector3(-14.0 + k * 6.0, 0, -12.0 + (k % 2) * 4.0)], 2.6, "run")
+	var a := RESTRAINT_A
+	var b := RESTRAINT_B
+	var ways := _restraint_ways(hunters)
+	for k in hunters.size():
+		Cine.path(w, String(hunters[k]), ways[k], 3.0 if k < 2 else 2.6, "run")
 	await Cine.wait(w, 1.2)
 	# the ridge
 	Cine.shot(w, Vector3(-26.0, 22.0, 36.0), Vector3(0.0, 0.5, 7.0), 34.0)
@@ -3552,6 +3585,11 @@ static func look_back(w: World) -> void:
 	var cb := Cine.body(w, "corin")
 	if cb != null:
 		Cine.fig(w, "corin").visible = false
+	# (17 December, the evening review's G3: the hooded figure built now,
+	# behind the black, and kept out of sight until its moment: built as it
+	# appeared, its model and smoke stopped the picture for 0.45 s under
+	# Corin's last line)
+	_collector_make(w)
 	# out of the dark, and he turns
 	var first := first_shot(hill, start, to_v)
 	Cine.shot(w, first[0], first[1], float(first[2]))
@@ -3711,16 +3749,31 @@ const COLLECTOR_GOES := 2.2
 static var collector_seen := false   # (the tests')
 static var collector_at := Vector3.ZERO
 
+## The hooded figure, built hidden (look_back, behind the black).
+static func _collector_make(w: World) -> void:
+	var v := village(w)
+	var h := WhiteSky.Hunter.new()
+	h.name = "Collector"
+	h.set_meta("p1_prop", true)
+	h.visible = false
+	v.add_child(h)
+	w.set_meta("collector_ready", h)
+
+
 static func _collector_glimpse(w: World, start: Vector3, to_v: Vector3) -> void:
 	var v := village(w)
 	var side := to_v.cross(Vector3.UP).normalized()
 	var at := start + to_v * COLLECTOR_DOWN + side * COLLECTOR_SIDE
 	at.y = v.height(at.x, at.z)
 	collector_at = at
-	var h := WhiteSky.Hunter.new()
-	h.name = "Collector"
-	h.set_meta("p1_prop", true)
-	v.add_child(h)
+	var h = w.get_meta("collector_ready") if w.has_meta("collector_ready") else null
+	w.remove_meta("collector_ready")
+	if not is_instance_valid(h):
+		h = WhiteSky.Hunter.new()
+		h.name = "Collector"
+		h.set_meta("p1_prop", true)
+		v.add_child(h)
+	h.visible = true
 	h.global_position = at
 	h.unburn()
 	h.lower_cards()

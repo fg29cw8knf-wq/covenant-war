@@ -53,6 +53,9 @@ func _ready() -> void:
 	var wins := 0
 	var turns := []
 	var most := [0.0, 0.0]
+	var rival_skill_fired := 0
+	var lost_blows := 0
+	var lost_clock := 0
 	for i in n:
 		var spec: Dictionary = area.duel_spec({"id": id})
 		if not mine_try.is_empty():
@@ -116,7 +119,18 @@ func _ready() -> void:
 		most[1] += peak[1]
 		if g.winner == 0:
 			wins += 1
+		# (17 December, the afternoon review's 12: how often the rival's skill
+		# fired (Tam's Hound holding on), and how the player's losses came:
+		# with both decks out (the friendly clock) or to blows)
+		if g.skill_used(1):
+			rival_skill_fired += 1
+		if g.winner == 1:
+			if (g.players[0] as DuelPlayer).deck.is_empty() and (g.players[1] as DuelPlayer).deck.is_empty():
+				lost_clock += 1
+			else:
+				lost_blows += 1
 	turns.sort()
+	print("FRIENDLY SIM %s: the rival's skill fired in %d%% of games; the player's losses: %d to blows, %d with both decks out" % [id, rival_skill_fired * 100 / n, lost_blows, lost_clock])
 	print("FRIENDLY SIM %s (%s against %s): ai %.2f, %d games: player wins %d%%, median turns %d; Totems out at once, most: player %.1f, rival %.1f" % [
 		id, skill, String(area.duel_spec({"id": id}).get("rival_skill", "")), pa, n, wins * 100 / n, turns[n / 2], most[0] / n, most[1] / n])
 	get_tree().quit()

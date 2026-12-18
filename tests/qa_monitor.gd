@@ -144,6 +144,7 @@ func _sample() -> void:
 	if frame == 0:
 		_read_trace_arg()
 	frame += 1
+	_game_secs += get_process_delta_time()
 	_trace()
 	var now := Time.get_ticks_usec()
 	var dt := float(now - _t_prev) / 1000.0
@@ -355,14 +356,22 @@ func _check_lines() -> void:
 	# a subtitle that goes (or is replaced) before anyone could read it
 	var now_sub := txt if sub else ""
 	if now_sub != _sub_text:
-		if _sub_text != "" and frame - _sub_from < 20:
-			_note("short", "the subtitle \"%s\" was up for only %d frames" % [_sub_text.left(50), frame - _sub_from])
+		# (17 December, the afternoon review's 14: by the game's own clock, not
+		# frames: up for less than its reading time, at least a second, less
+		# the fade in. It was 20 frames, 2.5 s at the bot's 8 a second and
+		# 0.7 s at 30, whatever the line)
+		var up := _game_secs - _sub_secs
+		if _sub_text != "" and up < CineOverlay.read_secs(_sub_text) * 0.85:
+			_note("short", "the subtitle \"%s\" was up for only %.1f s (%d frames; reading time %.1f s)" % [_sub_text.left(50), up, frame - _sub_from, CineOverlay.read_secs(_sub_text)])
 		_sub_text = now_sub
+		_sub_secs = _game_secs
 		_sub_from = frame
 
 
 var _sub_text := ""
 var _sub_from := 0
+var _sub_secs := 0.0
+var _game_secs := 0.0   # (the game's clock: the sum of each frame's delta)
 
 
 # ----------------------------------------------------------------- control ---

@@ -286,12 +286,16 @@ static func sections() -> Array:
 		]})
 	if known("continuous"):
 		out.append({"title": "Continuous Rites", "body": [
-			"A Continuous Rite doesn't go to the discard. It stands beside the Wards and keeps working, %d a side, until it's unbound or a third pushes the oldest out. Tap it to read it." % DuelRules.continuous_slots,
+			"A Continuous Rite doesn't go to the discard. It stands beside the Wards and keeps working, %d a side, until it's unbound or a third pushes the oldest out. (Tap it to read it.)" % DuelRules.continuous_slots,
 		]})
-	if any_known(["favour", "favour_rival"]):
-		out.append({"title": "Favour", "body": [
-			"Favour fills as you play your god's element and follow its way: the ring round your seal. Full, it opens your Gift again, or brings your god's Demigod down for nothing. Watch your rival's ring too: full, it means a second Gift coming, or worse.",
-		]})
+	# (17 December, the afternoon review's 10: the Unsworn's own, which no god fills)
+	if any_known(["favour", "favour_rival", "favour_own"]):
+		var fav: Array = []
+		if known("favour_own"):
+			fav.append("The ring round your seal fills as you duel, though no god fills it. Full, Unbound Will runs again, and stronger: three cards and an Essence.")
+		if known("favour") or known("favour_rival"):
+			fav.append("A sworn duellist's Favour fills as they play their god's element and follow its way. Full, it opens their Gift again, or brings their god's Demigod down for nothing. Watch your rival's ring: full, it means a second Gift coming, or worse.")
+		out.append({"title": "Favour", "body": fav})
 	# (17 December, the critic's 20: both kinds, each once it's been seen: a
 	# god's, and the Unsworn's own, which is no god's)
 	if any_known(["gift", "gift_own"]):

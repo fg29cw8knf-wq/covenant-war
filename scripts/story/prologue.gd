@@ -14,7 +14,9 @@ const HOB_SPARKS := ["mossling", "mossling", "sparkkit", "sparkkit", "emberwisp"
 const RUN_TO_GROUND := ["Run to Ground", "Dask starts with a card more than you. His hounds hit 10 harder for every round that passes."]
 ## Bram's lesson's rule (DuelGame._rule_old_hand; 4 December, the critic's
 ## fourth review, 15).
-const OLD_HAND := ["Old Hand", "Every blow Bram's Totems land on one of yours that isn't on Guard costs you 10 Life as well."]
+# (17 December, the afternoon review's 16a: a rival who starts with more than
+# the player says so on the banner, in a few words of who they are)
+const OLD_HAND := ["Old Hand", "Bram starts with a card more than you. Every blow his Totems land on one of yours that isn't on Guard costs you 10 Life as well."]
 
 
 ## Hob's nine Sparks join the collection (once): at the river, the night

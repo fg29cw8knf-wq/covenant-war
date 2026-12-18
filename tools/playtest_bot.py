@@ -80,6 +80,30 @@ PARTS = [
     # (the films with "notap": each subtitle left up for its reading time, as
     # for a player who just watches, so the glitch watch's "too quick to
     # read" is about the game, not the bot's quick taps)
+    # (17 December, the afternoon review's 20: stills of the day's things to
+    # do, drawn (a virtual screen, `drawn`), into the run's own folder, so
+    # the review that follows can see them: runs/stills_<which>/)
+    dict(name="stills_names", title="Stills: the names on the stake (drawn)",
+         scene="things_shot", args=["names", "every=12"], fps=4, timeout=2400, drawn=True,
+         ok=r"THINGS SHOT names: done, [1-9]", bad=[], record=False),
+    dict(name="stills_stall", title="Stills: holding Tam's stall, and the clap (drawn)",
+         scene="things_shot", args=["stall", "every=12"], fps=4, timeout=2400, drawn=True,
+         ok=r"THINGS SHOT stall: done, [1-9]", bad=[], record=False),
+    dict(name="stills_wall", title="Stills: the wall (drawn)",
+         scene="things_shot", args=["wall", "every=12"], fps=4, timeout=2400, drawn=True,
+         ok=r"THINGS SHOT wall: done, [1-9]", bad=[], record=False),
+    # (the evening review's G6: the look back from the night's own state,
+    # as the game resumes it after the tunnel, and two more sets: the
+    # lighting, and the Thornwood shelter)
+    dict(name="stills_light", title="Stills: the lanterns lit at sundown (drawn)",
+         scene="things_shot", args=["light", "every=12"], fps=4, timeout=2400, drawn=True,
+         ok=r"THINGS SHOT light: done, [1-9]", bad=[], record=False),
+    dict(name="stills_look_back", title="Stills: the look back, after the tunnel (drawn)",
+         scene="film_test", args=["look_back", "12", "only", "notap"], fps=4, timeout=2400, drawn=True,
+         ok=r"FILM: (done|story_next)", bad=[], record=False),
+    dict(name="stills_shelter", title="Stills: the Thornwood shelter, the blanket and the warmth (drawn)",
+         scene="film_test", args=["shelter", "12", "only", "notap"], fps=4, timeout=2400, drawn=True,
+         ok=r"FILM: (done|story_next)", bad=[], record=False),
     dict(name="lantern_night", title="Lantern Night: midnight, the Reckoning, the tunnel, dawn, the burning, the cellar",
          scene="film_test", args=["midnight", "0", "qa", "notap"], fps=10, timeout=5400,
          ok=r"FILM: (done|story_next thornwood)", bad=[]),
@@ -168,6 +192,10 @@ NOISE = [
     r"--verbose",
     r"Leaked instance",
     r"RID allocations",
+    # (a drawn part, on a virtual screen with no sound card: ALSA can't open,
+    # and Godot falls back to the dummy audio driver, as headless does)
+    r'Condition "status < 0" is true\. Returning: ERR_CANT_OPEN',
+    r"^ALSA lib",
     r"Orphan StringName",
     r"Pages in use exist at exit",
 ]
@@ -184,6 +212,11 @@ def run_part(part, out, godot, extra_env):
     if os.path.exists(rec):
         os.remove(rec)
     cmd = [godot, "--headless"]
+    if part.get("drawn"):
+        # (drawn on a virtual screen: the stills need a picture)
+        # (no graphics card on the bot's machine: drawn in software at 960 by
+        # 540, four frames a second of game, a still every three seconds)
+        cmd = ["xvfb-run", "-a", "-s", "-screen 0 960x540x24", godot, "--rendering-driver", "opengl3", "--resolution", "960x540"]
     if part.get("fps"):
         cmd += ["--fixed-fps", str(part["fps"])]
     cmd += ["--path", REPO, "res://tests/%s.tscn" % part["scene"], "--"]

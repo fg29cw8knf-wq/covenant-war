@@ -55,9 +55,12 @@ const FESTIVAL_TAM := "Explore Ashford and help prepare for the festival.\nFind 
 ## stool beside it; the words say so now, and the arrow points at him)
 ## (8 November, Gary: Corin's evening can't be missed; until it's done Bram
 ## sends the player to him, so the words put Corin first.)
-const EVENING_CORIN := "Enjoy the festival. Corin's gone off on his own, down by the mill race: find him. (Follow the arrow, or the light: the lane by the signpost, east of the green.)\nThen, before midnight, find Bram on his stool by the Great Lantern (the tall lantern pole in the middle of the green)."
-const SUN_GOING := "The sun's going down. Go back to Bram, on his stool by the Great Lantern (the tall lantern pole in the middle of the green)."
-const EVENING := "Enjoy the festival. Before midnight, find Bram on his stool by the Great Lantern (the tall lantern pole in the middle of the green)."
+const EVENING_CORIN := "Enjoy the festival. Corin's gone off on his own, down by the mill race: find him. (Follow the arrow, or the light: the lane by the signpost, east of the green.)\nThen, before midnight, find Bram on his stool by the Great Lantern."
+const SUN_GOING := "The sun's going down. Go back to Bram, on his stool by the Great Lantern."
+## (17 December, the afternoon review's 7: by sundown he's hung lanterns on
+## that pole and lit them at it; it needs no describing. The evening review's
+## G1: nor in EVENING_CORIN and SUN_GOING)
+const EVENING := "Enjoy the festival. Before midnight, find Bram on his stool by the Great Lantern."
 ## (17 December, the critic's 11, and yesterday evening's 11h: the objective
 ## names who's still to see. After Tam, nobody was named, and the sun goes
 ## down only once Tilly and Nell have both been seen; in the evening nothing
@@ -186,6 +189,10 @@ static func stage(w: World, place := true) -> void:
 		return
 	var ph := phase()
 	v.set_daylight(0.0 if ph == "evening" else 1.0)
+	# (a game picked up in the afternoon or evening: the mill's built with
+	# the village, behind the black, not as the player turns down the lane)
+	if ph == "afternoon" or ph == "evening":
+		MillSet.build(v)
 	if not Game.flag("ash_started"):
 		return
 	if place:
@@ -496,6 +503,10 @@ static func _things(w: World, ph: String) -> void:
 	var maudie_on: bool = ph == "afternoon" and not Game.flag("maudie_door")
 	_thing(w, "maudie", maudie_on, _maudie_mark(w) if maudie_on else null,
 		Vector3.INF, 1.6, 0.3, _maudie_door)
+	# (the afternoon review's 6: at the stall after Corin's wall, minding it)
+	var maudie_eve: bool = ph == "evening" and Game.flag("maudie_minds") and Game.flag("corin_button") and not Game.flag("maudie_after_wall")
+	_thing(w, "maudie_eve", maudie_eve, _maudie_mark(w) if maudie_eve else null,
+		Vector3.INF, 1.6, 0.3, _maudie_stall)
 	# (the critic's Prologue 7: Mr Hendry on his chair, counting roofs: put
 	# there, and taken away at sundown, as the time of day has it)
 	_hendry_place(w, ph)
@@ -1502,6 +1513,28 @@ static func festival_loaf(w: World) -> void:
 	for mi: MeshInstance3D in loaf.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	v.set_meta("festival_loaf", loaf)
+	# (17 December, the afternoon review's 5: a stall, not one loaf on a
+	# pedestal: small loaves round the board, crust up)
+	for a in STALL_LOAVES:
+		var sl := _roll()
+		g.add_child(sl)
+		sl.position = Vector3(cos(float(a)) * 0.29, LOAF_TABLE_H + 0.023, sin(float(a)) * 0.29)
+		sl.rotation.y = float(a) * 1.7
+
+
+## Where the small loaves sit round the board on the loaf's table (radians).
+const STALL_LOAVES := [0.5, 1.6, 2.7, 4.6, 5.6]
+
+
+## A small whole loaf, crust up (the stall's rolls, the afternoon review's 5:
+## the torn piece's crumb read as white lumps at phone size).
+static func _roll() -> Node3D:
+	var n := Node3D.new()
+	n.name = "Roll"
+	AshfordNight._loaf(n)
+	n.scale = Vector3.ONE * 0.62
+	n.set_meta("p1_prop", true)
+	return n
 
 
 ## The piece of bread Tam hands over: Gary's model, or (without it) a round of crust.
@@ -1794,7 +1827,7 @@ static func hold_stall(w: World) -> void:
 		# first time: "Two, Sprout. One's for the bailiffs")
 		var rolls: Array = []
 		for k in (2 if i == 0 else 1):
-			var roll := _bread_piece()   # (the piece Tam gave him, a round of crust)
+			var roll := _roll()   # (a small whole loaf, crust showing: the afternoon review's 5)
 			v.add_child(roll)
 			roll.global_position = table + to_me * 0.15 + Vector3(0.07 * k, LOAF_TABLE_H + 0.09 + 0.05 * k, 0)
 			rolls.append(roll)
@@ -2769,8 +2802,8 @@ static func overhearing(w: World) -> void:
 		for o in w.area.OVERHEARD:
 			if heard.has(o.id) or not _overhear_ok(w, o, ph):
 				continue
-			var b := Cine.body(w, String((o.lines[0] as Array)[0]))
-			if b == null or not b.is_visible_in_tree() or _flat(b.global_position, w.player.global_position) > OVERHEAR_NEAR:
+			var where := _overhear_at(w, o)
+			if where == Vector3.INF or _flat(where, w.player.global_position) > OVERHEAR_NEAR:
 				continue
 			# (17 December, the build check's 1: not while the player's in
 			# talking reach of someone, who'd cut it off; and heard only once
@@ -2785,6 +2818,19 @@ static func overhearing(w: World) -> void:
 			break
 	if is_instance_valid(w):
 		w.remove_meta("overhearing")
+
+
+## Where an exchange is heard from: its first speaker's figure, or its "at"
+## ("hendry": the doorstep of the cottage Mr Hendry sits outside). INF if
+## there's nowhere to hear it.
+static func _overhear_at(w: World, o: Dictionary) -> Vector3:
+	if String(o.get("at", "")) == "hendry":
+		var hb := Cine.body(w, "hendry")
+		return hb.global_position if hb != null else Vector3.INF
+	var b := Cine.body(w, String((o.lines[0] as Array)[0]))
+	if b == null or not b.is_visible_in_tree():
+		return Vector3.INF
+	return b.global_position
 
 
 static func _overhear_ok(w: World, o: Dictionary, ph: String) -> bool:
@@ -2831,8 +2877,8 @@ static func _overhear(w: World, o: Dictionary) -> bool:
 		if not is_instance_valid(w) or not w.is_inside_tree() or w.busy or w.cine or w._talk_target != null:
 			return false
 		var who := String(l[0])
-		var f = Cine.fig(w, who)
-		if prev != "" and Cine.body(w, prev) != null:
+		var f = Cine.fig(w, who) if who != "" else null
+		if who != "" and prev != "" and Cine.body(w, prev) != null:
 			Cine.look(w, who, Cine.body(w, prev).global_position)
 		if f is Figure3D:
 			(f as Figure3D).talk_mouth(true, clampf(String(l[2]).length() / 15.0, 0.7, 4.0))
@@ -2877,6 +2923,20 @@ static func _maudie_door(w: World) -> void:
 	Game.set_flag("met_maudie")
 
 
+## The afternoon review's 6: Maudie at the stall, after the player has been
+## told "Don't tell her." He doesn't; she's pushing Corin to go; neither knows.
+static func _maudie_stall(w: World) -> void:
+	var mb := Cine.body(w, "corin_mam")
+	if mb == null:
+		return
+	Cine.look(w, "player", mb.global_position)
+	Cine.look(w, "corin_mam", w.player.global_position)
+	Cine.over_shoulder(w, "player", "corin_mam", 1.0, 32.0)
+	Cine.call_by(w, "corin_mam", "Maudie")
+	await Cine.say(w, "corin_mam", String((w.area.MAUDIE_AFTER_WALL as Dictionary).say))
+	Game.set_flag("maudie_after_wall")
+
+
 # ------------------------------------------------- Bram's second riddle ---
 
 ## The critic's Prologue 9: after sundown, once his first is solved, a second
@@ -2888,11 +2948,12 @@ static func _riddle2(w: World) -> void:
 # ---------------------------------------------------------- Mr Hendry ---
 
 ## The critic's Prologue 7: the House's clerk for the valley, a thin young man
-## on a kitchen chair outside a cottage south of the green, a ledger on his
+## on a kitchen chair outside the rose cottage just south-east of the inn, on the way to the green (the one the return to Ashford gives
+## him, a grey door and a brass plate by then), a ledger on his
 ## knee, counting doors (Bram: "They're always early when a note falls
 ## due"). Afternoon only; over the pass by dark. (A stand-in look until
 ## Gary's model: "merchant".)
-const HENDRY_DOOR := Vector3(-13.0, 0, 16.0)   # (near here: the cottage nearest it, north-east of the inn, by the way to the green)
+const HENDRY_DOOR := Vector3(-13.0, 0, 16.0)   # (near here: the cottage nearest it, cottage_c, the rose cottage south-east of the inn)
 const HENDRY_LOOK := "merchant"
 const HENDRY_NAME := "Mr Hendry"
 const CHAIR_H := 0.46

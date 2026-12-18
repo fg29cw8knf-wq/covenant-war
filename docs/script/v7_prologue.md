@@ -679,8 +679,16 @@ _(The protagonist steps up to the mirror and presses E/X to inspect their reflec
 
 ### Interactive reflection hub
 
+_(Brought up to the game, 17 December: the afternoon review's 17. The two
+questions he used to ask himself are things he does now; every answer is as it
+was.)_
+
 _(The protagonist wipes the frost from the glass with a bare palm, studying their
 reflection. The ash-grey mark on the side of his neck resembles a broken seal.)_
+
+**[INNER VOICE] (16 December, the critic's 8: the mark that had him out of bed
+isn't dropped by the man it happened to):** "Cold as ever, now. A minute ago it
+had me out of bed like a brand." / "All my life, and it's never once done that."
 
 **Q0 (required, changed: so it doesn't sound as if he's lost his memory):**
 _(The frost is already creeping back across the glass. Without thinking, he
@@ -690,34 +698,24 @@ he could reach the basin.)_
 and confirms it; it is saved as `{name}` for every line and plate from here on.
 **[INNER VOICE] (changed):** "{name}. Same as every winter. Bram still calls me Sprout."
 
-**Q1:** "Why do I hide this mark under my collar?"
-**[INNER VOICE] (changed, 28 November, Gary's "8": "we can't have player as
-only one or he would of known he was always unique which doesn't really
-work"):** "Every morning since I could manage the buttons, Bram's had me do this.
-"Folk ask questions about marks," he says." _(17 December, the critic's
-Prologue 13: the choice is an action now, so no "Because")_ / "He's never once told me
+**Choice 1:** "Do up my collar over the mark."
+**[INNER VOICE]:** "Every morning since I could manage the buttons, Bram's had me
+do this. "Folk ask questions about marks," he says." / "He's never once told me
 what the answer is. I stopped asking about the time I stopped growing."
-_(v6 had: "Because you are unbound. The gods hold no mortgage on your soul, and
-Ironvault has no receipt for your birth. In a world where every king and
-kingdom is pledged to a patron, a person who owes nothing is a rarity... and a
-threat to Aurex Sterne's bank." The hero explaining the world to himself, and
-knowing what only the Herald tells him at dawn. Every thought of his is "I"
-now, as the name in the frost was.)_
+_(Remembered: Bram's "Keep your collar up." in the taproom, not "Do your collar up.")_
 
-**Q2:** "How long have I lived under Bram's roof?"
-**[INNER VOICE] (changed, 12 November, Gary: "The mirror's crater answer should
-add something new, since the player has just lived it"; in "I", 28
-November):** "Twenty years. Bram tells it in one breath: he found me in the
-snow, out in the Shardlands, and carried me home inside his coat. Ask what he
-was doing out there, or what else was there that night, and he finds a barrel
-that needs moving. He bought this inn with unexplained gold, gave me a bed,
-and taught me to keep my head down." _(The last sentence in Gary's words, as
-he recorded it, 28 November.)_
-_(v6 had: "Twenty years. Ever since an old man walked out of a crater in the
-Shardlands carrying a baby tucked inside his heavy coat." The last sentence is
-v6's, unchanged.)_
+**Choice 2:** "Look round the attic."
+**[INNER VOICE]:** "Twenty years. Bram tells it in one breath: he found me in the
+snow, out in the Shardlands, and carried me home inside his coat." / "Ask what he
+was doing out there, or what else was there that night, and he finds a barrel that
+needs moving." / "He bought this inn with unexplained gold, gave me a bed, and
+taught me to keep my head down." _(The last sentence in Gary's words, as he
+recorded it, 28 November.)_
 
-**Option 3:** Step away from the glass. _(Progresses, once the name is written.)_
+**Leave:** "Step away from the glass." _(Progresses, once the name is written.)_
+
+[GAME] The shutter can be latched on the way out (the things to do, below);
+Bram's first words downstairs follow it.
 
 **[BRAM] (calling up through the floorboards):** "You coming down, Sprout? The draught blew out the lamp, the porridge is getting cold, and Ironvault's
 bailiffs don't wait for the sun to clear the pass."
@@ -732,91 +730,119 @@ that doesn't need cleaning.)_
 
 **[BRAM] (17 December: whether the player latched the attic shutter or not):**
 _(latched)_ "Shutter's latched. First time this winter." / "You sickening for
-something?" _(17 December, the critic's Prologue 14)_
+something?" _(The question waits for the player's answer: "The mark woke me." The
+critic's Prologue 14 and the build check's 3.)_
 _(left)_ "You left the shutter unlatched again, Sprout. Cold air costs firewood,
 wood costs coin, and coin is the one thing nobody in Ashford has enough of today."
-_(then)_ "Eat something first. I'm not having you walking down to the green on an
+/ "Eat something first. I'm not having you walking down to the green on an
 empty stomach."
 
 ### Interactive dialogue hub: Bram Holloway
 
-**Q1:** "Ironvault's bailiffs are on the road early today."
+_(Brought up to the game, 17 December: the afternoon review's 17.)_
+
+**Q1 (16 December, the critic's 8: the hero's own first thing to say):** "The mark
+woke me. It was burning."
+_(The rag stops on the counter.)_ **[BRAM]:** "Was it." _(The rag goes on.)_
+**[BRAM]:** _(if he did his collar up at the glass)_ "Keep your collar up. And when
+the lanterns are hung, there's a barrel in the cellar wants moving." _(if not)_ "Do
+your collar up. And when the lanterns are hung, there's a barrel in the cellar
+wants moving."
+_(No thought of the hero's after it: the player gets there first. The mirror said
+he'd find a barrel that needs moving.)_
+
+**Q2:** "Ironvault's bailiffs are on the road early today."
 **[BRAM]:** "They're always early when a note falls due. Caldus Sterne doesn't let
-his clerks sleep when there's interest compounding in the valley. They hold paper on every roof in Ashford but this one."
+his clerks sleep when there's interest compounding in the valley." / "They hold
+paper on every roof in Ashford but this one."
 ↳ **Sub-node:** "Is Sterne really as dangerous as people say?"
-**[BRAM]:** "Sterne doesn't raise a sword. He takes off his reading glasses, looks
-at your ledger page, and gives you a price that sounds completely fair until you
-realize it costs you everything you own three years down the line."
+**[BRAM] (17 December, the critic's Prologue 15: in winters, as Tam's letter counts
+it an hour later):** "Sterne doesn't raise a sword. He takes off his reading
+glasses, looks at your page, and names a price that sounds fair." / "Three winters
+on, it's cost you the roof."
 
-**Q2:** "Is Tam Hayes going to lose the mill tonight?"
-**[BRAM] (changed at the end: Gary moved Corin's duel first):** "Tam's down there
-right now counting flour sacks he hasn't even ground yet. Poor bastard can't read
-the legal script on the letter in his own pocket, and he's too proud to ask Nell
-to look at it. Look in on him once Corin's had his duel. He won't ask, so you'll
-have to."
+**Q3:** "Is Tam going to lose the mill tonight?"
+**[BRAM]:** "Tam's down there right now counting flour sacks he hasn't even ground
+yet." / "Poor bastard can't read the letter in his own pocket, and he's too proud
+to ask Nell." / "He'd not show it to me: I'm the one man here who owes them
+nothing." _(16 December, the critic's 18: why his friend of twenty years hasn't
+read it for him.)_ / "Look in on him once Corin's had his duel. He won't ask, so
+you'll have to."
 
-**Q3:** "Why is this inn the only roof Ironvault doesn't own?"
-**[BRAM] (changed: twenty years, not thirty, so it matches the night he came to
-Ashford):** "Because I paid Aurex Sterne in full the week I came down off the
-Shards. Four thousand gold crowns, signed and sealed on a single page before his
-son Caldus took the desk. Gold I bled for. Some debts you pay off in coin,
-Sprout. Some you carry around in your ribs until your knees give out."
+_(The inn's roof, "Why is this inn the only roof Ironvault doesn't own?", is asked
+at his stool in the evening now: "Every roof but ours.", below. 16 December.)_
 
-**Option 4:** "I'll get the lanterns down to the green." _(Progress)_
-**[BRAM]:** "Eat every crumb. Then grab the lantern crate from the corner and take
-it down to the green."
+**Leave:** "I'll get the lanterns down to the green." _(Progress)_
+**[BRAM]:** "Finish your porridge. Then the lantern crate, from the corner: take it
+down to the green."
 
 **[OBJECTIVE] (changed: Corin first)** Take the lantern crate down to the green.
 
 [GAME] At the door, the first time: (Tap ☰ at the top right to open the menu. It
 stops the game and saves it. On a computer: Esc. On a controller: Start.)
 
+[GAME] At the pole: **[BRAM]:** "Top hook's yours. It always has been." The three
+lanterns are hung on the line (the things to do, below), then: "Good. Now go and be
+useful." / "Tam first. He's been carrying a letter round all day like it's hot." /
+"Nell's on the bench by the well, if you've time. Then Corin, and get the Lantern
+Duel over with."
+
 ---
 
 ## Prologue P1 · The Lantern Pole (Corin & Bram)
 
-_(Corin is twirling a brass-bound dueling card between his knuckles with flashy
-speed. He wears a crisp, new wool coat with iron-plated buttons.)_
+_(Brought up to the game, 17 December: the afternoon review's 17.)_
 
-**[CORIN]:** "Well, look who finally came down! I was starting to think Bram
-locked you in the attic so you wouldn't embarrass yourself in front of everyone
-during the Lantern Duel."
+_(Corin is twirling a brass-bound dueling card between his knuckles with flashy
+speed. He wears a crisp, new wool coat with iron-plated buttons. As he calls the
+player over, Bram gets up off his stool with a worn card box in his hand and
+heads over.)_
+
+**[CORIN]:** "Look who's finally down! I'd started to think Bram had locked you in
+the attic to spare you the Lantern Duel."
 
 ### Interactive dialogue hub: Corin
 
 **Q1:** "What's that letter tucked into your coat?"
-**[CORIN]:** "My ticket out of this mud-hole! A clerkship offer from the Ironvault
-Notary Guild. I put your name down for an apprenticeship too."
-↳ **Sub-node:** "What exactly does an Ironvault Notary do?"
+**[CORIN]:** "My way out of this mud-hole! A clerkship, from the Ironvault Notary
+Guild." _(He glances at the player.)_ "I put your name down for an apprenticeship
+too."
+**Choice (16 December, the critic's 14: the plant for Corin's return):** "Without
+asking me?" → **[CORIN]:** "You'd have said no. You always say no. Then Bram says it
+again, in case you've changed your mind." / "I'm not leaving Ashford." →
+**[CORIN]:** "No. You're not. That's why I wrote it for you."
+↳ **Sub-node:** "A notary. You."
 **[CORIN]:** "They calculate the interest on the world, Sprout. They sit in warm
 rooms while the rest of Veyl freezes, deciding whose fields get watered and whose
-roofs get taken. It's better to hold the pen than the plough."
+roofs get taken." / "It's better to hold the pen than the plough."
 
-**Q2:** "You really think you can just walk away from Ashford tonight?"
-**[CORIN]:** "The Turning year starts at midnight. Every Seat in Veyl is up for
-grabs! I'm not staying in a village dying on credit."
+**Q2:** "You'd really leave Ashford?"
+**[CORIN]:** "The Turning year starts at midnight. Every Seat in Veyl falls open.
+I'm not watching that from a village dying on credit."
 
-**Option 3 (changed, 8 November, Gary: "Let's settle the Lantern Duel" made no
-sense from a player who knows he has no cards):** "You were serious about the
-Lantern Duel?" _(Progress)_
-**[CORIN] (new, 8 November; also said if the questions run out first):** "Last
-Lantern Night before I'm off to the city, and I'm not going out on a win over Hob
-and his cabbage-patch Sparks. You and me, in front of the whole green. Cards out, Sprout."
-**[PROTAGONIST]:** "I would, but I don't have a deck."
+**Leave (changed, 8 November, Gary: "Let's settle the Lantern Duel" made no sense
+from a player who knows he has no cards):** "You were serious about the Lantern
+Duel?" _(Progress)_
+**[CORIN] (also said if the questions run out first):** "Last Lantern Night before
+I'm off to the city, and I'm not going out on a win over Hob and his cabbage-patch
+Sparks." / "You and me, in front of the whole green. Winner lights the Great
+Lantern at midnight: first hand on it in two thousand years. Cards out, Sprout."
+_(16 December, the follow-up review's 1: the prize named where the challenge is
+made, and the Lantern lit only when an Age ends.)_
+**[PROTAGONIST]:** "With what? Bram's never let me have a deck." _(It was "I would,
+but I don't have a deck.": news to nobody.)_
 _(A heavy hand lands on the protagonist's shoulder. Bram steps into the lantern
 light, pulling a worn leather deck-box from his coat.)_
-**[BRAM] (changed: Gary's line, 24 October; split and the box handed over
-here, Gary, 25 October):** "You do now."
+**[BRAM] (Gary's line, 24 October):** "You do now."
 _(His hand comes off the protagonist's shoulder; the worn deck-box comes out of
 his coat and he holds it out in both hands.)_
-**[BRAM] (new: Gary's line, 25 October):** "I've always told you, when you were
-ready, I'd let you start using cards. I suppose the end of an Age is as good a
-time as any. So let's start you with this lot."
+**[BRAM] (Gary's line, 25 October; shortened):** "I always said: when you're ready.
+I suppose the end of an Age is as good a time as any. Start with this lot."
 _(The protagonist reaches out and takes it.)_
 [GAME] YOUR FIRST DECK: Bram's twelve Sparks fan out on screen.
-**[BRAM] (changed, 2 November, Gary's: no coaching offer):** "All the years I've
-been teaching you about duels, Sprout: you know how to do them. You've sat at my
-elbow through more of them than Corin's had hot dinners."
+**[BRAM] (changed, 2 November, Gary's: no coaching offer):** "You know how this
+goes, Sprout. You've sat at my elbow through more duels than Corin's had hot
+dinners."
 **[BRAM]:** "Just remember what I taught you. It'll come back to you when you need
 it."
 [GAME] (Whenever a duel shows you something new, what Bram taught you about it
@@ -851,12 +877,30 @@ about losing. Bram turns towards you, looking rather pleased.)_ **(new: Gary's
 lines, 24 October)**
 
 **[BRAM] (new, Gary's):** "Not bad, Sprout. You've remembered more of what I
-taught you than I expected. Now you've got a deck in your hands, you might find a
-few folk around the village willing to give you a friendly game. Tam's always up
-for a duel when the mill isn't keeping him busy. And don't underestimate old Nell.
-She's been playing cards since before I knew which end of a deck to hold."
+taught you than I expected."
+_(If the Hearth Salamander isn't in the box yet:)_ **[BRAM]:** "One more for the
+box. The salamander out of the taproom hearth: twenty years asleep in my fire." /
+"One Totem's a lesson. Two's a duel." [GAME] (A deck is twelve cards. The Hearth
+Salamander takes the place of one of yours. Which?) An Essence Flask / a Healing
+Draught / a Bulwark.
+[GAME] (Every duellist has one skill. It works once a duel, by itself. You know
+two. Which will you duel with today? You can change it once the Deck page opens.)
+Second Wind: the first time your Life falls to half or less, each of your Totems
+heals 30. / Showman, Corin's: your first attack in a duel deals 20 more.
+**[BRAM] (new, Gary's):** "Now you've got a deck in your hands, you might find a
+few folk around the village willing to give you a friendly game." / "Tam's always
+up for a duel when the mill isn't keeping him busy. And don't underestimate old
+Nell. She's been playing cards since before I knew which end of a deck to hold." /
+"Tam'll be down at the mill this time of day. You can't miss the wheel."
 _(He gives you a knowing smile.)_
 **[BRAM] (new, Gary's):** "Go on. Lose a game or two. It's cheaper today than it'll ever be again."
+
+[GAME] Afterwards Corin is by the merchant carts: "Signed cards, a copper each.
+For you, two. You know why. Or best of three, here and now." "Lantern rules,
+then." / "I'll keep my coppers." (The rematch: forty Life each; as often as the
+player likes. Won: "Twice. In one day. That wind's following me about.", then
+"Stop counting. I have."; lost: "That's more like it. Tell Bram it was close. It
+wasn't, but tell him.")
 
 **[NEW OBJECTIVE] (Gary's)** Explore Ashford and help prepare for the festival.
 **[OPTIONAL OBJECTIVE] (Gary's)** Challenge villagers to friendly card duels.
@@ -874,9 +918,12 @@ _(The protagonist approaches the mill. Tam stands by the heavy wooden waterwheel
 running flour-dusted fingers over a thick parchment letter with a dark red wax
 seal. He rubs the back of his neck, staring helplessly at the ink.)_
 
-**[TAM]:** "Ah, Sprout. Mind the flour dust on your boots—the draft's blowing hard
-through the timber seams today. I was just... checking the alignment on the lower
-stone. Making sure we get a fine grind for the festival loaves before the sun drops."
+_(Brought up to the game, 17 December: the afternoon review's 17.)_
+
+**[TAM]:** "Ah, Sprout. Mind your boots, there's flour on everything. Wind's coming
+straight through the boards today." / "I was just... checking the alignment on the
+lower stone. Making sure we get a fine grind for the festival loaves before the
+sun drops."
 
 **[OBJECTIVE]** Speak to Tam Hayes at the mill entrance.
 
@@ -884,38 +931,51 @@ stone. Making sure we get a fine grind for the festival loaves before the sun dr
 
 **Q1:** [Notice the letter] "Is that a notice from Ironvault, Tam?"
 **[TAM]:** "Aye. Handed it to me without a word. You know how it is for me with
-the ink, Sprout. Can you... tell me what the House has written down under my name?"
+the ink, Sprout." _(The letter comes out.)_ "Can you... tell me what the House has
+written down under my name?"
 [GAME] The letter on screen, to read (tap it to close).
-**[PROTAGONIST]:** "It's a demand of foreclosure, Tam. It says the advance for the
-seed-barley falls due at midnight tonight. If four hundred crowns aren't paid in
-full, the millwheel and water rights revert to Ironvault."
-**[TAM]:** "Four hundred crowns? I took seventy crowns to buy seed. How in the
-Seven Courts does seventy crowns turn into four hundred in three winters?"
+**[PROTAGONIST]:** "It says four hundred crowns by midnight, Tam. Or the wheel and
+the water go to Ironvault."
+**[TAM]:** "Four hundred? I took seventy. For seed." / "How in the Seven Courts
+does seventy turn into four hundred in three winters?" _(He folds it away.)_
 ↳ **Sub-node:** "Why haven't you asked Nell to help you read this?"
 **[TAM]:** "Nell's carried enough. Twenty years she's carried it, since the night the
 sky went white." _(17 December, Gary: what she's carried is a secret: this is its
-plant.)_ **[TAM]:** "If she knows the mill is gone at midnight, she won't dance on the
+plant.)_ / "If she knows the mill is gone at midnight, she won't dance on the
 green tonight. I just want her to have one warm evening before the bailiffs come."
 
 **Q2:** "Has the wheel been running slow, Tam?"
 **[TAM]:** "The stream's been running cold and dark ever since the Sigilfall up in
-the Shardlands two weeks back. Waterwheel grinds slow when the river magic goes sour."
+the Shardlands two weeks back." / "Waterwheel grinds slow when the river magic
+goes sour."
+↳ **Sub-node (new, 17 December, the critic's Prologue 1):** "Can I help with it?"
+**[TAM]:** "You can watch. She does this every morning." _(The wheel strains.)_ "Not
+enough on her own. Not since the Shards went bad." [GAME] The player puts a
+shoulder to the wheel with him (Heave). **[TAM]:** "There. Hear that? That's a mill
+that's paying." _(A pause.)_ "Till midnight, anyway." _(His River Hound comes out
+and sits on the player's boot.)_ "She likes you. She doesn't like anybody." [GAME]
+Tam will remember that. _(In his game later, as she leaps: "There she is. She
+knows you now.")_
 
-**Q (new: Gary's friendly game):** "Bram says you're always up for a game."
-**[TAM] (new):** _(He looks at the letter in his hand, then folds it away.)_ "Aye.
-Go on, then. Take my mind off it." _(He draws a worn deck from his apron.)_ "Mind
-my River Hound. She bites the hand that calls her, some mornings."
-**Choice (new):** "Deal me in." _(a friendly game)_ / "Later, Tam."
+**Q3 (new: Gary's friendly game):** "Bram says you're always up for a game."
+**[TAM] (new):** _(He draws a worn deck from his apron.)_ "Aye. Go on, then. Take
+my mind off it." / "Mind my River Hound. She bites the hand that calls her, some
+mornings."
+**Choice (new):** "Deal me in." _(a friendly game: Tam starts on 100 Life to the
+player's 70, said on the DUEL! banner)_ / "Later, Tam."
 **[TAM] (new, if you win):** "Ha! Bram's been teaching you more than sums down there."
 **[TAM] (new, if you lose):** "Forty years of mornings with that hound, Sprout. You'll get there."
+**[TAM] (back again):** "Back again? She's still keen if you are."
 
-**Option 3:** "I won't say a word to Nell until the festival ends." _(Progress)_
+**Leave:** "I won't say a word to Nell until the festival ends." _(Progress, once
+the letter's been read; before that, "Later, Tam.": "Aye. Go on, then. I'll be
+here.")_
 **[TAM] (changed at the end: the duel has already happened):** "Thank you, Sprout.
-You're a good lad. Go on back up to the green. I hear you put Corin on his
-backside; he'll be telling everyone it was the wind."
+You're a good lad." / "Go on back up to the green. I hear you put Corin on his
+backside. He'll be telling everyone it was the wind."
 
 [GAME] (Tam's letter has gone into Morrowen's Ledger, with every account you open
-from now on. Menu ☰ → Ledger.)
+from now on. Open the menu and choose Ledger.)
 
 ## Prologue P1 · The Afternoon: the Village Green (Tilly, Nell & Hob)
 
@@ -928,48 +988,63 @@ Hayes.)_
 
 ### Interactive dialogue hub: Tilly & Nell
 
-**Q1:** [Speak to Tilly] "Is your moth card not working, Tilly?"
+_(Brought up to the game, 17 December: the afternoon review's 17. Tilly's first
+line is said, not chosen: the critic's Prologue review.)_
+
+**[PROTAGONIST]:** "What's the matter with your moth, Tilly?"
 **[TILLY]:** "It won't wake up. Father bought it from a merchant last winter, but
-the wings just stay flat. Even Tam couldn't summon it, and he calls down a River
+the wings just stay flat." / "Even Tam couldn't wake it, and he calls down a River
 Hound every morning!"
 _(The protagonist kneels and gently touches the edge of the card. Instantly, the
 grey crystal surface flares with warm amber light. A spectral Lantern Moth
 flutters up from the card, circling Tilly's head.)_
 **[TILLY]:** "It flew! Why does it only fly for you?"
-**[INNER VOICE]** _(a thought, in brackets and italics; 1 November; in "I", 28
-November)_: "(I don't know why. Anyone can wake a Spark with some life left in it. That one had none, and it woke for me anyway.)" / "(The magic in this valley has always leaned towards me. I learned to hide it a long time ago.)"
-[GAME] "Tilly will remember that." (What people think of you is kept in the menu,
-under Standing.)
+**Choice:** "It was only asleep, Tilly." → **[TILLY]:** "It was not asleep. I shook
+it." / "I don't know, Tilly." → **[TILLY]:** "You do know. You're just not saying."
+[GAME] Tilly will remember that.
+**[INNER VOICE]** _(a thought, in brackets and italics; in "I")_: "(Anyone can wake
+a Spark with some life left in it. That one had none, and it woke for me anyway.)"
+/ "(They always have. Bram taught me to laugh it off before anyone looked twice.)"
+[GAME] (What people think of you is kept in the menu, under Standing.)
+**[TILLY] (talked to again):** "It's gone grey again. It always goes grey again."
 
-**Q2 (17 December: it read as a yearly lighting):** [Speak to Nell] "Waiting for the lanterns, Nell?"
+**Q1 (17 December: it read as a yearly lighting):** [Speak to Nell] "Waiting for the lanterns, Nell?"
 **[NELL]:** "I'm waiting for Tam to come up from the mill. He thinks I don't know
-about the bank's letter. A man's pride is a heavy thing to carry on festival night."
+about the bank's letter." / "A man's pride is a heavy thing to carry on festival night."
 _(If Tam made him promise:)_ **[NELL]:** "He'll have made you promise something, I expect."
 **Choice:** "He made me promise not to tell you." → **[NELL]:** "Then you've kept it,
 love. I knew before he did." [GAME] Nell will remember that. / "(Say nothing.)" →
 **[NELL]:** "Good. Then you keep it, love, and so shall I."
 ↳ **Sub-node:** "You were here the night Bram came, weren't you?" _(17 December, the critic's Prologue 16)_
-**[NELL]:** "I was. He walked in off the Shards with you tucked inside his coat. The sky was burning white, and he paid for the
-inn with gold that smelled of ash. I've never asked him where he found you."
+**[NELL]:** "I was. He walked in off the Shards with you tucked inside his coat." /
+"The sky was burning white, and he paid for the inn with gold that smelled of
+ash. I've never asked him where he found you."
 
 ↳ **Sub-node (new: Gary's friendly game):** "Bram says not to underestimate you."
 **[NELL] (new):** "My knees gave up dancing years ago. My hands never did." _(She
 pats the bench.)_ "Sit down, love. Let's see what that old fox has been teaching
 you in his cellar."
-**Choice (new):** "Deal me in." _(a friendly game)_ / "Later, Nell."
+**Choice (new):** "Deal me in." _(a friendly game: Nell starts on 75 Life to the
+player's 70, said on the DUEL! banner)_ / "Later, Nell."
 **[NELL] (new, if you win):** "Hm. Tam owes me a ribbon. I told him you would."
 **[NELL] (new, if you lose):** "There. Now you know what a long life's for."
 **[NELL] (new, later):** _(if you said later)_ "Bench is still here. So am I."
 
-**Option 3:** Step away from the well. _(Progress)_
+**Leave:** "Step away from the well." _(Progress)_
 
 ### Hob (background)
 
 _(Hob is leaning on the stall fence with a cider, three dirt-crusted Spark cards
-fanned in one big hand.)_
+fanned in one big hand. Still said in the game, afternoon and evening, 17 December.)_
 
 **[HOB]:** "Barley's in. Roof's patched. If the Age wants to end, it can end tonight."
 **[HOB]:** "Ploughed these three up with the cabbages. Can't think why."
+_(In the evening, until the player has played him:)_ **[HOB]:** "Corin won't play me
+any more. Says my Sparks smell of cabbage. They do." **Choice:** "Deal me in." _(a
+friendly game: Hob starts on 45 Life to the player's 70)_ / "Later, Hob."
+**[HOB] (if you win):** "Beaten by the innkeeper's boy and a moth. Don't tell
+Corin." _(without Tilly's moth in the deck: "Beaten by the innkeeper's boy. Don't
+tell Corin.")_ **(if you lose):** "There. Cabbage wins."
 
 [GAME] (Gary, 24 October) **Optional friendly duel · Tam:** Tam calls his River
 Hound, so the player gets to know the creature that later fights for his life.
@@ -1071,11 +1146,16 @@ flutter."
 it likes. So."
 _(She holds the card out, arms straight, not looking at it.)_
 **[TILLY]:** "You keep it. I'll come and visit it."
-[GAME] NEW SIGIL: Tilly's Lantern Moth. (A deck is twelve cards. Tilly's Lantern
-Moth takes the place of one of yours. Which?) Each button says what its card does.
 **Choice:** "I'll look after it." / "Are you sure, Tilly?"
 **[TILLY] (look after it):** "Every day. You promised. Everyone heard."
 **[TILLY] (are you sure):** "No. Take it quick before I'm sure."
+[GAME] NEW SIGIL: Tilly's Lantern Moth. (A deck is twelve cards. Tilly's Lantern
+Moth takes the place of one of yours. Which?) Each button says what its card does.
+_(17 December, the afternoon review: the deck's question after her answer, not
+between her words and it.)_
+**[TILLY] (talked to again):** "Every day. You promised." _(if he asked whether she
+was sure: "I'm still coming to visit it. Every day.": she hadn't had a promise
+from him to hold him to.)_
 
 ### Tam's bread (new)
 
@@ -1616,7 +1696,7 @@ again. There are provisions inside."
 
 **[OBJECTIVE]** Enter Bram's hidden shelter and inspect the provisions.
 
-_(The door opens on a cramped stone room. Shelves hold sealed water, bread wrapped
+_(The door opens on a cramped stone room. Shelves hold sealed water, ship's biscuit wrapped
 in waxed cloth, dried meat and a battered cooking pot. Old Ward marks have been cut
 into the walls. Bram shuts the door behind them and tests the latch. There is no
 fire, no lantern, and no window for an enemy to watch.)_
@@ -2500,7 +2580,7 @@ used here. Every line below is in the game; none is recorded yet.
 - **3. Overheard Ashford (the green, afternoon and evening).** Short exchanges
   heard in passing, in the box that doesn't stop the walk, each once, twenty
   seconds apart (Ashford.OVERHEARD): the children on the Lantern Duel and
-  Tilly's moth; "Did yours come?" / "Tuesday. Says midnight." / "Same hand as
+  Tilly's moth; "Did yours come?" / "Market day. Says midnight." / "Same hand as
   mine, then."; "Twenty years we've paid on that door." / "Not today, Ellen. Not
   today."; Maudie: "Corin! Mind that coat, it's not paid for!"; Hob: "Bell-rope's
   mended. It'll do for twelve."; "Two thousand years since anyone lit that, they
@@ -2522,14 +2602,15 @@ used here. Every line below is in the game; none is recorded yet.
   and a chair at the bottom for the one who owes none." _(beat)_ "Bad luck, she
   said. Never said for who." At Bram's stool after it: "Ned's reel has a last
   verse." → **[BRAM]:** "I know it." _(beat)_ "Don't ask him to sing it."
-- **7. Mr Hendry (the afternoon, a kitchen chair outside a cottage south-east of
-  the green).** **[MR HENDRY]:** "Twenty-one. I make it twenty-one roofs. Is that
+- **7. Mr Hendry (the afternoon, a kitchen chair outside the rose cottage just south-east of the inn, on the way to the green; the same cottage the return to Ashford gives him).** **[MR HENDRY]:** "Twenty-one. I make it twenty-one roofs. Is that
   right?" / "Twenty-two. You've missed the inn." → "The inn's paid. I'm not to
   count it." _(beat)_ "Lucky inn." / "Twenty-one's right." → "Thank you. Nobody
-  else would say." Then: "I'm to count by daylight and be over the pass by
-  dark." _(beat)_ "They told me Ashford would be quiet." At sundown, as the
-  third lantern's lit, passing: "Happy Lantern Night." _(beat)_ "I mean it." He's
-  gone by dark, so he isn't the answer to how Ironvault knew.
+  else would say." Then: "Hendry, clerk to the House. I'm to count by daylight and
+  be over the pass by dark." _(beat)_ "They told me Ashford would be quiet." At
+  sundown, once the lanterns are hauled up to the top hook and the player has the
+  green, passing with his chair: "Happy Lantern Night." _(beat)_ "I mean it." He's
+  gone by dark, so he isn't the answer to how Ironvault knew. _(Whether he's
+  still seen after dark is the evening review's 3, Gary's to answer.)_
 - **8. Nell, after Corin's wall:** sat out on her bench, Tam stood by her.
   **[NELL]:** "Stay near Bram tonight. I don't know why I'm saying it. Old women
   get notions." (Again: "Go on, love. Mind what I said.")
@@ -2570,8 +2651,61 @@ used here. Every line below is in the game; none is recorded yet.
   a way out. I hoped it would never be needed."
 - 31: the hero's hand goes to his coat, the white card's light through the
   cloth; **[BRAM]:** "Not that one. These walls will hide a practice hand.
-  They'll not hide that." / "Ordinary cards tonight."
+  They'll not hide that." / "Ordinary cards." _(was "Ordinary cards tonight.":
+  the build check's 13, the same evening)_
 - 32: the Ledger waits for Nell's memory to be heard; two lines that were never
   true in v7 are gone.
 - 34: the return to Ashford's draft, Bram at Tam's stone: "I said what he was,
   the night we ran. It's still true, and it's still not enough."
+
+
+## Changes, 17 December 2026 evening (Gary's "yes to all 5 points - 1 yes 2 yes")
+
+The critic's check of the build (6, 8 to 16) and the afternoon review's last
+twenty. Gary's "1 yes": "Add all" covered the afternoon review too. "2 yes":
+Maudie doesn't know why Corin is going, as built.
+
+- **The morning and afternoon above are the game's now** (the afternoon review's
+  17): the attic's hub (the mark's two thoughts, "Do up my collar over the mark.",
+  "Look round the attic."), the taproom's ("The mark woke me. It was burning.",
+  "Was it.", "Keep your collar up."; the inn's roof moved to the evening), the
+  Lantern Pole ("Look who's finally down!", Corin's apprenticeship choice, "With
+  what? Bram's never let me have a deck.", the Great Lantern named in the
+  challenge), the mill (Tam's wheel, his planted line), the green (Tilly's first
+  line said, "Waiting for the lanterns, Nell?") and Hob, whose two lines the game
+  still has.
+- **Mr Hendry names himself** (the build check's 6): "Hendry, clerk to the House.
+  I'm to count by daylight and be over the pass by dark."
+- **That Day's two questions** can both be asked (8); the basket comes after.
+- **Bram's second riddle** names the Ward on its banner (10): "...A Ward waits
+  face down on their side, for the first Totem you call."
+- **Ned's verse** on two lines, as verse (11):
+  "Seven at the table when the old sky's done, / and a chair at the bottom for the
+  one who owes none."
+- **Maudie, after Corin's wall** (12), at her stall: "Found you, did he? Good. I've
+  told him: go, and don't you dare look back."
+- **Tilly**, if he asked whether she was sure, says next time "I'm still coming to
+  visit it. Every day." (she had no promise to hold him to); her deck question
+  comes after her answer.
+- **The duels' words** (the afternoon review's 1 to 8, 10, 11, 16, 19): Corin's
+  Showboat, "A short game, for the green: ten Life each."; Lantern rules, "Forty
+  Life each: the proper game."; a learned skill asked in one box; Second Wind "half
+  or less"; the Favour for the Unsworn "(The ring round my seal has filled. No god
+  did that. Unbound Will again: three cards and an Essence.) (Tap the Gift.)";
+  Burned, "Your Hearth Salamander's Burned: it loses twenty as each of your next
+  two turns starts." (no "Dawn", so Dawn's own memory waits for a card that needs
+  the word). The banners say who starts with more: "Bram starts with a card more
+  than you. ...", "Wren starts with two cards more than you, and once a duel she
+  takes one of yours and plays it as her own.", "Fen deals himself two cards more
+  than you. ...", "Pip starts with two cards more than you: he's been saving
+  them. ..."; the friendly games' DUEL! banner, "Tam starts on 100 Life to your
+  70." / "Nell starts on 75 to your 70." / "Hob starts on 45 to your 70."
+- **Subtitles** (14): a voiced line whose take is shorter than its reading time
+  stays up the rest of it (at least a second) without holding the scene; the next
+  line waits for it.
+- **The evening's objective**: "Enjoy the festival. Before midnight, find Bram on
+  his stool by the Great Lantern."
+- **Overheard Ashford** (9): "Market day. Says midnight." (was "Tuesday.": no
+  weekdays in Veyl). Mr Hendry's "that door" exchange is heard at his chair (13).
+- **The stall's small loaves** and the stalls' rolls (the afternoon review).
+

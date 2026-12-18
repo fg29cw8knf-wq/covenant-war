@@ -21,7 +21,7 @@ const SKILLS := {
 	# called Loyal on the same hound's card that does something else. Named
 	# from Tam's own "She doesn't let go.")
 	"loyal_hound": {"name": "Won't Let Go", "from": "Tam",
-		"text": "The first time one of your Totems would be knocked out, it holds on with 10 HP."},
+		"text": "The first time one of your Totems would be knocked out, it holds on with ten Health."},   # (the afternoon review's 2: "Health", as the lesson says it)
 	"old_wards": {"name": "Old Wards", "from": "Nell",
 		"text": "Your first Ward costs no Essence."},
 	"showman": {"name": "Showman", "from": "Corin",

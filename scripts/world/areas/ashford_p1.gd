@@ -45,6 +45,8 @@ const LOW_HOOK := Vector3(2.3, 1.45, 0.42)
 const HOOK_STAND := Vector3(2.5, 0.0, 1.12)
 ## The stake the hoist's hauling end is made fast to, clear of the Lantern's stone foot.
 const STAKE := Vector3(2.7, 0.0, 0.42)
+## The cleat the hauling end is made fast to, from the stake's foot.
+const CLEAT := Vector3(-0.09, 1.12, 0.0)
 ## How close (m) the player has to be to use something they walk up to.
 const REACH := 1.5
 
@@ -408,7 +410,12 @@ static func _dress_hoist(v: AshfordVillage, g: Node3D) -> void:
 	hoist.add_child(pulley)
 	# the stake the hauling end is made fast to
 	v.box(hoist, Vector3(0.09, 1.2, 0.09), STAKE + Vector3(0, 0.6, 0), v.mats.beam_v)
-	v.box(hoist, Vector3(0.05, 0.05, 0.22), STAKE + Vector3(0, 1.05, 0), v.mats.metal)
+	# (17 December, the evening review's G5: a horn cleat for the hauling end,
+	# on the stake's west face, the side the rope comes from, clear above the
+	# names board; it was a plain dark block through the board's top edge,
+	# and in the names shot read as a placeholder)
+	v.box(hoist, Vector3(0.04, 0.03, 0.03), STAKE + CLEAT + Vector3(0.025, 0, 0), v.mats.metal)
+	v.box(hoist, Vector3(0.03, 0.026, 0.17), STAKE + CLEAT, v.mats.metal)
 	# the line and the hauling end, and the hook on the line (moved by _hang)
 	var rope := StandardMaterial3D.new()
 	rope.albedo_color = Color(0.62, 0.53, 0.38)
@@ -417,7 +424,7 @@ static func _dress_hoist(v: AshfordVillage, g: Node3D) -> void:
 	line.name = "Line"
 	var fall := v.box(hoist, Vector3(0.018, 1.0, 0.018), Vector3.ZERO, rope)
 	fall.name = "Fall"
-	_rope(fall, PULLEY + Vector3(0.05, -0.05, 0), STAKE + Vector3(0, 1.1, 0))
+	_rope(fall, PULLEY + Vector3(0.05, -0.05, 0), STAKE + CLEAT)
 	var hook := Node3D.new()
 	hook.name = "Hook"
 	hoist.add_child(hook)
@@ -556,7 +563,7 @@ static func _set_hook(v: AshfordVillage, at: Vector3) -> void:
 
 ## A point on the hauling end, `k` of the way down from the pulley.
 static func fall_at(k: float) -> Vector3:
-	return (PULLEY + Vector3(0.05, -0.05, 0)).lerp(STAKE + Vector3(0, 1.1, 0), k)
+	return (PULLEY + Vector3(0.05, -0.05, 0)).lerp(STAKE + CLEAT, k)
 
 
 ## The dancers by the fiddler, the children round Corin with their paper
@@ -2687,7 +2694,7 @@ static func _dream(w: World, ov: CineOverlay) -> void:
 		w.get_tree().create_timer(start, false).timeout.connect(func() -> void:
 			if is_instance_valid(ov):
 				ov.dream_whiten(DREAM_WHITE, DREAM_HOLD))
-	await ov.say(w._speaker(String(line.who)), w._fmt(String(line.say)), secs, secs > 0.0)
+	await ov.say(w._speaker(String(line.who)), w._fmt(String(line.say)), secs, secs > 0.0, true, -1, CineOverlay.read_secs(String(line.say)) if secs > 0.0 else 0.0)
 	if secs > 0.0:
 		VoiceLines.stop(w)
 	await ov.dream_whiten(DREAM_WHITE if secs <= 0.0 else 1.4, DREAM_HOLD)
@@ -5065,6 +5072,11 @@ static func light_three(w: World) -> void:
 	var bram_at := spot + to_c.cross(Vector3.UP).normalized() * 1.3 - to_c * 0.3
 	bram_at.y = v.height(bram_at.x, bram_at.z)
 	put(w, "bram", bram_at, stand)
+	# (17 December, the afternoon review's 4: Corin at the edge of the light
+	# by the carts, watching; he goes off towards the mill as the third
+	# catches, so Bram's "Watched you light all three and went off without a
+	# word" tells the player what he half-saw)
+	_corin_watches(w, base)
 	Cine.shot(w, _hook_cam(w), base + LOW_HOOK + Vector3(0, 0.6, 0), 42.0)
 	await Cine.fade(w, 0.0, 0.6)
 	await w.run_steps(LIGHT_THEM, null)
@@ -5116,6 +5128,8 @@ static func light_three(w: World) -> void:
 		if fig != null:
 			fig.let_go(0.25)
 		to.queue_free()
+		if k == 2:
+			await _corin_goes(w, base)
 		if k < 2:
 			var dn := w.create_tween()
 			dn.tween_method(func(u: float) -> void: _set_hook(v, _hook_at(u)), (2 - k) * notch, (1 - k) * notch, 0.5).set_trans(Tween.TRANS_SINE)
@@ -5125,13 +5139,63 @@ static func light_three(w: World) -> void:
 	elif is_instance_valid(taper):
 		taper.queue_free()
 	Game.set_flag("p1_lit")
+	Cine.shot(w, hc, base + LOW_HOOK + Vector3(0, 0.6, 0), 42.0)
 	Cine.drift(w, hc, far, base + LOW_HOOK + Vector3(0, 0.6, 0), base + TOP_HOOK, HAUL_SECS, 42.0)
 	await _haul(w, 0.0, 1.0, HAUL_SECS)
 	await Cine.wait(w, 0.8)
+	# Corin back on the race wall, where he's sat when the player gets there
+	_corin_back(w)
 	# (17 December, the critic's Prologue 7 and the build check's 4: Mr Hendry,
 	# over the pass by dark, passing on the ring road with his chair once the
 	# player has the green again, in the passing box; the camera stays)
 	AshfordDay.hendry_goes(w)
+
+
+## Corin through the lighting (the afternoon review's 4): at the edge of the
+## light by the carts, his face to the pole; as the third lantern catches,
+## a short shot of him turning away towards the lane to the mill; after it,
+## back on the race wall (AshfordDay._sit_corin), where the evening has him.
+const CORIN_WATCHES := Vector3(-6.4, 0, -6.6)
+const CORIN_GOES := Vector3(-3.6, 0, -8.6)
+
+
+static func _corin_watches(w: World, base: Vector3) -> void:
+	var cf = Cine.fig(w, "corin")
+	if Cine.body(w, "corin") == null:
+		return
+	var v := village(w)
+	if cf is Figure3D:
+		(cf as Figure3D).stand(0.0)
+		(cf as Figure3D).release(0.0)
+	var at := CORIN_WATCHES
+	at.y = v.height(at.x, at.z)
+	put(w, "corin", at, base)
+	Cine.body(w, "corin").set_meta("life_busy", true)
+
+
+static func _corin_goes(w: World, base: Vector3) -> void:
+	var cb := Cine.body(w, "corin")
+	if cb == null:
+		return
+	var v := village(w)
+	var at: Vector3 = cb.global_position
+	var to := CORIN_GOES
+	to.y = v.height(to.x, to.z)
+	# the green from behind the lit lanterns, Corin small at its edge
+	var from := base + Vector3(-1.6, 2.1, 1.6)
+	Cine.shot(w, from, at + Vector3(0, 1.2, 0), 30.0)
+	await Cine.wait(w, 0.7)
+	Cine.path(w, "corin", [to], 1.2)
+	await Cine.wait(w, 1.3)
+
+
+static func _corin_back(w: World) -> void:
+	var cb := Cine.body(w, "corin")
+	if cb == null:
+		return
+	cb.remove_meta("life_busy")
+	Cine.place(w, "corin", MillSet.spot(MillSet.CORIN), MillSet.spot(MillSet.CORIN) + Vector3.LEFT)
+	AshfordDay._sit_corin(w)
 
 
 ## The player hangs the lantern on the hook and hauls it up to the top hook.

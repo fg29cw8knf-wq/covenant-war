@@ -14,7 +14,8 @@ extends RefCounted
 ##   const Duels := preload("res://scripts/world/solhaven/duels.gd")
 
 const HOLD_THE_GATE := ["Hold the Gate", "While Hale's Guardian stands, he never attacks your Life; he's there to hold, not to win. Break his Guardian and you're through."]
-const LIGHT_FINGERS := ["Light Fingers", "Once per duel, Wren takes a card from your hand and plays it as her own."]
+# (17 December, the afternoon review's 16a: her two cards more, godless_hand, on the banner)
+const LIGHT_FINGERS := ["Light Fingers", "Wren starts with two cards more than you, and once a duel she takes one of yours and plays it as her own."]
 ## (4 December, Gary's "put 17 in") her Life and the player's by the player's
 ## starting deck [the player's, hers], so each deck has her band's chance
 ## (tests/tail_sim, 200 games a deck)

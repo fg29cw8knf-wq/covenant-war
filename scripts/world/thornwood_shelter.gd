@@ -41,7 +41,7 @@ static func _area(w: World):
 
 # ================================================================ the room ===
 
-## The shelter: a cramped stone room, shelves of sealed water, bread in waxed
+## The shelter: a cramped stone room, shelves of sealed water, biscuit in waxed
 ## cloth, dried meat and a battered cooking pot; old Ward marks cut into the
 ## walls; a small table, two stools, a folded blanket. No fire, no lantern,
 ## no window.
@@ -524,7 +524,7 @@ static func night(w: World) -> void:
 	await Cine.wait(w, 0.5)
 	await Cine.say(w, "bram", "Not that one. These walls will hide a practice hand. They'll not hide that.")
 	_hand_from_coat(w, coat)
-	await Cine.say(w, "bram", "Ordinary cards tonight.")
+	await Cine.say(w, "bram", "Ordinary cards.")   # (the build check's 12: "Tonight you learn to wait." follows)
 	w.hud.set_objective("Begin Bram's sheltered practice duel.")
 	await Cine.say(w, "bram", "Corin taught you to swing. Tonight you learn to wait. Essence you keep back on your turn is still there on theirs, to answer with.")
 	w.hud.set_objective("")

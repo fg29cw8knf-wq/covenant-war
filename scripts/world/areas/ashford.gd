@@ -17,6 +17,26 @@ extends RefCounted
 const NAME := "Ashford"
 const SUBTITLE := "The Last Night of the Age"
 
+
+## (17 December: the place name by daylight, as the attic's caption has said
+## since 28 November, Gary's "9 fix all that": "the last night" over a
+## morning read wrong. A game saved on the green in the afternoon, and the
+## playtest's stills, came back to "The Last Night of the Age" in sunshine.)
+## Built behind a duel's black (World._duel): the mill down the lane, before
+## the afternoon needs it (17 December, the evening review's G3: built as the
+## player turned down the lane, it stopped the picture for 0.15 s, under
+## Maudie at her door in the play-through).
+static func behind_duel(w: World) -> void:
+	var v = w.get_meta("village") if w.has_meta("village") else null
+	if v is AshfordVillage and Game.flag("ash_started") and not Game.flag("ash_lantern_duel"):
+		MillSet.build(v)
+
+
+static func subtitle() -> String:
+	if Game.flag("ash_evening") or Game.flag("p1_lit"):
+		return SUBTITLE
+	return "The Last Day of the Age"
+
 const BOUNDS := Rect2(-24.0, -24.0, 48.0, 44.0)
 const CAMERA_X_LIMIT := 13.0
 ## Where the camera may follow the player past CAMERA_X_LIMIT (in x/z), and
@@ -238,8 +258,10 @@ const CORIN_BARK_ON := {
 ## festival game is forty Life each, three places as ever (the rematch, and
 ## the strongroom in Corin's return). The first Lantern Duel is the lesson's
 ## short game, ten each, and no longer calls that Lantern rules.)
-const SHOWBOAT := ["Showboat", "A first duel's short game: ten Life each. Corin plays to the crowd: whenever one of his Totems is able to attack, it must."]
-const REMATCH_RULE := ["Lantern rules", "Lantern rules: forty Life each. Corin plays to the crowd: whenever one of his Totems is able to attack, it must."]
+## (17 December, the afternoon review's 1: in the village's terms, and the
+## rematch's heading not said twice)
+const SHOWBOAT := ["Showboat", "A short game, for the green: ten Life each. Corin plays to the crowd: whenever one of his Totems is able to attack, it must."]
+const REMATCH_RULE := ["Lantern rules", "Forty Life each: the proper game. Corin plays to the crowd: whenever one of his Totems is able to attack, it must."]
 
 
 ## His remarks in the rematch: the morning's, but for the water, which he
@@ -601,7 +623,8 @@ static func _tam_game() -> Array:
 			"win": [{"set": "beat_tam"}, {"who": "tam", "say": "Ha! Bram's been teaching you more than sums down there."},
 				{"if": "told_loyal_hound", "then": [], "else": [
 					{"set": "told_loyal_hound"},
-					{"say": "[i](You've learned Tam's duel skill, Won't Let Go: the first time one of your Totems would be knocked out, it holds on.)[/i]"},
+					# (17 December, the afternoon review's 2: one box, the buttons
+					# say what each does; _skill_ask says it)
 					{"scene": "skill_ask:loyal_hound"},
 				]},
 				{"if": "told_chain", "then": [], "else": [{"if": "learned:chain", "then": [
@@ -745,7 +768,6 @@ static func _nell_game() -> Array:
 			"win": [{"set": "beat_nell"}, {"who": "nell", "say": "Hm. Tam owes me a ribbon. I told him you would."},
 				{"if": "told_old_wards", "then": [], "else": [
 					{"set": "told_old_wards"},
-					{"say": "[i](You've learned Nell's duel skill, Old Wards: your first Ward costs no Essence.)[/i]"},
 					{"scene": "skill_ask:old_wards"},
 				]},
 				{"if": "told_ground", "then": [], "else": [{"if": "learned:ground", "then": [
@@ -764,7 +786,13 @@ static func _tilly() -> Array:
 	return [
 		{"if": "ash_evening", "then": [
 			{"if": "tilly_thanks", "then": [
-				{"who": "tilly", "say": "Every day. You promised."},
+				# (the afternoon review's 3: he promised nothing if he asked "Are you
+				# sure, Tilly?")
+				{"if": "tilly_unsure", "then": [
+					{"who": "tilly", "say": "I'm still coming to visit it. Every day."},
+				], "else": [
+					{"who": "tilly", "say": "Every day. You promised."},
+				]},
 			], "else": [
 				{"set": "tilly_thanks"},
 				# (2 November: Tilly's own music, Gary's tilly_moth when it's in)
@@ -780,8 +808,9 @@ static func _tilly() -> Array:
 				{"scene": "tilly_card"},
 				{"choice": ["I'll look after it.", "Are you sure, Tilly?"], "then": [
 					[{"who": "tilly", "say": "Every day. You promised. Everyone heard."}],
-					[{"who": "tilly", "say": "No. Take it quick before I'm sure."}],
+					[{"who": "tilly", "say": "No. Take it quick before I'm sure."}, {"set": "tilly_unsure"}],
 				]},
+				{"scene": "tilly_deck"},
 				{"theme": "back"},
 			]},
 		], "else": [
@@ -1052,7 +1081,7 @@ static func _after_the_duel() -> Array:
 			# (16 December, the critic's 29, and Gary's "showman today": the Deck
 			# page doesn't open until the shelter, so the choice is made here)
 			{"say": "[i](Every duellist has one skill. It works once a duel, by itself. You know two. Which will you duel with today? You can change it once the Deck page opens.)[/i]"},
-			{"choice": ["Second Wind: the first time your Life falls to half, each of your Totems heals 30.", "Showman, Corin's: your first attack in a duel deals 20 more."], "then": [[{"scene": "skill_second_wind"}], [{"scene": "skill_showman"}]]},
+			{"choice": ["Second Wind: the first time your Life falls to half or less, each of your Totems heals 30.", "Showman, Corin's: your first attack in a duel deals 20 more."], "then": [[{"scene": "skill_second_wind"}], [{"scene": "skill_showman"}]]},
 		]},
 		{"who": "bram", "say": "Now you've got a deck in your hands, you might find a few folk around the village willing to give you a friendly game."},
 		{"who": "bram", "say": "Tam's always up for a duel when the mill isn't keeping him busy. And don't underestimate old Nell. She's been playing cards since before I knew which end of a deck to hold."},
@@ -1429,6 +1458,7 @@ static func _rematch_spec(me: String, arena: String) -> Dictionary:
 	out["lesson_group"] = "Corin, by the carts"
 	out["gentle_deck"] = true
 	out["practice_line"] = "Lantern rules, for nothing: no experience is won or lost."
+	out.erase("start_line")   # (forty each: nobody starts with more)
 	return out
 
 
@@ -1478,11 +1508,14 @@ const OVERHEARD := [
 		["p1_kid_a", "A child", "Corin says it was the wind."]]},
 	{"id": "same_hand", "when": ["afternoon"], "lines": [
 		["p1_dance_a", "A villager", "Did yours come?"],
-		["p1_dance_c", "Another villager", "Tuesday. Says midnight."],
+		["p1_dance_c", "Another villager", "Market day. Says midnight."],   # (the build check's 9: no weekdays in Veyl)
 		["p1_dance_a", "A villager", "Same hand as mine, then."]]},
-	{"id": "this_door", "when": ["afternoon"], "lines": [
-		["p1_dance_b", "A villager", "Twenty years we've paid on that door."],
-		["p1_dance_d", "Another villager", "Not today, Ellen. Not today."]]},
+	# (17 December, the build check's 13: heard at the cottage Mr Hendry sits
+	# outside, through its open door, the one the return to Ashford gives him;
+	# "at": "hendry" is that doorstep, and nobody's figure says it)
+	{"id": "this_door", "when": ["afternoon"], "at": "hendry", "lines": [
+		["", "A woman, indoors", "Twenty years we've paid on that door."],
+		["", "A man, indoors", "Not today, Ellen. Not today."]]},
 	{"id": "maudie_coat", "when": ["afternoon", "corin_here"], "lines": [
 		["corin_mam", "Maudie", "Corin! Mind that coat, it's not paid for!"]]},
 	{"id": "bell_rope", "when": ["!morning"], "lines": [
@@ -1521,7 +1554,8 @@ const NED_VERSE_ASK := ["Does it have words?", "How does the last verse go?"]
 const NED_WORDS := {"who": "ned", "say": "It did. Nobody sings the last verse now. My gran wouldn't have it sung on a night like this."}
 const NED_VERSE := [
 	{"scene": "ned_stops"},
-	{"who": "ned", "say": "Seven at the table when the old sky's done, and a chair at the bottom for the one who owes none."},
+	# (the build check's 11: on two lines, as verse)
+	{"who": "ned", "say": "Seven at the table when the old sky's done,\nand a chair at the bottom for the one who owes none."},
 	{"scene": "pause"},
 	{"who": "ned", "say": "Bad luck, she said. Never said for who."},
 	{"set": "ned_verse"},
@@ -1535,8 +1569,8 @@ const BRAM_VERSE := [
 	{"who": "bram", "say": "Don't ask him to sing it."},
 ]
 
-## 7. Mr Hendry, the House's clerk, counting roofs by the chapel in the
-## afternoon, and over the pass by dark (AshfordDay._hendry, _hendry_goes).
+## 7. Mr Hendry, the House's clerk, counting roofs outside the rose cottage just south-east of the inn, on the way to the green,
+## in the afternoon, and over the pass by dark (AshfordDay._hendry, hendry_goes).
 const HENDRY := [
 	{"who": "hendry", "say": "Twenty-one. I make it twenty-one roofs. Is that right?"},
 	{"choice": ["Twenty-two. You've missed the inn.", "Twenty-one's right."], "then": [
@@ -1550,7 +1584,8 @@ const HENDRY := [
 			{"who": "hendry", "say": "Thank you. Nobody else would say."},
 		],
 	]},
-	{"who": "hendry", "say": "I'm to count by daylight and be over the pass by dark."},
+	# (17 December, the build check's 6: his name and his master)
+	{"who": "hendry", "say": "Hendry, clerk to the House. I'm to count by daylight and be over the pass by dark."},
 	{"scene": "pause"},
 	{"who": "hendry", "say": "They told me Ashford would be quiet."},
 	{"standing": {"hendry": 1}, "why": "You helped Mr Hendry count Ashford's roofs."},
@@ -1578,7 +1613,7 @@ const RIDDLE2_WON := [
 ## she's the bait, and the Emberwisp beside the Salamander wins it.
 const BRAM_RIDDLE2 := {
 	"id": "she_pays_her_way_ashford", "title": "She Pays Her Way",
-	"riddle": "Forty Life to take, your Salamander in an open lane, and one Essence. Something waits face down on their side.",
+	"riddle": "Forty Life to take, your Salamander in an open lane, and one Essence. A Ward waits face down on their side, for the first Totem you call.",   # (the build check's 10)
 	"hint": "Call the Lantern Moth first. She gives back what she cost, and the Ward goes off on her. Then the Emberwisp, beside your Salamander.",
 	"lesson": "A Channel Totem gives back the Essence it cost, the turn it's called: the cheapest bait there is for a Ward.",
 	"life": [100, 40], "essence": 1, "synergy": ["side"],
@@ -1590,6 +1625,10 @@ const BRAM_RIDDLE2 := {
 ## doesn't know why he's going, which keeps Corin's "She thinks I want to
 ## go." true; the afternoon review's question 1 still Gary's to answer).
 const MAUDIE_DOOR := {"who": "maudie", "say": "Off to the city, my Corin. Warm rooms and a desk. I'll not stand in his way."}
+## Maudie at the stall after Corin's wall, if spoken to (the afternoon
+## review's 6; Gary: she doesn't know why he's going): brisk and proud, not
+## sad. She believes it.
+const MAUDIE_AFTER_WALL := {"who": "maudie", "say": "Found you, did he? Good. I've told him: go, and don't you dare look back."}
 
 
 ## The words of the things left about the green (17 December; AshfordDay
@@ -1660,6 +1699,16 @@ static func _barks_for(id: String, barks: Dictionary) -> Dictionary:
 	return barks
 
 
+## "Tam starts on 100 Life to your 70." (the first time, "Life"; after, the
+## number's enough: Nell's and Hob's games come after Tam's)
+static func _life_line(f: Dictionary) -> String:
+	var theirs := int(f.get("life", FRIENDLY_LIFE))
+	var nm := String(f.name).get_slice(" ", 0)
+	if String(f.name) == "Tam":
+		return "%s starts on %d Life to your %d." % [nm, theirs, FRIENDLY_LIFE]
+	return "%s starts on %d to your %d." % [nm, theirs, FRIENDLY_LIFE]
+
+
 ## A friendly game with Tam or Nell: the player's own deck (its Totems dealt
 ## first, so there's one in the opening hand), theirs in its written order.
 static func _friendly_spec(id: String, me: String, arena: String) -> Dictionary:
@@ -1727,6 +1776,10 @@ static func _friendly_spec(id: String, me: String, arena: String) -> Dictionary:
 		"rewards": {"opponent": "village"},
 		"practice": true,
 		"practice_line": "A friendly game: no experience is won or lost.",
+		# (17 December, the afternoon review's 16b: and whose Life is more,
+		# on its own line of the DUEL! banner, as the rivals' extra cards are
+		# said on theirs)
+		"start_line": _life_line(f),
 		# (1 November, Gary: "Nell seems unbeatable as getting hurt 30 each
 		# turn": Nell's game is played gently, DuelGame.friendly: no Life
 		# lost to an empty deck, no Guard two turns running)
@@ -1783,6 +1836,8 @@ static func scene(name: String, w: World) -> void:
 			await _tilly_hands_over(w)
 		"tilly_card":
 			await _tilly_card(w)
+		"tilly_deck":
+			await _tilly_deck(w)
 		"p1_home":
 			# the camera back behind the player after a talk that staged its own
 			# shots (not at the mill: that visit hands the camera back itself;
@@ -3343,9 +3398,15 @@ static func _tilly_card(w: World) -> void:
 				var away := w.create_tween()
 				away.tween_property(glow, "scale", Vector3.ONE * 0.01, 0.3)
 				away.tween_callback(glow.queue_free)
-	# (16 December, the critic's deck table: it goes into the deck, so it can
-	# be played before midnight: against Hob. 17 December, yesterday
-	# evening's 6: in whichever card's place he chooses, as the Salamander's)
+	Game.set_flag("has_lantern_moth")
+
+
+## (16 December, the critic's deck table: it goes into the deck, so it can
+## be played before midnight: against Hob. 17 December, yesterday evening's
+## 6: in whichever card's place he chooses, as the Salamander's. The
+## afternoon review's 3: asked once he's answered her and she's answered
+## him, not in the middle of her gift.)
+static func _tilly_deck(w: World) -> void:
 	var moth_out := "essence_flask"
 	if not (Game.v2.get("deck", []) as Array).has("lantern_moth"):
 		moth_out = await ask_swap(w, "lantern_moth", "Tilly's Lantern Moth")
@@ -3357,14 +3418,18 @@ static func _tilly_card(w: World) -> void:
 ## (17 December, yesterday evening's 6: a skill learned after the first is
 ## asked about as the first was, each button saying what it does: keep the
 ## one he has, or take the new.)
+## (The afternoon review's 2: the learning and the question are one box,
+## "(You've learned Tam's skill, Won't Let Go. Which will you duel with?)".)
 static func _skill_ask(w: World, new_id: String) -> void:
 	var cur := DuelSkills.chosen()
-	if cur == new_id:
-		return
 	var who := String(DuelSkills.SKILLS.get(new_id, {}).get("from", ""))
+	var learned := "You've learned %s skill, %s." % [("%s's" % who) if who != "" else "a", DuelSkills.skill_name(new_id)]
+	if cur == new_id:
+		await w.hud.dialogue.say("", null, "[i](%s)[/i]" % learned)
+		return
 	var opts := ["%s: %s" % [DuelSkills.skill_name(cur), _lower_first(DuelSkills.text(cur))],
 		"%s%s: %s" % [DuelSkills.skill_name(new_id), (", %s's" % who) if who != "" else "", _lower_first(DuelSkills.text(new_id))]]
-	await w.hud.dialogue.say("", null, "[i](Which will you duel with?)[/i]")
+	await w.hud.dialogue.say("", null, "[i](%s Which will you duel with?)[/i]" % learned)
 	var i := await w.hud.dialogue.choose(opts)
 	if i == 1:
 		DuelSkills.choose(new_id)
@@ -3828,6 +3893,11 @@ static func _midnight_lanterns_on(w: World, v: AshfordVillage, top: Vector3, fil
 			(f as Figure3D).pose("look_up", 0.5, 0.9)
 	# from under the Lantern, their faces turned up to the sky
 	Cine.shot(w, Vector3(-0.5, 0.95, 1.7), Vector3(-0.6, 1.75, 4.6), 44.0)
+	# (the ways everyone will run for their doors, worked out here at the
+	# cut, where nobody moves again until they run: worked out as they set
+	# off, they stopped the game under "Inside! Everyone inside!", the
+	# afternoon review's 13)
+	_plan_the_run(w)
 	await Cine.wait(w, 1.8)
 	# the lanterns hang dead still in the sky; no wind moves them. Then a
 	# hairline of light runs across the stars (1 November, Gary: Corin
@@ -3969,13 +4039,25 @@ const RUN_DOORS := {"v1": Vector3(-14, 0, 14), "v2": Vector3(4, 0, 18), "v3": Ve
 const RUN_END := Vector3(-8.2, 0, 6.8)
 
 
+static func _plan_the_run(w: World) -> void:
+	# (one a frame over the still shot: all fourteen at the cut held it a
+	# quarter of a second on the bot's machine)
+	for who in RUN_DOORS:
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		Cine.plan(w, String(who), _run_way(String(who)))
+		await w.get_tree().process_frame
+
+
+static func _run_way(who: String) -> Array:
+	return RUN_DOORS[who] if RUN_DOORS[who] is Array else [RUN_DOORS[who]]
+
+
 static func _the_run(w: World) -> void:
 	var v := village(w)
 	# everyone scatters for their doors
-	var doors := RUN_DOORS
-	for who in doors:
-		var way: Array = doors[who] if doors[who] is Array else [doors[who]]
-		Cine.path(w, String(who), way, 3.0 + randf() * 1.2, "run")
+	for who in RUN_DOORS:
+		Cine.path(w, String(who), _run_way(String(who)), 3.0 + randf() * 1.2, "run")
 	# Corin grabs Tilly and runs her up the lane towards the mill, past the cart
 	var cc := v.cart_centre()
 	var fd := v.cart_fall_dir()

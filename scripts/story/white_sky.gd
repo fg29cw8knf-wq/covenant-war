@@ -1037,7 +1037,7 @@ func _say_passing(line: Dictionary, brisk := false) -> float:
 	_mouth(who, secs, text)
 	_passing_no += 1
 	var mine := _passing_no
-	await _ov.say_over(nm, text, secs if secs > 0.0 else read, secs > 0.0)
+	await _ov.say_over(nm, text, secs if secs > 0.0 else read, secs > 0.0, maxf(1.0, read) if secs > 0.0 else 0.0)
 	# (8 December, evening: unless a line begun since has the mouth: "Get back
 	# from him." begins in the breath "Not yet. Not yet." is still up for)
 	if _passing_no == mine:
@@ -6708,7 +6708,7 @@ func _hunter_claims() -> void:
 		var text := CLAIM_SAY
 		var secs := VoiceLines.play(host, CLAIM_WHO, text)
 		claim_voice = secs
-		await _ov.say("", text, secs if secs > 0.0 else CLAIM_MIN, true, true, 1 if secs > 0.0 else 0)
+		await _ov.say("", text, secs if secs > 0.0 else CLAIM_MIN, true, true, 1 if secs > 0.0 else 0, CineOverlay.read_secs(text) if secs > 0.0 else 0.0, Callable(), true)
 		if secs > 0.0:
 			VoiceLines.stop(host)
 			if not _skipping:
@@ -7611,7 +7611,7 @@ func _move_line(gate: String) -> void:
 			if secs <= 0.0:
 				hold = SHOUT_SECS
 		_mouth(who, secs, text)
-		await _ov.say(nm, text, hold, true, true, 1 if secs > 0.0 else 0)
+		await _ov.say(nm, text, hold, true, true, 1 if secs > 0.0 else 0, CineOverlay.read_secs(text, true) if secs > 0.0 else 0.0, Callable(), true)
 		_mouth(who, 0.0, "")
 		if secs > 0.0:
 			VoiceLines.stop(host)
@@ -16272,7 +16272,7 @@ func _say(line: Dictionary, always := false) -> void:
 	# to respond to movement": said while the walk is his, a line doesn't take
 	# the screen from it, CineOverlay.say's `catch`; his first tap or drag to
 	# walk was being spent on Morrowen's line)
-	await _ov.say(nm, text, secs, secs > 0.0, not _roam)
+	await _ov.say(nm, text, secs, secs > 0.0, not _roam, -1, CineOverlay.read_secs(text) if secs > 0.0 else 0.0, Callable(), true)
 	_mouth(who, 0.0, "")
 	if secs > 0.0:
 		VoiceLines.stop(host)
