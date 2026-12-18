@@ -887,6 +887,15 @@ static func that_day(w: World) -> void:
 	var lamp := r.get("lamp") as Node3D
 	if lamp != null:
 		lamp.visible = true
+	# (Bram in his old coat, made now behind the black and kept hidden on him
+	# till the apron comes off: made as it went on, the model's loading
+	# stopped the picture for 1.7 s on the bot's machine)
+	if Figure3D.has_model("bram_coat") and not Figure3D.bram_in_coat():
+		var cd := Figure3D.new().setup("bram_coat")
+		cd.set_meta("is_bram", true)
+		cd.visible = false
+		Cine.body(w, "bram").add_child(cd)
+		r["coat_doll"] = cd
 	await Cine.caption(w, "That day")
 	Cine.shot(w, r.stairs + Vector3(-1.6, 1.6, 1.0), wall + Vector3(0, 0.8, 0.3), 44.0)
 	Cine.fade(w, 0.0, 1.0)
@@ -1036,6 +1045,8 @@ static func that_day(w: World) -> void:
 	if whittle != null and whittle.is_valid():
 		whittle.kill()
 	await _basket(w, v, sat, bf, wall)
+	await _apron_off(w, r)
+	bf = Cine.fig(w, "bram")
 	await Cine.fade(w, 1.0, 1.0)
 	if whittle != null and whittle.is_valid():
 		whittle.kill()
@@ -1173,7 +1184,113 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 	r["cask"] = cask
 	r["mouth"] = mouth
 	r["mouth_at"] = root.to_global(Vector3(tx + 0.3, 0, 1.6))
+	_coat_pegs(v, root, r)
 	return r
+
+
+## Two pegs in the south wall by the cask: Bram's old coat on the far one
+## (the coat he came down off the Shards in, the crowns memory's), the near
+## one empty until That Day's end, when his apron goes on it (_apron_off).
+const PEG_APRON := Vector3(-2.2, 1.62, 2.72)
+const PEG_COAT := Vector3(-1.82, 1.62, 2.72)
+const APRON_STAND := Vector3(-2.05, 0, 2.28)
+## (the build check's G4: from (-0.7, 1.55, 0.9), 1.9 m off, it opened on
+## the two of them cut at the neck by the barrel: further back and higher)
+const APRON_CAM := Vector3(-0.45, 1.85, 0.25)
+const APRON_CAM_LOOK := Vector3(-2.0, 1.45, 2.55)
+const APRON_CLOSE := Vector3(0.62, -0.12, -1.55)   # (at 0.8 m the apron filled the picture, flat: the stills)
+const APRON_OUT_BRAM := Vector3(0.5, 0, -1.6)
+const APRON_OUT_PLAYER := Vector3(0.95, 0, -1.95)
+
+static func _coat_pegs(v: AshfordVillage, root: Node3D, r: Dictionary) -> void:
+	var peg_mat := v.shader_mat("wood", {"wood_a": Color(0.16, 0.11, 0.07), "wood_b": Color(0.08, 0.055, 0.035)})
+	for p in [PEG_APRON, PEG_COAT]:
+		v.box(root, Vector3(0.035, 0.035, 0.1), p + Vector3(0, 0, -0.03), peg_mat)
+	# the apron: worn brown leather, its neck strap over the peg. (The stills:
+	# a plain slab read as a red box on the wall. Now a bib and a wider skirt,
+	# hanging in three folds, a pocket, its ties loose, a darker hem.)
+	var apron := Node3D.new()
+	apron.name = "BramsApron"
+	root.add_child(apron)
+	var leather := v.shader_mat("leather")
+	var hem := v.shader_mat("leather", {"col_a": Color(0.1, 0.062, 0.038), "col_b": Color(0.05, 0.03, 0.02)})
+	var a := PEG_APRON
+	for sx in [-1.0, 1.0]:
+		v.box(apron, Vector3(0.02, 0.15, 0.006), a + Vector3(sx * 0.07, -0.07, -0.02), hem, Vector3(0, 0, sx * 0.5))   # (the neck strap)
+	v.box(apron, Vector3(0.25, 0.26, 0.01), a + Vector3(0, -0.27, -0.022), leather)   # (the bib)
+	v.box(apron, Vector3(0.25, 0.018, 0.012), a + Vector3(0, -0.145, -0.022), hem)
+	# the skirt, in three panels a little turned: it hangs in folds off the peg
+	var folds := [[-0.155, 0.16, 0.12], [0.0, 0.17, -0.05], [0.155, 0.16, 0.1]]
+	for f in folds:
+		v.box(apron, Vector3(f[1], 0.52, 0.012), a + Vector3(f[0], -0.66, -0.03 - absf(f[2]) * 0.06), leather, Vector3(0.035, f[2], 0))
+		v.box(apron, Vector3(f[1], 0.022, 0.014), a + Vector3(f[0], -0.915, -0.039 - absf(f[2]) * 0.06), hem, Vector3(0.035, f[2], 0))   # (the hem)
+	v.box(apron, Vector3(0.18, 0.13, 0.008), a + Vector3(0.02, -0.56, -0.045), hem)   # (the pocket)
+	v.box(apron, Vector3(0.48, 0.03, 0.016), a + Vector3(0, -0.405, -0.026), hem)   # (the waist)
+	v.box(apron, Vector3(0.014, 0.4, 0.006), a + Vector3(-0.255, -0.6, -0.03), hem, Vector3(0, 0, 0.1))   # (the ties, hanging loose)
+	v.box(apron, Vector3(0.014, 0.34, 0.006), a + Vector3(0.26, -0.57, -0.032), hem, Vector3(0, 0, -0.16))
+	apron.visible = false
+	# the coat: long, heavy, brown wool (bram_coat's own brown), hung by its
+	# collar. (The build check's G6: a flat dark slab with stepped edges. Now
+	# a collar over the peg, the shoulders falling away from it, the body in
+	# three folds with its fronts open at the top and its hem not quite level,
+	# and the sleeves hanging a little forward.)
+	var coat := Node3D.new()
+	coat.name = "BramsOldCoat"
+	root.add_child(coat)
+	var wool := v.shader_mat("leather", {"col_a": Color(0.31, 0.225, 0.18), "col_b": Color(0.17, 0.12, 0.095),
+		"rough_lo": 0.86, "rough_hi": 0.97, "sheen": 0.12})
+	var seam := v.shader_mat("leather", {"col_a": Color(0.2, 0.145, 0.115), "col_b": Color(0.11, 0.08, 0.06),
+		"rough_lo": 0.86, "rough_hi": 0.97, "sheen": 0.12})
+	var c := PEG_COAT
+	v.box(coat, Vector3(0.2, 0.09, 0.07), c + Vector3(0, -0.04, -0.04), seam)   # (the collar over the peg)
+	for sx in [-1.0, 1.0]:
+		v.box(coat, Vector3(0.2, 0.06, 0.11), c + Vector3(sx * 0.12, -0.12, -0.07), wool, Vector3(0, 0, -sx * 0.5))   # (the shoulders, falling away from the collar)
+	for f in [[-0.15, 0.16, 0.1, -0.015], [0.0, 0.17, -0.04, 0.0], [0.15, 0.16, 0.09, 0.02]]:
+		v.box(coat, Vector3(f[1], 0.98, 0.05), c + Vector3(f[0], -0.64 + f[3], -0.075 - absf(f[2]) * 0.05), wool, Vector3(0.03, f[2], 0))
+		v.box(coat, Vector3(f[1], 0.03, 0.055), c + Vector3(f[0], -1.12 + f[3] * 2.0, -0.09 - absf(f[2]) * 0.05), seam, Vector3(0.03, f[2], 0))   # (the hem)
+	for sx in [-1.0, 1.0]:
+		v.box(coat, Vector3(0.05, 0.42, 0.02), c + Vector3(sx * 0.07, -0.34, -0.11), seam, Vector3(0, 0, sx * -0.22))   # (the fronts, open at the top)
+		v.box(coat, Vector3(0.1, 0.74, 0.1), c + Vector3(sx * 0.255, -0.5, -0.13), wool, Vector3(0.12, 0, sx * 0.05))   # (the sleeves)
+		v.box(coat, Vector3(0.105, 0.04, 0.105), c + Vector3(sx * 0.27, -0.87, -0.175), seam, Vector3(0.12, 0, sx * 0.05))   # (a cuff)
+	coat.visible = not Figure3D.bram_in_coat()
+	apron.visible = Figure3D.bram_in_coat()
+	r["apron"] = apron
+	r["coat"] = coat
+
+
+## That Day's end (18 December, the evening review's 8, Gary's "4 yes": the
+## coat is the one he came down off the Shards in): the apron comes off onto
+## the near peg, the coat off the far one, and no line. The camera holds on
+## the apron as they go for the tunnel; from now on Bram is in his old coat.
+static func _apron_off(w: World, r: Dictionary) -> void:
+	var root: Node3D = r.root
+	var stand := root.to_global(APRON_STAND)
+	var peg := root.to_global(PEG_APRON)
+	Cine.shot(w, root.to_global(APRON_CAM), root.to_global(APRON_CAM_LOOK), 40.0)
+	await Cine.path(w, "bram", [stand], 1.0)
+	# (the build check's G5: at the peg itself; a step "into the wall" in the
+	# world's axes was into the room, the cellar being turned round)
+	Cine.look(w, "bram", peg)
+	var bf = Cine.fig(w, "bram")
+	var tip := Node3D.new()
+	w.add_child(tip)
+	tip.global_position = peg + Vector3(0, -0.04, -0.1)
+	if bf is Figure3D:
+		(bf as Figure3D).reach(tip, null, 0.7)
+	await Cine.wait(w, 1.4)
+	# the apron on its peg, the coat gone from beside it
+	(r.apron as Node3D).visible = true
+	(r.coat as Node3D).visible = false
+	Cine.shot(w, peg + APRON_CLOSE, peg + Vector3(0.2, -0.36, 0), 40.0)
+	if bf is Figure3D:
+		(bf as Figure3D).let_go(0.01)
+	tip.queue_free()
+	Game.set_flag("bram_in_coat")
+	var ready = r.get("coat_doll")
+	w.swap_npc_look("bram", ready if ready is PaperDoll and is_instance_valid(ready) else null)
+	Cine.place(w, "bram", root.to_global(APRON_OUT_BRAM), root.to_global(APRON_OUT_PLAYER))
+	Cine.place(w, "player", root.to_global(APRON_OUT_PLAYER), root.to_global(APRON_OUT_BRAM))
+	await Cine.wait(w, 1.8)
 
 
 ## The mark nearest `to` that isn't in `skip`.
@@ -2197,6 +2314,10 @@ static func reckoning(w: World) -> void:
 	await Cine.fade(w, 1.0, 0.6)
 	InnRooms.outside(v)
 	_all_seen(w)
+	# (the build check's G13: the hunters' ways round, for after Krell's
+	# orders, worked out here behind the black, a hunter a frame: worked out
+	# under his "The debt is settled." the picture stopped four frames)
+	await _plan_restraint(w, hunters)
 	# ---- the tunnel, walked (no light but the Ward marks as Bram passes)
 	await tunnel(w)
 	# ---- the green: Tam's duel, to the death, and Krell's orders (the
@@ -2210,7 +2331,6 @@ static func reckoning(w: World) -> void:
 		Cine.shot(w, kc[0], kc[1], 34.0)
 		await Cine.say(w, "krell", "The debt is settled. Search every building. Start with the Crooked Lantern. Whatever's still standing stays standing; it's worth more that way.")
 		# (2 December) and Morrowen's answer to it, over Tam where he fell
-		_plan_restraint(w, hunters)
 		await _tam_paid(w, stand)
 		Cine.shot(w, kc[0], kc[1], 34.0)
 		await Cine.say(w, "krell", "If anyone interferes, subdue them. I want the white card, not a heap of ashes.")

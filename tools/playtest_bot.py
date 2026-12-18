@@ -101,6 +101,17 @@ PARTS = [
     dict(name="stills_look_back", title="Stills: the look back, after the tunnel (drawn)",
          scene="film_test", args=["look_back", "12", "only", "notap"], fps=4, timeout=2400, drawn=True,
          ok=r"FILM: (done|story_next)", bad=[], record=False),
+    # (18 December: That Day's end, the apron onto its peg and the old coat
+    # on; and the road along the bank to the prints)
+    dict(name="stills_apron", title="Stills: That Day's end, the apron onto its peg and the old coat (drawn)",
+         scene="things_shot", args=["apron", "every=6"], fps=4, timeout=2400, drawn=True,
+         ok=r"THINGS SHOT apron: done, [1-9]", bad=[], record=False),
+    dict(name="stills_that_day", title="Stills: That Day, the cellar, the apron and the coat (drawn)",
+         scene="film_test", args=["that_day", "12", "only", "notap"], fps=4, timeout=2400, drawn=True,
+         ok=r"FILM: (done|story_next|part over)", bad=[], record=False),
+    dict(name="stills_road", title="Stills: the morning road to the hound's prints (drawn)",
+         scene="film_test", args=["road", "12", "only", "notap"], fps=4, timeout=2400, drawn=True,
+         ok=r"FILM: (done|story_next|part over)", bad=[], record=False),
     dict(name="stills_shelter", title="Stills: the Thornwood shelter, the blanket and the warmth (drawn)",
          scene="film_test", args=["shelter", "12", "only", "notap"], fps=4, timeout=2400, drawn=True,
          ok=r"FILM: (done|story_next)", bad=[], record=False),

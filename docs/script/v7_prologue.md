@@ -961,8 +961,9 @@ knows you now.")_
 **[TAM] (new):** _(He draws a worn deck from his apron.)_ "Aye. Go on, then. Take
 my mind off it." / "Mind my River Hound. She bites the hand that calls her, some
 mornings."
-**Choice (new):** "Deal me in." _(a friendly game: Tam starts on 100 Life to the
-player's 70, said on the DUEL! banner)_ / "Later, Tam."
+**Choice (new):** "Deal me in." _(a friendly game: Tam starts on 55 Life to the
+player's 40, said on the DUEL! banner; his Hound has 50 Health in it, and holds
+on in about half his games: 18 December, Gary's "1 hound")_ / "Later, Tam."
 **[TAM] (new, if you win):** "Ha! Bram's been teaching you more than sums down there."
 **[TAM] (new, if you lose):** "Forty years of mornings with that hound, Sprout. You'll get there."
 **[TAM] (back again):** "Back again? She's still keen if you are."
@@ -1183,16 +1184,17 @@ _(The player tells Tam:)_ "Nell says she's waiting, and she's no intention of
 waiting long."
 **[TAM]:** "She said that? _(He wipes his hands on his apron, twice.)_ Hold the stall."
 
-_(He goes to her. The player is behind the loaf table where Tam stood. Ned has
-moved to the reel's far side to play. Three come for bread, one at a time, a
-press each:)_
+_(He goes to her. The player is behind the stall's counter where Tam stood, the
+festival loaf and the small loaves on the counter at his side. Ned has moved to
+the reel's far side to play. Three come for bread, one at a time, across the
+counter, a press each:)_
 **[A VILLAGER]:** "Two, Sprout. One's for the bailiffs, if they've the nerve."
 [GAME] Hand him two.
 **[A CHILD]:** "Is Tam dancing? Tam can't dance."
 [GAME] Hand her a loaf.
 **[MAUDIE]:** "That's my loaf he gave you. I can tell by the crust."
 [GAME] Hand Maudie her loaf.
-_(Maudie comes round the table to stand by him. The picture finds Tam and Nell,
+_(Maudie comes round behind the counter to stand by him. The picture finds Tam and Nell,
 dancing badly. One more press: he claps first, and the green follows.)_
 [GAME] Clap for them.
 _(Back at the stall:)_
@@ -1510,6 +1512,10 @@ walked that bank in a generation."
 **[BRAM] (will they):** _(The knife stops.)_ "Ironvault wants roofs and a card. It
 doesn't want a village full of corpses: corpses don't pay interest." _(beat)_
 "They'll be frightened. They'll be all right."
+
+_(Before they go, Bram hangs his leather apron on the peg by the cask and takes
+down the coat from the peg beside it: the long brown coat he came down off the
+Shards in. No line. The camera holds on the apron on its peg as they go.)_
 
 **Caption:** Dusk
 
@@ -2608,9 +2614,10 @@ used here. Every line below is in the game; none is recorded yet.
   else would say." Then: "Hendry, clerk to the House. I'm to count by daylight and
   be over the pass by dark." _(beat)_ "They told me Ashford would be quiet." At
   sundown, once the lanterns are hauled up to the top hook and the player has the
-  green, passing with his chair: "Happy Lantern Night." _(beat)_ "I mean it." He's
-  gone by dark, so he isn't the answer to how Ironvault knew. _(Whether he's
-  still seen after dark is the evening review's 3, Gary's to answer.)_
+  green, passing with his chair: "Happy Lantern Night." _(beat)_ "I mean it."
+  He stayed to see the lanterns lit, against his orders (Gary's "2 b", 18
+  December), and was gone before the bell, so he isn't the answer to how
+  Ironvault knew.
 - **8. Nell, after Corin's wall:** sat out on her bench, Tam stood by her.
   **[NELL]:** "Stay near Bram tonight. I don't know why I'm saying it. Old women
   get notions." (Again: "Go on, love. Mind what I said.")
@@ -2708,4 +2715,28 @@ Maudie doesn't know why Corin is going, as built.
 - **Overheard Ashford** (9): "Market day. Says midnight." (was "Tuesday.": no
   weekdays in Veyl). Mr Hendry's "that door" exchange is heard at his chair (13).
 - **The stall's small loaves** and the stalls' rolls (the afternoon review).
+
+
+## Changes, 18 December 2026 (Gary's "Critics top changes - yes to all of them")
+
+The evening review's top five; his answers "1 hound 2 b 3 yes 4 yes".
+
+- **Tam's friendly game** is won by his Hound, not the clock: "Tam starts on 55
+  Life to your 40." on the DUEL! banner, his Hound with 50 Health in it. She
+  holds on in about half his games.
+- **That Day's end, the cellar** (new, no line): Bram unties his apron and hangs
+  it on a peg by the cask; from the peg beside it he takes down his old coat, the
+  one he came down off the Shards in. The camera holds on the apron on its peg as
+  they go for the tunnel. From the hill to the Sun Court he's in the coat.
+- **The Thornwood road**: the morning walk starts where the camp's path meets
+  the river and goes along the bank to the thorn road's foot, then up it to the
+  hound's prints, at a walk, Bram six or seven metres ahead: half a minute of
+  the wood.
+- **Mr Hendry** stayed to see the lanterns lit, against his orders, and was gone
+  before the bell. The return draft: "Unsworn. (beat) I was gone before the bell.
+  I want you to know that. (beat) I've had no instructions about you." Ellen
+  still lives behind the grey door.
+- **Tam's stall** faces the green: Tam behind its counter, the festival loaf and
+  the small loaves on the counter in front of him. Holding the stall, the hero
+  serves across the counter, the dancing beyond whoever's come.
 

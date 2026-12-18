@@ -29,6 +29,7 @@ func _ready() -> void:
 	var d_try := -1.0
 	var life_try := -1
 	var mylife_try := -1
+	var hpmod_try := ""   # ("river_hound:-30": the rival's Hound 30 Health down)
 	var hold_try := ""   # ("river_hound:40": the rival holds that card back while their Life is 40 or more)
 	var old_rules := a.has("allrules")   # (everything switched on, as before 16 December)
 	for x in a:
@@ -45,6 +46,8 @@ func _ready() -> void:
 			mylife_try = int(sx.substr(7))
 		elif sx.begins_with("hold="):
 			hold_try = sx.substr(5)
+		elif sx.begins_with("hpmod="):
+			hpmod_try = sx.substr(6)
 	for cid in mine_try + theirs_try:
 		if not DuelCards.CARDS.has(String(cid)):
 			print("FRIENDLY SIM: no card '%s'" % cid)
@@ -56,6 +59,8 @@ func _ready() -> void:
 	var rival_skill_fired := 0
 	var lost_blows := 0
 	var lost_clock := 0
+	var won_blows := 0
+	var won_clock := 0
 	for i in n:
 		var spec: Dictionary = area.duel_spec({"id": id})
 		if not mine_try.is_empty():
@@ -93,6 +98,9 @@ func _ready() -> void:
 		g.gifts_from(spec, 0, false)
 		g.holds = (spec.get("holds", [{}, {}]) as Array).duplicate(true)
 		g.skill_for = (spec.get("skill_for", [{}, {}]) as Array).duplicate(true)
+		g.hp_mods = (spec.get("hp_mods", [{}, {}]) as Array).duplicate(true)
+		if hpmod_try != "":
+			g.hp_mods = [{}, {hpmod_try.get_slice(":", 0): int(hpmod_try.get_slice(":", 1))}]
 		if hold_try != "":
 			var hp := hold_try.split(":")
 			g.holds = [{}, {hp[0]: ({"life": int(hp[1]), "turn": int(hp[2])} if hp.size() > 2 else int(hp[1]))}]
@@ -124,13 +132,21 @@ func _ready() -> void:
 		# with both decks out (the friendly clock) or to blows)
 		if g.skill_used(1):
 			rival_skill_fired += 1
+		# (18 December, the evening review's 6: how the player's wins come too)
+		# (the loser's last blow: the empty decks' clock, or a Totem's)
+		var decks_out := String(g.last_life_source[1 - g.winner]) == "fatigue" if g.winner >= 0 else false
+		if g.winner == 0:
+			if decks_out:
+				won_clock += 1
+			else:
+				won_blows += 1
 		if g.winner == 1:
-			if (g.players[0] as DuelPlayer).deck.is_empty() and (g.players[1] as DuelPlayer).deck.is_empty():
+			if decks_out:
 				lost_clock += 1
 			else:
 				lost_blows += 1
 	turns.sort()
-	print("FRIENDLY SIM %s: the rival's skill fired in %d%% of games; the player's losses: %d to blows, %d with both decks out" % [id, rival_skill_fired * 100 / n, lost_blows, lost_clock])
+	print("FRIENDLY SIM %s: the rival's skill fired in %d%% of games; the player's losses: %d to blows, %d to the clock; wins: %d to blows, %d to the clock" % [id, rival_skill_fired * 100 / n, lost_blows, lost_clock, won_blows, won_clock])
 	print("FRIENDLY SIM %s (%s against %s): ai %.2f, %d games: player wins %d%%, median turns %d; Totems out at once, most: player %.1f, rival %.1f" % [
 		id, skill, String(area.duel_spec({"id": id}).get("rival_skill", "")), pa, n, wins * 100 / n, turns[n / 2], most[0] / n, most[1] / n])
 	get_tree().quit()

@@ -41,7 +41,9 @@ func _ready() -> void:
 	var mine: Array = tam.decks[0]
 	_expect(mine.size() == 12 and mine[0] == "brookfin" and mine[1] == "hearth_salamander", "the player's two Totems are dealt first (%s, %s)" % [mine[0], mine[1]])
 	_expect((tam.decks[1] as Array).slice(0, 2) == ["pebblit", "river_hound"], "Tam's Pebblit and River Hound are in his opening hand")
-	_expect((tam.holds as Array)[1].has("river_hound") and (tam.lives as Array)[1] == 100, "he holds the Hound, on 100 Life")
+	# (18 December, the evening review's 6: 55 Life to the player's 40, his Hound on 50 Health)
+	_expect((tam.holds as Array)[1].has("river_hound") and (tam.lives as Array)[1] == 55 and (tam.lives as Array)[0] == 40, "he holds the Hound, on 55 Life to the player's 40 (%s)" % [tam.lives])
+	_expect(int(((tam.get("hp_mods", [{}, {}]) as Array)[1] as Dictionary).get("river_hound", 0)) == -50, "his Hound has 50 Health in his game")
 	_expect(bool(tam.get("gentle_deck", false)) and not bool(tam.get("friendly", false)), "his game has the gentle empty deck, and only that")
 	_expect((nell.decks[1] as Array).count("mossling") == 1 and (nell.decks[1] as Array)[0] == "shellguard", "Nell has her Shellguard and a Mossling")
 	_expect((nell.get("lesson_skip", []) as Array).has("ward_spring"), "Bram's memory of a Ward springing is left to Nell in her game")

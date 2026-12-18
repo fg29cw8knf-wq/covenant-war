@@ -867,6 +867,7 @@ func _start() -> void:
 	game.kept_back = (spec.get("kept_back", [[], []]) as Array).duplicate(true)
 	game.holds = (spec.get("holds", [{}, {}]) as Array).duplicate(true)
 	game.skill_for = (spec.get("skill_for", [{}, {}]) as Array).duplicate(true)
+	game.hp_mods = (spec.get("hp_mods", [{}, {}]) as Array).duplicate(true)
 	game.puzzle = spec.get("puzzle", {})
 	# 27 October (Gary: "add all the go battles"): each side's duel skill
 	# (spec.skills for both, else the player's chosen one and spec.rival_skill),

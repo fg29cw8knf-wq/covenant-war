@@ -11,6 +11,21 @@ const NAME := "The Thornwood"
 const SUBTITLE := "The road east"
 const BOUNDS := Rect2(-60.0, -20.0, 120.0, 120.0)
 const CAMERA_X_LIMIT := 60.0
+## (18 December, the stills of the evening review's 11: on the morning's walk
+## along the bank the camera stood south of the player, eight metres up in
+## the oaks, and for most of the half minute the picture was leaves. Along
+## the bank it's behind him, a little out over the water, under three metres
+## up, looking along the bank the way he walks: the river down the right of
+## the picture, Bram ahead on the path (the build check's G7: from eight
+## metres up on the river side there was no river and no Bram); up the thorn
+## road, behind them and down under
+## the boughs, where the oath's shot is (from eight metres up the thorns hid
+## them too). The oaks are kept off the bank between the path and the water:
+## ThornwoodSet.build_forest.)
+const CAMERA_REACH := [
+	{"rect": Rect2(-48.0, 3.0, 46.0, 12.0), "yaw": PI * 0.5 + 0.35, "offset": Vector3(0, 2.8, 6.5)},
+	{"rect": Rect2(-47.5, 15.0, 11.0, 20.0), "yaw": PI, "offset": Vector3(0, 2.0, 6.6)},
+]
 const CUSTOM_ENV := true
 ## The film begins the moment the place is entered, from black (intro_frame).
 const INTRO := true
@@ -215,18 +230,22 @@ static func _road(w: World) -> void:
 	Cine.overlay(w).black(true)
 	# Dask's Shieldhound steps out of the trees mid-shot: loaded now, behind the black
 	Cine.keep(w, "res://assets/models/creatures/shieldhound.glb")
+	# (the build check's G13: and Dask and his hound made now too, out of
+	# sight down the road: made when they step out, the picture stopped a
+	# quarter of a second under "Keep walking. Don't run.")
+	_dask_made(w)
 	var r: Vector3 = ThornwoodSet.SPOTS.road
 	r.y = v.height(r.x, r.z)
 	# (17 December, the critic's Prologue 10 and the build check's 5: from
 	# the thorn road's south end, so the walk up it to the prints is the
 	# player's own, not three metres of it; the oaks stand clear of the road
 	# north of z 14, ThornwoodSet.build_trees)
-	var start_b := r + ROAD_START + Vector3(0.8, 0, 2.0)
-	var start_p := r + ROAD_START
+	var start_p: Vector3 = ROAD_WAY[0]
+	var start_b: Vector3 = start_p + ((ROAD_WAY[1] as Vector3) - start_p).normalized() * ROAD_LEAD
 	start_b.y = v.height(start_b.x, start_b.z)
 	start_p.y = v.height(start_p.x, start_p.z)
-	Cine.place(w, "bram", start_b, r + Vector3(0, 0, 10))
-	Cine.place(w, "player", start_p, r + Vector3(0, 0, 10))
+	Cine.place(w, "bram", start_b, ROAD_WAY[1])
+	Cine.place(w, "player", start_p, ROAD_WAY[1])
 	var dask_at := r + Vector3(0.0, 0, 3.4)
 	var dask_cam := dask_at + Vector3(-3.0, 1.6, -4.0)
 	var mid := (r + Vector3(-0.5, 0, -2.4) + dask_at) * 0.5
@@ -235,8 +254,7 @@ static func _road(w: World) -> void:
 		v.fireflies.amount_ratio = 0.0
 		Cine.place(w, "bram", r + Vector3(0.3, 0, -1.0), dask_at)
 		Cine.place(w, "player", r + Vector3(-0.5, 0, -2.4), dask_at)
-		Cine.spawn(w, "dask", "dask", dask_at, "Dask")
-		Cine.beast(w, "dhound", "shieldhound", dask_at + Vector3(1.0, 0, 0.6), Color(1.0, 0.8, 0.35, 1.0))
+		_dask_out(w, dask_at, dask_at + Vector3(1.0, 0, 0.6))
 		Cine.look(w, "dask", w.player.global_position)
 	else:
 		await _road_meeting(w, r, dask_at, dask_cam, mid)
@@ -391,11 +409,71 @@ const HOUND_TRACK := [Vector3(-4.6, 0, -7.4), Vector3(-2.2, 0, -6.1), Vector3(-0
 static var hound_prints: Node3D   # (the tests')
 ## How near the player walks to the prints before they can be pressed (m).
 const ROAD_REACH := 2.2
-## Where the walk up the road starts, from the narrow place (the thorn road's
-## south end is at z 10 in the set; past z 14 nothing stands on it).
-const ROAD_START := Vector3(-0.5, 0, -21.0)
+## Where the walk to the prints starts. (It was ROAD_START, r + (-0.5, 0, -21):
+## the thorn road's foot, fourteen metres from them.) (18 December, the evening review's 11, Gary's yes: fourteen metres was
+## eight seconds. The walk starts where the camp's path meets the river and
+## goes along the bank to the thorn road's foot, then up it to the prints:
+## about fifty metres, half a minute at a walk, Bram six or seven ahead. In
+## the set, absolute, its paths ThornwoodSet.build_paths.)
+const ROAD_WAY := [Vector3(-9.0, 0, 9.2), Vector3(-24.0, 0, 11.5), Vector3(-40.4, 0, 12.7), Vector3(-42.7, 0, 18.0)]
+## How far ahead of the player Bram starts the walk (m), and his pace on it.
+const ROAD_LEAD := 6.5
+const ROAD_BRAM_PACE := 1.75
+## The player's pace on it, a part of World.SPEED: a walk (1.8 m/s).
+const ROAD_PACE := 0.33
 ## The player walks on the set's height() (it has no ground collider): World.
 const FOLLOW_GROUND := true
+
+## (18 December, the stills: a tap on the prints, or on the road ahead, walked
+## the player straight to it through the wood, under the oaks, off the bank
+## the camera is set for, and not the way Bram went. While the walk's on, a
+## walk to somewhere further along the way, or back along it, heads for its
+## next turn: along the bank to the road's foot, then up the road. A walk off
+## into the trees is left as it is. World.move_guide.)
+static func way_step(way: Array, from: Vector3, to: Vector3) -> Vector3:
+	var a := _along(way, from)
+	var b := _along(way, to)
+	if a.y > 6.0 or b.y > 6.0:
+		return to
+	var s := 0.0
+	for i in way.size():
+		if i > 0:
+			s += _flat(way[i - 1], way[i])
+		if b.x > a.x and s > a.x + 0.6 and s < b.x - 0.6:
+			return way[i]
+	if b.x < a.x:
+		s = 0.0
+		var marks: Array = []
+		for i in way.size():
+			if i > 0:
+				s += _flat(way[i - 1], way[i])
+			marks.append(s)
+		for i in range(way.size() - 1, -1, -1):
+			if marks[i] < a.x - 0.6 and marks[i] > b.x + 0.6:
+				return way[i]
+	return to
+
+
+## How far along `way` the nearest point to `q` is (x), and how far from it
+## `q` is (y), flat.
+static func _along(way: Array, q: Vector3) -> Vector2:
+	var best := Vector2(0.0, INF)
+	var s := 0.0
+	var q2 := Vector2(q.x, q.z)
+	for i in range(1, way.size()):
+		var a := Vector2((way[i - 1] as Vector3).x, (way[i - 1] as Vector3).z)
+		var b := Vector2((way[i] as Vector3).x, (way[i] as Vector3).z)
+		var c := Geometry2D.get_closest_point_to_segment(q2, a, b)
+		var d := c.distance_to(q2)
+		if d < best.y:
+			best = Vector2(s + a.distance_to(c), d)
+		s += a.distance_to(b)
+	return best
+
+
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
 
 static func _hound_sign(w: World, r: Vector3) -> void:
 	var v := village(w)
@@ -413,15 +491,28 @@ static func _hound_sign(w: World, r: Vector3) -> void:
 	# it's the player who finds them and calls him back.)
 	var ahead := r + Vector3(0.6, 0, -2.6)
 	ahead.y = v.height(ahead.x, ahead.z)
-	Cine.walk(w, "bram", ahead, 1.4)
+	# along the bank and up the thorn road, the player walking, not jogging
+	var lead: Array = []
+	for k in range(1, ROAD_WAY.size()):
+		var q: Vector3 = ROAD_WAY[k]
+		q.y = v.height(q.x, q.z)
+		lead.append(q)
+	lead.append(ahead)
+	Cine.path(w, "bram", lead, ROAD_BRAM_PACE)
+	w.pace = ROAD_PACE
 	var mark := Node3D.new()
 	mark.name = "HoundPrintsMark"
 	w.add_child(mark)
 	mark.global_position = pm + Vector3(0, 0.12, 0)
+	var way: Array = ROAD_WAY.duplicate()
+	way.append(pm)
+	w.move_guide = func(from: Vector3, to: Vector3) -> Vector3: return way_step(way, from, to)
 	w.get_tree().create_timer(0.05, false).timeout.connect(func() -> void:
 		if is_instance_valid(w) and w.hud != null:
 			w.hud.set_objective("Follow Bram up the road."))
 	await AshfordP1.use(w, mark, "", ROAD_REACH, Vector3.INF, 0.3)
+	w.pace = 1.0
+	w.move_guide = Callable()
 	mark.queue_free()
 	w.hud.set_objective("")
 	if not is_instance_valid(w) or not w.is_inside_tree():
@@ -632,8 +723,14 @@ static func _road_meeting(w: World, r: Vector3, dask_at: Vector3, dask_cam: Vect
 	var v := village(w)
 	v.fireflies.amount_ratio = 0.0
 	# (from behind them at the road's south end, up the road ahead)
-	var rs := r + ROAD_START
-	Cine.shot(w, rs + Vector3(1.4, 1.7, -3.4), rs + Vector3(0, 1.2, 8.0), 40.0)
+	# (behind the player, the river on the right, Bram ahead along the bank)
+	var rs: Vector3 = ROAD_WAY[0]
+	rs.y = v.height(rs.x, rs.z)
+	var d := ((ROAD_WAY[1] as Vector3) - rs)
+	d.y = 0.0
+	d = d.normalized()
+	var sd := d.cross(Vector3.UP)
+	Cine.shot(w, rs - d * 3.4 + sd * 1.4 + Vector3(0, 1.7, 0), rs + d * 8.0 + Vector3(0, 1.2, 0), 40.0)
 	Cine.fade(w, 0.0, 1.6)
 	await _hound_sign(w, r)
 	Cine.shot(w, r + Vector3(1.8, 1.4, 4.0), r + Vector3(0, 1.4, -8.0), 40.0)
@@ -642,8 +739,7 @@ static func _road_meeting(w: World, r: Vector3, dask_at: Vector3, dask_cam: Vect
 	# further down the road, a young man steps out from the treeline: Dask,
 	# Krell's tracker, a heavy crossbow, a snarling hound; terrified, determined
 	Music.stop(1.0)
-	Cine.spawn(w, "dask", "dask", r + Vector3(3.6, 0, 4.2), "Dask")
-	Cine.beast(w, "dhound", "shieldhound", r + Vector3(4.6, 0, 5.4), Color(1.0, 0.8, 0.35, 1.0))
+	_dask_out(w, r + Vector3(3.6, 0, 4.2), r + Vector3(4.6, 0, 5.4))
 	Cine.shot(w, r + Vector3(-1.4, 1.4, -2.6), dask_at + Vector3(0, 1.3, 0), 36.0)
 	Cine.path(w, "dhound", [dask_at + Vector3(1.0, 0, 0.6)], 1.4)
 	await Cine.walk(w, "dask", dask_at, 1.3)
@@ -659,6 +755,34 @@ static func _road_meeting(w: World, r: Vector3, dask_at: Vector3, dask_cam: Vect
 	# the oath: the air closes round the words like a lock, a ring of light
 	await _oath(w, mid)
 	await Cine.fade(w, 1.0, 0.5)
+
+
+## Dask and his Shieldhound, made out of sight (hidden, far down the road)
+## before they're needed (_road, behind its black).
+static func _dask_made(w: World) -> void:
+	if Cine.body(w, "dask") != null:
+		return
+	var far: Vector3 = ThornwoodSet.SPOTS.road + Vector3(0, -30.0, 40.0)
+	Cine.spawn(w, "dask", "dask", far, "Dask")
+	Cine.beast(w, "dhound", "shieldhound", far + Vector3(1.0, 0, 0.6), Color(1.0, 0.8, 0.35, 1.0))
+	for id in ["dask", "dhound"]:
+		var b := Cine.body(w, id)
+		if b != null:
+			b.visible = false
+
+
+## Dask and his hound where they step out (made now if they weren't).
+static func _dask_out(w: World, at: Vector3, hound_at: Vector3) -> void:
+	_dask_made(w)
+	var v := village(w)
+	for k in [["dask", at], ["dhound", hound_at]]:
+		var b := Cine.body(w, String(k[0]))
+		if b == null:
+			continue
+		var p: Vector3 = k[1]
+		p.y = v.height(p.x, p.z)
+		b.global_position = p
+		b.visible = true
 
 
 ## The sworn oath: a ring of gold light round the two duellists, closing.

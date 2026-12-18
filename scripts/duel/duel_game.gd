@@ -171,6 +171,9 @@ var holds: Array = [{}, {}]
 ## Won't Let Go was spent on the first of his Totems to fall, the stone, and
 ## "Told you. She doesn't let go." was said of it). His waits for the Hound.
 var skill_for: Array = [{}, {}]
+## Per side, a Totem's Health made more or less in this duel only (spec
+## "hp_mods": [{}, {"river_hound": -30}]).
+var hp_mods: Array = [{}, {}]
 
 
 func _skill_fits(pi: int, id: String, t: DuelTotem) -> bool:
@@ -409,6 +412,10 @@ func _new_totem(card: DuelCard, pi: int, slot: int, at_turn: int) -> DuelTotem:
 	var p: DuelPlayer = players[pi]
 	var t := DuelTotem.new(card, pi, slot, at_turn, p.attributes())
 	t.temper = p.profile.get("temper", {})
+	# (a story duel's own Health for one of a side's Totems: Tam's Hound in his
+	# friendly game, 18 December, the evening review's 6)
+	var hm: Dictionary = hp_mods[pi] if pi < hp_mods.size() and hp_mods[pi] is Dictionary else {}
+	t.bonus_hp += int(hm.get(String(card.id), 0))
 	return t
 
 
@@ -3413,10 +3420,15 @@ func _damage_totem(t: DuelTotem, amount: int, info: Dictionary = {}) -> int:
 
 
 ## A hit on a duellist's Life, reduced by their Guard. Returns the Life lost.
+## What the last blow to a side's Life was ("fatigue": the empty decks; the
+## friendly sim tells a game lost to the clock from one lost to blows by it).
+var last_life_source := ["", ""]
+
 func _hit_life(pi: int, amount: int, info: Dictionary = {}) -> int:
 	var p: DuelPlayer = players[pi]
 	if amount <= 0 or over:
 		return 0
+	last_life_source[pi] = String(info.get("source", "blow"))
 	var amt := amount
 	if not info.get("pierce", false) and not info.get("no_guard", false):
 		amt = amount - p.guard()

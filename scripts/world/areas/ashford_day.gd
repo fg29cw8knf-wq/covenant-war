@@ -38,7 +38,10 @@ const TILLY_MORNING := Vector3(5.2, 0, 8.4)
 const TILLY_WELL := Vector3(-7.4, 0, 6.1)
 const TILLY_EVENING := Vector3(3.1, 0, 7.6)
 ## Tam behind the bread stall (the blue one) in the evening.
-const TAM_BREAD := Vector3(-3.4, 0, -7.0)
+# (18 December, the evening review's 4: behind his stall's counter, the stall
+# turned to face the green; it was (-3.4, -7.0), on the green's side of a
+# stall that faced away from it. AshfordVillage builds the stall.)
+const TAM_BREAD := Vector3(-4.47, 0, -9.68)
 ## How long the light takes to go (s): the sun goes down when the player
 ## finds Bram after the afternoon's jobs (his talk: "sunset"), so there's
 ## time first for another friendly game.
@@ -1493,21 +1496,30 @@ static func festival_loaf(w: World) -> void:
 		return
 	var g := Node3D.new()
 	g.name = "LoafTable"
-	var at := TAM_BREAD + LOAF_TABLE
-	at.y = v.height(at.x, at.z)
+	var at := loaf_table(v)
 	g.position = at
 	v.add_child(g)
-	# a round table on one leg, and a bread board on it (a cloth round the
-	# edge was tried: in the lantern light it read as a pale plastic rim)
-	v.cyl(g, 0.07, 0.1, LOAF_TABLE_H, Vector3(0, LOAF_TABLE_H * 0.5, 0), v.mats.wood, 10)
-	v.cyl(g, 0.22, 0.26, 0.05, Vector3(0, 0.025, 0), v.mats.wood, 12)
-	v.cyl(g, LOAF_TABLE_R, LOAF_TABLE_R, 0.045, Vector3(0, LOAF_TABLE_H, 0), v.mats.wood_h, 20)
-	v.cyl(g, 0.24, 0.24, 0.022, Vector3(0, LOAF_TABLE_H + 0.034, 0), v.mats.wood, 16)
-	v.solid_round(at, LOAF_TABLE_R + 0.1)
+	var stall := _bread_stall(v)
+	# (18 December, the evening review's 4, Gary's yes: on the stall's own
+	# counter, on the seller's half that the model leaves bare, in front of
+	# where Tam stands: no round table of its own in front of the stall)
+	var board_y := LOAF_TABLE_H
+	if stall != null:
+		g.rotation.y = stall.rotation.y
+		board_y = LOAF_TABLE_H - 0.04
+	else:
+		# a round table on one leg, and a bread board on it (a cloth round the
+		# edge was tried: in the lantern light it read as a pale plastic rim)
+		v.cyl(g, 0.07, 0.1, LOAF_TABLE_H, Vector3(0, LOAF_TABLE_H * 0.5, 0), v.mats.wood, 10)
+		v.cyl(g, 0.22, 0.26, 0.05, Vector3(0, 0.025, 0), v.mats.wood, 12)
+		v.cyl(g, LOAF_TABLE_R, LOAF_TABLE_R, 0.045, Vector3(0, LOAF_TABLE_H, 0), v.mats.wood_h, 20)
+		v.solid_round(at, LOAF_TABLE_R + 0.1)
+	# the bread board, on the counter or the table
+	v.cyl(g, 0.24, 0.24, 0.022, Vector3(0, board_y + 0.034, 0), v.mats.wood, 16)
 	var loaf: Node3D = (load(LOAF_MODEL) as PackedScene).instantiate()
 	loaf.name = "FestivalLoaf"
 	loaf.scale = Vector3.ONE * LOAF_SCALE
-	loaf.position = Vector3(0, LOAF_TABLE_H + 0.045, 0)
+	loaf.position = Vector3(0, board_y + 0.045, 0)
 	loaf.rotation.y = 2.4
 	g.add_child(loaf)
 	for mi: MeshInstance3D in loaf.find_children("*", "MeshInstance3D", true, false):
@@ -1515,15 +1527,47 @@ static func festival_loaf(w: World) -> void:
 	v.set_meta("festival_loaf", loaf)
 	# (17 December, the afternoon review's 5: a stall, not one loaf on a
 	# pedestal: small loaves round the board, crust up)
-	for a in STALL_LOAVES:
+	# (on the counter: in a row along it either side of the board, the
+	# stall's own axes, g turned with it)
+	for k in STALL_LOAVES.size():
+		var a := float(STALL_LOAVES[k])
 		var sl := _roll()
 		g.add_child(sl)
-		sl.position = Vector3(cos(float(a)) * 0.29, LOAF_TABLE_H + 0.023, sin(float(a)) * 0.29)
-		sl.rotation.y = float(a) * 1.7
+		if stall != null:
+			sl.position = COUNTER_ROLLS[k] + Vector3(0, board_y - 0.017, 0)
+		else:
+			sl.position = Vector3(cos(a) * 0.29, LOAF_TABLE_H + 0.023, sin(a) * 0.29)
+		sl.rotation.y = a * 1.7
 
 
 ## Where the small loaves sit round the board on the loaf's table (radians).
 const STALL_LOAVES := [0.5, 1.6, 2.7, 4.6, 5.6]
+## On the counter, in the stall's own axes from the board: along it.
+const COUNTER_ROLLS := [Vector3(0.33, 0, 0.02), Vector3(-0.31, 0, -0.03), Vector3(0.56, 0, 0.07), Vector3(-0.53, 0, 0.05), Vector3(0.45, 0, -0.14)]
+## Where the bread board stands on the blue stall's counter, in the stall's
+## own axes (its front, the panelled side, is +z; the seller stands at -z,
+## the green's side), and how high the counter's top is.
+const COUNTER_AT := Vector3(-0.85, 0, -0.3)
+const COUNTER_TOP := 0.94
+
+
+## Tam's bread stall (the blue-awninged one), or null without it.
+static func _bread_stall(v: AshfordVillage) -> Node3D:
+	if v == null or v.stalls.size() < 2 or not is_instance_valid(v.stalls[1]):
+		return null
+	return v.stalls[1] as Node3D
+
+
+## The loaf's "table": below the board by LOAF_TABLE_H (where everything on
+## the board is placed from): on the stall's counter, or the old round table.
+static func loaf_table(v: AshfordVillage) -> Vector3:
+	var stall := _bread_stall(v)
+	if stall != null:
+		var p := stall.to_global(COUNTER_AT + Vector3(0, COUNTER_TOP, 0))
+		return p - Vector3(0, LOAF_TABLE_H, 0)
+	var at := TAM_BREAD + LOAF_TABLE
+	at.y = v.height(at.x, at.z)
+	return at
 
 
 ## A small whole loaf, crust up (the stall's rolls, the afternoon review's 5:
@@ -1728,12 +1772,17 @@ const STALL_LINES := [
 ## stood on Ned, and the camera in the reel. The second, southwards with the
 ## player north of the table, had no camera that wasn't looking through the
 ## dancers or the stall's post.)
-## Where the player stands: at the table on the stall's side, the counter at
-## his back.
-const STALL_HERO := Vector3(-3.1, 0, -6.8)
-## Where whoever's come for a loaf stands: across the table's corner from
-## him, on the green's side.
-const STALL_SPOT := Vector3(-2.45, 0, -5.75)
+## Where the player stands: at the stall's counter, the loaves on the board at
+## his side. (18 December, the evening review's 4: it was (-3.1, -6.8), at a
+## round table a step out from the stall, the counter at his back.)
+const STALL_HERO := Vector3(-3.96, 0, -9.5)
+## Where whoever's come for a loaf stands: across from him, on the green's
+## side, the dancing beyond them. (It was (-2.45, -5.75); then (-3.72, -7.2),
+## right behind the stall model's own basket of loaves, in the middle of the
+## counter, so whoever came seemed to be holding them and the child was lost
+## behind them: the build check's G1 and G2. Now 0.6 m along the counter, in
+## the gap between the basket and the apples.)
+const STALL_SPOT := Vector3(-4.28, 0, -7.41)
 ## Their way in and out (17 December, the critic's 10: the first villager
 ## was on screen as "Hold the stall." was said, and removed while still on
 ## it): from the green's west side, off the picture's right edge, round the
@@ -1746,9 +1795,31 @@ const STALL_VIA := Vector3(-3.9, 0, -4.4)
 const NED_BY_REEL := Vector3(1.0, 0, -4.0)
 ## Where Maudie stands after her loaf, beside the player along the counter,
 ## till she takes the stall from him (the critic's 9).
-const MAUDIE_WAITS := Vector3(-3.8, 0, -6.55)
+const MAUDIE_WAITS := Vector3(-4.9, 0, -9.84)
 ## Where the player steps out to when she does.
-const STALL_OUT := Vector3(-3.0, 0, -6.05)
+const STALL_OUT := Vector3(-1.91, 0, -7.95)
+
+
+## Where the serving shot looks: whoever's come, a little towards him (lower
+## for a child).
+static func _serve_look(behind: Vector3, spot: Vector3, child := false) -> Vector3:
+	return spot.lerp(behind, 0.2) + Vector3(0, 1.1 if child else 1.38, 0)
+
+
+## The serving shot's places to stand: behind him, over one shoulder or the
+## other, then higher over his head, then from the green's side (whoever's
+## behind the counter, face on), then over his shoulder for a child.
+static func _serve_cams(behind: Vector3, spot: Vector3) -> Array:
+	var d := Vector3(spot.x - behind.x, 0, spot.z - behind.z).normalized()
+	var sd := Vector3(-d.z, 0, d.x)
+	var up := Vector3(0, behind.y + 2.07, 0)
+	var b := Vector3(behind.x, 0, behind.z)
+	# (0.62 to the side: at 0.36 his head hid whoever had come, in the stills;
+	# 2.07 up and 1.5 back, the build check's G2: from 1.72 the counter's
+	# basket stood across whoever had come)
+	return [b - d * 1.5 - sd * 0.62 + up, b - d * 1.25 + sd * 0.36 + Vector3(0, behind.y + 1.72, 0), b - d * 0.9 + Vector3(0, behind.y + 1.95, 0),
+		spot + d * 2.6 + sd * 1.2 + Vector3(0, 1.6, 0),
+		b - d * 1.3 - sd * 0.62 + Vector3(0, behind.y + 2.37, 0)]
 
 
 static func hold_stall(w: World) -> void:
@@ -1756,8 +1827,7 @@ static func hold_stall(w: World) -> void:
 	w.hud.dialogue.close()
 	# (each press takes the objective's line and leaves it empty: the evening's own goes back after)
 	var day_objective := String(Game.flag("objective", ""))
-	var table := TAM_BREAD + LOAF_TABLE
-	table.y = v.height(table.x, table.z)
+	var table := loaf_table(v)
 	var behind := STALL_HERO
 	behind.y = v.height(behind.x, behind.z)
 	var spot := STALL_SPOT
@@ -1779,9 +1849,14 @@ static func hold_stall(w: World) -> void:
 	# right, both their faces to it, Ned and the dancing beyond
 	# (a long lens: at 38 degrees the reel's dancers, who go round just
 	# south-east of here, were half the picture)
-	var serve_look := Vector3(-2.55, table.y + 1.15, -6.45)
-	Cine.shot(w, AshfordP1.clear_cam(w, [Vector3(-5.2, table.y + 1.6, -5.6), Vector3(-5.0, table.y + 1.6, -4.7), table + Vector3(-1.5, 4.0, 3.6)],
-		serve_look, ["player", "ned"]), serve_look, 30.0)
+	# (18 December, the evening review's 4: over his shoulder from behind the
+	# counter, whoever's come across it, the reel's lanterns and the dancing
+	# beyond them)
+	# (not through clear_cam: the stall's solid, up to its awning, is in the
+	# way of every shot from behind its counter, and the counter's all there
+	# is between; the first try fell back to the green's side, his face)
+	var serve_look := _serve_look(behind, spot)
+	Cine.shot(w, _serve_cams(behind, spot)[0], serve_look, 32.0)
 	await Cine.path(w, "player", [behind], 1.4)
 	Cine.look(w, "player", spot)
 	await Cine.wait(w, 0.3)
@@ -1819,6 +1894,11 @@ static func hold_stall(w: World) -> void:
 			return
 		Cine.look(w, id, behind)
 		Cine.look(w, "player", spot)
+		# (the build check's G1: the child, a head shorter than the counter's
+		# loaves, from higher over his shoulder, looking down to her)
+		var child := id == "p1_cust_kid"
+		if child:
+			Cine.shot(w, _serve_cams(behind, spot)[4], _serve_look(behind, spot, true), 32.0)
 		await Cine.say(w, id, String((says[i] as Dictionary).say))
 		await AshfordP1.use(w, target, String(row[4]), 0.0, Vector3.INF, 0.34)
 		if not is_instance_valid(w) or not w.is_inside_tree():
@@ -1865,6 +1945,8 @@ static func hold_stall(w: World) -> void:
 			continue
 		# and off with it, the way they came (waited for only as far as the
 		# corner of the green: the next comes in by it)
+		if child:
+			Cine.shot(w, _serve_cams(behind, spot)[0], serve_look, 32.0)
 		await Cine.path(w, id, [via], 1.4)
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
@@ -1938,7 +2020,12 @@ static func hold_stall(w: World) -> void:
 	# (the critic's 9: Maudie takes the stall from him, and says whose mam she
 	# is, two minutes before Corin's "Don't tell her. She thinks I want to go.")
 	if Cine.body(w, "corin_mam") != null:
-		Cine.shot(w, AshfordP1.clear_cam(w, [Vector3(-5.2, table.y + 1.6, -5.6), Vector3(-5.0, table.y + 1.6, -4.7)], serve_look, ["player", "corin_mam"]), serve_look, 34.0)
+		# (the build check's G3: from the green's side, the two of them behind
+		# the counter face on; over his shoulder, she was off the picture, and
+		# then had her back to it)
+		var mind_cam: Vector3 = _serve_cams(behind, spot)[3]
+		var mind_look := behind.lerp(MAUDIE_WAITS, 0.5) + Vector3(0, 1.4, 0)
+		Cine.shot(w, mind_cam, mind_look, 36.0)
 		var out := STALL_OUT
 		out.y = v.height(out.x, out.z)
 		Cine.look(w, "player", Cine.body(w, "corin_mam").global_position)
@@ -2951,7 +3038,8 @@ static func _riddle2(w: World) -> void:
 ## on a kitchen chair outside the rose cottage just south-east of the inn, on the way to the green (the one the return to Ashford gives
 ## him, a grey door and a brass plate by then), a ledger on his
 ## knee, counting doors (Bram: "They're always early when a note falls
-## due"). Afternoon only; over the pass by dark. (A stand-in look until
+## due"). Afternoon only; he stays for the lighting, and goes after it
+## (Gary's "2 b", 18 December). (A stand-in look until
 ## Gary's model: "merchant".)
 const HENDRY_DOOR := Vector3(-13.0, 0, 16.0)   # (near here: the cottage nearest it, cottage_c, the rose cottage south-east of the inn)
 const HENDRY_LOOK := "merchant"
@@ -3057,7 +3145,8 @@ static func _hendry(w: World) -> void:
 
 
 ## At sundown, once the lanterns are lit and the player has the green again:
-## over the pass by dark, his chair under his arm, along the ring road past
+## he stayed for the lighting (Gary's "2 b"), and goes now, his chair under
+## his arm, along the ring road past
 ## the player, and his goodbye in the passing box ("Happy Lantern Night. I
 ## mean it."). Only if he was met. (The build check's 4: it ran inside the
 ## lighting, and the camera turned from the lit green to him.)

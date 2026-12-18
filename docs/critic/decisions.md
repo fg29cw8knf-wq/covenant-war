@@ -433,3 +433,13 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   were mended the same evening (README). Questions for Gary: Tam's Hound or
   his Life; Hendry A or B; does Ellen still live behind the grey door in the
   return; is `bram_coat` the coat Bram wore down off the Shards.
+- **18 December, 09:47**: Gary, "Critics top changes - yes to all of them. -
+  questions 1 hound 2 b 3 yes 4 yes and push". The evening review's top five
+  built (6 Tam's Hound, 8 Bram's old coat, 11 the road, 3 Hendry B, 4 the stall
+  counter). Answers: Tam's Hound beats you (re-tuned, not the clock line 7);
+  Hendry stayed for the lighting (B); Ellen still lives behind the grey door;
+  `bram_coat` is the Shards coat. Still waiting: 1, 2, 5, 7, 9, 10, 12, 13.
+  The critic's build check of it (`reviews/2026-12-18-build-check.md`): its
+  glitches G1 to G13 fixed; its suggestions 1 to 4 and its question (the apron
+  on the peg: a model of Gary's, or code) wait for Gary.
+

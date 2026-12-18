@@ -5146,8 +5146,9 @@ static func light_three(w: World) -> void:
 	# Corin back on the race wall, where he's sat when the player gets there
 	_corin_back(w)
 	# (17 December, the critic's Prologue 7 and the build check's 4: Mr Hendry,
-	# over the pass by dark, passing on the ring road with his chair once the
-	# player has the green again, in the passing box; the camera stays)
+	# who stayed for the lighting (Gary's "2 b"), passing on the ring road with
+	# his chair once the player has the green again, in the passing box; the
+	# camera stays)
 	AshfordDay.hendry_goes(w)
 
 

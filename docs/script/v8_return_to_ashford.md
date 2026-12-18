@@ -80,9 +80,17 @@ sun with a ledger on his knee: the House's factor for the valley, Mr Hendry.
 He stands up when he sees who's on the wagon, and then doesn't know what to do
 next.)_
 
+_(Gary, 18 December, "3 yes": Ellen, who said "Twenty years we've paid on that
+door.", still lives behind it, the House renting her own roof back to her, its
+clerk's chair outside. How she's seen here is the critic's 9, still waiting on
+Gary.)_
+
 _(If the player met him on Lantern Night (hendry_met):)_ **Mr Hendry:** Unsworn.
-_(beat)_ I was over the pass by dark. I want you to know that. _(beat)_ I've had
-no instructions about you.
+_(beat)_ I was gone before the bell. I want you to know that. _(beat)_ I've had
+no instructions about you. _(18 December, Gary's "2 b": he stayed on the green
+to see the lanterns lit, against his orders, and was gone before midnight, when
+the card came to the hero; it was "I was over the pass by dark.", which a
+player who'd seen him under the lit lanterns would take for a lie.)_
 
 _(If not:)_ **Mr Hendry:** Unsworn. _(beat)_ I've had no instructions about you.
 

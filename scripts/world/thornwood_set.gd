@@ -110,9 +110,30 @@ func build_paths() -> void:
 	var thorn := [Vector2(-42, 10), Vector2(-43, 24), Vector2(-42, 36), Vector2(-40, 50), Vector2(-34, 64)]
 	for i in thorn.size() - 1:
 		segs.append([thorn[i], thorn[i + 1], 1.2])
+	# (18 December, the evening review's 11: the morning's walk, along the
+	# river from the camp path's crossing to the thorn road's foot, so the
+	# walk to the hound's prints is half a minute of the wood: Thornwood.ROAD_WAY)
+	var bank := BANK
+	for i in bank.size() - 1:
+		segs.append([bank[i], bank[i + 1], 1.1])
 	for s in segs:
 		paint_segment(s[0], s[1], s[2], S)
 	set_meta("segs", segs)
+
+
+## How far south the morning's bank path runs at `x` (build_paths' bank).
+static func bank_z(x: float) -> float:
+	var pts := BANK
+	if x >= pts[0].x:
+		return pts[0].y
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		if x <= a.x and x >= b.x:
+			return lerpf(a.y, b.y, (a.x - x) / maxf(0.001, a.x - b.x))
+	return (pts[pts.size() - 1] as Vector2).y
+
+const BANK := [Vector2(-8, 8), Vector2(-24, 11.5), Vector2(-40.5, 12.6), Vector2(-42, 14)]
 
 
 func build_river() -> void:
@@ -458,6 +479,11 @@ func build_forest() -> void:
 			continue
 		if path_at(x, z) > 0.1:
 			continue
+		# (18 December) the bank open between the morning's path and the
+		# water: the camera follows along it there (Thornwood.CAMERA_REACH).
+		# Dropped once drawn, not skipped (dropped below): every other tree in
+		# the wood is where it always was, and the films' shots with it.
+		var drop := x > -47.0 and x < -3.0 and z > zc and z < bank_z(x) + 2.6
 		var p := Vector2(x, z)
 		if p.distance_to(Vector2(SPOTS.camp.x, SPOTS.camp.z)) < 9.0:
 			continue
@@ -469,21 +495,33 @@ func build_forest() -> void:
 		if p.distance_to(Vector2(SPOTS.far_bank.x, SPOTS.far_bank.z)) < 10.0:
 			continue
 		var near_road := absf(x - SPOTS.road.x) < 9.0 and z > 14.0 and z < 60.0
+		# (18 December) none in the road itself on the way up to the prints: the
+		# walking camera comes up it behind the two of them, under the boughs;
+		# and none whose boughs hang into it where that camera goes (the build
+		# check's G8)
+		if near_road and absf(x - SPOTS.road.x) < (3.9 if z < 26.0 else 2.5) and z < 33.0:
+			drop = true
 		var sc := rng.randf_range(0.85, 1.4)
 		var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * sc), Vector3(x, height(x, z) - 0.1, z))
 		if near_road:
-			thorn_bark.append(xf.scaled_local(Vector3(0.75, 0.7, 0.75)))
-			thorn_leaf.append(xf.scaled_local(Vector3(0.75, 0.7, 0.75)))
+			if not drop:
+				thorn_bark.append(xf.scaled_local(Vector3(0.75, 0.7, 0.75)))
+				thorn_leaf.append(xf.scaled_local(Vector3(0.75, 0.7, 0.75)))
 		else:
 			var k := rng.randi() % 4
-			bark_x[k].append(xf)
-			leaf_x[k].append(xf)
+			if not drop:
+				bark_x[k].append(xf)
+				leaf_x[k].append(xf)
 		placed += 1
 	# a wall of thorn trees each side of the narrow road
 	for side in [-1, 1]:
 		for i in 22:
 			var z := 16.0 + i * 2.0 + rng.randf_range(-0.6, 0.6)
 			var x: float = SPOTS.road.x + side * rng.randf_range(2.6, 4.2)
+			# (18 December, the build check's G8: below the prints, where the
+			# walking camera comes up the road, a pace further back from it)
+			if z < 26.0:
+				x += side * 1.4
 			var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.55, 0.85)), Vector3(x, height(x, z) - 0.1, z))
 			thorn_bark.append(xf)
 			thorn_leaf.append(xf)

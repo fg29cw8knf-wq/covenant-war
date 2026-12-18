@@ -68,6 +68,22 @@ func _ready() -> void:
 			AshfordP1.put(world, "bram", base + Vector3(2.22, 0, 2.34), base + AshfordP1.GREEN_SPOT)
 			await _frames(6)
 			await AshfordP1._hang_three(world)
+		"apron":
+			# (18 December, the evening review's 8: That Day's end only, the
+			# apron onto its peg and the old coat on, in the cellar as That Day
+			# leaves it)
+			var r := AshfordNight.cellar(v)
+			InnRooms.inside(v)
+			var lamp := r.get("lamp") as Node3D
+			if lamp != null:
+				lamp.visible = true
+			var wall: Vector3 = r.marks_at
+			AshfordP1.put(world, "bram", wall + AshfordNight.TALK_BRAM, wall + AshfordNight.TALK_PLAYER)
+			AshfordP1.put(world, "player", wall + AshfordNight.TALK_PLAYER, wall + AshfordNight.TALK_BRAM)
+			Cine.shot(world, wall + AshfordNight.TALK_CAM, wall + AshfordNight.TALK_LOOK, AshfordNight.TALK_LENS)
+			await _frames(12)
+			await AshfordNight._apron_off(world, r)
+			await _frames(12)
 		"light":
 			v.set_daylight(0.0)
 			# (as sunset leaves it: the green dark until his hand, the critic's 7)

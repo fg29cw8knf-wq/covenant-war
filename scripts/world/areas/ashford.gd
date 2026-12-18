@@ -18,25 +18,6 @@ const NAME := "Ashford"
 const SUBTITLE := "The Last Night of the Age"
 
 
-## (17 December: the place name by daylight, as the attic's caption has said
-## since 28 November, Gary's "9 fix all that": "the last night" over a
-## morning read wrong. A game saved on the green in the afternoon, and the
-## playtest's stills, came back to "The Last Night of the Age" in sunshine.)
-## Built behind a duel's black (World._duel): the mill down the lane, before
-## the afternoon needs it (17 December, the evening review's G3: built as the
-## player turned down the lane, it stopped the picture for 0.15 s, under
-## Maudie at her door in the play-through).
-static func behind_duel(w: World) -> void:
-	var v = w.get_meta("village") if w.has_meta("village") else null
-	if v is AshfordVillage and Game.flag("ash_started") and not Game.flag("ash_lantern_duel"):
-		MillSet.build(v)
-
-
-static func subtitle() -> String:
-	if Game.flag("ash_evening") or Game.flag("p1_lit"):
-		return SUBTITLE
-	return "The Last Day of the Age"
-
 const BOUNDS := Rect2(-24.0, -24.0, 48.0, 44.0)
 const CAMERA_X_LIMIT := 13.0
 ## Where the camera may follow the player past CAMERA_X_LIMIT (in x/z), and
@@ -270,6 +251,26 @@ static func rematch_barks() -> Dictionary:
 	var out := CORIN_BARK_ON.duplicate()
 	out["weakness_on_rival"] = "Water again. You've one trick, Sprout."
 	return out
+
+
+## Built behind a duel's black (World._duel): the mill down the lane, before
+## the afternoon needs it (17 December, the evening review's G3: built as the
+## player turned down the lane, it stopped the picture for 0.15 s, under
+## Maudie at her door in the play-through).
+static func behind_duel(w: World) -> void:
+	var v = w.get_meta("village") if w.has_meta("village") else null
+	if v is AshfordVillage and Game.flag("ash_started") and not Game.flag("ash_lantern_duel"):
+		MillSet.build(v)
+
+
+## The place name by daylight (17 December, as the attic's caption has said
+## since 28 November, Gary's "9 fix all that": "the last night" over a
+## morning read wrong. A game saved on the green in the afternoon, and the
+## playtest's stills, came back to "The Last Night of the Age" in sunshine.)
+static func subtitle() -> String:
+	if Game.flag("ash_evening") or Game.flag("p1_lit"):
+		return SUBTITLE
+	return "The Last Day of the Age"
 
 
 ## Who's in Ashford, where they stand and who answers (Master Script v7).
@@ -1294,7 +1295,18 @@ const FRIENDLY := {
 	# hold on. A longer game: the player on 70 in all three friendly games,
 	# Tam on 100 and playing a little less well: 82% of 1,500, a median of
 	# twelve turns.)
-	"tam_friendly": {"name": "Tam", "deck": TAM_DECK, "difficulty": 0.3, "skill": "loyal_hound", "life": 100, "gentle_deck": true,
+	# (18 December, the evening review's 6, Gary's "1 hound": that game was
+	# lost to the clock and Tam's head start, not to Tam: of the player's
+	# losses, two in three came with both decks empty, and the Hound held on
+	# in one game in fifteen (the player's Totems go for Tam's Life through
+	# his empty slot and leave her be). Now she has 50 Health, the player 40
+	# Life to his 55, and he plays a little better: over 1,500 games (the
+	# bot's rate_tam, h33) she holds on in 53%, 167 of the player's 281
+	# losses come to blows, and the player wins 81%, in about nine turns.
+	# Calling her sooner, or lowering his Life
+	# alone, did neither: tests/friendly_sim.)
+	"tam_friendly": {"name": "Tam", "deck": TAM_DECK, "difficulty": 0.45, "skill": "loyal_hound", "life": 55, "my_life": 40, "gentle_deck": true,
+		"hp_mods": {"river_hound": -50},
 		# (evening: with the skill kept for her, a Hound held until 45 Life
 		# gave the player 94%; never held, 69%. Held for his first two turns
 		# and called from the duel's third if the Pebblit still stands: 82%.)
@@ -1452,6 +1464,7 @@ static func _rematch_spec(me: String, arena: String) -> Dictionary:
 	out["rival_skill"] = ""
 	out["holds"] = [{}, {}]
 	out["skill_for"] = [{}, {}]
+	out["hp_mods"] = [{}, {}]
 	out["bark_of"] = {}
 	out["lesson_skip"] = []
 	out["bark_on"] = rematch_barks()
@@ -1570,7 +1583,9 @@ const BRAM_VERSE := [
 ]
 
 ## 7. Mr Hendry, the House's clerk, counting roofs outside the rose cottage just south-east of the inn, on the way to the green,
-## in the afternoon, and over the pass by dark (AshfordDay._hendry, hendry_goes).
+## in the afternoon. He means to be over the pass by dark, but stays for the
+## lighting and goes after it (Gary's "2 b", 18 December: the return's "I was
+## gone before the bell" clears him; AshfordDay._hendry, hendry_goes).
 const HENDRY := [
 	{"who": "hendry", "say": "Twenty-one. I make it twenty-one roofs. Is that right?"},
 	{"choice": ["Twenty-two. You've missed the inn.", "Twenty-one's right."], "then": [
@@ -1591,7 +1606,8 @@ const HENDRY := [
 	{"standing": {"hendry": 1}, "why": "You helped Mr Hendry count Ashford's roofs."},
 	{"set": "hendry_met"},
 ]
-## At sundown, as the third lantern's lit, passing with his chair.
+## After the lighting, once the player has the green again, passing with his
+## chair: he stayed to see the lanterns lit (Gary's "2 b").
 const HENDRY_GOES := [
 	{"who": "hendry", "say": "Happy Lantern Night."},
 	{"scene": "pause"},
@@ -1699,14 +1715,15 @@ static func _barks_for(id: String, barks: Dictionary) -> Dictionary:
 	return barks
 
 
-## "Tam starts on 100 Life to your 70." (the first time, "Life"; after, the
+## "Tam starts on 55 Life to your 40." (the first time, "Life"; after, the
 ## number's enough: Nell's and Hob's games come after Tam's)
 static func _life_line(f: Dictionary) -> String:
 	var theirs := int(f.get("life", FRIENDLY_LIFE))
+	var mine := int(f.get("my_life", FRIENDLY_LIFE))
 	var nm := String(f.name).get_slice(" ", 0)
 	if String(f.name) == "Tam":
-		return "%s starts on %d Life to your %d." % [nm, theirs, FRIENDLY_LIFE]
-	return "%s starts on %d to your %d." % [nm, theirs, FRIENDLY_LIFE]
+		return "%s starts on %d Life to your %d." % [nm, theirs, mine]
+	return "%s starts on %d to your %d." % [nm, theirs, mine]
 
 
 ## A friendly game with Tam or Nell: the player's own deck (its Totems dealt
@@ -1735,7 +1752,9 @@ static func _friendly_spec(id: String, me: String, arena: String) -> Dictionary:
 		"difficulty": float(f.difficulty),
 		"arena": arena,
 		"life": FRIENDLY_LIFE,
-		"lives": [FRIENDLY_LIFE, int(f.get("life", FRIENDLY_LIFE))],
+		"lives": [int(f.get("my_life", FRIENDLY_LIFE)), int(f.get("life", FRIENDLY_LIFE))],
+		# (a Totem's own Health in this game: Tam's Hound)
+		"hp_mods": [{}, (f.get("hp_mods", {}) as Dictionary).duplicate()],
 		"story": true,
 		"stacked": [true, true],
 		"rival_skill": String(f.get("skill", "")),

@@ -18,6 +18,107 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "Critics top changes - yes to all of them" (18 December, 09:47): the evening review's five
+
+The critic's evening review (`docs/critic/reviews/2026-12-17-evening.md`) top
+five, and his answers: "1 hound 2 b 3 yes 4 yes". (Its other eight wait.)
+
+- **6. Tam's game is won by his Hound** ("1 hound"). It was lost to the clock
+  and Tam's 100-Life start: of the player's losses two in three came with both
+  decks empty, and the Hound held on in one game in fifteen. The count showed
+  why: the player's Totems go for Tam's Life through his empty slot and leave
+  her be, so calling her sooner or lowering his Life alone did nothing. Now she
+  has 50 Health in his game (a duel spec's `hp_mods`, `DuelGame.hp_mods`), the
+  player 40 Life to Tam's 55 (`my_life`), and Tam plays a little better (0.45):
+  over the bot's 1,500 games (`rate_tam`, the full run) she holds on in 53%,
+  the player wins 81% in about nine turns, and 167 of his 281 losses come to
+  blows. The DUEL! banner says "Tam starts on 55 Life to your 40."
+  `friendly_sim` now counts how the wins come too. A game "lost to the clock"
+  is now judged by the loser's last blow (`DuelGame.last_life_source`: the
+  empty deck's draw, not a Totem), not by both decks being empty as before, so
+  the evening's figures for Nell and the others aren't counted the same way.
+- **8. Bram's old coat** ("4 yes": it's the coat he came down off the Shards
+  in). At That Day's end in the cellar he hangs his apron on a peg by the cask
+  and takes the coat off the one beside it; no line, the camera holds on the
+  apron (`AshfordNight._apron_off`, `_coat_pegs`). From then on he's
+  `bram_coat` everywhere (`Figure3D.make`, `bram_in_coat()`; his mark on his
+  hand as before; `World.swap_npc_look`). The stills showed a plain red slab
+  on the wall: the apron now has a bib, a wider skirt hanging in three folds,
+  a pocket, its ties loose and a darker hem, in worn leather
+  (`leather.gdshader`), and the close shot is from a metre and a half.
+- **11. The Thornwood road**: the walk now starts where the camp's path meets
+  the river and goes along the bank to the thorn road's foot, then up it to
+  the hound's prints: about fifty metres, half a minute at a walk, Bram six or
+  seven ahead (`Thornwood.ROAD_WAY`, a painted bank path in
+  `ThornwoodSet.build_paths`). The player walks it at a walk, not his jog
+  (`World.pace`), and on the ground (G2). The stills showed the camera south of
+  him eight metres up in the oaks, the picture mostly leaves: along the bank
+  and up the thorn road it now stands on the river side and looks south (the
+  two of them on the bank path, the wood behind; up the thorn
+  road it comes down behind them under the boughs, about where the oath's
+  shot is: `Thornwood.CAMERA_REACH`, whose entries can now carry an `offset`,
+  `World._cam_off`), and the oaks are kept off the bank
+  between the path and the water (`ThornwoodSet.bank_z`) and out of the thorn
+  road itself below the prints. A tap on the prints (or on the road ahead)
+  walked the player straight to them through the wood; now it goes the way
+  Bram goes, by the bank and the road's foot (`World.move_guide`,
+  `Thornwood.way_step`). A walk that ends a
+  film without gliding the camera home (`AshfordP1.use`) now cuts straight to
+  behind the player instead of swinging round to him (`World._was_cine`).
+- **3. Mr Hendry stayed for the lighting** ("2 b"): text only. The return
+  draft's line is "Unsworn. (beat) I was gone before the bell. I want you to
+  know that. (beat) I've had no instructions about you." "3 yes": Ellen still
+  lives behind the grey door (noted in `docs/script/v8_return_to_ashford.md`).
+- **4. Tam's stall served from its own counter.** The bread stall is turned to
+  face the green (yaw -20, it was 160: its panelled front had its back to the
+  green), Tam stands behind its counter, and the festival loaf and the small
+  loaves sit on the counter's bare half in front of him, not on a round table
+  in front of the stall (`AshfordDay.loaf_table`, `COUNTER_AT`). Holding the
+  stall, the hero stands behind the counter, whoever comes stands across it on
+  the green's side, and the serving shot is over his shoulder with the reel
+  beyond (`_serve_cams`). A stall's solid is its counter's depth, not its
+  awning's, so someone can stand behind it; and a player who taps someone
+  across a counter talks to them from as near as he gets
+  (`World._physics_process`).
+
+**The critic's build check** (`docs/critic/reviews/2026-12-18-build-check.md`):
+its thirteen glitches, fixed.
+- **G1, G2** At the stall, whoever came stood behind the stall model's own
+  basket of loaves in the middle of the counter, so they seemed to be holding
+  it, and the child was lost behind it. They stand 0.6 m along the counter now,
+  in the gap by the apples (`AshfordDay.STALL_SPOT`), the serving shot is higher
+  and further back, and the child's line has its own camera, higher over his
+  shoulder looking down to her (`_serve_cams`, `_serve_look(child)`).
+- **G3** Maudie's two lines when she takes the stall are shot from the green's
+  side, both of them behind the counter face on.
+- **G4, G5** The apron shot starts further back and higher (it opened on the two
+  of them cut at the neck), and Bram faces the peg as he hangs it.
+- **G6** The coat on its peg has a coat's shape (collar, shoulders, open fronts,
+  sleeves, a hem not quite level) in `bram_coat`'s brown wool.
+- **G7** Along the bank the camera is behind him, under three metres up and a
+  little out over the water, looking along the bank: the river down the right
+  of the picture, Bram ahead on the path.
+- **G8** Below the prints the thorn trees stand a pace further back from the
+  road, and none hang into it where the walking camera goes. Trees taken out
+  for the walk are dropped after they're drawn, so every other tree in the
+  wood stands where it always did.
+- **G9** The master script's stall scene has the counter, and That Day has the
+  apron and the coat.
+- **G10, G11, G12** Comments: Mr Hendry stays for the lighting; `world.gd`'s
+  `_follows_ground` has its comment back; Tam's figures are the full run's.
+- **G13** Dask and his hound are made behind the Morning's black, out of sight
+  down the road (`Thornwood._dask_made`, `_dask_out`), and the hunters' ways
+  round are worked out behind the black before the tunnel, not under Krell's
+  "The debt is settled."
+
+Checked: the bot's full play-through, 14 parts in 14 minutes, all passed with
+0 errors; Tam's game in its band, the player winning 81% (`rate_tam`), and
+Nell, Hob and Corin's rematch at 82% and in their bands; `friendly_sim` on Tam's
+game over 1,500 games (above); `puzzles_test`, `trial_puzzle_test` and
+`ladder_test` pass (the ladder's Tam check brought up to 55 and 40 and the
+Hound's 50 Health). Drawn stills of the stall held and served, the apron onto
+its peg, and the road walk along the bank and up the thorn road.
+
 ## Gary's "yes to all 5 points - 1 yes 2 yes" (17 December, 15:27): the build check and the afternoon's twenty
 
 The critic's check of the build (`docs/critic/reviews/2026-12-17-prologue-build.md`)

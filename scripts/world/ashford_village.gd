@@ -1197,7 +1197,10 @@ func build_green() -> void:
 		solid_round(wp, 1.15)
 	# festival stalls (the red one is Tilly's, where Tam's cider goes)
 	var red := stall(g, Vector3(7.5, 0, 6.0), deg_to_rad(-30), mats.cloth_red)
-	stalls = [red, stall(g, Vector3(-4.0, 0, -8.5), deg_to_rad(160), mats.cloth_blue)]
+	# (18 December, the evening review's 4: Tam's bread stall turned to face
+	# the green, its panelled front and counter to the customers, Tam and the
+	# player behind it; it stood with its back to them, yaw 160)
+	stalls = [red, stall(g, Vector3(-4.0, 0, -8.5), deg_to_rad(-20), mats.cloth_blue, STALL_SOLID_DEPTH)]
 	# the merchant carts, west of the blue stall, their shafts towards the
 	# ring road, a step inside it
 	merchant_carts = []
@@ -1241,7 +1244,7 @@ func build_green() -> void:
 ## One of Gary's props (assets/models/ashford/<id>.glb, +Y up, front +Z) set
 ## down at `pos` turned by `yaw`, with shadows, a footprint and a solid body.
 ## Returns its node, or null when the model isn't there yet.
-func prop_model(id: String, parent: Node3D, pos: Vector3, yaw: float, size := Vector3.ONE) -> Node3D:
+func prop_model(id: String, parent: Node3D, pos: Vector3, yaw: float, size := Vector3.ONE, solid_depth := -1.0) -> Node3D:
 	var path := "res://assets/models/ashford/%s.glb" % id
 	if not ResourceLoader.exists(path):
 		return null
@@ -1267,12 +1270,16 @@ func prop_model(id: String, parent: Node3D, pos: Vector3, yaw: float, size := Ve
 	var flat := Vector2(c.x, c.z).rotated(-yaw)
 	var centre := Vector3(pos.x + flat.x, 0.0, pos.z + flat.y)
 	footprints.append([Vector2(centre.x, centre.z), maxf(box_.size.x, box_.size.z) * 0.55])
-	solid_box(Vector3(centre.x, 1.5, centre.z), Vector3(box_.size.x + 0.2, 3.0, box_.size.z + 0.2), yaw)
+	solid_box(Vector3(centre.x, 1.5, centre.z), Vector3(box_.size.x + 0.2, 3.0, (box_.size.z + 0.2) if solid_depth < 0.0 else solid_depth), yaw)
 	return root
 
 
-func stall(parent: Node3D, pos: Vector3, yaw: float, cloth: Material) -> Node3D:
-	var m := prop_model("stall", parent, pos, yaw)
+## How deep a stall is solid (m): its counter, not its awning, so someone can
+## stand behind it to sell (the evening review's 4).
+const STALL_SOLID_DEPTH := 1.05
+
+func stall(parent: Node3D, pos: Vector3, yaw: float, cloth: Material, solid_depth := -1.0) -> Node3D:
+	var m := prop_model("stall", parent, pos, yaw, Vector3.ONE, solid_depth)
 	if m != null:
 		# the lantern on its front right post is unlit in the model: light it
 		var ml := OmniLight3D.new()
@@ -1999,9 +2006,12 @@ func build_props() -> void:
 	if stalls.size() > 1:
 		# on the blue stall's west side, away from the crowd at the Lantern Duel
 		var blue: Node3D = stalls[1]
-		for k in [[Vector3(2.5, 0, -1.0), 0.3, 1, sacks], [Vector3(2.6, 0, 0.55), -0.15, 2, crates]]:
+		# (where they stood when it faced away from the green: the stall turned
+		# half round on 18 December, so the same places are the other way
+		# round in its axes)
+		for k in [[Vector3(-2.5, 0, 1.0), 0.3, 1, sacks], [Vector3(-2.6, 0, -0.55), -0.15, 2, crates]]:
 			var p := to_local(blue.to_global(k[0]))
-			(k[3] as Array).append([Vector2(p.x, p.z), blue.rotation.y + float(k[1]), k[2]])
+			(k[3] as Array).append([Vector2(p.x, p.z), blue.rotation.y + PI + float(k[1]), k[2]])
 	var inn := inn_index()
 	if inn >= 0:
 		var r: Node3D = houses[inn].root

@@ -242,9 +242,26 @@ const USE_MODELS := true
 ## The figure for a look: its 3D model when there is one, the cut-out otherwise.
 static func make(look: String, id := "") -> PaperDoll:
 	var k := model_key(look, id) if USE_MODELS else ""
+	# (18 December, the evening review's 8, Gary's "4 yes": from That Day's
+	# cellar on, Bram wears the coat he came down off the Shards in, the
+	# crowns memory's, his apron left on the peg)
+	if k == "bram" and bram_in_coat() and has_model("bram_coat"):
+		var b := Figure3D.new().setup("bram_coat")
+		b.set_meta("is_bram", true)
+		return b
 	if k != "":
 		return Figure3D.new().setup(k)
 	return PaperDoll.new().setup(look)
+
+
+## True once Bram has put his old coat on (That Day, the cellar), and in any
+## scene after the Prologue's night started on its own (a test, a part).
+static func bram_in_coat() -> bool:
+	if Game.flag("bram_in_coat") or Game.flag("pro_tunnel_done"):
+		return true
+	if String(Game.flag("pro_part", "")) in ["reckoning", "look_back"] and Game.flag("ash_marked"):
+		return true
+	return Game.area != "" and Game.area != "ashford" and Game.flag("ash_marked")
 
 
 ## A model with its own normal map beside it (<model>_normal.png: the fine
@@ -399,6 +416,8 @@ func _ready() -> void:
 	# looks at his hands.)
 	if _model_name == "bram":
 		NameSign.mark(self, "right", 0.0, BRAM_MARK_ALONG)
+	elif has_meta("is_bram"):
+		NameSign.mark(self, "right")   # (in his old coat: as the crowns memory marks it)
 
 
 ## Where the marker floats: a hand's breadth over their head.

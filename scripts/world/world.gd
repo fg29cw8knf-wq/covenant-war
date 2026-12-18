@@ -56,6 +56,9 @@ var busy := false:         # talking, in a menu or a cutscene
 			_refresh_markers.call_deferred()   # (hidden while busy: back now)
 var _move_target = null    # Vector3 or null
 var _follows_ground := false   # (the area's FOLLOW_GROUND: the player walks on its height(), not a collider)
+## The player's speed, as a part of SPEED: walking at Bram's side on the thorn
+## road, not jogging (18 December, the evening review's 11).
+var pace := 1.0
 var _talk_target = null    # npc dict to talk to on arrival
 var _near = null           # npc dict in range
 var _focus := Vector3.ZERO
@@ -92,6 +95,10 @@ var prepared := false   # prepare() has finished building it
 var _held_layers: Array = []
 var _zoom := 1.0           # the zoom the camera is at now (it eases to the setting)
 var _cam_clear := 1.0      # how much of the way out the camera can go without entering a wall (eased)
+var _was_cine := false     # a film had the camera last frame (_process)
+## Where a tap-walk heads for now, given where the player is and where he's
+## going (Vector3s): a place's way round, while it's set (Thornwood's road).
+var move_guide := Callable()
 var _zoom_hold := 0.0      # a quick press of a zoom key or the stick zooms for at least this long
 var _zoom_dir := 0.0
 var _zoom_save := 0.0      # the setting is saved once the zoom has stopped changing for this long
@@ -502,14 +509,17 @@ func _cam_focus_target() -> Vector3:
 			if rect.has_point(Vector2(p.x, p.z)):
 				lim = maxf(lim, absf(p.x))
 				b = b.merge(Rect2(rect.position - Vector2(0, 5.0), rect.size + Vector2(0, 9.0)))
-	return Vector3(clampf(p.x, -lim, lim), 0.0,
+	# (18 December: where the player walks on the area's height() the camera
+	# looks at him there, not at nought: up the Thornwood's thorn road, four
+	# metres up the rise, the low camera stood under the ground)
+	return Vector3(clampf(p.x, -lim, lim), p.y if _follows_ground else 0.0,
 		clampf(p.z, b.position.y + 5.0, b.end.y - 4.0))
 
 
 ## The camera's place behind the player at the zoom the player chose, before
 ## anything in the way is allowed for (turned by _cam_yaw).
 func _cam_offset(z: float = -1.0) -> Vector3:
-	return CAM_LOOK + Basis(Vector3.UP, _cam_yaw) * ((CAM_OFFSET - CAM_LOOK) / (z if z > 0.0 else zoom_setting()))
+	return CAM_LOOK + Basis(Vector3.UP, _cam_yaw) * ((_cam_off - CAM_LOOK) / (z if z > 0.0 else zoom_setting()))
 
 
 ## How far the follow camera is turned from looking north (radians), eased
@@ -518,16 +528,30 @@ func _cam_offset(z: float = -1.0) -> Vector3:
 ## cottages, rather than across their roofs). Walking with the pad or the
 ## keys turns with it, so up is always into the screen.
 var _cam_yaw := 0.0
+## Where the follow camera stands from the player before its turn and the
+## zoom, eased towards what the area wants where the player is (CAMERA_REACH's
+## `offset`: up the Thornwood's thorn road it comes down under the boughs,
+## behind them; from the usual eight metres up the picture was leaves).
+var _cam_off := CAM_OFFSET
 
 
-func _cam_yaw_target() -> float:
+## The area's CAMERA_REACH entry the player is in, or {}.
+func _cam_reach_here() -> Dictionary:
 	if area == null or player == null or not area.get_script_constant_map().has("CAMERA_REACH"):
-		return 0.0
+		return {}
 	var p := player.global_position
 	for r in area.CAMERA_REACH:
 		if (r.rect as Rect2).has_point(Vector2(p.x, p.z)):
-			return float(r.get("yaw", 0.0))
-	return 0.0
+			return r
+	return {}
+
+
+func _cam_yaw_target() -> float:
+	return float(_cam_reach_here().get("yaw", 0.0))
+
+
+func _cam_off_target() -> Vector3:
+	return _cam_reach_here().get("offset", CAM_OFFSET)
 
 
 ## Puts the camera behind the player, at the zoom eased so far, and in front of
@@ -676,7 +700,15 @@ func _move(delta: float) -> void:
 					_talk(t)
 			else:
 				dir = to.normalized()
-	var target_vel := dir * SPEED
+				# (18 December) a way the place wants walked to it (the
+				# Thornwood's morning: by the bank and the road's foot, not
+				# straight through the wood): where to head for now
+				if move_guide.is_valid() and _talk_target == null:
+					var step: Vector3 = move_guide.call(player.global_position, _move_target as Vector3) - player.global_position
+					step.y = 0.0
+					if step.length() > 0.05:
+						dir = step.normalized()
+	var target_vel := dir * SPEED * pace
 	player.velocity.x = lerpf(player.velocity.x, target_vel.x, minf(1.0, delta * 14.0))
 	player.velocity.z = lerpf(player.velocity.z, target_vel.z, minf(1.0, delta * 14.0))
 	player.velocity.y = 0.0
@@ -701,8 +733,9 @@ func _move(delta: float) -> void:
 	if not cine:   # a cutscene walks the player itself
 		player_doll.walking = moving
 		if player_doll is Figure3D:
-			# the player covers ground at a jog: match the feet to it
-			(player_doll as Figure3D).gait = "run"
+			# the player covers ground at a jog: match the feet to it (at a
+			# walk where the place asks for one: `pace`)
+			(player_doll as Figure3D).gait = "run" if pace > 0.6 else "walk"
 			(player_doll as Figure3D).pace = Vector2(player.velocity.x, player.velocity.z).length()
 	if dir.length() > 0.1:
 		player_doll.face(dir, cam)
@@ -711,7 +744,12 @@ func _move(delta: float) -> void:
 		_stuck_time += delta
 		if _stuck_time > 0.6:
 			_move_target = null
+			# (18 December: someone across a counter, Tam behind his stall, is
+			# talked to from as near as the player can get, within TALK_RANGE)
+			var t = _talk_target
 			_talk_target = null
+			if t != null and (t.body as Node3D).global_position.distance_to(player.global_position) <= TALK_RANGE:
+				_talk(t)
 	else:
 		_stuck_time = 0.0
 	_update_near()
@@ -742,10 +780,24 @@ func _process(delta: float) -> void:
 	_move(delta)   # (the title screen's drifting camera returned above)
 	_zoom_input(delta)
 	if cine:
+		_was_cine = true
 		return   # a film has the camera; the player's zoom waits for it to end
+	if _was_cine:
+		# (18 December: a film that lets go without gliding home, AshfordP1.use's
+		# walks, left the camera's turn and its focus where they were before
+		# the film, and it swung round to the player over two seconds: on the
+		# Thornwood's bank, half the way round from the river side. Now a
+		# clean cut to behind the player.)
+		_was_cine = false
+		_cam_yaw = _cam_yaw_target()
+		_cam_off = _cam_off_target()
+		_focus = _cam_focus_target()
+		_place_camera()
+		return
 	_focus = _focus.lerp(_cam_focus_target(), minf(1.0, delta * 5.0))
 	_zoom = lerpf(_zoom, zoom_setting(), minf(1.0, delta * 8.0))
 	_cam_yaw = lerp_angle(_cam_yaw, _cam_yaw_target(), minf(1.0, delta * 1.6))
+	_cam_off = _cam_off.lerp(_cam_off_target(), minf(1.0, delta * 2.6))   # (down under the boughs before the thorns close in)
 	_place_camera(delta)
 
 
@@ -1069,6 +1121,31 @@ func swap_player_look() -> void:
 	player_doll = nd
 
 
+## Someone's figure made again from their look as it is now (Bram into his
+## old coat, That Day: Figure3D.make), where the old one stood and facing as
+## it did.
+func swap_npc_look(id: String, ready_made: PaperDoll = null) -> void:
+	for n in npcs:
+		if String(n.def.get("id", "")) != id:
+			continue
+		var old = n.doll
+		# (one made ahead, behind a black, and waiting hidden on their body)
+		var nd: PaperDoll = ready_made if ready_made != null else Figure3D.make(String(n.def.look), id)
+		if nd.get_parent() != n.body:
+			if nd.get_parent() != null:
+				nd.get_parent().remove_child(nd)
+			(n.body as Node3D).add_child(nd)
+		nd.visible = true
+		if old is PaperDoll:
+			nd.facing_back = (old as PaperDoll).facing_back
+		if old is Figure3D and nd is Figure3D:
+			(nd as Figure3D).snap_face((old as Figure3D).facing())
+		if old != null and is_instance_valid(old):
+			(old as Node).queue_free()
+		n.doll = nd
+		return
+
+
 ## A scene that plays while a line is up, not waited for: {"say": ...,
 ## "during": "<scene>", "at": "<words>"} starts it as the line types out as
 ## far as those words (Bram setting off while Corin talks, Tilly's card
@@ -1271,6 +1348,8 @@ func end_cine() -> void:
 ## Glides the camera back behind the player, at the zoom they chose, then
 ## hands it back.
 func cine_home(secs: float = 1.0) -> void:
+	_cam_yaw = _cam_yaw_target()   # (home is behind the player as the place wants it: CAMERA_REACH)
+	_cam_off = _cam_off_target()
 	var f := _cam_focus_target()
 	var look := f + CAM_LOOK
 	_zoom = zoom_setting()
