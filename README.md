@@ -86,9 +86,17 @@ Still to Make list); the apron is done in code.
 - **G10** Two missing quote marks in the master script.
 - **G11** `ladder_test` checks Tam's two lose lines and their flag.
 - **G12** This "Checked" line, and the note on sheet numbers above.
-- **G1**, the snow painted into the coat's texture, is a question for Gary: a
-  dry copy can't be cut from the atlas safely (his white hair and beard are in
-  it too).
+- **G1**, the snow painted into the coat's texture (Gary, 16:38, "make the coat
+  without the snow"): from That Day on Bram wears a dry copy of it,
+  `assets/models/characters/bram_coat_atlas_dry.png` (`Figure3D._dry_coat`,
+  the meta `dry_coat` set by `Figure3D.make`). The flecks are filled from the
+  fabric round them only on the coat's own patches, found from the model
+  (which part of him each patch sits on, `tools/coat_dry.py` and
+  `tools/coat_dry_dump.gd`), so his white hair and beard are untouched. The
+  White Sky keeps the snow. Drawn side by side, front and back, and in the
+  cellar: no snow on the shoulders, the hair and beard as they were. Until the
+  editor has imported the picture, the game reads it straight from the file,
+  a second or so behind the black the first time.
 
 Checked: the bot's full play-through, 14 parts, all passed with 0 errors (Tam
 81%, Nell, Hob and Corin's rematch 82%, all in their bands); `puzzles_test`,

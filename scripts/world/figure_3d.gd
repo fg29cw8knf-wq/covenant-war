@@ -248,6 +248,9 @@ static func make(look: String, id := "") -> PaperDoll:
 	if k == "bram" and bram_in_coat() and has_model("bram_coat"):
 		var b := Figure3D.new().setup("bram_coat")
 		b.set_meta("is_bram", true)
+		# (18 December, Gary's "make the coat without the snow": the White
+		# Sky's snow is painted on its shoulders; from That Day on, dry)
+		b.set_meta("dry_coat", true)
 		return b
 	if k != "":
 		return Figure3D.new().setup(k)
@@ -273,6 +276,53 @@ static func bram_in_coat() -> bool:
 ## skinning mangled, and StandardMaterial3D's normal map lit him in patches
 ## (29 October: Player A's head as Gary made it).
 static var _nm_mats := {}
+
+
+## Bram's coat without the White Sky's snow on its shoulders (Gary, 18
+## December: "make the coat without the snow"): a copy of its atlas with the
+## flecks on the coat's own patches filled from the fabric round them, its
+## hair and beard left as they are (tools/coat_dry.py). Read straight from
+## the file until the editor's imported it.
+const DRY_COAT := DIR + "bram_coat_atlas_dry.png"
+static var _dry_tex: Texture2D
+static var _dry_mats := {}
+
+static func dry_coat_tex() -> Texture2D:
+	if _dry_tex != null:
+		return _dry_tex
+	if ResourceLoader.exists(DRY_COAT):
+		_dry_tex = load(DRY_COAT) as Texture2D
+	elif FileAccess.file_exists(DRY_COAT):
+		var img := Image.load_from_file(DRY_COAT)
+		if img != null:
+			img.generate_mipmaps()
+			_dry_tex = ImageTexture.create_from_image(img)
+	return _dry_tex
+
+
+func _dry_coat() -> void:
+	var tex := dry_coat_tex()
+	if tex == null:
+		return
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for si in mi.mesh.get_surface_count():
+			var src := mi.get_active_material(si)
+			var key := src.get_instance_id() if src != null else 0
+			if not _dry_mats.has(key):
+				var m: Material = null
+				if src is StandardMaterial3D:
+					var alb := (src as StandardMaterial3D).albedo_texture
+					if alb != null and alb.resource_path.get_file() == "bram_coat_atlas.png":
+						m = src.duplicate()
+						(m as StandardMaterial3D).albedo_texture = tex
+				elif src is ShaderMaterial:
+					var at = (src as ShaderMaterial).get_shader_parameter("albedo_tex")
+					if at is Texture2D and (at as Texture2D).resource_path.get_file() == "bram_coat_atlas.png":
+						m = src.duplicate()
+						(m as ShaderMaterial).set_shader_parameter("albedo_tex", tex)
+				_dry_mats[key] = m
+			if _dry_mats[key] != null:
+				mi.set_surface_override_material(si, _dry_mats[key])
 
 
 static func dress_normal_map(m: Node3D, model_name: String) -> void:
@@ -344,6 +394,8 @@ func _ready() -> void:
 	var path := DIR + _model_name + ".glb"
 	model = (load(path) as PackedScene).instantiate()
 	dress_normal_map(model, _model_name)
+	if has_meta("dry_coat"):
+		_dry_coat()
 	_pivot.add_child(model)
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON

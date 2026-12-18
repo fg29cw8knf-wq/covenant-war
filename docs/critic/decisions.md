@@ -448,3 +448,7 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   line taken). The question (the apron on the peg, model or code): Gary builds
   the hung coat in Tripo (prompt on the Still to Make list); the apron is done in
   code from his own atlas. Nothing from the evening review still waits.
+- **18 December, 16:38**: Gary, "make the coat without the snow" "and push".
+  The critic's afternoon question: Bram's coat from That Day on is a dry copy of
+  its texture, made in code; the White Sky keeps its snow. Its suggestions 1, 3,
+  4 and 5 still wait (2 was built as part of G6).
