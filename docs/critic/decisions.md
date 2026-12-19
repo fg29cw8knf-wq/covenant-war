@@ -452,3 +452,8 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   The critic's afternoon question: Bram's coat from That Day on is a dry copy of
   its texture, made in code; the White Sky keeps its snow. Its suggestions 1, 3,
   4 and 5 still wait (2 was built as part of G6).
+- **18 December, 23:27**: Gary, "Yes to all 1-4" then "1-5 I mean": the
+  afternoon check's five suggestions, all built (2 was already in).
+- **19 December, 09:18**: Gary, "Yes 1-3 push": the night check's three
+  suggestions (the opening coat held longer with a push-in, the apron's
+  close-up longer, Bram's slower turn), built.

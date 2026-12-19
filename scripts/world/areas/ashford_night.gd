@@ -897,8 +897,15 @@ static func that_day(w: World) -> void:
 		Cine.body(w, "bram").add_child(cd)
 		r["coat_doll"] = cd
 	await Cine.caption(w, "That day")
-	Cine.shot(w, r.stairs + Vector3(-1.6, 1.6, 1.0), wall + Vector3(0, 0.8, 0.3), 44.0)
-	Cine.fade(w, 0.0, 1.0)
+	# (18 December, the afternoon check's 5, Gary's yes: it opens on the old
+	# coat on its peg by the cask, unworn, so the coat That Day's end takes
+	# down is one the player has seen; the stairs shot it set was replaced
+	# the same frame, never seen)
+	# (19 December, the night check's suggestion 1, Gary's yes: about 3 s, 2 of
+	# them at full light, with a slow push-in; it was 1 s at full light)
+	coat_seen(w, r)
+	Cine.fade(w, 0.0, 0.8)
+	await Cine.wait(w, 3.0)
 	var marks: Array = r.marks
 	# from the north-west corner, down the timber past the cask: Bram at the
 	# marks side on, his face and his hand on them (from the north-east the
@@ -1198,6 +1205,20 @@ const APRON_STAND := Vector3(-2.05, 0, 2.28)
 ## the two of them cut at the neck by the barrel: further back and higher)
 const APRON_CAM := Vector3(-0.45, 1.85, 0.25)
 const APRON_CAM_LOOK := Vector3(-2.0, 1.45, 2.55)
+## That Day opens on the old coat on its peg, from the room (the afternoon
+## check's 5), square on to it (the morning check's G8: from its left, Bram's
+## white shirt at the marks was the brightest thing in the corner; square on,
+## a sliver of it still showed at the edge, so 12 cm away from him).
+const COAT_SEEN_CAM := Vector3(0.12, -0.3, -1.65)
+## Where it looks: 40 cm below the peg (the morning check's G9: at 50, the
+## push took both pegs off the top of the frame).
+const COAT_SEEN_LOOK := Vector3(0.12, -0.4, 0)
+## How far its slow push-in goes toward the coat (of the way there: a few
+## centimetres, about 15).
+const COAT_SEEN_PUSH := 0.09
+## The push's length: a touch under the shot's 3 s, so the cut doesn't cut it
+## short (the morning check's G12).
+const COAT_SEEN_SECS := 2.9
 ## (the build check's 2: from the side, wider, his hand on its strap; the
 ## close-up on the apron, APRON_CLOSE, is now just the moment he changes)
 const APRON_CLOSE := Vector3(0.62, -0.12, -1.55)
@@ -1253,10 +1274,12 @@ static func _coat_pegs(v: AshfordVillage, root: Node3D, r: Dictionary) -> void:
 	var coat := Node3D.new()
 	coat.name = "BramsOldCoat"
 	root.add_child(coat)
-	var wool := v.shader_mat("leather", {"col_a": Color(0.31, 0.225, 0.18), "col_b": Color(0.17, 0.12, 0.095),
-		"rough_lo": 0.86, "rough_hi": 0.97, "sheen": 0.12})
-	var seam := v.shader_mat("leather", {"col_a": Color(0.2, 0.145, 0.115), "col_b": Color(0.11, 0.08, 0.06),
-		"rough_lo": 0.86, "rough_hi": 0.97, "sheen": 0.12})
+	# (the night check's G3: darker, toward the coat he wears; in the apron's
+	# red-brown it read as the apron)
+	var wool := v.shader_mat("leather", {"col_a": Color(0.2, 0.155, 0.13), "col_b": Color(0.1, 0.078, 0.065),
+		"rough_lo": 0.86, "rough_hi": 0.97, "sheen": 0.1})
+	var seam := v.shader_mat("leather", {"col_a": Color(0.13, 0.1, 0.085), "col_b": Color(0.07, 0.055, 0.045),
+		"rough_lo": 0.86, "rough_hi": 0.97, "sheen": 0.1})
 	var c := PEG_COAT
 	# (18 December, Gary's "we'll build model of the coat": his model, once
 	# it's in, hung by its collar from the peg in place of this one)
@@ -1313,6 +1336,25 @@ static func _coat_model(coat: Node3D, peg: Vector3) -> bool:
 	top = Basis(Vector3.UP, PI) * top
 	inst.position = peg + Vector3(0, 0.02, -0.06) - top
 	return true
+
+
+## That Day's opening shot: the coat on its peg, the camera easing in (the
+## night check's suggestion 1, Gary's yes).
+static func coat_seen(w: World, r: Dictionary) -> void:
+	var opening: Array = that_day_shots(r)[0]
+	Cine.shot(w, opening[0], opening[1], opening[2])
+	var o_in: Vector3 = (opening[0] as Vector3).lerp(opening[1] as Vector3, COAT_SEEN_PUSH)
+	Cine.drift_tween(w, opening[0], o_in, opening[1], opening[1], COAT_SEEN_SECS, opening[2])
+
+
+## That Day's cellar shots as it opens: [from, look, lens] each (the stills'
+## "barrel" case draws them).
+static func that_day_shots(r: Dictionary) -> Array:
+	var wall: Vector3 = r.marks_at
+	var root: Node3D = r.root
+	return [[root.to_global(PEG_COAT + COAT_SEEN_CAM), root.to_global(PEG_COAT + COAT_SEEN_LOOK), 40.0],
+		[wall + Vector3(-0.15, 1.3, -1.15), wall + Vector3(-0.3, 1.0, 0.5), 42.0],
+		[wall + TALK_CAM, wall + TALK_LOOK, TALK_LENS]]
 
 
 ## His apron's leather, cut from his own atlas: imported when the project's
@@ -1380,28 +1422,62 @@ static func _apron_off(w: World, r: Dictionary) -> void:
 	var tip := Node3D.new()
 	w.add_child(tip)
 	tip.global_position = root.to_global(PEG_APRON + Vector3(0, -0.04, -0.1))
+	# (the night check's G2: he starts to unbuckle it, both hands at its
+	# buckle, while the hero goes for the coat. His arm was up
+	# at the empty peg through the press, and he turned to the coat still in
+	# the apron he was meant to have hung.)
+	var buckle: Array = []
 	if bf is Figure3D:
-		(bf as Figure3D).reach(tip, null, 0.7)
-	await Cine.wait(w, 1.4)
+		buckle = _unbuckle(bf as Figure3D)
+	await Cine.wait(w, 1.0)
+	# (18 December, the afternoon check's 1, Gary's yes: while he hangs the
+	# apron, the hero takes his coat down off the next peg and holds it out
+	# to him. One press, no line.)
+	await _coat_handed(w, r)
 	# behind a cut: the apron on its peg, the coat gone from beside it and on
 	# him. (The build check's 2: from the side, his hand on its strap, and
 	# leaving it; it was a close-up of the apron alone, studied. In the coat
 	# already: in the apron he'd have worn two.)
 	(r.apron as Node3D).visible = true
-	(r.coat as Node3D).visible = false
 	# (a moment on the apron alone, close, while he changes: the coat's figure
-	# stood a frame with its arms out as it came on, and the wide shot saw it)
+	# stood a frame with its arms out as it came on, and the wide shot saw it.
+	# The two of them stand between it and the room, so out of this one: the
+	# handover's stills had their backs filling it.)
 	Cine.shot(w, peg + APRON_CLOSE, peg + Vector3(0.2, -0.36, 0), 40.0)
+	var hpf = Cine.fig(w, "player")
+	if hpf is Figure3D:
+		(hpf as Figure3D).let_go(0.0)
+		(hpf as Figure3D).visible = false
+	var of = Cine.fig(w, "bram")
+	if of is Figure3D:
+		(of as Figure3D).let_go(0.0)
+	for hn in buckle:
+		if is_instance_valid(hn):
+			(hn as Node3D).queue_free()
+	if of is Node3D:
+		(of as Node3D).visible = false
+	# (the coat out of the hero's hands and on Bram, between the shots)
+	_coat_back(r)
 	Game.set_flag("bram_in_coat")
 	var ready = r.get("coat_doll")
 	w.swap_npc_look("bram", ready if ready is PaperDoll and is_instance_valid(ready) else null)
 	var nf = Cine.fig(w, "bram")
+	if nf is Node3D:
+		(nf as Node3D).visible = false
 	if nf is Figure3D:
 		(nf as Figure3D).snap_face(peg - stand)
+	if hpf is Figure3D:
+		(hpf as Figure3D).snap_face(peg - root.to_global(COAT_STAND))
 	await w.get_tree().process_frame
 	if nf is Figure3D:
 		(nf as Figure3D).reach(tip, null, 0.12)
-	await Cine.wait(w, 0.7)
+	# (the night check's suggestion 2, Gary's yes: about 1.5 s on the apron
+	# alone; 0.8 s was the shortest shot of the beat)
+	await Cine.wait(w, 1.4)
+	if nf is Node3D:
+		(nf as Node3D).visible = true
+	if hpf is Node3D:
+		(hpf as Node3D).visible = true
 	Cine.shot(w, root.to_global(APRON_SIDE_CAM), root.to_global(APRON_SIDE_LOOK), 44.0)
 	# (his hand stays on the strap a moment: the afternoon check's 2)
 	await Cine.wait(w, 1.5)
@@ -1454,6 +1530,134 @@ static func _hung_lantern(root: Node3D) -> MeshInstance3D:
 			if bm.size.is_equal_approx(Vector3(0.18, 0.26, 0.18)):
 				return c
 	return null
+
+
+## Where the hero stands to take the coat down (beside Bram at the apron's peg).
+const COAT_STAND := Vector3(-1.45, 0, 2.18)
+## Bram's hands at his apron's buckle, at his waist in front (his pivot's
+## space), as he starts to take it off.
+const UNBUCKLE := Vector3(0, 0.98, 0.17)
+
+
+## The hero's press on the old coat, his walk to it, the coat off its peg and
+## held up by its shoulders, out to Bram; Bram turns from the peg to it.
+## (The stills' first try, a folded bundle of boxes, read as a crate.)
+static func _coat_handed(w: World, r: Dictionary) -> void:
+	var root: Node3D = r.root
+	var at := Node3D.new()
+	root.add_child(at)
+	at.position = PEG_COAT + Vector3(0, -0.45, -0.12)
+	# (the night check's G1: in the device's own words, as the loaf's)
+	await AshfordP1.use(w, at, "take_coat", 0.0, Vector3.INF, 0.45)
+	at.queue_free()
+	await Cine.path(w, "player", [root.to_global(COAT_STAND)], 1.0)
+	Cine.look(w, "player", root.to_global(PEG_COAT))
+	var pf = Cine.fig(w, "player")
+	var grip := Node3D.new()
+	w.add_child(grip)
+	grip.global_position = root.to_global(PEG_COAT + Vector3(0, -0.08, -0.1))
+	if pf is Figure3D:
+		(pf as Figure3D).reach(null, grip, 0.45)
+	await Cine.wait(w, 0.55)
+	var bb := Cine.body(w, "bram")
+	if bb != null:
+		Cine.look(w, "player", bb.global_position)
+	if pf is Figure3D:
+		_hold_out(pf as Figure3D, r)
+	grip.queue_free()
+	await Cine.wait(w, 0.6)
+	# (over the hero's shoulder onto Bram's face, the coat held open for him,
+	# its front to the hero: he turns to it, his hands still at the buckle
+	# (the morning check's G11). From the
+	# side it was edge-on, a plank between them, and over Bram's shoulder
+	# little better.)
+	var two: Array = coat_hand_shots(r)[0]
+	Cine.shot(w, two[0], two[1], two[2])
+	# (his hands stay at the buckle as he turns: still taking it off. The night
+	# check's suggestion 3, Gary's yes: the turn over about 0.8 s, his eyes on
+	# the coat first and then up to the hero, and the shot held about 2.2 s;
+	# the turn was over in 0.3 s and the shot 1.6 s)
+	var pb := Cine.body(w, "player")
+	var bf = Cine.fig(w, "bram")
+	if pb != null and bf is Figure3D:
+		var bfig := bf as Figure3D
+		var held = r.get("coat_held")
+		if held is Node3D:
+			bfig.eyes_on((held as Node3D).global_position + Vector3(0, -0.2, 0))
+		bfig.turn_slow(pb.global_position - bfig.global_position, 0.8)
+		await Cine.wait(w, 0.9)
+		bfig.eyes_on(pb.global_position + Vector3(0, 1.55, 0))
+		await Cine.wait(w, 1.3)
+		bfig.eyes_on(null)
+	else:
+		if pb != null:
+			Cine.look(w, "bram", pb.global_position)
+		await Cine.wait(w, 2.2)
+
+
+## Both his hands to his apron's buckle: returns what they reach for.
+static func _unbuckle(f: Figure3D) -> Array:
+	var out: Array = []
+	for sx in [1.0, -1.0]:
+		var hn := Node3D.new()
+		f.carry(hn, UNBUCKLE + Vector3(sx * 0.07, 0, 0))
+		out.append(hn)
+	f.reach(out[0], out[1], 0.7)
+	return out
+
+
+## The coat held up by its shoulders in front of him, its front out, both
+## hands at its shoulders: it comes off the peg onto a holder he carries.
+static func _hold_out(f: Figure3D, r: Dictionary) -> void:
+	var coat: Node3D = r.coat
+	var holder := Node3D.new()
+	holder.name = "CoatHeld"
+	# (the night check's G3: up, the collar at Bram's shoulders, and a hand's
+	# width to the hero's left: at his chest it covered the apron and read as
+	# the hero's hands on that. Up 15 cm, not the 25 asked: at 25 the hero's
+	# hands were at his own eyes.)
+	f.carry(holder, f.hold_point(0.84, -0.3) + Vector3(0.1, 0, 0))
+	coat.reparent(holder, false)
+	# (the peg's point at the holder, 10 cm above his hands; its front, that
+	# faced the room, to him and its inside to Bram, held open for him to put
+	# on, as you would)
+	coat.transform = Transform3D(Basis(), Vector3(0, 0.1, 0)) * Transform3D(Basis(), -PEG_COAT)
+	coat.visible = true
+	r["coat_held"] = holder
+	var lh := Node3D.new()
+	var rh := Node3D.new()
+	holder.add_child(lh)
+	holder.add_child(rh)
+	lh.position = Vector3(0.17, -0.02, -0.08)
+	rh.position = Vector3(-0.17, -0.02, -0.08)
+	f.reach(lh, rh, 0.35)
+
+
+## The coat back off his hands onto its place by the peg, hidden (it's on Bram).
+static func _coat_back(r: Dictionary) -> void:
+	var coat: Node3D = r.coat
+	coat.visible = false
+	var holder = r.get("coat_held")
+	if holder is Node3D and is_instance_valid(holder) and coat.get_parent() == holder:
+		coat.reparent(r.root as Node3D, false)
+		coat.transform = Transform3D.IDENTITY
+	if holder is Node3D and is_instance_valid(holder):
+		(holder as Node3D).queue_free()
+	r.erase("coat_held")
+
+
+## The coat handed over: [from, look, lens] each. The first is the two-shot
+## over the hero's shoulder (the stills' "coat_hand" draws them, with Bram's
+## shoulder the other way, the close-up and the side shot after).
+static func coat_hand_shots(r: Dictionary) -> Array:
+	var root: Node3D = r.root
+	var peg := root.to_global(PEG_APRON)
+	return [
+		[root.to_global(Vector3(-0.5, 1.65, 1.2)), root.to_global(Vector3(-1.95, 1.25, 2.4)), 42.0],
+		[root.to_global(Vector3(-2.75, 1.62, 1.25)), root.to_global(Vector3(-1.6, 1.3, 2.3)), 42.0],
+		[peg + APRON_CLOSE, peg + Vector3(0.2, -0.36, 0), 40.0],
+		[root.to_global(APRON_SIDE_CAM), root.to_global(APRON_SIDE_LOOK), 44.0],
+	]
 
 
 ## Both hands to the coat's front, at his chest, and down it: he does it up.

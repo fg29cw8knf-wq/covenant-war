@@ -70,8 +70,10 @@ before.)_
 _(Noon, and quiet. The few people out stop what they're doing. Hob is coming
 across with a sack on his shoulder; he puts it down.)_
 
-**Hob:** Barley's in. Roof's patched. _(He looks at the grey door behind him.)_
-Neither of them's mine.
+**Hob:** Barley's in. Roof's patched. _(He looks back at his own door, the
+House's grey now.)_ Neither of them's mine. _(18 December, the afternoon check's
+4, Gary's yes: his own door, not the rose cottage's grey one Mr Hendry glances
+at.)_
 
 _(Outside the rose cottage south-east of the inn, the one he sat outside
 counting on Lantern Night, its door painted the House's grey now and a brass
@@ -291,7 +293,9 @@ years. It never needed it.
   - _(He goes down the cellar steps, which are stone and still there. You can
     hear him moving the casks one at a time, the way he did on the last day: the
     scrape, then a long quiet. He comes back up with nothing in his hands and ash
-    on his knees.)_
+    on his knees. Down the steps behind him, by the cask, his apron still hangs
+    on its peg, burnt to the bib. He doesn't look back at it. (18 December, the
+    afternoon check's 3, Gary's yes.))_
   - **Bram:** They were thorough.
   - ↳ "What were you looking for?" → **Bram:** _(He brushes off his knees.)_
     Something with a seal on it.

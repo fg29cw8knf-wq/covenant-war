@@ -92,6 +92,9 @@ const OBJECTIVES := {
 		"computer": "(Click it, or press E.)", "controller": "(Press A.)"}],
 	"take_card": ["Take the card.", {"phone": "(Tap it.)", "tablet": "(Tap it.)",
 		"computer": "(Click it, or press E.)", "controller": "(Press A.)"}],
+	# (19 December, the night check's G1: Bram's coat, That Day's end)
+	"take_coat": ["Take down his coat.", {"phone": "(Tap it.)", "tablet": "(Tap it.)",
+		"computer": "(Click it, or press E.)", "controller": "(Press A.)"}],
 	"take_copper": ["Pocket the copper.", {"phone": "(Tap it.)", "tablet": "(Tap it.)",
 		"computer": "(Click it, or press E.)", "controller": "(Press A.)"}],
 	"move_barrel": ["Move the barrel.", {"phone": "(Press and hold it.)", "tablet": "(Press and hold it.)",

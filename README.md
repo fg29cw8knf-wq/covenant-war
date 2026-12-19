@@ -18,6 +18,89 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "Yes to all 1-4" / "1-5 I mean" (18 December, 23:27): the afternoon check's five
+
+The critic's afternoon suggestions (`docs/critic/reviews/2026-12-18-afternoon.md`).
+
+- **1. The hero hands Bram his coat**: while Bram starts to unbuckle his apron
+  at the peg, one press, "Take down his coat." with the device's own words
+  after it (`take_coat` in `world_coach.gd`); the hero walks to the next peg,
+  takes the coat down and holds it open for him by its shoulders, its inside to
+  him; over the hero's shoulder, Bram turns to it, his hands still at the
+  buckle. Behind the cut to the apron (the two of them out of that close-up
+  now: their backs filled it), it's on Bram (`AshfordNight._coat_handed`, `_hold_out`,
+  `_coat_back`, `COAT_STAND`). No line. Until Gary's coat model is in, the
+  held coat is the box-built one: it reads as a dark garment held up, not
+  clearly a coat. A new drawn part, `stills_coat_hand`, draws the handover's
+  shots.
+- **2. His hand on the strap**: built this afternoon (about 1.5 s).
+- **3, 4. The return draft**: his apron still on its peg in the burnt cellar,
+  burnt to the bib, behind him as he comes up; Hob looks back at his own door,
+  the House's grey now, not the rose cottage's.
+- **5. The coat seen before it's taken down**: That Day opens on the old coat on
+  its peg by the cask, unworn, for two seconds before the marks
+  (`AshfordNight.that_day_shots`, `COAT_SEEN_CAM`); the stairs shot it set was
+  replaced in the same frame, never seen. A new drawn part draws That Day's
+  opening shots: `stills_barrel` (`things_shot ... barrel`).
+
+Its three suggestions, Gary's "Yes 1-3 push" (19 December, 09:18):
+
+- **1.** That Day's opening coat held 3 s, 2.2 of them at full light, with a
+  slow push-in (`COAT_SEEN_PUSH`; it was 1 s at full light).
+- **2.** The apron alone on its peg held about 1.5 s (it was 0.8 s).
+- **3.** Bram turns to the coat over 0.8 s, his eyes on the coat first and then
+  up to the hero, the shot held 2.2 s (`Figure3D.turn_slow`, `eyes_on`; the
+  turn was 0.3 s, the shot 1.6 s).
+
+The critic's morning check on them (the same review, "Check, 19 December,
+morning"): 2 and 3 land; its glitches fixed:
+
+- **G8** Bram's white shirt sat in the opening shot's corner: the shot is
+  square on to the coat now and 12 cm away from him (`COAT_SEEN_CAM`).
+- **G9** The push took both pegs off the top: it aims 10 cm higher
+  (`COAT_SEEN_LOOK`) and goes about 15 cm, not 33 (`COAT_SEEN_PUSH`).
+- **G10** The stills drew only the push's first frame: the barrel stills play
+  it now (`AshfordNight.coat_seen`).
+- **G11** "Bram lets go of the peg" in the README and a code note: his hands
+  stay at the buckle.
+- **G12** A false "cutting short a camera move" flag in every run: the push is
+  2.9 s in the 3 s shot (`COAT_SEEN_SECS`).
+
+Checked: lantern_night and thornwood (`h67`, passed), lantern_night again
+after the fixes (`h69`, passed; the flag gone), the drawn stills_apron (`h66`)
+and stills_barrel (`h70`: the coat with the empty peg beside it, nobody in
+the frame, both pegs in at the push's end).
+
+The critic's check on it (`docs/critic/reviews/2026-12-19-night-check.md`),
+its glitches fixed:
+
+- **G1** The press was the computer's words on every device: now `take_coat`
+  in the coach, like the loaf and the card.
+- **G2** Bram "hung" his apron and kept it on, his arm up at an empty peg
+  through the press: now both hands go to its buckle and stay there as he
+  turns to the coat (`_unbuckle`, `UNBUCKLE`); the apron is on its peg after
+  the cut.
+- **G3** The held coat sat at his chest over his apron, in its colour: raised
+  15 cm toward his shoulders (25 put the hero's hands at his eyes), a hand's width to the hero's left, and the box coat
+  darkened toward the coat he wears (on the peg in That Day's opening too).
+- **G4** The coat's shoulders still shone and stood up in lumps where the snow
+  was: `tools/coat_dry.py` now dries its roughness and normal maps too
+  (`bram_coat_mr_dry.png`, `bram_coat_normal_dry.png`, put on by
+  `Figure3D._dry_coat`). Where the snow was: roughness 170 → 222 (the wool
+  round it about 229), normal tilt 21.6 → 3.5 (the wool about 3).
+- **G5** "Dust on its shoulders" cut from the master script and the coat
+  model's prompt: it would read as the snow again.
+- **G6** The stills now stage That Day's opening as played (Bram kneeling at
+  the marks, the hero by the steps) and the handover's close-up and side shot
+  (the apron on its peg; Bram in the coat).
+- **G7** This "Checked" line.
+
+Checked: the bot's lantern_night and thornwood (`h61`, `h63`, both passed; the
+press shows as "Take down his coat. (Click it, or press E.)" on a computer),
+the drawn stills_apron (`h60`), stills_coat_hand and stills_barrel (`h62`),
+the controls test (179 passed, 0 failed) and the puzzles test (passed); after
+the coat's last move, lantern_night again (`h65`) and stills_coat_hand (`h64`).
+
 ## Gary's "1-4 yes and well build model of the coat and yes to all the eveing review suggestions" (18 December, 13:34)
 
 The build check's four (`docs/critic/reviews/2026-12-18-build-check.md`) and the

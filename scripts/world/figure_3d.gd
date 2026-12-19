@@ -283,21 +283,28 @@ static var _nm_mats := {}
 ## flecks on the coat's own patches filled from the fabric round them, its
 ## hair and beard left as they are (tools/coat_dry.py). Read straight from
 ## the file until the editor's imported it.
+## (19 December, the night check's G4: its roughness and normal maps dried
+## too, DRY_COAT_MR and DRY_COAT_NORMAL: with the colour alone dry, the
+## shoulders still shone and stood up in lumps where the snow had been.)
 const DRY_COAT := DIR + "bram_coat_atlas_dry.png"
-static var _dry_tex: Texture2D
+const DRY_COAT_MR := DIR + "bram_coat_mr_dry.png"
+const DRY_COAT_NORMAL := DIR + "bram_coat_normal_dry.png"
+static var _dry_texs := {}
 static var _dry_mats := {}
 
-static func dry_coat_tex() -> Texture2D:
-	if _dry_tex != null:
-		return _dry_tex
-	if ResourceLoader.exists(DRY_COAT):
-		_dry_tex = load(DRY_COAT) as Texture2D
-	elif FileAccess.file_exists(DRY_COAT):
-		var img := Image.load_from_file(DRY_COAT)
+static func dry_coat_tex(path := DRY_COAT) -> Texture2D:
+	if _dry_texs.has(path):
+		return _dry_texs[path]
+	var t: Texture2D = null
+	if ResourceLoader.exists(path):
+		t = load(path) as Texture2D
+	elif FileAccess.file_exists(path):
+		var img := Image.load_from_file(path)
 		if img != null:
 			img.generate_mipmaps()
-			_dry_tex = ImageTexture.create_from_image(img)
-	return _dry_tex
+			t = ImageTexture.create_from_image(img)
+	_dry_texs[path] = t
+	return t
 
 
 func _dry_coat() -> void:
@@ -315,11 +322,20 @@ func _dry_coat() -> void:
 					if alb != null and alb.resource_path.get_file() == "bram_coat_atlas.png":
 						m = src.duplicate()
 						(m as StandardMaterial3D).albedo_texture = tex
+						var smr := dry_coat_tex(DRY_COAT_MR)
+						if smr != null and (m as StandardMaterial3D).roughness_texture != null:
+							(m as StandardMaterial3D).roughness_texture = smr
 				elif src is ShaderMaterial:
 					var at = (src as ShaderMaterial).get_shader_parameter("albedo_tex")
 					if at is Texture2D and (at as Texture2D).resource_path.get_file() == "bram_coat_atlas.png":
 						m = src.duplicate()
 						(m as ShaderMaterial).set_shader_parameter("albedo_tex", tex)
+						var mr := dry_coat_tex(DRY_COAT_MR)
+						if mr != null and (m as ShaderMaterial).get_shader_parameter("mr_tex") != null:
+							(m as ShaderMaterial).set_shader_parameter("mr_tex", mr)
+						var nm := dry_coat_tex(DRY_COAT_NORMAL)
+						if nm != null and (m as ShaderMaterial).get_shader_parameter("normal_tex") != null:
+							(m as ShaderMaterial).set_shader_parameter("normal_tex", nm)
 				_dry_mats[key] = m
 			if _dry_mats[key] != null:
 				mi.set_surface_override_material(si, _dry_mats[key])
@@ -1467,6 +1483,20 @@ func shift_seat(to: Vector3, face_dir: Vector3, secs := 0.9, lift := 0.0) -> voi
 		_yaw = lerpf(y0, y1, k)
 		_want_yaw = _yaw, 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
+
+
+## Turns to face `dir` over `secs`, eased, where they stand (a slower turn
+## than a look's; 19 December, Bram turning to his coat).
+func turn_slow(dir: Vector3, secs := 0.8) -> void:
+	dir.y = 0.0
+	if dir.length() < 0.001:
+		return
+	var y0 := _yaw
+	var y1 := y0 + wrapf(atan2(dir.x, dir.z) - y0, -PI, PI)
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void:
+		_yaw = lerpf(y0, y1, k)
+		_want_yaw = _yaw, 0.0, 1.0, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func stand(blend := 0.6) -> void:

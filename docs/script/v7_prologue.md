@@ -1504,6 +1504,9 @@ day to put them back over the tunnel. We go after dark."
 
 **Caption:** That day
 
+_(It opens on an old brown coat hanging on a peg by the cask, unworn; an empty
+peg beside it.)_
+
 _(The cellar of the Crooked Lantern, lamp turned low. Bram is on his knees at the
 back wall, behind the ale casks, cutting small marks into the old timber with a
 knife and pressing his thumb into each. Each one glows for a moment and goes
@@ -1532,11 +1535,18 @@ in a cloth, and a card with dirt still on it.)_
 **[BRAM]:** "Nobody saw anybody. Understand?"
 [GAME] (Hob's Burrowmole is with your cards. You'll see it when the Deck page opens.)
 
-_(Before they go, Bram hangs his leather apron on the peg by the cask and takes
-down the coat from the peg beside it: the long brown coat he came down off the
-Shards in. His hand rests on the apron's strap a moment, and leaves it. Then
-one look at him in the coat: he does it up, the lamp low on him, the
-protagonist watching. No line.)_
+_(Before they go, Bram goes to the empty peg by the cask and starts to unbuckle
+his leather apron.)_
+
+[GAME] Take down his coat.
+
+_(The protagonist takes the coat down from the peg beside it: the long brown
+coat Bram came down off the Shards in, and holds it open for him by its
+shoulders. Bram turns to it slowly, his hands still at the buckle: his eyes on
+the coat, then up to the protagonist. Then his apron on its peg, and Bram in the
+coat: his hand rests on the apron's strap a moment, and leaves it. Then one look
+at him in the coat: he does it up, the lamp low on him, the protagonist
+watching. No line.)_
 
 **Caption:** Dusk
 
@@ -2801,3 +2811,20 @@ The build check's 1 to 4, and the evening review's 1, 2, 5, 7, 9, 10, 12 and 13.
 - **The return draft**: Ellen at the rose cottage's door behind Hendry's chair,
   and his "It's still her house. The House owns it, that's all."
 - Maudie's 17-79 directed "[brisk and proud, swallowing a catch]".
+
+## Changes, 18 December 2026, night (Gary's "Yes to all 1-4" / "1-5 I mean": the afternoon check's five)
+
+- **That Day opens on the coat**: an old brown coat on its peg by the cask,
+  unworn, before the marks; the stairs shot that was set there was never seen.
+- **The hero hands him the coat**: while Bram starts to unbuckle his apron,
+  one press, "Take down his coat." (the device's own words after it): the
+  protagonist takes it down and holds it open for him; Bram turns to it. No
+  line. (The night check's G1, G2.)
+- **His hand on the strap** about 1.5 s (built in the afternoon).
+- **The return draft**: his apron still on its peg in the burnt cellar, burnt to
+  the bib, behind him as he comes up; Hob looks back at his own door, the
+  House's grey now.
+- **Gary's "Yes 1-3"** (19 December): the coat held a little longer at That
+  Day's opening, the camera easing in; the apron alone on its peg a moment
+  longer; Bram's eyes on the coat first, then up to the protagonist.
+

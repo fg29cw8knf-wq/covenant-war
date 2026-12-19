@@ -90,6 +90,83 @@ func _ready() -> void:
 			await _frames(12)
 			await AshfordNight._apron_off(world, r)
 			await _frames(12)
+		"coat_hand":
+			# (18 December, the afternoon check's 1: the hero holding Bram's
+			# coat out to him by the pegs, Bram turned to him; then the
+			# apron's close-up and the side shot, to see who stands in them)
+			var r := AshfordNight.cellar(v)
+			InnRooms.inside(v)
+			var lamp := r.get("lamp") as Node3D
+			if lamp != null:
+				lamp.visible = true
+			var root: Node3D = r.root
+			var stand := root.to_global(AshfordNight.APRON_STAND)
+			var hstand := root.to_global(AshfordNight.COAT_STAND)
+			AshfordP1.put(world, "bram", stand, hstand)
+			AshfordP1.put(world, "player", hstand, stand)
+			var pf = Cine.fig(world, "player")
+			if pf is Figure3D:
+				AshfordNight._hold_out(pf as Figure3D, r)
+			var bf0 = Cine.fig(world, "bram")
+			if bf0 is Figure3D:
+				AshfordNight._unbuckle(bf0 as Figure3D)
+			var shots: Array = AshfordNight.coat_hand_shots(r)
+			for i in shots.size():
+				# (the night check's G6: the close-up and the side shot as the
+				# scene has them: the apron on its peg and the two of them out
+				# of the close-up; then Bram in the coat, his hand to its strap)
+				if i == 2:
+					(r.apron as Node3D).visible = true
+					if pf is Figure3D:
+						(pf as Figure3D).let_go(0.0)
+					AshfordNight._coat_back(r)
+				if i == 3:
+					Game.set_flag("bram_in_coat")
+					world.swap_npc_look("bram")
+					var peg := root.to_global(AshfordNight.PEG_APRON)
+					var tip := Node3D.new()
+					world.add_child(tip)
+					tip.global_position = root.to_global(AshfordNight.PEG_APRON + Vector3(0, -0.04, -0.1))
+					var nf = Cine.fig(world, "bram")
+					if nf is Figure3D:
+						(nf as Figure3D).snap_face(peg - stand)
+						(nf as Figure3D).reach(tip, null, 0.12)
+					if pf is Figure3D:
+						(pf as Figure3D).snap_face(peg - hstand)
+				for who in ["bram", "player"]:
+					var hf = Cine.fig(world, who)
+					if hf is Node3D:
+						(hf as Node3D).visible = i != 2
+				Cine.shot(world, shots[i][0], shots[i][1], shots[i][2])
+				await _frames(24)
+		"barrel":
+			# (18 December, the afternoon check's 5: That Day's cellar shots as
+			# it opens, the coat on its peg in them or not)
+			var r := AshfordNight.cellar(v)
+			InnRooms.inside(v)
+			var lamp := r.get("lamp") as Node3D
+			if lamp != null:
+				lamp.visible = true
+			var wall: Vector3 = r.marks_at
+			# (Bram down on his knees at the marks and the hero packing by the
+			# steps, as That Day has them: the night check's G6, the stills had
+			# them at the talk's places)
+			var kneel_at := wall + AshfordNight.MARKS_KNEEL
+			AshfordP1.put(world, "bram", kneel_at, kneel_at + Vector3(-1, 0, 0))
+			var pack: Vector3 = (r.stairs as Vector3) + AshfordNight.PACK_AT
+			AshfordP1.put(world, "player", pack, pack + Vector3(-1, 0, 0))
+			var bk = Cine.fig(world, "bram")
+			if bk is Figure3D:
+				(bk as Figure3D).kneel(0.8, AshfordNight.MARKS_LEAN, true)
+			var tds: Array = AshfordNight.that_day_shots(r)
+			for i in tds.size():
+				# (the morning check's G10: the opening's push-in played, so
+				# its stills show where it ends as well as where it starts)
+				if i == 0:
+					AshfordNight.coat_seen(world, r)
+				else:
+					Cine.shot(world, tds[i][0], tds[i][1], tds[i][2])
+				await _frames(24)
 		"light":
 			v.set_daylight(0.0)
 			# (as sunset leaves it: the green dark until his hand, the critic's 7)
