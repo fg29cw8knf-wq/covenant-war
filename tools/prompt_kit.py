@@ -241,6 +241,9 @@ def main():
             for b in blocks:
                 if b["file"]:
                     status[b["part"]] = has_file(files, b["file"])
+            if c.get("standIn"):
+                # (a drawn stand-in is in the game, not the painting: Rallying Light)
+                status["painting"] = False
             story = bool(c.get("refNote")) or c["kind"] in ("totem", "summon") and len(blocks) > 1
             g = game.get(c["id"], {})
             tier = g.get("tier", c.get("tier", 0))

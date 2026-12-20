@@ -687,5 +687,57 @@
    "model": false,
    "cutout": false
   }
+ },
+ {
+  "prev": "",
+  "id": "rallying_light",
+  "name": "Rallying Light",
+  "kind": "rite",
+  "el": "any",
+  "tier": 1,
+  "tierName": "Spark",
+  "stage": 0,
+  "round": 3,
+  "card": "Square image, 1:1 aspect ratio, 1536 x 1536 pixels.\n\nA painted fantasy trading-card illustration of a duellist's raised hand holding up a single card that blazes with golden light in a darkened duelling circle, embers rising round it.\n\nMain subject: a duellist's raised hand, seen from just behind and below, holding a single card high; the card blazes with warm golden light, rays spilling between the fingers and embers rising round the wrist.\nBackground: a darkened duelling circle of worn stone sigils at night, the watching crowd only shadows, softly blurred and tinted with deep gold and ember orange.\nComposition: the main subject in the centre, filling about 60% of the image, with clear space on every side. Keep anything important away from the edges.\nMood: the turn of a duel: hope blazing up at the last moment.\nStyle: rich painterly brushwork, dramatic rim lighting, glowing magical particles, high detail, premium fantasy trading-card art. Match the style of the attached finished card painting.\nDo not include any text, letters, numbers, names, card frame, border, logo or watermark.",
+  "cut": "",
+  "spec": [
+   "Card painting · square 1536 × 1536 · save as cards/rallying_light.png"
+  ],
+  "first": false,
+  "standIn": true
+ },
+ {
+  "prev": "",
+  "id": "pack_howl",
+  "name": "Pack Howl",
+  "kind": "rite",
+  "el": "any",
+  "tier": 1,
+  "tierName": "Spark",
+  "stage": 0,
+  "round": 3,
+  "card": "Square image, 1:1 aspect ratio, 1536 x 1536 pixels.\n\nA painted fantasy trading-card illustration of three hounds of fire, steel and river water howling together at a lantern-lit sky, their breath mingling.\n\nMain subject: three hounds side by side on a grassy rise, heads thrown back, howling together: one of living flame, one of riveted grey steel plates, one of clear running river water; their breath rises and twists together into one bright plume of fire, sparks and spray.\nBackground: a night sky over a village festival, paper lanterns drifting up into it, softly blurred and tinted with ember orange, steel blue and teal.\nComposition: the main subject in the centre, filling about 60% of the image, with clear space on every side. Keep anything important away from the edges.\nMood: a pack calling as one.\nStyle: rich painterly brushwork, dramatic rim lighting, glowing magical particles, high detail, premium fantasy trading-card art. Match the style of the attached finished card painting.\nDo not include any text, letters, numbers, names, card frame, border, logo or watermark.",
+  "cut": "",
+  "spec": [
+   "Card painting · square 1536 × 1536 · save as cards/pack_howl.png"
+  ],
+  "first": false
+ },
+ {
+  "prev": "",
+  "id": "call_of_kin",
+  "name": "Call of Kin",
+  "kind": "rite",
+  "el": "any",
+  "tier": 1,
+  "tierName": "Spark",
+  "stage": 0,
+  "round": 3,
+  "card": "Square image, 1:1 aspect ratio, 1536 x 1536 pixels.\n\nA painted fantasy trading-card illustration of a lantern held up in a dark wood, and in its light the eyes of a whole family of creatures shining back.\n\nMain subject: a hand holding up an old iron lantern in a dark wood; in its pool of warm light, many pairs of bright eyes shine back from the undergrowth, the roots and the low branches, large and small, a whole family of the same kind of creature half hidden in the dark.\nBackground: a deep old wood at night, mist between the trunks, softly blurred and tinted with warm amber and deep green.\nComposition: the main subject in the centre, filling about 60% of the image, with clear space on every side. Keep anything important away from the edges.\nMood: a quiet call answered.\nStyle: rich painterly brushwork, dramatic rim lighting, glowing magical particles, high detail, premium fantasy trading-card art. Match the style of the attached finished card painting.\nDo not include any text, letters, numbers, names, card frame, border, logo or watermark.",
+  "cut": "",
+  "spec": [
+   "Card painting · square 1536 × 1536 · save as cards/call_of_kin.png"
+  ],
+  "first": false
  }
 ]
