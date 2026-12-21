@@ -21,6 +21,12 @@ func _ready() -> void:
 		show_lab()
 		return
 	LaunchLog.start()
+	# (21 December: Gary's Mac, the game opened from inside its download's
+	# disk image, where every load takes many times longer. The launch's
+	# marks say so, for the speed log and the Options page, and the notice
+	# has a page about it first: NoticeScreen.DISK_IMAGE_PAGE.)
+	if NoticeScreen.disk_image() != "":
+		LaunchLog.mark("opened from its disk image")
 	if get_tree().current_scene == self and not "--no-notice" in args:
 		# who made the game, and a word about the adverts (tests that load
 		# main.tscn inside their own scene skip it). Nothing is built under

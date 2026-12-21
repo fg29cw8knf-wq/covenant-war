@@ -622,6 +622,47 @@ func _notice() -> void:
 	await click(spot)
 	check("notice: Continue carries on", n._done)
 	await _gone(n)
+	# (21 December, Gary's Mac: the game opened from inside its download's disk
+	# image, where everything loads many times slower.) There the notice has a
+	# page about that first: Close the game closes it, the other button
+	# carries on to Gary's note, and Continue there goes on as ever
+	var d := NoticeScreen.new()
+	d.from_disk_image = true
+	d.quit_on_close = false
+	var closed := [false]
+	d.closing.connect(func() -> void: closed[0] = true)
+	add_child(d)
+	await frames(2)
+	check("notice, from the disk image: its page comes first, with Close the game",
+		d.pages.size() == NoticeScreen.PAGES.size() + 1 and d._close != null and d._continue.text == "Play from here anyway")
+	await click(center_of(d._close))
+	check("notice, from the disk image: a tap before Close the game shows closes nothing", not closed[0])
+	await secs(NoticeScreen.MIN_SECONDS + 0.4)
+	check("notice, from the disk image: both buttons are up after %.1f s" % NoticeScreen.MIN_SECONDS,
+		not d._close.disabled and d._close.modulate.a > 0.0 and not d._continue.disabled)
+	await click(center_of(d._close))
+	check("notice, from the disk image: Close the game closes the game", closed[0] and not d._done)
+	await click(center_of(d._continue))
+	await secs(1.2)
+	check("notice, from the disk image: Play from here anyway turns to Gary's note",
+		d.page == 1 and d._close == null and d._continue.text == "Continue" and not d._done)
+	await secs(NoticeScreen.MIN_SECONDS + 0.4)
+	await click(center_of(d._continue))
+	check("notice, from the disk image: Continue carries on from there", d._done)
+	await _gone(d)
+	# where the game takes itself to be in its disk image: under the Mac's
+	# /Volumes with an Applications folder beside the app, and nowhere else
+	var vols := OS.get_user_data_dir().path_join("volumes_test")
+	DirAccess.make_dir_recursive_absolute(vols.path_join("The Covenant War/Applications"))
+	DirAccess.make_dir_recursive_absolute(vols.path_join("Outside Drive"))
+	var exe := "The Covenant War.app/Contents/MacOS/The Covenant War"
+	check("disk image: an app with Applications beside it, where disk images open, is in one",
+		NoticeScreen.disk_image(vols.path_join("The Covenant War").path_join(exe), vols + "/") == vols.path_join("The Covenant War"))
+	check("disk image: an app on an outside drive isn't", NoticeScreen.disk_image(vols.path_join("Outside Drive").path_join(exe), vols + "/") == "")
+	check("disk image: an app in Applications isn't", NoticeScreen.disk_image("/Applications/" + exe) == "")
+	check("disk image: this run isn't", NoticeScreen.disk_image() == "")
+	for gone in ["The Covenant War/Applications", "The Covenant War", "Outside Drive", ""]:
+		DirAccess.remove_absolute(vols.path_join(gone) if gone != "" else vols)
 
 
 # ================================================================ title ===

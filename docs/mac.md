@@ -24,6 +24,12 @@ War** and an **Applications** folder: drag the game onto Applications (say
 Replace if an older one is there), then open it from Applications. Eject the disk
 image afterwards (the eject button beside it in Finder).
 
+Don't double-click the game inside that window: it runs from there, but
+everything loads many times slower (it's packed tight inside the disk image and
+unpacked again every time it's read; 21 December, two single loads of 18 and 19
+seconds on an M1 Max). Since that day the game says so itself if it's opened
+that way, with a **Close the game** button.
+
 **The .zip:** Safari usually unzips it into **Downloads** as **The Covenant War**.
 If you see `CovenantWar-Mac.zip` instead, double-click it. Then double-click
 **The Covenant War**.
@@ -40,6 +46,11 @@ can't check it and won't open it. To allow it:
 4. Double-click the game again and click **Open**.
 
 After that it opens normally. Each new download asks once more.
+
+On a Mac with an Apple chip (M1 and later) the game needs **macOS 14 (Sonoma) or
+later** since 21 December: the baked shaders are made for it (aimed at macOS 13,
+Godot's baker left out the ones macOS 13 can't run and the app closed on the
+gaps; README, "Gary's Mac, 21 December"). Intel Macs: macOS 11 or later, as before.
 
 The Mac app plays at full quality, with mouse, keyboard or a controller. Your
 progress is saved on the Mac, separately from the iPhone. Since 23 October the

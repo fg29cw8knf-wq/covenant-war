@@ -18,6 +18,127 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's Mac, 21 December (15:29): "Getting game ready when you first load takes a long time then it just closed the app"
+
+The first baked .dmg (the 08:11 build), opened once, on his Mac.
+
+### What his Mac said
+
+- **The crash report** (`~/Library/Logs/DiagnosticReports/The Covenant
+  War-2026-12-21-152857.ips`): the app stopped itself (`EXC_BREAKPOINT`, a
+  trap) on the main thread, 3 minutes 6 seconds after it was opened, inside
+  Godot's own code. The app's program is Godot 4.7.2's export template
+  unchanged (the same UUID), so the place could be read off the template:
+  `CRASH_BAD_INDEX` in `ShaderRD::version_get_shader`, reached from
+  `SceneShaderForwardClustered::ShaderData::get_vertex_input_mask`: an entry
+  asked of an empty list of a shader's variants. Its path was under
+  `/Volumes`: the game had been opened from inside the disk image, not from
+  Applications.
+- **The game's log** (`logs/godot.log`), the run's last lines, twice over and
+  then the end:
+
+      ERROR: Not enough bytes for uniform in shader container.
+      ERROR: Failed to parse shader container from binary.
+      ERROR: Condition "shader.is_null()" is true. Returning: false
+         at: _load_from_cache (servers/rendering/renderer_rd/shader_rd.cpp:680)
+      ERROR: Parameter "shader" is null.      (twice)
+      ERROR: FATAL: Index p_index = 19 is out of bounds (size() = 0).
+
+- **The speed log**: Ashford building from 28.4 s, ready at 150.0 s; 611
+  shaders still built on the Mac; and two single frames of 18.5 and 19.5
+  seconds "for a model loading" with one and five shaders in them: that's
+  reading, not shaders.
+
+### Why it closed: a fault in Godot 4.7.2's shader baker, in every Mac's copy of that build
+
+Godot's baker aims at a Mac of the export preset's lowest macOS for Apple
+chips, which was the default, 13.0 (Metal's language 3.0). A shader that uses
+image atomics needs 3.1, macOS 14. For those the baker doesn't fail: it writes
+an empty placeholder, marked invalid, "so the runtime recompiles for the
+actual device" (`RenderingShaderContainerMetal::_set_code_from_spirv`). Three
+things then go wrong in the app, all Godot's:
+
+1. A placeholder is written with nothing after each uniform
+   (`_to_bytes_reflection_binding_uniform_extra_data` returns 0 when invalid),
+   but read as if it were there (`_from_bytes_...` always takes its 60 bytes):
+   the reading runs off the end. "Not enough bytes for uniform".
+2. `ShaderRD::_load_from_cache` then gives the group up, freeing the variants
+   of it already read but leaving them on the list; the group is compiled
+   on the Mac instead, and each of those, handed its freed entry to fill,
+   fails. 'Parameter "shader" is null', once each.
+3. `_compile_version_end` finds the group incomplete and empties the shader's
+   whole list of variants, but the shader stays marked good, as its other
+   group had loaded. The next thing drawn with it asks for an entry of the
+   empty list: FATAL, and the app closes.
+
+Every scene shader in the pack had it: the scene shader's "advanced" group
+holds two depth passes for SDFGI that use an image atomic, the third and
+sixth of the group, and the game turns that group on as soon as a room with
+baked light (LightmapGI) is made. So did FSR2's two compute passes and the
+volumetric fog. It was certain to close, on any Mac, on a build's first
+launch and every one after.
+
+**That day's packs, read by the new check:** the Mac's, 345 baked shader
+files, 3,670 shaders, 240 placeholders in 121 files (118 scene shaders' advanced
+groups with two each, FSR2's three, the fog's one). The iPhone's, 305 files,
+2,619 shaders, none (the phone's renderer has no such passes).
+
+### Why it was slow
+
+Partly the same thing (every advanced group thrown away and made again on the
+Mac), and partly where it was opened from. The disk image is packed with LZMA
+to get the baked app under GitHub's 2 GB; run from inside it, every picture
+and model is unpacked again as it's read.
+
+### What's changed
+
+1. **The bake is aimed at macOS 14**: `application/min_macos_version_arm64=
+   "14.00"` in the macOS preset. The baker's target is then Metal 3.1 on an M1
+   (Apple7), which those shaders fit (they want 3.1 and Apple6), so they're
+   baked whole and no placeholder is written. All four use `r32ui` images
+   (`geom_facing_grid`, FSR2's depth and counter, the fog's maps); a 64-bit
+   one (`rg32ui`) would want Apple8, an M2, and still be a placeholder: Godot
+   has none today. **The Mac app now needs macOS 14 or later on Apple chips**
+   (Intel: 11, as before). Every Mac with an Apple chip can run 14.
+2. **A bake with a shader the app can't read never goes out**:
+   `tools/baked_shaders_check.py` reads every baked shader in a pack as the
+   app would (Godot's "GDSC" files and the Metal containers in them, by the
+   sizes of 4.7.2's structs; for another Godot's layout, only whether there's
+   code inside, and it says so) and names the placeholders and the damaged.
+   `tools/build_mac.sh` and `tools/build_ios.sh` run it on what they've
+   baked and stop if it finds one: the baked job fails, nothing is put on the
+   release, and the unbaked build the Linux job put there stays.
+   `tests/baked_shaders_check_test.py` checks it against three real files of
+   that day's Mac bake (`tests/baked_shaders`) and packs made on the spot (16
+   checks).
+3. **A game opened from inside its disk image says so**
+   (`NoticeScreen.DISK_IMAGE_PAGE`, `NoticeScreen.disk_image()`): before
+   Gary's note, a page, "Put the game in Applications first", with **Close the
+   game** and, under it, **Play from here anyway**. It's known by the app
+   being under `/Volumes` with an Applications folder beside it, which
+   `tools/make_dmg.sh` puts there (a game copied to an outside drive has
+   none, and is left alone). The launch's marks say "opened from its disk
+   image" too, for the speed log and the Options page. `-- --from-disk-image`
+   shows the page on any run; `tests/notice_shot` draws it; `tests/
+   controls_test` presses it (10 more checks, 195 in all).
+4. `docs/mac.md` says both.
+
+### Worth knowing
+
+- **Unproven until the next baked Mac job** says "the app can read them all"
+  in its "Build the Mac app" step, and Gary's Mac opens it. If the check
+  stops the job instead, its lines name the shaders: that's the place to
+  start.
+- **The first push after this takes the bad .dmg off the release** (the
+  Linux job deletes the release and makes it again with its unbaked zip);
+  the baked .dmg follows in about an hour, if it passes.
+- **611 shaders were still built on his Mac with 345 baked.** With the
+  advanced groups read whole that number should fall; what's left is the
+  next thing to look at in his next speed log.
+- **Godot should be told** (nobody has yet): the three faults above are in
+  4.7.2 as released, and any game baked for macOS 13 that turns on the
+  advanced group will close the same way.
+
 ## Gary's files of 20 December (23:30): the Ashford arena, its pieces, four models, Bram, two summon clips, voices
 
 "HERE are some of the files you need" and "and these": everything from the

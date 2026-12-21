@@ -20,6 +20,8 @@ extends CanvasLayer
 ## tests/controls_test.gd checks it.
 
 signal finished
+## Close the game pressed (the disk image's page, DISK_IMAGE_PAGE).
+signal closing
 
 const MIN_SECONDS := 1.2
 
@@ -38,13 +40,54 @@ const PAGES := [
 	{"made_by": true, "head": "A note from Gary", "paras": [NOTE]},
 ]
 
+## (21 December, Gary, from his Mac: "Getting game ready when you first load
+## takes a long time". He'd opened the game from inside its download, the
+## disk image, not from Applications. It's packed tight in there (LZMA, so
+## the baked app fits under GitHub's 2 GB), and every picture and model is
+## unpacked again as it's read: two single loads took 18 and 19 seconds on an
+## M1 Max. So a game that finds itself in its disk image says so before
+## anything else, on a page of its own with a button to close it; it can be
+## played from there all the same.)
+const DISK_IMAGE_PAGE := {"made_by": false, "plain": true,
+	"head": "Put the game in Applications first",
+	"paras": [
+		"You've opened The Covenant War from inside its download. It will run from here, but everything loads many times slower.",
+		"Close the game, drag The Covenant War onto the Applications folder beside it, and open it from Applications.",
+	],
+	"close": "Close the game", "go_on": "Play from here anyway"}
+
+## The pages this notice shows (PAGES, with DISK_IMAGE_PAGE before them when
+## the app's in its disk image).
+var pages: Array = PAGES
+## Whether the app was opened from its disk image; the tests set it.
+var from_disk_image := disk_image() != ""
+## Off in the tests: Close the game says so (closing) but closes nothing.
+var quit_on_close := true
+
 var _root: Control
 var _col: VBoxContainer
 var _t := 0.0
 var _done := false
 var _continue: Button
-var page := 0            # the page showing now (PAGES)
+var _close: Button = null   # the disk image page's Close the game
+var page := 0            # the page showing now (pages)
 var _turning := false    # between pages: no press counts
+
+
+## The folder of the disk image the app was opened from, or "" if it wasn't.
+## On a Mac a disk image is opened under /Volumes, and the game's has an
+## Applications folder beside the app to drag it onto (tools/make_dmg.sh): an
+## app with both is still in its download. (A game copied to an outside drive
+## is under /Volumes too, with no Applications beside it, and is left alone.)
+## `-- --from-disk-image` makes any run behave as one.
+static func disk_image(exe: String = OS.get_executable_path(), volumes: String = "/Volumes/") -> String:
+	if "--from-disk-image" in OS.get_cmdline_user_args():
+		return volumes.path_join("The Covenant War")
+	var at := exe.find(".app/")
+	if at < 0 or not exe.begins_with(volumes):
+		return ""
+	var folder := exe.substr(0, at).get_base_dir()
+	return folder if DirAccess.dir_exists_absolute(folder.path_join("Applications")) else ""
 
 
 func _ready() -> void:
@@ -59,6 +102,8 @@ func _ready() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(bg)
 
+	if from_disk_image:
+		pages = [DISK_IMAGE_PAGE] + PAGES
 	_build_page()
 
 	var cp := UITheme.label(COPYRIGHT, 22, Color(1, 1, 1, 0.45))
@@ -79,7 +124,8 @@ func _ready() -> void:
 
 ## The page's words and its Continue, centred in the safe area.
 func _build_page() -> void:
-	var spec: Dictionary = PAGES[page]
+	var spec: Dictionary = pages[page]
+	var plain := bool(spec.get("plain", false))   # (no address, no signature: not a note from Gary)
 	if PlayRecord.on():
 		PlayRecord.note("notice", str(spec.get("head", "")), "\n".join(PackedStringArray(spec.get("paras", []))))
 	var col := VBoxContainer.new()
@@ -110,15 +156,29 @@ func _build_page() -> void:
 		col.add_child(_rule())
 	for p in spec.paras:
 		col.add_child(_para(String(p), 30 if spec.made_by else 32, Color(UITheme.TEXT, 0.92)))
-	if not spec.made_by:
+	if not spec.made_by and not plain:
 		# the address, big enough to copy from a phone
 		var who := UITheme.label(CONTACT_LINE, 34, UITheme.GOLD, "display_bold")
 		who.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(who)
-	var sig := UITheme.label("~ " + SIGN_OFF, 34, UITheme.GOLD, "display")
-	sig.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(sig)
-	_continue = UITheme.button("Continue", true, 420)
+	if not plain:
+		var sig := UITheme.label("~ " + SIGN_OFF, 34, UITheme.GOLD, "display")
+		sig.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(sig)
+	# (the disk image's page: Close the game is the one to press, and stands
+	# first and gold; carrying on is the plain button under it. A key or a
+	# pad's button still carries on, as on every page: it never closes the game.)
+	_close = null
+	var wide := 520 if spec.has("close") else 420   # (two buttons: one width, the longer's)
+	if spec.has("close"):
+		_close = UITheme.button(String(spec.close), true, wide)
+		_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_close.pressed.connect(_close_game)
+		_close.modulate.a = 0.0
+		_close.disabled = true
+		_close.focus_mode = Control.FOCUS_NONE
+		col.add_child(_close)
+	_continue = UITheme.button(String(spec.get("go_on", "Continue")), _close == null, wide)
 	_continue.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_continue.pressed.connect(_finish)
 	_continue.modulate.a = 0.0
@@ -171,6 +231,10 @@ func _process(delta: float) -> void:
 		_continue.focus_mode = Control.FOCUS_ALL
 		create_tween().tween_property(_continue, "modulate:a", 1.0, 0.4)
 		_continue.grab_focus()
+		if _close != null:
+			_close.disabled = false
+			_close.focus_mode = Control.FOCUS_ALL
+			create_tween().tween_property(_close, "modulate:a", 1.0, 0.4)
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -186,7 +250,7 @@ func _unhandled_input(e: InputEvent) -> void:
 func _finish() -> void:
 	if _done or _turning or _t < MIN_SECONDS:
 		return
-	if page < PAGES.size() - 1:
+	if page < pages.size() - 1:
 		await _turn_page()
 		return
 	_done = true
@@ -199,10 +263,22 @@ func _finish() -> void:
 	queue_free()
 
 
+## Close the game (the disk image's page): the game closes, to be dragged to
+## Applications and opened from there.
+func _close_game() -> void:
+	if _done or _turning or _t < MIN_SECONDS:
+		return
+	closing.emit()
+	if quit_on_close:
+		get_tree().quit()
+
+
 ## The words fade out and the next page's fade in; the backdrop stays.
 func _turn_page() -> void:
 	_turning = true
 	_continue.disabled = true
+	if _close != null:
+		_close.disabled = true
 	var old := _col
 	var tw := create_tween()
 	tw.tween_property(old, "modulate:a", 0.0, 0.4)

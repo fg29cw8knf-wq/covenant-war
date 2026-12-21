@@ -125,6 +125,21 @@ if [ ! -f build/CovenantWar-Mac-baked.txt ]; then
 	if [ "$FLAGS" = "--headless" ]; then echo 0; else baked_count; fi > build/CovenantWar-Mac-baked.txt
 fi
 echo "Shaders baked into the app: $(cat build/CovenantWar-Mac-baked.txt)"
+# (21 December, Gary, the first baked .dmg on his Mac: "Getting game ready
+# when you first load takes a long time then it just closed the app". Godot
+# 4.7.2's baker had written 240 of the 3,670 baked shaders as empty
+# placeholders (they use image atomics, which want MSL 3.1, macOS 14, and
+# the bake was aimed at the preset's default, macOS 13), and the app can't
+# read a placeholder and closes on the first it meets: every scene shader's
+# "advanced" group had two, and the rooms' baked light turns that group on.
+# The macOS preset now says application/min_macos_version_arm64="14.00", so
+# none are written; and every baked shader is read here as the app reads it.
+# One it couldn't read, and this stops: the baked app goes nowhere, and the
+# unbaked one stays on the release. tools/baked_shaders_check.py has the rest.)
+if [ "$(cat build/CovenantWar-Mac-baked.txt)" -gt 0 ] && ! python3 tools/baked_shaders_check.py build/mac/CovenantWar.zip; then
+	echo "::error::The baked Mac app has shaders in it that the app can't read (above): Godot 4.7.2 closes the app on them. The baked app isn't kept; the unbaked one stays on the release."
+	exit 1
+fi
 # (21 December) the pictures: the macOS preset exports the BPTC/S3TC set
 # alone now (every Mac reads that one; the ASTC/ETC2 copies doubled the
 # download and were never read): how many of each, and a warning if one of

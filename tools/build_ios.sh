@@ -109,6 +109,16 @@ test -d build/ios/CovenantWar.xcodeproj
 baked=$(baked_count)
 echo "$baked" > build/CovenantWar-iOS-baked.txt
 echo "Shaders baked into the app: $baked"
+# (21 December: the baked Mac app closed on Gary's Mac, on empty placeholders
+# Godot 4.7.2's baker writes for shaders that need more than the bake is aimed
+# at, which the app can't read: tools/build_mac.sh, tools/baked_shaders_check.py.
+# The phone's bake of that day had none, all 2,619 of its shaders read
+# through; this keeps it so. One the app couldn't read, and this stops: the
+# baked app goes nowhere, and the unbaked one stays on the release.)
+if [ "$baked" -gt 0 ] && ! python3 tools/baked_shaders_check.py build/ios; then
+	echo "::error::The baked iPhone app has shaders in it that the app can't read (above): Godot 4.7.2 closes the app on them. The baked app isn't kept; the unbaked one stays on the release."
+	exit 1
+fi
 # Godot needs a team ID (CHOOSETEAM in export_presets.cfg); it is blanked here so
 # Xcode asks for one: your Apple ID's Personal Team.
 python3 tools/ios_tidy.py build/ios
