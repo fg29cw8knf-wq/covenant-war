@@ -44,6 +44,8 @@ varying vec3 mouth_h;
 uniform vec3 mouth_dark : source_color = vec3(0.13, 0.045, 0.04);
 uniform vec3 teeth_col : source_color = vec3(0.74, 0.7, 0.62);
 uniform float mouth_k = 1.0;
+// (21 December) how much of the upper teeth shows, wide open (Figure3D.MOUTH_LOOK)
+uniform float teeth_k = 1.0;
 
 // The eyes shut (2 December, night, Gary: "Players eyes are already open when
 // he is in bed"). The faces are one painted skin: no lids to close. So a lid is
@@ -153,7 +155,7 @@ vec3 mouth_shade(vec3 albedo, vec3 h) {
 	vec3 c = mix(albedo, mouth_dark, clamp(dark * 1.15, 0.0, 0.92));
 	// the upper teeth: the top of the opening, under the upper lip, wide open
 	float teeth = smoothstep(0.35, 0.75, open) * smoothstep(0.0, 0.25, below) * (1.0 - smoothstep(0.25, 0.5, below)) * lens * front;
-	return mix(c, teeth_col, clamp(teeth * dark * 1.6, 0.0, 0.55));
+	return mix(c, teeth_col, clamp(teeth * dark * 1.6 * teeth_k, 0.0, 0.55));
 }
 
 vec3 jaw_move(vec3 v) {

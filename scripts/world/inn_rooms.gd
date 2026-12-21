@@ -1410,6 +1410,7 @@ static func eve(v: AshfordVillage) -> Dictionary:
 	var eye: Vector3 = front.door + front.out * 0.6 + Vector3(0, 1.6, 0)
 	view_of(v, root, eye, eye + front.out * 10.0 + Vector3(0, -0.4, 0), Transform3D(Basis(), Vector3(dx, 1.25, -D * 0.5 - 1.6)), Vector2(3.4, 2.6))
 	BakedLight.prepare(root, "eve")   # (18 November: its baked bounced light)
+	_shield_model(root)   # (21 December: after the bake's names, so it moves none of them)
 	v.set_meta("eve", out)
 	return out
 
@@ -1904,7 +1905,13 @@ static func _eve_dressing(v: AshfordVillage, root: Node3D, W: float, _D: float, 
 					v.cyl(root, 0.014, 0.014, 0.025, p + Vector3(0, 0.25, 0), stone_dk, 6)
 				"plate":
 					# stood on edge, leant back against the wall
-					v.cyl(root, 0.11, 0.11, 0.012, p + Vector3(-0.08, 0.11, 0), pewter, 18, Vector3(0, 0, PI * 0.5 - 0.2))
+					var plate := v.cyl(root, 0.11, 0.11, 0.012, p + Vector3(-0.08, 0.11, 0), pewter, 18, Vector3(0, 0, PI * 0.5 - 0.2))
+					# (21 December: the top shelf's, for _shield_model, which
+					# leaves out any that would stand inside Gary's shield)
+					if float(r[1]) > 2.0:
+						var top_plates: Array = root.get_meta("top_plates", [])
+						top_plates.append(plate)
+						root.set_meta("top_plates", top_plates)
 				"crock":
 					v.cyl(root, 0.06, 0.065, 0.13, p + Vector3(0, 0.065, 0), stone, 12)
 					v.cyl(root, 0.064, 0.064, 0.02, p + Vector3(0, 0.135, 0), stone_dk, 12)
@@ -1957,12 +1964,19 @@ static func _eve_dressing(v: AshfordVillage, root: Node3D, W: float, _D: float, 
 	root.add_child(est)
 	# Bram's round shield from the Shards, a short sword behind it
 	var shield_at := Vector3(wx + 0.06, 2.5, 1.35)
+	# (21 December: the shapes it's drawn with, kept for the room's baked
+	# light, which finds its things by the order they were built, and hidden
+	# once Gary's model of it is up: _shield_model)
+	var parts: Array = []
+	root.set_meta("shield_parts", parts)
+	root.set_meta("shield_at", shield_at)
+	root.set_meta("shield_wall", wx)
 	var leather := StandardMaterial3D.new()
 	leather.albedo_color = Color(0.34, 0.2, 0.11)
 	leather.roughness = 0.75
-	v.box(root, Vector3(0.025, 0.05, 0.62), shield_at + Vector3(-0.02, 0.02, 0.0), v.mats.metal, Vector3(0.75, 0, 0))
-	v.box(root, Vector3(0.02, 0.09, 0.03), shield_at + Vector3(-0.02, -0.22, 0.22), v.mats.beam, Vector3(0.75, 0, 0))
-	v.cyl(root, 0.24, 0.24, 0.04, shield_at + Vector3(0.02, 0, 0), leather, 24, Vector3(0, 0, PI * 0.5))
+	parts.append(v.box(root, Vector3(0.025, 0.05, 0.62), shield_at + Vector3(-0.02, 0.02, 0.0), v.mats.metal, Vector3(0.75, 0, 0)))
+	parts.append(v.box(root, Vector3(0.02, 0.09, 0.03), shield_at + Vector3(-0.02, -0.22, 0.22), v.mats.beam, Vector3(0.75, 0, 0)))
+	parts.append(v.cyl(root, 0.24, 0.24, 0.04, shield_at + Vector3(0.02, 0, 0), leather, 24, Vector3(0, 0, PI * 0.5)))
 	# (24 November, Gary: "When Bram isn't the bar there is a big glowing
 	# something in the top left that looks weird". The shield's rim: bright
 	# new copper, as smooth as the measures', on a wall otherwise in shadow.
@@ -1976,9 +1990,9 @@ static func _eve_dressing(v: AshfordVillage, root: Node3D, W: float, _D: float, 
 	rim.albedo_color = Color(0.3, 0.2, 0.12)
 	rim.metallic = 0.45
 	rim.roughness = 0.68
-	v.cyl(root, 0.245, 0.245, 0.03, shield_at + Vector3(0.025, 0, 0), copper if bright_rim else rim, 24, Vector3(0, 0, PI * 0.5))
-	v.cyl(root, 0.22, 0.22, 0.045, shield_at + Vector3(0.026, 0, 0), leather, 24, Vector3(0, 0, PI * 0.5))
-	v.cyl(root, 0.06, 0.07, 0.05, shield_at + Vector3(0.06, 0, 0), pewter, 14, Vector3(0, 0, PI * 0.5))
+	parts.append(v.cyl(root, 0.245, 0.245, 0.03, shield_at + Vector3(0.025, 0, 0), copper if bright_rim else rim, 24, Vector3(0, 0, PI * 0.5)))
+	parts.append(v.cyl(root, 0.22, 0.22, 0.045, shield_at + Vector3(0.026, 0, 0), leather, 24, Vector3(0, 0, PI * 0.5)))
+	parts.append(v.cyl(root, 0.06, 0.07, 0.05, shield_at + Vector3(0.06, 0, 0), pewter, 14, Vector3(0, 0, PI * 0.5)))
 	# dried hops along the beam over it all, swagged between nails
 	var hop := StandardMaterial3D.new()
 	hop.albedo_color = Color(0.62, 0.6, 0.34)
@@ -1995,14 +2009,73 @@ static func _eve_dressing(v: AshfordVillage, root: Node3D, W: float, _D: float, 
 		var sag := 0.13 * sin(fmod(u * 3.0, 1.0) * PI)
 		var py := 2.88 - sag
 		var sz := 0.035 + 0.01 * sin(float(k) * 1.7)
-		v.cyl(root, sz * 0.4, sz, sz * 1.8, Vector3(wx + 0.09, py - 0.03, zz), hop, 7, Vector3(0.0, 0, PI))
+		var hops: Array = root.get_meta("hops", [])   # (21 December: for _shield_model, below)
+		hops.append(v.cyl(root, sz * 0.4, sz, sz * 1.8, Vector3(wx + 0.09, py - 0.03, zz), hop, 7, Vector3(0.0, 0, PI)))
 		if k % 2 == 0:
-			v.box(root, Vector3(0.012, 0.05, 0.07), Vector3(wx + 0.1, py + 0.01, zz + 0.03), leafm, Vector3(0.5, 0, 0.3))
+			hops.append(v.box(root, Vector3(0.012, 0.05, 0.07), Vector3(wx + 0.1, py + 0.01, zz + 0.03), leafm, Vector3(0.5, 0, 0.3)))
+		root.set_meta("hops", hops)
 
 
 ## The shield over the bar with its rim of bright copper, as it was (the
 ## tests' before).
 static var bright_rim := false
+
+## Bram's shield and sword over the bar as Gary made them (21 December,
+## sword_and_shield.glb: Tripo Smart Mesh with its PBR maps, a round shield
+## of dark leather with a dented bronze rim and a pewter boss, a short sword
+## in its scabbard slanted behind it), in place of the one built from plain
+## shapes: SHIELD_HIGH metres high, its back flat to the west wall, where
+## the old one hung. Added after the room's baked light has named its
+## things (BakedLight.names counts every node in build order), and the old
+## shapes hidden rather than taken away, so the bake still finds all of its
+## own; the model takes the room's live light and its light probes.
+const SHIELD_MODEL := "res://assets/models/ashford/sword_and_shield.glb"
+const SHIELD_HIGH := 0.62
+## How far its back is behind its middle, in the model's units (it's 0.56 deep).
+const SHIELD_BACK := 0.28
+## Off the wall's plaster (m).
+const SHIELD_OFF_WALL := 0.012
+## Its middle this much over the drawn one's (m): its scabbard's tip clear of
+## the paper lantern folded flat on the shelf under it.
+const SHIELD_LIFT := 0.035
+## Half its width along the wall, in the model's units (it's 0.95 across with
+## the sword), and the room left either side of it where nothing hangs (m).
+const SHIELD_HALF_WIDE := 0.475
+const SHIELD_CLEAR := 0.04
+## Old models' look: the shield as it was drawn (the tests' before).
+static var shield_shapes := false
+
+
+static func _shield_model(root: Node3D) -> void:
+	if shield_shapes or not root.has_meta("shield_parts") or not ResourceLoader.exists(SHIELD_MODEL):
+		return
+	if root.get_node_or_null("BramShield") != null:
+		return
+	for p in root.get_meta("shield_parts"):
+		if p is Node3D and is_instance_valid(p):
+			(p as Node3D).visible = false
+	var at: Vector3 = root.get_meta("shield_at")
+	var wx: float = root.get_meta("shield_wall")
+	var m: Node3D = (load(SHIELD_MODEL) as PackedScene).instantiate()
+	m.name = "BramShield"
+	m.scale = Vector3.ONE * SHIELD_HIGH
+	m.rotation.y = PI * 0.5   # (its front, +Z, out into the room, +X)
+	m.position = Vector3(wx + SHIELD_OFF_WALL + SHIELD_BACK * SHIELD_HIGH, at.y + SHIELD_LIFT - 0.5 * SHIELD_HIGH, at.z)
+	root.add_child(m)
+	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# (21 December, the critic's G3 and G4) what would go through it, left
+	# out (hidden, so the baked light still finds every thing it was baked
+	# for): the dried hops swagged along the beam end either side of it,
+	# and the pewter plates leant on the wall of the top shelf under it
+	var half := SHIELD_HALF_WIDE * SHIELD_HIGH + SHIELD_CLEAR
+	var bottom := at.y + SHIELD_LIFT - 0.5 * SHIELD_HIGH
+	for h in root.get_meta("hops", []):
+		if h is Node3D and absf((h as Node3D).position.z - at.z) < half:
+			(h as Node3D).visible = false
+	for pl in root.get_meta("top_plates", []):
+		if pl is Node3D and absf((pl as Node3D).position.z - at.z) < half + 0.11 and (pl as Node3D).position.y + 0.11 > bottom:
+			(pl as Node3D).visible = false
 
 
 ## Lime plaster for the inside walls: warm off-white, faintly mottled.

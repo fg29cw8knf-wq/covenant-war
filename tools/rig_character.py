@@ -421,17 +421,69 @@ def parent_name(nm):
     return PARENTS.get(nm)
 
 
+# (21 December, Bram's Smart Mesh body, made in a T-pose with his palms down
+# where the Bram it took its clips from stands with his palms to his
+# thighs) --roll-fit: the forearms and hands fitted by their whole frame,
+# not only the way they point: the bone's direction and the line across the
+# knuckles (index to little finger) both taken onto the other model's. Fitted
+# by direction alone, every borrowed clip turned his hands a quarter round
+# about the forearm (his palms forward in the idle, down when he talked).
+ROLL_FIT = False
+
+
+def _mat_q(m):
+    """A rotation matrix as a quaternion (x, y, z, w)."""
+    t = np.trace(m)
+    if t > 0:
+        s = np.sqrt(t + 1.0) * 2
+        q = [(m[2, 1] - m[1, 2]) / s, (m[0, 2] - m[2, 0]) / s, (m[1, 0] - m[0, 1]) / s, 0.25 * s]
+    elif m[0, 0] > m[1, 1] and m[0, 0] > m[2, 2]:
+        s = np.sqrt(1.0 + m[0, 0] - m[1, 1] - m[2, 2]) * 2
+        q = [0.25 * s, (m[0, 1] + m[1, 0]) / s, (m[0, 2] + m[2, 0]) / s, (m[2, 1] - m[1, 2]) / s]
+    elif m[1, 1] > m[2, 2]:
+        s = np.sqrt(1.0 + m[1, 1] - m[0, 0] - m[2, 2]) * 2
+        q = [(m[0, 1] + m[1, 0]) / s, 0.25 * s, (m[1, 2] + m[2, 1]) / s, (m[0, 2] - m[2, 0]) / s]
+    else:
+        s = np.sqrt(1.0 + m[2, 2] - m[0, 0] - m[1, 1]) * 2
+        q = [(m[0, 2] + m[2, 0]) / s, (m[1, 2] + m[2, 1]) / s, 0.25 * s, (m[1, 0] - m[0, 1]) / s]
+    return qnorm(np.array(q, np.float64))
+
+
+def _limb_frame(wp, nm):
+    """A forearm's or hand's frame from rest positions: along the bone, then the
+    knuckle line square to it. None without the bones it needs."""
+    side = "Left" if nm.startswith("Left") else "Right"
+    tip = side + "Hand" if nm.endswith("ForeArm") else side + "HandMiddle1"
+    need = [nm, tip, side + "HandIndex1", side + "HandPinky1"]
+    if any(k not in wp for k in need):
+        return None
+    a = wp[tip] - wp[nm]
+    a = a / np.linalg.norm(a)
+    b = wp[side + "HandPinky1"] - wp[side + "HandIndex1"]
+    b = b - np.dot(b, a) * a
+    if np.linalg.norm(b) < 1e-6:
+        return None
+    b = b / np.linalg.norm(b)
+    return np.stack([a, b, np.cross(a, b)], 1)
+
+
 def corrections_for(src, src_names, tgt_wp):
     """Per bone, the turn taking the target's rest direction onto the source's:
     arms and legs only; every other bone inherits its parent's (so the body,
-    head and fingers move from rest as the source's did)."""
+    head and fingers move from rest as the source's did). With ROLL_FIT the
+    forearms and hands by their whole frame (above)."""
     sp = {src_names[i]: src.wp[i] for i in src.joints if i in src_names}
     out = {}
     for nm in CANON:
         if nm == "Root":
             continue
         c = next((c for c in PRIMARY.get(nm, []) if c in sp and c in tgt_wp), None)
-        if c and nm in sp and nm in tgt_wp:
+        fs = ft = None
+        if ROLL_FIT and (nm.endswith("ForeArm") or nm.endswith("Hand")):
+            fs, ft = _limb_frame(sp, nm), _limb_frame(tgt_wp, nm)
+        if fs is not None and ft is not None:
+            out[nm] = _mat_q(fs @ ft.T)
+        elif c and nm in sp and nm in tgt_wp:
             out[nm] = arc(tgt_wp[c] - tgt_wp[nm], sp[c] - sp[nm])
         else:
             p = parent_name(nm)
@@ -1119,9 +1171,12 @@ def main():
     ap.add_argument("--hold-arm", action="append", default=[],
                     help="SIDE:FROM:clip,clip,... keep the Left/Right arm as it is in clip FROM, or in the rest pose (FROM = rest), in these clips (a walking stick's hand)")
     ap.add_argument("--normal-map", action="store_true", help="use the model's normal map (off by default: see above)")
+    ap.add_argument("--roll-fit", action="store_true", help="borrowed clips: fit the forearms and hands by their whole frame (a model made in another pose from the one it borrows from)")
     ap.add_argument("--double-sided", action="store_true")
     ap.add_argument("--free-of-arms", default="", help="R,G,B:TOL (0-1) a bag or strap of about this colour moves with the body, not an arm")
     args = ap.parse_args()
+    global ROLL_FIT
+    ROLL_FIT = args.roll_fit
     (library if args.library else build)(args)
 
 

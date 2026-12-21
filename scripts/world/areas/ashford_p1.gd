@@ -31,6 +31,20 @@ const CRATE_DOWN := 0.66
 ## low): putting something down on the ground.
 const CROUCH := 0.17
 const CRATE_CUT := 0.76            # the model's height (m, as made) above which the lid is left off
+## (21 December) Gary's open-topped lantern crate (lantern_crate.glb, the 4K
+## remake: Tripo made it lying on its side, open towards the front, so it was
+## stood up, tools/slim_glb.py --rot x:-90; its base at 0, its rope handles
+## on the front corners) at 60 cm across, a centimetre narrower than the old
+## one, so the hands go to its ends as they did (tests/crate_take_probe: the
+## same 8.2 cm from the marks, nothing into the wood): no lid to cut off, thin
+## walls, the lanterns packed in two layers inside it with the top layer's
+## tops at the rim. The closed crates round the village keep crate.glb.
+const LANTERN_CRATE_MODEL := "res://assets/models/ashford/lantern_crate.glb"
+const LANTERN_CRATE_SCALE := 0.6
+## Its size as made (model units: 1.0 across, 0.898 high, 0.879 deep), and
+## the inside's half width and half depth (its floor boards are 0.08 up).
+const LANTERN_CRATE_MADE := Vector3(1.0, 0.898, 0.879)
+const LANTERN_CRATE_INSIDE := Vector2(0.40, 0.32)
 ## Where the crate rides in the player's arms (their own frame), and where
 ## their hands go on it.
 const CRATE_HOLD := Vector3(0.0, 0.86, 0.34)
@@ -84,6 +98,12 @@ static func coach(w: World) -> WorldCoach:
 ## How big the lanterns packed in the crate are (the bunting's lantern mesh
 ## scaled; the ones hung about the green are 0.62).
 const PACKED_SCALE := 0.5
+## Gary's open crate (21 December): its lanterns a touch smaller (18 cm
+## across, the four of a layer side by side inside it), and how far down the
+## lower layer hangs from the top one (m): a lantern's height and a gap, its
+## bottoms on the floor boards.
+const CRATE_PACKED := 0.45
+const PACKED_LAYER := 0.28
 
 
 ## The widest a packed lantern is (m): the mesh's top radius at PACKED_SCALE.
@@ -104,7 +124,11 @@ static func paper_lantern(v: AshfordVillage, energy := 1.0, size := 0.62) -> Nod
 	var body := v.multimesh(n, v.lantern_mesh(), mat, [Transform3D(Basis().scaled(Vector3.ONE * size), Vector3(0, -0.04 - 0.26 * size, 0))],
 		[Color(1.0, 0.5 + 0.15 * v.rng.randf(), 0.16, v.rng.randf())], false)
 	body.name = "Paper"
-	v.cyl(n, 0.05, 0.1, 0.03, Vector3(0, -0.04, 0), v.mats.dark, 10)
+	# (21 December, the critic's G2: the dark cap scaled with the lantern, so
+	# paper shows round it on a small one as on the bunting's; at the packed
+	# size it was as wide as the lantern and they read as black tins)
+	var cap := size / 0.62
+	v.cyl(n, 0.05 * cap, 0.1 * cap, 0.03, Vector3(0, -0.04, 0), v.mats.dark, 10)
 	var ring := MeshInstance3D.new()
 	var tm := TorusMesh.new()
 	tm.inner_radius = 0.012
@@ -124,7 +148,21 @@ static func crate(v: AshfordVillage) -> Node3D:
 	var w := 0.61
 	var d := 0.51
 	var h := 0.47
-	if ResourceLoader.exists(AshfordVillage.CRATE_MODEL):
+	var inside := Vector2(0.5 * 0.5, 0.38 * 0.5)   # (the inside's half width and depth, m)
+	var layers := 1
+	if ResourceLoader.exists(LANTERN_CRATE_MODEL):
+		var lc: Node3D = (load(LANTERN_CRATE_MODEL) as PackedScene).instantiate()
+		lc.name = "Crate"
+		lc.scale = Vector3.ONE * LANTERN_CRATE_SCALE
+		n.add_child(lc)
+		for mi: MeshInstance3D in lc.find_children("*", "MeshInstance3D", true, false):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		w = LANTERN_CRATE_MADE.x * LANTERN_CRATE_SCALE
+		h = LANTERN_CRATE_MADE.y * LANTERN_CRATE_SCALE
+		d = LANTERN_CRATE_MADE.z * LANTERN_CRATE_SCALE
+		inside = LANTERN_CRATE_INSIDE * LANTERN_CRATE_SCALE
+		layers = 2
+	elif ResourceLoader.exists(AshfordVillage.CRATE_MODEL):
 		var made := v.make_crate()
 		made.scale = Vector3.ONE * CRATE_SCALE
 		n.add_child(made)
@@ -151,9 +189,27 @@ static func crate(v: AshfordVillage) -> Node3D:
 	# to nine degrees, stood through its sides; they're the bunting's size
 	# now, packed inside its walls, and only a touch askew)
 	var packed := paper_lantern_size()
-	var p_in := Vector2(0.5 * 0.5 - packed * 1.05, 0.38 * 0.5 - packed * 1.05)
-	for p in [Vector3(-p_in.x, 0, -p_in.y), Vector3(p_in.x, 0, -p_in.y), Vector3(-p_in.x, 0, p_in.y), Vector3(p_in.x, 0, p_in.y), Vector3(0.0, 0.03, 0.0)]:
-		var l := paper_lantern(v, 0.55, PACKED_SCALE)
+	var p_in := Vector2(inside.x - packed * 1.05, inside.y - packed * 1.05)
+	var spots := [Vector3(-p_in.x, 0, -p_in.y), Vector3(p_in.x, 0, -p_in.y), Vector3(-p_in.x, 0, p_in.y), Vector3(p_in.x, 0, p_in.y), Vector3(0.0, 0.03, 0.0)]
+	var l_size := PACKED_SCALE
+	if layers > 1:
+		# (21 December: Gary's open crate shows its inside, so it's full: two
+		# layers of four, two by two, a touch smaller than the old crate's
+		# (CRATE_PACKED, 18 cm across) so the four of a layer fit its inside
+		# side by side with a little to spare; the critic's G1 of that night:
+		# seven 20 cm lanterns in a layer, 13.5 cm apart, went into each
+		# other and read as one yellow block. The lower layer is under the
+		# top one, its bottoms on the floor boards.)
+		l_size = CRATE_PACKED
+		var r := 0.2 * l_size   # (the body's widest, its top)
+		var gx := minf(r * 1.33, inside.x - r - 0.005)
+		var gz := minf(r * 1.06, inside.y - r - 0.004)
+		spots = []
+		for drop in [0.0, PACKED_LAYER]:
+			for q in [Vector3(-gx, 0, -gz), Vector3(gx, 0, -gz), Vector3(-gx, 0, gz), Vector3(gx, 0, gz)]:
+				spots.append(q - Vector3(0, drop, 0))
+	for p in spots:
+		var l := paper_lantern(v, 0.55, l_size)
 		l.position = Vector3(p.x, h + 0.06 + p.y, p.z)
 		l.rotation = Vector3(v.rng.randf_range(-0.06, 0.06), v.rng.randf() * TAU, v.rng.randf_range(-0.06, 0.06))
 		l.name = "Packed"

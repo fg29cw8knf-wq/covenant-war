@@ -29,6 +29,9 @@ bake() {
 }
 cp export_presets.cfg build/export_presets.cfg.kept
 trap 'rm -f build_info.cfg; test -f build/export_presets.cfg.kept && mv build/export_presets.cfg.kept export_presets.cfg' EXIT
+# (21 December) the Theora copies of the films this app carries whole stay
+# out of its pack: they were never played, and kept the download over 2 GB
+python3 tools/skip_theora.py iOS
 if [ "$FLAGS" = "--headless" ]; then bake false; else bake true; fi
 # export: the export, with (not headless) a line every two minutes on how far
 # it has got, and Godot's own output at the end. Not headless it's watched:

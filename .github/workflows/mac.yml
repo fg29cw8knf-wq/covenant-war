@@ -81,6 +81,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           built=$(cat build/CovenantWar-Mac.txt)
+          # (21 December) over GitHub's 2 GB limit for a release file, the build
+          # already there stays rather than the release being taken down for nothing
+          size=$(wc -c < build/CovenantWar-Mac.zip | tr -d ' ')
+          if [ "$size" -ge 2147483648 ]; then
+            echo "::error::build/CovenantWar-Mac.zip is $size bytes, over GitHub's 2 GB limit for a release file: the one on the release stays"
+            exit 1
+          fi
           gh release delete mac --yes --cleanup-tag || true
           gh release create mac build/CovenantWar-Mac.zip --target "$GITHUB_SHA" --latest=false \
             --title "Mac app (built $built)" \
@@ -196,9 +203,14 @@ jobs:
             echo "main has moved on since this bake began: the newer build stays on the release."
           elif [ "$baked" -gt 0 ]; then
             built=$(cat build/CovenantWar-Mac.txt)
-            gh release upload mac build/CovenantWar-Mac.zip --clobber
-            gh release edit mac --title "Mac app (built $built, shaders baked in)" \
-              --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+            # (21 December: never --clobber, which took the Linux build off before
+            # a too-big upload was refused: tools/release_swap.sh)
+            if tools/release_swap.sh mac build/CovenantWar-Mac.zip; then
+              gh release edit mac --title "Mac app (built $built, shaders baked in)" \
+                --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+            else
+              echo "The baked app isn't on the release (above): the Linux build stays."
+            fi
           else
             echo "Nothing was baked: the Linux build stays on the release."
           fi

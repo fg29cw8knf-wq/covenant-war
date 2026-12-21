@@ -3147,6 +3147,9 @@ static func _first_deck(w: World) -> void:
 	await Cine.wait(w, 0.6)
 	await Cine.reveal(w, PLAYER_DECK, "YOUR FIRST DECK", "Bram's Spark deck · twelve cards")
 	_give_first_deck()
+	# (21 December) the case for them on the player's right hip from now on
+	if w.player_doll is Figure3D:
+		(w.player_doll as Figure3D).wear_case()
 	# (1 November, Gary: the box "disappears while text is still going on",
 	# and the camera stayed on the close shot of the empty hands through
 	# Bram's next lines): the lid shut, the box kept on the flat of the left

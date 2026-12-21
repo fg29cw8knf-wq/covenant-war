@@ -18,6 +18,200 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's files of 20 December (23:30): the Ashford arena, its pieces, four models, Bram, two summon clips, voices
+
+"HERE are some of the files you need" and "and these": everything from the
+Still to Make jobs of that afternoon, put in.
+
+### The Ashford arena repainted at 3840 x 2160
+
+`arena_ashford.jpg` is Gary's new painting (his PNG, JPEG quality 92). The
+duel's floor and its sky are cut from it again (no tool kept them before;
+the scripts are below, worth keeping in mind for the other arenas):
+- **The floor**, `assets/art/mats/mat_ashford.jpg`, now 2048 square (was
+  1536): the painting unwarped so the circle is round, by the same
+  perspective the old floor was cut with (found by matching the old floor to
+  the old painting, SIFT then ECC, to 2 grey levels in 255) and the old
+  floor's fade to the dark beyond (solved per texel from the old floor and
+  the old painting, and laid over the new one). His new painting keeps the
+  old layout to under a pixel (its circle where it was), so the old cut fits
+  it as it is. Its normal and roughness maps again, `tools/derive_maps.py
+  --size 2048`.
+- **The sky behind the duel**, `back_ashford.jpg`, now 2880 x 243 (was 1920
+  x 162): the top 14.9% of the painting, its bottom rows darkened as the old
+  one's were (the ratio measured row by row on the old one).
+
+### Ashford's arena pieces round the Circle
+
+Gary's `lantern_post`, `fence_flowers` and `flower_cart` (Tripo Smart Mesh,
+4K with PBR maps), slimmed with `tools/slim_glb.py --keep --size 2048` into
+`assets/models/ashford/`. `DuelField3D._arena_pieces` (new, from `setup`)
+stands fifteen copies in a ring round the Circle for the arena "ashford"
+(`ARENA_PIECES`: where round it, how far out, a turn and a size off each):
+the tall posts at the far side and the flanks, at 6.5 m; on the camera's
+side only the low fences, at 7.4 to 7.6 m, so nothing comes between the
+camera and the player's row. A post is 2.5 m high, a fence 1.75 m long, a
+cart 1.5 m (`PIECE_SCALE`). Each post's paper lantern glows (a small bright
+bead in it for the bloom) and from the stage's level 1 up lights the ground
+round it (`PIECE_LAMP`, warm, 4.2 m; no shadow of its own). Every piece
+dissolves (dithered) when the camera comes within 2.6 m of it, gone inside
+1 m (`PIECE_FADE`), so the moving camera never sees the inside of one. Another
+arena (a Terrain Rite's) takes them away; back to Ashford puts them back.
+
+### The lantern crate, open-topped (4K remake)
+
+`lantern_crate.glb`: Tripo made it lying on its side, open to the front, so
+it was stood up (`slim_glb.py --rot x:-90`) and its base set at 0 and
+centred (a small script, the positions only). `AshfordP1.crate` uses it at
+0.6 (60 cm across, a centimetre narrower than the old one): no lid to cut off,
+the lanterns packed in two layers inside its thin walls, the top layer's
+tops just over the rim and a lower layer under it on the floor boards
+(`PACKED_LAYER`), since the open crate shows its inside. The hands go to its
+ends as before: `tests/crate_take_probe` gives the same 8.2 cm from the marks
+as the old crate and nothing into the wood. The closed crates round the
+village keep `crate.glb`. Stills: `tests/crate_model_peek.tscn` (new: the
+crate alone, four ways, no village).
+
+### Bram's shield and sword over the bar
+
+`sword_and_shield.glb` hangs where the drawn shield did, 62 cm high, its back
+flat to the west wall, 3.5 cm higher than the old one's middle so its
+scabbard's tip clears the paper lantern folded flat on the shelf under it
+(`InnRooms._shield_model`). The taproom's light is baked, and `BakedLight`
+finds its things by the order the room was built, so the drawn shield's six
+shapes are still built and only hidden, and the model is added after
+`BakedLight.prepare` has named everything. For the same reason what went
+through it is hidden, not moved or taken out (the critic's G3 and G4 of
+that night): the dried hops end either side of it, and the top shelf's
+pewter plates leant on the wall under it are left out. `InnRooms.shield_shapes` true:
+the drawn one, for a before. Stills: `tests/shield_peek.tscn` (new: the
+taproom built without the village, the wall, the shield close, Bram behind
+the bar, Player A's hip).
+
+### Player A's card case
+
+`card_case.glb` (`slim_glb.py --keep --size 1024`; Gary didn't do its PBR
+step, so colour only) on Player A's right hip from the moment Bram hands
+him his first cards (`Figure3D.wear_case`, from `Ashford._first_deck` and
+for any figure of the player made once the flag `first_deck` is set:
+`Figure3D.wears_case`). On a BoneAttachment3D of the Hips bone, 10 cm high,
+its top at his belt, on the front of the hip where it curves round, facing
+out that way (`CASE_AT`, `CASE_TURN` 55 degrees round from his front). At
+his side, where it was put first, his right hand hangs in the idle (its
+wrist 3 cm behind the case's back) and swung through it walking;
+`tests/shield_peek` prints the hand against the case through the idle, the
+walk and talking. Player A only.
+
+### Bram's Smart Mesh body
+
+Gary's `Bram_New_TPose_Animated.glb` (Tripo Smart Mesh, 51,680 triangles,
+T-pose with open hands, Tripo's own rig, 4096 maps) built with
+`tools/rig_person.sh bram ... --name Bram --height 1.84 --maps "--eye=-0.035,1.725
+--eye=0.025,1.7245" --rig --roll-fit` (his eyes found off a still of his face).
+He keeps the 36 clips of the Bram he replaces.
+- **`--roll-fit`** (new, `tools/rig_character.py`; `rig_person.sh --rig`
+  passes it): the forearms and hands of a borrowed clip fitted by their whole
+  frame, the bone's way and the line across the knuckles. Fitted by the way
+  they point alone, his T-pose (palms down) against the old Bram's rest
+  (palms to his thighs) turned his hands a quarter round in every clip:
+  palms forward in the idle, down when he talked. Off by default: every
+  other model is as it was.
+- `Figure3D`: `MOUTHS` (his lips 2.1 cm over the Head bone, 14.3 ahead: the
+  Tripo rig's Head is at the base of the skull; checked open and shut with
+  `tests/face_sheet.tscn`), `OPEN_FLAT` (his old thumb fix taken off: these
+  hands are flat as made), `OWN_GAIT` (1.70 and 4.34 m/s), and
+  `scripts/world/body_clear.gd` made again (`tools/body_clear.gd`: only his
+  map changed).
+- His name mark (`NameSign`, `BRAM_MARK_ALONG`) and every scene's own settings
+  for him are as they were; the playtest's stills are where to look.
+
+### Brookfin's and Cinderpup's summon clips, and their themes
+
+Gary's two clips (Veo, 9 s, 1280 x 720, their own sound) are the full
+clips; the 3-second cuts are the landing and the strike (Brookfin 3.95 to
+7.05 s, Cinderpup 5.2 to 8.5 s). His two summon themes are laid under each
+clip, quiet, 8 LU under the clip's own sound, then the whole at -16 LUFS:
+Brookfin's from 68.5 s of its theme, so the theme's big hit lands with
+Brookfin hitting the stones (4.3 s), Cinderpup's from 3.6 s, its first hit
+on the eruption (2.4 s). The themes themselves are kept in
+`assets/audio/source/` (`summon_brookfin_theme.mp3`,
+`summon_cinderpup_theme.mp3`). The masters, `brookfin_full.mp4`,
+`brookfin_short.mp4`, `cinderpup_full.mp4`, `cinderpup_short.mp4`, go on the
+**films** release (the apps play them through the phone's own player);
+the Theora copies are in `assets/movies/summons/`. `SummonVideo` needed
+nothing: a card with a clip plays it.
+
+### His voices
+
+Twenty recordings in (`tools/vo_master.py --lines`, each named by its line's
+id; his files kept in `assets/audio/source/vo/`), every one heard by machine
+(faster-whisper) against its line first: 16-03 to 16-07, 17-14, 17-30 to
+17-33 and Taproom-1 to 6 (Bram), 16-01, 17-13, 17-29 and the old Attic-2
+(the hero). Not used: 17-01 (replaced by 17-30 and 17-31), 16-02 (replaced
+by 17-13) and his 0017, the old Attic-1 wording ("Why do I hide this
+mark?..."), replaced by 17-29.
+
+### The playtest and the critic (21 December)
+
+The bot played every part but the drawn stills (this machine draws the
+village far too slowly): 25 parts, all passed, the win rates in their bands.
+The critic's review, `docs/critic/reviews/2026-12-21.md`, judged the stills
+of what changed (`tests/crate_model_peek`, `tests/shield_peek`,
+`tests/duel_look_shot ... arenas=ashford`, `tests/face_sheet ... open bram`).
+Its glitches, fixed:
+- **G1, G2** (the crate's lanterns went into each other and read as black
+  tins): two layers of four, two by two, at `CRATE_PACKED` 0.45 (18 cm
+  across), side by side inside its walls; `paper_lantern`'s dark cap scaled
+  with the lantern (`size / 0.62`), so paper shows round it as on the
+  bunting's.
+- **G3, G4** (the dried hops and two pewter plates through the shield):
+  hidden where they'd go through it (`SHIELD_HALF_WIDE`, `SHIELD_CLEAR`), the
+  baked light's things left in place.
+- **G5** (the arena's lanterns dark): `lantern_post_glow.png`, a mask of the
+  post's red paper lantern made from its atlas, as the cottages' windows
+  have, its emission (`PIECE_GLOW` 3, over the bloom's threshold); the bead
+  that was hidden inside the paper is gone.
+- **G6** (Bram's open mouth a pale bar): `MOUTH_LOOK` (new, for
+  `jaw.gdshaderinc`'s `mouth_k` and its new `teeth_k`): his mouth's inside
+  darker, the teeth a thin line; his reach 0.022. A thin fleck stays at one
+  corner wide open: his moustache's paint, not the jaw (tried narrower and
+  moved over).
+- **G7** ("invalid UID" for the new models' pictures): their .import files
+  and the models agree; the warning is this machine's borrowed import cache,
+  which doesn't know the new ids. GitHub's builds import them.
+- **G8**: the stale "copper plates" (a paper lantern folded flat) in the
+  README and at `SHIELD_LIFT`.
+Its eleven suggestions wait for Gary.
+
+### Both app downloads were at GitHub's 2 GB limit
+
+The **Mac app's baked build** (shaders baked in, 345 of them) came to 2.27
+GB, over GitHub's 2 GB limit for a release file; `gh release upload
+--clobber` took the Linux build off the release first and was then refused,
+so since 16:09 on 20 December the mac release has had nothing on it. The
+**iPhone** Xcode project was 2.139 GB, 9 MB under. So:
+- `tools/release_swap.sh` (new): both workflows' baked step puts the new file
+  up under its own name first and only then takes the old one off; a file
+  over the limit isn't tried, and the one there stays. The Linux build's
+  publish step won't take the release down for a file it can't put up.
+- `tools/skip_theora.py` (new, from `build_mac.sh` and `build_ios.sh`): the
+  Theora copies of the films an app carries whole (the opening, the three
+  midnight films and the summon clips: about 120 MB) stay out of its pack;
+  they were never played there. Only when the native player and that
+  film's master were fetched.
+- **The Mac app carried every picture twice** (21 December, Gary's "how do
+  i get the baked version"): the macOS preset had `texture_format/etc2_astc`
+  on as well as `s3tc_bptc`, so each VRAM picture went into the pack as BPTC
+  or S3TC *and* as ASTC or ETC2, about 1.36 GB of each. Godot takes the
+  first a Mac can use, and every Mac can use BPTC/S3TC (Intel, and Apple
+  silicon under Metal), which the `.import` files list first: the ASTC/ETC2
+  set was never read on a Mac. `etc2_astc=false` for macOS now (the
+  project's `import_etc2_astc` stays on for the iPhone, which uses only
+  that set): the baked Mac zip comes to about 1.5 GB, so it fits, as a zip
+  at the same address (a .dmg, offered to Gary, wasn't needed for it).
+  `build_mac.sh` prints how many of each the pack holds
+  (`tools/pack_formats.py`, new) and warns if a BPTC/S3TC picture is missing.
+
 ## Gary's "Yes to all 1-4" / "1-5 I mean" (18 December, 23:27): the afternoon check's five
 
 The critic's afternoon suggestions (`docs/critic/reviews/2026-12-18-afternoon.md`).

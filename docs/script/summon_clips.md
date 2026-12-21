@@ -17,6 +17,8 @@ The long clip: where it comes from (the sky scene its card already has for the f
 ### In the game
 
 - `orlanthe` · **Orlanthe, the Last Page** (astral, Demigod, Kaethis's): Gary's clip, 12 November (the full 10 s, and 2.9 s of it as the short one).
+- `brookfin` · **Brookfin** (tide, Spark): Gary's clip, 20 December (the full 9 s, his summon theme laid quietly under it; the short one its landing and its jet of water, 3.95 to 7.05 s).
+- `cinderpup` · **Cinderpup** (fire, Spark): Gary's clip, 20 December (the full 9 s, his summon theme under it; the short one its crouch and its fiery bite, 5.2 to 8.5 s).
 
 ### The four Demigod Summons (first)
 
@@ -31,7 +33,7 @@ The Spark and Glimmer Totems a new player calls in the Lantern Duel, Bram's duel
 
 **Emberstorm**
 
-- `cinderpup` · **Cinderpup** (fire, Spark)
+- `cinderpup` · **Cinderpup** (fire, Spark): in the game
 - `blazehound` · **Blazehound** (fire, Glimmer)
 - `emberwisp` · **Emberwisp** (fire, Spark)
 - `hearth_salamander` · **Hearth Salamander** (fire, Spark)
@@ -43,7 +45,7 @@ The Spark and Glimmer Totems a new player calls in the Lantern Duel, Bram's duel
 
 **Tidegrove**
 
-- `brookfin` · **Brookfin** (tide, Spark)
+- `brookfin` · **Brookfin** (tide, Spark): in the game
 - `riptide_serpent` · **Riptide Serpent** (tide, Glimmer)
 - `deepmaw` · **Deepmaw Leviathan** (tide, Crystal)
 - `shellguard` · **Shellguard** (tide, Spark)

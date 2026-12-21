@@ -13,6 +13,13 @@
 #                       (27 November: the memory's Bram in his coat, Smart Mesh;
 #                       his grey hair reads as eye paint to the eye finder, so
 #                       his eyes' places are given)
+#   tools/rig_person.sh bram Bram_New_TPose_Animated.glb --name Bram --height 1.84 \
+#       --maps "--eye=-0.035,1.725 --eye=0.025,1.7245" --rig --roll-fit
+#                       (21 December: the taproom Bram, Smart Mesh, made in a
+#                       T-pose: --rig passes --roll-fit to rig_character.py,
+#                       so the borrowed clips don't turn his hands a quarter
+#                       round; the donor is the Bram in the game, so run it
+#                       from the old file: git show HEAD:...bram.glb)
 #
 # Gary adds moves through ChatGPT; a person keeps the game's own whatever
 # the file brings (the story's clips are named and timed for it), so the
@@ -41,12 +48,14 @@ name=""
 height=""
 eyes=""
 maps=""
+rig=""
 while [ $# -gt 0 ]; do
     case "$1" in
     --name) name="$2"; shift 2 ;;
     --height) height="$2"; shift 2 ;;
     --eyes) eyes="$2"; shift 2 ;;
     --maps) maps="$2"; shift 2 ;;
+    --rig) rig="$2"; shift 2 ;;
     *) echo "unknown option $1" >&2; exit 1 ;;
     esac
 done
@@ -67,8 +76,9 @@ for m in normal mr; do
     if test -f "${out%.glb}_$m.png.import"; then cp "${out%.glb}_$m.png.import" "$tmp/$m.import"; fi
     rm -f "${out%.glb}_$m.png" "${out%.glb}_$m.png.import"
 done
+# shellcheck disable=SC2086
 python3 tools/rig_character.py "$tmp/welded.glb" "$out" --name "$name" --height "$height" \
-    --borrow "$tmp/donor.glb:$CLIPS" --normal-map --mr-size 4096
+    --borrow "$tmp/donor.glb:$CLIPS" --normal-map --mr-size 4096 $rig
 cp "$tmp/atlas.import" "${out%.glb}_atlas.png.import"
 for m in normal mr; do
     if test -f "${out%.glb}_$m.png" && test -f "$tmp/$m.import"; then cp "$tmp/$m.import" "${out%.glb}_$m.png.import"; fi

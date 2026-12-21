@@ -15,30 +15,30 @@ no,area,speaker,id,words,file,scene,note
 0014,ashford,bram,f5cba33f,"Shh, little one. I've got you.",assets/audio/vo/ashford/bram/f5cba33f.ogg,,recorded already
 0015,ashford,bram,a625aa10,You'll not have him.,assets/audio/vo/ashford/bram/a625aa10.ogg,,recorded already
 0016,ashford,narrator,3ce37a3b,[i]{name}. Same as every winter. Bram still calls me Sprout.[/i],assets/audio/vo/ashford/narrator/3ce37a3b.ogg,"Bram and the player, walking",{name} is the player's name; recorded already
-0017,ashford,narrator,a2de383e,"[i]Cold as ever, now. A minute ago it had me out of bed like a brand.[/i]",assets/audio/vo/ashford/narrator/a2de383e.ogg,"Bram and the player, walking",
-0018,ashford,narrator,a6b7eb95,"[i]All my life, and it's never once done that.[/i]",assets/audio/vo/ashford/narrator/a6b7eb95.ogg,"Bram and the player, walking",
-0019,ashford,narrator,77713fac,"[i]Every morning since I could manage the buttons, Bram's had me do this. ""Folk ask questions about marks,"" he says.[/i]",assets/audio/vo/ashford/narrator/77713fac.ogg,"Bram and the player, walking",
-0020,ashford,narrator,7aef8e13,[i]He's never once told me what the answer is. I stopped asking about the time I stopped growing.[/i],assets/audio/vo/ashford/narrator/7aef8e13.ogg,"Bram and the player, walking",
+0017,ashford,narrator,a2de383e,"[i]Cold as ever, now. A minute ago it had me out of bed like a brand.[/i]",assets/audio/vo/ashford/narrator/a2de383e.ogg,"Bram and the player, walking",recorded already
+0018,ashford,narrator,a6b7eb95,"[i]All my life, and it's never once done that.[/i]",assets/audio/vo/ashford/narrator/a6b7eb95.ogg,"Bram and the player, walking",recorded already
+0019,ashford,narrator,77713fac,"[i]Every morning since I could manage the buttons, Bram's had me do this. ""Folk ask questions about marks,"" he says.[/i]",assets/audio/vo/ashford/narrator/77713fac.ogg,"Bram and the player, walking",recorded already
+0020,ashford,narrator,7aef8e13,[i]He's never once told me what the answer is. I stopped asking about the time I stopped growing.[/i],assets/audio/vo/ashford/narrator/7aef8e13.ogg,"Bram and the player, walking",recorded already
 0021,ashford,narrator,4f722975,"[i]Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat.[/i]",assets/audio/vo/ashford/narrator/4f722975.ogg,"Bram and the player, walking",recorded already
 0022,ashford,narrator,438f5f9a,"[i]Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving.[/i]",assets/audio/vo/ashford/narrator/438f5f9a.ogg,"Bram and the player, walking",recorded already
 0023,ashford,narrator,eabe2aea,"[i]He bought this inn with unexplained gold, gave me a bed, and taught me to keep my head down.[/i]",assets/audio/vo/ashford/narrator/eabe2aea.ogg,"Bram and the player, walking",recorded already
 0024,ashford,bram,5b7988cf,"You coming down, Sprout? The draught blew out the lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass.",assets/audio/vo/ashford/bram/5b7988cf.ogg,"Bram and the player, walking",recorded already
-0025,ashford,bram,bf6eeebb,Shutter's latched. First time this winter.,assets/audio/vo/ashford/bram/bf6eeebb.ogg,"Bram and the player, walking",
-0026,ashford,bram,15987288,You sickening for something?,assets/audio/vo/ashford/bram/15987288.ogg,"Bram and the player, walking",
+0025,ashford,bram,bf6eeebb,Shutter's latched. First time this winter.,assets/audio/vo/ashford/bram/bf6eeebb.ogg,"Bram and the player, walking",recorded already
+0026,ashford,bram,15987288,You sickening for something?,assets/audio/vo/ashford/bram/15987288.ogg,"Bram and the player, walking",recorded already
 0027,ashford,bram,e30ac8a9,"You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today.",assets/audio/vo/ashford/bram/e30ac8a9.ogg,"Bram and the player, walking",recorded already
-0028,ashford,bram,08f62a89,Eat something first. I'm not having you walking down to the green on an empty stomach.,assets/audio/vo/ashford/bram/08f62a89.ogg,"Bram and the player, walking",
-0029,ashford,bram,c902e1ba,Was it.,assets/audio/vo/ashford/bram/c902e1ba.ogg,"Bram and the player, walking",
-0030,ashford,bram,9ca6ba2b,"Keep your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.",assets/audio/vo/ashford/bram/9ca6ba2b.ogg,"Bram and the player, walking",
-0031,ashford,bram,8af795cc,"Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.",assets/audio/vo/ashford/bram/8af795cc.ogg,"Bram and the player, walking",
-0032,ashford,bram,56e857d3,They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley.,assets/audio/vo/ashford/bram/56e857d3.ogg,"Bram and the player, walking",
-0033,ashford,bram,2b6367fa,They hold paper on every roof in Ashford but this one.,assets/audio/vo/ashford/bram/2b6367fa.ogg,"Bram and the player, walking",
-0034,ashford,bram,168b75fa,Tam's down there right now counting flour sacks he hasn't even ground yet.,assets/audio/vo/ashford/bram/168b75fa.ogg,"Bram and the player, walking",
-0035,ashford,bram,78ec13b9,"Poor bastard can't read the letter in his own pocket, and he's too proud to ask Nell.",assets/audio/vo/ashford/bram/78ec13b9.ogg,"Bram and the player, walking",
-0036,ashford,bram,fedacf72,He'd not show it to me: I'm the one man here who owes them nothing.,assets/audio/vo/ashford/bram/fedacf72.ogg,"Bram and the player, walking",
-0037,ashford,bram,c970c105,"Look in on him once Corin's had his duel. He won't ask, so you'll have to.",assets/audio/vo/ashford/bram/c970c105.ogg,"Bram and the player, walking",
-0038,ashford,bram,1a6523e7,"Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair.",assets/audio/vo/ashford/bram/1a6523e7.ogg,"Bram and the player, walking",
-0039,ashford,bram,28d82deb,"Three winters on, it's cost you the roof.",assets/audio/vo/ashford/bram/28d82deb.ogg,"Bram and the player, walking",
-0040,ashford,bram,a05d43a2,"Finish your porridge. Then the lantern crate, from the corner: take it down to the green.",assets/audio/vo/ashford/bram/a05d43a2.ogg,"Bram and the player, walking",
+0028,ashford,bram,08f62a89,Eat something first. I'm not having you walking down to the green on an empty stomach.,assets/audio/vo/ashford/bram/08f62a89.ogg,"Bram and the player, walking",recorded already
+0029,ashford,bram,c902e1ba,Was it.,assets/audio/vo/ashford/bram/c902e1ba.ogg,"Bram and the player, walking",recorded already
+0030,ashford,bram,9ca6ba2b,"Keep your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.",assets/audio/vo/ashford/bram/9ca6ba2b.ogg,"Bram and the player, walking",recorded already
+0031,ashford,bram,8af795cc,"Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.",assets/audio/vo/ashford/bram/8af795cc.ogg,"Bram and the player, walking",recorded already
+0032,ashford,bram,56e857d3,They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley.,assets/audio/vo/ashford/bram/56e857d3.ogg,"Bram and the player, walking",recorded already
+0033,ashford,bram,2b6367fa,They hold paper on every roof in Ashford but this one.,assets/audio/vo/ashford/bram/2b6367fa.ogg,"Bram and the player, walking",recorded already
+0034,ashford,bram,168b75fa,Tam's down there right now counting flour sacks he hasn't even ground yet.,assets/audio/vo/ashford/bram/168b75fa.ogg,"Bram and the player, walking",recorded already
+0035,ashford,bram,78ec13b9,"Poor bastard can't read the letter in his own pocket, and he's too proud to ask Nell.",assets/audio/vo/ashford/bram/78ec13b9.ogg,"Bram and the player, walking",recorded already
+0036,ashford,bram,fedacf72,He'd not show it to me: I'm the one man here who owes them nothing.,assets/audio/vo/ashford/bram/fedacf72.ogg,"Bram and the player, walking",recorded already
+0037,ashford,bram,c970c105,"Look in on him once Corin's had his duel. He won't ask, so you'll have to.",assets/audio/vo/ashford/bram/c970c105.ogg,"Bram and the player, walking",recorded already
+0038,ashford,bram,1a6523e7,"Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair.",assets/audio/vo/ashford/bram/1a6523e7.ogg,"Bram and the player, walking",recorded already
+0039,ashford,bram,28d82deb,"Three winters on, it's cost you the roof.",assets/audio/vo/ashford/bram/28d82deb.ogg,"Bram and the player, walking",recorded already
+0040,ashford,bram,a05d43a2,"Finish your porridge. Then the lantern crate, from the corner: take it down to the green.",assets/audio/vo/ashford/bram/a05d43a2.ogg,"Bram and the player, walking",recorded already
 0041,ashford,narrator,adc2c13d,"{menu} [i](It stops the game, and saves it.)[/i]",assets/audio/vo/ashford/narrator/adc2c13d.ogg,"Bram and the player, walking",{menu} is how the menu opens on this device
 0042,ashford,bram,51aa516a,"Oi! Not that way, Sprout. Tam's mill can wait.",assets/audio/vo/ashford/bram/51aa516a.ogg,"Bram and the player, walking",
 0043,ashford,bram,1d7e5bda,Lanterns first. The green: the big pole in the middle of it. Then you can go where you like.,assets/audio/vo/ashford/bram/1d7e5bda.ogg,"Bram and the player, walking",
@@ -49,7 +49,7 @@ no,area,speaker,id,words,file,scene,note
 0048,ashford,bram,e08df0f2,"Nell's on the bench by the well, if you've time. Then Corin, and get the Lantern Duel over with.",assets/audio/vo/ashford/bram/e08df0f2.ogg,"Bram and the player, walking",
 0049,ashford,narrator,f613fec0,[center][i]He glances up at the stars the way he'd watch a stranger's hands.[/i][/center],assets/audio/vo/ashford/narrator/f613fec0.ogg,"Bram and the player, walking",
 0050,ashford,bram,c78e14b7,Go on.,assets/audio/vo/ashford/bram/c78e14b7.ogg,"Bram and the player, walking",
-0051,ashford,bram,5686e855,That's more like it. Now the crate.,assets/audio/vo/ashford/bram/5686e855.ogg,Eat,
+0051,ashford,bram,5686e855,That's more like it. Now the crate.,assets/audio/vo/ashford/bram/5686e855.ogg,Eat,recorded already
 0052,ashford,narrator,83ac87dd,There are marks cut behind the barrel.,assets/audio/vo/ashford/narrator/83ac87dd.ogg,Talking to Bram,
 0053,ashford,bram,480c141c,Twenty-two. I know how many. Put the barrel back.,assets/audio/vo/ashford/bram/480c141c.ogg,Talking to Bram,
 0054,ashford,bram,c49d5611,"Tam, Sprout. The mill. Down the lane, past the sign. Go on.",assets/audio/vo/ashford/bram/c49d5611.ogg,Talking to Bram,

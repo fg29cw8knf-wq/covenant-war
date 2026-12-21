@@ -75,7 +75,8 @@ const OWN_GAIT := {
 	"player_c": {"walk": 1.62, "run": 4.10, "sneak": 0.83},
 	"player_d": {"walk": 1.75, "run": 4.44, "sneak": 0.90},
 	"corin": {"walk": 1.70, "run": 4.32},
-	"bram": {"walk": 1.69, "run": 4.30},
+	# (21 December: his Smart Mesh body's hips 0.9 % higher, its stride as much longer)
+	"bram": {"walk": 1.70, "run": 4.34},
 	"hob": {"walk": 1.85, "run": 4.70, "sneak": 0.95},
 	# Ned walks and runs on the player's clips, fitted to his height
 	"ned": {"walk": 1.67, "run": 4.23, "sneak": 0.85},
@@ -486,6 +487,9 @@ func _ready() -> void:
 		NameSign.mark(self, "right", 0.0, BRAM_MARK_ALONG)
 	elif has_meta("is_bram"):
 		NameSign.mark(self, "right")   # (in his old coat: as the crowns memory marks it)
+	# (21 December) the player's card case, once Bram has given them cards
+	if char_id == "player" and wears_case():
+		wear_case()
 
 
 ## Where the marker floats: a hand's breadth over their head.
@@ -815,7 +819,11 @@ const FROZEN := {
 ## beside them; opened 25 and 40 degrees the box floated over them
 ## (tests/box_hold_probe.gd -- <dir> a open=<deg> thumb=<deg>; "BOX HOLD: ok"
 ## at 15 and -30 with Ashford.BOX_FIT's bottom 0.023).
-const OPEN_FLAT := {"bram": {"fingers": 0.0, "thumb": -60.0}, "player_a": {"fingers": 15.0, "thumb": -30.0}}
+## Bram's is gone (21 December): his Smart Mesh hands were made open and
+## flat, five fingers apart, the thumb at the hand's side, so his rest is
+## already flat; his old body's 60 degrees on the thumb would turn this one's
+## out past the side of his hand.
+const OPEN_FLAT := {"player_a": {"fingers": 15.0, "thumb": -30.0}}
 
 
 class Posture:
@@ -1744,6 +1752,64 @@ func hand_light(node: Node3D, right := true) -> Node3D:
 	return node
 
 
+## Player A's card case on his right hip (21 December, Gary's model of 20
+## December, card_case.glb: a hard leather belt case for a deck, brass
+## corners and clasp, two belt loops at its back; Still to Make's "Player A's
+## card case"): worn from the moment Bram hands him his first cards (the
+## Spark deck, flag first_deck; the box goes into it as the Lantern Duel
+## starts) and on through the rest of the game. Hung from the Hips bone so it
+## goes with his pelvis, 10 cm high, its top at his belt, on the front of his
+## right hip where it curves round (CASE_AT, in his model's own frame,
+## measured off his Smart Mesh body's skin: 16 cm from his middle there),
+## facing out that way (CASE_TURN). Not at the side: his right hand hangs
+## there in the idle, its wrist 3 cm behind where the case's back was, and
+## swung through it as he walked (tests/shield_peek.gd prints the hand
+## against the case). Player A only: looks B, C and D wait for later (Gary,
+## 25 November).
+const CARD_CASE := DIR + "card_case.glb"
+const CASE_HIGH := 0.10
+## The middle of its back, in Player A's model frame (his right is -X, his front +Z).
+const CASE_AT := {"player_a": Vector3(-0.132, 0.97, 0.092)}
+## How far round from his front it faces (degrees about his up, towards his right).
+const CASE_TURN := 55.0
+
+
+## True once the player has their cards and wears the case for them.
+static func wears_case() -> bool:
+	return bool(Game.flag("first_deck")) or bool(Game.flag("bram_deck")) or (Game.area != "" and Game.area != "ashford")
+
+
+## The card case put on (or taken off) Player A's hip.
+func wear_case(on := true) -> void:
+	var sk := model.find_child("Skeleton3D", true, false) as Skeleton3D if model != null else null
+	var had := sk.get_node_or_null("CardCase") if sk != null else null
+	if not on:
+		if had != null:
+			had.queue_free()
+		return
+	if had != null or sk == null or not CASE_AT.has(_model_name) or not ResourceLoader.exists(CARD_CASE):
+		return
+	var hb := sk.find_bone("Hips")
+	if hb < 0:
+		return
+	var ba := BoneAttachment3D.new()
+	ba.name = "CardCase"
+	ba.bone_name = "Hips"
+	sk.add_child(ba)
+	var m: Node3D = (load(CARD_CASE) as PackedScene).instantiate()
+	m.name = "Case"
+	# its back (-Z as made, 0.331 deep in its units, the loops) against his
+	# hip, its front out to his right; its base half its height under CASE_AT
+	var at: Vector3 = CASE_AT[_model_name]
+	var turn := Basis(Vector3.UP, -deg_to_rad(CASE_TURN))   # (its front, +Z as made, out to his front-right)
+	var back := turn * Vector3(0, 0, -0.331 * 0.5 * CASE_HIGH)
+	var want := Transform3D(turn * Basis.from_scale(Vector3.ONE * CASE_HIGH), at - back - Vector3(0, 0.5 * CASE_HIGH, 0))
+	m.transform = sk.get_bone_global_rest(hb).affine_inverse() * want
+	ba.add_child(m)
+	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
 ## Something small put in a hand to stay there as it moves (hand_light), its
 ## middle on the palm, not on the wrist's joint (18 November, Gary's yes:
 ## Tam's bread "sits round your wrist like a bracelet": a hand bone's own
@@ -1838,7 +1904,11 @@ const MOUTHS := {
 	# of his neck, a grey scribble under the jaw as he spoke; at 0.75 the
 	# neck is still, open and wide: tests/face_sheet.tscn -- <dir> open player_a)
 	"player_a": [Vector3(0.0, -0.034, 0.121), 0.025, 0.75],
-	"bram": [Vector3(0.0, 0.052, 0.202), 0.025, 1.0],
+	# (21 December: his Smart Mesh head, on Tripo's own rig, the Head bone at
+	# the base of the skull as the coat Bram's is: his lips 2.1 cm over it and
+	# 14.3 cm ahead, under his moustache, the nose's tip 5.8 cm over it and
+	# 17.3 ahead; measured off his mesh and a still of his face)
+	"bram": [Vector3(0.0, 0.021, 0.143), 0.022, 1.0],
 	# (Bram in his coat, the snow. 27 November: his Smart Mesh head, on
 	# Tripo's own rig, the Head bone at the base of the skull as Player A's
 	# is. His moustache and beard stand out past his lips, so the profile
@@ -2192,6 +2262,8 @@ func _own_skin() -> void:
 			if own != null:
 				if MOUTHS.has(_model_name):
 					own.set_shader_parameter("mouth_half", float((MOUTHS[_model_name] as Array)[1]) / _mouth_size())
+				for k in MOUTH_LOOK.get(_model_name, {}):
+					own.set_shader_parameter(k, MOUTH_LOOK[_model_name][k])
 				own.set_shader_parameter("mouth_size", _mouth_size())
 				mi.set_surface_override_material(si, own)
 				_jaw_mats.append([mi, own])
@@ -2216,6 +2288,20 @@ static func plain_skin(std: StandardMaterial3D) -> bool:
 	return std.albedo_texture != null and std.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and not std.emission_enabled \
 		and std.cull_mode == BaseMaterial3D.CULL_BACK and not std.ao_enabled and std.albedo_color.is_equal_approx(Color.WHITE) \
 		and not std.rim_enabled and not std.clearcoat_enabled and not std.backlight_enabled and not std.subsurf_scatter_enabled
+
+
+## A mouth's inside drawn darker or lighter than the shader's own, by model
+## (jaw.gdshaderinc: mouth_k, how dark; teeth_k, how much upper teeth).
+## (21 December, the critic's G6: Bram's Smart Mesh mouth opened from the
+## front as a flat pale bar, his white moustache drawn out between the lips
+## with the teeth over it and too little dark: darker inside now, the teeth a
+## thin line under his upper lip. His jaw's reach is 0.022 in MOUTHS (was
+## 0.025). A thin pale fleck stays at his mouth's left corner, wide open: one
+## strand of his moustache painted over the corner of his lower lip, drawn
+## down with it; narrower or moved over (0.021, 3 mm to his right) it stays,
+## so it's his paint, not the jaw's reach. Small at any distance the game
+## shows him from.)
+const MOUTH_LOOK := {"bram": {"mouth_k": 1.45, "teeth_k": 0.35}}
 
 
 ## How big their face is against the hero's (MOUTHS).

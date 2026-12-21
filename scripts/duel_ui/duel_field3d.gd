@@ -266,6 +266,7 @@ func setup(p_arena: String) -> void:
 		"ironstone": Color(1.0, 0.8, 0.5)}.get(arena_name, Color(1.0, 0.9, 0.7))
 	_mote_col = light_col
 	_look_arena()   # (18 November: its floor's maps, its grade, its reflection)
+	_arena_pieces()   # (21 December: Ashford's lantern posts, fences and flower carts)
 
 
 ## A Terrain Rite turns the ground (Phase D): the new arena's floor and the
@@ -1456,6 +1457,9 @@ func film_mode(quality := 2) -> void:
 	if world == null:
 		return
 	_in_film = true
+	if _pieces != null:   # (21 December: a film's snow has no arena pieces standing in it)
+		_pieces.queue_free()
+		_pieces = null
 	for side in slots:
 		for i in slots[side]:
 			var sl = slots[side][i]
@@ -3450,6 +3454,8 @@ static var preview_level := -1
 
 var _dressed := false
 var _rim: DirectionalLight3D = null
+var _pieces: Node3D = null          # the arena's standing pieces (ARENA_PIECES), if it has any
+var _pieces_of := ""                # ...and whose they are
 var _shafts: Array = []            # [Node3D]: each shaft's holder (two crossed quads)
 var _embers: CPUParticles3D = null
 var _kick := Vector3.ZERO
@@ -3560,6 +3566,136 @@ func _undress() -> void:
 		_embers = null
 	material = null
 	_punch_mat = null
+
+
+# ================================================ the arena's pieces (21 December) ===
+# Gary's three Ashford pieces (20 December, Tripo Smart Mesh with its PBR
+# maps: lantern_post, fence_flowers and flower_cart; Still to Make's "Arena
+# pieces for Ashford"): copies stood in a ring round the Circle, each turned
+# and sized a little differently, so the camera sees real posts, fences and
+# carts at the Circle's edge and not only the painting laid flat under them
+# (the painting stays as the far distance, and the ground beyond the ring).
+# The tall posts keep to the far side and the flanks; on the camera's side
+# only the low fences, further out, so nothing stands between the camera and
+# the player's row. Each post's paper lantern glows through its own paint
+# (_piece_mat), and from the stage's first level up throws a warm light. A piece the camera comes within
+# PIECE_FADE of dissolves (dithered), so a moving camera never sees the
+# inside of one. Built for the arena the duel is in (setup) and gone for
+# another (a Terrain Rite's new ground).
+
+## Each arena's pieces: [model, where round the Circle (degrees: 0 the far
+## side, 90 the right as the player sees it), how far out (m), a turn off
+## facing the middle (degrees), a size off its own (x)].
+const ARENA_PIECES := {"ashford": [
+	["lantern_post", 0.0, 6.7, 8.0, 1.0],
+	["fence_flowers", -21.0, 6.8, -6.0, 1.0],
+	["fence_flowers", 21.0, 6.8, 5.0, 0.95],
+	["lantern_post", -42.0, 6.5, -14.0, 0.96],
+	["lantern_post", 42.0, 6.5, 12.0, 1.03],
+	["flower_cart", -64.0, 6.9, 78.0, 1.0],
+	["fence_flowers", 63.0, 6.8, -4.0, 1.05],
+	["lantern_post", -90.0, 6.5, 10.0, 1.0],
+	["lantern_post", 90.0, 6.5, -10.0, 0.98],
+	["fence_flowers", -114.0, 6.9, 6.0, 0.97],
+	["flower_cart", 114.0, 7.0, -72.0, 0.94],
+	["fence_flowers", -142.0, 7.4, -3.0, 1.0],
+	["fence_flowers", 142.0, 7.4, 4.0, 0.98],
+	["fence_flowers", -166.0, 7.6, 2.0, 0.95],
+	["fence_flowers", 166.0, 7.6, -5.0, 1.02],
+]}
+const PIECE_DIR := "res://assets/models/ashford/"
+## Metres to one of the model's units (each was made about a unit across or
+## high): a post 2.5 m high, a fence 1.75 m long and 1.1 high, a cart 1.5 m
+## long and a metre high.
+const PIECE_SCALE := {"lantern_post": 2.5, "fence_flowers": 1.75, "flower_cart": 1.5}
+## The post's paper lantern, in the model's units (found by its red paint).
+const PIECE_LAMP := Vector3(-0.24, 0.66, 0.01)
+const PIECE_LAMP_COL := Color(1.0, 0.6, 0.3)
+## How bright a post's paper lantern glows (its emission, over the bloom's
+## threshold so it haloes).
+const PIECE_GLOW := 3.0
+const PIECE_LAMP_ENERGY := 1.5
+const PIECE_LAMP_RANGE := 4.2
+## Nearer the camera than PIECE_FADE.y a piece starts to dissolve; nearer than .x it's gone.
+const PIECE_FADE := Vector2(1.0, 2.6)
+static var _piece_mats := {}        # a model's own material -> its copy that dissolves near the camera
+
+
+func _arena_pieces() -> void:
+	if world == null or _in_film:
+		return
+	if _pieces_of == arena_name and _pieces != null:
+		return
+	if _pieces != null:
+		_pieces.queue_free()
+		_pieces = null
+	_pieces_of = arena_name
+	var list: Array = ARENA_PIECES.get(arena_name, [])
+	if list.is_empty():
+		return
+	_pieces = Node3D.new()
+	_pieces.name = "ArenaPieces"
+	world.add_child(_pieces)
+	var lit := drama_level() >= 1
+	for e in list:
+		var kind := String(e[0])
+		var path := PIECE_DIR + kind + ".glb"
+		if not ResourceLoader.exists(path):
+			continue
+		var inst: Node3D = (load(path) as PackedScene).instantiate()
+		var a := deg_to_rad(float(e[1]))
+		var r := float(e[2])
+		var at := Vector3(r * sin(a), 0.0, -r * cos(a))
+		var holder := Node3D.new()
+		holder.name = kind
+		holder.position = at
+		# its front (+Z) to the middle of the Circle, turned off it a little
+		holder.rotation.y = atan2(-at.x, -at.z) + deg_to_rad(float(e[3]))
+		holder.scale = Vector3.ONE * float(PIECE_SCALE.get(kind, 1.0)) * float(e[4])
+		holder.add_child(inst)
+		_pieces.add_child(holder)
+		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			for si in mi.mesh.get_surface_count():
+				var m := mi.get_active_material(si)
+				if m is StandardMaterial3D:
+					mi.set_surface_override_material(si, _piece_mat(m as StandardMaterial3D, kind, lit))
+		if kind == "lantern_post":
+			if lit:
+				var lamp := OmniLight3D.new()
+				lamp.light_color = PIECE_LAMP_COL
+				lamp.light_energy = PIECE_LAMP_ENERGY
+				lamp.omni_range = PIECE_LAMP_RANGE
+				lamp.omni_attenuation = 1.6
+				lamp.shadow_enabled = false
+				lamp.light_volumetric_fog_energy = 0.4
+				_pieces.add_child(lamp)
+				lamp.global_position = holder.to_global(PIECE_LAMP)
+
+
+## A piece's material as made, dissolving as the camera comes near
+## (PIECE_FADE); a post's paper lantern glowing through its own paint
+## (<piece>_glow.png, a mask of the lantern's red paper made from its atlas,
+## as the cottages' windows have: the critic's G5 of 21 December, the
+## posts dark poles at the Circle's edge with a bead of light hidden inside
+## the paper).
+static func _piece_mat(src: StandardMaterial3D, kind := "", lit := true) -> StandardMaterial3D:
+	var key := "%d_%s" % [src.get_instance_id(), lit]
+	if _piece_mats.has(key):
+		return _piece_mats[key]
+	var m := src.duplicate() as StandardMaterial3D
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+	m.distance_fade_min_distance = PIECE_FADE.x
+	m.distance_fade_max_distance = PIECE_FADE.y
+	var gp := PIECE_DIR + kind + "_glow.png"
+	if kind != "" and ResourceLoader.exists(gp):
+		m.emission_enabled = true
+		m.emission = PIECE_LAMP_COL
+		m.emission_texture = load(gp)
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		m.emission_energy_multiplier = PIECE_GLOW if lit else PIECE_GLOW * 0.6
+	_piece_mats[key] = m
+	return m
 
 
 # ======================================================= the look (18 November) ===

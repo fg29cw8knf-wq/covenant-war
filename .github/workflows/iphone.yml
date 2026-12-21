@@ -90,6 +90,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           built=$(cat build/CovenantWar-iOS.txt)
+          # (21 December) over GitHub's 2 GB limit for a release file, the build
+          # already there stays rather than the release being taken down for nothing
+          size=$(wc -c < build/CovenantWar-iOS.zip | tr -d ' ')
+          if [ "$size" -ge 2147483648 ]; then
+            echo "::error::build/CovenantWar-iOS.zip is $size bytes, over GitHub's 2 GB limit for a release file: the one on the release stays"
+            exit 1
+          fi
           gh release delete iphone --yes --cleanup-tag || true
           gh release create iphone build/CovenantWar-iOS.zip --target "$GITHUB_SHA" --latest \
             --title "iPhone app (built $built)" \
@@ -209,9 +216,14 @@ jobs:
             echo "main has moved on since this bake began: the newer build stays on the release."
           elif [ "$baked" -gt 0 ]; then
             built=$(cat build/CovenantWar-iOS.txt)
-            gh release upload iphone build/CovenantWar-iOS.zip --clobber
-            gh release edit iphone --title "iPhone app (built $built, shaders baked in)" \
-              --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+            # (21 December: never --clobber, which took the Linux build off before
+            # a too-big upload was refused: tools/release_swap.sh)
+            if tools/release_swap.sh iphone build/CovenantWar-iOS.zip; then
+              gh release edit iphone --title "iPhone app (built $built, shaders baked in)" \
+                --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+            else
+              echo "The baked app isn't on the release (above): the Linux build stays."
+            fi
           else
             echo "Nothing was baked: the Linux build stays on the release."
           fi

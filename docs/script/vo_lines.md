@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 715 lines, 41 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-18 (955c14d); run it again after the words change.
+Every line the game speaks, in the order it's played: 715 lines, 61 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-20 (cdeb8fb); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves: say "you", or leave that line out. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -34,30 +34,30 @@ Every line the game speaks, in the order it's played: 715 lines, 41 of them reco
 | No. | Who | Line | Id |
 |---|---|---|---|
 | 0016 | Narrator | {name}. Same as every winter. Bram still calls me Sprout. *({name} is the player's name; recorded already)* | `3ce37a3b` |
-| 0017 | Narrator | Cold as ever, now. A minute ago it had me out of bed like a brand. | `a2de383e` |
-| 0018 | Narrator | All my life, and it's never once done that. | `a6b7eb95` |
-| 0019 | Narrator | Every morning since I could manage the buttons, Bram's had me do this. "Folk ask questions about marks," he says. | `77713fac` |
-| 0020 | Narrator | He's never once told me what the answer is. I stopped asking about the time I stopped growing. | `7aef8e13` |
+| 0017 | Narrator | Cold as ever, now. A minute ago it had me out of bed like a brand. *(recorded already)* | `a2de383e` |
+| 0018 | Narrator | All my life, and it's never once done that. *(recorded already)* | `a6b7eb95` |
+| 0019 | Narrator | Every morning since I could manage the buttons, Bram's had me do this. "Folk ask questions about marks," he says. *(recorded already)* | `77713fac` |
+| 0020 | Narrator | He's never once told me what the answer is. I stopped asking about the time I stopped growing. *(recorded already)* | `7aef8e13` |
 | 0021 | Narrator | Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat. *(recorded already)* | `4f722975` |
 | 0022 | Narrator | Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving. *(recorded already)* | `438f5f9a` |
 | 0023 | Narrator | He bought this inn with unexplained gold, gave me a bed, and taught me to keep my head down. *(recorded already)* | `eabe2aea` |
 | 0024 | Bram | You coming down, Sprout? The draught blew out the lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass. *(recorded already)* | `5b7988cf` |
-| 0025 | Bram | Shutter's latched. First time this winter. | `bf6eeebb` |
-| 0026 | Bram | You sickening for something? | `15987288` |
+| 0025 | Bram | Shutter's latched. First time this winter. *(recorded already)* | `bf6eeebb` |
+| 0026 | Bram | You sickening for something? *(recorded already)* | `15987288` |
 | 0027 | Bram | You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today. *(recorded already)* | `e30ac8a9` |
-| 0028 | Bram | Eat something first. I'm not having you walking down to the green on an empty stomach. | `08f62a89` |
-| 0029 | Bram | Was it. | `c902e1ba` |
-| 0030 | Bram | Keep your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving. | `9ca6ba2b` |
-| 0031 | Bram | Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving. | `8af795cc` |
-| 0032 | Bram | They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley. | `56e857d3` |
-| 0033 | Bram | They hold paper on every roof in Ashford but this one. | `2b6367fa` |
-| 0034 | Bram | Tam's down there right now counting flour sacks he hasn't even ground yet. | `168b75fa` |
-| 0035 | Bram | Poor bastard can't read the letter in his own pocket, and he's too proud to ask Nell. | `78ec13b9` |
-| 0036 | Bram | He'd not show it to me: I'm the one man here who owes them nothing. | `fedacf72` |
-| 0037 | Bram | Look in on him once Corin's had his duel. He won't ask, so you'll have to. | `c970c105` |
-| 0038 | Bram | Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair. | `1a6523e7` |
-| 0039 | Bram | Three winters on, it's cost you the roof. | `28d82deb` |
-| 0040 | Bram | Finish your porridge. Then the lantern crate, from the corner: take it down to the green. | `a05d43a2` |
+| 0028 | Bram | Eat something first. I'm not having you walking down to the green on an empty stomach. *(recorded already)* | `08f62a89` |
+| 0029 | Bram | Was it. *(recorded already)* | `c902e1ba` |
+| 0030 | Bram | Keep your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving. *(recorded already)* | `9ca6ba2b` |
+| 0031 | Bram | Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving. *(recorded already)* | `8af795cc` |
+| 0032 | Bram | They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley. *(recorded already)* | `56e857d3` |
+| 0033 | Bram | They hold paper on every roof in Ashford but this one. *(recorded already)* | `2b6367fa` |
+| 0034 | Bram | Tam's down there right now counting flour sacks he hasn't even ground yet. *(recorded already)* | `168b75fa` |
+| 0035 | Bram | Poor bastard can't read the letter in his own pocket, and he's too proud to ask Nell. *(recorded already)* | `78ec13b9` |
+| 0036 | Bram | He'd not show it to me: I'm the one man here who owes them nothing. *(recorded already)* | `fedacf72` |
+| 0037 | Bram | Look in on him once Corin's had his duel. He won't ask, so you'll have to. *(recorded already)* | `c970c105` |
+| 0038 | Bram | Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair. *(recorded already)* | `1a6523e7` |
+| 0039 | Bram | Three winters on, it's cost you the roof. *(recorded already)* | `28d82deb` |
+| 0040 | Bram | Finish your porridge. Then the lantern crate, from the corner: take it down to the green. *(recorded already)* | `a05d43a2` |
 | 0041 | Narrator | {menu} (It stops the game, and saves it.) *({menu} is how the menu opens on this device)* | `adc2c13d` |
 | 0042 | Bram | Oi! Not that way, Sprout. Tam's mill can wait. | `51aa516a` |
 | 0043 | Bram | Lanterns first. The green: the big pole in the middle of it. Then you can go where you like. | `1d7e5bda` |
@@ -73,7 +73,7 @@ Every line the game speaks, in the order it's played: 715 lines, 41 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0051 | Bram | That's more like it. Now the crate. | `5686e855` |
+| 0051 | Bram | That's more like it. Now the crate. *(recorded already)* | `5686e855` |
 
 ## Ashford: the village, the Lantern Night, the dawn
 

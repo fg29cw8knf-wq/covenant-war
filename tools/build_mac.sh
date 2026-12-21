@@ -26,6 +26,9 @@ python3 tools/web_packs.py presets
 rm -rf build/mac build/CovenantWar-Mac.zip && mkdir -p build/mac
 cp export_presets.cfg build/export_presets.cfg.kept
 trap 'rm -f build_info.cfg; test -f build/export_presets.cfg.kept && mv build/export_presets.cfg.kept export_presets.cfg' EXIT
+# (21 December) the Theora copies of the films this app carries whole stay
+# out of its pack: they were never played, and kept the download over 2 GB
+python3 tools/skip_theora.py macOS
 bake() {
 	python3 tools/preset_option.py macOS shader_baker/enabled "$1"
 }
@@ -122,6 +125,12 @@ if [ ! -f build/CovenantWar-Mac-baked.txt ]; then
 	if [ "$FLAGS" = "--headless" ]; then echo 0; else baked_count; fi > build/CovenantWar-Mac-baked.txt
 fi
 echo "Shaders baked into the app: $(cat build/CovenantWar-Mac-baked.txt)"
+# (21 December) the pictures: the macOS preset exports the BPTC/S3TC set
+# alone now (every Mac reads that one; the ASTC/ETC2 copies doubled the
+# download and were never read): how many of each, and a warning if one of
+# the set is missing
+python3 tools/pack_formats.py build/mac/CovenantWar.zip bptc macOS \
+	|| echo "::warning::Pictures missing from the Mac app's pack (above)"
 mv build/mac/CovenantWar.zip build/CovenantWar-Mac.zip
 echo "$BUILD_PUBLISHED" > build/CovenantWar-Mac.txt
 ls -l build/CovenantWar-Mac.zip
