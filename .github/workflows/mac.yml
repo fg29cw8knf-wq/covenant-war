@@ -1,6 +1,10 @@
 # Builds the Mac app (tools/build_mac.sh) whenever main changes, and puts it on
 # the "mac" release, always at the same address:
 #   https://github.com/fg29cw8knf-wq/covenant-war/releases/download/mac/CovenantWar-Mac.zip
+# and once the build on a Mac with its shaders baked in is done, in its place
+# as a disk image (tools/make_dmg.sh, 21 December: the baked zip was over
+# GitHub's 2 GB limit for a release file):
+#   https://github.com/fg29cw8knf-wq/covenant-war/releases/download/mac/CovenantWar-Mac.dmg
 # Run it by hand from the Actions tab (Mac app > Run workflow) for a fresh one.
 # How to open it the first time: docs/mac.md.
 name: Mac app
@@ -91,7 +95,7 @@ jobs:
           gh release delete mac --yes --cleanup-tag || true
           gh release create mac build/CovenantWar-Mac.zip --target "$GITHUB_SHA" --latest=false \
             --title "Mac app (built $built)" \
-            --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7}. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+            --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7}, its shaders not baked in (it stutters the first time through while they're made): a baked one, CovenantWar-Mac.dmg, takes its place when the build on a Mac is done. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
 
   # The same app built again on a Mac, its shaders baked in (16 December,
   # Gary's Mac: 781 shaders built on a build's first launch, frames of up to
@@ -204,8 +208,15 @@ jobs:
           elif [ "$baked" -gt 0 ]; then
             built=$(cat build/CovenantWar-Mac.txt)
             # (21 December: never --clobber, which took the Linux build off before
-            # a too-big upload was refused: tools/release_swap.sh)
-            if tools/release_swap.sh mac build/CovenantWar-Mac.zip; then
+            # a too-big upload was refused: tools/release_swap.sh. And as a disk
+            # image, LZMA-packed, Gary's yes: the baked zip was 2.27 GB, over
+            # GitHub's 2 GB limit for a release file. Once it's up, the Linux
+            # build's unbaked zip comes off, so there's one download.)
+            if tools/make_dmg.sh build/CovenantWar-Mac.zip build/CovenantWar-Mac.dmg && tools/release_swap.sh mac build/CovenantWar-Mac.dmg; then
+              gh release delete-asset mac CovenantWar-Mac.zip --yes || true
+              gh release edit mac --title "Mac app (built $built, shaders baked in)" \
+                --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.dmg, open it, drag The Covenant War onto the Applications folder beside it, and open it from Applications. The first time: System Settings > Privacy & Security > Open Anyway. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+            elif tools/release_swap.sh mac build/CovenantWar-Mac.zip; then
               gh release edit mac --title "Mac app (built $built, shaders baked in)" \
                 --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
             else

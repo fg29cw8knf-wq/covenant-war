@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 715 lines, 61 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-20 (cdeb8fb); run it again after the words change.
+Every line the game speaks, in the order it's played: 715 lines, 61 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-21 (85ff794); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves: say "you", or leave that line out. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -35,7 +35,7 @@ Every line the game speaks, in the order it's played: 715 lines, 61 of them reco
 |---|---|---|---|
 | 0016 | Narrator | {name}. Same as every winter. Bram still calls me Sprout. *({name} is the player's name; recorded already)* | `3ce37a3b` |
 | 0017 | Narrator | Cold as ever, now. A minute ago it had me out of bed like a brand. *(recorded already)* | `a2de383e` |
-| 0018 | Narrator | All my life, and it's never once done that. *(recorded already)* | `a6b7eb95` |
+| 0018 | Narrator | All my life, and it's never done that. *(recorded already)* | `a156fa6d` |
 | 0019 | Narrator | Every morning since I could manage the buttons, Bram's had me do this. "Folk ask questions about marks," he says. *(recorded already)* | `77713fac` |
 | 0020 | Narrator | He's never once told me what the answer is. I stopped asking about the time I stopped growing. *(recorded already)* | `7aef8e13` |
 | 0021 | Narrator | Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat. *(recorded already)* | `4f722975` |

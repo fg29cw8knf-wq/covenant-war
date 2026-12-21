@@ -204,7 +204,15 @@ func _run() -> void:
 	await _thing("maudie", "maudie_door", "Maudie at the bakery door", [Vector3(-6.4, 0, 8.6)])
 	_expect(Standing.value("hendry") > 0, "Mr Hendry won't remember the count")
 	_expect(_heard("quill_write"), "the name was cut without a sound")
-	_expect(_heard("box_latch") and _heard("box_open"), "the card box's lid came up without a sound")
+	# (21 December: the case Bram hands over has no lid, Ashford.CARD_CASE_GIVEN;
+	# its latch is heard as it's clipped to the belt, and it's on his hip after)
+	if bool(load("res://scripts/world/areas/ashford.gd").CARD_CASE_GIVEN):
+		_expect(_heard("box_latch"), "the card case went onto the belt without a sound")
+		var pd := world.player_doll as Figure3D
+		var sk: Skeleton3D = pd.model.find_child("Skeleton3D", true, false) as Skeleton3D if pd != null and pd.model != null else null
+		_expect(sk != null and sk.get_node_or_null("CardCase") != null, "the card case isn't on his hip after Bram's deck")
+	else:
+		_expect(_heard("box_latch") and _heard("box_open"), "the card box's lid came up without a sound")
 	_expect(Game.flag("first_deck"), "no first deck")
 	_expect("corin_lantern" in duels, "no Lantern Duel")
 	# (29 October: it names Tam's mill until he's been seen, and the way is marked)

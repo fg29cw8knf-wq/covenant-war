@@ -105,17 +105,37 @@ walk and talking. Player A only.
 ### Bram's Smart Mesh body
 
 Gary's `Bram_New_TPose_Animated.glb` (Tripo Smart Mesh, 51,680 triangles,
-T-pose with open hands, Tripo's own rig, 4096 maps) built with
-`tools/rig_person.sh bram ... --name Bram --height 1.84 --maps "--eye=-0.035,1.725
---eye=0.025,1.7245" --rig --roll-fit` (his eyes found off a still of his face).
-He keeps the 36 clips of the Bram he replaces.
-- **`--roll-fit`** (new, `tools/rig_character.py`; `rig_person.sh --rig`
-  passes it): the forearms and hands of a borrowed clip fitted by their whole
-  frame, the bone's way and the line across the knuckles. Fitted by the way
-  they point alone, his T-pose (palms down) against the old Bram's rest
-  (palms to his thighs) turned his hands a quarter round in every clip:
-  palms forward in the idle, down when he talked. Off by default: every
-  other model is as it was.
+T-pose with open hands, Tripo's own rig, 4096 maps). He keeps the 27 clips of
+the Bram he replaces. Built (21 December, morning) with
+`python3 tools/glb_arms_down.py Bram_New_TPose_Animated.glb bram_down.glb` then
+`tools/rig_person.sh bram bram_down.glb --name Bram --height 1.84 --maps
+"--eye=-0.035,1.725 --eye=0.025,1.7245"` (his eyes found off a still of his
+face; the old Bram in place as the donor of the clips).
+- **`tools/glb_arms_down.py`** (new): his T-pose brought to rest with his arms
+  down, as the game's other people rest (Player A, the old Bram): the upper
+  arms turned down to 16 degrees out, the forearms bent 12 forward, and the arm
+  turned about its length until his palms face his thighs (in the T-pose they
+  faced forward: 101 degrees, 61 of it at the shoulder and 41 in the forearm);
+  the mesh skinned into that pose with its own weights, and the rig's rest
+  and bind made the pose. Why: built from the T-pose itself, his clips played
+  right (with `--roll-fit`, below), but wherever the game moves his hands
+  itself (`Figure3D.reach`: a hand on the player's shoulder, the rag on the
+  bar, the case held out) it works from the rest, and from arms straight out
+  his hands came palm up and his arms twisted past what an arm does:
+  `tests/body_check.gd` found nine twisted shoulders, elbows and wrists of
+  his over the Prologue's day (the shoulder to 161 degrees, the most his own
+  clips go 110), the old Bram none. Rested arms-down, the same reaches put
+  his hands as the old Bram's (`tests/_tmp`'s stills, not kept). His
+  pictures are the ones made from the T-pose on 20 December: the UVs are the
+  same, and `clean_under_arms.py`, which paints out the body's colour Tripo
+  leaves under arms made hanging, found "stains" on these that are his own
+  paint (he was painted with his arms out).
+- **`--roll-fit`** (`tools/rig_character.py`; `rig_person.sh --rig` passes
+  it): the forearms and hands of a borrowed clip fitted by their whole frame,
+  the bone's way and the line across the knuckles. It was what made his
+  clips right from the T-pose; rested arms-down he doesn't need it (his
+  hands lie as the donor's did), and it's left for a model that does. Off by
+  default.
 - `Figure3D`: `MOUTHS` (his lips 2.1 cm over the Head bone, 14.3 ahead: the
   Tripo rig's Head is at the base of the skull; checked open and shut with
   `tests/face_sheet.tscn`), `OPEN_FLAT` (his old thumb fix taken off: these
@@ -150,6 +170,57 @@ id; his files kept in `assets/audio/source/vo/`), every one heard by machine
 (the hero). Not used: 17-01 (replaced by 17-30 and 17-31), 16-02 (replaced
 by 17-13) and his 0017, the old Attic-1 wording ("Why do I hide this
 mark?..."), replaced by 17-29.
+
+## Gary's answers of 21 December (06:38): "1-7 yes 8 is fine 9 ill check 10 add to todolist 11 yes", the .dmg, "push all"
+
+The critic's eleven (`docs/critic/reviews/2026-12-21.md`; what was decided:
+`docs/critic/decisions.md`).
+- **The Mac download** as a disk image: under "Both app downloads were at
+  GitHub's 2 GB limit", below.
+- **2. The case is what Bram hands over** (`Ashford.CARD_CASE_GIVEN`,
+  `_case_box`, `_clip_case`): Gary's card case at the size it's worn (10 cm)
+  stands on Bram's palm, its clasp to the player, in place of his oak box; the
+  player takes it on the middle of his palm (`CASE_HELD_BOTTOM`,
+  `CASE_HELD_AHEAD`: the box's set-back put it over his wrist), the reveal
+  shows the deck (its flap is one piece with it as made, so it isn't opened),
+  and in the two-shot after it his right hand takes it down to the front of
+  his right hip, turning it to face out (0.7 s), the latch is heard and the
+  worn one (`Figure3D.wear_case`) is there from then on. `p1_v7_test` now
+  checks the latch and the case on his hip.
+- **3. The posts on their painted twins** (`DuelField3D.ARENA_PIECES`): six
+  lantern posts on the feet of the six painted on the floor's far side and
+  flanks, measured off `mat_ashford.jpg` (5.5 to 5.75 m out, about ±15-20, ±47
+  and ±78 degrees); they were five, at 6.5 to 6.7 m, 0, ±42 and ±90. The
+  fences and carts stay on the painted fence line; nothing on the camera's side.
+- **4. Ground under the pieces past the painting's edge** (`PIECE_GROUND`,
+  `ground_ashford_patch.png`, made from the painting's own lawn, darkened to
+  the night at the Circle's edge, round and ragged): a patch under each of the
+  six fences and carts on the camera's side and the low flanks, where the
+  painting has gone dark (measured: the floor's brightness at each foot), lit
+  as the floor is.
+- **1. Bram's new body where his hands meet things**: rested arms-down (under
+  "Bram's Smart Mesh body", below). The body check (`tests/body_check.gd`,
+  headless) over the Prologue's day went from nine twists of his arms to one
+  (his right wrist, a quarter of a second while he talks in the taproom); over
+  That Day's apron (`tests/things_shot.gd apron body`, new option) his left
+  fingers went 3 cm into the old coat on the next peg while he unbuckled: his
+  palms turn in to the buckle now (`AshfordNight._unbuckle`, `UNBUCKLE_IN`),
+  and they don't. The case while the hero sits (Nell's bench, the race wall):
+  nothing found. Drawn stills of these need a machine that can draw the
+  village (the playtest's `stills_*` parts).
+- **Tam's bread stall's posts solid** (`AshfordVillage.STALL_POSTS`): found
+  by the same check, the stall solid only to its counter's depth left its four
+  posts outside, and a child stood with her arm in one for twenty seconds,
+  Corin's mother walked through one. Left: Tam's own hand 3 cm into a post
+  for a second as he says "She said that?", and the player's forearm brushing
+  one as he steps out.
+- **7. 17-13** reworded ("All my life, and it's never done that.",
+  `AshfordP1.MARK_BURNED`): its line id changed (a156fa6d), and until Gary
+  re-takes it his take plays with "once" cut out of it (cut at the quiet
+  before and the stop after, checked by transcribing it back).
+- **11.** In the return's script (`docs/script/v8_return_to_ashford.md`, AR3).
+- **5, 6, 7, 10** on the Still to Make list; **8** settled (fine as it is);
+  **9** Gary checks on his Mac.
 
 ### The playtest and the critic (21 December)
 
@@ -199,18 +270,24 @@ so since 16:09 on 20 December the mac release has had nothing on it. The
   midnight films and the summon clips: about 120 MB) stay out of its pack;
   they were never played there. Only when the native player and that
   film's master were fetched.
-- **The Mac app carried every picture twice** (21 December, Gary's "how do
-  i get the baked version"): the macOS preset had `texture_format/etc2_astc`
-  on as well as `s3tc_bptc`, so each VRAM picture went into the pack as BPTC
-  or S3TC *and* as ASTC or ETC2, about 1.36 GB of each. Godot takes the
-  first a Mac can use, and every Mac can use BPTC/S3TC (Intel, and Apple
-  silicon under Metal), which the `.import` files list first: the ASTC/ETC2
-  set was never read on a Mac. `etc2_astc=false` for macOS now (the
-  project's `import_etc2_astc` stays on for the iPhone, which uses only
-  that set): the baked Mac zip comes to about 1.5 GB, so it fits, as a zip
-  at the same address (a .dmg, offered to Gary, wasn't needed for it).
-  `build_mac.sh` prints how many of each the pack holds
-  (`tools/pack_formats.py`, new) and warns if a BPTC/S3TC picture is missing.
+- **The Mac app as a disk image** (21 December, Gary's "how do i get the
+  baked version" and his yes to a .dmg): the baked build goes on the release
+  as `CovenantWar-Mac.dmg` (`tools/make_dmg.sh`, new, on the Mac: the app
+  unzipped with `ditto`, an Applications link beside it, `hdiutil create
+  -format ULMO`, LZMA), in place of the Linux build's unbaked zip, which comes
+  off once it's up; if the image can't be made or put up, the zip is tried as
+  before, and the Linux one stays. `docs/mac.md` says how to open it.
+  Measured: the unbaked zip (Linux) was 2.004 GB on 20 December and 1.929 GB
+  now (the Theora copies out); the build on a Mac adds about 0.27 GB (the
+  345 baked shaders and the Mac's zip), so a baked zip would still be about
+  2.2 GB, over the limit: hence the image.
+- The macOS preset's `texture_format/etc2_astc` is off (on as well as
+  `s3tc_bptc` until now): every Mac reads the BPTC/S3TC pictures, which the
+  `.import` files list first. It made the pack no smaller (the export had
+  only put one set in), but says what the Mac uses. `build_mac.sh` prints
+  how many of each the pack holds (`tools/pack_formats.py`, new) and warns if
+  a BPTC/S3TC picture is missing: on 21 December, 133 BPTC (1,056 MB) and 124
+  S3TC (302 MB), none missing.
 
 ## Gary's "Yes to all 1-4" / "1-5 I mean" (18 December, 23:27): the afternoon check's five
 

@@ -457,3 +457,18 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 - **19 December, 09:18**: Gary, "Yes 1-3 push": the night check's three
   suggestions (the opening coat held longer with a push-in, the apron's
   close-up longer, Bram's slower turn), built.
+- **21 December, 06:38**: Gary, "1-7 yes 8 is fine 9 ill check 10 add to
+  todolist 11 yes" on the 21 December review's eleven, and yes to a .dmg for
+  the Mac download. Built: 1 (Bram rested arms-down, `tools/glb_arms_down.py`,
+  his hands at the buckle turned in; checked by `tests/body_check.gd` over the
+  Prologue's day and That Day's apron, not drawn: this machine can't draw the
+  village), 2 (the case is what Bram hands over, clipped to the belt), 3 and 4
+  (the posts on their painted twins, ground patches under the pieces past the
+  painting's edge), 7 (the line reworded; the old take with "once" cut out
+  plays until Gary re-takes it), 11 (in the return's script). On the Still to
+  Make list for Gary: 5 (the daytime painting, the critic's prompt), 6 (the
+  green's handover lines, next), 7 (the re-take), 10 (the case's PBR step).
+  **8: settled**, Gary listened to 17-31 and it's fine: no re-take. **9**: Gary
+  checks the shield's metal on his Mac. The critic's three questions (the
+  night arena at every hour, the crack on the shield, the two voices by ear)
+  weren't answered; 5's daytime painting answers the first for now.

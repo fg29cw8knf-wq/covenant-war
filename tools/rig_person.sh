@@ -13,13 +13,16 @@
 #                       (27 November: the memory's Bram in his coat, Smart Mesh;
 #                       his grey hair reads as eye paint to the eye finder, so
 #                       his eyes' places are given)
-#   tools/rig_person.sh bram Bram_New_TPose_Animated.glb --name Bram --height 1.84 \
-#       --maps "--eye=-0.035,1.725 --eye=0.025,1.7245" --rig --roll-fit
+#   python3 tools/glb_arms_down.py Bram_New_TPose_Animated.glb /tmp/bram_down.glb
+#   tools/rig_person.sh bram /tmp/bram_down.glb --name Bram --height 1.84 \
+#       --maps "--eye=-0.035,1.725 --eye=0.025,1.7245"
 #                       (21 December: the taproom Bram, Smart Mesh, made in a
-#                       T-pose: --rig passes --roll-fit to rig_character.py,
-#                       so the borrowed clips don't turn his hands a quarter
-#                       round; the donor is the Bram in the game, so run it
-#                       from the old file: git show HEAD:...bram.glb)
+#                       T-pose: rested arms-down first, as the game's others
+#                       are, so the game's own reaches put his hands right;
+#                       the donor is the Bram in the game, so run it with the
+#                       old file in place: git show <commit>:...bram.glb.
+#                       --rig "--roll-fit" passes that to rig_character.py,
+#                       for a model whose hands at rest lie unlike the donor's)
 #
 # Gary adds moves through ChatGPT; a person keeps the game's own whatever
 # the file brings (the story's clips are named and timed for it), so the

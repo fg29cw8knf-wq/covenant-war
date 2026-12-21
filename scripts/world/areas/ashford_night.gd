@@ -1596,13 +1596,22 @@ static func _coat_handed(w: World, r: Dictionary) -> void:
 
 
 ## Both his hands to his apron's buckle: returns what they reach for.
+## (21 December, the body check on his Smart Mesh body, the critic's 1: his
+## hands are open and longer than the old Bram's fists, and with the fingers
+## pointing ahead as the reach left them, the left hand's went 3 cm into the
+## old coat on the next peg for the whole of the unbuckling. Now the palms
+## turn in to the buckle, the fingers to each other across it, as hands at a
+## buckle are, a little nearer him.)
+const UNBUCKLE_IN := 0.02
 static func _unbuckle(f: Figure3D) -> Array:
 	var out: Array = []
 	for sx in [1.0, -1.0]:
 		var hn := Node3D.new()
-		f.carry(hn, UNBUCKLE + Vector3(sx * 0.07, 0, 0))
+		f.carry(hn, UNBUCKLE + Vector3(sx * 0.07, 0, -UNBUCKLE_IN))
 		out.append(hn)
 	f.reach(out[0], out[1], 0.7)
+	f.palm("left", Vector3.FORWARD, 0.6, 0.0, true, Vector3.LEFT)
+	f.palm("right", Vector3.FORWARD, 0.6, 0.0, true, Vector3.RIGHT)
 	return out
 
 

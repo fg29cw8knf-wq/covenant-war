@@ -1619,7 +1619,11 @@ const NAMED := [
 const MARK_BURNED := [
 	{"who": "player", "say": "[i]Cold as ever, now. A minute ago it had me out of bed like a brand.[/i]"},
 	# (Gary, 16 December, asked whether it had ever burned before: "no it hasn't")
-	{"who": "player", "say": "[i]All my life, and it's never once done that.[/i]"},   # (17 December, yesterday evening's 11a: "Twenty years" three times in six boxes)
+	# (17 December, yesterday evening's 11a: "Twenty years" three times in six
+	# boxes; 21 December, the critic's 7, Gary's yes: no "once", as Attic-2's
+	# "He's never once told me..." comes four boxes later in the same voice.
+	# Its recording is his 17-13 take with "once" cut out until he re-takes it)
+	{"who": "player", "say": "[i]All my life, and it's never done that.[/i]"},
 ]
 ## The reflection hub (v7): both questions can be asked; stepping away moves on.
 const REFLECTION := [

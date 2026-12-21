@@ -3585,24 +3585,44 @@ func _undress() -> void:
 
 ## Each arena's pieces: [model, where round the Circle (degrees: 0 the far
 ## side, 90 the right as the player sees it), how far out (m), a turn off
-## facing the middle (degrees), a size off its own (x)].
+## facing the middle (degrees), a size off its own (x), and optionally true:
+## a patch of the painting's ground under it (PIECE_GROUND)].
+## (21 December, the critic's 3, Gary's yes) The posts stand on the feet of
+## the posts in the painting, measured on the floor cut from it (the bottom
+## of each painted post: 5.5 to 5.75 m out at about ±15-20, ±47 and ±78
+## degrees), so the painted lantern light on the floor comes from a lantern
+## that's there and the painted post is under the real one. They were at 6.5
+## to 6.7 m, at 0, ±42 and ±90, past the painted ground. Six now, as the
+## painting has on the far side and the flanks (its two by the camera's
+## corners are left to the paint: nothing tall between the camera and the
+## player's row). The fences and carts stay on the painted fence line; the
+## camera's side as it was.
+## (the critic's 4) Those past the painting's lit edge, the camera's side and
+## the low flanks, have a patch of its ground under them, so in the low
+## attack shots they stand in Ashford and not on the dark.
 const ARENA_PIECES := {"ashford": [
-	["lantern_post", 0.0, 6.7, 8.0, 1.0],
+	["lantern_post", -19.6, 5.74, 8.0, 1.0],
+	["lantern_post", 14.2, 5.66, -6.0, 0.98],
 	["fence_flowers", -21.0, 6.8, -6.0, 1.0],
 	["fence_flowers", 21.0, 6.8, 5.0, 0.95],
-	["lantern_post", -42.0, 6.5, -14.0, 0.96],
-	["lantern_post", 42.0, 6.5, 12.0, 1.03],
+	["lantern_post", -47.2, 5.71, -14.0, 0.96],
+	["lantern_post", 46.5, 5.63, 12.0, 1.03],
 	["flower_cart", -64.0, 6.9, 78.0, 1.0],
 	["fence_flowers", 63.0, 6.8, -4.0, 1.05],
-	["lantern_post", -90.0, 6.5, 10.0, 1.0],
-	["lantern_post", 90.0, 6.5, -10.0, 0.98],
-	["fence_flowers", -114.0, 6.9, 6.0, 0.97],
-	["flower_cart", 114.0, 7.0, -72.0, 0.94],
-	["fence_flowers", -142.0, 7.4, -3.0, 1.0],
-	["fence_flowers", 142.0, 7.4, 4.0, 0.98],
-	["fence_flowers", -166.0, 7.6, 2.0, 0.95],
-	["fence_flowers", 166.0, 7.6, -5.0, 1.02],
+	["lantern_post", -78.1, 5.53, 10.0, 1.0],
+	["lantern_post", 79.3, 5.52, -10.0, 0.98],
+	["fence_flowers", -114.0, 6.9, 6.0, 0.97, true],
+	["flower_cart", 114.0, 7.0, -72.0, 0.94, true],
+	["fence_flowers", -142.0, 7.4, -3.0, 1.0, true],
+	["fence_flowers", 142.0, 7.4, 4.0, 0.98, true],
+	["fence_flowers", -166.0, 7.6, 2.0, 0.95, true],
+	["fence_flowers", 166.0, 7.6, -5.0, 1.02, true],
 ]}
+## The ground under a piece past the painting's edge: a piece of its lawn,
+## darkened to the night at the Circle's edge, round and ragged at its edge
+## (made from mat_ashford.jpg), and how wide (m) under each kind.
+const PIECE_GROUND := {"ashford": "res://assets/art/mats/ground_ashford_patch.png"}
+const PIECE_GROUND_SIZE := {"fence_flowers": 2.7, "flower_cart": 2.5}
 const PIECE_DIR := "res://assets/models/ashford/"
 ## Metres to one of the model's units (each was made about a unit across or
 ## high): a post 2.5 m high, a fence 1.75 m long and 1.1 high, a cart 1.5 m
@@ -3619,6 +3639,28 @@ const PIECE_LAMP_RANGE := 4.2
 ## Nearer the camera than PIECE_FADE.y a piece starts to dissolve; nearer than .x it's gone.
 const PIECE_FADE := Vector2(1.0, 2.6)
 static var _piece_mats := {}        # a model's own material -> its copy that dissolves near the camera
+
+
+## A patch of the arena's ground under a piece (PIECE_GROUND): flat on the
+## floor just over the painting, lit as the floor is, shared material.
+static var _ground_mat: StandardMaterial3D = null
+func _piece_ground(at: Vector3, turn: float, size: float) -> MeshInstance3D:
+	if _ground_mat == null or _ground_mat.albedo_texture == null:
+		_ground_mat = StandardMaterial3D.new()
+		_ground_mat.albedo_texture = load(PIECE_GROUND[arena_name])
+		_ground_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_ground_mat.roughness = 0.9
+		_ground_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var g := MeshInstance3D.new()
+	g.name = "Ground"
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(size, size)
+	g.mesh = pm
+	g.material_override = _ground_mat
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.position = at + Vector3(0, 0.004, 0)
+	g.rotation.y = turn
+	return g
 
 
 func _arena_pieces() -> void:
@@ -3654,6 +3696,8 @@ func _arena_pieces() -> void:
 		holder.scale = Vector3.ONE * float(PIECE_SCALE.get(kind, 1.0)) * float(e[4])
 		holder.add_child(inst)
 		_pieces.add_child(holder)
+		if e.size() > 5 and bool(e[5]) and PIECE_GROUND.has(arena_name) and ResourceLoader.exists(PIECE_GROUND[arena_name]):
+			_pieces.add_child(_piece_ground(at, holder.rotation.y, float(PIECE_GROUND_SIZE.get(kind, 2.5)) * float(e[4])))
 		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			for si in mi.mesh.get_surface_count():

@@ -20,6 +20,11 @@ extends SceneTree
 ## sides, above and below.
 ##   xvfb-run -a -s "-screen 0 1100x700x24" godot --rendering-driver opengl3 --rendering-method gl_compatibility \
 ##       --resolution 800x600 --path . --script res://tests/box_hold_probe.gd -- <out_dir> [a|b|c|d] [noshots] [open=<deg>] [thumb=<deg>]
+## (21 December) With Ashford.CARD_CASE_GIVEN the thing held is Player A's
+## card case (Ashford._case_box): held as _first_deck holds it (on the palm's
+## middle, its clasp to him), with no `centred` or `open` stage, and a last
+## stage, `belt`, where it's clipped on (Figure3D.wear_case) and the held one
+## gone: the worn case checked against both hands as they hang.
 ## Ends "BOX HOLD: ok" or "BOX HOLD: n problems".
 var Ashford = null
 var out := "/tmp/boxhold"
@@ -324,7 +329,10 @@ func _run() -> void:
 	f.carry(grip, f.hold_point(0.5, 0.62) + Vector3((0.0 if not one else 0.06 * sx), -size.y * 0.5 - Ashford._box_bottom(f), 0.0))
 	var lmark := Node3D.new()
 	grip.add_child(lmark)
-	lmark.position = Ashford._box_carry_at(f, back)
+	var held_case: bool = Ashford.is_case(box)
+	var a_take: float = 0.0 if held_case else Ashford._box_aside(f)
+	var turn_mine := PI if held_case else 0.0
+	lmark.position = Vector3(0.0, 0.0, back) if held_case else Ashford._box_carry_at(f, back)
 	f.palm(cs, Vector3.UP, 0.0, 1.0, true, Vector3.BACK)
 	if not one:
 		f.palm(os, Vector3.UP, 0.0, 1.0, true, Vector3.BACK)
@@ -333,12 +341,12 @@ func _run() -> void:
 		f.elbow(os, Ashford.BOX_RIGHT_ELBOW * Vector3(sx, 1, 1) + Vector3(0, f._shoulder, 0), 0.0)
 	both_reach.call(lmark, null, 0.0)
 	await _wait(0.4)
-	f.attach(box, "palm", cs, Ashford._box_lift(f, size, back), 0.0, 0.0, -back, -Ashford._box_aside(f) * sx, Ashford._box_tilt(f))
+	f.attach(box, "palm", cs, Ashford._box_lift(f, size, back), turn_mine, 0.0, -back, -a_take * sx, Ashford._box_tilt(f))
 	var rmark := Node3D.new()
 	box.add_child(rmark)
 	rmark.position = Ashford._box_other_at(f, back, size)
 	both_reach.call(lmark, null if one else rmark, 0.0)
-	for mode in ["both", "centred", "left", "open"]:
+	for mode in (["both", "left", "belt"] if held_case else ["both", "centred", "left", "open"]):
 		match mode:
 			"centred":
 				# (as _first_deck: the carrying hand slides across under it, the
@@ -350,6 +358,22 @@ func _run() -> void:
 				# (the box on the carrying hand alone)
 				both_reach.call(lmark, null, 0.3)
 				f.palm(os, Vector3.ZERO, 0.0)
+			"belt":
+				# (clipped on: the worn case shown, the held one gone, the
+				# hands let go to hang)
+				f.detach(box)
+				box.visible = false
+				f.let_go(0.0)
+				f.palm(cs, Vector3.ZERO, 0.0)
+				f.elbow(cs, Vector3.INF, 0.0)
+				f.release(0.0)
+				f.wear_case()
+				await _wait(0.6)
+				var worn := f._skel.get_node_or_null("CardCase/Case") as Node3D
+				if worn != null:
+					# (the checks and the shots below are about the box: the worn
+					# case stands in for it)
+					box.global_transform = worn.global_transform * (box.get_node("Case") as Node3D).transform.affine_inverse()
 			"open":
 				# (the lid up, as the deck comes out: the lid against the hand
 				# and the forearm under it)

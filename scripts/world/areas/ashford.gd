@@ -2097,6 +2097,25 @@ const CARD_BOX_SIZE := Vector3(0.16, 0.11, 0.095)
 ## has a row of them standing on edge behind a scroll roller), so no drawn
 ## deck is laid in it (his first box, 27 October, was empty inside).
 const CARD_BOX_OWN_CARDS := true
+## (21 December, the critic's 2, Gary's "1-7 yes") What Bram takes out of his
+## apron and holds out is Player A's card case itself (Figure3D.CARD_CASE,
+## Gary's model of 20 December), at the size it hangs on the hip, standing on
+## his palm, its clasp to the player; the player takes it, and after the deck
+## is shown (the reveal) clips it to his belt with his right hand
+## (_clip_case), where it stays: it's on his hip because he put it there.
+## Until then the case appeared on his hip at the reveal while he still held
+## Bram's box, two holders for one deck. Its flap is one piece with it as
+## made, so it isn't opened on screen: the reveal shows the deck. Off: Gary's
+## oak box (CARD_BOX_MODEL) as before.
+const CARD_CASE_GIVEN := true
+## How long the case takes from his hand to his belt.
+const CASE_CLIP_SECS := 0.7
+## The case stands on the middle of a flat palm, a deck's width: its base
+## this far over the palm's frame (the skin, not the curled fingers under a
+## wide box: BOX_FIT `bottom`), and this far on towards the fingers from the
+## palm's middle (the box's `_box_back` set it back over the wrist).
+const CASE_HELD_BOTTOM := 0.012
+const CASE_HELD_AHEAD := 0.012
 ## Where it's held: in front of the chest, in the figure's own frame (a
 ## cut-out's, and the fallback; a 3D figure holds it at its own
 ## Figure3D.hold_point(), within its arms' reach: _box_hold).
@@ -2339,6 +2358,8 @@ static func _present_point(f: Figure3D, out := false) -> Vector3:
 ## and the sigil on the lid). Its origin is its middle; "L" and "R" are where
 ## the hands take it, "Lid" the lid's hinge (AshfordP1 opens it).
 static func _card_box() -> Node3D:
+	if CARD_CASE_GIVEN and ResourceLoader.exists(Figure3D.CARD_CASE):
+		return _case_box()
 	var n := Node3D.new()
 	var W := CARD_BOX_SIZE.x
 	var H := CARD_BOX_SIZE.y
@@ -2498,6 +2519,99 @@ static func _card_box() -> Node3D:
 		n.add_child(h)
 	n.set_meta("card_box", true)
 	return n
+
+
+## Player A's card case as the thing handed over (CARD_CASE_GIVEN): Gary's
+## model at the height it's worn (Figure3D.CASE_HIGH, 10 cm), its middle on
+## the origin, its front (+Z as made, the clasp) the box's front; its size
+## for the hands (box_size), and the marks the hands take it by, as the box's.
+static func _case_box() -> Node3D:
+	var n := Node3D.new()
+	n.name = "CardCaseHeld"
+	var inst: Node3D = (load(Figure3D.CARD_CASE) as PackedScene).instantiate()
+	inst.name = "Case"
+	n.add_child(inst)
+	var box := AABB()
+	var first := true
+	for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
+		var b := _local_to(inst, mi) * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var k := Figure3D.CASE_HIGH / maxf(box.size.y, 0.001)
+	inst.scale = Vector3.ONE * k
+	inst.position = -box.get_center() * k
+	var size := box.size * k
+	n.set_meta("size", size)
+	n.set_meta("case", true)
+	for side in [["L", 1.0], ["R", -1.0]]:
+		var h := Node3D.new()
+		h.name = side[0]
+		h.position = Vector3(float(side[1]) * (size.x * 0.5 + 0.02), -size.y * 0.1, 0.0)
+		n.add_child(h)
+	n.set_meta("card_box", true)
+	return n
+
+
+## True for the card case handed over in place of the box (_case_box).
+static func is_case(box) -> bool:
+	return box != null and is_instance_valid(box) and (box as Node).has_meta("case")
+
+
+## The player clips the case he's been given to his belt (CARD_CASE_GIVEN):
+## the carrying hand takes it down and in to the front of his right hip, where
+## Figure3D.wear_case hangs it, turning it to face out as it goes; once it's
+## there the one he wears from now on is shown and the held one goes, and his
+## hands come free (as _box_away would have done at the duel).
+static func _clip_case(w: World, me: Figure3D, box: Node3D) -> void:
+	me.wear_case()
+	var worn: Node3D = null
+	var sk := me.model.find_child("Skeleton3D", true, false) as Skeleton3D if me.model != null else null
+	if sk != null and sk.get_node_or_null("CardCase") != null:
+		worn = sk.get_node("CardCase").get_node_or_null("Case") as Node3D
+	var inst := box.get_node_or_null("Case") as Node3D
+	if worn == null or inst == null or not is_instance_valid(box):
+		_drop_box(w, "player")
+		return
+	worn.visible = false
+	await w.get_tree().process_frame
+	# where the held case's root must be for its model to be where the worn
+	# one is
+	var to := worn.global_transform * inst.transform.affine_inverse()
+	var from := box.global_transform
+	# out of the palm's keeping: moved by hand from here, the hand with it
+	me.detach(box)
+	var cs := carry_side(me)
+	var hand := Node3D.new()
+	hand.name = "ClipHand"
+	box.add_child(hand)
+	# (the hand on its outer side, the fingers round its front, as a belt
+	# case is pushed onto a belt)
+	var size := box_size(box)
+	hand.position = Vector3((-size.x * 0.5 - 0.015) * _box_mirror(me), size.y * 0.05, 0.0)
+	if cs == "left":
+		me.reach(hand, null, 0.25)
+	else:
+		me.reach(null, hand, 0.25)
+	me.palm(cs, Vector3.ZERO, 0.3)
+	var q0 := from.basis.orthonormalized().get_rotation_quaternion()
+	var q1 := to.basis.orthonormalized().get_rotation_quaternion()
+	var sc := from.basis.get_scale()
+	var tw := w.create_tween()
+	tw.tween_method(func(t: float) -> void:
+		if not is_instance_valid(box):
+			return
+		# down and in, a little out from the hip at first so it doesn't pass
+		# through his thigh, then onto the belt
+		var o := from.origin.lerp(to.origin, t)
+		var out := (to.origin - Vector3(me.global_position.x, to.origin.y, me.global_position.z)).normalized() * 0.04 * sin(t * PI)
+		box.global_transform = Transform3D(Basis(q0.slerp(q1, t)).scaled(sc), o + out), 0.0, 1.0, CASE_CLIP_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+	Sfx.prop("box_latch", -6.0)
+	await Cine.wait(w, 0.12)
+	worn.visible = true
+	_drop_box(w, "player")
+	me.release(0.3)
 
 
 ## `node`'s transform in `root`'s space, walking up its parents (before
@@ -2831,7 +2945,11 @@ static func _box_out_scene(w: World) -> void:
 			fig.reach(null, hand, 0.35)
 			box.visible = false
 			await Cine.wait(w, 0.35)
-			fig.attach(box, "palm", "right", box_size(box).y * 0.5 + _box_bottom(fig), PI)
+			# (the case's clasp to the player: CARD_CASE_GIVEN)
+			if is_case(box):
+				fig.attach(box, "palm", "right", box_size(box).y * 0.5 + CASE_HELD_BOTTOM, 0.0, 0.0, CASE_HELD_AHEAD)
+			else:
+				fig.attach(box, "palm", "right", box_size(box).y * 0.5 + _box_bottom(fig), PI)
 			await w.get_tree().process_frame
 			box.visible = true
 			var up := w.create_tween()
@@ -2879,6 +2997,11 @@ static func _first_deck(w: World) -> void:
 		var os := other_side(me)
 		var sx := _box_mirror(me)
 		var one := _box_one_hand(me)
+		# (the case, CARD_CASE_GIVEN: on the middle of the palm, no aside: it's
+		# a deck's width, and faces him once it's his, its clasp to him)
+		var held_case := is_case(box)
+		var a_take := 0.0 if held_case else _box_aside(me)
+		var turn_mine := PI if held_case else 0.0
 		# (both hands' reaches at once, by which carries)
 		var both_reach := func(carry_t: Node3D, other_t: Node3D, secs: float) -> void:
 			if cs == "left":
@@ -2888,7 +3011,7 @@ static func _first_deck(w: World) -> void:
 		var grip := Node3D.new()
 		grip.name = "BoxGrip"
 		me.carry(grip, Vector3.ZERO)
-		grip.global_position = box.global_position + Vector3(0, -size.y * 0.5 - _box_level_bottom(me), 0)
+		grip.global_position = box.global_position + Vector3(0, -size.y * 0.5 - (CASE_HELD_BOTTOM if held_case else _box_level_bottom(me)), 0)
 		grip.rotation = Vector3.ZERO
 		for sd in [["L", 1.0], ["R", -1.0]]:
 			var mk := Node3D.new()
@@ -2897,7 +3020,7 @@ static func _first_deck(w: World) -> void:
 			# palms' middles a little ahead of the box's: it sits back on them,
 			# _box_back)
 			# ("L" the carrying hand's, "R" the other's, whichever side)
-			mk.position = _box_carry_at(me, back) if sd[0] == "L" else _box_other_at(me, back, size) * Vector3(1, 0, 1) + Vector3(0, -BOX_RIGHT_UNDER, 0)
+			mk.position = (Vector3.ZERO if held_case else _box_carry_at(me, back)) if sd[0] == "L" else _box_other_at(me, back, size) * Vector3(1, 0, 1) + Vector3(0, -BOX_RIGHT_UNDER, 0)
 			grip.add_child(mk)
 		w.set_meta("box_grip_player", grip)
 		me.palm(cs, Vector3.UP, 0.4, 1.0, true, Vector3.BACK)
@@ -2938,7 +3061,10 @@ static func _first_deck(w: World) -> void:
 		_free_box_hand(w, "bram")
 		w.remove_meta("box_bram")
 		w.set_meta("box_player", box)
-		me.attach(box, "palm", cs, _box_lift(me, size, back, 0.0), 0.0, 0.0, -back, -_box_aside(me) * sx)
+		if held_case:
+			me.attach(box, "palm", cs, size.y * 0.5 + CASE_HELD_BOTTOM, turn_mine, 0.0, CASE_HELD_AHEAD)
+		else:
+			me.attach(box, "palm", cs, _box_lift(me, size, back, 0.0), turn_mine, 0.0, -back, -a_take * sx)
 		# (the right hand under the box's other half, wherever the left palm
 		# puts the box: its mark hangs from the box, as far ahead of its
 		# middle as the left palm's is)
@@ -2954,191 +3080,196 @@ static func _first_deck(w: World) -> void:
 		# in to them, a little up: the hands' marks come in, and the box with
 		# the left hand
 		# (a box carried on one hand comes in a hand's width to that side)
-		var hold := me.hold_point(0.5, 0.62) + Vector3((0.0 if not one else 0.06 * sx), -size.y * 0.5 - _box_bottom(me), 0.0)
+		var hold := me.hold_point(0.5, 0.62) + Vector3((0.0 if not one else 0.06 * sx), -size.y * 0.5 - (CASE_HELD_BOTTOM if held_case else _box_bottom(me)), 0.0)
 		var bring := w.create_tween()
 		bring.tween_property(grip, "position", hold, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		# (and settling to its tip on the hand, BOX_FIT `tilt`, as it comes:
 		# Bram held it level)
-		if _box_tilt(me) != 0.0:
-			var a0 := _box_aside(me)
+		if _box_tilt(me) != 0.0 and not held_case:
+			var a0 := a_take
 			bring.parallel().tween_method(func(k: float) -> void:
-				me.attach(box, "palm", cs, _box_lift(me, size, back, k), 0.0, 0.0, -back, -a0 * sx, _box_tilt(me) * k), 0.0, 1.0, 0.6).set_trans(Tween.TRANS_SINE)
+				me.attach(box, "palm", cs, _box_lift(me, size, back, k), turn_mine, 0.0, -back, -a0 * sx, _box_tilt(me) * k), 0.0, 1.0, 0.6).set_trans(Tween.TRANS_SINE)
 		await bring.finished
-		# to open it (29 October, Gary: "his hands are in the way when he
-		# opens it"): the box stays on the flat of the left hand, the right
-		# hand comes out from under it, up over the side and along to the
-		# front of the lid, lifting it as it swings up on its hinge, and a
-		# close shot from in front and above, looking into it. (1 November,
-		# Gary: "players hand goes through it": each hand went to its next
-		# place in a straight line, through the box; the right goes out and
-		# up round its side.)
-		var lh := Node3D.new()
-		lh.name = "LeftWay"
-		grip.add_child(lh)
-		lh.position = (grip.get_node("L") as Node3D).position
-		# (the left hand to the box's middle under it, so it's balanced on
-		# one hand once the right lets go; the palm's middle a little ahead,
-		# _box_back, so the box keeps its place)
-		# (the hand slides across under it and the box stays put: Figure3D's
-		# `aside`, how far the box sits off the palm, goes as the hand goes;
-		# Player A's stays off it, his thumb clear: BOX_FIT)
-		var aside0 := _box_aside(me)
-		var aside1 := _box_aside(me, false)
-		var lh0 := lh.position
-		both_reach.call(lh, null if one else rmark, 0.1)
-		var half := size.x * 0.5
-		var centre_under := w.create_tween()
-		centre_under.tween_method(func(k: float) -> void:
-			var a := lerpf(aside0, aside1, k)
-			lh.position = lh0 + Vector3((a - aside0) * sx, 0.0, 0.0)
-			me.attach(box, "palm", cs, _box_lift(me, size, back), 0.0, 0.0, -back, -a * sx, _box_tilt(me)), 0.0, 1.0, 0.3).set_trans(Tween.TRANS_SINE)
-		await centre_under.finished
-		_into_box_shot(w, box)
-		var lid := box.get_node_or_null("Lid") as Node3D
-		if lid == null:
-			lid = box.find_child("Lid", true, false) as Node3D
-		var edge := Node3D.new()
-		edge.name = "LidEdge"
-		box.add_child(edge)
-		# (the hand's own thickness over the lid, as under the box, _box_bottom,
-		# and a finger's width more: the fingertips curl over the edge as it
-		# swings up)
-		# (and LID_SLANT_OVER more since 11 November: with the fingers on the
-		# slant the thumb lies back across the lid, under the palm's level)
-		var lid_over := float(_box_fit(me).get("lid_over", _box_bottom(me) + 0.01)) + LID_SLANT_OVER
-		edge.position = Vector3(0.0, size.y * 0.5 + lid_over, size.z * 0.5 - float(_box_fit(me).get("lid_back", 0.0)))
-		if lid != null:
-			edge.reparent(lid, true)
-		# the right hand up off the box's side, over its top and along to the
-		# lid's front edge
-		var rh := Node3D.new()
-		rh.name = "RightWay"
-		w.add_child(rh)
-		# (a hand that wasn't under it comes from where it hangs)
-		rh.global_position = rmark.global_position if not one else me.palm_frame(os).origin
-		both_reach.call(lh, rh, 0.1 if not one else 0.3)
-		# (a forearm's width out from the box's side on the way up, so the wrist
-		# clears its top edge: 6 November)
-		var side_out := box.to_global(Vector3((-half - 0.09) * sx, -size.y * 0.3, 0.0))
-		var side_up := box.to_global(Vector3((-half - 0.08) * sx, size.y * 0.5 + maxf(0.1, lid_over), 0.0))
-		var over_edge := edge.global_position + Vector3(0, 0.08, 0)
-		# (down from under it first, then out, so the fingers don't come up
-		# through its bottom edge on the way; and the right elbow up and out
-		# while the hand's over the lid, so the forearm comes down to it from
-		# above instead of across the box's top: 6 November)
-		var under_out := box.to_global(Vector3((-half - 0.02) * sx, -size.y * 0.5 - 0.06, 0.0))
-		me.elbow(os, Vector3(-0.44 * sx, me._shoulder - 0.2, 0.1), 0.4)
-		# (down off it first, and a touch forward: going down and out at once,
-		# the fingers curled up in front of it scraped its front face, 6
-		# November)
-		var drop := box.to_global(rmark.position + Vector3(0.0, -0.05, 0.015))
-		var round_over := w.create_tween()
-		if not one:
-			round_over.tween_property(rh, "global_position", drop, 0.12).set_trans(Tween.TRANS_SINE)
-			round_over.tween_property(rh, "global_position", under_out, 0.1).set_trans(Tween.TRANS_SINE)
-		# (and turned palm down to go over the lid only once it's out from
-		# under: turned under the box, its fingers swung up into it; flat, so
-		# the fingers lie along the lid rather than curl down into it: 8
-		# November, Player A's open only when a flat hand's asked for,
-		# Figure3D.OPEN_FLAT)
-		# (its fingers kept pointing ahead as it turns: left to point along the
-		# forearm they pointed in at the box and, Player A's being long,
-		# swept through its side on the way up, 8 November)
-		round_over.tween_callback(func() -> void: me.palm(os, Vector3.DOWN, 0.25, 1.0, true, Vector3.BACK))
-		round_over.tween_property(rh, "global_position", side_out, 0.14 if not one else 0.3).set_trans(Tween.TRANS_SINE)
-		round_over.tween_property(rh, "global_position", side_up, 0.18).set_trans(Tween.TRANS_SINE)
-		round_over.tween_property(rh, "global_position", over_edge, 0.18).set_trans(Tween.TRANS_SINE)
-		# (11 November, Gary: "When player opens box from Bram his hand is
-		# twisted in an unnatural way". Over the lid the fingers pointed
-		# straight ahead, to its front edge, on the end of a forearm that
-		# comes in across the body from an elbow out at the side: the hand
-		# turned a right angle sideways at the wrist, and 27 degrees further
-		# than a wrist goes as the lid came up. Clear of the box's side and
-		# over its top, the fingers come round to lie the way the forearm
-		# comes, LID_FINGERS: across the lid's front edge on the slant, the
-		# wrist straight.)
-		round_over.parallel().tween_method(func(u: float) -> void:
-			me.palm(os, Vector3.DOWN, 0.01, 1.0, true, Vector3.BACK.lerp(LID_FINGERS * Vector3(sx, 1, 1), u)), 0.0, 1.0, 0.3).set_trans(Tween.TRANS_SINE)
-		round_over.tween_property(rh, "global_position", edge.global_position, 0.12).set_trans(Tween.TRANS_SINE)
-		await round_over.finished
-		both_reach.call(lh, edge, 0.08)
-		rh.queue_free()
-		await Cine.wait(w, 0.15)
-		# the lid up, and the deck comes out of it: the hand on its edge turns
-		# with it, palm to the lid's face and fingers along it to the edge (8
-		# November: held palm down as the lid came up past level, the palm
-		# lay through the lid)
-		# (11 November, Gary: "When player opens box from Bram his hand is
-		# twisted in an unnatural way". The elbow stayed up and out, where it
-		# had gone to bring the forearm down onto the lid, while the hand
-		# followed the lid up past sixty degrees: the hand bent back over a
-		# right angle on the end of a forearm still pointing down. An elbow
-		# drops as a hand lifts a lid: down beside the ribs, the forearm
-		# coming up to the hand, the wrist all but straight.)
-		# (24 November, Gary: "Opening box bram give you players hand distorts
-		# in a weird way to open it". The hand lay on the lid and went up with
-		# it the whole of its swing, turning to keep its palm to the lid's face:
-		# a hundred and five degrees, about a wrist that bends sixty, on a rig
-		# whose hand is weighted partly to its forearm. However the elbow was
-		# placed it wrung. A lid on a hinge isn't opened like that: the
-		# fingertips lift its front edge and it goes on up by itself. So now the
-		# hand takes the edge up and back a hand's breadth with the first of
-		# the swing (LID_TAKE_*), its palm and fingers as they came, and comes
-		# away above and to its own side as the lid finishes; nothing about the
-		# hand turns. `lid_follows`: as it was, the tests' before.)
-		var away: Node3D
-		if lid_follows:
-			me.elbow(os, LID_ELBOW * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.5)
-			# (which way the lid's own x lies against their left)
-			var lid_x := 1.0
-			if lid != null and is_instance_valid(lid):
-				lid_x = 1.0 if lid.global_transform.basis.x.dot(me.to_world(Vector3(1, 0, 0)) - me.to_world(Vector3.ZERO)) >= 0.0 else -1.0
-			var lid_follow := w.create_tween()
-			# (and the hand eased three centimetres further off the lid's face as it
-			# comes up, lying nearer flat to it: the thumb, lying back across the
-			# lid now the fingers are on the slant, sank a centimetre into the
-			# lid's face at the top of its swing)
-			var edge_y := edge.position.y
-			lid_follow.tween_method(func(_u: float) -> void:
-				if is_instance_valid(edge):
-					edge.position.y = edge_y + LID_EASE_OFF * _u
-				if lid != null and is_instance_valid(lid) and lid.is_inside_tree():
-					# (the hand pitched a little nose-up off the lid's face, so the
-					# fingertips ride clear of its edge as it swings: Player A's
-					# long fingers hooked a centimetre into it)
-					var ly := lid.global_transform.basis.y
-					var lz := lid.global_transform.basis.z
-					# (the fingers kept on the slant across it, as they came:
-					# LID_FINGERS in the lid's own frame, which was theirs when
-					# the hand came down on it)
-					var lx := lid.global_transform.basis.x
-					me.palm(os, (-ly + lz * lerpf(0.4, 0.12, _u)).normalized(), 0.01, 1.0, false, (lx * LID_FINGERS.x * sx * lid_x + lz * LID_FINGERS.z).normalized()), 0.0, 1.0, 0.6)
-			await open_box_lid(w, box, true, 0.6)
-			away = Node3D.new()
-			away.name = "RightAway"
-			w.add_child(away)
-			away.global_position = edge.global_position + Vector3(0, 0.12, 0)
+		# (the case, CARD_CASE_GIVEN: nothing to lift, its flap one piece with
+		# it; a moment in his hand, and the reveal shows the deck)
+		if held_case:
+			await Cine.wait(w, 0.35)
 		else:
-			me.elbow(os, LID_ELBOW * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.5)
-			away = Node3D.new()
-			away.name = "RightAway"
-			w.add_child(away)
-			var p0 := edge.global_position
-			away.global_position = p0
-			both_reach.call(lh, away, 0.05)
-			# (the lid's front edge swings up and back towards them; the hand's
-			# own side is out from the box's middle)
-			var back_way := -(me.to_world(Vector3(0, 0, 1)) - me.to_world(Vector3.ZERO)).normalized()
-			var side_way := (me.to_world(Vector3(1, 0, 0)) - me.to_world(Vector3.ZERO)).normalized() * (1.0 if os == "left" else -1.0)
-			var take := w.create_tween()
-			take.tween_property(away, "global_position", p0 + Vector3(0, LID_TAKE_UP, 0) + back_way * LID_TAKE_BACK, LID_TAKE_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-			take.tween_property(away, "global_position", p0 + Vector3(0, LID_CLEAR_UP, 0) + side_way * LID_CLEAR_SIDE - back_way * 0.02, LID_CLEAR_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			await open_box_lid(w, box, true, 0.6)
-		both_reach.call(lh, away, 0.3)
-		me.elbow(os, BOX_RIGHT_ELBOW * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.4)
-		w.set_meta("box_right_away", away)
-		me.palm(os, Vector3.ZERO, 0.35)
-		await Cine.wait(w, 0.35)
+			# to open it (29 October, Gary: "his hands are in the way when he
+			# opens it"): the box stays on the flat of the left hand, the right
+			# hand comes out from under it, up over the side and along to the
+			# front of the lid, lifting it as it swings up on its hinge, and a
+			# close shot from in front and above, looking into it. (1 November,
+			# Gary: "players hand goes through it": each hand went to its next
+			# place in a straight line, through the box; the right goes out and
+			# up round its side.)
+			var lh := Node3D.new()
+			lh.name = "LeftWay"
+			grip.add_child(lh)
+			lh.position = (grip.get_node("L") as Node3D).position
+			# (the left hand to the box's middle under it, so it's balanced on
+			# one hand once the right lets go; the palm's middle a little ahead,
+			# _box_back, so the box keeps its place)
+			# (the hand slides across under it and the box stays put: Figure3D's
+			# `aside`, how far the box sits off the palm, goes as the hand goes;
+			# Player A's stays off it, his thumb clear: BOX_FIT)
+			var aside0 := _box_aside(me)
+			var aside1 := _box_aside(me, false)
+			var lh0 := lh.position
+			both_reach.call(lh, null if one else rmark, 0.1)
+			var half := size.x * 0.5
+			var centre_under := w.create_tween()
+			centre_under.tween_method(func(k: float) -> void:
+				var a := lerpf(aside0, aside1, k)
+				lh.position = lh0 + Vector3((a - aside0) * sx, 0.0, 0.0)
+				me.attach(box, "palm", cs, _box_lift(me, size, back), 0.0, 0.0, -back, -a * sx, _box_tilt(me)), 0.0, 1.0, 0.3).set_trans(Tween.TRANS_SINE)
+			await centre_under.finished
+			_into_box_shot(w, box)
+			var lid := box.get_node_or_null("Lid") as Node3D
+			if lid == null:
+				lid = box.find_child("Lid", true, false) as Node3D
+			var edge := Node3D.new()
+			edge.name = "LidEdge"
+			box.add_child(edge)
+			# (the hand's own thickness over the lid, as under the box, _box_bottom,
+			# and a finger's width more: the fingertips curl over the edge as it
+			# swings up)
+			# (and LID_SLANT_OVER more since 11 November: with the fingers on the
+			# slant the thumb lies back across the lid, under the palm's level)
+			var lid_over := float(_box_fit(me).get("lid_over", _box_bottom(me) + 0.01)) + LID_SLANT_OVER
+			edge.position = Vector3(0.0, size.y * 0.5 + lid_over, size.z * 0.5 - float(_box_fit(me).get("lid_back", 0.0)))
+			if lid != null:
+				edge.reparent(lid, true)
+			# the right hand up off the box's side, over its top and along to the
+			# lid's front edge
+			var rh := Node3D.new()
+			rh.name = "RightWay"
+			w.add_child(rh)
+			# (a hand that wasn't under it comes from where it hangs)
+			rh.global_position = rmark.global_position if not one else me.palm_frame(os).origin
+			both_reach.call(lh, rh, 0.1 if not one else 0.3)
+			# (a forearm's width out from the box's side on the way up, so the wrist
+			# clears its top edge: 6 November)
+			var side_out := box.to_global(Vector3((-half - 0.09) * sx, -size.y * 0.3, 0.0))
+			var side_up := box.to_global(Vector3((-half - 0.08) * sx, size.y * 0.5 + maxf(0.1, lid_over), 0.0))
+			var over_edge := edge.global_position + Vector3(0, 0.08, 0)
+			# (down from under it first, then out, so the fingers don't come up
+			# through its bottom edge on the way; and the right elbow up and out
+			# while the hand's over the lid, so the forearm comes down to it from
+			# above instead of across the box's top: 6 November)
+			var under_out := box.to_global(Vector3((-half - 0.02) * sx, -size.y * 0.5 - 0.06, 0.0))
+			me.elbow(os, Vector3(-0.44 * sx, me._shoulder - 0.2, 0.1), 0.4)
+			# (down off it first, and a touch forward: going down and out at once,
+			# the fingers curled up in front of it scraped its front face, 6
+			# November)
+			var drop := box.to_global(rmark.position + Vector3(0.0, -0.05, 0.015))
+			var round_over := w.create_tween()
+			if not one:
+				round_over.tween_property(rh, "global_position", drop, 0.12).set_trans(Tween.TRANS_SINE)
+				round_over.tween_property(rh, "global_position", under_out, 0.1).set_trans(Tween.TRANS_SINE)
+			# (and turned palm down to go over the lid only once it's out from
+			# under: turned under the box, its fingers swung up into it; flat, so
+			# the fingers lie along the lid rather than curl down into it: 8
+			# November, Player A's open only when a flat hand's asked for,
+			# Figure3D.OPEN_FLAT)
+			# (its fingers kept pointing ahead as it turns: left to point along the
+			# forearm they pointed in at the box and, Player A's being long,
+			# swept through its side on the way up, 8 November)
+			round_over.tween_callback(func() -> void: me.palm(os, Vector3.DOWN, 0.25, 1.0, true, Vector3.BACK))
+			round_over.tween_property(rh, "global_position", side_out, 0.14 if not one else 0.3).set_trans(Tween.TRANS_SINE)
+			round_over.tween_property(rh, "global_position", side_up, 0.18).set_trans(Tween.TRANS_SINE)
+			round_over.tween_property(rh, "global_position", over_edge, 0.18).set_trans(Tween.TRANS_SINE)
+			# (11 November, Gary: "When player opens box from Bram his hand is
+			# twisted in an unnatural way". Over the lid the fingers pointed
+			# straight ahead, to its front edge, on the end of a forearm that
+			# comes in across the body from an elbow out at the side: the hand
+			# turned a right angle sideways at the wrist, and 27 degrees further
+			# than a wrist goes as the lid came up. Clear of the box's side and
+			# over its top, the fingers come round to lie the way the forearm
+			# comes, LID_FINGERS: across the lid's front edge on the slant, the
+			# wrist straight.)
+			round_over.parallel().tween_method(func(u: float) -> void:
+				me.palm(os, Vector3.DOWN, 0.01, 1.0, true, Vector3.BACK.lerp(LID_FINGERS * Vector3(sx, 1, 1), u)), 0.0, 1.0, 0.3).set_trans(Tween.TRANS_SINE)
+			round_over.tween_property(rh, "global_position", edge.global_position, 0.12).set_trans(Tween.TRANS_SINE)
+			await round_over.finished
+			both_reach.call(lh, edge, 0.08)
+			rh.queue_free()
+			await Cine.wait(w, 0.15)
+			# the lid up, and the deck comes out of it: the hand on its edge turns
+			# with it, palm to the lid's face and fingers along it to the edge (8
+			# November: held palm down as the lid came up past level, the palm
+			# lay through the lid)
+			# (11 November, Gary: "When player opens box from Bram his hand is
+			# twisted in an unnatural way". The elbow stayed up and out, where it
+			# had gone to bring the forearm down onto the lid, while the hand
+			# followed the lid up past sixty degrees: the hand bent back over a
+			# right angle on the end of a forearm still pointing down. An elbow
+			# drops as a hand lifts a lid: down beside the ribs, the forearm
+			# coming up to the hand, the wrist all but straight.)
+			# (24 November, Gary: "Opening box bram give you players hand distorts
+			# in a weird way to open it". The hand lay on the lid and went up with
+			# it the whole of its swing, turning to keep its palm to the lid's face:
+			# a hundred and five degrees, about a wrist that bends sixty, on a rig
+			# whose hand is weighted partly to its forearm. However the elbow was
+			# placed it wrung. A lid on a hinge isn't opened like that: the
+			# fingertips lift its front edge and it goes on up by itself. So now the
+			# hand takes the edge up and back a hand's breadth with the first of
+			# the swing (LID_TAKE_*), its palm and fingers as they came, and comes
+			# away above and to its own side as the lid finishes; nothing about the
+			# hand turns. `lid_follows`: as it was, the tests' before.)
+			var away: Node3D
+			if lid_follows:
+				me.elbow(os, LID_ELBOW * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.5)
+				# (which way the lid's own x lies against their left)
+				var lid_x := 1.0
+				if lid != null and is_instance_valid(lid):
+					lid_x = 1.0 if lid.global_transform.basis.x.dot(me.to_world(Vector3(1, 0, 0)) - me.to_world(Vector3.ZERO)) >= 0.0 else -1.0
+				var lid_follow := w.create_tween()
+				# (and the hand eased three centimetres further off the lid's face as it
+				# comes up, lying nearer flat to it: the thumb, lying back across the
+				# lid now the fingers are on the slant, sank a centimetre into the
+				# lid's face at the top of its swing)
+				var edge_y := edge.position.y
+				lid_follow.tween_method(func(_u: float) -> void:
+					if is_instance_valid(edge):
+						edge.position.y = edge_y + LID_EASE_OFF * _u
+					if lid != null and is_instance_valid(lid) and lid.is_inside_tree():
+						# (the hand pitched a little nose-up off the lid's face, so the
+						# fingertips ride clear of its edge as it swings: Player A's
+						# long fingers hooked a centimetre into it)
+						var ly := lid.global_transform.basis.y
+						var lz := lid.global_transform.basis.z
+						# (the fingers kept on the slant across it, as they came:
+						# LID_FINGERS in the lid's own frame, which was theirs when
+						# the hand came down on it)
+						var lx := lid.global_transform.basis.x
+						me.palm(os, (-ly + lz * lerpf(0.4, 0.12, _u)).normalized(), 0.01, 1.0, false, (lx * LID_FINGERS.x * sx * lid_x + lz * LID_FINGERS.z).normalized()), 0.0, 1.0, 0.6)
+				await open_box_lid(w, box, true, 0.6)
+				away = Node3D.new()
+				away.name = "RightAway"
+				w.add_child(away)
+				away.global_position = edge.global_position + Vector3(0, 0.12, 0)
+			else:
+				me.elbow(os, LID_ELBOW * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.5)
+				away = Node3D.new()
+				away.name = "RightAway"
+				w.add_child(away)
+				var p0 := edge.global_position
+				away.global_position = p0
+				both_reach.call(lh, away, 0.05)
+				# (the lid's front edge swings up and back towards them; the hand's
+				# own side is out from the box's middle)
+				var back_way := -(me.to_world(Vector3(0, 0, 1)) - me.to_world(Vector3.ZERO)).normalized()
+				var side_way := (me.to_world(Vector3(1, 0, 0)) - me.to_world(Vector3.ZERO)).normalized() * (1.0 if os == "left" else -1.0)
+				var take := w.create_tween()
+				take.tween_property(away, "global_position", p0 + Vector3(0, LID_TAKE_UP, 0) + back_way * LID_TAKE_BACK, LID_TAKE_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				take.tween_property(away, "global_position", p0 + Vector3(0, LID_CLEAR_UP, 0) + side_way * LID_CLEAR_SIDE - back_way * 0.02, LID_CLEAR_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				await open_box_lid(w, box, true, 0.6)
+			both_reach.call(lh, away, 0.3)
+			me.elbow(os, BOX_RIGHT_ELBOW * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.4)
+			w.set_meta("box_right_away", away)
+			me.palm(os, Vector3.ZERO, 0.35)
+			await Cine.wait(w, 0.35)
 	else:
 		_drop_box(w, "bram")
 		box = _hold_box(w, "player", _card_box())
@@ -3147,8 +3278,10 @@ static func _first_deck(w: World) -> void:
 	await Cine.wait(w, 0.6)
 	await Cine.reveal(w, PLAYER_DECK, "YOUR FIRST DECK", "Bram's Spark deck · twelve cards")
 	_give_first_deck()
-	# (21 December) the case for them on the player's right hip from now on
-	if w.player_doll is Figure3D:
+	# (21 December) the case for them on the player's right hip from now on:
+	# clipped there by him below when it's the case he was given
+	# (CARD_CASE_GIVEN), put there now when it was Bram's box
+	if w.player_doll is Figure3D and not is_case(box):
 		(w.player_doll as Figure3D).wear_case()
 	# (1 November, Gary: the box "disappears while text is still going on",
 	# and the camera stayed on the close shot of the empty hands through
@@ -3187,6 +3320,10 @@ static func _first_deck(w: World) -> void:
 			# clear of the body, 4 November)
 			low.tween_property(gw, "position", me2.hold_point(0.52, 0.78), 0.5).set_trans(Tween.TRANS_SINE)
 	_two_shot_after_box(w)
+	if is_case(box) and pf is Figure3D:
+		# and on to his belt, in the two of them, as Bram's next line comes
+		await Cine.wait(w, 0.25)
+		await _clip_case(w, pf as Figure3D, box)
 	await Cine.wait(w, 0.4)
 
 

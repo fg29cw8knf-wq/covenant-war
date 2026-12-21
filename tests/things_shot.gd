@@ -21,6 +21,9 @@ var _uses := {}
 var _hold_lines := false
 
 
+var _body: Node = null
+
+
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
@@ -57,6 +60,12 @@ func _ready() -> void:
 	AshfordDay.stage(world)
 	for k in 10:
 		await get_tree().process_frame
+	# (21 December) "body": the body check over it too (tests/body_check.gd:
+	# hands and bodies through things and people, twisted joints), headless or
+	# drawn, its findings summed up at the end: Bram's new body where his
+	# hands meet things, the critic's 1
+	if "body" in args:
+		_body = load("res://tests/body_check.gd").watch(world, out.path_join("body"))
 	var v: AshfordVillage = world.get_meta("village")
 	var base := Vector3(0, v.height(0, 0), 0)
 	world.busy = true
@@ -225,6 +234,8 @@ func _ready() -> void:
 			await AshfordP1._latch_shutter(world, a)
 			await _frames(10)
 	await _frames(12)
+	if _body != null:
+		print(_body.summary())
 	print("THINGS SHOT %s: done, %d stills" % [which, _shots])
 	get_tree().quit()
 

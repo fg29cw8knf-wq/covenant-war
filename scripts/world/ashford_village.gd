@@ -1278,8 +1278,22 @@ func prop_model(id: String, parent: Node3D, pos: Vector3, yaw: float, size := Ve
 ## stand behind it to sell (the evening review's 4).
 const STALL_SOLID_DEPTH := 1.05
 
+## The model stall's four posts, in its own frame (x along, z its depth;
+## found in stall.glb: the back two 2.7 m high, the front two 2.3).
+const STALL_POSTS := [Vector2(-1.47, -0.64), Vector2(1.47, -0.64), Vector2(-1.47, 0.64), Vector2(1.47, 0.64)]
+
 func stall(parent: Node3D, pos: Vector3, yaw: float, cloth: Material, solid_depth := -1.0) -> Node3D:
 	var m := prop_model("stall", parent, pos, yaw, Vector3.ONE, solid_depth)
+	if m != null and solid_depth >= 0.0:
+		# (21 December, the body check over the Prologue's day: a stall solid
+		# only to its counter's depth left its four posts outside, 0.64 m
+		# from its middle, and a child stood with her arm in one for twenty
+		# seconds, Tam's hand and the player's forearm went into one, Corin's
+		# mother walked through one) each post solid as well, a post's width,
+		# so the way behind the counter between them stays open
+		for p2 in STALL_POSTS:
+			var w2 := (p2 as Vector2).rotated(-yaw)
+			solid_box(Vector3(pos.x + w2.x, 1.5, pos.z + w2.y), Vector3(0.2, 3.0, 0.2), yaw)
 	if m != null:
 		# the lantern on its front right post is unlit in the model: light it
 		var ml := OmniLight3D.new()

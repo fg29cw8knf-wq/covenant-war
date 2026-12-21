@@ -280,6 +280,11 @@ upper floor, the sky where the attic was. The front door hangs on one hinge.
 Bram is standing in what was the taproom, in the ash, by the bar, which is a
 long charred beam. He isn't doing anything.)_
 
+_(Over the bar, on the black wall, a round patch of clean plaster where the
+shield hung. Soot everywhere else. (21 December, the critic's 11, Gary's
+yes: the shield is paid for without a word, and the gap says somebody wanted
+it.))_
+
 **Bram:** _(Without turning round.)_ I wiped that bar every morning for twenty
 years. It never needed it.
 
@@ -289,6 +294,10 @@ years. It never needed it.
   building.
 - "Why did they burn it?" → **Bram:** It wasn't theirs. That's the whole of the
   reason.
+- "Your shield's gone." → **Bram:** Then someone knows what it was. _(21
+  December, the critic's 11, Gary's yes: asked, not stated. Krell's men took
+  it; Sterne already has "Holloway, B." on a ledger, and a dead man's soldier's
+  shield is worth more to him than a roof.)_
 - "The cellar." → **Bram:** Wait here.
   - _(He goes down the cellar steps, which are stone and still there. You can
     hear him moving the casks one at a time, the way he did on the last day: the
