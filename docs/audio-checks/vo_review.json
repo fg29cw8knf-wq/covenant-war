@@ -114,19 +114,19 @@
    {
     "w": "lifetime",
     "t0": 4.88,
-    "t1": 5.4,
-    "db": -10.140149307250928,
-    "f0": 138.09001380189858,
-    "len": 0.52,
+    "t1": 5.38,
+    "db": -10.010539150237983,
+    "f0": 138.73583369376388,
+    "len": 0.5,
     "stress": true
    },
    {
     "w": "paying",
-    "t0": 5.4,
+    "t0": 5.38,
     "t1": 5.8,
-    "db": -16.124890327453603,
-    "f0": 94.97819284015497,
-    "len": 0.4,
+    "db": -16.16269588470458,
+    "f0": 94.377998032835,
+    "len": 0.42,
     "stress": false
    },
    {
@@ -267,19 +267,19 @@
    {
     "w": "written",
     "t0": 10.58,
-    "t1": 10.86,
-    "db": -17.86132869720475,
-    "f0": 93.80963385236686,
-    "len": 0.28,
+    "t1": 10.88,
+    "db": -17.878396987915327,
+    "f0": 97.7274811139869,
+    "len": 0.3,
     "stress": false
    },
    {
     "w": "before",
-    "t0": 10.86,
+    "t0": 10.88,
     "t1": 11.32,
-    "db": -15.720359802246044,
-    "f0": 102.92231727639133,
-    "len": 0.46,
+    "db": -15.68945541381829,
+    "f0": 102.87304320605202,
+    "len": 0.44,
     "stress": false
    },
    {
@@ -344,19 +344,19 @@
    {
     "w": "Hush",
     "t0": 0.0,
-    "t1": 0.44,
-    "db": -11.678281593322758,
+    "t1": 0.42,
+    "db": -11.664666461944583,
     "f0": 96.55811284474609,
-    "len": 0.44,
+    "len": 0.42,
     "stress": false
    },
    {
     "w": "now,",
-    "t0": 0.44,
+    "t0": 0.42,
     "t1": 0.78,
-    "db": -13.729548692703247,
+    "db": -13.530196189880371,
     "f0": null,
-    "len": 0.34,
+    "len": 0.36,
     "stress": false
    },
    {
@@ -379,8 +379,8 @@
    },
    {
     "w": "I've",
-    "t0": 2.12,
-    "t1": 2.4,
+    "t0": 2.1,
+    "t1": 2.38,
     "db": -10.689783954620362,
     "f0": 113.38529727124772,
     "len": 0.28,
@@ -388,11 +388,11 @@
    },
    {
     "w": "got",
-    "t0": 2.4,
+    "t0": 2.38,
     "t1": 2.58,
-    "db": -13.898998546600367,
+    "db": -14.11359796524051,
     "f0": 77.17254168300623,
-    "len": 0.18,
+    "len": 0.2,
     "stress": false
    },
    {
@@ -408,10 +408,10 @@
   "pauses": [
    {
     "after": "one.",
-    "secs": 0.64
+    "secs": 0.62
    }
   ],
-  "rate": 3.43,
+  "rate": 3.4,
   "f0_med": 228.7460498676327,
   "f0_range": 21.221949893667045,
   "db": -13.737352132797241,
@@ -425,8 +425,8 @@
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/f6dabd70.ogg",
   "diff": [],
-  "pitch_vs_own": 12.3,
-  "loud_vs_own": -1.1
+  "pitch_vs_own": 12.5,
+  "loud_vs_own": -1.7
  },
  {
   "secs": 1.62,
@@ -475,12 +475,12 @@
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/cb5440f1.ogg",
   "diff": [],
-  "pitch_vs_own": -2.2,
-  "loud_vs_own": -0.1
+  "pitch_vs_own": -2.0,
+  "loud_vs_own": -0.7
  },
  {
   "secs": 6.34,
-  "heard": "He walked out of the shard lands with the child in his coat, and the child's death in his own name.",
+  "heard": "He walked out of the Shardlands with the child in his coat and the child's death in his own name.",
   "words": [
    {
     "w": "He",
@@ -503,19 +503,19 @@
    {
     "w": "out",
     "t0": 0.4,
-    "t1": 0.68,
-    "db": -13.838126182556174,
-    "f0": 160.77610103207448,
-    "len": 0.28,
+    "t1": 0.66,
+    "db": -13.7516965866089,
+    "f0": 160.7089822865409,
+    "len": 0.26,
     "stress": true
    },
    {
     "w": "of",
-    "t0": 0.68,
+    "t0": 0.66,
     "t1": 0.8,
-    "db": -11.32348117828369,
-    "f0": 153.77493757382422,
-    "len": 0.12,
+    "db": -11.426196861267085,
+    "f0": 155.15828833337946,
+    "len": 0.14,
     "stress": true
    },
    {
@@ -528,57 +528,48 @@
     "stress": true
    },
    {
-    "w": "shard",
+    "w": "Shardlands",
     "t0": 0.94,
-    "t1": 1.24,
-    "db": -13.17333431243897,
-    "f0": 114.8836368582097,
-    "len": 0.3,
-    "stress": false
-   },
-   {
-    "w": "lands",
-    "t0": 1.24,
-    "t1": 1.54,
-    "db": -13.90423831939699,
-    "f0": 107.31998293799774,
-    "len": 0.3,
+    "t1": 1.5,
+    "db": -13.307673454284668,
+    "f0": 107.73066935763646,
+    "len": 0.56,
     "stress": false
    },
    {
     "w": "with",
-    "t0": 1.54,
-    "t1": 1.78,
-    "db": -16.221510124206482,
-    "f0": 107.29078188843346,
-    "len": 0.24,
+    "t0": 1.5,
+    "t1": 1.76,
+    "db": -13.35486698150635,
+    "f0": 107.79645687283266,
+    "len": 0.26,
     "stress": false
    },
    {
     "w": "the",
-    "t0": 1.78,
+    "t0": 1.76,
     "t1": 1.94,
-    "db": -18.561719894409222,
+    "db": -18.646295547485416,
     "f0": 106.9652920247115,
-    "len": 0.16,
+    "len": 0.18,
     "stress": false
    },
    {
     "w": "child",
     "t0": 1.94,
-    "t1": 2.26,
-    "db": -14.188922786712647,
-    "f0": 114.82396315179169,
-    "len": 0.32,
+    "t1": 2.24,
+    "db": -14.159471511840817,
+    "f0": 112.56581457960922,
+    "len": 0.3,
     "stress": false
    },
    {
     "w": "in",
-    "t0": 2.26,
+    "t0": 2.24,
     "t1": 2.5,
-    "db": -13.168758773803729,
-    "f0": 125.39469459141351,
-    "len": 0.24,
+    "db": -13.188605785369898,
+    "f0": 124.94408618974023,
+    "len": 0.26,
     "stress": true
    },
    {
@@ -591,7 +582,7 @@
     "stress": true
    },
    {
-    "w": "coat,",
+    "w": "coat",
     "t0": 2.68,
     "t1": 3.02,
     "db": -19.944686889648438,
@@ -601,11 +592,11 @@
    },
    {
     "w": "and",
-    "t0": 3.76,
+    "t0": 3.02,
     "t1": 3.98,
-    "db": -16.373323059082015,
+    "db": -19.652052879333517,
     "f0": 95.18062753155462,
-    "len": 0.22,
+    "len": 0.96,
     "stress": false
    },
    {
@@ -672,13 +663,8 @@
     "stress": false
    }
   ],
-  "pauses": [
-   {
-    "after": "coat,",
-    "secs": 0.74
-   }
-  ],
-  "rate": 3.87,
+  "pauses": [],
+  "rate": 3.25,
   "f0_med": 108.31192772671882,
   "f0_range": 9.199442130487942,
   "db": -13.359077453613365,
@@ -691,13 +677,7 @@
   "text": "He walked out of the Shardlands with the child in his coat, and the child's death in his own name.",
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/morrowen/93fb5096.ogg",
-  "diff": [
-   [
-    "replace",
-    "shardlands",
-    "shard lands"
-   ]
-  ],
+  "diff": [],
   "pitch_vs_own": -0.7,
   "loud_vs_own": -1.1
  },
@@ -726,19 +706,19 @@
    {
     "w": "borrowed",
     "t0": 0.42,
-    "t1": 0.86,
-    "db": -8.653704261779785,
-    "f0": 117.95134777448813,
-    "len": 0.44,
+    "t1": 0.88,
+    "db": -8.657580375671387,
+    "f0": 118.40763278530952,
+    "len": 0.46,
     "stress": true
    },
    {
     "w": "death",
-    "t0": 0.86,
+    "t0": 0.88,
     "t1": 1.38,
-    "db": -11.543816947937028,
-    "f0": 115.79563777252133,
-    "len": 0.52,
+    "db": -11.945695972442639,
+    "f0": 110.65091491480158,
+    "len": 0.5,
     "stress": true
    },
    {
@@ -807,10 +787,10 @@
    {
     "w": "interest.",
     "t0": 4.74,
-    "t1": 5.26,
-    "db": -14.135751056671156,
-    "f0": 104.45442634405464,
-    "len": 0.52,
+    "t1": 5.24,
+    "db": -14.130419731140137,
+    "f0": 103.19253296497462,
+    "len": 0.5,
     "stress": false
    }
   ],
@@ -820,7 +800,7 @@
     "secs": 0.72
    }
   ],
-  "rate": 2.64,
+  "rate": 2.65,
   "f0_med": 103.98122531037242,
   "f0_range": 5.4342280821302635,
   "db": -10.701183128356933,
@@ -853,19 +833,19 @@
    {
     "w": "years",
     "t0": 0.48,
-    "t1": 0.82,
-    "db": -10.955169296264653,
-    "f0": 130.4727706025614,
-    "len": 0.34,
+    "t1": 0.84,
+    "db": -10.961343765258793,
+    "f0": 128.85593377869026,
+    "len": 0.36,
     "stress": true
    },
    {
     "w": "later,",
-    "t0": 0.82,
+    "t0": 0.84,
     "t1": 1.46,
-    "db": -15.964148902893067,
-    "f0": 107.91894473139213,
-    "len": 0.64,
+    "db": -16.26027297973634,
+    "f0": 107.74886388976523,
+    "len": 0.62,
     "stress": false
    },
    {
@@ -961,10 +941,10 @@
    {
     "w": "due.",
     "t0": 5.78,
-    "t1": 6.14,
-    "db": -17.84921360015872,
+    "t1": 6.12,
+    "db": -17.824202537536667,
     "f0": 93.66416315072122,
-    "len": 0.36,
+    "len": 0.34,
     "stress": false
    }
   ],
@@ -978,7 +958,7 @@
     "secs": 0.62
    }
   ],
-  "rate": 2.81,
+  "rate": 2.82,
   "f0_med": 115.01309485234552,
   "f0_range": 7.321047114091819,
   "db": -13.443312454223635,
@@ -1082,20 +1062,20 @@
    },
    {
     "w": "The",
-    "t0": 3.8,
-    "t1": 3.98,
-    "db": -14.077106285095205,
-    "f0": 105.27529704074021,
-    "len": 0.18,
+    "t0": 3.82,
+    "t1": 3.96,
+    "db": -14.320768165588378,
+    "f0": 103.81926113855286,
+    "len": 0.14,
     "stress": false
    },
    {
     "w": "last",
-    "t0": 3.98,
+    "t0": 3.96,
     "t1": 4.32,
-    "db": -11.205443572998073,
-    "f0": 123.95046558586299,
-    "len": 0.34,
+    "db": -11.22744255065923,
+    "f0": 121.87795217517346,
+    "len": 0.36,
     "stress": true
    },
    {
@@ -1128,10 +1108,10 @@
    {
     "w": "him,",
     "t0": 5.48,
-    "t1": 5.88,
-    "db": -16.534431648254582,
-    "f0": 130.52992315645457,
-    "len": 0.4,
+    "t1": 5.86,
+    "db": -16.432518386840993,
+    "f0": 130.59344113010656,
+    "len": 0.38,
     "stress": false
    },
    {
@@ -1219,14 +1199,14 @@
   "pauses": [
    {
     "after": "book.",
-    "secs": 0.86
+    "secs": 0.88
    },
    {
     "after": "him,",
-    "secs": 0.36
+    "secs": 0.38
    }
   ],
-  "rate": 3.06,
+  "rate": 3.08,
   "f0_med": 113.21203305094704,
   "f0_range": 7.192942175057753,
   "db": -12.256987953186096,
@@ -1277,10 +1257,10 @@
    {
     "w": "Sprout.",
     "t0": 1.32,
-    "t1": 1.78,
-    "db": -14.979222059249874,
+    "t1": 1.76,
+    "db": -14.919279718399045,
     "f0": 106.64724168949098,
-    "len": 0.46,
+    "len": 0.44,
     "stress": false
    }
   ],
@@ -1290,7 +1270,7 @@
     "secs": 0.46
    }
   ],
-  "rate": 3.03,
+  "rate": 3.08,
   "f0_med": 82.55223523824736,
   "f0_range": 27.37474049568616,
   "db": -12.165680408477785,
@@ -1304,8 +1284,8 @@
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/f11e5498.ogg",
   "diff": [],
-  "pitch_vs_own": -5.3,
-  "loud_vs_own": 0.5
+  "pitch_vs_own": -5.2,
+  "loud_vs_own": -0.2
  },
  {
   "secs": 1.72,
@@ -1363,12 +1343,12 @@
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/67bb762c.ogg",
   "diff": [],
-  "pitch_vs_own": 0.5,
-  "loud_vs_own": -1.7
+  "pitch_vs_own": 0.7,
+  "loud_vs_own": -2.3
  },
  {
   "secs": 1.92,
-  "heard": "Write it in my name then.",
+  "heard": "Write it in my name, then.",
   "words": [
    {
     "w": "Write",
@@ -1377,7 +1357,7 @@
     "db": -11.072562122344971,
     "f0": 100.7387646285997,
     "len": 0.44,
-    "stress": true
+    "stress": false
    },
    {
     "w": "it",
@@ -1407,7 +1387,7 @@
     "stress": false
    },
    {
-    "w": "name",
+    "w": "name,",
     "t0": 1.02,
     "t1": 1.32,
     "db": -19.926717758178707,
@@ -1417,21 +1397,21 @@
    },
    {
     "w": "then.",
-    "t0": 1.32,
+    "t0": 1.56,
     "t1": 1.62,
-    "db": -21.537856864929193,
-    "f0": 76.1670084452098,
-    "len": 0.3,
+    "db": -22.304714202880845,
+    "f0": null,
+    "len": 0.06,
     "stress": false
    }
   ],
   "pauses": [],
-  "rate": 3.7,
+  "rate": 4.35,
   "f0_med": 91.05393192195444,
   "f0_range": 7.82549105835003,
   "db": -11.28940105438232,
   "voiced": 0.58,
-  "end": "rises",
+  "end": "falls",
   "id": "e021abca",
   "speaker": "bram",
   "no": "0010",
@@ -1440,58 +1420,8 @@
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/e021abca.ogg",
   "diff": [],
-  "pitch_vs_own": -3.6,
-  "loud_vs_own": 1.4
- },
- {
-  "secs": 0.87,
-  "heard": "Hold them off!",
-  "words": [
-   {
-    "w": "Hold",
-    "t0": 0.0,
-    "t1": 0.24,
-    "db": -11.709056425094605,
-    "f0": 237.43729480329597,
-    "len": 0.24,
-    "stress": true
-   },
-   {
-    "w": "them",
-    "t0": 0.24,
-    "t1": 0.4,
-    "db": -12.686954498291017,
-    "f0": 202.4384620255189,
-    "len": 0.16,
-    "stress": false
-   },
-   {
-    "w": "off!",
-    "t0": 0.4,
-    "t1": 0.64,
-    "db": -13.864404869079591,
-    "f0": 190.178385212847,
-    "len": 0.24,
-    "stress": false
-   }
-  ],
-  "pauses": [],
-  "rate": 4.69,
-  "f0_med": 209.64137390248982,
-  "f0_range": 4.667566606211269,
-  "db": -12.647242927551266,
-  "voiced": 0.43,
-  "end": "falls",
-  "id": "69db4a98",
-  "speaker": "bram",
-  "no": "0011",
-  "who": "Bram",
-  "text": "Hold them off.",
-  "section": "The Night of the White Sky (the memory before the attic) / Lines",
-  "file": "assets/audio/vo/ashford/bram/69db4a98.ogg",
-  "diff": [],
-  "pitch_vs_own": 10.8,
-  "loud_vs_own": 0.0
+  "pitch_vs_own": -3.5,
+  "loud_vs_own": 0.7
  },
  {
   "secs": 3.56,
@@ -1517,30 +1447,30 @@
    },
    {
     "w": "not",
-    "t0": 1.6,
-    "t1": 2.84,
-    "db": -24.009706211090112,
+    "t0": 1.62,
+    "t1": 2.82,
+    "db": -23.365904521942156,
     "f0": 92.4901144935285,
-    "len": 1.24,
+    "len": 1.2,
     "stress": false
    },
    {
     "w": "yet.",
-    "t0": 2.84,
+    "t0": 2.82,
     "t1": 3.24,
-    "db": -20.08508319854734,
+    "db": -20.148830318450905,
     "f0": null,
-    "len": 0.4,
+    "len": 0.42,
     "stress": false
    }
   ],
   "pauses": [
    {
     "after": "yet,",
-    "secs": 0.4
+    "secs": 0.42
    }
   ],
-  "rate": 1.41,
+  "rate": 1.42,
   "f0_med": 108.74174518196205,
   "f0_range": 19.387643822252738,
   "db": -16.24630603790283,
@@ -1548,14 +1478,14 @@
   "end": "falls",
   "id": "c9b22f07",
   "speaker": "bram",
-  "no": "0012",
+  "no": "0011",
   "who": "Bram",
   "text": "Not yet. Not yet.",
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/c9b22f07.ogg",
   "diff": [],
-  "pitch_vs_own": -0.6,
-  "loud_vs_own": -3.6
+  "pitch_vs_own": -0.4,
+  "loud_vs_own": -4.2
  },
  {
   "secs": 1.53,
@@ -1607,14 +1537,14 @@
   "end": "falls",
   "id": "e12f55e3",
   "speaker": "bram",
-  "no": "0013",
+  "no": "0012",
   "who": "Bram",
   "text": "Get back from him.",
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/e12f55e3.ogg",
   "diff": [],
-  "pitch_vs_own": 6.1,
-  "loud_vs_own": 0.7
+  "pitch_vs_own": 6.3,
+  "loud_vs_own": 0.1
  },
  {
   "secs": 3.51,
@@ -1649,11 +1579,11 @@
    },
    {
     "w": "I've",
-    "t0": 2.34,
+    "t0": 2.36,
     "t1": 2.8,
-    "db": -13.013206958770725,
+    "db": -12.79211721420284,
     "f0": 115.79241005805957,
-    "len": 0.46,
+    "len": 0.44,
     "stress": false
    },
    {
@@ -1682,10 +1612,10 @@
    },
    {
     "after": "one,",
-    "secs": 0.82
+    "secs": 0.84
    }
   ],
-  "rate": 2.73,
+  "rate": 2.75,
   "f0_med": 118.4606094599152,
   "f0_range": 24.045631352192025,
   "db": -14.72241687774658,
@@ -1693,7 +1623,7 @@
   "end": "falls",
   "id": "f5cba33f",
   "speaker": "bram",
-  "no": "0014",
+  "no": "0013",
   "who": "Bram",
   "text": "Shh, little one. I've got you.",
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
@@ -1705,8 +1635,8 @@
     "shhh"
    ]
   ],
-  "pitch_vs_own": 0.9,
-  "loud_vs_own": -2.1
+  "pitch_vs_own": 1.1,
+  "loud_vs_own": -2.7
  },
  {
   "secs": 1.7,
@@ -1758,14 +1688,14 @@
   "end": "rises",
   "id": "a625aa10",
   "speaker": "bram",
-  "no": "0015",
+  "no": "0014",
   "who": "Bram",
   "text": "You'll not have him.",
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/a625aa10.ogg",
   "diff": [],
-  "pitch_vs_own": -4.9,
-  "loud_vs_own": 0.6
+  "pitch_vs_own": -4.7,
+  "loud_vs_own": -0.0
  },
  {
   "secs": 3.67,
@@ -1867,18 +1797,692 @@
   "end": "rises",
   "id": "3ce37a3b",
   "speaker": "narrator",
-  "no": "0016",
+  "no": "0015",
   "who": "Narrator",
   "text": "{name}. Same as every winter. Bram still calls me Sprout.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/narrator/3ce37a3b.ogg",
   "diff": [],
-  "pitch_vs_own": -0.5,
-  "loud_vs_own": -0.3
+  "pitch_vs_own": -0.6,
+  "loud_vs_own": -0.5
+ },
+ {
+  "secs": 4.2,
+  "heard": "Cold as ever now, a minute ago it had me out of bed like a brand.",
+  "words": [
+   {
+    "w": "Cold",
+    "t0": 0.0,
+    "t1": 0.34,
+    "db": -13.590877676010123,
+    "f0": 142.36239270175838,
+    "len": 0.34,
+    "stress": true
+   },
+   {
+    "w": "as",
+    "t0": 0.34,
+    "t1": 0.52,
+    "db": -11.111458683013915,
+    "f0": 115.37540832519771,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "ever",
+    "t0": 0.52,
+    "t1": 0.78,
+    "db": -11.539990663528442,
+    "f0": 139.41329772363122,
+    "len": 0.26,
+    "stress": true
+   },
+   {
+    "w": "now,",
+    "t0": 0.78,
+    "t1": 1.14,
+    "db": -19.067433357238777,
+    "f0": 115.5641649243369,
+    "len": 0.36,
+    "stress": false
+   },
+   {
+    "w": "a",
+    "t0": 1.56,
+    "t1": 1.86,
+    "db": -17.866048622131352,
+    "f0": 103.78819322831434,
+    "len": 0.3,
+    "stress": false
+   },
+   {
+    "w": "minute",
+    "t0": 1.86,
+    "t1": 2.0,
+    "db": -7.4006398677825995,
+    "f0": 151.00657742709834,
+    "len": 0.14,
+    "stress": true
+   },
+   {
+    "w": "ago",
+    "t0": 2.0,
+    "t1": 2.34,
+    "db": -11.33322153091434,
+    "f0": 104.3157607388477,
+    "len": 0.34,
+    "stress": false
+   },
+   {
+    "w": "it",
+    "t0": 2.34,
+    "t1": 2.48,
+    "db": -12.396937322616578,
+    "f0": 121.10291617639392,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "had",
+    "t0": 2.48,
+    "t1": 2.64,
+    "db": -12.226477146148682,
+    "f0": 115.36285281033736,
+    "len": 0.16,
+    "stress": false
+   },
+   {
+    "w": "me",
+    "t0": 2.64,
+    "t1": 2.8,
+    "db": -10.309924125671387,
+    "f0": 130.94990754589367,
+    "len": 0.16,
+    "stress": true
+   },
+   {
+    "w": "out",
+    "t0": 2.8,
+    "t1": 2.92,
+    "db": -12.295365238189696,
+    "f0": 125.53660613874439,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "of",
+    "t0": 2.92,
+    "t1": 3.02,
+    "db": -13.55431947708127,
+    "f0": 107.81261026940548,
+    "len": 0.1,
+    "stress": false
+   },
+   {
+    "w": "bed",
+    "t0": 3.02,
+    "t1": 3.24,
+    "db": -11.15867085456848,
+    "f0": 116.01778807651883,
+    "len": 0.22,
+    "stress": false
+   },
+   {
+    "w": "like",
+    "t0": 3.24,
+    "t1": 3.44,
+    "db": -16.047350883483887,
+    "f0": 126.6330448469039,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "a",
+    "t0": 3.44,
+    "t1": 3.54,
+    "db": -14.783390760421753,
+    "f0": 104.07958989078249,
+    "len": 0.1,
+    "stress": false
+   },
+   {
+    "w": "brand.",
+    "t0": 3.54,
+    "t1": 3.94,
+    "db": -14.937036085128792,
+    "f0": 152.41035886451584,
+    "len": 0.4,
+    "stress": true
+   }
+  ],
+  "pauses": [
+   {
+    "after": "now,",
+    "secs": 0.42
+   }
+  ],
+  "rate": 4.55,
+  "f0_med": 121.94762168887661,
+  "f0_range": 7.936410311813771,
+  "db": -12.01373586654663,
+  "voiced": 0.61,
+  "end": "rises",
+  "id": "a2de383e",
+  "speaker": "narrator",
+  "no": "0016",
+  "who": "Narrator",
+  "text": "Cold as ever, now. A minute ago it had me out of bed like a brand.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/narrator/a2de383e.ogg",
+  "diff": [],
+  "pitch_vs_own": 0.9,
+  "loud_vs_own": -0.6
+ },
+ {
+  "secs": 2.73,
+  "heard": "All my life, and it's never done that.",
+  "words": [
+   {
+    "w": "All",
+    "t0": 0.0,
+    "t1": 0.24,
+    "db": -10.696676254272461,
+    "f0": 121.88520302695223,
+    "len": 0.24,
+    "stress": false
+   },
+   {
+    "w": "my",
+    "t0": 0.24,
+    "t1": 0.48,
+    "db": -7.903441405296325,
+    "f0": 142.59819176569312,
+    "len": 0.24,
+    "stress": true
+   },
+   {
+    "w": "life,",
+    "t0": 0.48,
+    "t1": 0.94,
+    "db": -12.15290880203247,
+    "f0": 109.55290888224789,
+    "len": 0.46,
+    "stress": false
+   },
+   {
+    "w": "and",
+    "t0": 1.36,
+    "t1": 1.46,
+    "db": -20.507403945922857,
+    "f0": 117.74693494904531,
+    "len": 0.1,
+    "stress": false
+   },
+   {
+    "w": "it's",
+    "t0": 1.46,
+    "t1": 1.68,
+    "db": -19.12858171463013,
+    "f0": 102.81093054538037,
+    "len": 0.22,
+    "stress": false
+   },
+   {
+    "w": "never",
+    "t0": 1.68,
+    "t1": 2.02,
+    "db": -12.134200954437256,
+    "f0": 119.85549688993521,
+    "len": 0.34,
+    "stress": false
+   },
+   {
+    "w": "done",
+    "t0": 2.02,
+    "t1": 2.38,
+    "db": -11.255892753601074,
+    "f0": 133.28987172745488,
+    "len": 0.36,
+    "stress": true
+   },
+   {
+    "w": "that.",
+    "t0": 2.38,
+    "t1": 2.64,
+    "db": -20.1960620880127,
+    "f0": 93.79253362907443,
+    "len": 0.26,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "life,",
+    "secs": 0.42
+   }
+  ],
+  "rate": 3.6,
+  "f0_med": 121.9742619040878,
+  "f0_range": 5.806799722469177,
+  "db": -11.373181247711182,
+  "voiced": 0.48,
+  "end": "falls",
+  "id": "a156fa6d",
+  "speaker": "narrator",
+  "no": "0017",
+  "who": "Narrator",
+  "text": "All my life, and it's never done that.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/narrator/a156fa6d.ogg",
+  "diff": [],
+  "pitch_vs_own": 0.9,
+  "loud_vs_own": 0.0
+ },
+ {
+  "secs": 6.63,
+  "heard": "Every morning since I could manage the buttons, Bram's had me do this. Folk ask questions about marks, he says.",
+  "words": [
+   {
+    "w": "Every",
+    "t0": 0.0,
+    "t1": 0.56,
+    "db": -12.728029870986935,
+    "f0": 120.36584976392656,
+    "len": 0.56,
+    "stress": false
+   },
+   {
+    "w": "morning",
+    "t0": 0.56,
+    "t1": 0.86,
+    "db": -9.354309320449829,
+    "f0": 136.38460627446153,
+    "len": 0.3,
+    "stress": true
+   },
+   {
+    "w": "since",
+    "t0": 0.86,
+    "t1": 1.12,
+    "db": -14.315239191055298,
+    "f0": 107.35310850521365,
+    "len": 0.26,
+    "stress": false
+   },
+   {
+    "w": "I",
+    "t0": 1.12,
+    "t1": 1.28,
+    "db": -15.916039228439328,
+    "f0": 110.65551947880058,
+    "len": 0.16,
+    "stress": false
+   },
+   {
+    "w": "could",
+    "t0": 1.28,
+    "t1": 1.38,
+    "db": -17.959574508666986,
+    "f0": 94.78390948769275,
+    "len": 0.1,
+    "stress": false
+   },
+   {
+    "w": "manage",
+    "t0": 1.38,
+    "t1": 1.66,
+    "db": -12.83291311264038,
+    "f0": 111.19899306149685,
+    "len": 0.28,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 1.66,
+    "t1": 1.86,
+    "db": -17.689062690734847,
+    "f0": 110.03837774290744,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "buttons,",
+    "t0": 1.86,
+    "t1": 2.2,
+    "db": -12.625846004486085,
+    "f0": 93.9182119170919,
+    "len": 0.34,
+    "stress": false
+   },
+   {
+    "w": "Bram's",
+    "t0": 2.78,
+    "t1": 2.94,
+    "db": -10.107801914215088,
+    "f0": 131.33048687609232,
+    "len": 0.16,
+    "stress": true
+   },
+   {
+    "w": "had",
+    "t0": 2.94,
+    "t1": 3.06,
+    "db": -12.925349712371826,
+    "f0": 122.87777018025433,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "me",
+    "t0": 3.06,
+    "t1": 3.18,
+    "db": -12.660447788238525,
+    "f0": 111.25846814442977,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "do",
+    "t0": 3.18,
+    "t1": 3.34,
+    "db": -16.05891561508178,
+    "f0": 102.37984151121903,
+    "len": 0.16,
+    "stress": false
+   },
+   {
+    "w": "this.",
+    "t0": 3.34,
+    "t1": 3.64,
+    "db": -24.449318981170656,
+    "f0": 77.46621695911068,
+    "len": 0.3,
+    "stress": false
+   },
+   {
+    "w": "Folk",
+    "t0": 4.36,
+    "t1": 4.56,
+    "db": -8.56655964851379,
+    "f0": 166.6843021443022,
+    "len": 0.2,
+    "stress": true
+   },
+   {
+    "w": "ask",
+    "t0": 4.56,
+    "t1": 4.74,
+    "db": -10.21309533119203,
+    "f0": 195.40707307776543,
+    "len": 0.18,
+    "stress": true
+   },
+   {
+    "w": "questions",
+    "t0": 4.74,
+    "t1": 5.14,
+    "db": -10.395523357391356,
+    "f0": 172.39392219647164,
+    "len": 0.4,
+    "stress": true
+   },
+   {
+    "w": "about",
+    "t0": 5.14,
+    "t1": 5.42,
+    "db": -13.340601396560658,
+    "f0": 110.16037162865885,
+    "len": 0.28,
+    "stress": false
+   },
+   {
+    "w": "marks,",
+    "t0": 5.42,
+    "t1": 5.82,
+    "db": -12.19015669822696,
+    "f0": 110.90484202693034,
+    "len": 0.4,
+    "stress": false
+   },
+   {
+    "w": "he",
+    "t0": 6.06,
+    "t1": 6.2,
+    "db": -21.62568073272701,
+    "f0": 104.03933763328214,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "says.",
+    "t0": 6.2,
+    "t1": 6.42,
+    "db": -23.318941974639824,
+    "f0": 86.47132977404675,
+    "len": 0.22,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "buttons,",
+    "secs": 0.58
+   },
+   {
+    "after": "this.",
+    "secs": 0.72
+   }
+  ],
+  "rate": 4.1,
+  "f0_med": 115.29403988728006,
+  "f0_range": 9.161981086351082,
+  "db": -11.264978456497188,
+  "voiced": 0.56,
+  "end": "falls",
+  "id": "77713fac",
+  "speaker": "narrator",
+  "no": "0018",
+  "who": "Narrator",
+  "text": "Every morning since I could manage the buttons, Bram's had me do this. \"Folk ask questions about marks,\" he says.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/narrator/77713fac.ogg",
+  "diff": [],
+  "pitch_vs_own": -0.1,
+  "loud_vs_own": 0.1
+ },
+ {
+  "secs": 5.73,
+  "heard": "He's never once told me what the answer is. I stopped asking about the time I stopped growing.",
+  "words": [
+   {
+    "w": "He's",
+    "t0": 0.0,
+    "t1": 0.48,
+    "db": -10.37626194953919,
+    "f0": 138.5876883260751,
+    "len": 0.48,
+    "stress": true
+   },
+   {
+    "w": "never",
+    "t0": 0.48,
+    "t1": 0.66,
+    "db": -8.910768318176268,
+    "f0": 149.07427480786606,
+    "len": 0.18,
+    "stress": true
+   },
+   {
+    "w": "once",
+    "t0": 0.66,
+    "t1": 1.06,
+    "db": -9.533414745330811,
+    "f0": 120.64511868456495,
+    "len": 0.4,
+    "stress": true
+   },
+   {
+    "w": "told",
+    "t0": 1.06,
+    "t1": 1.36,
+    "db": -14.320460987091069,
+    "f0": 113.29857074029243,
+    "len": 0.3,
+    "stress": true
+   },
+   {
+    "w": "me",
+    "t0": 1.36,
+    "t1": 1.52,
+    "db": -13.796799421310428,
+    "f0": 103.73210363324344,
+    "len": 0.16,
+    "stress": false
+   },
+   {
+    "w": "what",
+    "t0": 1.52,
+    "t1": 1.66,
+    "db": -17.605730628967283,
+    "f0": 98.73461669268572,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 1.66,
+    "t1": 1.78,
+    "db": -16.123892021179206,
+    "f0": 100.13488338785902,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "answer",
+    "t0": 1.78,
+    "t1": 1.94,
+    "db": -17.198068618774414,
+    "f0": 99.22220419456029,
+    "len": 0.16,
+    "stress": false
+   },
+   {
+    "w": "is.",
+    "t0": 1.94,
+    "t1": 2.54,
+    "db": -21.840526866912843,
+    "f0": 85.07710282780758,
+    "len": 0.6,
+    "stress": false
+   },
+   {
+    "w": "I",
+    "t0": 3.62,
+    "t1": 3.68,
+    "db": -15.293668985366818,
+    "f0": 115.39317998593792,
+    "len": 0.06,
+    "stress": false
+   },
+   {
+    "w": "stopped",
+    "t0": 3.68,
+    "t1": 3.92,
+    "db": -8.933433961868287,
+    "f0": 128.36670419928336,
+    "len": 0.24,
+    "stress": true
+   },
+   {
+    "w": "asking",
+    "t0": 3.92,
+    "t1": 4.32,
+    "db": -10.763152694702187,
+    "f0": 113.55987233329284,
+    "len": 0.4,
+    "stress": true
+   },
+   {
+    "w": "about",
+    "t0": 4.32,
+    "t1": 4.52,
+    "db": -14.462656068801882,
+    "f0": 100.48187303757734,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 4.52,
+    "t1": 4.66,
+    "db": -19.21747560501099,
+    "f0": 102.49611515689334,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "time",
+    "t0": 4.66,
+    "t1": 4.86,
+    "db": -13.687846565246614,
+    "f0": 108.1487041633421,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "I",
+    "t0": 4.86,
+    "t1": 5.0,
+    "db": -16.06985282897949,
+    "f0": 97.73263305236486,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "stopped",
+    "t0": 5.0,
+    "t1": 5.26,
+    "db": -15.972710609436046,
+    "f0": 91.30831933657392,
+    "len": 0.26,
+    "stress": false
+   },
+   {
+    "w": "growing.",
+    "t0": 5.26,
+    "t1": 5.54,
+    "db": -16.526295185089115,
+    "f0": 98.35145298336768,
+    "len": 0.28,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "is.",
+    "secs": 1.08
+   }
+  ],
+  "rate": 4.04,
+  "f0_med": 104.25642983998294,
+  "f0_range": 6.871571412022565,
+  "db": -11.34181528091428,
+  "voiced": 0.55,
+  "end": "rises",
+  "id": "7aef8e13",
+  "speaker": "narrator",
+  "no": "0019",
+  "who": "Narrator",
+  "text": "He's never once told me what the answer is. I stopped asking about the time I stopped growing.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/narrator/7aef8e13.ogg",
+  "diff": [],
+  "pitch_vs_own": -1.8,
+  "loud_vs_own": 0.1
  },
  {
   "secs": 8.15,
-  "heard": "20 years. Bram tells it in one breath. He found me in the snow out in the shardlands and carried me home inside his coat.",
+  "heard": "20 years. Bram tells it in one breath. He found me in the snow, out in the shardlands, and carried me home inside his coat.",
   "words": [
    {
     "w": "20",
@@ -1998,7 +2602,7 @@
     "stress": false
    },
    {
-    "w": "snow",
+    "w": "snow,",
     "t0": 4.44,
     "t1": 4.78,
     "db": -10.756476350426688,
@@ -2008,11 +2612,11 @@
    },
    {
     "w": "out",
-    "t0": 4.78,
+    "t0": 5.22,
     "t1": 5.24,
-    "db": -13.39688086956744,
-    "f0": 100.07292512580374,
-    "len": 0.46,
+    "db": -14.91463416934023,
+    "f0": 115.1226070896625,
+    "len": 0.02,
     "stress": false
    },
    {
@@ -2027,28 +2631,28 @@
    {
     "w": "the",
     "t0": 5.36,
-    "t1": 5.48,
-    "db": -15.61752151072032,
+    "t1": 5.46,
+    "db": -15.468254759013716,
     "f0": 113.28814198170254,
-    "len": 0.12,
+    "len": 0.1,
     "stress": false
    },
    {
-    "w": "shardlands",
-    "t0": 5.48,
+    "w": "shardlands,",
+    "t0": 5.46,
     "t1": 6.04,
-    "db": -13.251523539423955,
+    "db": -13.309814200997359,
     "f0": 97.80422089865756,
-    "len": 0.56,
+    "len": 0.58,
     "stress": false
    },
    {
     "w": "and",
-    "t0": 6.04,
+    "t0": 6.5,
     "t1": 6.6,
-    "db": -19.486468735337088,
+    "db": -13.451889609694469,
     "f0": 107.60272904421515,
-    "len": 0.56,
+    "len": 0.1,
     "stress": false
    },
    {
@@ -2063,19 +2667,19 @@
    {
     "w": "me",
     "t0": 6.84,
-    "t1": 7.04,
-    "db": -10.126849378049437,
-    "f0": 126.7557548490486,
-    "len": 0.2,
+    "t1": 7.06,
+    "db": -10.173694501221243,
+    "f0": 126.3629239831442,
+    "len": 0.22,
     "stress": true
    },
    {
     "w": "home",
-    "t0": 7.04,
+    "t0": 7.06,
     "t1": 7.28,
-    "db": -11.866609717607494,
-    "f0": 115.13139261794973,
-    "len": 0.24,
+    "db": -11.860898002386087,
+    "f0": 116.69605773051089,
+    "len": 0.22,
     "stress": false
    },
    {
@@ -2114,9 +2718,17 @@
    {
     "after": "breath.",
     "secs": 0.6
+   },
+   {
+    "after": "snow,",
+    "secs": 0.44
+   },
+   {
+    "after": "shardlands,",
+    "secs": 0.46
    }
   ],
-  "rate": 3.87,
+  "rate": 4.5,
   "f0_med": 114.40714766692443,
   "f0_range": 7.674660713662013,
   "db": -11.427442676424963,
@@ -2124,7 +2736,7 @@
   "end": "rises",
   "id": "4f722975",
   "speaker": "narrator",
-  "no": "0019",
+  "no": "0020",
   "who": "Narrator",
   "text": "Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -2137,7 +2749,7 @@
    ]
   ],
   "pitch_vs_own": -0.2,
-  "loud_vs_own": 0.2
+  "loud_vs_own": -0.0
  },
  {
   "secs": 6.95,
@@ -2173,37 +2785,37 @@
    {
     "w": "was",
     "t0": 0.66,
-    "t1": 0.8,
-    "db": -11.956674146652224,
-    "f0": 118.89451306613083,
-    "len": 0.14,
+    "t1": 0.78,
+    "db": -11.952053880691533,
+    "f0": 129.40429441189826,
+    "len": 0.12,
     "stress": false
    },
    {
     "w": "doing",
-    "t0": 0.8,
+    "t0": 0.78,
     "t1": 1.12,
-    "db": -10.685584974288943,
-    "f0": 137.59207208417422,
-    "len": 0.32,
-    "stress": true
+    "db": -10.803022241592414,
+    "f0": 130.9060902063464,
+    "len": 0.34,
+    "stress": false
    },
    {
     "w": "out",
     "t0": 1.12,
-    "t1": 1.4,
-    "db": -10.789506769180312,
+    "t1": 1.38,
+    "db": -10.539507627487197,
     "f0": 98.68937843084318,
-    "len": 0.28,
+    "len": 0.26,
     "stress": false
    },
    {
     "w": "there,",
-    "t0": 1.4,
+    "t0": 1.38,
     "t1": 1.76,
-    "db": -19.73447561264038,
+    "db": -19.736534214019777,
     "f0": 97.32627579102761,
-    "len": 0.36,
+    "len": 0.38,
     "stress": false
    },
    {
@@ -2271,11 +2883,11 @@
    },
    {
     "w": "and",
-    "t0": 4.44,
+    "t0": 4.42,
     "t1": 4.8,
-    "db": -11.920984268188477,
+    "db": -11.936277389526367,
     "f0": 118.8476264721553,
-    "len": 0.36,
+    "len": 0.38,
     "stress": false
    },
    {
@@ -2349,10 +2961,10 @@
    },
    {
     "after": "night,",
-    "secs": 0.64
+    "secs": 0.62
    }
   ],
-  "rate": 3.9,
+  "rate": 3.89,
   "f0_med": 116.40242728396973,
   "f0_range": 13.50688677785308,
   "db": -11.740039920806883,
@@ -2360,14 +2972,14 @@
   "end": "rises",
   "id": "438f5f9a",
   "speaker": "narrator",
-  "no": "0020",
+  "no": "0021",
   "who": "Narrator",
   "text": "Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/narrator/438f5f9a.ogg",
   "diff": [],
   "pitch_vs_own": 0.1,
-  "loud_vs_own": -0.2
+  "loud_vs_own": -0.3
  },
  {
   "secs": 5.93,
@@ -2474,11 +3086,11 @@
    },
    {
     "w": "and",
-    "t0": 4.2,
+    "t0": 4.22,
     "t1": 4.4,
-    "db": -14.300598287582307,
+    "db": -14.20586724281304,
     "f0": 98.14996136822406,
-    "len": 0.2,
+    "len": 0.18,
     "stress": false
    },
    {
@@ -2552,10 +3164,10 @@
    },
    {
     "after": "bed,",
-    "secs": 0.56
+    "secs": 0.58
    }
   ],
-  "rate": 3.94,
+  "rate": 3.96,
   "f0_med": 119.3836676655173,
   "f0_range": 9.088136570682776,
   "db": -10.773277568817138,
@@ -2563,7 +3175,7 @@
   "end": "level",
   "id": "eabe2aea",
   "speaker": "narrator",
-  "no": "0021",
+  "no": "0022",
   "who": "Narrator",
   "text": "He bought this inn with unexplained gold, gave me a bed, and taught me to keep my head down.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -2575,47 +3187,47 @@
     "in"
    ]
   ],
-  "pitch_vs_own": 0.6,
-  "loud_vs_own": 0.8
+  "pitch_vs_own": 0.5,
+  "loud_vs_own": 0.6
  },
  {
   "secs": 9.1,
-  "heard": "You coming down Sprout? The draft blew out the lamp, the porridge is getting cold and Ironvault's bailiffs don't wait for the sun to clear the pass.",
+  "heard": "You're coming down, Sprout. The draft blew out the lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass.",
   "words": [
    {
-    "w": "You",
+    "w": "You're",
     "t0": 0.0,
-    "t1": 0.14,
-    "db": -17.731366305351234,
-    "f0": 271.2422278078154,
-    "len": 0.14,
-    "stress": true
-   },
-   {
-    "w": "coming",
-    "t0": 0.14,
-    "t1": 0.38,
-    "db": -10.493717558383993,
-    "f0": 269.88980732625726,
+    "t1": 0.24,
+    "db": -17.409927568435698,
+    "f0": 227.02568291535928,
     "len": 0.24,
     "stress": true
    },
    {
-    "w": "down",
-    "t0": 0.38,
-    "t1": 0.78,
-    "db": -10.196019124984762,
-    "f0": 237.47875644472458,
-    "len": 0.4,
+    "w": "coming",
+    "t0": 0.24,
+    "t1": 0.42,
+    "db": -10.407093665599863,
+    "f0": 275.90521377827895,
+    "len": 0.18,
     "stress": true
    },
    {
-    "w": "Sprout?",
-    "t0": 0.78,
+    "w": "down,",
+    "t0": 0.42,
+    "t1": 0.8,
+    "db": -10.17779335975648,
+    "f0": 227.33944225324908,
+    "len": 0.38,
+    "stress": true
+   },
+   {
+    "w": "Sprout.",
+    "t0": 0.92,
     "t1": 1.28,
-    "db": -10.492491366863261,
-    "f0": 202.3934742610682,
-    "len": 0.5,
+    "db": -10.45818730592731,
+    "f0": 214.42048954135535,
+    "len": 0.36,
     "stress": true
    },
    {
@@ -2639,19 +3251,19 @@
    {
     "w": "blew",
     "t0": 2.16,
-    "t1": 2.44,
-    "db": -9.448993301391582,
-    "f0": 210.93121814278382,
-    "len": 0.28,
+    "t1": 2.42,
+    "db": -9.536437678337144,
+    "f0": 210.69556197059637,
+    "len": 0.26,
     "stress": true
    },
    {
     "w": "out",
-    "t0": 2.44,
+    "t0": 2.42,
     "t1": 2.62,
-    "db": -9.508289952278131,
-    "f0": 208.83397844248643,
-    "len": 0.18,
+    "db": -9.51293504953383,
+    "f0": 209.04633606349392,
+    "len": 0.2,
     "stress": true
    },
    {
@@ -2674,11 +3286,11 @@
    },
    {
     "w": "the",
-    "t0": 3.46,
+    "t0": 3.44,
     "t1": 3.52,
-    "db": -36.44888634681693,
+    "db": -34.70045992851254,
     "f0": 99.95573900149556,
-    "len": 0.06,
+    "len": 0.08,
     "stress": false
    },
    {
@@ -2709,7 +3321,7 @@
     "stress": false
    },
    {
-    "w": "cold",
+    "w": "cold,",
     "t0": 4.22,
     "t1": 4.74,
     "db": -14.328659036159529,
@@ -2719,11 +3331,11 @@
    },
    {
     "w": "and",
-    "t0": 4.74,
+    "t0": 5.48,
     "t1": 5.62,
-    "db": -29.282266421318067,
+    "db": -26.13388107299804,
     "f0": 102.94423940649587,
-    "len": 0.88,
+    "len": 0.14,
     "stress": false
    },
    {
@@ -2819,24 +3431,28 @@
    {
     "w": "pass.",
     "t0": 8.48,
-    "t1": 8.8,
-    "db": -24.48623435020445,
+    "t1": 8.78,
+    "db": -24.471996235847456,
     "f0": 100.55990294507716,
-    "len": 0.32,
+    "len": 0.3,
     "stress": false
    }
   ],
   "pauses": [
    {
-    "after": "Sprout?",
+    "after": "Sprout.",
     "secs": 0.44
    },
    {
     "after": "lamp,",
-    "secs": 0.4
+    "secs": 0.38
+   },
+   {
+    "after": "cold,",
+    "secs": 0.74
    }
   ],
-  "rate": 3.39,
+  "rate": 3.8,
   "f0_med": 139.03152394850088,
   "f0_range": 15.568589147157956,
   "db": -11.426346697807338,
@@ -2844,7 +3460,7 @@
   "end": "rises",
   "id": "5b7988cf",
   "speaker": "bram",
-  "no": "0022",
+  "no": "0023",
   "who": "Bram",
   "text": "You coming down, Sprout? The draught blew out the lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -2852,16 +3468,168 @@
   "diff": [
    [
     "replace",
+    "you",
+    "you're"
+   ],
+   [
+    "replace",
     "draught",
     "draft"
    ]
   ],
-  "pitch_vs_own": 3.7,
-  "loud_vs_own": 1.2
+  "pitch_vs_own": 3.9,
+  "loud_vs_own": 0.6
+ },
+ {
+  "secs": 2.9,
+  "heard": "Shutters latched. First time this winter.",
+  "words": [
+   {
+    "w": "Shutters",
+    "t0": 0.0,
+    "t1": 0.52,
+    "db": -10.74907064437866,
+    "f0": 121.30496965407072,
+    "len": 0.52,
+    "stress": true
+   },
+   {
+    "w": "latched.",
+    "t0": 0.52,
+    "t1": 1.24,
+    "db": -12.187069463729857,
+    "f0": 108.0762992169721,
+    "len": 0.72,
+    "stress": false
+   },
+   {
+    "w": "First",
+    "t0": 1.66,
+    "t1": 1.8,
+    "db": -17.85356340408325,
+    "f0": 115.22751754371035,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "time",
+    "t0": 1.8,
+    "t1": 2.1,
+    "db": -13.300107669830316,
+    "f0": 116.46351817045614,
+    "len": 0.3,
+    "stress": false
+   },
+   {
+    "w": "this",
+    "t0": 2.1,
+    "t1": 2.3,
+    "db": -13.036897802352906,
+    "f0": 115.96269924632924,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "winter.",
+    "t0": 2.3,
+    "t1": 2.6,
+    "db": -17.052926540374756,
+    "f0": 124.89079649985878,
+    "len": 0.3,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "latched.",
+    "secs": 0.42
+   }
+  ],
+  "rate": 2.75,
+  "f0_med": 114.68042306281602,
+  "f0_range": 8.859745561519892,
+  "db": -12.934628105163574,
+  "voiced": 0.44,
+  "end": "rises",
+  "id": "bf6eeebb",
+  "speaker": "bram",
+  "no": "0024",
+  "who": "Bram",
+  "text": "Shutter's latched. First time this winter.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/bf6eeebb.ogg",
+  "diff": [
+   [
+    "replace",
+    "shutter's",
+    "shutters"
+   ]
+  ],
+  "pitch_vs_own": 0.5,
+  "loud_vs_own": -0.9
+ },
+ {
+  "secs": 1.93,
+  "heard": "You sickening for something?",
+  "words": [
+   {
+    "w": "You",
+    "t0": 0.0,
+    "t1": 0.38,
+    "db": -14.800300121307375,
+    "f0": 240.25401260611218,
+    "len": 0.38,
+    "stress": true
+   },
+   {
+    "w": "sickening",
+    "t0": 0.38,
+    "t1": 1.08,
+    "db": -13.12707118988038,
+    "f0": 108.764900411356,
+    "len": 0.7,
+    "stress": true
+   },
+   {
+    "w": "for",
+    "t0": 1.08,
+    "t1": 1.28,
+    "db": -14.831919479370102,
+    "f0": 89.42478680980402,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "something?",
+    "t0": 1.28,
+    "t1": 1.56,
+    "db": -13.688363265991205,
+    "f0": 89.67966246827137,
+    "len": 0.28,
+    "stress": false
+   }
+  ],
+  "pauses": [],
+  "rate": 2.56,
+  "f0_med": 149.46399432079173,
+  "f0_range": 18.428318065322514,
+  "db": -13.597631359100344,
+  "voiced": 0.57,
+  "end": "level",
+  "id": "15987288",
+  "speaker": "bram",
+  "no": "0025",
+  "who": "Bram",
+  "text": "You sickening for something?",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/15987288.ogg",
+  "diff": [],
+  "pitch_vs_own": 5.1,
+  "loud_vs_own": -1.6
  },
  {
   "secs": 10.59,
-  "heard": "You left the shutter unlatched against Sprout. Cold air costs firewood. Wood costs coin. And coin is the one thing nobody in Ashford has enough of today.",
+  "heard": "You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today.",
   "words": [
    {
     "w": "You",
@@ -2909,30 +3677,30 @@
     "stress": true
    },
    {
-    "w": "against",
+    "w": "again,",
     "t0": 1.56,
-    "t1": 2.02,
-    "db": -14.627711772918676,
+    "t1": 1.98,
+    "db": -14.452621364593488,
     "f0": 131.02629478072004,
-    "len": 0.46,
+    "len": 0.42,
     "stress": false
    },
    {
     "w": "Sprout.",
-    "t0": 2.02,
+    "t0": 2.32,
     "t1": 2.54,
-    "db": -14.42812376022342,
-    "f0": 176.55780887066607,
-    "len": 0.52,
+    "db": -13.694575595855694,
+    "f0": 196.40883287575087,
+    "len": 0.22,
     "stress": true
    },
    {
     "w": "Cold",
-    "t0": 3.18,
+    "t0": 3.16,
     "t1": 3.3,
-    "db": -9.369702482223518,
+    "db": -9.42642445564271,
     "f0": 268.91442244384984,
-    "len": 0.12,
+    "len": 0.14,
     "stress": true
    },
    {
@@ -2954,7 +3722,7 @@
     "stress": true
    },
    {
-    "w": "firewood.",
+    "w": "firewood,",
     "t0": 3.94,
     "t1": 4.7,
     "db": -11.227946043014526,
@@ -2963,48 +3731,48 @@
     "stress": true
    },
    {
-    "w": "Wood",
-    "t0": 5.02,
+    "w": "wood",
+    "t0": 4.9,
     "t1": 5.18,
-    "db": -9.661338090896592,
-    "f0": 232.30180500762057,
-    "len": 0.16,
+    "db": -9.980925273895263,
+    "f0": 196.90061135517365,
+    "len": 0.28,
     "stress": true
    },
    {
     "w": "costs",
     "t0": 5.18,
-    "t1": 5.6,
-    "db": -14.200300979614212,
+    "t1": 5.64,
+    "db": -14.346202850341836,
     "f0": 200.4470592002381,
-    "len": 0.42,
+    "len": 0.46,
     "stress": true
    },
    {
-    "w": "coin.",
-    "t0": 5.6,
-    "t1": 6.12,
-    "db": -13.88799624443057,
-    "f0": 146.98477895232202,
-    "len": 0.52,
-    "stress": false
+    "w": "coin,",
+    "t0": 5.64,
+    "t1": 6.14,
+    "db": -13.874464893341091,
+    "f0": 151.26418189475837,
+    "len": 0.5,
+    "stress": true
    },
    {
-    "w": "And",
-    "t0": 6.88,
-    "t1": 7.06,
-    "db": -15.47985658645631,
-    "f0": 87.0605686232104,
-    "len": 0.18,
+    "w": "and",
+    "t0": 6.78,
+    "t1": 7.02,
+    "db": -15.702631568908714,
+    "f0": 86.41363354005934,
+    "len": 0.24,
     "stress": false
    },
    {
     "w": "coin",
-    "t0": 7.06,
+    "t0": 7.02,
     "t1": 7.48,
-    "db": -10.873572731018067,
-    "f0": 117.4399329445642,
-    "len": 0.42,
+    "db": -10.971909523010254,
+    "f0": 102.42328887822224,
+    "len": 0.46,
     "stress": false
    },
    {
@@ -3100,28 +3868,28 @@
    {
     "w": "today.",
     "t0": 10.0,
-    "t1": 10.32,
-    "db": -26.035884094238238,
+    "t1": 10.3,
+    "db": -26.015010070800738,
     "f0": 70.79472426332461,
-    "len": 0.32,
+    "len": 0.3,
     "stress": false
    }
   ],
   "pauses": [
    {
+    "after": "again,",
+    "secs": 0.34
+   },
+   {
     "after": "Sprout.",
+    "secs": 0.62
+   },
+   {
+    "after": "coin,",
     "secs": 0.64
-   },
-   {
-    "after": "firewood.",
-    "secs": 0.32
-   },
-   {
-    "after": "coin.",
-    "secs": 0.76
    }
   ],
-  "rate": 3.14,
+  "rate": 3.18,
   "f0_med": 133.44900630686783,
   "f0_range": 17.79490578035392,
   "db": -11.673779582977286,
@@ -3129,20 +3897,2264 @@
   "end": "level",
   "id": "e30ac8a9",
   "speaker": "bram",
-  "no": "0023",
+  "no": "0026",
   "who": "Bram",
   "text": "You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/bram/e30ac8a9.ogg",
+  "diff": [],
+  "pitch_vs_own": 3.1,
+  "loud_vs_own": 0.3
+ },
+ {
+  "secs": 4.7,
+  "heard": "Eat something first. I'm not having you walking down to the green on an empty stomach.",
+  "words": [
+   {
+    "w": "Eat",
+    "t0": 0.0,
+    "t1": 0.24,
+    "db": -7.8029398202896125,
+    "f0": 161.39473873220902,
+    "len": 0.24,
+    "stress": true
+   },
+   {
+    "w": "something",
+    "t0": 0.24,
+    "t1": 0.56,
+    "db": -13.764802885055545,
+    "f0": 81.87722048645774,
+    "len": 0.32,
+    "stress": false
+   },
+   {
+    "w": "first.",
+    "t0": 0.56,
+    "t1": 1.12,
+    "db": -20.575568199157715,
+    "f0": 76.60648811246875,
+    "len": 0.56,
+    "stress": false
+   },
+   {
+    "w": "I'm",
+    "t0": 1.72,
+    "t1": 1.86,
+    "db": -11.825191688537608,
+    "f0": 118.07761286888923,
+    "len": 0.14,
+    "stress": true
+   },
+   {
+    "w": "not",
+    "t0": 1.86,
+    "t1": 2.0,
+    "db": -9.882682943344115,
+    "f0": 154.49160957393133,
+    "len": 0.14,
+    "stress": true
+   },
+   {
+    "w": "having",
+    "t0": 2.0,
+    "t1": 2.22,
+    "db": -10.799979686737068,
+    "f0": 132.11788235861582,
+    "len": 0.22,
+    "stress": true
+   },
+   {
+    "w": "you",
+    "t0": 2.22,
+    "t1": 2.4,
+    "db": -9.01577968597412,
+    "f0": 118.59315213072796,
+    "len": 0.18,
+    "stress": true
+   },
+   {
+    "w": "walking",
+    "t0": 2.4,
+    "t1": 2.64,
+    "db": -8.903506755828857,
+    "f0": 109.46439432988336,
+    "len": 0.24,
+    "stress": true
+   },
+   {
+    "w": "down",
+    "t0": 2.64,
+    "t1": 2.94,
+    "db": -13.044072532653809,
+    "f0": 106.52959722932776,
+    "len": 0.3,
+    "stress": false
+   },
+   {
+    "w": "to",
+    "t0": 2.94,
+    "t1": 3.08,
+    "db": -14.879502964019768,
+    "f0": 92.78970050908376,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 3.08,
+    "t1": 3.2,
+    "db": -16.54562654495239,
+    "f0": 93.53800148580336,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "green",
+    "t0": 3.2,
+    "t1": 3.48,
+    "db": -11.038022422790526,
+    "f0": 102.33361921235021,
+    "len": 0.28,
+    "stress": true
+   },
+   {
+    "w": "on",
+    "t0": 3.48,
+    "t1": 3.68,
+    "db": -18.429998874664307,
+    "f0": 82.37416653321208,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "an",
+    "t0": 3.68,
+    "t1": 3.82,
+    "db": -16.843199825286867,
+    "f0": 87.17651192424285,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "empty",
+    "t0": 3.82,
+    "t1": 4.06,
+    "db": -16.555673408508305,
+    "f0": 88.06524357042346,
+    "len": 0.24,
+    "stress": false
+   },
+   {
+    "w": "stomach.",
+    "t0": 4.06,
+    "t1": 4.38,
+    "db": -18.931104183197064,
+    "f0": 82.51693310633632,
+    "len": 0.32,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "first.",
+    "secs": 0.6
+   }
+  ],
+  "rate": 4.23,
+  "f0_med": 97.4727547157073,
+  "f0_range": 10.54048882679966,
+  "db": -10.699930906295782,
+  "voiced": 0.74,
+  "end": "falls",
+  "id": "08f62a89",
+  "speaker": "bram",
+  "no": "0027",
+  "who": "Bram",
+  "text": "Eat something first. I'm not having you walking down to the green on an empty stomach.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/08f62a89.ogg",
+  "diff": [],
+  "pitch_vs_own": -2.3,
+  "loud_vs_own": 1.3
+ },
+ {
+  "secs": 1.29,
+  "heard": "Was it?",
+  "words": [
+   {
+    "w": "Was",
+    "t0": 0.0,
+    "t1": 0.56,
+    "db": -10.706254148483277,
+    "f0": 114.32459995939762,
+    "len": 0.56,
+    "stress": true
+   },
+   {
+    "w": "it?",
+    "t0": 0.56,
+    "t1": 0.88,
+    "db": -16.907269382476816,
+    "f0": 67.39928650005169,
+    "len": 0.32,
+    "stress": false
+   }
+  ],
+  "pauses": [],
+  "rate": 2.27,
+  "f0_med": 104.38776382004869,
+  "f0_range": 17.087361436378448,
+  "db": -12.017420768737791,
+  "voiced": 0.55,
+  "end": "falls",
+  "id": "c902e1ba",
+  "speaker": "bram",
+  "no": "0028",
+  "who": "Bram",
+  "text": "Was it.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/c902e1ba.ogg",
+  "diff": [],
+  "pitch_vs_own": -1.1,
+  "loud_vs_own": -0.0
+ },
+ {
+  "secs": 5.92,
+  "heard": "Keep your collar up, and when the lanterns are hung, there's a barrel in the cellar once moving.",
+  "words": [
+   {
+    "w": "Keep",
+    "t0": 0.0,
+    "t1": 0.58,
+    "db": -11.31775879859924,
+    "f0": 133.63491398325095,
+    "len": 0.58,
+    "stress": true
+   },
+   {
+    "w": "your",
+    "t0": 0.58,
+    "t1": 0.8,
+    "db": -10.724206209182748,
+    "f0": 113.31965438570765,
+    "len": 0.22,
+    "stress": true
+   },
+   {
+    "w": "collar",
+    "t0": 0.8,
+    "t1": 1.1,
+    "db": -11.877856063842781,
+    "f0": 109.07467962348404,
+    "len": 0.3,
+    "stress": false
+   },
+   {
+    "w": "up,",
+    "t0": 1.1,
+    "t1": 1.48,
+    "db": -16.430599403381343,
+    "f0": 80.26493796817876,
+    "len": 0.38,
+    "stress": false
+   },
+   {
+    "w": "and",
+    "t0": 1.88,
+    "t1": 2.16,
+    "db": -20.73017148971558,
+    "f0": 96.04897761980266,
+    "len": 0.28,
+    "stress": false
+   },
+   {
+    "w": "when",
+    "t0": 2.16,
+    "t1": 2.28,
+    "db": -12.187075853347775,
+    "f0": 124.24895826889542,
+    "len": 0.12,
+    "stress": true
+   },
+   {
+    "w": "the",
+    "t0": 2.28,
+    "t1": 2.46,
+    "db": -10.399674701690675,
+    "f0": 132.1601064185341,
+    "len": 0.18,
+    "stress": true
+   },
+   {
+    "w": "lanterns",
+    "t0": 2.46,
+    "t1": 2.94,
+    "db": -9.986264181137082,
+    "f0": 126.7290503145044,
+    "len": 0.48,
+    "stress": true
+   },
+   {
+    "w": "are",
+    "t0": 2.94,
+    "t1": 3.02,
+    "db": -12.452136135101318,
+    "f0": 102.58247705465573,
+    "len": 0.08,
+    "stress": false
+   },
+   {
+    "w": "hung,",
+    "t0": 3.02,
+    "t1": 3.28,
+    "db": -11.351718187332152,
+    "f0": 111.59495397645425,
+    "len": 0.26,
+    "stress": false
+   },
+   {
+    "w": "there's",
+    "t0": 3.76,
+    "t1": 3.86,
+    "db": -16.30259327888483,
+    "f0": 101.08197372473805,
+    "len": 0.1,
+    "stress": false
+   },
+   {
+    "w": "a",
+    "t0": 3.86,
+    "t1": 3.98,
+    "db": -12.83999171257017,
+    "f0": 96.57457932333337,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "barrel",
+    "t0": 3.98,
+    "t1": 4.34,
+    "db": -9.82864451408387,
+    "f0": 119.88352420529444,
+    "len": 0.36,
+    "stress": true
+   },
+   {
+    "w": "in",
+    "t0": 4.34,
+    "t1": 4.58,
+    "db": -12.461763381958018,
+    "f0": 98.28757985794707,
+    "len": 0.24,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 4.58,
+    "t1": 4.7,
+    "db": -19.78991537094115,
+    "f0": 93.9059276910502,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "cellar",
+    "t0": 4.7,
+    "t1": 5.0,
+    "db": -11.913419055938752,
+    "f0": 110.97209646981774,
+    "len": 0.3,
+    "stress": false
+   },
+   {
+    "w": "once",
+    "t0": 5.0,
+    "t1": 5.3,
+    "db": -17.61194095611572,
+    "f0": 82.75684096981416,
+    "len": 0.3,
+    "stress": false
+   },
+   {
+    "w": "moving.",
+    "t0": 5.3,
+    "t1": 5.64,
+    "db": -18.540878868103018,
+    "f0": 90.75897488663796,
+    "len": 0.34,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "up,",
+    "secs": 0.4
+   },
+   {
+    "after": "hung,",
+    "secs": 0.48
+   }
+  ],
+  "rate": 3.78,
+  "f0_med": 102.46632708838906,
+  "f0_range": 9.087782244504663,
+  "db": -11.59575138092041,
+  "voiced": 0.71,
+  "end": "rises",
+  "id": "9ca6ba2b",
+  "speaker": "bram",
+  "no": "0029",
+  "who": "Bram",
+  "text": "Keep your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/9ca6ba2b.ogg",
   "diff": [
    [
     "replace",
-    "again",
-    "against"
+    "wants",
+    "once"
    ]
   ],
-  "pitch_vs_own": 3.0,
+  "pitch_vs_own": -1.4,
+  "loud_vs_own": 0.4
+ },
+ {
+  "secs": 5.12,
+  "heard": "Do your collar up, and when the lanterns are hung, there's a barrel in the cellar once moving.",
+  "words": [
+   {
+    "w": "Do",
+    "t0": 0.0,
+    "t1": 0.44,
+    "db": -9.449554063677798,
+    "f0": 157.17697365635127,
+    "len": 0.44,
+    "stress": true
+   },
+   {
+    "w": "your",
+    "t0": 0.44,
+    "t1": 0.62,
+    "db": -9.301012969613078,
+    "f0": 191.2748534565169,
+    "len": 0.18,
+    "stress": true
+   },
+   {
+    "w": "collar",
+    "t0": 0.62,
+    "t1": 0.88,
+    "db": -12.096317802369601,
+    "f0": 140.27757766020014,
+    "len": 0.26,
+    "stress": true
+   },
+   {
+    "w": "up,",
+    "t0": 0.88,
+    "t1": 1.2,
+    "db": -13.986037999987609,
+    "f0": 95.99200642594606,
+    "len": 0.32,
+    "stress": false
+   },
+   {
+    "w": "and",
+    "t0": 1.56,
+    "t1": 1.74,
+    "db": -19.95376316070556,
+    "f0": 102.46385741235974,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "when",
+    "t0": 1.74,
+    "t1": 1.86,
+    "db": -12.77014096468687,
+    "f0": 130.90321678137462,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 1.86,
+    "t1": 2.04,
+    "db": -11.78990558177232,
+    "f0": 142.94030242485593,
+    "len": 0.18,
+    "stress": true
+   },
+   {
+    "w": "lanterns",
+    "t0": 2.04,
+    "t1": 2.44,
+    "db": -11.752456140518195,
+    "f0": 182.6957833881478,
+    "len": 0.4,
+    "stress": true
+   },
+   {
+    "w": "are",
+    "t0": 2.44,
+    "t1": 2.52,
+    "db": -11.360721664428713,
+    "f0": 140.52692959002698,
+    "len": 0.08,
+    "stress": true
+   },
+   {
+    "w": "hung,",
+    "t0": 2.52,
+    "t1": 2.8,
+    "db": -12.12398400932549,
+    "f0": 131.67908342516998,
+    "len": 0.28,
+    "stress": false
+   },
+   {
+    "w": "there's",
+    "t0": 3.18,
+    "t1": 3.28,
+    "db": -14.924070866405927,
+    "f0": 113.45042417313942,
+    "len": 0.1,
+    "stress": false
+   },
+   {
+    "w": "a",
+    "t0": 3.28,
+    "t1": 3.42,
+    "db": -13.86597461253406,
+    "f0": 105.63783137267812,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "barrel",
+    "t0": 3.42,
+    "t1": 3.7,
+    "db": -11.645619006454949,
+    "f0": 145.3421913146951,
+    "len": 0.28,
+    "stress": true
+   },
+   {
+    "w": "in",
+    "t0": 3.7,
+    "t1": 3.9,
+    "db": -14.641385326683524,
+    "f0": 108.14234986284367,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 3.9,
+    "t1": 4.02,
+    "db": -18.403666368126874,
+    "f0": 106.31242336736804,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "cellar",
+    "t0": 4.02,
+    "t1": 4.26,
+    "db": -12.720263802111168,
+    "f0": 117.75737557860786,
+    "len": 0.24,
+    "stress": false
+   },
+   {
+    "w": "once",
+    "t0": 4.26,
+    "t1": 4.54,
+    "db": -18.762724407315265,
+    "f0": 90.55862819438491,
+    "len": 0.28,
+    "stress": false
+   },
+   {
+    "w": "moving.",
+    "t0": 4.54,
+    "t1": 4.84,
+    "db": -18.335832228064564,
+    "f0": 94.6506577973468,
+    "len": 0.3,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "up,",
+    "secs": 0.36
+   },
+   {
+    "after": "hung,",
+    "secs": 0.38
+   }
+  ],
+  "rate": 4.39,
+  "f0_med": 123.56720774457833,
+  "f0_range": 12.555443146434182,
+  "db": -12.002512869238867,
+  "voiced": 0.73,
+  "end": "level",
+  "id": "8af795cc",
+  "speaker": "bram",
+  "no": "0030",
+  "who": "Bram",
+  "text": "Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/8af795cc.ogg",
+  "diff": [
+   [
+    "replace",
+    "wants",
+    "once"
+   ]
+  ],
+  "pitch_vs_own": 1.8,
+  "loud_vs_own": 0.0
+ },
+ {
+  "secs": 8.08,
+  "heard": "They're always early when a note falls due. Calder Stern doesn't let his clerks sleep when there's interest compounding in the valley.",
+  "words": [
+   {
+    "w": "They're",
+    "t0": 0.0,
+    "t1": 0.62,
+    "db": -14.492665863037082,
+    "f0": 96.36008395685313,
+    "len": 0.62,
+    "stress": false
+   },
+   {
+    "w": "always",
+    "t0": 0.62,
+    "t1": 0.9,
+    "db": -8.142358779907223,
+    "f0": 125.37554293132652,
+    "len": 0.28,
+    "stress": true
+   },
+   {
+    "w": "early",
+    "t0": 0.9,
+    "t1": 1.28,
+    "db": -9.82675552368164,
+    "f0": 113.37272359498792,
+    "len": 0.38,
+    "stress": true
+   },
+   {
+    "w": "when",
+    "t0": 1.28,
+    "t1": 1.52,
+    "db": -11.524728202819825,
+    "f0": 96.46956033556557,
+    "len": 0.24,
+    "stress": false
+   },
+   {
+    "w": "a",
+    "t0": 1.52,
+    "t1": 1.66,
+    "db": -14.221600532531726,
+    "f0": 95.88404910305233,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "note",
+    "t0": 1.66,
+    "t1": 1.88,
+    "db": -12.564601230621337,
+    "f0": 101.64909721876307,
+    "len": 0.22,
+    "stress": false
+   },
+   {
+    "w": "falls",
+    "t0": 1.88,
+    "t1": 2.2,
+    "db": -18.55272216796874,
+    "f0": 85.4289216553215,
+    "len": 0.32,
+    "stress": false
+   },
+   {
+    "w": "due.",
+    "t0": 2.2,
+    "t1": 2.62,
+    "db": -17.01130065917968,
+    "f0": 86.1977328488587,
+    "len": 0.42,
+    "stress": false
+   },
+   {
+    "w": "Calder",
+    "t0": 3.72,
+    "t1": 3.76,
+    "db": -13.137516021728544,
+    "f0": 148.71818243324782,
+    "len": 0.04,
+    "stress": true
+   },
+   {
+    "w": "Stern",
+    "t0": 3.76,
+    "t1": 4.26,
+    "db": -10.567437648773184,
+    "f0": 137.33531877341068,
+    "len": 0.5,
+    "stress": true
+   },
+   {
+    "w": "doesn't",
+    "t0": 4.26,
+    "t1": 4.66,
+    "db": -13.518930435180664,
+    "f0": 112.96909085359056,
+    "len": 0.4,
+    "stress": true
+   },
+   {
+    "w": "let",
+    "t0": 4.66,
+    "t1": 4.8,
+    "db": -13.722329139709457,
+    "f0": 114.6423669683474,
+    "len": 0.14,
+    "stress": true
+   },
+   {
+    "w": "his",
+    "t0": 4.8,
+    "t1": 4.98,
+    "db": -15.125352478027391,
+    "f0": 103.8084408744264,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "clerks",
+    "t0": 4.98,
+    "t1": 5.3,
+    "db": -12.740130424499528,
+    "f0": 110.40467725640028,
+    "len": 0.32,
+    "stress": true
+   },
+   {
+    "w": "sleep",
+    "t0": 5.3,
+    "t1": 5.72,
+    "db": -11.58757352828981,
+    "f0": 121.04240370456492,
+    "len": 0.42,
+    "stress": true
+   },
+   {
+    "w": "when",
+    "t0": 5.72,
+    "t1": 6.02,
+    "db": -20.894334983825683,
+    "f0": 87.90085218083502,
+    "len": 0.3,
+    "stress": false
+   },
+   {
+    "w": "there's",
+    "t0": 6.02,
+    "t1": 6.26,
+    "db": -17.98098983764653,
+    "f0": 87.16704837414761,
+    "len": 0.24,
+    "stress": false
+   },
+   {
+    "w": "interest",
+    "t0": 6.26,
+    "t1": 6.64,
+    "db": -13.745870876312228,
+    "f0": 102.20665634533523,
+    "len": 0.38,
+    "stress": false
+   },
+   {
+    "w": "compounding",
+    "t0": 6.64,
+    "t1": 7.28,
+    "db": -16.944577789306614,
+    "f0": 89.09303788773647,
+    "len": 0.64,
+    "stress": false
+   },
+   {
+    "w": "in",
+    "t0": 7.28,
+    "t1": 7.46,
+    "db": -22.277527236938475,
+    "f0": 80.38479352984362,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 7.46,
+    "t1": 7.58,
+    "db": -21.542714691162164,
+    "f0": 80.73807841368547,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "valley.",
+    "t0": 7.58,
+    "t1": 7.82,
+    "db": -17.765083312988267,
+    "f0": 85.57670397320871,
+    "len": 0.24,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "due.",
+    "secs": 1.1
+   }
+  ],
+  "rate": 3.27,
+  "f0_med": 98.20368842142659,
+  "f0_range": 8.290630902722976,
+  "db": -11.363320159912107,
+  "voiced": 0.72,
+  "end": "rises",
+  "id": "56e857d3",
+  "speaker": "bram",
+  "no": "0031",
+  "who": "Bram",
+  "text": "They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/56e857d3.ogg",
+  "diff": [
+   [
+    "replace",
+    "caldus sterne",
+    "calder stern"
+   ]
+  ],
+  "pitch_vs_own": -2.2,
+  "loud_vs_own": 0.6
+ },
+ {
+  "secs": 3.24,
+  "heard": "They hold paper on every roof in Ashford, but this one.",
+  "words": [
+   {
+    "w": "They",
+    "t0": 0.0,
+    "t1": 0.18,
+    "db": -13.480585098266602,
+    "f0": 106.83079180141817,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "hold",
+    "t0": 0.18,
+    "t1": 0.42,
+    "db": -9.369275283813476,
+    "f0": 132.3079183614268,
+    "len": 0.24,
+    "stress": true
+   },
+   {
+    "w": "paper",
+    "t0": 0.42,
+    "t1": 0.84,
+    "db": -10.044256830215451,
+    "f0": 130.3257629722685,
+    "len": 0.42,
+    "stress": true
+   },
+   {
+    "w": "on",
+    "t0": 0.84,
+    "t1": 1.06,
+    "db": -13.020177364349365,
+    "f0": 105.12846785965358,
+    "len": 0.22,
+    "stress": false
+   },
+   {
+    "w": "every",
+    "t0": 1.06,
+    "t1": 1.48,
+    "db": -11.682514572143553,
+    "f0": 131.76190726910963,
+    "len": 0.42,
+    "stress": true
+   },
+   {
+    "w": "roof",
+    "t0": 1.48,
+    "t1": 1.74,
+    "db": -9.903037548065186,
+    "f0": 123.50335527572504,
+    "len": 0.26,
+    "stress": true
+   },
+   {
+    "w": "in",
+    "t0": 1.74,
+    "t1": 1.94,
+    "db": -16.88749933242798,
+    "f0": 111.04061072865733,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "Ashford,",
+    "t0": 1.94,
+    "t1": 2.4,
+    "db": -15.834856510162359,
+    "f0": 92.11088027192059,
+    "len": 0.46,
+    "stress": false
+   },
+   {
+    "w": "but",
+    "t0": 2.52,
+    "t1": 2.6,
+    "db": -25.072421169281025,
+    "f0": 81.10358652348808,
+    "len": 0.08,
+    "stress": false
+   },
+   {
+    "w": "this",
+    "t0": 2.6,
+    "t1": 2.8,
+    "db": -20.346068286895736,
+    "f0": 94.70641866443025,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "one.",
+    "t0": 2.8,
+    "t1": 3.04,
+    "db": -25.964544010162356,
+    "f0": 69.02596244886323,
+    "len": 0.24,
+    "stress": false
+   }
+  ],
+  "pauses": [],
+  "rate": 3.77,
+  "f0_med": 111.29183812778439,
+  "f0_range": 11.388783691128753,
+  "db": -11.00348739624023,
+  "voiced": 0.72,
+  "end": "falls",
+  "id": "2b6367fa",
+  "speaker": "bram",
+  "no": "0032",
+  "who": "Bram",
+  "text": "They hold paper on every roof in Ashford but this one.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/2b6367fa.ogg",
+  "diff": [],
+  "pitch_vs_own": 0.0,
   "loud_vs_own": 1.0
+ },
+ {
+  "secs": 5.55,
+  "heard": "Ah, Tam's down there right now, counting flower sacks he hasn't even ground yet.",
+  "words": [
+   {
+    "w": "Ah,",
+    "t0": 0.0,
+    "t1": 0.34,
+    "db": -15.325987243652346,
+    "f0": null,
+    "len": 0.34,
+    "stress": false
+   },
+   {
+    "w": "Tam's",
+    "t0": 1.2,
+    "t1": 1.46,
+    "db": -13.923569440841675,
+    "f0": 134.40908676793865,
+    "len": 0.26,
+    "stress": false
+   },
+   {
+    "w": "down",
+    "t0": 1.46,
+    "t1": 1.68,
+    "db": -11.387329578399658,
+    "f0": 125.35945802906869,
+    "len": 0.22,
+    "stress": false
+   },
+   {
+    "w": "there",
+    "t0": 1.68,
+    "t1": 2.0,
+    "db": -11.656852865219117,
+    "f0": 116.1836265386394,
+    "len": 0.32,
+    "stress": false
+   },
+   {
+    "w": "right",
+    "t0": 2.0,
+    "t1": 2.22,
+    "db": -12.500150966644291,
+    "f0": 132.16063565856973,
+    "len": 0.22,
+    "stress": false
+   },
+   {
+    "w": "now,",
+    "t0": 2.22,
+    "t1": 2.68,
+    "db": -12.598252296447754,
+    "f0": 106.11464237762677,
+    "len": 0.46,
+    "stress": false
+   },
+   {
+    "w": "counting",
+    "t0": 2.84,
+    "t1": 3.04,
+    "db": -17.446412372589112,
+    "f0": 110.73316279101192,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "flower",
+    "t0": 3.04,
+    "t1": 3.54,
+    "db": -11.597023296356202,
+    "f0": 127.94788854168328,
+    "len": 0.5,
+    "stress": false
+   },
+   {
+    "w": "sacks",
+    "t0": 3.54,
+    "t1": 3.92,
+    "db": -12.115717363357543,
+    "f0": 103.13498569681431,
+    "len": 0.38,
+    "stress": false
+   },
+   {
+    "w": "he",
+    "t0": 3.92,
+    "t1": 4.16,
+    "db": -17.411924743652293,
+    "f0": 120.0803272981934,
+    "len": 0.24,
+    "stress": false
+   },
+   {
+    "w": "hasn't",
+    "t0": 4.16,
+    "t1": 4.38,
+    "db": -12.592794132232632,
+    "f0": 127.52840209577823,
+    "len": 0.22,
+    "stress": false
+   },
+   {
+    "w": "even",
+    "t0": 4.38,
+    "t1": 4.56,
+    "db": -12.117198038101197,
+    "f0": 135.4434624985377,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "ground",
+    "t0": 4.56,
+    "t1": 5.0,
+    "db": -11.75041189193725,
+    "f0": 129.83937153911887,
+    "len": 0.44,
+    "stress": false
+   },
+   {
+    "w": "yet.",
+    "t0": 5.0,
+    "t1": 5.36,
+    "db": -14.656038045883196,
+    "f0": 91.81646665401506,
+    "len": 0.36,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "Ah,",
+    "secs": 0.86
+   }
+  ],
+  "rate": 3.23,
+  "f0_med": 120.14340355064074,
+  "f0_range": 9.050221573741991,
+  "db": -12.145853996276912,
+  "voiced": 0.64,
+  "end": "falls",
+  "id": "168b75fa",
+  "speaker": "bram",
+  "no": "0033",
+  "who": "Bram",
+  "text": "Tam's down there right now counting flour sacks he hasn't even ground yet.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/168b75fa.ogg",
+  "diff": [
+   [
+    "insert",
+    "",
+    "ah"
+   ],
+   [
+    "replace",
+    "flour",
+    "flower"
+   ]
+  ],
+  "pitch_vs_own": 1.3,
+  "loud_vs_own": -0.1
+ },
+ {
+  "secs": 5.5,
+  "heard": "Poor bastard can't read the letter in his own pocket and he's too proud to ask Nell.",
+  "words": [
+   {
+    "w": "Poor",
+    "t0": 0.0,
+    "t1": 0.32,
+    "db": -15.50629744529724,
+    "f0": 86.14818412614895,
+    "len": 0.32,
+    "stress": false
+   },
+   {
+    "w": "bastard",
+    "t0": 0.32,
+    "t1": 0.92,
+    "db": -12.831870317459105,
+    "f0": 81.49615232085775,
+    "len": 0.6,
+    "stress": false
+   },
+   {
+    "w": "can't",
+    "t0": 0.92,
+    "t1": 1.36,
+    "db": -12.369533061981203,
+    "f0": 88.75129946711118,
+    "len": 0.44,
+    "stress": false
+   },
+   {
+    "w": "read",
+    "t0": 1.36,
+    "t1": 1.5,
+    "db": -11.175388002395628,
+    "f0": 95.90946801633072,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 1.5,
+    "t1": 1.68,
+    "db": -15.0166738986969,
+    "f0": 87.40114596483224,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "letter",
+    "t0": 1.68,
+    "t1": 1.94,
+    "db": -11.94675064086914,
+    "f0": 91.48980287922747,
+    "len": 0.26,
+    "stress": false
+   },
+   {
+    "w": "in",
+    "t0": 1.94,
+    "t1": 2.1,
+    "db": -15.52033281326294,
+    "f0": 89.42077820145438,
+    "len": 0.16,
+    "stress": false
+   },
+   {
+    "w": "his",
+    "t0": 2.1,
+    "t1": 2.24,
+    "db": -16.07024388313293,
+    "f0": 88.83879387447004,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "own",
+    "t0": 2.24,
+    "t1": 2.42,
+    "db": -13.533561325073237,
+    "f0": 94.5289217635481,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "pocket",
+    "t0": 2.42,
+    "t1": 2.92,
+    "db": -16.316162967681876,
+    "f0": 86.73875193557811,
+    "len": 0.5,
+    "stress": false
+   },
+   {
+    "w": "and",
+    "t0": 2.92,
+    "t1": 3.58,
+    "db": -25.468317508697503,
+    "f0": 100.59337515519506,
+    "len": 0.66,
+    "stress": false
+   },
+   {
+    "w": "he's",
+    "t0": 3.58,
+    "t1": 3.78,
+    "db": -11.313344717025757,
+    "f0": 103.0072318344584,
+    "len": 0.2,
+    "stress": true
+   },
+   {
+    "w": "too",
+    "t0": 3.78,
+    "t1": 3.92,
+    "db": -7.780722546577453,
+    "f0": 134.59754758547467,
+    "len": 0.14,
+    "stress": true
+   },
+   {
+    "w": "proud",
+    "t0": 3.92,
+    "t1": 4.4,
+    "db": -10.809931802749606,
+    "f0": 125.78943982569042,
+    "len": 0.48,
+    "stress": true
+   },
+   {
+    "w": "to",
+    "t0": 4.4,
+    "t1": 4.62,
+    "db": -12.6649022102356,
+    "f0": 94.85364025982516,
+    "len": 0.22,
+    "stress": false
+   },
+   {
+    "w": "ask",
+    "t0": 4.62,
+    "t1": 4.88,
+    "db": -11.857980251312256,
+    "f0": 97.2686725615131,
+    "len": 0.26,
+    "stress": false
+   },
+   {
+    "w": "Nell.",
+    "t0": 4.88,
+    "t1": 5.3,
+    "db": -12.678526878356928,
+    "f0": 98.31898047963061,
+    "len": 0.42,
+    "stress": false
+   }
+  ],
+  "pauses": [],
+  "rate": 3.21,
+  "f0_med": 92.62165234034347,
+  "f0_range": 6.913746319019224,
+  "db": -12.169798612594608,
+  "voiced": 0.66,
+  "end": "level",
+  "id": "78ec13b9",
+  "speaker": "bram",
+  "no": "0034",
+  "who": "Bram",
+  "text": "Poor bastard can't read the letter in his own pocket, and he's too proud to ask Nell.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/78ec13b9.ogg",
+  "diff": [],
+  "pitch_vs_own": -3.2,
+  "loud_vs_own": -0.2
+ },
+ {
+  "secs": 4.27,
+  "heard": "He'd not show it to me. I'm the one man here who owes them nothing.",
+  "words": [
+   {
+    "w": "He'd",
+    "t0": 0.0,
+    "t1": 0.24,
+    "db": -9.725036001205444,
+    "f0": 148.1434801394871,
+    "len": 0.24,
+    "stress": true
+   },
+   {
+    "w": "not",
+    "t0": 0.24,
+    "t1": 0.36,
+    "db": -11.069959545135497,
+    "f0": 211.23807610061345,
+    "len": 0.12,
+    "stress": true
+   },
+   {
+    "w": "show",
+    "t0": 0.36,
+    "t1": 0.64,
+    "db": -9.972146224975587,
+    "f0": 159.18476732533873,
+    "len": 0.28,
+    "stress": true
+   },
+   {
+    "w": "it",
+    "t0": 0.64,
+    "t1": 0.8,
+    "db": -12.743412494659424,
+    "f0": 106.04654392598975,
+    "len": 0.16,
+    "stress": false
+   },
+   {
+    "w": "to",
+    "t0": 0.8,
+    "t1": 0.92,
+    "db": -22.861338901519776,
+    "f0": 65.70461874113664,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "me.",
+    "t0": 0.92,
+    "t1": 1.18,
+    "db": -20.894649028778076,
+    "f0": 71.396326066245,
+    "len": 0.26,
+    "stress": false
+   },
+   {
+    "w": "I'm",
+    "t0": 1.7,
+    "t1": 1.98,
+    "db": -11.658047199249271,
+    "f0": 144.19953050907554,
+    "len": 0.28,
+    "stress": true
+   },
+   {
+    "w": "the",
+    "t0": 1.98,
+    "t1": 2.12,
+    "db": -11.570788192749017,
+    "f0": 125.33527852771091,
+    "len": 0.14,
+    "stress": true
+   },
+   {
+    "w": "one",
+    "t0": 2.12,
+    "t1": 2.32,
+    "db": -9.803501558303832,
+    "f0": 144.61295058133254,
+    "len": 0.2,
+    "stress": true
+   },
+   {
+    "w": "man",
+    "t0": 2.32,
+    "t1": 2.6,
+    "db": -11.461573028564446,
+    "f0": 99.35188666782444,
+    "len": 0.28,
+    "stress": false
+   },
+   {
+    "w": "here",
+    "t0": 2.6,
+    "t1": 2.94,
+    "db": -16.94519157409668,
+    "f0": 94.36623018919211,
+    "len": 0.34,
+    "stress": false
+   },
+   {
+    "w": "who",
+    "t0": 2.94,
+    "t1": 3.18,
+    "db": -15.230148029327388,
+    "f0": 115.76895966356895,
+    "len": 0.24,
+    "stress": false
+   },
+   {
+    "w": "owes",
+    "t0": 3.18,
+    "t1": 3.42,
+    "db": -15.448797941207882,
+    "f0": 121.59486202062271,
+    "len": 0.24,
+    "stress": false
+   },
+   {
+    "w": "them",
+    "t0": 3.42,
+    "t1": 3.68,
+    "db": -19.06444120407104,
+    "f0": 112.15637106951624,
+    "len": 0.26,
+    "stress": false
+   },
+   {
+    "w": "nothing.",
+    "t0": 3.68,
+    "t1": 3.94,
+    "db": -19.508610248565674,
+    "f0": 111.26754446349535,
+    "len": 0.26,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "me.",
+    "secs": 0.52
+   }
+  ],
+  "rate": 4.39,
+  "f0_med": 114.49729924495911,
+  "f0_range": 9.770578297984478,
+  "db": -11.722387456893921,
+  "voiced": 0.73,
+  "end": "level",
+  "id": "fedacf72",
+  "speaker": "bram",
+  "no": "0035",
+  "who": "Bram",
+  "text": "He'd not show it to me: I'm the one man here who owes them nothing.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/fedacf72.ogg",
+  "diff": [],
+  "pitch_vs_own": 0.5,
+  "loud_vs_own": 0.3
+ },
+ {
+  "secs": 4.53,
+  "heard": "Look in on him once Corin's had his duel. He won't ask, so you'll have to.",
+  "words": [
+   {
+    "w": "Look",
+    "t0": 0.0,
+    "t1": 0.22,
+    "db": -8.388480854034427,
+    "f0": 239.15311259179688,
+    "len": 0.22,
+    "stress": true
+   },
+   {
+    "w": "in",
+    "t0": 0.22,
+    "t1": 0.42,
+    "db": -8.73552026748657,
+    "f0": 199.52263055247306,
+    "len": 0.2,
+    "stress": true
+   },
+   {
+    "w": "on",
+    "t0": 0.42,
+    "t1": 0.58,
+    "db": -10.784437417984009,
+    "f0": 125.55585633351944,
+    "len": 0.16,
+    "stress": true
+   },
+   {
+    "w": "him",
+    "t0": 0.58,
+    "t1": 0.7,
+    "db": -14.984228897094729,
+    "f0": 116.52347664764923,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "once",
+    "t0": 0.7,
+    "t1": 0.98,
+    "db": -13.97319931983948,
+    "f0": 115.17115011820778,
+    "len": 0.28,
+    "stress": false
+   },
+   {
+    "w": "Corin's",
+    "t0": 0.98,
+    "t1": 1.44,
+    "db": -12.638584852218624,
+    "f0": 106.64757512039029,
+    "len": 0.46,
+    "stress": false
+   },
+   {
+    "w": "had",
+    "t0": 1.44,
+    "t1": 1.58,
+    "db": -16.29683198928833,
+    "f0": 97.31159670697366,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "his",
+    "t0": 1.58,
+    "t1": 1.78,
+    "db": -20.397126293182374,
+    "f0": 90.83596871513706,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "duel.",
+    "t0": 1.78,
+    "t1": 2.06,
+    "db": -20.36638517379761,
+    "f0": 88.76949781876976,
+    "len": 0.28,
+    "stress": false
+   },
+   {
+    "w": "He",
+    "t0": 2.62,
+    "t1": 2.72,
+    "db": -8.617116212844849,
+    "f0": 177.4471100374339,
+    "len": 0.1,
+    "stress": true
+   },
+   {
+    "w": "won't",
+    "t0": 2.72,
+    "t1": 3.0,
+    "db": -10.11603217124939,
+    "f0": 123.21434515636406,
+    "len": 0.28,
+    "stress": true
+   },
+   {
+    "w": "ask,",
+    "t0": 3.0,
+    "t1": 3.32,
+    "db": -19.421324825286863,
+    "f0": 88.92733970127196,
+    "len": 0.32,
+    "stress": false
+   },
+   {
+    "w": "so",
+    "t0": 3.5,
+    "t1": 3.68,
+    "db": -20.178462314605724,
+    "f0": 113.80926108455444,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "you'll",
+    "t0": 3.68,
+    "t1": 3.98,
+    "db": -10.586588144302373,
+    "f0": 124.56342518527694,
+    "len": 0.3,
+    "stress": true
+   },
+   {
+    "w": "have",
+    "t0": 3.98,
+    "t1": 4.16,
+    "db": -23.1596085548401,
+    "f0": 83.43894771271636,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "to.",
+    "t0": 4.16,
+    "t1": 4.4,
+    "db": -31.33336458206181,
+    "f0": null,
+    "len": 0.24,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "duel.",
+    "secs": 0.56
+   }
+  ],
+  "rate": 4.37,
+  "f0_med": 114.87802984095363,
+  "f0_range": 14.626832097363668,
+  "db": -11.080747127532964,
+  "voiced": 0.63,
+  "end": "falls",
+  "id": "c970c105",
+  "speaker": "bram",
+  "no": "0036",
+  "who": "Bram",
+  "text": "Look in on him once Corin's had his duel. He won't ask, so you'll have to.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/c970c105.ogg",
+  "diff": [],
+  "pitch_vs_own": 0.5,
+  "loud_vs_own": 0.9
+ },
+ {
+  "secs": 8.4,
+  "heard": "Stern doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair.",
+  "words": [
+   {
+    "w": "Stern",
+    "t0": 0.0,
+    "t1": 0.46,
+    "db": -9.564420834779742,
+    "f0": 161.28611227543732,
+    "len": 0.46,
+    "stress": true
+   },
+   {
+    "w": "doesn't",
+    "t0": 0.46,
+    "t1": 0.96,
+    "db": -10.836327169537562,
+    "f0": 130.77035458050028,
+    "len": 0.5,
+    "stress": true
+   },
+   {
+    "w": "raise",
+    "t0": 0.96,
+    "t1": 1.22,
+    "db": -11.532132041454311,
+    "f0": 99.56802156956033,
+    "len": 0.26,
+    "stress": false
+   },
+   {
+    "w": "a",
+    "t0": 1.22,
+    "t1": 1.44,
+    "db": -16.880899476409006,
+    "f0": 93.87482739435032,
+    "len": 0.22,
+    "stress": false
+   },
+   {
+    "w": "sword.",
+    "t0": 1.44,
+    "t1": 1.78,
+    "db": -16.91267024159433,
+    "f0": 77.39432194560757,
+    "len": 0.34,
+    "stress": false
+   },
+   {
+    "w": "He",
+    "t0": 2.6,
+    "t1": 2.68,
+    "db": -22.723538312315913,
+    "f0": 90.46245334162401,
+    "len": 0.08,
+    "stress": false
+   },
+   {
+    "w": "takes",
+    "t0": 2.68,
+    "t1": 2.92,
+    "db": -10.375482483506218,
+    "f0": 126.27105267035083,
+    "len": 0.24,
+    "stress": true
+   },
+   {
+    "w": "off",
+    "t0": 2.92,
+    "t1": 3.12,
+    "db": -10.828958321809692,
+    "f0": 144.5166626479524,
+    "len": 0.2,
+    "stress": true
+   },
+   {
+    "w": "his",
+    "t0": 3.12,
+    "t1": 3.28,
+    "db": -12.360721008479628,
+    "f0": 140.1800649293151,
+    "len": 0.16,
+    "stress": true
+   },
+   {
+    "w": "reading",
+    "t0": 3.28,
+    "t1": 3.56,
+    "db": -8.43970993280411,
+    "f0": 113.01541319284209,
+    "len": 0.28,
+    "stress": true
+   },
+   {
+    "w": "glasses,",
+    "t0": 3.56,
+    "t1": 4.1,
+    "db": -13.347312101125729,
+    "f0": 87.49839936904051,
+    "len": 0.54,
+    "stress": false
+   },
+   {
+    "w": "looks",
+    "t0": 4.62,
+    "t1": 4.86,
+    "db": -11.16855711758137,
+    "f0": 111.68287126114964,
+    "len": 0.24,
+    "stress": true
+   },
+   {
+    "w": "at",
+    "t0": 4.86,
+    "t1": 5.04,
+    "db": -14.837335901558323,
+    "f0": 146.46941228110643,
+    "len": 0.18,
+    "stress": true
+   },
+   {
+    "w": "your",
+    "t0": 5.04,
+    "t1": 5.22,
+    "db": -10.494411640465264,
+    "f0": 152.64296014225278,
+    "len": 0.18,
+    "stress": true
+   },
+   {
+    "w": "page,",
+    "t0": 5.22,
+    "t1": 5.6,
+    "db": -12.48076411157848,
+    "f0": 87.97382005165433,
+    "len": 0.38,
+    "stress": false
+   },
+   {
+    "w": "and",
+    "t0": 6.22,
+    "t1": 6.32,
+    "db": -18.916281914710922,
+    "f0": 80.6113255105474,
+    "len": 0.1,
+    "stress": false
+   },
+   {
+    "w": "names",
+    "t0": 6.32,
+    "t1": 6.64,
+    "db": -11.796553167998775,
+    "f0": 108.22021990545909,
+    "len": 0.32,
+    "stress": false
+   },
+   {
+    "w": "a",
+    "t0": 6.64,
+    "t1": 6.82,
+    "db": -13.30710999518631,
+    "f0": 129.50582202125275,
+    "len": 0.18,
+    "stress": true
+   },
+   {
+    "w": "price",
+    "t0": 6.82,
+    "t1": 7.14,
+    "db": -15.105247197151218,
+    "f0": 96.4042641048421,
+    "len": 0.32,
+    "stress": false
+   },
+   {
+    "w": "that",
+    "t0": 7.14,
+    "t1": 7.42,
+    "db": -24.621160281300615,
+    "f0": 73.27142124914033,
+    "len": 0.28,
+    "stress": false
+   },
+   {
+    "w": "sounds",
+    "t0": 7.42,
+    "t1": 7.76,
+    "db": -17.985933408737115,
+    "f0": 83.24301834012476,
+    "len": 0.34,
+    "stress": false
+   },
+   {
+    "w": "fair.",
+    "t0": 7.76,
+    "t1": 8.18,
+    "db": -19.236875686645547,
+    "f0": 76.25549004180634,
+    "len": 0.42,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "sword.",
+    "secs": 0.82
+   },
+   {
+    "after": "glasses,",
+    "secs": 0.52
+   },
+   {
+    "after": "page,",
+    "secs": 0.62
+   }
+  ],
+  "rate": 3.54,
+  "f0_med": 100.3225783617363,
+  "f0_range": 11.823800089749518,
+  "db": -11.459388608634526,
+  "voiced": 0.66,
+  "end": "falls",
+  "id": "1a6523e7",
+  "speaker": "bram",
+  "no": "0037",
+  "who": "Bram",
+  "text": "Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/1a6523e7.ogg",
+  "diff": [
+   [
+    "replace",
+    "sterne",
+    "stern"
+   ]
+  ],
+  "pitch_vs_own": -1.8,
+  "loud_vs_own": 0.5
+ },
+ {
+  "secs": 3.71,
+  "heard": "Three winters on, it's cost you the roof.",
+  "words": [
+   {
+    "w": "Three",
+    "t0": 0.0,
+    "t1": 0.88,
+    "db": -8.650853633880613,
+    "f0": 128.91917664623494,
+    "len": 0.88,
+    "stress": true
+   },
+   {
+    "w": "winters",
+    "t0": 0.88,
+    "t1": 1.26,
+    "db": -9.181971740722657,
+    "f0": 129.47121787053635,
+    "len": 0.38,
+    "stress": true
+   },
+   {
+    "w": "on,",
+    "t0": 1.26,
+    "t1": 1.7,
+    "db": -11.97957210540771,
+    "f0": 105.96436854860606,
+    "len": 0.44,
+    "stress": true
+   },
+   {
+    "w": "it's",
+    "t0": 2.12,
+    "t1": 2.42,
+    "db": -25.197527790069575,
+    "f0": 79.44314705931531,
+    "len": 0.3,
+    "stress": false
+   },
+   {
+    "w": "cost",
+    "t0": 2.42,
+    "t1": 2.68,
+    "db": -17.295976638793935,
+    "f0": 110.14965115869416,
+    "len": 0.26,
+    "stress": false
+   },
+   {
+    "w": "you",
+    "t0": 2.68,
+    "t1": 2.92,
+    "db": -16.72401294708253,
+    "f0": 103.02980238162851,
+    "len": 0.24,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 2.92,
+    "t1": 3.06,
+    "db": -18.590651226043708,
+    "f0": 84.59990168297088,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "roof.",
+    "t0": 3.06,
+    "t1": 3.38,
+    "db": -17.240059375762932,
+    "f0": 82.81202147489144,
+    "len": 0.32,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "on,",
+    "secs": 0.42
+   }
+  ],
+  "rate": 2.7,
+  "f0_med": 98.58170400825294,
+  "f0_range": 9.168685945594264,
+  "db": -11.576869249343876,
+  "voiced": 0.53,
+  "end": "level",
+  "id": "28d82deb",
+  "speaker": "bram",
+  "no": "0038",
+  "who": "Bram",
+  "text": "Three winters on, it's cost you the roof.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/28d82deb.ogg",
+  "diff": [],
+  "pitch_vs_own": -2.1,
+  "loud_vs_own": 0.4
+ },
+ {
+  "secs": 5.15,
+  "heard": "Finish your porridge, then the lantern crate from the corner, take it down to the green.",
+  "words": [
+   {
+    "w": "Finish",
+    "t0": 0.0,
+    "t1": 0.34,
+    "db": -9.291860151290892,
+    "f0": 194.13029285863584,
+    "len": 0.34,
+    "stress": true
+   },
+   {
+    "w": "your",
+    "t0": 0.34,
+    "t1": 0.56,
+    "db": -8.431898450851445,
+    "f0": 203.2777824435413,
+    "len": 0.22,
+    "stress": true
+   },
+   {
+    "w": "porridge,",
+    "t0": 0.56,
+    "t1": 1.12,
+    "db": -11.563815116882328,
+    "f0": 100.81292723529816,
+    "len": 0.56,
+    "stress": false
+   },
+   {
+    "w": "then",
+    "t0": 1.58,
+    "t1": 1.72,
+    "db": -10.680781459808346,
+    "f0": 131.83969733060823,
+    "len": 0.14,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 1.72,
+    "t1": 1.88,
+    "db": -10.58339834213257,
+    "f0": 161.01233140793903,
+    "len": 0.16,
+    "stress": true
+   },
+   {
+    "w": "lantern",
+    "t0": 1.88,
+    "t1": 2.12,
+    "db": -10.191001749038694,
+    "f0": 151.75088187157652,
+    "len": 0.24,
+    "stress": true
+   },
+   {
+    "w": "crate",
+    "t0": 2.12,
+    "t1": 2.52,
+    "db": -18.621668338775628,
+    "f0": 97.5684082123447,
+    "len": 0.4,
+    "stress": false
+   },
+   {
+    "w": "from",
+    "t0": 2.52,
+    "t1": 2.92,
+    "db": -22.55368070602417,
+    "f0": 100.40622867613065,
+    "len": 0.4,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 2.92,
+    "t1": 3.08,
+    "db": -19.932940959930423,
+    "f0": 99.81782759981243,
+    "len": 0.16,
+    "stress": false
+   },
+   {
+    "w": "corner,",
+    "t0": 3.08,
+    "t1": 3.4,
+    "db": -16.402900409698486,
+    "f0": 86.58933166374345,
+    "len": 0.32,
+    "stress": false
+   },
+   {
+    "w": "take",
+    "t0": 3.74,
+    "t1": 4.04,
+    "db": -10.744303274154683,
+    "f0": 162.6507728664062,
+    "len": 0.3,
+    "stress": true
+   },
+   {
+    "w": "it",
+    "t0": 4.04,
+    "t1": 4.2,
+    "db": -11.026928901672402,
+    "f0": 174.92351698850717,
+    "len": 0.16,
+    "stress": true
+   },
+   {
+    "w": "down",
+    "t0": 4.2,
+    "t1": 4.38,
+    "db": -11.090357255935656,
+    "f0": 165.68528499776397,
+    "len": 0.18,
+    "stress": true
+   },
+   {
+    "w": "to",
+    "t0": 4.38,
+    "t1": 4.54,
+    "db": -13.551278591156024,
+    "f0": 140.13275780641086,
+    "len": 0.16,
+    "stress": false
+   },
+   {
+    "w": "the",
+    "t0": 4.54,
+    "t1": 4.64,
+    "db": -14.229373931884801,
+    "f0": 136.60350334453994,
+    "len": 0.1,
+    "stress": false
+   },
+   {
+    "w": "green.",
+    "t0": 4.64,
+    "t1": 4.92,
+    "db": -12.12973051071168,
+    "f0": 111.08334153592398,
+    "len": 0.28,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "porridge,",
+    "secs": 0.46
+   },
+   {
+    "after": "corner,",
+    "secs": 0.34
+   }
+  ],
+  "rate": 3.88,
+  "f0_med": 127.30245011169615,
+  "f0_range": 14.744241764281472,
+  "db": -10.881242275238098,
+  "voiced": 0.71,
+  "end": "falls",
+  "id": "a05d43a2",
+  "speaker": "bram",
+  "no": "0039",
+  "who": "Bram",
+  "text": "Finish your porridge. Then the lantern crate, from the corner: take it down to the green.",
+  "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
+  "file": "assets/audio/vo/ashford/bram/a05d43a2.ogg",
+  "diff": [],
+  "pitch_vs_own": 2.3,
+  "loud_vs_own": 1.1
+ },
+ {
+  "secs": 3.56,
+  "heard": "That's more like it. Now the crate.",
+  "words": [
+   {
+    "w": "That's",
+    "t0": 0.92,
+    "t1": 1.44,
+    "db": -10.213506650924685,
+    "f0": 128.5303914869838,
+    "len": 0.52,
+    "stress": true
+   },
+   {
+    "w": "more",
+    "t0": 1.44,
+    "t1": 1.62,
+    "db": -10.63715801239014,
+    "f0": 111.29034809825536,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "like",
+    "t0": 1.62,
+    "t1": 1.9,
+    "db": -12.676435232162483,
+    "f0": 86.8949425653303,
+    "len": 0.28,
+    "stress": false
+   },
+   {
+    "w": "it.",
+    "t0": 1.9,
+    "t1": 2.24,
+    "db": -23.603061866760275,
+    "f0": 77.71316626483078,
+    "len": 0.34,
+    "stress": false
+   },
+   {
+    "w": "Now",
+    "t0": 2.72,
+    "t1": 2.86,
+    "db": -10.214941453933713,
+    "f0": 124.53203784805537,
+    "len": 0.14,
+    "stress": true
+   },
+   {
+    "w": "the",
+    "t0": 2.86,
+    "t1": 3.04,
+    "db": -11.302108335494976,
+    "f0": 122.76816228786967,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "crate.",
+    "t0": 3.04,
+    "t1": 3.3,
+    "db": -12.931117534637432,
+    "f0": 95.52836048356332,
+    "len": 0.26,
+    "stress": false
+   }
+  ],
+  "pauses": [
+   {
+    "after": "it.",
+    "secs": 0.48
+   }
+  ],
+  "rate": 3.68,
+  "f0_med": 116.41492018956242,
+  "f0_range": 10.904932705249063,
+  "db": -10.916833877563473,
+  "voiced": 0.49,
+  "end": "falls",
+  "id": "5686e855",
+  "speaker": "bram",
+  "no": "0050",
+  "who": "Bram",
+  "text": "That's more like it. Now the crate.",
+  "section": "Ashford: the last morning (the opening) / Eat",
+  "file": "assets/audio/vo/ashford/bram/5686e855.ogg",
+  "diff": [],
+  "pitch_vs_own": 0.8,
+  "loud_vs_own": 1.1
  },
  {
   "secs": 3.04,
@@ -3152,8 +6164,8 @@
     "w": "No,",
     "t0": 0.0,
     "t1": 0.48,
-    "db": -13.461115455627445,
-    "f0": 157.48468914465136,
+    "db": -9.85508060455322,
+    "f0": 157.53666893558488,
     "len": 0.48,
     "stress": true
    },
@@ -3161,8 +6173,8 @@
     "w": "that",
     "t0": 1.16,
     "t1": 1.5,
-    "db": -9.557921600341798,
-    "f0": 167.78547674887386,
+    "db": -11.114710998535156,
+    "f0": 169.86810165587372,
     "len": 0.34,
     "stress": true
    },
@@ -3170,36 +6182,36 @@
     "w": "isn't",
     "t0": 1.5,
     "t1": 2.16,
-    "db": -18.326082229614293,
-    "f0": 147.0672778470735,
+    "db": -15.589277267456096,
+    "f0": 144.4018284083522,
     "len": 0.66,
     "stress": false
    },
    {
     "w": "how",
     "t0": 2.16,
-    "t1": 2.48,
-    "db": -20.659618377685547,
-    "f0": 124.76973949571442,
-    "len": 0.32,
+    "t1": 2.5,
+    "db": -16.865634155273437,
+    "f0": 129.6985227831733,
+    "len": 0.34,
     "stress": false
    },
    {
     "w": "it",
-    "t0": 2.48,
-    "t1": 2.62,
-    "db": -27.041765213012695,
-    "f0": 92.64574463632707,
+    "t0": 2.5,
+    "t1": 2.64,
+    "db": -24.0873748779297,
+    "f0": 92.44843522979076,
     "len": 0.14,
     "stress": false
    },
    {
     "w": "went.",
-    "t0": 2.62,
+    "t0": 2.64,
     "t1": 2.86,
-    "db": -25.091020584106445,
-    "f0": 172.0631762896599,
-    "len": 0.24,
+    "db": -21.18507957458496,
+    "f0": 169.76149153129813,
+    "len": 0.22,
     "stress": false
    }
   ],
@@ -3210,21 +6222,21 @@
    }
   ],
   "rate": 2.75,
-  "f0_med": 151.70371071316364,
-  "f0_range": 8.854373221110173,
-  "db": -13.565264511108401,
-  "voiced": 0.3,
+  "f0_med": 153.62316965671064,
+  "f0_range": 22.10979000881929,
+  "db": -11.243522644042963,
+  "voiced": 0.31,
   "end": "rises",
   "id": "morrowen_loss_01",
   "speaker": "morrowen_loss",
-  "no": "0134",
+  "no": "0172",
   "who": "Morrowen",
   "text": "No. That isn't how it went.",
   "section": "Ashford: the village, the Lantern Night, the dawn / The duel",
   "file": "assets/audio/vo/morrowen_loss_01.ogg",
   "diff": [],
-  "pitch_vs_own": 2.6,
-  "loud_vs_own": 2.2
+  "pitch_vs_own": 2.8,
+  "loud_vs_own": 1.2
  },
  {
   "secs": 16.52,
@@ -3458,10 +6470,10 @@
    {
     "w": "challenge.",
     "t0": 12.56,
-    "t1": 13.18,
-    "db": -11.903442335128839,
+    "t1": 13.32,
+    "db": -12.084306272864364,
     "f0": 107.20854683796475,
-    "len": 0.62,
+    "len": 0.76,
     "stress": false
    },
    {
@@ -3525,10 +6537,10 @@
    },
    {
     "after": "challenge.",
-    "secs": 1.16
+    "secs": 1.02
    }
   ],
-  "rate": 2.67,
+  "rate": 2.64,
   "f0_med": 106.03549877728042,
   "f0_range": 14.291726049595212,
   "db": -11.294556835293815,
@@ -3536,14 +6548,14 @@
   "end": "rises",
   "id": "herald_21",
   "speaker": "herald",
-  "no": "0175",
+  "no": "0270",
   "who": "The Pale Herald",
   "text": "The Age is turned. The Turning year begins. I am the witness. I record the current holders of the seven Dominion Seats, subject to open challenge. Let the contenders be counted.",
   "section": "Ashford: the village, the Lantern Night, the dawn / Herald 3d",
   "file": "assets/audio/vo/herald_21.ogg",
   "diff": [],
   "pitch_vs_own": 1.8,
-  "loud_vs_own": 6.0
+  "loud_vs_own": 0.9
  },
  {
   "secs": 8.0,
@@ -3553,26 +6565,26 @@
     "w": "Sol",
     "t0": 0.0,
     "t1": 0.82,
-    "db": -22.59296503067015,
-    "f0": 113.79393516811035,
+    "db": -10.280256652832032,
+    "f0": 113.85945222794972,
     "len": 0.82,
     "stress": true
    },
    {
     "w": "Haven,",
     "t0": 0.82,
-    "t1": 1.54,
-    "db": -21.879301357269288,
-    "f0": 92.19048432046333,
-    "len": 0.72,
+    "t1": 1.52,
+    "db": -10.369853448867797,
+    "f0": 93.59847594059123,
+    "len": 0.7,
     "stress": true
    },
    {
     "w": "for",
     "t0": 2.72,
     "t1": 3.12,
-    "db": -29.75879383087159,
-    "f0": 78.80964699977852,
+    "db": -15.880594539642335,
+    "f0": 79.03844420098386,
     "len": 0.4,
     "stress": false
    },
@@ -3580,67 +6592,67 @@
     "w": "Sol",
     "t0": 3.12,
     "t1": 3.48,
-    "db": -30.609960079193122,
-    "f0": 80.77842357213908,
+    "db": -16.711989402770996,
+    "f0": 80.98213995422398,
     "len": 0.36,
     "stress": false
    },
    {
     "w": "Maris,",
     "t0": 3.48,
-    "t1": 4.3,
-    "db": -30.086291790008545,
-    "f0": 80.27472011820161,
-    "len": 0.82,
+    "t1": 4.46,
+    "db": -16.327702951431263,
+    "f0": 79.75177919914381,
+    "len": 0.98,
     "stress": false
    },
    {
     "w": "Sir",
-    "t0": 5.6,
-    "t1": 5.92,
-    "db": -27.151070404052742,
-    "f0": 82.00486288585056,
-    "len": 0.32,
+    "t0": 5.84,
+    "t1": 5.94,
+    "db": -15.360894823074377,
+    "f0": 79.90645756192157,
+    "len": 0.1,
     "stress": false
    },
    {
     "w": "Eldric",
-    "t0": 5.92,
-    "t1": 6.72,
-    "db": -27.932151794433604,
-    "f0": 97.80963699368193,
+    "t0": 5.94,
+    "t1": 6.74,
+    "db": -13.966691970825181,
+    "f0": 99.24298755671741,
     "len": 0.8,
     "stress": true
    },
    {
     "w": "Vane.",
-    "t0": 6.72,
-    "t1": 7.64,
-    "db": -30.27249393463135,
-    "f0": 75.11027709583504,
-    "len": 0.92,
+    "t0": 6.74,
+    "t1": 7.68,
+    "db": -16.636307907104534,
+    "f0": 71.38229702239687,
+    "len": 0.94,
     "stress": false
    }
   ],
   "pauses": [
    {
     "after": "Haven,",
-    "secs": 1.18
+    "secs": 1.2
    },
    {
     "after": "Maris,",
-    "secs": 1.3
+    "secs": 1.38
    }
   ],
-  "rate": 1.55,
-  "f0_med": 85.44221955144639,
-  "f0_range": 9.71588072794979,
-  "db": -26.959505081176772,
+  "rate": 1.57,
+  "f0_med": 85.79181445052359,
+  "f0_range": 9.868417670196692,
+  "db": -13.12514247894287,
   "voiced": 0.58,
   "end": "falls",
   "id": "herald_03",
   "speaker": "herald",
-  "no": "0176",
+  "no": "0271",
   "who": "The Pale Herald",
   "text": "Solhaven, for Solmaris: Ser Aldric Vane.",
   "section": "Ashford: the village, the Lantern Night, the dawn / Herald 3d",
@@ -3657,65 +6669,65 @@
     "sol maris sir eldric"
    ]
   ],
-  "pitch_vs_own": -2.0,
-  "loud_vs_own": -9.7
+  "pitch_vs_own": -1.9,
+  "loud_vs_own": -0.9
  },
  {
   "secs": 3.83,
-  "heard": "Glyfmere, Magister Tobias Crane.",
+  "heard": "Glyfmyr, Magister Tobias Crane.",
   "words": [
    {
-    "w": "Glyfmere,",
+    "w": "Glyfmyr,",
     "t0": 0.0,
-    "t1": 0.98,
-    "db": -22.205790519714363,
-    "f0": 77.09917562323093,
-    "len": 0.98,
+    "t1": 1.38,
+    "db": -13.490302133560185,
+    "f0": 77.0100322339288,
+    "len": 1.38,
     "stress": false
    },
    {
     "w": "Magister",
     "t0": 1.94,
-    "t1": 2.34,
-    "db": -22.42102472305298,
-    "f0": 90.71945358595258,
-    "len": 0.4,
+    "t1": 2.36,
+    "db": -13.520114870071415,
+    "f0": 90.53323259650514,
+    "len": 0.42,
     "stress": false
    },
    {
     "w": "Tobias",
-    "t0": 2.34,
-    "t1": 2.92,
-    "db": -25.505194473266595,
-    "f0": 86.68498341093884,
+    "t0": 2.36,
+    "t1": 2.94,
+    "db": -14.880634012222304,
+    "f0": 86.11066518857142,
     "len": 0.58,
     "stress": false
    },
    {
     "w": "Crane.",
-    "t0": 2.92,
+    "t0": 2.94,
     "t1": 3.46,
-    "db": -22.860428123474126,
-    "f0": 87.15445748635601,
-    "len": 0.54,
+    "db": -12.607406215667728,
+    "f0": 88.26045311404417,
+    "len": 0.52,
     "stress": false
    }
   ],
   "pauses": [
    {
-    "after": "Glyfmere,",
-    "secs": 0.96
+    "after": "Glyfmyr,",
+    "secs": 0.56
    }
   ],
-  "rate": 1.6,
-  "f0_med": 85.77455712831947,
-  "f0_range": 6.306784216949426,
-  "db": -23.203669261932372,
-  "voiced": 0.63,
+  "rate": 1.38,
+  "f0_med": 85.59341148787003,
+  "f0_range": 6.4144038760147115,
+  "db": -13.514814243316646,
+  "voiced": 0.62,
   "end": "level",
   "id": "herald_09",
   "speaker": "herald",
-  "no": "0177",
+  "no": "0272",
   "who": "The Pale Herald",
   "text": "Glyphmere: Magister Tobias Crane.",
   "section": "Ashford: the village, the Lantern Night, the dawn / Herald 3d",
@@ -3724,15 +6736,15 @@
    [
     "replace",
     "glyphmere",
-    "glyfmere"
+    "glyfmyr"
    ]
   ],
   "pitch_vs_own": -1.9,
-  "loud_vs_own": -6.0
+  "loud_vs_own": -1.3
  },
  {
   "secs": 21.73,
-  "heard": "The Covenant updates. An eighth seat is forged. The holder of the last seal claims this position, unmarked by any god, until challenged and broken. They are witnessed. I name the Unsworn.",
+  "heard": "The covenant updates. An eighth seat is forged. The holder of the last seal claims this position, unmarked by any god, until challenged and broken. They are witnessed. I name the Unsworn.",
   "words": [
    {
     "w": "The",
@@ -3744,36 +6756,36 @@
     "stress": false
    },
    {
-    "w": "Covenant",
+    "w": "covenant",
     "t0": 0.18,
-    "t1": 0.66,
-    "db": -10.232004117965717,
-    "f0": 168.8475039917609,
-    "len": 0.48,
+    "t1": 0.64,
+    "db": -10.147991418838519,
+    "f0": 169.7796646558427,
+    "len": 0.46,
     "stress": true
    },
    {
     "w": "updates.",
-    "t0": 0.66,
-    "t1": 1.58,
-    "db": -11.963100290298422,
-    "f0": 110.87071736940375,
-    "len": 0.92,
+    "t0": 0.64,
+    "t1": 1.64,
+    "db": -12.058836603164664,
+    "f0": 111.79745331537582,
+    "len": 1.0,
     "stress": false
    },
    {
     "w": "An",
     "t0": 2.8,
-    "t1": 3.1,
-    "db": -16.037267637252807,
+    "t1": 3.08,
+    "db": -15.973752832412725,
     "f0": 76.90820616888864,
-    "len": 0.3,
+    "len": 0.28,
     "stress": false
    },
    {
     "w": "eighth",
-    "t0": 3.1,
-    "t1": 3.44,
+    "t0": 3.08,
+    "t1": 3.42,
     "db": -10.310936832427975,
     "f0": 156.56814911063722,
     "len": 0.34,
@@ -3781,11 +6793,11 @@
    },
    {
     "w": "seat",
-    "t0": 3.44,
+    "t0": 3.42,
     "t1": 3.86,
-    "db": -14.504814815521268,
+    "db": -14.584317302703871,
     "f0": 70.54448136776753,
-    "len": 0.42,
+    "len": 0.44,
     "stress": false
    },
    {
@@ -3808,8 +6820,8 @@
    },
    {
     "w": "The",
-    "t0": 6.12,
-    "t1": 6.3,
+    "t0": 6.1,
+    "t1": 6.28,
     "db": -10.256169128417941,
     "f0": 83.9277959854819,
     "len": 0.18,
@@ -3817,11 +6829,11 @@
    },
    {
     "w": "holder",
-    "t0": 6.3,
+    "t0": 6.28,
     "t1": 6.66,
-    "db": -10.938416242599525,
+    "db": -11.019998216629102,
     "f0": 177.3903327639198,
-    "len": 0.36,
+    "len": 0.38,
     "stress": true
    },
    {
@@ -3845,28 +6857,28 @@
    {
     "w": "last",
     "t0": 7.24,
-    "t1": 7.62,
-    "db": -11.660037994384766,
+    "t1": 7.6,
+    "db": -11.65852165222168,
     "f0": 110.88676178451577,
-    "len": 0.38,
+    "len": 0.36,
     "stress": false
    },
    {
     "w": "seal",
-    "t0": 7.62,
-    "t1": 8.06,
-    "db": -10.769274616241454,
-    "f0": 109.22924802161394,
-    "len": 0.44,
+    "t0": 7.6,
+    "t1": 8.08,
+    "db": -10.791221714019771,
+    "f0": 107.19336960332886,
+    "len": 0.48,
     "stress": false
    },
    {
     "w": "claims",
-    "t0": 8.06,
+    "t0": 8.08,
     "t1": 8.68,
-    "db": -16.771660232543944,
-    "f0": 68.84758221418329,
-    "len": 0.62,
+    "db": -16.80385618209838,
+    "f0": 68.75303275867209,
+    "len": 0.6,
     "stress": false
    },
    {
@@ -3881,19 +6893,19 @@
    {
     "w": "position,",
     "t0": 9.12,
-    "t1": 9.9,
-    "db": -11.186416244506928,
+    "t1": 9.92,
+    "db": -11.19623489379893,
     "f0": 101.29880595891413,
-    "len": 0.78,
+    "len": 0.8,
     "stress": false
    },
    {
     "w": "unmarked",
-    "t0": 10.94,
+    "t0": 11.14,
     "t1": 11.5,
-    "db": -10.580367088317857,
-    "f0": 146.65939949044088,
-    "len": 0.56,
+    "db": -11.208981513977037,
+    "f0": 146.91777271453856,
+    "len": 0.36,
     "stress": true
    },
    {
@@ -3917,19 +6929,19 @@
    {
     "w": "god,",
     "t0": 12.44,
-    "t1": 12.92,
-    "db": -13.605327129364065,
+    "t1": 12.96,
+    "db": -13.625599050521847,
     "f0": 85.46984901425208,
-    "len": 0.48,
+    "len": 0.52,
     "stress": false
    },
    {
     "w": "until",
-    "t0": 13.44,
+    "t0": 13.42,
     "t1": 13.76,
-    "db": -10.016067123413057,
-    "f0": 108.10152186757132,
-    "len": 0.32,
+    "db": -10.047501373290993,
+    "f0": 107.17480740046418,
+    "len": 0.34,
     "stress": false
    },
    {
@@ -3953,103 +6965,103 @@
    {
     "w": "broken.",
     "t0": 14.8,
-    "t1": 15.42,
-    "db": -10.049614620208768,
-    "f0": 105.30274950087679,
-    "len": 0.62,
+    "t1": 15.4,
+    "db": -10.017555046081574,
+    "f0": 105.47010238234893,
+    "len": 0.6,
     "stress": false
    },
    {
     "w": "They",
-    "t0": 16.96,
+    "t0": 16.92,
     "t1": 17.6,
-    "db": -12.843691921234175,
+    "db": -12.850217723846457,
     "f0": 92.58301937827017,
-    "len": 0.64,
+    "len": 0.68,
     "stress": false
    },
    {
     "w": "are",
     "t0": 17.6,
-    "t1": 17.8,
-    "db": -11.97962374687201,
-    "f0": 106.66968500440657,
-    "len": 0.2,
+    "t1": 17.78,
+    "db": -11.959401941299486,
+    "f0": 105.97891573369974,
+    "len": 0.18,
     "stress": false
    },
    {
     "w": "witnessed.",
-    "t0": 17.8,
-    "t1": 18.42,
-    "db": -13.231661939620972,
-    "f0": 89.50816204694934,
+    "t0": 17.78,
+    "t1": 18.4,
+    "db": -13.036016893386842,
+    "f0": 90.61782935238392,
     "len": 0.62,
     "stress": false
    },
    {
     "w": "I",
-    "t0": 19.72,
+    "t0": 19.84,
     "t1": 19.96,
-    "db": -10.245294618606568,
-    "f0": 124.64385661533655,
-    "len": 0.24,
+    "db": -10.202719449996955,
+    "f0": 127.24117054392462,
+    "len": 0.12,
     "stress": true
    },
    {
     "w": "name",
     "t0": 19.96,
-    "t1": 20.26,
-    "db": -10.034141874313365,
-    "f0": 127.8454427642402,
-    "len": 0.3,
+    "t1": 20.24,
+    "db": -10.013795900344856,
+    "f0": 127.38319452945096,
+    "len": 0.28,
     "stress": true
    },
    {
     "w": "the",
-    "t0": 20.26,
-    "t1": 20.6,
+    "t0": 20.24,
+    "t1": 20.58,
     "db": -10.490063953399689,
-    "f0": 114.01194567288933,
+    "f0": 116.13573226693546,
     "len": 0.34,
-    "stress": false
+    "stress": true
    },
    {
     "w": "Unsworn.",
-    "t0": 20.6,
-    "t1": 21.5,
-    "db": -12.799800157547036,
+    "t0": 20.58,
+    "t1": 21.46,
+    "db": -12.750151395797772,
     "f0": 91.17904623876225,
-    "len": 0.9,
+    "len": 0.88,
     "stress": false
    }
   ],
   "pauses": [
    {
     "after": "updates.",
-    "secs": 1.22
+    "secs": 1.16
    },
    {
     "after": "forged.",
-    "secs": 1.32
+    "secs": 1.3
    },
    {
     "after": "position,",
-    "secs": 1.04
+    "secs": 1.22
    },
    {
     "after": "god,",
-    "secs": 0.52
+    "secs": 0.46
    },
    {
     "after": "broken.",
-    "secs": 1.54
+    "secs": 1.52
    },
    {
     "after": "witnessed.",
-    "secs": 1.3
+    "secs": 1.44
    }
   ],
-  "rate": 2.2,
+  "rate": 2.23,
   "f0_med": 105.61475580712512,
   "f0_range": 13.258192780325578,
   "db": -11.227316093444824,
@@ -4057,14 +7069,14 @@
   "end": "falls",
   "id": "herald_22",
   "speaker": "herald",
-  "no": "0178",
+  "no": "0273",
   "who": "The Pale Herald",
   "text": "The Covenant updates. An eighth Seat is forged. The holder of the Last Seal claims this position. Unmarked by any god, until challenged and broken... they are witnessed. I name the Unsworn.",
   "section": "Ashford: the village, the Lantern Night, the dawn / Herald 3d",
   "file": "assets/audio/vo/herald_22.ogg",
   "diff": [],
   "pitch_vs_own": 1.7,
-  "loud_vs_own": 6.0
+  "loud_vs_own": 1.0
  },
  {
   "secs": 1.04,
@@ -4088,7 +7100,7 @@
   "end": "",
   "id": "fad059d8",
   "speaker": "nell",
-  "no": "0207",
+  "no": "0302",
   "who": "Nell Hayes",
   "text": "Tam!",
   "section": "Ashford: the midnight and dawn films / Lines",
@@ -4200,19 +7212,19 @@
    {
     "w": "me",
     "t0": 3.54,
-    "t1": 3.84,
-    "db": -18.319672870635976,
-    "f0": 212.9814872320706,
-    "len": 0.3,
+    "t1": 3.82,
+    "db": -18.314073467254634,
+    "f0": 212.96581607931708,
+    "len": 0.28,
     "stress": false
    },
    {
     "w": "and",
-    "t0": 3.84,
+    "t0": 3.82,
     "t1": 4.32,
-    "db": -23.527767467498794,
-    "f0": 208.33412903487402,
-    "len": 0.48,
+    "db": -24.075880146026616,
+    "f0": 209.92077086098791,
+    "len": 0.5,
     "stress": false
    },
    {
@@ -4293,7 +7305,7 @@
   "end": "level",
   "id": "solmaris_02",
   "speaker": "solmaris",
-  "no": "0403",
+  "no": "0499",
   "who": "Solmaris",
   "text": "I watched your village burn. Nobody there was praying to me, and I can't answer a prayer nobody says.",
   "section": "Solhaven: the films / Solmaris",
@@ -4304,7 +7316,7 @@
  },
  {
   "secs": 5.79,
-  "heard": "And what I want from you, I can't take. The covenant lets me ask. Nothing more.",
+  "heard": "And what I want from you, I can't take. The covenant lets me ask, nothing more.",
   "words": [
    {
     "w": "And",
@@ -4362,29 +7374,29 @@
    },
    {
     "w": "I",
-    "t0": 1.4,
+    "t0": 1.38,
     "t1": 1.58,
-    "db": -14.617445516586296,
+    "db": -14.63003907203673,
     "f0": 206.6743190674693,
-    "len": 0.18,
+    "len": 0.2,
     "stress": false
    },
    {
     "w": "can't",
     "t0": 1.58,
-    "t1": 1.98,
-    "db": -16.2583137512207,
+    "t1": 2.0,
+    "db": -16.28469324111938,
     "f0": 195.64379061248553,
-    "len": 0.4,
+    "len": 0.42,
     "stress": false
    },
    {
     "w": "take.",
-    "t0": 1.98,
-    "t1": 2.28,
-    "db": -19.28194417953483,
+    "t0": 2.0,
+    "t1": 2.26,
+    "db": -18.940783977508506,
     "f0": 446.33857723253186,
-    "len": 0.3,
+    "len": 0.26,
     "stress": true
    },
    {
@@ -4399,20 +7411,20 @@
    {
     "w": "covenant",
     "t0": 3.12,
-    "t1": 3.44,
-    "db": -9.197183513641361,
-    "f0": 267.07780498421164,
-    "len": 0.32,
+    "t1": 3.42,
+    "db": -9.240591096878052,
+    "f0": 266.2283861971547,
+    "len": 0.3,
     "stress": true
    },
    {
     "w": "lets",
-    "t0": 3.44,
+    "t0": 3.42,
     "t1": 3.78,
-    "db": -11.081568574905384,
-    "f0": 223.1297072551351,
-    "len": 0.34,
-    "stress": false
+    "db": -10.405477762222272,
+    "f0": 248.96868846801527,
+    "len": 0.36,
+    "stress": true
    },
    {
     "w": "me",
@@ -4424,7 +7436,7 @@
     "stress": false
    },
    {
-    "w": "ask.",
+    "w": "ask,",
     "t0": 4.02,
     "t1": 4.48,
     "db": -16.921810626983653,
@@ -4433,35 +7445,35 @@
     "stress": false
    },
    {
-    "w": "Nothing",
-    "t0": 4.88,
-    "t1": 5.16,
-    "db": -11.594279241561889,
+    "w": "nothing",
+    "t0": 4.82,
+    "t1": 5.14,
+    "db": -11.655184268951416,
     "f0": 237.26330365582723,
-    "len": 0.28,
+    "len": 0.32,
     "stress": false
    },
    {
     "w": "more.",
-    "t0": 5.16,
-    "t1": 5.58,
-    "db": -11.599263525009153,
+    "t0": 5.14,
+    "t1": 5.6,
+    "db": -11.624533414840691,
     "f0": 206.6797789613828,
-    "len": 0.42,
+    "len": 0.46,
     "stress": false
    }
   ],
   "pauses": [
    {
     "after": "take.",
-    "secs": 0.72
+    "secs": 0.74
    },
    {
-    "after": "ask.",
-    "secs": 0.4
+    "after": "ask,",
+    "secs": 0.34
    }
   ],
-  "rate": 3.77,
+  "rate": 3.7,
   "f0_med": 238.62846922608216,
   "f0_range": 9.876296658872242,
   "db": -11.400371646881107,
@@ -4469,7 +7481,7 @@
   "end": "falls",
   "id": "solmaris_03",
   "speaker": "solmaris",
-  "no": "0404",
+  "no": "0500",
   "who": "Solmaris",
   "text": "And what I want from you, I can't take. The Covenant lets me ask. Nothing more.",
   "section": "Solhaven: the films / Solmaris",
@@ -4556,11 +7568,11 @@
    },
    {
     "w": "freely,",
-    "t0": 2.78,
+    "t0": 2.8,
     "t1": 3.02,
-    "db": -11.825357198715187,
+    "db": -11.796796083450277,
     "f0": 217.50263311576333,
-    "len": 0.24,
+    "len": 0.22,
     "stress": false
    },
    {
@@ -4629,19 +7641,19 @@
    {
     "w": "next",
     "t0": 5.3,
-    "t1": 5.54,
-    "db": -15.823027896881085,
+    "t1": 5.56,
+    "db": -15.839313983917233,
     "f0": 193.21515817343075,
-    "len": 0.24,
+    "len": 0.26,
     "stress": false
    },
    {
     "w": "New",
-    "t0": 5.54,
+    "t0": 5.56,
     "t1": 5.82,
-    "db": -15.132019186019889,
+    "db": -15.123551607131951,
     "f0": 199.25023097343492,
-    "len": 0.28,
+    "len": 0.26,
     "stress": false
    },
    {
@@ -4733,7 +7745,7 @@
    },
    {
     "after": "card,",
-    "secs": 0.42
+    "secs": 0.44
    },
    {
     "after": "freely,",
@@ -4752,7 +7764,7 @@
     "secs": 0.7
    }
   ],
-  "rate": 4.21,
+  "rate": 4.22,
   "f0_med": 222.40853129477028,
   "f0_range": 7.040492662533425,
   "db": -11.152042579650898,
@@ -4760,18 +7772,12 @@
   "end": "falls",
   "id": "solmaris_04",
   "speaker": "solmaris",
-  "no": "0405",
+  "no": "0501",
   "who": "Solmaris",
-  "text": "So I will offer. Give me that card, freely, and Ashford will be its own again by the next new moon. Every roof. Every note paid. The mill turning.",
+  "text": "So I will offer. Give me that card, freely, and Ashford will stand again by the next new moon. Every roof. Every note paid. The mill turning.",
   "section": "Solhaven: the films / Solmaris",
   "file": "assets/audio/vo/solmaris_04.ogg",
-  "diff": [
-   [
-    "replace",
-    "be its own",
-    "stand"
-   ]
-  ],
+  "diff": [],
   "pitch_vs_own": 0.4,
   "loud_vs_own": 0.1
  },
@@ -4791,19 +7797,19 @@
    {
     "w": "can't",
     "t0": 0.16,
-    "t1": 0.5,
-    "db": -11.986269617080687,
+    "t1": 0.48,
+    "db": -11.926370191574089,
     "f0": 331.4540281406254,
-    "len": 0.34,
+    "len": 0.32,
     "stress": true
    },
    {
     "w": "give",
-    "t0": 0.5,
+    "t0": 0.48,
     "t1": 0.6,
-    "db": -10.451007509231545,
+    "db": -10.50877161025999,
     "f0": 291.42726047980193,
-    "len": 0.1,
+    "len": 0.12,
     "stress": true
    },
    {
@@ -4907,11 +7913,11 @@
    },
    {
     "w": "I",
-    "t0": 5.16,
+    "t0": 5.1,
     "t1": 5.26,
-    "db": -14.175667715072636,
-    "f0": 194.94411549078777,
-    "len": 0.1,
+    "db": -14.200505018234246,
+    "f0": 194.8968726468452,
+    "len": 0.16,
     "stress": false
    },
    {
@@ -4935,10 +7941,10 @@
    },
    {
     "after": "else,",
-    "secs": 0.46
+    "secs": 0.4
    }
   ],
-  "rate": 3.88,
+  "rate": 3.83,
   "f0_med": 242.80170766463772,
   "f0_range": 11.010362634179073,
   "db": -11.426297664642334,
@@ -4946,7 +7952,7 @@
   "end": "level",
   "id": "solmaris_05",
   "speaker": "solmaris",
-  "no": "0406",
+  "no": "0502",
   "who": "Solmaris",
   "text": "I can't give you back the miller. Morrowen keeps what she keeps. Everything else, I can.",
   "section": "Solhaven: the films / Solmaris",
@@ -5029,7 +8035,7 @@
   "end": "rises",
   "id": "solmaris_06",
   "speaker": "solmaris",
-  "no": "0407",
+  "no": "0503",
   "who": "Solmaris",
   "text": "Nobody says yes the first time.",
   "section": "Solhaven: the films / Solmaris",
@@ -5090,19 +8096,19 @@
    {
     "w": "doesn't",
     "t0": 2.08,
-    "t1": 2.48,
-    "db": -10.711342048645019,
+    "t1": 2.44,
+    "db": -10.663041114807129,
     "f0": 268.4900563819408,
-    "len": 0.4,
+    "len": 0.36,
     "stress": true
    },
    {
     "w": "spoil.",
-    "t0": 2.48,
+    "t0": 2.44,
     "t1": 2.68,
-    "db": -11.549224376678467,
+    "db": -11.569087028503418,
     "f0": 237.72989909524742,
-    "len": 0.2,
+    "len": 0.24,
     "stress": false
    }
   ],
@@ -5124,7 +8130,7 @@
   "end": "falls",
   "id": "solmaris_07",
   "speaker": "solmaris",
-  "no": "0408",
+  "no": "0504",
   "who": "Solmaris",
   "text": "Then keep my offer. It doesn't spoil.",
   "section": "Solhaven: the films / Solmaris",
@@ -5185,19 +8191,19 @@
    {
     "w": ",000",
     "t0": 1.54,
-    "t1": 2.18,
-    "db": -10.811515232324611,
-    "f0": 242.7773727979398,
-    "len": 0.64,
+    "t1": 2.16,
+    "db": -10.803371839523333,
+    "f0": 242.8532651146675,
+    "len": 0.62,
     "stress": true
    },
    {
     "w": "years",
-    "t0": 2.18,
+    "t0": 2.16,
     "t1": 2.46,
-    "db": -13.298740275800196,
-    "f0": 207.2543458560006,
-    "len": 0.28,
+    "db": -13.372717263996552,
+    "f0": 207.47098608494105,
+    "len": 0.3,
     "stress": false
    },
    {
@@ -5238,11 +8244,11 @@
    },
    {
     "w": "and",
-    "t0": 4.62,
+    "t0": 4.6,
     "t1": 4.96,
-    "db": -14.177370201647285,
+    "db": -14.200173710286629,
     "f0": 211.00757026458191,
-    "len": 0.34,
+    "len": 0.36,
     "stress": false
    },
    {
@@ -5285,10 +8291,10 @@
   "pauses": [
    {
     "after": "found,",
-    "secs": 0.52
+    "secs": 0.5
    }
   ],
-  "rate": 3.02,
+  "rate": 3.01,
   "f0_med": 207.92098070435665,
   "f0_range": 9.656409967592161,
   "db": -12.017034554481533,
@@ -5296,7 +8302,7 @@
   "end": "falls",
   "id": "solmaris_08",
   "speaker": "solmaris",
-  "no": "0409",
+  "no": "0505",
   "who": "Solmaris",
   "text": "Something I have spent two thousand years making sure nobody found. And then it found you.",
   "section": "Solhaven: the films / Solmaris",
@@ -5313,7 +8319,7 @@
  },
  {
   "secs": 4.53,
-  "heard": "I'll ask again when you've seen what that card costs the people around you.",
+  "heard": "I'll ask again, when you've seen what that card costs the people around you.",
   "words": [
    {
     "w": "I'll",
@@ -5334,7 +8340,7 @@
     "stress": true
    },
    {
-    "w": "again",
+    "w": "again,",
     "t0": 0.44,
     "t1": 0.84,
     "db": -13.238918972015355,
@@ -5344,20 +8350,20 @@
    },
    {
     "w": "when",
-    "t0": 0.84,
-    "t1": 1.54,
-    "db": -12.662052297592146,
-    "f0": 114.38340927287494,
-    "len": 0.7,
+    "t0": 1.32,
+    "t1": 1.56,
+    "db": -10.972043466567998,
+    "f0": 220.9719601493549,
+    "len": 0.24,
     "stress": false
    },
    {
     "w": "you've",
-    "t0": 1.54,
+    "t0": 1.56,
     "t1": 1.8,
-    "db": -11.667171478271484,
-    "f0": 224.17799329689313,
-    "len": 0.26,
+    "db": -11.763413763046264,
+    "f0": 224.48177784224518,
+    "len": 0.24,
     "stress": false
    },
    {
@@ -5442,8 +8448,13 @@
     "stress": false
    }
   ],
-  "pauses": [],
-  "rate": 3.21,
+  "pauses": [
+   {
+    "after": "again,",
+    "secs": 0.48
+   }
+  ],
+  "rate": 3.61,
   "f0_med": 207.28485189355874,
   "f0_range": 14.181026715880588,
   "db": -11.211868524551381,
@@ -5451,7 +8462,7 @@
   "end": "level",
   "id": "solmaris_09",
   "speaker": "solmaris",
-  "no": "0410",
+  "no": "0506",
   "who": "Solmaris",
   "text": "I'll ask again, when you've seen what that card costs the people around you.",
   "section": "Solhaven: the films / Solmaris",
@@ -5510,7 +8521,7 @@
   "end": "falls",
   "id": "6f23cd4a",
   "speaker": "hunter",
-  "no": "0621",
+  "no": "0717",
   "who": "The hooded figure",
   "text": "The child is owed.",
   "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky: the hooded figure's one line, before \"You'll not have him.\" (30 November)",
@@ -5612,11 +8623,11 @@
    },
    {
     "w": "he",
-    "t0": 3.24,
+    "t0": 3.28,
     "t1": 3.64,
-    "db": -11.425435256958007,
+    "db": -11.34782485961914,
     "f0": 98.20696526061388,
-    "len": 0.4,
+    "len": 0.36,
     "stress": false
    },
    {
@@ -5667,20 +8678,20 @@
    {
     "w": "sent.",
     "t0": 4.88,
-    "t1": 5.26,
-    "db": -14.98850746154785,
+    "t1": 5.28,
+    "db": -15.065464973449707,
     "f0": 93.43437882057475,
-    "len": 0.38,
+    "len": 0.4,
     "stress": false
    }
   ],
   "pauses": [
    {
     "after": "night,",
-    "secs": 0.92
+    "secs": 0.96
    }
   ],
-  "rate": 3.69,
+  "rate": 3.7,
   "f0_med": 98.1549560596823,
   "f0_range": 5.262310104152663,
   "db": -11.68443202972411,
@@ -5688,7 +8699,7 @@
   "end": "level",
   "id": "ced0a123",
   "speaker": "morrowen",
-  "no": "0622",
+  "no": "0718",
   "who": "Morrowen",
   "text": "He had been sent for what fell that night. He was not the only one sent.",
   "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky: over the walk in, as the hooded figure is first glimpsed in the snow (30 November, night)",
@@ -5722,28 +8733,28 @@
    {
     "w": "the",
     "t0": 0.38,
-    "t1": 0.66,
-    "db": -17.692619705200197,
-    "f0": 100.15910488605248,
-    "len": 0.28,
+    "t1": 0.64,
+    "db": -17.736458778381348,
+    "f0": 101.69749624354922,
+    "len": 0.26,
     "stress": false
    },
    {
     "w": "last",
-    "t0": 0.66,
-    "t1": 1.0,
+    "t0": 0.64,
+    "t1": 0.98,
     "db": -12.3616912841797,
-    "f0": 111.52732383693296,
+    "f0": 111.24971183660168,
     "len": 0.34,
     "stress": false
    },
    {
     "w": "thing",
-    "t0": 1.0,
+    "t0": 0.98,
     "t1": 1.4,
-    "db": -12.223138904571533,
+    "db": -12.246550464630129,
     "f0": 111.62848369031967,
-    "len": 0.4,
+    "len": 0.42,
     "stress": false
    },
    {
@@ -5775,11 +8786,11 @@
    },
    {
     "w": "Bring",
-    "t0": 3.22,
+    "t0": 3.28,
     "t1": 3.44,
-    "db": -10.148401927947983,
-    "f0": 116.29312351056375,
-    "len": 0.22,
+    "db": -10.07859802246092,
+    "f0": 123.43574139499518,
+    "len": 0.16,
     "stress": true
    },
    {
@@ -5930,14 +8941,14 @@
   "pauses": [
    {
     "after": "him.",
-    "secs": 0.78
+    "secs": 0.84
    },
    {
     "after": "Shardlands",
     "secs": 0.4
    }
   ],
-  "rate": 3.58,
+  "rate": 3.61,
   "f0_med": 113.54865687576458,
   "f0_range": 7.063417271505719,
   "db": -12.37378387451172,
@@ -5945,7 +8956,7 @@
   "end": "level",
   "id": "35845bfc",
   "speaker": "morrowen",
-  "no": "0623",
+  "no": "0719",
   "who": "Morrowen",
   "text": "It was the last thing asked of him. Bring the child out of the Shardlands, and his own name would come out of my book.",
   "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky: over the first sight of the child in the bowl and the walk down to it (2 December)",
@@ -5970,15 +8981,15 @@
    {
     "w": "stand.",
     "t0": 0.42,
-    "t1": 1.46,
-    "db": -15.788133668899587,
-    "f0": 90.59296021969777,
-    "len": 1.04,
+    "t1": 1.48,
+    "db": -16.063083410263104,
+    "f0": 84.72679736551099,
+    "len": 1.06,
     "stress": false
    }
   ],
   "pauses": [],
-  "rate": 1.37,
+  "rate": 1.35,
   "f0_med": 75.28126670545838,
   "f0_range": 22.714485396452307,
   "db": -12.321039199829094,
@@ -5986,7 +8997,7 @@
   "end": "rises",
   "id": "9c753499",
   "speaker": "bram",
-  "no": "0624",
+  "no": "0720",
   "who": "Bram",
   "text": "Hour. Stand.",
   "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky, Bram's duel: as he calls the Unspent Hour (low and hard, a command; then \"Buy me some time.\") (2 December)",
@@ -5998,54 +9009,72 @@
     "our"
    ]
   ],
-  "pitch_vs_own": -6.9,
-  "loud_vs_own": 0.3
+  "pitch_vs_own": -6.8,
+  "loud_vs_own": -0.3
  },
  {
-  "secs": 2.06,
-  "heard": "Serpent, stand.",
+  "secs": 2.09,
+  "heard": "Serpent, hold them off.",
   "words": [
    {
     "w": "Serpent,",
     "t0": 0.0,
-    "t1": 0.62,
-    "db": -15.320367193222046,
+    "t1": 0.58,
+    "db": -12.595679759979248,
     "f0": null,
-    "len": 0.62,
+    "len": 0.58,
     "stress": false
    },
    {
-    "w": "stand.",
+    "w": "hold",
+    "t0": 1.32,
+    "t1": 1.44,
+    "db": -12.058380746841435,
+    "f0": 91.46630028239393,
+    "len": 0.12,
+    "stress": false
+   },
+   {
+    "w": "them",
     "t0": 1.44,
-    "t1": 1.76,
-    "db": -11.608001232147215,
-    "f0": 123.66822147971388,
-    "len": 0.32,
+    "t1": 1.64,
+    "db": -13.362938833236685,
+    "f0": 89.78116071383778,
+    "len": 0.2,
+    "stress": false
+   },
+   {
+    "w": "off.",
+    "t0": 1.64,
+    "t1": 1.86,
+    "db": -13.60443091392517,
+    "f0": 69.65156303161652,
+    "len": 0.22,
     "stress": false
    }
   ],
   "pauses": [
    {
     "after": "Serpent,",
-    "secs": 0.82
+    "secs": 0.74
    }
   ],
-  "rate": 2.13,
-  "f0_med": 98.99775909121205,
-  "f0_range": 14.012157024528092,
-  "db": -15.307666254043578,
-  "voiced": 0.18,
-  "end": "",
-  "id": "cc72a1bf",
+  "rate": 3.57,
+  "f0_med": 91.46843216905097,
+  "f0_range": 26.015715309030227,
+  "db": -13.329353332519531,
+  "voiced": 0.19,
+  "end": "falls",
+  "id": "9cac41fc",
   "speaker": "bram",
-  "no": "0625",
+  "no": "0721",
   "who": "Bram",
-  "text": "Serpent. Stand.",
-  "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; then \"Hold them off.\") (2 December)",
-  "file": "assets/audio/vo/ashford/bram/cc72a1bf.ogg",
+  "text": "Serpent. Hold them off.",
+  "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; the name thrown, the order under his breath) (22 December: was \"Serpent. Stand.\", then \"Hold them off.\")",
+  "file": "assets/audio/vo/ashford/bram/9cac41fc.ogg",
   "diff": [],
-  "pitch_vs_own": -2.2,
-  "loud_vs_own": -2.7
+  "pitch_vs_own": -3.4,
+  "loud_vs_own": -1.3
  },
  {
   "secs": 1.07,
@@ -6079,14 +9108,14 @@
   "end": "",
   "id": "d3553f27",
   "speaker": "bram",
-  "no": "0626",
+  "no": "0722",
   "who": "Bram",
   "text": "Break it.",
-  "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth; then \"Get back from him.\") (2 December)",
+  "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth) (2 December)",
   "file": "assets/audio/vo/ashford/bram/d3553f27.ogg",
   "diff": [],
   "pitch_vs_own": null,
-  "loud_vs_own": -2.6
+  "loud_vs_own": -3.2
  },
  {
   "secs": 2.75,
@@ -6095,70 +9124,70 @@
    {
     "w": "No.",
     "t0": 0.0,
-    "t1": 0.54,
-    "db": -14.455839214324952,
-    "f0": 137.2666153766808,
-    "len": 0.54,
+    "t1": 0.56,
+    "db": -12.345225095748901,
+    "f0": 136.68733472487332,
+    "len": 0.56,
     "stress": false
    },
    {
     "w": "I",
-    "t0": 1.04,
+    "t0": 1.08,
     "t1": 1.38,
-    "db": -12.619539308547974,
-    "f0": 139.50430925067073,
-    "len": 0.34,
+    "db": -10.593405609130858,
+    "f0": 139.4864384503676,
+    "len": 0.3,
     "stress": true
    },
    {
     "w": "have",
     "t0": 1.38,
-    "t1": 1.56,
-    "db": -15.510303058624269,
-    "f0": 135.8224221658592,
-    "len": 0.18,
+    "t1": 1.58,
+    "db": -13.508118371963505,
+    "f0": 135.7544859466844,
+    "len": 0.2,
     "stress": false
    },
    {
     "w": "it",
-    "t0": 1.56,
-    "t1": 1.68,
-    "db": -14.312784385681155,
-    "f0": 124.87069408460673,
+    "t0": 1.58,
+    "t1": 1.7,
+    "db": -12.264158859252944,
+    "f0": 125.0670034985821,
     "len": 0.12,
     "stress": false
    },
    {
     "w": "written",
-    "t0": 1.68,
-    "t1": 1.98,
-    "db": -16.07918117523194,
-    "f0": 121.36683612414532,
+    "t0": 1.7,
+    "t1": 2.0,
+    "db": -13.358553056716922,
+    "f0": 121.76123877696891,
     "len": 0.3,
     "stress": false
    },
    {
     "w": "differently.",
-    "t0": 1.98,
+    "t0": 2.0,
     "t1": 2.34,
-    "db": -16.789240264892584,
-    "f0": 115.864969072122,
-    "len": 0.36,
+    "db": -16.352635097503693,
+    "f0": 114.36387313532208,
+    "len": 0.34,
     "stress": false
    }
   ],
   "pauses": [
    {
     "after": "No.",
-    "secs": 0.5
+    "secs": 0.52
    }
   ],
-  "rate": 3.26,
-  "f0_med": 133.30897153101543,
-  "f0_range": 3.8216698202684003,
-  "db": -14.468000450134278,
-  "voiced": 0.49,
-  "end": "level",
+  "rate": 3.3,
+  "f0_med": 133.35134678659117,
+  "f0_range": 3.94400538375199,
+  "db": -12.394606399536132,
+  "voiced": 0.5,
+  "end": "falls",
   "id": "morrowen_loss_02",
   "speaker": "morrowen_loss",
   "no": "L002",
@@ -6168,36 +9197,36 @@
   "file": "assets/audio/vo/morrowen_loss_02.ogg",
   "diff": [],
   "pitch_vs_own": 0.3,
-  "loud_vs_own": 1.3
+  "loud_vs_own": 0.1
  },
  {
   "secs": 2.5,
-  "heard": "Not like that. Again.",
+  "heard": "not like that. Again.",
   "words": [
    {
-    "w": "Not",
+    "w": "not",
     "t0": 0.0,
-    "t1": 0.46,
-    "db": -14.682360625863076,
-    "f0": 133.15665569235773,
-    "len": 0.46,
+    "t1": 0.48,
+    "db": -10.244936369359493,
+    "f0": 133.7455976453104,
+    "len": 0.48,
     "stress": true
    },
    {
     "w": "like",
-    "t0": 0.46,
+    "t0": 0.48,
     "t1": 1.02,
-    "db": -17.980514732003208,
-    "f0": 118.11916576980859,
-    "len": 0.56,
+    "db": -12.829377470314487,
+    "f0": 118.58186801262801,
+    "len": 0.54,
     "stress": false
    },
    {
     "w": "that.",
     "t0": 1.02,
     "t1": 1.44,
-    "db": -25.91571453690528,
-    "f0": 93.86213994688838,
+    "db": -19.44969371736049,
+    "f0": 94.94320386981454,
     "len": 0.42,
     "stress": false
    },
@@ -6205,10 +9234,10 @@
     "w": "Again.",
     "t0": 1.98,
     "t1": 2.3,
-    "db": -15.10842029005283,
-    "f0": 142.416542442829,
+    "db": -13.429026698172061,
+    "f0": 133.94960995196837,
     "len": 0.32,
-    "stress": true
+    "stress": false
    }
   ],
   "pauses": [
@@ -6218,10 +9247,10 @@
    }
   ],
   "rate": 2.27,
-  "f0_med": 124.61777957203547,
-  "f0_range": 6.504643769991526,
-  "db": -16.994364622831345,
-  "voiced": 0.27,
+  "f0_med": 126.6175318165617,
+  "f0_range": 8.721385384751134,
+  "db": -12.538662180900568,
+  "voiced": 0.3,
   "end": "rises",
   "id": "morrowen_loss_03",
   "speaker": "morrowen_loss",
@@ -6231,8 +9260,8 @@
   "section": "A story duel lost (story_loss.gd)",
   "file": "assets/audio/vo/morrowen_loss_03.ogg",
   "diff": [],
-  "pitch_vs_own": -0.8,
-  "loud_vs_own": -1.3
+  "pitch_vs_own": -0.6,
+  "loud_vs_own": -0.1
  },
  {
   "secs": 2.65,
@@ -6241,27 +9270,27 @@
    {
     "w": "That",
     "t0": 0.0,
-    "t1": 0.4,
-    "db": -12.965960875749587,
-    "f0": 147.54103808354714,
-    "len": 0.4,
+    "t1": 0.42,
+    "db": -10.865883052349092,
+    "f0": 148.18924546069192,
+    "len": 0.42,
     "stress": true
    },
    {
     "w": "isn't",
-    "t0": 0.4,
+    "t0": 0.42,
     "t1": 0.92,
-    "db": -14.934672637581818,
-    "f0": 141.01129656390594,
-    "len": 0.52,
+    "db": -12.767941819727424,
+    "f0": 140.2937520574259,
+    "len": 0.5,
     "stress": true
    },
    {
     "w": "what's",
     "t0": 0.92,
     "t1": 1.24,
-    "db": -19.670259321928018,
-    "f0": 126.61926880767109,
+    "db": -16.086960928142062,
+    "f0": 126.03228038562402,
     "len": 0.32,
     "stress": false
    },
@@ -6269,36 +9298,36 @@
     "w": "in",
     "t0": 1.24,
     "t1": 1.44,
-    "db": -18.78448592543602,
-    "f0": 118.65714380400772,
+    "db": -15.378054466247558,
+    "f0": 118.89097683025534,
     "len": 0.2,
     "stress": false
    },
    {
     "w": "my",
     "t0": 1.44,
-    "t1": 1.92,
-    "db": -17.854538098573688,
-    "f0": 118.45605798863622,
-    "len": 0.48,
+    "t1": 1.94,
+    "db": -14.601916507184507,
+    "f0": 118.51382807688913,
+    "len": 0.5,
     "stress": false
    },
    {
     "w": "ledger.",
-    "t0": 1.92,
+    "t0": 1.94,
     "t1": 2.32,
-    "db": -25.33010625243186,
-    "f0": 152.3913487225853,
-    "len": 0.4,
+    "db": -23.214503005146973,
+    "f0": 141.10989132120045,
+    "len": 0.38,
     "stress": false
    }
   ],
   "pauses": [],
   "rate": 2.59,
-  "f0_med": 128.2172689043711,
-  "f0_range": 6.774835691546123,
-  "db": -17.31717569828033,
-  "voiced": 0.54,
+  "f0_med": 128.21709894269796,
+  "f0_range": 6.627512075227289,
+  "db": -14.145222741365435,
+  "voiced": 0.55,
   "end": "rises",
   "id": "morrowen_loss_04",
   "speaker": "morrowen_loss",
@@ -6309,6 +9338,6 @@
   "file": "assets/audio/vo/morrowen_loss_04.ogg",
   "diff": [],
   "pitch_vs_own": -0.3,
-  "loud_vs_own": -1.6
+  "loud_vs_own": -1.7
  }
 ]
