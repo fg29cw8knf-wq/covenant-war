@@ -191,9 +191,18 @@ const PLAY_HUNTER_DECK := ["cinderpup", "dreamfox", "sparkkit", "cinderpup", "dr
 ## and "summon"); a step with a "gate" is one of the player's three moves.
 ## ("@any" as a target: the first of his Totems standing, whichever was called.)
 const PLAY_CHOICE := ["unspent_hour", "weft_serpent"]
+## (22 December: the place the Totem he calls comes up in, by its number:
+## the first, on his left, as it always was. The middle place, straight
+## across from the Warg, was tried the same day so that it would land in the
+## Warg's way as it sprang: it did, and then stood between every later
+## camera and the middle of the Circle, with Orlanthe coming down behind its
+## glass and its upper bulb across her close-up as she arrived; the close-up
+## of the child's face in the Hour was lost with it (HOUR_FACE_SHOTS). Not
+## worth the Last Page. Don't move it without drawing the whole duel.)
+const PLAY_CALL_SLOT := 0
 const PLAY_TURNS := [
 	[
-		[{"type": "call", "card": "unspent_hour", "choices": PLAY_CHOICE, "gate": "call"},
+		[{"type": "call", "card": "unspent_hour", "choices": PLAY_CHOICE, "gate": "call", "slot": PLAY_CALL_SLOT},
 			{"type": "attack", "attacker": "@called", "move": 1, "target": "blazehound", "gate": "attack"}],
 		[{"type": "summon", "card": "orlanthe", "target": "infernal_warg", "gate": "last_page"}],
 	],

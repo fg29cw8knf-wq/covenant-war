@@ -211,6 +211,22 @@ game and the script, and the line here can go.
     said at the blow now: he bows over the child for a breath, comes round,
     and "Get back from him." is his first line in the duel. Don't offer to
     put "Not yet." back at the blow.
+  - (22 Dec 2026, "get back from him - 1 and 3 - push") The line is **"Get
+    back."** now, and **the player's tap says it**. After the blow nothing is
+    said: as he comes round the Warg comes for the child again, 1.8 m off its
+    ring, and sinks into its gather with the child's mark lit on the bundle;
+    his hand comes up with the two cards 1.8 s sooner than it did; the Warg
+    growls again while the player chooses and never comes nearer. The tap is
+    the cut over his shoulder, the Warg springing, "Get back.", and the Totem
+    called as his word ends: a burst of its light across the Warg's path and
+    the Warg thrown back onto its ring, seen before the cut to the Totem.
+    The order of 8 December holds (the blow, his word, the Totem). Don't
+    offer to put the line back before the cards, or "from him" back on it.
+    **The Totem stays in its old place on his left**: called into the middle,
+    in the Warg's way, it stood in front of Orlanthe at the Last Page and
+    cost the close-up of the child's face (tried and drawn, 22 December;
+    `WhiteSkyDuel.PLAY_CALL_SLOT`). Don't offer the middle place again
+    without a way to keep the Last Page clear.
   - (8 Dec 2026, 14:29) Both his turns in the shield are made in the picture,
     each across a cut, and the side of his face may show in them (Gary: "you
     never see him turn around to shield the baby then turn back so looks like
@@ -377,10 +393,10 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 ## Waiting on Gary
 
 - **22 December**: his yes or changes to Corin's eight new lines over the
-  letter; which way to go with "Get back from him." (the options in the reply
-  of 22 December and in `reviews/2026-12-22.md`); whether the light on Bram's
-  hand at the end is now where he meant (two places were changed: the
-  close-up at first light and the last picture).
+  letter; whether the light on Bram's hand at the end is now where he meant
+  (two places were changed: the close-up at first light and the last
+  picture); a take of "Get back." of its own (it plays from a cut of his
+  "Get back from him." until then: 22-10 on the Still to Make list).
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
 - The attic waking's length (8.7 s before he starts to get up); the
   sign-off review's 7 says keep it.
@@ -497,4 +513,6 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   cut**. **"Serpent. Stand."**: he didn't like the take, and chose the critic's
   3 b ("going for number 3"): the call is "Serpent. Hold them off." now,
   one line in place of two, and his take of it is in (`9cac41fc`). **"Get back from him."**: he asked how to make it flow;
-  options put to him, nothing built.
+  three ways put to him, and he chose two of them the same day ("get back
+  from him - 1 and 3 - push"): the tap says it, and the line is "Get back."
+  Built and pushed (The story, above).

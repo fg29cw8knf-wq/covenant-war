@@ -10,7 +10,7 @@ no,area,speaker,id,words,file,scene,note
 0009,ashford,bram,67bb762c,Buy me some time.,assets/audio/vo/ashford/bram/67bb762c.ogg,,recorded already
 0010,ashford,bram,e021abca,"Write it in my name, then.",assets/audio/vo/ashford/bram/e021abca.ogg,,recorded already
 0011,ashford,bram,c9b22f07,Not yet. Not yet.,assets/audio/vo/ashford/bram/c9b22f07.ogg,,recorded already
-0012,ashford,bram,e12f55e3,Get back from him.,assets/audio/vo/ashford/bram/e12f55e3.ogg,,recorded already
+0012,ashford,bram,327c1433,Get back.,assets/audio/vo/ashford/bram/327c1433.ogg,,recorded already
 0013,ashford,bram,f5cba33f,"Shh, little one. I've got you.",assets/audio/vo/ashford/bram/f5cba33f.ogg,,recorded already
 0014,ashford,bram,a625aa10,You'll not have him.,assets/audio/vo/ashford/bram/a625aa10.ogg,,recorded already
 0015,ashford,narrator,3ce37a3b,[i]{name}. Same as every winter. Bram still calls me Sprout.[/i],assets/audio/vo/ashford/narrator/3ce37a3b.ogg,"Bram and the player, walking",{name} is the player's name; recorded already
@@ -719,5 +719,5 @@ no,area,speaker,id,words,file,scene,note
 0718,ashford,morrowen,ced0a123,He had been sent for what fell that night. He was not the only one sent.,assets/audio/vo/ashford/morrowen/ced0a123.ogg,"The Night of the White Sky: over the walk in, as the hooded figure is first glimpsed in the snow (30 November, night)",recorded already
 0719,ashford,morrowen,35845bfc,"It was the last thing asked of him. Bring the child out of the Shardlands, and his own name would come out of my book.",assets/audio/vo/ashford/morrowen/35845bfc.ogg,The Night of the White Sky: over the first sight of the child in the bowl and the walk down to it (2 December),recorded already
 0720,ashford,bram,9c753499,Hour. Stand.,assets/audio/vo/ashford/bram/9c753499.ogg,"The Night of the White Sky, Bram's duel: as he calls the Unspent Hour (low and hard, a command; then ""Buy me some time."") (2 December)",recorded already
-0721,ashford,bram,9cac41fc,Serpent. Hold them off.,assets/audio/vo/ashford/bram/9cac41fc.ogg,"The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; the name thrown, the order under his breath) (22 December: was ""Serpent. Stand."", then ""Hold them off."")",
+0721,ashford,bram,9cac41fc,Serpent. Hold them off.,assets/audio/vo/ashford/bram/9cac41fc.ogg,"The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; the name thrown, the order under his breath) (22 December: was ""Serpent. Stand."", then ""Hold them off."")",recorded already
 0722,ashford,bram,d3553f27,Break it.,assets/audio/vo/ashford/bram/d3553f27.ogg,"The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth) (2 December)",recorded already

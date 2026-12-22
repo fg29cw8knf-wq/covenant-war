@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 722 lines, 59 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-22 (3186204); run it again after the words change.
+Every line the game speaks, in the order it's played: 722 lines, 60 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-22 (31e4c14); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves: say "you", or leave that line out. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -22,7 +22,7 @@ Every line the game speaks, in the order it's played: 722 lines, 59 of them reco
 | 0009 | Bram | Buy me some time. *(recorded already)* | `67bb762c` |
 | 0010 | Bram | Write it in my name, then. *(recorded already)* | `e021abca` |
 | 0011 | Bram | Not yet. Not yet. *(recorded already)* | `c9b22f07` |
-| 0012 | Bram | Get back from him. *(recorded already)* | `e12f55e3` |
+| 0012 | Bram | Get back. *(recorded already)* | `327c1433` |
 | 0013 | Bram | Shh, little one. I've got you. *(recorded already)* | `f5cba33f` |
 | 0014 | Bram | You'll not have him. *(recorded already)* | `a625aa10` |
 
@@ -1231,7 +1231,7 @@ Every line the game speaks, in the order it's played: 722 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0721 | Bram | Serpent. Hold them off. | `9cac41fc` |
+| 0721 | Bram | Serpent. Hold them off. *(recorded already)* | `9cac41fc` |
 
 ### The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth) (2 December)
 

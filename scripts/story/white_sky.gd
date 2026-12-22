@@ -207,7 +207,11 @@ var calls_said: Array = []
 ## the beast coming for the child, then his whisper to the child.
 const BEAT_LINES := {
 	"first_loss": {"who": "bram", "say": "Not yet. Not yet."},
-	"charge": {"who": "bram", "say": "Get back from him."},
+	# (22 December, Gary's "3": "Get back." It was "Get back from him.": the
+	# bundle and its lit mark are in the picture, so "him" is seen; and it's
+	# what a man says to drive a dog off. The take is his own, cut after
+	# "back", until he records it whole: on the Still to Make list.)
+	"charge": {"who": "bram", "say": "Get back."},
 	"knee": {"who": "bram", "say": "Shh, little one. I've got you."},
 	"rise": {"who": "bram", "say": "You'll not have him."},
 }
@@ -4481,7 +4485,11 @@ func _shield_back() -> void:
 		while _t < cut_at and not _skipping and _dir_f == f:
 			if not came and charge_after_blow and cut_at - _t <= WARG_COMES_LEAD:
 				came = true
-				_warg_comes(_the_warg(), maxf(0.0, cut_at - _t) + WARN_BEAT + WARG_STOPS)
+				if tap_says_it:
+					# (22 December: and gathers itself when it's there, _shield_coil)
+					_warg_comes(_the_warg(), maxf(COIL_SECS, cut_at - _t + 0.5), true)
+				else:
+					_warg_comes(_the_warg(), maxf(0.0, cut_at - _t) + WARN_BEAT + WARG_STOPS)
 			await get_tree().process_frame
 		not_yet_round_deg = _bram_off_pack()
 		# (its words off the screen on the cut: the breath they'd stay up
@@ -4494,11 +4502,171 @@ func _shield_back() -> void:
 	if _skipping or _dir_f != f:
 		return
 	if charge_after_blow:
-		await _shield_warn()
+		if tap_says_it:
+			# (22 December: nothing said here now. The Warg comes for the
+			# child again and gathers itself to spring, and the game asks for
+			# the player's Totem at once: _shield_coil, _tap_rescue)
+			_shield_coil()
+		else:
+			await _shield_warn()
 		if _skipping or _dir_f != f:
 			return
 	_free_at = _t + 0.35
 	_cut_at = _t
+
+
+## (22 December, Gary: "Get back form him doesn't seem to flow how can we make
+## that part better", and his "1 and 3" to the ways put to him.) As it was
+## since 8 December: the blow on his back; he comes round; the cut over his
+## shoulder, the Warg coming for the child again; "Get back from him."; and
+## on his word it stopped. Then a hold, the cut to the wide, his hand up, the
+## cards, the bracket: by the scene's own clock three and a half seconds at
+## the least between the end of his line and the first moment a tap could
+## land, and the danger his line was about had ended when he spoke. The
+## stills (white_sky_test, only=shield) showed the same thing from outside:
+## he told it to get back after it had.
+## Now the player's tap is what answers it:
+##   as he finishes coming round, the Warg leaves its ring at a stalk,
+##     reaches its mark WARG_COMES out and sinks into its gather, the crouch
+##     it sprang from the first time; a low growl; the child's mark lit on
+##     the bundle. Nothing is said. His hand comes up with the two cards and
+##     the bracket: 4.6 s after the blow, where it was 6.4 (_shield_coil);
+##   while the player chooses it holds its gather and growls again every
+##     COIL_GROWL seconds. It never comes nearer: nothing can be lost
+##     (_coil_growl, from _ask_move's wait);
+##   on the tap: the cut over his shoulder on the child's side, the shot his
+##     line had. It springs, slowed. His word, RESCUE_WORD after the cut:
+##     "Get back." (_tap_rescue);
+##   as his word ends the Totem is called: in the same shot, a burst of its
+##     light across the Warg's path, and the Warg thrown back onto its ring
+##     in RESCUE_BACK, not backing off slowly. The shot is held RESCUE_SEEN
+##     on that before the cut (_beat_call);
+##   then the low shot up the Totem and "Hour. Stand." (or the Serpent's), to
+##     something standing in the picture, and "Buy me some time." as before.
+## (The Totem is called into its old place, on his left. In the middle place,
+## straight in the Warg's way, it spoiled the Last Page: WhiteSkyDuel.
+## PLAY_CALL_SLOT.)
+## The order Gary set on 8 December holds: he takes the blow, he says it, and
+## he calls. `tap_says_it` false: as it was (the tests' before).
+static var tap_says_it := true
+const COIL_SECS := 1.5                    # s from leaving its ring to its mark
+const COIL_SINK := 0.45                   # s sinking into its gather there
+const COIL_LOW := Vector2(1.14, 0.76)     # gathered: broader and lower than its stalk (Slot.lunge_pose)
+const COIL_GROWL := [2.2, 3.0]            # s between its growls while the player chooses
+const RESCUE_WORD := 0.1                  # s after the cut that his word begins
+const SPRING_TO := 3.3                    # m off its place its spring would carry it: short of the place across from it (4.6)
+const RESCUE_SPRING := 2.0                # s it would take to get there (slowed: it's cut off long before)
+const SPRING_HIGH := Vector2(0.94, 1.1)   # in the air: longer and higher (Slot.lunge_pose)
+const RESCUE_BACK := 0.5                  # s to be driven back onto its ring as the Totem lands
+const RESCUE_SEEN := 0.5                  # s the shot over his shoulder is held on that before the cut to the Totem
+var _coiled := false
+var _coil_next := 0.0
+var coil_began := -1.0      # (tests) the scene's clock as the player's move was handed over (s)
+var coiled_at := -1.0       # (tests) how far off its ring it stood, gathered (m)
+var coil_growls := 0        # (tests) its growls while the player chose
+var tap_rescued := false    # (tests) the tap was answered with the cut, its spring and his word
+var charge_on_tap := false  # (tests) his word was said on the tap, not before the cards
+var sprang_to := -1.0       # (tests) how far off its ring its spring had carried it as the Totem was called (m)
+
+func _shield_coil() -> void:
+	var f := _dir_f
+	if f == null or not is_instance_valid(f) or _skipping or _climax:
+		return
+	var warg := _the_warg()
+	if warg == null:
+		return
+	# (it set off as he came round, _shield_back; here if it hadn't)
+	_warg_comes(warg, COIL_SECS, true)
+	if not _warg_out:
+		return
+	_coiled = true
+	coil_began = _t
+	# (its next as the cards have come up: _ask_move's wait)
+	_coil_next = _t + randf_range(float(COIL_GROWL[0]), float(COIL_GROWL[1]))
+	if _bram is Figure3D:
+		(_bram as Figure3D).eyes_on(_body(warg) + _warg_to + Vector3(0, 0.4, 0))
+	# (low in its throat, on its way)
+	_snd("cry_hound", _rng.randf_range(0.56, 0.62), -7.0)
+	# (the child's mark on the bundle: what it's coming for)
+	_mark_glow_to(WARN_GLOW, 0.6)
+
+
+## Its fire kindling in its jaws as it growls, gathered: an ember's glow at
+## its head, seen from the high shot the cards come up in (from there the
+## crouch alone is a small thing).
+func _coil_ember(s) -> void:
+	var f := _dir_f
+	if f == null or not is_instance_valid(f) or s == null or not is_instance_valid(s) or _warg_to.length() < 0.01:
+		return
+	var at: Vector3 = s.global_position + s.lunge + _warg_to.normalized() * 0.55 + Vector3(0, 0.55, 0)
+	f.flash_sprite(at, Color(1.0, 0.42, 0.14), 1.3, 0.7)
+
+
+## It growls again where it's gathered, and shivers with it.
+func _coil_growl() -> void:
+	_coil_next = _t + randf_range(float(COIL_GROWL[0]), float(COIL_GROWL[1]))
+	var s = _warg_slot
+	if not _coiled or not _warg_out or s == null or not is_instance_valid(s) or _warg_busy(s) or _skipping:
+		return
+	coil_growls += 1
+	_snd("cry_hound", _rng.randf_range(0.52, 0.58), -8.0)
+	_coil_ember(s)
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void:
+		if is_instance_valid(s) and not _warg_busy(s) and _coiled:
+			s.lunge_pose = COIL_LOW + Vector2(0.03, -0.04) * sin(k * PI), 0.0, 1.0, 0.5)
+
+
+## The player's Totem is called: what answers the Warg (tap_says_it, above).
+## Waited on by _ask_move before the move is made.
+func _tap_rescue() -> void:
+	var f := _dir_f
+	var was_coiled := _coiled
+	_coiled = false
+	if f == null or not is_instance_valid(f) or _skipping or _climax:
+		return
+	var warg := _the_warg()
+	if warg == null or not _warg_out or not was_coiled:
+		# (it's gone, somehow, or never came: said where he stands)
+		await _beat_line("charge", 0.1)
+		charge_said_after = beat_lines_said.has("charge")
+		charge_on_tap = charge_said_after
+		return
+	tap_rescued = true
+	warg_at_cut = _warg_off()
+	_warn_shot(warg, RESCUE_WORD + 1.6)
+	_warg_springs()
+	# (its snarl as it leaves the snow)
+	_snd("cry_hound", _rng.randf_range(0.8, 0.86), -3.0)
+	_mark_glow_to(WARN_GLOW, 0.15)
+	Haptics.kind(Haptics.BLOW)
+	await _beat_line("charge", RESCUE_WORD)   # ("Get back.")
+	charge_said_after = beat_lines_said.has("charge")
+	charge_on_tap = charge_said_after
+	warg_came = _warg_off()
+	_mark_glow_to(0.15, 1.2)
+	if _bram is Figure3D and is_instance_valid(_bram):
+		(_bram as Figure3D).eyes_on(null)
+
+
+## It springs for the child from its gather: slowed, and cut off by the
+## Totem's coming long before it gets there (_beat_call).
+func _warg_springs() -> void:
+	var f := _dir_f
+	var s = _warg_slot
+	if f == null or not is_instance_valid(f) or not _warg_out or _warg_busy(s) or _warg_to.length() < 0.01:
+		return
+	if _warg_tw != null and _warg_tw.is_valid():
+		_warg_tw.kill()
+	var from: Vector3 = s.lunge
+	var pose: Vector2 = s.lunge_pose
+	var to := _warg_to.normalized() * SPRING_TO
+	f.play_clip(int(_warg_at[0]), int(_warg_at[1]), "run", 0.6)
+	_warg_tw = create_tween()
+	_warg_tw.tween_method(func(k: float) -> void:
+		if not _warg_busy(s):
+			s.lunge = from.lerp(to, k)
+			s.lunge_pose = pose.lerp(SPRING_HIGH, minf(1.0, k * 3.0)), 0.0, 1.0, RESCUE_SPRING).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## (8 December, Gary: "Get back from him still doesn't work you were going to
@@ -4644,7 +4812,7 @@ func _warg_off() -> float:
 	return Vector2(s.lunge.x, s.lunge.z).length()
 
 
-func _warg_comes(warg: DuelTotem, secs: float) -> void:
+func _warg_comes(warg: DuelTotem, secs: float, gather := false) -> void:
 	var f := _dir_f
 	if not warg_comes_again or _warg_out or warg == null or f == null or not is_instance_valid(f) or _skipping:
 		return
@@ -4669,14 +4837,30 @@ func _warg_comes(warg: DuelTotem, secs: float) -> void:
 		if not _warg_busy(s):
 			s.lunge = dir * (WARG_COMES * k)
 			s.lunge_pose = Vector2.ONE.lerp(WARG_LOW, minf(1.0, k * 2.5)), 0.0, 1.0, maxf(0.3, secs)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if gather:
+		# (22 December: and sinks into its gather there, as it did before its
+		# first spring: the player knows what comes next)
+		_warg_tw.tween_callback(func() -> void:
+			if not _warg_busy(s) and is_instance_valid(f):
+				f.play_clip(int(_warg_at[0]), int(_warg_at[1]), "idle"))
+		_warg_tw.tween_method(func(k: float) -> void:
+			if not _warg_busy(s):
+				s.lunge_pose = WARG_LOW.lerp(COIL_LOW, k), 0.0, 1.0, COIL_SINK).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_warg_tw.tween_callback(func() -> void:
+			coiled_at = _warg_off()
+			if not _warg_busy(s):
+				_coil_ember(s))
+		return
 	_warg_tw.tween_callback(func() -> void:
 		# (stopped: standing, still low, its eyes on him)
 		if not _warg_busy(s) and is_instance_valid(f):
 			f.play_clip(int(_warg_at[0]), int(_warg_at[1]), "idle"))
 
 
-## It gives ground: backing onto its ring over `secs`.
-func _warg_backs(secs := WARG_BACK_SECS) -> void:
+## It gives ground: backing onto its ring over `secs`. `driven` (22
+## December): thrown back by the Totem landing in its way, quick, not a slow
+## backing-off with its eyes on him.
+func _warg_backs(secs := WARG_BACK_SECS, driven := false) -> void:
 	if not _warg_out:
 		return
 	_warg_out = false
@@ -4692,13 +4876,20 @@ func _warg_backs(secs := WARG_BACK_SECS) -> void:
 	# (its run, played backwards and slow: backing off, its eyes still on him)
 	var run := DuelField3D._clip_name(s, "run")
 	if s.anim != null and run != "":
-		s.anim.speed_scale = WARG_STALK * 0.8
-		s.anim.play(run, 0.2, -1.0, true)
+		s.anim.speed_scale = 1.6 if driven else WARG_STALK * 0.8
+		s.anim.play(run, 0.1 if driven else 0.2, -1.0, true)
+	if driven:
+		# (the Totem's light it breaks against, a step in front of it, and
+		# its yelp)
+		var wall: Vector3 = s.global_position + from + (_warg_to.normalized() * 0.9 if _warg_to.length() > 0.01 else Vector3.ZERO) + Vector3(0, 0.8, 0)
+		f.flash_sprite(wall, Color(1.0, 0.96, 0.86), 3.4, 0.45)
+		f.burst(wall, Color(1.0, 0.95, 0.8), 36, 6.0, 0.5, 0.1)
+		_snd("cry_hound", _rng.randf_range(1.15, 1.25), -6.0)
 	_warg_tw = create_tween()
 	_warg_tw.tween_method(func(k: float) -> void:
 		if not _warg_busy(s):
 			s.lunge = from.lerp(Vector3.ZERO, k)
-			s.lunge_pose = pose.lerp(Vector2.ONE, k), 0.0, 1.0, maxf(0.1, secs)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			s.lunge_pose = pose.lerp(Vector2.ONE, k), 0.0, 1.0, maxf(0.1, secs)).set_trans(Tween.TRANS_CUBIC if driven else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_warg_tw.tween_callback(func() -> void:
 		if not _warg_busy(s) and is_instance_valid(f):
 			s.lunge = Vector3.ZERO
@@ -4707,15 +4898,13 @@ func _warg_backs(secs := WARG_BACK_SECS) -> void:
 			f.face_at(int(_warg_at[0]), int(_warg_at[1]), BRAM_AT, 0.0))
 
 
-func _shield_warn() -> void:
+## The shot over his shoulder on the child's side, the Warg across the
+## Circle and the bundle in the foot of the picture, the lens easing in over
+## `secs`; his eyes on it. (_shield_warn's own until 22 December; the tap's
+## too now, _tap_rescue.)
+func _warn_shot(warg: DuelTotem, secs: float) -> void:
 	var f := _dir_f
-	if f == null or not is_instance_valid(f) or _skipping or _climax:
-		return
-	var warg := _the_warg()
-	if warg == null:
-		# (it's gone, somehow: said where he stands)
-		await _beat_line("charge", 0.1)
-		charge_said_after = beat_lines_said.has("charge")
+	if f == null or not is_instance_valid(f) or warg == null:
 		return
 	var head := _bram_head()
 	var fwd := Vector3.FORWARD
@@ -4728,10 +4917,6 @@ func _shield_warn() -> void:
 	if is_instance_valid(_baby) and _baby.global_position.distance_to(head) < 1.0:
 		child = _baby.global_position
 	var side := lft if (child - head).dot(lft) >= 0.0 else -lft
-	# (8 December, evening: it's on its way to him again; with the line said
-	# in the morning's order it starts here, on the cut)
-	_warg_comes(warg, WARN_BEAT + WARG_STOPS)
-	warg_at_cut = _warg_off() if _warg_out else 0.0
 	var at_it := _body(warg) + (_warg_to if _warg_out else Vector3.ZERO)
 	var cands: Array = []
 	for wc: Array in WARN_CAMS:
@@ -4747,9 +4932,26 @@ func _shield_warn() -> void:
 		_hunter_clear(c[0], at_it, WARG_HEAD_ON if _warg_out else TOTEM_BREADTH)
 		var p: Vector3 = (c[0] as Vector3).lerp(c[1] as Vector3, WARN_PUSH)
 		_home_on([p, c[1], float(c[2]) - WARN_LENS_IN])
-		f.cam_shot(p, c[1], WARN_BEAT + 2.2, float(c[2]) - WARN_LENS_IN)
+		f.cam_shot(p, c[1], secs, float(c[2]) - WARN_LENS_IN)
 	if _bram is Figure3D:
 		(_bram as Figure3D).eyes_on(at_it + Vector3(0, 0.4, 0))
+
+
+func _shield_warn() -> void:
+	var f := _dir_f
+	if f == null or not is_instance_valid(f) or _skipping or _climax:
+		return
+	var warg := _the_warg()
+	if warg == null:
+		# (it's gone, somehow: said where he stands)
+		await _beat_line("charge", 0.1)
+		charge_said_after = beat_lines_said.has("charge")
+		return
+	# (8 December, evening: it's on its way to him again; with the line said
+	# in the morning's order it starts here, on the cut)
+	_warg_comes(warg, WARN_BEAT + WARG_STOPS)
+	warg_at_cut = _warg_off() if _warg_out else 0.0
+	_warn_shot(warg, WARN_BEAT + 2.2)
 	# (low in its throat, still on him)
 	_snd("cry_hound", _rng.randf_range(0.56, 0.62), -7.0)
 	# (the child's mark on the bundle: the "him" of it)
@@ -7351,6 +7553,9 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 	while not _skipping:
 		await get_tree().process_frame
 		_asked_secs += get_process_delta_time()
+		# (22 December: the Warg, gathered, growls again while he chooses)
+		if gate == "call" and _coiled and _t >= _coil_next:
+			_coil_growl()
 		if choosing:
 			# (a key or a controller: left and right choose between them)
 			var turn := int(Input.is_action_just_pressed("move_right")) - int(Input.is_action_just_pressed("move_left"))
@@ -7418,6 +7623,21 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 	_move_sound(gate, action)
 	_play_hand(card)
 	_drop_ring()
+	# (22 December: the tap is what answers the Warg: the cut over his
+	# shoulder, its spring, "Get back."; and the Totem's called as his word
+	# ends: _tap_rescue)
+	if gate == "call" and tap_says_it and (_coiled or (charge_after_blow and WhiteSkyDuel.shield_first and shield_taken and not beat_lines_said.has("charge"))):
+		# (the instruction off at once: his word comes up where it was)
+		if _hint_tw != null and _hint_tw.is_valid():
+			_hint_tw.kill()
+		_hint_tw = null
+		_hint.modulate.a = 0.0
+		await _tap_rescue()
+		_free_at = _t
+		_cut_at = _t
+		if _skipping:
+			_hint_home()
+			return ""
 	# (Gary's own shots of the first two moves are of the Unspent Hour: not
 	# shown over the Weft Serpent's)
 	if gate == WhiteSkyDuel.PLAY_GATES[-1] or call_picked == "" or call_picked == String(WhiteSkyDuel.PLAY_CHOICE[0]):
@@ -8225,7 +8445,18 @@ func _beat_call(t: DuelTotem) -> void:
 	if t.owner == 0 and _warg_out:
 		# (8 December, evening: the Warg gives ground as his Totem comes)
 		warg_at_call = _warg_off()
-		_warg_backs()
+		if tap_rescued:
+			# (22 December: mid-spring, and the Totem's light bursts across
+			# its path: seen in the shot over his shoulder before the cut to
+			# the Totem itself)
+			sprang_to = warg_at_call
+			_warg_backs(RESCUE_BACK, true)
+			f.cam_shake(5.0)
+			await _wait(RESCUE_SEEN)
+			if _skipping or _climax or _dir_f != f or f == null or not is_instance_valid(f) or not is_instance_valid(_screen):
+				return
+		else:
+			_warg_backs()
 	var lo: Array = f.shot_hero(t.owner, t.slot, 0.0)
 	var hi: Array = f.shot_hero(t.owner, t.slot, 1.0)
 	var cands_lo: Array = [[lo[0], lo[1], DuelField3D.SHOT_FOV_HERO], _side_on(t, 0.0), _behind_low(t, 0.0)]
@@ -8250,10 +8481,20 @@ func _beat_call(t: DuelTotem) -> void:
 ## (m), the lens], the first that keeps Bram's face out.
 const HOUR_FACE := Vector3(0.0, 0.6, 0.33)
 const HOUR_UPPER := Vector3(0.0, 0.6, 0.137)
-const HOUR_FACE_SHOTS := [[38.0, 2.3, 0.35, 30.0], [-38.0, 2.3, 0.35, 30.0], [50.0, 2.0, 0.5, 32.0], [-50.0, 2.0, 0.5, 32.0], [30.0, 2.6, 0.7, 28.0], [-30.0, 2.6, 0.7, 28.0]]
+## (22 December: with the Hour tried in the middle place, straight between
+## Bram and this lens, every one of the first six had his face in the picture
+## behind the glass, and the close-up wasn't shown at all, with nothing to
+## say so. The Hour is back on his left, where the first of them is taken;
+## the last five stay as a net under it. They're from lower and nearer,
+## looking up some thirty degrees: the face is 2.5 m up, his head 1.7, and
+## from there he's under the foot of the picture and the sky is behind the
+## glass. The test fails if the close-up isn't shown.)
+const HOUR_FACE_SHOTS := [[38.0, 2.3, 0.35, 30.0], [-38.0, 2.3, 0.35, 30.0], [50.0, 2.0, 0.5, 32.0], [-50.0, 2.0, 0.5, 32.0], [30.0, 2.6, 0.7, 28.0], [-30.0, 2.6, 0.7, 28.0],
+	[38.0, 2.0, 1.55, 28.0], [-38.0, 2.0, 1.55, 28.0], [32.0, 2.1, 1.7, 28.0], [-32.0, 2.1, 1.7, 28.0], [0.0, 1.9, 1.4, 26.0]]
 const HOUR_FACE_HOLD := 2.4
 const HOUR_FACE_DROP := 0.17
 var hour_face_seen := false
+var hour_face_shot := -1    # (tests) which of HOUR_FACE_SHOTS it was
 ## (6 December) the close-up drawn with the face clean (DuelField3D.
 ## hour_face_clean); false: as it was, the inside of the glass seen through
 ## it as a ladder of pale diamonds by the mouth (the tests' before).
@@ -8294,10 +8535,18 @@ func _hour_face() -> void:
 		if _face_seen(pos, look, float(c[3])) or _in_the_way(pos):
 			continue
 		_take([pos, look, float(c[3])], 0.0, HOUR_FACE_HOLD)
+		hour_face_shot = HOUR_FACE_SHOTS.find(c)
 		# (a slow drift in on it while he says it)
 		var p2: Vector3 = pos.lerp(look, 0.12)
 		_home_on([p2, look, float(c[3]) - 2.0])
 		f.cam_shot(p2, look, HOUR_FACE_HOLD + 0.3, float(c[3]) - 2.0)
+		# (22 December: the camera put there now. This runs off a timer,
+		# after the field has placed its camera for the frame, so the cut
+		# was drawn a frame late, and for that frame the glass's clean face
+		# (below) was on in the shot before: the Warg's mane showed its own
+		# orange through the Hour's upper bulb. Seen in a still of the tap's
+		# new beat; there since 6 December.)
+		f._place_camera()
 		hour_face_seen = true
 		# (6 December, Gary's "18 yes") the face as the glass's own, with
 		# nothing behind it drawn over it, for as long as the close-up holds

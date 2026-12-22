@@ -132,19 +132,76 @@ The Unspent Hour keeps "Hour. Stand." and "Buy me some time.".
 
 ### "Get back form him doesn't seem to flow how can we make that part better"
 
-Asked as a question: answered with options, nothing built. Stills of the
-beat (`white_sky_test -- <dir> 1.5 duel keys only=shield`) show why it
-doesn't: the Warg strikes his back and is gone from the picture at once; he
-stands alone, bowed, for two seconds; he turns; and the line is said over
-his shoulder to a Warg already back among the pack, five metres off. Then
-the game waits for the player's card: seven seconds from "Get back from
-him." to "Hour. Stand." even tapped at once. He tells it to get back after
-it has. Put to Gary: (1) the Warg stays on him after the blow, at the
-bundle, and he says it into its face with the card coming up alight, which
-is what drives it back, the choice following at once; (2) as now, but the
-line said as the blow lands, bowed, the Warg springing away on it; (3) the
-line changed to fit what's seen. The critic's own answer is in
-`docs/critic/reviews/2026-12-22.md`.
+Asked as a question, so three ways were put to him; his answer the same
+day: **"get back from him - 1 and 3 - push"**. Built (`WhiteSky.tap_says_it`;
+false is as it was, the tests' `tap_late`):
+
+- **Why it didn't flow.** Stills of the beat as it was (`white_sky_test --
+  <dir> 1.5 duel keys only=shield`): the Warg strikes his back and is gone
+  from the picture; he stands bowed; he turns; the line is said over his
+  shoulder to a Warg that stops on the word; then the camera goes back
+  behind him, his hand comes up, and the game waits. He told it to get back,
+  it did, and only then was the player asked for the Totem that was meant to
+  be the answer.
+- **3: the line is "Get back."** (`BEAT_LINES` "charge"). The bundle and its
+  lit mark are in the picture; "from him" was saying what's seen. Its voice
+  is his own take of "Get back from him." cut after "back"
+  (`assets/audio/vo/ashford/bram/327c1433.ogg`, 0.85 s; the old take
+  `e12f55e3.ogg` is kept, not played). A take of its own is 22-10 on the
+  Still to Make list.
+- **1: the player's tap says it.** After the blow nothing is said. As he
+  comes round the Warg leaves its ring for the child again and, 1.8 m out,
+  sinks into its gather (`_warg_comes(..., gather)`, `COIL_LOW`), an ember
+  kindling at its jaws, a growl, the child's mark lit on the bundle
+  (`_shield_coil`). His hand comes up with the two cards at once: **4.6 s
+  after the blow, where it was 6.4**. While the player chooses it holds
+  there and growls again every two or three seconds (`_coil_growl`); it
+  never comes nearer, so nothing can be lost by taking your time. The tap:
+  the cut over his shoulder that the line always had, the Warg springing
+  (slowed, `_warg_springs`), "Get back." 0.1 s in (`_tap_rescue`). As his
+  word ends the Totem is called: a burst of its light across the Warg's
+  path, 3.1 m off its ring by then, and the Warg thrown back onto its ring
+  in half a second (`_warg_backs(RESCUE_BACK, driven)`), not backed off
+  slowly; the shot over his shoulder is held half a second on that
+  (`RESCUE_SEEN`) before the cut to the Totem rising. Then "Hour. Stand."
+  and "Buy me some time." as before, to something standing in the picture.
+- **Tried and taken out the same evening: the Totem called into the middle
+  place**, straight across from the Warg, so that it landed in the Warg's
+  way (`WhiteSkyDuel.PLAY_CALL_SLOT`; `DuelHuman.Scripted`'s "call" step
+  takes a place by its number now). The beat itself drew well (the low shot
+  up the Totem with the Warg mid-spring behind the pillar of its light). But
+  the Hour then stood between every later camera and the middle of the
+  Circle: Orlanthe came down behind its glass, its upper bulb lay across a
+  third of her close-up as she arrived, the hooded figure was half hidden
+  behind it for "You'll not have him.", and the close-up of the child's face
+  in the Hour ("Buy me some time.", 4 December) was silently dropped,
+  because every one of its six camera places had Bram's face behind the
+  glass. The Totem is back on his left, where it always was, and the Last
+  Page is as it was. Kept from it: five lower camera places for the face
+  close-up as a net (`HOUR_FACE_SHOTS`), and a test that fails if the
+  close-up isn't shown (`hour_face_seen`), which nothing checked before.
+- Gary's order of 8 December holds: he takes the blow, he says it, he calls.
+- Checked: `white_sky_test ... duel ahead` headless, the new order's own
+  checks (the Warg gathered 1.8 m out, a growl or two while the bot chose,
+  the tap 4.3 s after the cards were asked for, his word 0.3 s after the
+  tap, the Totem called 1.0 s after that with the Warg 3.1 m out, the face
+  close-up shown), and again with the Serpent called (`serpent`); `tap_late`
+  for the before (6.4 s from the blow to the cards, his word at 4.6);
+  `white_sky_play_probe` with each of the two Totems (every step made, none
+  skipped); the playtest bot's White Sky, whole (`/tmp/playtest/tap2`:
+  passed, no errors, no problems; "Get back." voiced at 2:23, "Hour. Stand."
+  at 2:25); `tests/load_all`: 0 failed. Drawn and looked at: the beat
+  (`white_sky_test -- <dir> 99 duel keys small only=tapsays max=21`), and
+  the Last Page with the Totem in the middle (`... 1.5 duel keys small page
+  summon fast=4`), which is what took it out of the middle. The critic's
+  review of the run: `docs/critic/reviews/2026-12-22b.md`.
+- **A glitch found on the way, there since 6 December**: the cut to the
+  child's face in the Hour's glass was drawn a frame late (it's made off a
+  timer, after the field has placed its camera for the frame), and for that
+  one frame the glass's clean face was already on in the shot before, so
+  the Warg's mane showed its own orange through the Hour's upper bulb. The
+  camera is put in place as the cut is made now (`_hour_face`). Not drawn
+  again after the fix.
 
 ### "Light in brams hand at end should be back of his hand at the moment it's on the front"
 

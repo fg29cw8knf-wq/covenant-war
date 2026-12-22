@@ -216,7 +216,11 @@ class Scripted:
 				if c == null:
 					return {}
 				var slot := -1
-				if String(step.get("slot", "")) == "mirror":
+				# (22 December: a place named by its number, if it's empty: the
+				# White Sky's first call, across from the Warg)
+				if step.get("slot") is int and int(step.slot) >= 0 and int(step.slot) < me.slots.size() and me.slots[int(step.slot)] == null:
+					slot = int(step.slot)
+				elif String(step.get("slot", "")) == "mirror":
 					for t in foe.totems():
 						if me.slots[t.slot] == null:
 							slot = t.slot

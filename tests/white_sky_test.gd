@@ -74,6 +74,7 @@ var _ahead := false
 var _sw: Node = null
 var _kinds := false
 var _max := 0.0
+var _from := 0.0
 var _skip_at := 8.0
 ## (11 November) when the duel was built and warmed, against when the walk
 ## began and the pick-up prompt came up: it's built under the opening's black
@@ -87,6 +88,9 @@ var _stood_t := -1.0
 ## (12 November) the player's three moves: when each was asked for and made,
 ## and that a tap somewhere else didn't make it
 var _asked: Array = []        # [move, asked at, made at]
+var _blow_at := -1.0          # (22 December) the blow on his back
+var _call_at := -1.0          # his first Totem called
+var _first_slot := -1         # and the place it was called into
 var _move_lines := 0          # Bram's lines at the moves, seen (12 November)
 var _line_was := false
 var _ask_hold := 0.0
@@ -186,6 +190,8 @@ func _ready() -> void:
 			_max = float(String(a).substr(4))
 		if String(a).begins_with("only="):
 			_only = String(a).substr(5)
+		if String(a).begins_with("from="):
+			_from = float(String(a).substr(5))
 		if String(a).begins_with("skip_at="):
 			_skip = true
 			_skip_at = float(String(a).substr(8))
@@ -228,6 +234,9 @@ func _ready() -> void:
 	# made afresh each time, as until 22 December: for the before)
 	ShaderKeep.on = not args.has("nokeep")
 	DuelField3D.tint_copy_kept = not args.has("nokeep")
+	# ("tap_late": "Get back from him." said before the cards come up, to a
+	# Warg that stops on the word, as from 8 to 22 December: for the before)
+	WhiteSky.tap_says_it = not args.has("tap_late")
 	m = WhiteSky.new()
 	_late = args.has("late")
 	m.prep_early = not _late
@@ -699,6 +708,25 @@ func _process(delta: float) -> void:
 	if m.shield_round_deg > 0.0:
 		for i in 12:
 			_once("shield_round_%02d" % i, 0.02 + float(i) * 0.1)
+	# (22 December: the Warg gathered while the player chooses; the tap, its
+	# spring and "Get back."; and the Totem landing in its way)
+	if m._coiled or m.coil_began >= 0.0:
+		for i in 8:
+			_once("tapsays_coil_%02d" % i, 0.1 + float(i) * 0.6)
+	# (the ember at its jaws: as it reaches its mark, and at each growl)
+	if m.coiled_at >= 0.0:
+		_once("tapsays_ember_mark", 0.0)
+	if m.coil_growls > 0:
+		_once("tapsays_ember_%d" % m.coil_growls, 0.0)
+	if m.tap_rescued:
+		for i in 12:
+			_once("tapsays_rescue_%02d" % i, 0.03 + float(i) * 0.12)
+	if m.sprang_to >= 0.0:
+		for i in 10:
+			_once("tapsays_landed_%02d" % i, 0.03 + float(i) * 0.2)
+	if m.hour_face_seen:
+		for i in 5:
+			_once("tapsays_face_%02d" % i, 0.05 + float(i) * 0.55)
 	# (8 December: "Get back from him." after the blow, at the Warg)
 	if m.beat_lines_said.has("charge") and WhiteSky.charge_after_blow and WhiteSkyDuel.shield_first:
 		for pair in [["shield_warn_a", 0.05], ["shield_warn_b", 0.5], ["shield_warn_c", 1.1], ["shield_warn_d", 1.8]]:
@@ -721,6 +749,8 @@ func _process(delta: float) -> void:
 	if m.warg_at_call >= 0.0:
 		for i in 6:
 			_once("eve_wargback_%02d" % i, 0.05 + float(i) * 0.3)
+	if m.shield_taken and _blow_at < 0.0:
+		_blow_at = _t
 	if m.shield_taken:
 		for pair in [["shield_a", 0.0], ["shield_b", 0.12], ["shield_c", 0.24], ["shield_d", 0.36], ["shield_e", 0.5],
 				["shield_f", 0.7], ["shield_g", 0.95], ["shield_h", 1.3], ["shield_i", 1.8], ["shield_j", 2.4], ["shield_k", 3.0]]:
@@ -785,6 +815,11 @@ func _process(delta: float) -> void:
 		m._screen.game.logged.connect(func(t: String, who: int) -> void:
 			print("  [duel %5.1fs] %s%s" % [_t, "    " if who == 1 else "", t])
 			if who == 0 and t.contains(" calls ") and not t.contains("calls down"):
+				if _first_call == "":
+					_call_at = _t
+					for i in m._screen.game.players[0].slots.size():
+						if m._screen.game.players[0].slots[i] != null:
+							_first_slot = i
 				_first_call = t if _first_call == "" else _first_call
 			if t.contains("Blazehound is knocked out"):
 				_hound_broke = true
@@ -806,7 +841,10 @@ func _process(delta: float) -> void:
 		# one every 3 s otherwise, so the duel's blows can be looked at
 		# closely without drawing the whole of it)
 		_next_still = _t + (every if not _strikes_only or _strike_on() else 3.0)
-		_still("t%05.1f" % _t)
+		# ("from=<s>": none of the stills by the clock before that, to look
+		# at the end of something without drawing its beginning)
+		if _t >= _from:
+			_still("t%05.1f" % _t)
 
 
 ## The child put straight into his coat, held in his left arm as WhiteSky's
@@ -829,8 +867,13 @@ func _carry(ws: WhiteSky) -> void:
 func _once(label: String, secs: float) -> void:
 	# (`only=<word>`: only the named stills with that in their names, to look
 	# again at one moment without drawing the rest)
-	if _only != "" and not label.contains(_only):
-		return
+	# (22 December: several words, with commas between)
+	if _only != "":
+		var wanted := false
+		for word in _only.split(",", false):
+			wanted = wanted or label.contains(word)
+		if not wanted:
+			return
 	if not _stilled.has(label):
 		_stilled[label] = true
 		_still_later(label, secs)
@@ -1338,18 +1381,53 @@ func _third_pass(skipped: bool) -> bool:
 			seen.append("%s %s" % [key, ("at %.1f s" % float(_beat_seen[key])) if _beat_seen.has(key) else "never"])
 		print("white_sky_test: his lines at the duel's beats: said %s; seen: %s; a prompt up under one %s" % [str(m.beat_lines_said), ", ".join(seen), str(_beat_under_prompt)])
 		if WhiteSkyDuel.shield_first and WhiteSky.charge_after_blow:
-			print("white_sky_test: \"Get back from him.\" said after the blow, at the Warg %s (as it gathered %s)" % [str(m.charge_said_after), str(m.charge_said_early)])
+			var his_word := String(WhiteSky.BEAT_LINES["charge"].say)
+			print("white_sky_test: \"%s\" said after the blow, at the Warg %s (as it gathered %s)" % [his_word, str(m.charge_said_after), str(m.charge_said_early)])
 			# (8 December, Gary: attacked while he shields the child, then he says it, then the Totem's called)
 			if WhiteSky.shield_staged and WhiteSky.staged_strikes:
 				if not m.charge_said_after or m.charge_said_early:
-					fails.append("\"Get back from him.\" wasn't said after the blow (after %s, as it gathered %s)" % [str(m.charge_said_after), str(m.charge_said_early)])
+					fails.append("\"%s\" wasn't said after the blow (after %s, as it gathered %s)" % [his_word, str(m.charge_said_after), str(m.charge_said_early)])
 				var said_at := float(_beat_seen.get("charge", -1.0))
-				var called_at := -1.0
+				var asked_at := -1.0
+				var tapped_at := -1.0
 				for a in _asked:
 					if String(a[0]) == "call":
-						called_at = float(a[1])
-				if said_at < 0.0 or called_at < 0.0 or said_at > called_at:
-					fails.append("\"Get back from him.\" (%.1f s) didn't come before the Totem was asked for (%.1f s)" % [said_at, called_at])
+						asked_at = float(a[1])
+						tapped_at = float(a[2])
+				if WhiteSky.tap_says_it:
+					# (22 December, Gary's "1 and 3": the player's tap is what
+					# makes him say it, as the Warg springs; and the Totem is
+					# called when he has)
+					print("white_sky_test: the tap says it: the Warg gathered %.2f m off its ring, growled %d times while the player chose; the Totem asked for at %.1f s, tapped at %.1f, his word seen at %.1f, the Totem called at %.1f; its spring had carried it %.2f m by then; the tap answered with the cut %s" % [
+						m.coiled_at, m.coil_growls, asked_at, tapped_at, said_at, _call_at, m.sprang_to, str(m.tap_rescued)])
+					if _blow_at >= 0.0 and asked_at >= 0.0:
+						print("white_sky_test: from the blow on his back to the player's cards coming up: %.1f s" % (asked_at - _blow_at))
+					if not m.tap_rescued or not m.charge_on_tap:
+						fails.append("the tap for his Totem wasn't answered with the Warg's spring and \"%s\" (the cut %s, his word on the tap %s)" % [his_word, str(m.tap_rescued), str(m.charge_on_tap)])
+					if said_at < 0.0 or tapped_at < 0.0 or said_at < tapped_at:
+						fails.append("\"%s\" (%.1f s) was said before the player's tap (%.1f s): the tap is meant to be what says it" % [his_word, said_at, tapped_at])
+					if said_at - tapped_at > 0.8:
+						fails.append("\"%s\" came %.1f s after the tap: it should be on it" % [his_word, said_at - tapped_at])
+					if _call_at < 0.0 or _call_at < said_at:
+						fails.append("the Totem was called (%.1f s) before his word (%.1f s)" % [_call_at, said_at])
+					if m.coiled_at < WhiteSky.WARG_COMES * 0.9:
+						fails.append("the Warg wasn't gathered off its ring while the player chose (%.2f m)" % m.coiled_at)
+					if m.sprang_to <= m.coiled_at + 0.3 or m.sprang_to > WhiteSky.SPRING_TO + 0.05:
+						fails.append("the Warg's spring on the tap carried it %.2f m off its ring (gathered at %.2f; never past %.1f)" % [m.sprang_to, m.coiled_at, WhiteSky.SPRING_TO])
+					# (the Hour in the middle place stood between Bram and the
+					# close-up of the child's face in its glass, and every shot
+					# of it was turned down for showing his: 22 December)
+					if _first_call.contains("Unspent Hour"):
+						print("white_sky_test: the child's face in the Hour's glass shown as he says \"Buy me some time.\" %s (shot %d)" % [str(m.hour_face_seen), m.hour_face_shot])
+						if not m.hour_face_seen and not _skip:
+							fails.append("the close-up of the child's face in the Hour's glass wasn't shown (no shot of it kept Bram's face out)")
+					if _first_slot != WhiteSkyDuel.PLAY_CALL_SLOT:
+						fails.append("his Totem was called into place %d, not %d across from the Warg" % [_first_slot, WhiteSkyDuel.PLAY_CALL_SLOT])
+				else:
+					if _blow_at >= 0.0 and asked_at >= 0.0:
+						print("white_sky_test: from the blow on his back to the player's cards coming up: %.1f s (his word at %.1f s after it)" % [asked_at - _blow_at, said_at - _blow_at])
+					if said_at < 0.0 or asked_at < 0.0 or said_at > asked_at:
+						fails.append("\"%s\" (%.1f s) didn't come before the Totem was asked for (%.1f s)" % [his_word, said_at, asked_at])
 		elif WhiteSkyDuel.shield_first:
 			print("white_sky_test: \"Get back from him.\" said as the Warg gathered %s, then over him %s" % [str(m.charge_said_early), str(m.charge_on_him)])
 		# (8 December, Gary: "you never see him turn around to shield the baby then turn back")
@@ -1576,8 +1654,12 @@ func _second_pass() -> bool:
 		print("white_sky_test: the Warg came for the child again: %.2f m off its ring at the cut over his shoulder, %.2f as his line ended, %.2f as the player's Totem was called; backed onto its ring %s" % [m.warg_at_cut, m.warg_came, m.warg_at_call, str(m.warg_backed)])
 		if WhiteSky.warg_comes_again:
 			if m.warg_came < WhiteSky.WARG_COMES * 0.9:
-				fails.append("the Warg hadn't come for the child again as he said \"Get back from him.\" (%.2f m off its ring)" % m.warg_came)
-			if (WhiteSky.not_yet_bowed or WhiteSky.not_yet_at_page) and (m.warg_at_cut < 0.3 or m.warg_at_cut > WhiteSky.WARG_COMES * 0.85):
+				fails.append("the Warg hadn't come for the child again as he said \"%s\" (%.2f m off its ring)" % [String(WhiteSky.BEAT_LINES["charge"].say), m.warg_came])
+			# (22 December: at the cut it's gathered at its mark and springs, tap_says_it)
+			if WhiteSky.tap_says_it:
+				if m.warg_at_cut < WhiteSky.WARG_COMES * 0.9:
+					fails.append("the Warg wasn't at its mark at the cut on the tap (%.2f m off its ring)" % m.warg_at_cut)
+			elif (WhiteSky.not_yet_bowed or WhiteSky.not_yet_at_page) and (m.warg_at_cut < 0.3 or m.warg_at_cut > WhiteSky.WARG_COMES * 0.85):
 				fails.append("the Warg wasn't on its way at the cut over his shoulder (%.2f m off its ring): it should be seen coming, not starting or arrived" % m.warg_at_cut)
 			if m.warg_at_call < WhiteSky.WARG_COMES * 0.9 or not m.warg_backed:
 				fails.append("the Warg didn't stand off its ring until the player's Totem was called, and back onto it then (%.2f m, backed %s)" % [m.warg_at_call, str(m.warg_backed)])
