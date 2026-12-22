@@ -8564,9 +8564,13 @@ var hour_face_shot := -1    # (tests) which of HOUR_FACE_SHOTS it was
 static var hour_face_clean := true
 
 ## The close-up, `secs` from now, not waited on (his call goes on over it).
+## (22 December, night, the critic's G15: only while his call is still being
+## said and no card is asked for. A tap in its first 0.9 s cut the call short
+## and the strike was asked for; the close-up came anyway and stayed till the
+## strike was made, the ring to tap off the screen: on a phone, nothing to tap.)
 func _hour_face_in(secs: float) -> void:
 	await _wait(secs)
-	if not _skipping:
+	if not _skipping and _move_line_on and _asking == "":
 		_hour_face()
 
 

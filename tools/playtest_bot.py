@@ -74,6 +74,11 @@ PARTS = [
          # take that day)
          scene="white_sky_test", args=["4", "mischief", "ahead", "serpent"], fps=10, timeout=1800,
          ok=r"white_sky_test: PASS", bad=[r"white_sky_test: FAIL"]),
+    dict(name="white_sky_calltap", title="The Night of the White Sky with his call of the Hour tapped away 0.3 s in",
+         # (22 December, night, the critic's G15: the face close-up came after
+         # an early tap and hid the ring to tap)
+         scene="white_sky_test", args=["4", "mischief", "ahead", "calltap=0.3"], fps=10, timeout=1800,
+         ok=r"white_sky_test: PASS", bad=[r"white_sky_test: FAIL"]),
     dict(name="waking", title="Waking in the attic (the mark, the title, the bed)",
          scene="mark_wake_test", args=[], fps=10, timeout=1200,
          ok=r"mark_wake_test: PASS", bad=[r"mark_wake_test: FAIL"]),

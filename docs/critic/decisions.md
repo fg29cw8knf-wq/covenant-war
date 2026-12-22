@@ -416,14 +416,15 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   (the shield's stills in the Mac's look): Gary is checking both himself.
 - The same review's re-records, not answered yet. Named by their words and
   ids (22 December: the sheet's numbers have moved since 7 December, and the
-  numbers this list had then now point at other lines): Bram's "Hour.
-  Stand." (`9c753499`); Morrowen's "He walked out of the Shardlands with the child in his coat, and the child's death in his own name." (`93fb5096`); the Pale
+  numbers this list had then now point at other lines): Morrowen's "He walked out of the Shardlands with the child in his coat, and the child's death in his own name." (`93fb5096`); the Pale
   Herald's "Solhaven, for Solmaris: Ser Aldric Vane." and "Glyphmere:
   Magister Tobias Crane." as a pair (`herald_03`, `herald_09`). Bram's old
   shutter line has been rewritten since and is off this list. "Serpent.
   Stand." and "Hold them off." are off it too: on 22 December Gary chose
   the critic's 3 b, one line, "Serpent. Hold them off.", and his take of it
-  is in (`9cac41fc`). (0012 "Not yet. Not
+  is in (`9cac41fc`). So is "Hour. Stand.": that night, asked what it could
+  be, he chose 1, "Hour. Buy me some time.", one line in place of it and
+  "Buy me some time.", and his take is in (`ec1e37a5`). (0012 "Not yet. Not
   yet." is off this list: on 8 December the critic withdrew its direction and
   Gary said no to a new one.)
 

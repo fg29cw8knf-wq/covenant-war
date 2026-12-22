@@ -135,8 +135,15 @@ take: the Unspent Hour's call is one line too, "Hour. Buy me some time."
 (`MOVE_LINES["call"]` and `CALL_LINES` are gone). Both cards are called the
 same way: the name, a beat, the order. The close-up of the child's face in
 the glass comes 0.9 s into his call (`HOUR_FACE_AT`), where "Buy" begins in
-his take, so the shot up the Totem has 0.9 s of its own now, where it had
-1.3 s before "Buy me some time." as a line. His take is
+his take, so the shot up the Totem has 0.78 s of its own now (the cut to it
+comes 0.12 s into his call), where it had 1.3 s before "Buy me some time."
+as a line. The close-up comes only while his call is still being said and
+no card is asked for (`_hour_face_in`; the critic's G15: a tap in the call's
+first 0.9 s cut it short, the strike was asked for, and the close-up came
+anyway and hid the ring to tap, on a phone with nothing to tap past it).
+`white_sky_test` takes "calltap=<s>" (taps that far into his call: no
+close-up, the duel goes on) and "callskip=<s>" (Skip pressed in it): both
+pass. His take is
 `assets/audio/vo/ashford/bram/ec1e37a5.ogg` (2.03 s; heard as "Our. Buy me
 some time.", "Hour" ending at 0.32 s); his original is
 `assets/audio/source/vo/ec1e37a5.mp3`. The old takes ("Hour. Stand.",

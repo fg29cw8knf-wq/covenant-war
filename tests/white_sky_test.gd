@@ -18,7 +18,10 @@ extends Node
 ## "ahead" makes it ahead first and lets it go, as New Game does since 9
 ## December (WhiteSky.prepare, release). "skip" presses Skip a few seconds in, to check skipping; "duel" plays only
 ## the filmed duel and the end; "skip_at=<s>" presses Skip then (32: in the
-## crater, the duel built and waiting behind it); "max=<s>" stops after that much game time (a
+## crater, the duel built and waiting behind it); "calltap=<s>" taps that
+## long into his first call (the Hour's face close-up must not come, the duel
+## must go on: 22 December, night, the critic's G15); "callskip=<s>" presses
+## Skip that long into it (G18); "max=<s>" stops after that much game time (a
 ## look at the walk in Forward+, where a frame takes seconds).
 ##
 ## (14 November, the second pass) it also checks: the opening's wide shot (the
@@ -76,6 +79,10 @@ var _kinds := false
 var _max := 0.0
 var _from := 0.0
 var _skip_at := 8.0
+var _call_tap := -1.0     # ("calltap=<s>")
+var _call_skip := -1.0    # ("callskip=<s>")
+var _call_from := -1.0    # when his first call began (the test's clock)
+var _call_tapped := false
 ## (11 November) when the duel was built and warmed, against when the walk
 ## began and the pick-up prompt came up: it's built under the opening's black
 ## now ("late" builds it at the prompt, as it was until then).
@@ -195,6 +202,12 @@ func _ready() -> void:
 		if String(a).begins_with("skip_at="):
 			_skip = true
 			_skip_at = float(String(a).substr(8))
+		if String(a).begins_with("calltap="):
+			_call_tap = float(String(a).substr(8))
+		if String(a).begins_with("callskip="):
+			_call_skip = float(String(a).substr(9))
+			_skip = true
+			_skip_at = INF
 		# (15 November) "skip_out=<s>": Skip pressed that long into the walk out
 		# (the Summon's video before it runs by the wall's clock, so its
 		# place in the test's own time isn't known beforehand)
@@ -858,6 +871,18 @@ func _process(delta: float) -> void:
 		_still_later("duel_start", 2.0)
 	if _skip and _t > _skip_at and not m._skipping:
 		m.skip()
+	if (_call_tap >= 0.0 or _call_skip >= 0.0) and not m._skipping:
+		if _call_from < 0.0 and m.calls_said.size() >= 1:
+			_call_from = _t
+		elif _call_from >= 0.0:
+			if _call_tap >= 0.0 and not _call_tapped and _t - _call_from >= _call_tap and m._ov != null:
+				_call_tapped = true
+				print("white_sky_test: tapped %.2f s into his call" % (_t - _call_from))
+				m._ov._next.emit()
+			if _call_skip >= 0.0 and not _call_tapped and _t - _call_from >= _call_skip:
+				_call_tapped = true
+				print("white_sky_test: Skip pressed %.2f s into his call" % (_t - _call_from))
+				m.skip()
 	if _skip_out >= 0.0 and m._out and not m._skipping:
 		if _skip_out_from < 0.0:
 			_skip_out_from = _t
@@ -1500,7 +1525,11 @@ func _third_pass(skipped: bool) -> bool:
 					# of it was turned down for showing his: 22 December)
 					if _first_call.contains("Unspent Hour"):
 						print("white_sky_test: the child's face in the Hour's glass shown as he says \"Buy me some time.\" %s (shot %d)" % [str(m.hour_face_seen), m.hour_face_shot])
-						if not m.hour_face_seen and not _skip:
+						if _call_tap >= 0.0 and _call_tap < WhiteSky.HOUR_FACE_AT:
+							# (his call cut short before "Buy": no close-up, G15)
+							if m.hour_face_seen:
+								fails.append("the close-up of the child's face came after his call was tapped away %.2f s in (it hides the ring to tap)" % _call_tap)
+						elif not m.hour_face_seen and not _skip:
 							fails.append("the close-up of the child's face in the Hour's glass wasn't shown (no shot of it kept Bram's face out)")
 					if _first_slot != WhiteSkyDuel.PLAY_CALL_SLOT:
 						fails.append("his Totem was called into place %d, not %d across from the Warg" % [_first_slot, WhiteSkyDuel.PLAY_CALL_SLOT])
