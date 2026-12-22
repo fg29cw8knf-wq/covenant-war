@@ -265,6 +265,94 @@ false is as it was, the tests' `tap_late`):
   the fix, every frame from 0.7 s before the cut to three after it
   (`white_sky_test ... only=facecut`): the frame of the cut is the close-up.
 
+- **"all apart from 15"** (Gary, 22 December, 21:54, to the critic's five on
+  the beat, 12 to 16). Built that night: 12, 13, 14 and 16. Not built: 15
+  ("Get back!" asked for as a bark: the direction stays "low, hard", and
+  22-10b is off the recording list) and 14 b (a turning-back in place of a
+  blow, for the Hour only: it wasn't in what was put to him).
+  - **12, the shot behind him waits for the Warg.** The picture went up to
+    the cards while the Warg was still on its way in, so its crouch was
+    made small and far off. Now the shot behind him is held until it has
+    sunk into its gather and lit its ember (`coil_hold`, `COIL_SEEN`,
+    `_coil_due`): gathered 0.4 s before the picture begins up. The cards
+    are asked for 5.3 s after the blow (4.6 before; 6.4 before the tap said
+    the line).
+  - **13, it stays alive while the player chooses** (`coil_alive`). Its
+    ember stays lit at its jaws with a warm light on the snow in front of
+    it (`_ember_on`: the flash sprite's own kind of sprite and one small
+    light, no shadow), seen from the high shot as well. On each growl it
+    rocks 18 cm forward and back (`COIL_ROCK`), the ember flares
+    (`_ember_flare`) and the phone gives a soft buzz (`COIL_BUZZ`). The
+    first three growls come 2.2 to 3 s apart as before; after the third,
+    every 4 to 6 s, lower and quieter (`COIL_GROWL_LATER`), so a player who
+    takes a long time isn't nagged. It never comes nearer: the test fails
+    if it's ever more than 1.8 m + its rock off its ring before the tap.
+    A low growl held under the wait is wired (`coil_bed_sound`,
+    `_coil_bed_tick`) and plays only if a sound called `warg_growl_low` is
+    in the game: there isn't one, and it's on the Still to Make list as
+    his to make or leave.
+  - **14, the save has a second and a half of its own**, still in the shot
+    over his shoulder. While he says "Get back." the shot eases 3.5 degrees
+    towards the Totem's place and its lens opens 4 (`_warn_shot`'s `bring`,
+    `RESCUE_PAN`, `RESCUE_LENS_OUT`), so that place stands 14% in from the
+    picture's left edge with his head where it was (the critic asked for
+    six to eight degrees and a fifth of the way in; past 3.5 his head began
+    to leave the right edge). As his word ends the Totem is called; 0.3 s
+    on, its light is up at its place and a blade of it crosses the snow to
+    the Warg in 0.2 s, in the Totem's own colour, gold for the Hour
+    (`_rescue_blade`: two sheets of light soft at both ends, a bright head
+    running with it, a light on the snow). The Warg breaks against it
+    (flash and sparks in that colour, a heavy buzz, the game's own hurt cry
+    for it: a hound's whimper, the first one only, at the pitch the game
+    gives a beast its size, `_warg_whine`) and is driven back onto its ring
+    in half a second, ploughing: snow thrown up three times on the way and
+    two ruts left in the snow, one under each side's paws, which stay for
+    the rest of the duel (`_plough`). The shot holds half a second on that
+    (`RESCUE_SEEN`), then cuts to the low shot up the Totem, and his call
+    begins on the cut (`RESCUE_LINE_LATER`). The critic had "Hour." said
+    over the hold, written when "Buy me some time." was a line of its own;
+    with the two one recording, the face in the glass comes 0.9 s into it
+    and the low shot between must have its time. From the tap to the next
+    prompt: 4.7 s, measured (the critic reckoned 5.7 for this; the two
+    lines made one took a second back out the same evening).
+  - **16, an early tap is kept** (`keep_early_tap`). For about 1.2 s the
+    first card is in the picture and lit while the second is still being
+    drawn in. A tap on a lit card then lifts it at once, with its sound,
+    and it's played the moment both are up; the instruction line isn't
+    shown.
+  - **Found on the way.** The furrow was first one trough down the line
+    the Warg went back along. From the high shot that line lies exactly
+    under the hooded figure's long shadow, and from the shot over his
+    shoulder it couldn't be told from a shadow of the Warg's own: two
+    ruts 36 cm either side of the line now (`FURROW_APART`). The blade was
+    first the Totem's pillar picture laid on its side, which ends hard at
+    its foot: that end stood at the Totem as a straight edge on the snow.
+    It has a picture of its own, soft at both ends, in the same kind of
+    material (`_blade_texture`). The fourth growl came as quickly as the
+    first three (counted one late). His call's caption came up a frame
+    before the cut to the Totem (the cut is drawn a frame late, as every
+    cut made off a timer is: handover): the line is said 0.15 s later.
+  - **Checked.** `white_sky_test ... duel ahead` headless: the Hour, the
+    Serpent (`serpent`), a tap while the cards are coming up (`earlytap`,
+    and with `serpent`), a 16 s wait (`dither=16`: five growls, at 2.5,
+    5.0, 7.3, 12.3 and 17.7 s; it rocked five times, never past 1.96 m),
+    his call tapped away (`calltap=0.3`), and with all four off for the
+    before (`nohold noalive nosave noearly`). The whole memory (`4 mischief
+    ahead`). The shader watch, each Totem (`shaders`): 2 new shaders and 1
+    new pairing in play, the same three as before tonight: the ember, the
+    blade and the ruts build nothing new. `white_sky_play_probe`,
+    `white_sky_sounds_test`, `tests/load_all` (0 failed). The playtest
+    bot's four parts of the White Sky (`/tmp/playtest/save1`: all passed,
+    no errors, no problems). Drawn and looked at three times as it changed
+    (`white_sky_test -- <dir> 99 duel keys dither=4 only=tapsays_gather_00,
+    tapsays_ember_1,tapsays_rock_1,tapsays_blade,tapsays_landed_03,...`).
+    The critic's review of it: `docs/critic/reviews/2026-12-22c.md`.
+  - **Not checked.** Nothing was heard (no sound device here): the growls'
+    spacing and levels, the whimper's pitch and length, and where "Get
+    back." and his call fall against the picture are by the numbers. The
+    buzzes haven't been felt on a phone. Nothing has run on a Mac or a
+    phone.
+
 ### "Light in brams hand at end should be back of his hand at the moment it's on the front"
 
 His hand is lit twice at the end, and the note fits either: both changed.

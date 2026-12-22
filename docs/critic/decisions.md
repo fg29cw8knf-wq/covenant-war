@@ -228,6 +228,26 @@ game and the script, and the line here can go.
     cost the close-up of the child's face (tried and drawn, 22 December;
     `WhiteSkyDuel.PLAY_CALL_SLOT`). Don't offer the middle place again
     without a way to keep the Last Page clear.
+  - (22 Dec 2026, 21:54, "all apart from 15", to the evening review's 12 to
+    16 on that beat) **Yes to 12, 13, 14 and 16; no to 15.** Built that
+    night: the shot behind him is held until the Warg has gathered and lit
+    its ember, then the picture goes up to the cards (12); while the player
+    chooses its ember stays lit with a light on the snow, it rocks forward
+    and back on each growl with a soft buzz, and after its third growl they
+    come every four to six seconds, lower (13); the save has a second and a
+    half of its own in the shot over his shoulder, eased to its left so the
+    Totem's place is in the picture: the Totem's light at its place, a blade
+    of it crossing the snow to the Warg in the Totem's gold, the Warg
+    breaking against it with a hurt hound's whimper and a heavy buzz and
+    ploughing a furrow back to its ring that stays, half a second held on
+    that, and his call of the Totem begun on the cut to the low shot up it
+    (14); a tap on a card while the two are still coming up is kept, the
+    card lifting at once, and played when both are up (16). **15, "Get
+    back!" asked for as a bark, was the one he left out**: the line's
+    direction stays "low, hard", and 22-10b came off the recording list.
+    Don't offer the bark again. **14 b** (for the Hour only, the Warg's
+    charge run backwards in place of a blow) wasn't in what was put to him
+    and isn't built; it can be offered once.
   - (8 Dec 2026, 14:29) Both his turns in the shield are made in the picture,
     each across a cut, and the side of his face may show in them (Gary: "you
     never see him turn around to shield the baby then turn back so looks like
@@ -397,14 +417,10 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   letter; whether the light on Bram's hand at the end is now where he meant
   (two places were changed: the close-up at first light and the last
   picture); a take of "Get back." of its own (it plays from a cut of his
-  "Get back from him." until then: 22-10 and 22-10b on the Still to Make
-  list, the second the critic's "bark"); and the evening review's five on
-  the new beat (`reviews/2026-12-22b.md`, 12 to 16): the shot behind him
-  held until the Warg has crouched before the cards come up; the Warg kept
-  moving and lit while he chooses, with a buzz on each growl; the save
-  given a second of its own, the Totem's light seen crossing to the Warg;
-  "Get back!" asked for as a bark; a tap made while the cards are still
-  coming up kept and played. None built.
+  "Get back from him." until then: 22-10 on the Still to Make list); and,
+  only if he'd like it, a long low growl for under the wait while the
+  player chooses (`warg_growl_low`, on the same list: the part of the
+  critic's 13 that wants a sound of his).
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
 - The attic waking's length (8.7 s before he starts to get up); the
   sign-off review's 7 says keep it.

@@ -253,6 +253,29 @@ func _ready() -> void:
 	# ("nopin": the screen's lean at the called Totem left to fall on the shot
 	# held over his shoulder, as first built: the test must then fail)
 	WhiteSky.rescue_pin = not args.has("nopin")
+	# (22 December, night, the critic's 12, 13, 14 and 16, each with its
+	# before: "nohold" the picture goes up to the cards 0.35 s after he's
+	# round; "noalive" the Warg's ember a flash on each growl and its shiver;
+	# "nosave" the cream flash, the yelp and 0.2 s held; "noearly" a tap made
+	# while the cards are coming up is dropped. "dither=<s>": the first call
+	# made that long after its instruction, to hear how the growls go for a
+	# player who takes his time. "earlytap": a tap on the card as his hand is
+	# still coming up, and nothing more.)
+	WhiteSky.coil_hold = not args.has("nohold")
+	WhiteSky.coil_alive = not args.has("noalive")
+	WhiteSky.save_staged = not args.has("nosave")
+	WhiteSky.keep_early_tap = not args.has("noearly")
+	_early_tap = args.has("earlytap")
+	# ("bed=<sound>": a sound to stand in for the long low growl Gary may
+	# make for under the wait (WhiteSky.coil_bed_sound), so its playing,
+	# beginning again and stopping at the tap can be checked without it)
+	for a3 in args:
+		if String(a3).begins_with("bed="):
+			WhiteSky.coil_bed_sound = String(a3).substr(4)
+			_bed = true
+	for a2 in args:
+		if String(a2).begins_with("dither="):
+			_dither = float(String(a2).substr(7))
 	m = WhiteSky.new()
 	_late = args.has("late")
 	m.prep_early = not _late
@@ -732,8 +755,16 @@ func _process(delta: float) -> void:
 	# (the ember at its jaws: as it reaches its mark, and at each growl)
 	if m.coiled_at >= 0.0:
 		_once("tapsays_ember_mark", 0.0)
+		# (22 December, night: gathered and lit in the shot behind him, then up)
+		for i in 4:
+			_once("tapsays_gather_%02d" % i, 0.12 + float(i) * 0.3)
 	if m.coil_growls > 0:
 		_once("tapsays_ember_%d" % m.coil_growls, 0.0)
+		_once("tapsays_rock_%d" % m.coil_growls, 0.2)
+	# (the Totem's light crossing to it, its breaking against it, the furrow)
+	if m.blade_at >= 0.0:
+		for i in 8:
+			_once("tapsays_blade_%02d" % i, float(i) * 0.1)
 	if m.tap_rescued:
 		for i in 12:
 			_once("tapsays_rescue_%02d" % i, 0.03 + float(i) * 0.12)
@@ -756,6 +787,10 @@ func _process(delta: float) -> void:
 			var at := cam3.unproject_position(head)
 			_hold_w = vp.x
 			_hold_at.append("%.0f,%.0f" % [at.x, at.y])
+			# (the critic's 14: the place his Totem is called into, in the
+			# picture when its light comes)
+			var place: Vector3 = (m._dir_f.slots[0][WhiteSkyDuel.PLAY_CALL_SLOT] as Node3D).global_position + Vector3(0, 1.0, 0)
+			_place_at.append("%.0f" % (cam3.unproject_position(place).x if not cam3.is_position_behind(place) else -9999.0))
 			# (well out: past the picture's edge by 3% of its width. At the
 			# call itself his head is at the very edge for a frame or two,
 			# the wind-up of his throw; the lean had it a tenth of the
@@ -822,11 +857,32 @@ func _process(delta: float) -> void:
 				_ask_hold = 2.1
 		else:
 			_quick_frames = 0
+		if ask == "call" and m._hint.modulate.a > 0.5:
+			_hints_at_call += 1
+		# ("earlytap": on the card while his hand is still coming up, three
+		# frames after it's in the picture; the test makes no other move)
+		if _early_tap and ask == "call" and not _early_done and m._hand_lit.size() > 0 and m._hint.modulate.a < 0.05:
+			var want: Control = m._hand_lit[0]
+			for c in m._hand_lit:
+				if is_instance_valid(c) and String(c.id) == String(WhiteSkyDuel.PLAY_CHOICE[1 if _serpent else 0]):
+					want = c
+			# (once the card is in the picture: the Serpent is drawn in after the Hour)
+			if is_instance_valid(want) and want.modulate.a > 0.9 and want.get_global_rect().get_center().y < get_viewport().get_visible_rect().size.y:
+				_early_frames += 1
+			if _early_frames >= 3:
+				_early_done = true
+				_early_at = _t
+				_asked[-1][2] = _t
+				m._tap_at = want.get_global_rect().get_center()
+				m._tapped = true
+				print("white_sky_test: tapped the card as his hand was coming up")
+		if _early_done and _early_played < 0.0 and m.tap_rescued:
+			_early_played = _t
 		if _ask_hold > 0.6 and not _missed:
 			_missed = true
 			m._tap_at = Vector2(6, 6)
 			m._tapped = true
-		if _ask_hold > 2.0:
+		if _ask_hold > (_dither if ask == "call" and _dither > 0.0 else 2.0) and not (_early_tap and ask == "call"):
 			_asked[-1][2] = _t
 			_ask_hold = 0.0
 			_hint_check = _t + 2.5
@@ -921,6 +977,15 @@ var _bram_out_in_hold := 0    # frames of the held shot with his head outside th
 var _hold_frames := 0
 var _hold_at: Array = []      # where his head was in the picture, each frame of it
 var _hold_w := 1920.0         # the picture's width as it was measured
+var _place_at: Array = []     # where the Totem's place was in the picture, each frame of it
+var _bed := false             # ("bed=<sound>")
+var _early_tap := false       # ("earlytap")
+var _early_done := false
+var _early_frames := 0
+var _early_played := -1.0     # when the kept tap's move was made
+var _early_at := -1.0
+var _dither := -1.0           # ("dither=<s>")
+var _hints_at_call := 0       # how many frames the first call's instruction was up
 
 ## Every frame up to the cut to the child's face in the Hour's glass and three
 ## after it, each drawn and kept: "facecut_NN.png", "_face" on those from the
@@ -1484,19 +1549,66 @@ func _third_pass(skipped: bool) -> bool:
 						fails.append("the tap for his Totem wasn't answered with the Warg's spring and \"%s\" (the cut %s, his word on the tap %s)" % [his_word, str(m.tap_rescued), str(m.charge_on_tap)])
 					if said_at < 0.0 or tapped_at < 0.0 or said_at < tapped_at:
 						fails.append("\"%s\" (%.1f s) was said before the player's tap (%.1f s): the tap is meant to be what says it" % [his_word, said_at, tapped_at])
-					if said_at - tapped_at > 0.8:
+					# (a tap kept from while the cards were coming up is played
+					# when both are up, up to 1.2 s on)
+					if said_at - tapped_at > (2.1 if _early_tap else 0.8):
 						fails.append("\"%s\" came %.1f s after the tap: it should be on it" % [his_word, said_at - tapped_at])
 					if _call_at < 0.0 or _call_at < said_at:
 						fails.append("the Totem was called (%.1f s) before his word (%.1f s)" % [_call_at, said_at])
 					# (the critic's G9 to G11: thrown as the Totem's light comes
 					# up, seen back on its ring, and then the cut; the screen's
 					# lean let go of again)
+					# (22 December, night: the critic's 12, 13, 14 and 16)
+					var due := WhiteSky.RESCUE_PILLAR + (WhiteSky.RESCUE_CROSS if WhiteSky.save_staged else 0.0) + WhiteSky.RESCUE_BACK + (WhiteSky.RESCUE_SEEN if WhiteSky.save_staged else 0.2)
+					print("white_sky_test: it had gathered %.2f s before the picture began up to the cards (held for it %s); its ember lit %s, still lit at the tap %s, flared %d times; it rocked %d times, never further than %.2f m off its ring, and sprang from %.2f; growls at %s" % [
+						m.call_asked_at - m.coil_ready_at, str(WhiteSky.coil_hold), str(m.ember_lit_at >= 0.0), str(m.ember_at_tap), m.ember_flares, m.coil_rocks, m.coil_rock_most, m.warg_at_cut,
+						str(m.coil_growl_at.map(func(v): return snappedf(float(v) - m.coil_ready_at, 0.1)))])
+					print("white_sky_test: the Totem's light crossed %.1f m to it %.2f s after the call; a furrow of %d marks; its whine %s; the shot eased %.1f degrees towards the Totem's place, which was at %s of %d across through the hold" % [
+						m.blade_len, m.blade_at - m.rescue_call_at, m.furrow_marks, str(m.whine_heard), m.warn_pan_deg, " ".join(_place_at), int(_hold_w)])
+					if WhiteSky.coil_hold and (m.coil_ready_at < 0.0 or m.call_asked_at < m.coil_ready_at + WhiteSky.COIL_SEEN - 0.11):
+						fails.append("the picture went up to the cards before the Warg had gathered and been seen to (gathered at %.1f, up at %.1f)" % [m.coil_ready_at, m.call_asked_at])
+					if WhiteSky.coil_alive:
+						if not m.ember_at_tap:
+							fails.append("the Warg's ember wasn't lit while the player chose")
+						if m.ember_flares < 1 + m.coil_growls or m.coil_rocks != m.coil_growls:
+							fails.append("the Warg didn't flare and rock with each growl (%d growls, %d flares, %d rocks)" % [m.coil_growls, m.ember_flares, m.coil_rocks])
+						if m.coil_rock_most > WhiteSky.WARG_COMES + WhiteSky.COIL_ROCK + 0.03 or m.warg_at_cut > WhiteSky.WARG_COMES + 0.03:
+							fails.append("the Warg came nearer while the player chose (%.2f m at the most, %.2f at the tap; its mark is %.1f)" % [m.coil_rock_most, m.warg_at_cut, WhiteSky.WARG_COMES])
+						if is_instance_valid(m._ember) or is_instance_valid(m._ember_light):
+							fails.append("the Warg's ember was left lit after the tap")
+						if _dither >= 12.0:
+							if m.coil_growl_at.size() < WhiteSky.COIL_GROWLS_QUICK + 1:
+								fails.append("only %d growls in %.0f s of choosing" % [m.coil_growl_at.size(), _dither])
+							for gi in range(WhiteSky.COIL_GROWLS_QUICK, m.coil_growl_at.size()):
+								var gap := float(m.coil_growl_at[gi]) - float(m.coil_growl_at[gi - 1])
+								if gap < float(WhiteSky.COIL_GROWL_LATER[0]) - 0.15:
+									fails.append("growl %d came %.1f s after the one before: after the third they're %.0f to %.0f s apart" % [gi + 1, gap, float(WhiteSky.COIL_GROWL_LATER[0]), float(WhiteSky.COIL_GROWL_LATER[1])])
+					if WhiteSky.save_staged:
+						if m.blade_at < 0.0 or m.blade_len < 2.0:
+							fails.append("the Totem's light didn't cross to the Warg (%.1f m)" % m.blade_len)
+						if m.furrow_marks < 8:
+							fails.append("the Warg left no furrow where it was driven back (%d marks)" % m.furrow_marks)
+						if not m.whine_heard:
+							fails.append("the Warg's hurt cry wasn't heard as it broke against the light")
+						if _place_at.size() > 0:
+							var px := float(_place_at[-1])
+							if px < _hold_w * 0.08 or px > _hold_w * 0.92:
+								fails.append("the Totem's place isn't inside the picture when its light comes (%.0f of %d across)" % [px, int(_hold_w)])
+					if _bed:
+						var left_on := m._coil_bed != null
+						print("white_sky_test: the growl under the wait (%s) asked for %d times, begun %d; let go of at the tap %s" % [WhiteSky.coil_bed_sound, m.coil_bed_tries, m.coil_bed_plays, str(not left_on)])
+						if m.coil_bed_tries < 1 or left_on:
+							fails.append("the growl under the wait wasn't asked for, or wasn't let go of at the tap (asked for %d times)" % m.coil_bed_tries)
+					if _early_tap and not _skip:
+						print("white_sky_test: the tap made as his hand came up was kept %s; the first call's instruction was up for %d frames; the move made %.1f s after that tap, the Totem called %.1f s after it" % [str(m.early_tap_kept), _hints_at_call, _early_played - _early_at, _call_at - _early_at])
+						if WhiteSky.keep_early_tap and (not m.early_tap_kept or _hints_at_call > 0):
+							fails.append("a tap on the card as his hand came up wasn't kept and played (kept %s, the instruction up for %d frames)" % [str(m.early_tap_kept), _hints_at_call])
 					var shot_held := m.rescue_cut_at - m.rescue_call_at
 					print("white_sky_test: the shot over his shoulder held %.2f s from the call to the cut to the Totem (the throw %.1f s in, %.1f s long); the field's lean let go again %s; his head well out of the picture in %d of its %d frames" % [
 						shot_held, WhiteSky.RESCUE_PILLAR, WhiteSky.RESCUE_BACK, str(not (is_instance_valid(m._dir_f) and m._dir_f.focus_held)), _bram_out_in_hold, _hold_frames])
 					print("white_sky_test: his head in the picture through it (%d across; on his left, the child's side %s): %s" % [int(_hold_w), str(m.warn_side_left), " ".join(_hold_at)])
-					if m.rescue_cut_at < 0.0 or shot_held < WhiteSky.RESCUE_PILLAR + WhiteSky.RESCUE_BACK or shot_held > WhiteSky.RESCUE_PILLAR + WhiteSky.RESCUE_BACK + WhiteSky.RESCUE_SEEN + 0.35:
-						fails.append("the cut to the Totem came %.2f s after it was called: the Warg should be seen thrown back first (%.1f s), and no longer than that" % [shot_held, WhiteSky.RESCUE_PILLAR + WhiteSky.RESCUE_BACK + WhiteSky.RESCUE_SEEN])
+					if m.rescue_cut_at < 0.0 or shot_held < due - 0.05 or shot_held > due + 0.35:
+						fails.append("the cut to the Totem came %.2f s after it was called: the Warg should be seen thrown back first (%.1f s), and no longer than that" % [shot_held, due])
 					if is_instance_valid(m._dir_f) and m._dir_f.focus_held:
 						fails.append("the field's lean was left held after the shot over his shoulder")
 					if not m.warn_side_left:
