@@ -148,6 +148,12 @@ static func taproom(v: AshfordVillage) -> Dictionary:
 	return out
 
 
+## (22 December, Gary: "Stairs down from attic don't look right".) The attic's
+## way down and the taproom's flight as they were, for a test's before: a
+## flat dark square on the attic's boards between two posts, and ten solid
+## blocks against the taproom's south wall under one rail.
+static var stairs_old := false
+
 ## The cellar: stone and barrels, stairs up to a door with smoke curling under
 ## it, the iron-bound chest with Bram's four decks, and the rug over the
 ## smugglers' trapdoor.
@@ -339,7 +345,7 @@ static func attic(v: AshfordVillage) -> Dictionary:
 	var K := 1.2       # the knee walls under the eaves
 	var R := 2.95      # the ridge
 	var boards: Material = v.mats.door_natural   # rough planks, walls and gables
-	v.box(root, Vector3(W + 0.5, 0.2, D + 0.5), Vector3(0, -0.1, 0), v.mats.wood_h)
+	var attic_floor := v.box(root, Vector3(W + 0.5, 0.2, D + 0.5), Vector3(0, -0.1, 0), v.mats.wood_h)
 	for s in [-1.0, 1.0]:
 		v.box(root, Vector3(W, K, 0.25), Vector3(0, K * 0.5, s * (D * 0.5 + 0.125)), boards)
 	# the roof's boards on their rafters, sloping up to the ridge
@@ -502,7 +508,7 @@ static func attic(v: AshfordVillage) -> Dictionary:
 	_attic_dressing(v, root, W, D, K)
 	# the hatch down to the stairs, by the south-east corner
 	var hatch := Vector3(2.0, 0.0, 1.35)
-	v.box(root, Vector3(0.85, 0.015, 0.85), hatch + Vector3(0, 0.008, 0), v.mats.dark)
+	var hatch_plate := v.box(root, Vector3(0.85, 0.015, 0.85), hatch + Vector3(0, 0.008, 0), v.mats.dark)
 	for s in [-1.0, 1.0]:
 		v.box(root, Vector3(0.06, 0.95, 0.06), hatch + Vector3(s * 0.32, 0.47, 0.38), v.mats.beam_v)
 	var out := {"root": root, "bed": root.to_global(bed + Vector3(0, BED_TOP, 0)), "bed_head": root.to_global(bed + Vector3(-0.8, BED_TOP, 0)),
@@ -538,9 +544,271 @@ static func attic(v: AshfordVillage) -> Dictionary:
 	# sunrise, turns them down: AshfordWake)
 	out["lights"] = {"window": moon, "candle": cl, "fill": fill, "bounce": bounce}
 	BakedLight.prepare(root, "attic")   # (18 November: its baked bounced light, the frosty morning's)
+	# (22 December: after the bake's names, so it moves none of them)
+	_attic_stairs(v, root, out, attic_floor, hatch_plate)
 	attic_baked_fill(out)
 	v.set_meta("attic", out)
 	return out
+
+
+## The way down out of the attic (22 December, Gary: "Stairs down from attic
+## don't look right"). It was a dark square 85 cm across lying on the
+## boards between two posts: a mat. Now it's a stairwell: a hole through
+## the floor by the south-east corner (STAIR_HOLE: x and z of its north-west
+## corner, how long it runs east and how wide, the attic's own frame), its
+## steps going down to the east from the room's side of it (STAIR_RISE and
+## STAIR_RUN each, STAIR_STEPS of them: the first five under the hole, the
+## rest on under the boards and out of sight), boarded walls down both
+## sides, a curb and a rail round the two long sides on turned-off posts (the
+## two that stood there are the south side's, the satchel still on one), the
+## trapdoor swung up on its hinge at the east end and leant on the gable, and
+## a warm light coming up from the taproom below. The room side, its west
+## end, is open: that's the way in. All of it is made after the room's baked
+## light is matched (BakedLight.prepare), so nothing baked moves; the floor
+## keeps its baked light, its top cut round the hole (_cut_top), and the old
+## square is hidden, not taken out. `stairs_old`: none of it (the before).
+const STAIR_HOLE := Rect2(1.45, 0.96, 1.3, 0.74)
+const STAIR_RISE := 0.2
+const STAIR_RUN := 0.26
+const STAIR_STEPS := 9
+## Where someone stands to start down (the attic's own frame), and how far
+## down the flight a walk down it is taken (steps) before the picture's gone.
+const STAIR_HEAD := Vector3(1.31, 0.0, 1.33)
+const STAIR_WALKED := 3.6
+
+
+static func _attic_stairs(v: AshfordVillage, root: Node3D, out: Dictionary, floor_mi: MeshInstance3D, plate: MeshInstance3D) -> void:
+	out["stairs_head"] = root.to_global(STAIR_HEAD)
+	if stairs_old:
+		return
+	var x0 := STAIR_HOLE.position.x
+	var z0 := STAIR_HOLE.position.y
+	var x1 := STAIR_HOLE.end.x
+	var z1 := STAIR_HOLE.end.y
+	var zc := (z0 + z1) * 0.5
+	var wide := z1 - z0
+	var g := Node3D.new()
+	g.name = "AtticStairs"
+	root.add_child(g)
+	if is_instance_valid(plate):
+		plate.visible = false
+	_cut_top(floor_mi, STAIR_HOLE)
+	var boards: Material = v.mats.door_natural
+	var deep := STAIR_RISE * STAIR_STEPS + 0.25
+	var far := x0 + STAIR_RUN * STAIR_STEPS + 0.5
+	# the well's sides, lining the cut through the floor and on down; its
+	# west end under the room's edge of the hole; its far end and its cap
+	# where the flight runs on under the boards and the gable
+	for zs in [[z0 - 0.02, 1.0], [z1 + 0.02, -1.0]]:
+		var wl := v.box(g, Vector3(far - x0 + 0.04, deep, 0.04), Vector3((x0 + far) * 0.5 - 0.02, -0.004 - deep * 0.5, float(zs[0])), boards)
+		wl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	v.box(g, Vector3(0.04, deep, wide + 0.08), Vector3(x0 - 0.02, -0.004 - deep * 0.5, zc), boards).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	v.box(g, Vector3(0.04, deep, wide + 0.08), Vector3(far + 0.02, -0.004 - deep * 0.5, zc), v.mats.dark).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# (22 December, the critic's G4: the cap over the flight's far end was the
+	# blue-black of the room's ironwork, a loose lid lying over the hole in a
+	# room of warm brown boards: the well's own planks now)
+	v.box(g, Vector3(far - x1 + 0.3, 0.04, wide + 0.08), Vector3((x1 + far) * 0.5 - 0.1, -0.225, zc), boards).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	v.box(g, Vector3(far - x0, 0.04, wide + 0.08), Vector3((x0 + far) * 0.5, -deep - 0.02, zc), v.mats.dark).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the steps: each a tread on its riser, the tread's edge worn pale where
+	# twenty years of boots have come down on it
+	var worn := StandardMaterial3D.new()
+	worn.albedo_color = Color(0.5, 0.4, 0.28)
+	worn.roughness = 0.75
+	var tread := StandardMaterial3D.new()
+	tread.albedo_color = Color(0.36, 0.27, 0.18)
+	tread.roughness = 0.85
+	for k in STAIR_STEPS:
+		var top := -STAIR_RISE * (k + 1)
+		var xs := x0 + STAIR_RUN * k
+		var st := v.box(g, Vector3(STAIR_RUN, deep + top, wide), Vector3(xs + STAIR_RUN * 0.5, (top - deep) * 0.5, zc), v.mats.wood_h)
+		st.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# (its tread: a paler board than the dark floor, so the top steps,
+		# which the light from below doesn't reach, read as steps)
+		v.box(g, Vector3(STAIR_RUN, 0.012, wide - 0.004), Vector3(xs + STAIR_RUN * 0.5, top + 0.006, zc), tread).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# (its nosing, a finger's width proud of the riser below)
+		v.box(g, Vector3(0.05, 0.03, wide - 0.01), Vector3(xs + STAIR_RUN - 0.012, top - 0.002, zc), worn).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the curb round the long sides and the west corners' posts; a rail and a
+	# lower one each side (the south side's through the two posts already there)
+	for zs in [z0 - 0.03, z1 + 0.03]:
+		v.box(g, Vector3(x1 - x0 + 0.08, 0.05, 0.06), Vector3((x0 + x1) * 0.5, 0.025, zs), v.mats.beam)
+		for px in [x0 + 0.03, x1 - 0.03]:
+			v.box(g, Vector3(0.07, 0.98, 0.07), Vector3(px, 0.49, zs), v.mats.beam_v)
+			v.box(g, Vector3(0.095, 0.03, 0.095), Vector3(px, 0.995, zs), v.mats.beam)
+		v.box(g, Vector3(x1 - x0, 0.055, 0.05), Vector3((x0 + x1) * 0.5, 0.92, zs), v.mats.beam)
+		v.box(g, Vector3(x1 - x0, 0.035, 0.035), Vector3((x0 + x1) * 0.5, 0.5, zs), v.mats.beam_v)
+	# the trapdoor, up on its hinge at the east end and leant back on the
+	# gable: boards on two ledges, an iron ring to lift it by
+	var lid := Node3D.new()
+	lid.name = "Trapdoor"
+	g.add_child(lid)
+	lid.position = Vector3(x1 + 0.035, 0.02, zc)
+	lid.rotation.z = -0.13
+	var tall := x1 - x0 - 0.04
+	v.box(lid, Vector3(0.035, tall, wide - 0.02), Vector3(0, tall * 0.5, 0), boards)
+	for ly in [0.22, tall - 0.22]:
+		v.box(lid, Vector3(0.03, 0.09, wide - 0.1), Vector3(-0.032, ly, 0), v.mats.beam_v)
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.028
+	tm.outer_radius = 0.04
+	ring.mesh = tm
+	ring.rotation.z = PI * 0.5
+	ring.material_override = v.mats.metal
+	ring.position = Vector3(-0.03, tall * 0.5, 0.0)
+	lid.add_child(ring)
+	for hz in [-wide * 0.3, wide * 0.3]:
+		v.box(lid, Vector3(0.05, 0.03, 0.09), Vector3(-0.01, 0.0, hz), v.mats.metal)
+	# the taproom's light coming up the flight: on the lower steps and the
+	# well's boards, short of the room (no shadows: it's small, and under the floor)
+	var glow := OmniLight3D.new()
+	glow.name = "StairGlow"
+	glow.light_color = Color(1.0, 0.62, 0.3)
+	glow.light_energy = 1.5
+	glow.omni_range = 1.9
+	glow.omni_attenuation = 1.2
+	glow.shadow_enabled = false
+	glow.position = Vector3(x0 + STAIR_RUN * 7.0, -STAIR_RISE * 7.0 + 0.55, zc)
+	g.add_child(glow)
+	# (and the last of it further up the well, on the steps under the hole
+	# and up onto the trapdoor and the rails from below)
+	var spill := OmniLight3D.new()
+	spill.name = "StairSpill"
+	spill.light_color = Color(1.0, 0.66, 0.36)
+	spill.light_energy = 0.9
+	spill.omni_range = 2.0
+	spill.omni_attenuation = 1.3
+	spill.shadow_enabled = false
+	# (just under the boards, over the third step: on every tread under the
+	# hole from above, so each is seen as a step, not one dark slab)
+	spill.position = Vector3(x0 + STAIR_RUN * 2.6, -0.1, zc)
+	g.add_child(spill)
+	# nobody walks onto its corners (the room's own blocks keep them off the rest)
+	if out.has("blocks"):
+		(out.blocks as Array).append([Vector2(x0 + 0.17, z0 + 0.02), 0.3])
+		(out.blocks as Array).append([Vector2(x0 + 0.17, z1 - 0.02), 0.3])
+
+
+## How far down the attic's flight someone `along` it is (m east of the
+## hole's room edge): 0 on the boards, then a ramp along the steps' noses.
+static func stair_drop(along: float) -> float:
+	return clampf(along, 0.0, STAIR_RUN * STAIR_STEPS) / STAIR_RUN * STAIR_RISE
+
+
+## A hole through the top of a box (a floor): `hole` in the frame of what
+## the box stands in (x and z; the box neither turned nor scaled). The top's
+## two triangles are taken out and eight put back round the hole, each new
+## corner's pictures and baked light worked out from the top's own corners
+## (a flat face is laid out flat in both), so a floor with baked light keeps
+## it. False, and nothing done, if the top isn't one plain rectangle (cut
+## already, or not a box).
+static func _cut_top(mi: MeshInstance3D, hole: Rect2) -> bool:
+	if mi == null or not is_instance_valid(mi) or mi.mesh == null or mi.mesh.get_surface_count() != 1:
+		return false
+	var src := mi.mesh
+	var arr: Array = src.surface_get_arrays(0)
+	if arr.is_empty() or arr[Mesh.ARRAY_VERTEX] == null or arr[Mesh.ARRAY_NORMAL] == null or arr[Mesh.ARRAY_INDEX] == null:
+		return false
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var top_y := -INF
+	for p in vs:
+		top_y = maxf(top_y, p.y)
+	var keep := PackedInt32Array()
+	var corners: Array = []
+	var tops := 0
+	for t in range(0, idx.size(), 3):
+		var is_top := true
+		for k in 3:
+			var i := idx[t + k]
+			if ns[i].y < 0.9 or absf(vs[i].y - top_y) > 0.001:
+				is_top = false
+		if is_top:
+			tops += 1
+			for k in 3:
+				if not corners.has(idx[t + k]):
+					corners.append(idx[t + k])
+		else:
+			for k in 3:
+				keep.append(idx[t + k])
+	if tops != 2 or corners.size() != 4:
+		return false
+	# the hole in the box's own frame, kept inside the top
+	var off := mi.position
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for i: int in corners:
+		lo = Vector2(minf(lo.x, vs[i].x), minf(lo.y, vs[i].z))
+		hi = Vector2(maxf(hi.x, vs[i].x), maxf(hi.y, vs[i].z))
+	var h0 := Vector2(hole.position.x - off.x, hole.position.y - off.z)
+	var h1 := Vector2(hole.end.x - off.x, hole.end.y - off.z)
+	if h0.x <= lo.x or h0.y <= lo.y or h1.x >= hi.x or h1.y >= hi.y:
+		return false
+	# the top's corners by where they are: [min x min z, max x min z, min x max z, max x max z]
+	var at := func(x: float, z: float) -> int:
+		for i: int in corners:
+			if absf(vs[i].x - x) < 0.001 and absf(vs[i].z - z) < 0.001:
+				return i
+		return -1
+	var c00: int = at.call(lo.x, lo.y)
+	var c10: int = at.call(hi.x, lo.y)
+	var c01: int = at.call(lo.x, hi.y)
+	var c11: int = at.call(hi.x, hi.y)
+	if c00 < 0 or c10 < 0 or c01 < 0 or c11 < 0:
+		return false
+	# every per-corner array gets four more, each worked out across the face
+	var n0 := vs.size()
+	var pts := [Vector2(h0.x, h0.y), Vector2(h1.x, h0.y), Vector2(h0.x, h1.y), Vector2(h1.x, h1.y)]
+	for p: Vector2 in pts:
+		vs.append(Vector3(p.x, top_y, p.y))
+		ns.append(ns[c00])
+	arr[Mesh.ARRAY_VERTEX] = vs
+	arr[Mesh.ARRAY_NORMAL] = ns
+	for which in [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
+		if arr[which] == null:
+			continue
+		var uv: PackedVector2Array = arr[which]
+		for p: Vector2 in pts:
+			var u := (p.x - lo.x) / (hi.x - lo.x)
+			var w := (p.y - lo.y) / (hi.y - lo.y)
+			uv.append(uv[c00] + (uv[c10] - uv[c00]) * u + (uv[c01] - uv[c00]) * w)
+		arr[which] = uv
+	if arr[Mesh.ARRAY_TANGENT] != null:
+		var tg: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT]
+		for _p in pts:
+			for k in 4:
+				tg.append(tg[c00 * 4 + k])
+		arr[Mesh.ARRAY_TANGENT] = tg
+	if arr[Mesh.ARRAY_COLOR] != null:
+		var cl: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+		for _p in pts:
+			cl.append(cl[c00])
+		arr[Mesh.ARRAY_COLOR] = cl
+	# the ring of the top left round the hole: four strips, two triangles each
+	var q00 := n0
+	var q10 := n0 + 1
+	var q01 := n0 + 2
+	var q11 := n0 + 3
+	var up: Vector3 = ns[c00]
+	for quad: Array in [[c00, c10, q10, q00], [c10, c11, q11, q10], [c11, c01, q01, q11], [c01, c00, q00, q01]]:
+		for tri: Array in [[quad[0], quad[1], quad[2]], [quad[0], quad[2], quad[3]]]:
+			var a: int = tri[0]
+			var b: int = tri[1]
+			var c: int = tri[2]
+			# (clockwise from the front is the front)
+			if (vs[b] - vs[a]).cross(vs[c] - vs[a]).dot(up) > 0.0:
+				var sw := b
+				b = c
+				c = sw
+			keep.append(a)
+			keep.append(b)
+			keep.append(c)
+	arr[Mesh.ARRAY_INDEX] = keep
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	am.surface_set_material(0, src.surface_get_material(0))
+	mi.mesh = am
+	return true
 
 
 ## The attic's grey light before sunrise (P3, the awakening: AshfordNight),

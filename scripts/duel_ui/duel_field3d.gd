@@ -146,6 +146,9 @@ func fit_to_stage(stage_pos: Vector2, stage_scale: float, screen: Vector2) -> vo
 func _build() -> void:
 	world = Node3D.new()
 	vp.add_child(world)
+	# (22 December: every kind of material drawn on this field, in its
+	# warm-up pits or in play, keeps its shader once it's built: ShaderKeep)
+	ShaderKeep.scope(world)
 	var env := Environment.new()
 	_glow_base = GLOW_BASE
 	_sat_base = SAT_BASE
@@ -844,10 +847,42 @@ var _warmed := {}    # model path -> true once it has been drawn here
 ## compiled at the moment it was called, and the duel hitched as it came
 ## (Gary: "the battle's a bit glitchy when you load a Totem"). A few models
 ## are built a frame, so the opening banners don't stutter either.
-func warm_models(ids: Array) -> void:
+## (22 December, Gary, from his Mac: "Brams battle still running slow and
+## glitches"; its speed log had 2.3 s stopped as Orlanthe was called, and
+## 4.5 s as the duel came up. Each model was drawn here only as its knockout
+## leaves it, glowing, the crystal sheen over it: never as it stands, so its
+## own material's shader was first built the moment it was called. Now each
+## is drawn first as it will stand (`warm_as_stood`): dressed as _load_model
+## dresses it, the Unspent Hour in its glass with its sand, bulb and the
+## close-up's pass, a Totem of the spectral side (`spectral_ids`) in its
+## smoke; and the frame after, as it flashes and as it falls: its glowing
+## copy, the rim of light round it if its card has one, the crystal sheen.
+## And nothing built here is let go again: ShaderKeep.)
+## `warm_as_stood` false: as it was (the tests' before); `warm_stood`: how
+## many were drawn as they stand (the tests').
+static var warm_as_stood := true
+var warm_stood := 0
+
+## `hold_ids`: cards certain to be called (a set board's standing Totems, a
+## staged duel's Summon): their model files are kept loaded once read here,
+## until the field goes, so calling them doesn't read the file again.
+var _held_scenes := {}   # model path -> PackedScene
+
+func warm_models(ids: Array, spectral_ids: Array = [], hold_ids: Array = []) -> void:
 	var paths: Array = []
+	var card_of := {}      # model path -> the card that asked for it (its rim's colour, the Hour's glass)
+	var smoke := {}        # model path -> true: called on the spectral side
+	var keep := {}         # model path -> true: its file kept loaded (hold_ids)
 	for id in ids:
 		var p := model_path(String(id))
+		# (a card with a rim of light, if any of them has: a stand-in's model
+		# is shared by cards with and without)
+		if p != "" and (not card_of.has(p) or (has_rim(String(id)) and not has_rim(String(card_of[p])))):
+			card_of[p] = String(id)
+		if p != "" and spectral_ids.has(id):
+			smoke[p] = true
+		if p != "" and hold_ids.has(id):
+			keep[p] = true
 		if p != "" and not _warmed.has(p) and not _warming.has(p) and not paths.has(p):
 			paths.append(p)
 	if paths.is_empty():
@@ -858,8 +893,13 @@ func warm_models(ids: Array) -> void:
 	world.add_child(pit)
 	var left: Array = paths.duplicate()
 	var to_ask: Array = paths.duplicate()
+	var fresh: Array = []   # [model, its card]: drawn as they stand this frame, as they flash and fall the next
 	while not left.is_empty() and is_inside_tree():
 		await get_tree().process_frame
+		for e in fresh:
+			if is_instance_valid(e[0]):
+				_warm_struck(e[0], String(e[1]))
+		fresh.clear()
 		if not to_ask.is_empty():
 			# one request a frame: on the phone link (no threads) a request
 			# loads there and then, so they're spread rather than one stall
@@ -884,8 +924,30 @@ func warm_models(ids: Array) -> void:
 			_warmed[p] = true
 			if scene == null:
 				continue
+			if keep.has(p):
+				_held_scenes[p] = scene
 			var inst := scene.instantiate()
-			if inst is Node3D:
+			if inst is Node3D and warm_as_stood:
+				# small, so a big one (Pyraxis) doesn't stand up through the
+				# mat while it's warmed: the shaders and skinning are the same
+				(inst as Node3D).scale = Vector3.ONE * 0.05
+				pit.add_child(inst)
+				var id0 := String(card_of.get(p, ""))
+				# as it will stand (_load_model's own order)
+				if id0 == "unspent_hour" and hour_sand:
+					_hour_glass(inst, spectral_side >= 0)
+					_hour_sand(inst)
+				_dress_model(inst)
+				if _look_on:
+					_lit(inst)
+				if smoke.has(p):
+					spectral(inst)
+				var anim0 := _find_anim(inst)
+				if anim0 != null and anim0.has_animation(_clip_in(anim0, "idle")):
+					anim0.play(_clip_in(anim0, "idle"))   # (the skinning runs once too)
+				fresh.append([inst, id0])
+				warm_stood += 1
+			elif inst is Node3D:
 				_dress_model(inst)
 				# (29 October) its crystal sheen and glossy glass drawn once
 				# too, so its knockout doesn't stop to compile them
@@ -902,6 +964,13 @@ func warm_models(ids: Array) -> void:
 			batch += 1
 			if batch >= 2:
 				break   # (the rest next frame)
+	# (the last of them as they stand for a frame, then as they flash and fall)
+	if not fresh.is_empty():
+		await get_tree().process_frame
+		for e in fresh:
+			if is_instance_valid(e[0]):
+				_warm_struck(e[0], String(e[1]))
+		fresh.clear()
 	# two drawn frames for the last of them, then they go
 	for i in 2:
 		await get_tree().process_frame
@@ -909,9 +978,85 @@ func warm_models(ids: Array) -> void:
 		pit.queue_free()
 
 
+## The Totems already standing (a set board's), drawn once under the mat as
+## a blow lights them (_warm_struck): a copy of each, its meshes and
+## materials the standing one's own. They're put on the field without the
+## pit (warm_models leaves out what's standing), so the glowing copy and the
+## rim of light were first built as the duel's first blow landed: part of
+## the 4.5 s Bram's duel took to come up on Gary's Mac (22 December).
+func warm_standing() -> void:
+	if world == null or not warm_as_stood:
+		return
+	var pit := Node3D.new()
+	pit.name = "WarmStood"
+	pit.position = Vector3(0.4, -3.0, 0.0)
+	world.add_child(pit)
+	for side in slots:
+		for k in slots[side].size():
+			var s = slots[side][k]
+			if s == null or s.model == null or not is_instance_valid(s.model):
+				continue
+			var d := (s.model as Node3D).duplicate() as Node3D
+			if d == null:
+				continue
+			d.scale = Vector3.ONE * 0.05
+			d.position = Vector3(0.1 * pit.get_child_count(), 0.0, 0.0)
+			d.visible = true
+			pit.add_child(d)
+			_warm_struck(d, String(s.card_id))
+	for i in 3:
+		if not is_inside_tree():
+			break
+		await get_tree().process_frame
+	if is_instance_valid(pit):
+		pit.queue_free()
+
+
+## A model being warmed, the frame after it was drawn as it stands: as a
+## blow lights it and as its knockout leaves it. Its glowing copy on every
+## surface with the crystal sheen after it (_warm_crystal), the rim of light
+## after that if its card has one (_tint_model's), and the Unspent Hour's
+## close-up pass over its glass in the snow (hour_face_clean's).
+func _warm_struck(inst: Node3D, id: String) -> void:
+	_warm_crystal(inst)
+	var rim: ShaderMaterial = null
+	if id != "" and has_rim(id):
+		rim = ShaderMaterial.new()
+		rim.shader = _rim_shader()
+		rim.set_shader_parameter("col", rim_col(id))
+		rim.set_shader_parameter("k", 0.2)
+	var snowy := id == "unspent_hour" and hour_sand and spectral_side >= 0
+	if snowy and _hour_depth == null:
+		_hour_depth = _hour_depth_material()
+	for mi in inst.find_children("*", "MeshInstance3D", true, false):
+		var mesh := mi as MeshInstance3D
+		if mesh.mesh == null:
+			continue
+		if rim != null:
+			for i in mesh.mesh.get_surface_count():
+				var ov := mesh.get_surface_override_material(i)
+				# (after the sheen: the same shader on the same mesh, which is
+				# what's built)
+				if ov != null and ov.next_pass != null and ov.next_pass.next_pass == null:
+					ov.next_pass.next_pass = rim
+		if snowy:
+			mesh.material_overlay = _hour_depth
+
+
+static func _hour_depth_material() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = HOUR_DEPTH
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.render_priority = -1
+	return m
+
+
 ## A loaded model, from its background load when one was asked for, else
 ## from disk now.
 func _model_scene(path: String) -> PackedScene:
+	if _held_scenes.get(path) is PackedScene:
+		return _held_scenes[path]
 	if _warming.has(path):
 		var sc := ResourceLoader.load_threaded_get(path) as PackedScene   # (waits for it)
 		_warming.erase(path)
@@ -1056,6 +1201,7 @@ const HOUR_BULB_E := 0.7
 const HOUR_BULB_RANGE := 0.9
 const HOUR_BULB_GLOW := 0.32
 static var _hour_sheen: ShaderMaterial
+static var _sand_sh: Shader
 
 func _hour_glass(inst: Node3D, snow := false) -> void:
 	if _hour_sheen == null:
@@ -1165,11 +1311,7 @@ var hour_face_cleaned := false
 
 func hour_face_clean(on: bool) -> void:
 	if on and _hour_depth == null:
-		var sh := Shader.new()
-		sh.code = HOUR_DEPTH
-		_hour_depth = ShaderMaterial.new()
-		_hour_depth.shader = sh
-		_hour_depth.render_priority = -1
+		_hour_depth = _hour_depth_material()
 	hour_face_cleaned = false
 	for side in slots:
 		for k in slots[side].size():
@@ -1270,10 +1412,12 @@ func _hour_sand(inst: Node3D) -> void:
 	p.process_material = pm
 	var q := QuadMesh.new()
 	q.size = Vector2(0.02, 0.02)
-	var sh := Shader.new()
-	sh.code = SAND_SHADER
+	# (22 December: one shader for every Hour's sand, not a new one each)
+	if _sand_sh == null:
+		_sand_sh = Shader.new()
+		_sand_sh.code = SAND_SHADER
 	var m := ShaderMaterial.new()
-	m.shader = sh
+	m.shader = _sand_sh
 	# (pushed a glass's breadth to the camera: the waist's half-width)
 	m.set_shader_parameter("push", HOUR_NECK_R)
 	q.material = m
@@ -1610,6 +1754,21 @@ static func _find_anim(n: Node) -> AnimationPlayer:
 	return found[0] if not found.is_empty() else null
 
 
+## `tint_copy_kept` false: a new copy each time, as until 22 December (the
+## tests' before); how many were made and used again (the tests').
+static var tint_copy_kept := true
+static var tint_copies_made := 0
+static var tint_copies_reused := 0
+
+
+## What of `base` a kept copy has to match to stand for it still: which
+## material it is, and the switches the Hour's dressing sets on it after
+## it's first tinted (_hour_glass).
+static func _tint_stamp(base: BaseMaterial3D) -> int:
+	return hash([base.get_instance_id(), base.transparency, base.cull_mode, base.rim_enabled, base.vertex_color_use_as_albedo,
+		base.disable_receive_shadows, base.emission_enabled, base.normal_enabled, base.shading_mode, base.blend_mode])
+
+
 func _tint_model(s: Slot, m: Color) -> void:
 	# Only flashes and dimming change the model's look: a white flash lifts
 	# the emission, dimming darkens the albedo. Otherwise the model's own
@@ -1657,6 +1816,19 @@ func _tint_model(s: Slot, m: Color) -> void:
 					mesh.set_surface_override_material(i, null)
 				continue
 			var ov: BaseMaterial3D = mesh.get_surface_override_material(i)
+			# (22 December: its tinted copy is kept on the mesh and used
+			# again. A glowing Totem's light breathes, and at the bottom of
+			# each breath, every 3.7 s, the copy was dropped for a fifth of
+			# a second and a new one made: a new material, its shader and
+			# all its pipelines built again each time, for as long as the
+			# Unspent Hour stood in Bram's duel; and the same at every flash
+			# on any Totem. tests/shader_watch.gd.)
+			if tint_copy_kept and (ov == null or ov == base):
+				var was = mesh.get_meta("_tint_%d" % i) if mesh.has_meta("_tint_%d" % i) else null
+				if was is BaseMaterial3D and int(mesh.get_meta("_tint_of_%d" % i, 0)) == _tint_stamp(base):
+					ov = was
+					mesh.set_surface_override_material(i, ov)
+					tint_copies_reused += 1
 			# (a stand-in keeps its own painted look, washed a little towards
 			# its Totem's colour: until 27 October its solid surfaces went
 			# plain in that colour, and Tam's River Hound, a Shieldhound in
@@ -1664,7 +1836,12 @@ func _tint_model(s: Slot, m: Color) -> void:
 			# for some reason")
 			if ov == null or ov == base:
 				ov = base.duplicate()
+				# (what it's a copy of, noted on the mesh: a number noted on the
+				# material itself would make it a kind of its own to the census)
+				mesh.set_meta("_tint_of_%d" % i, _tint_stamp(base))
+				mesh.set_meta("_tint_%d" % i, ov)
 				mesh.set_surface_override_material(i, ov)
+				tint_copies_made += 1
 			var col := base.albedo_color
 			if tinted:
 				col = base.albedo_color * DuelArt.soft_tint(tint)
@@ -5354,6 +5531,9 @@ func warm_fx() -> void:
 	crack_at.position = Vector3(0.3, -0.5, 0)
 	pit.add_child(crack_at)
 	DuelCracks.split(crack_at, Color.WHITE)
+	# (22 December) a blow's flash, the one sprite drawn over everything:
+	# its kind of sprite was first made at the first blow
+	flash_sprite(pit.position + Vector3(-0.3, -0.5, 0), Color.WHITE, 0.05, 0.25)
 	for i in 3:
 		await get_tree().process_frame
 	if is_instance_valid(pit):

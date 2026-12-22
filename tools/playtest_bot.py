@@ -63,7 +63,10 @@ PARTS = [
          scene="first_launch_test", args=[], fps=10, timeout=600,
          ok=r"FIRST LAUNCH: ok", bad=[r"FIRST LAUNCH: \d+ problems"], outdir=False),
     dict(name="white_sky", title="The Night of the White Sky (the memory, Bram's duel, the walk out)",
-         scene="white_sky_test", args=["4", "mischief"], fps=10, timeout=1800,
+         # ("ahead", 22 December: made ahead and let go, as New Game makes it,
+         # so the making-ahead's own checks run: what's kept built, the walk
+         # out's first things, the duel's models drawn as they stand)
+         scene="white_sky_test", args=["4", "mischief", "ahead"], fps=10, timeout=1800,
          ok=r"white_sky_test: PASS", bad=[r"white_sky_test: FAIL"]),
     dict(name="waking", title="Waking in the attic (the mark, the title, the bed)",
          scene="mark_wake_test", args=[], fps=10, timeout=1200,

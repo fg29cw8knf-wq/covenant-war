@@ -34,6 +34,16 @@ var wind := Vector3.ZERO
 static var count := 0     # breaths let out, in all (the tests)
 
 var _due := {}            # figure id -> seconds till its next breath
+## (22 December, the critic's G3: on the walk out of the Shardlands Bram's
+## breath hung on his back. A breath left his mouth at a third to half a
+## metre a second and he walks at 1.3: within half a second he'd walked
+## through it, and from behind it sat as pale blobs between his shoulders.
+## Each breath leaves with the walker's own speed now, so it stays ahead of
+## his face as a walking man's does. `carried` false: as it was (the tests'
+## before).)
+static var carried := true
+var _was := {}            # figure id -> where it was last frame
+var _vel := {}            # figure id -> its speed over the ground (m/s)
 var _found: Array = []
 var _scan := 0.0
 var _pool: Array = []
@@ -68,6 +78,12 @@ func _process(delta: float) -> void:
 		if under != null:
 			fig.cold_left = maxf(fig.cold_left, 1.0)
 		var id := fig.get_instance_id()
+		var at := fig.global_position
+		if _was.has(id) and delta > 0.0001:
+			var v: Vector3 = (at - (_was[id] as Vector3)) / delta
+			# (a cut that puts him somewhere else isn't a walk)
+			_vel[id] = v if v.length() < 6.0 else Vector3.ZERO
+		_was[id] = at
 		if not _due.has(id):
 			_due[id] = randf_range(0.2, float(EVERY[1]))   # (not everyone at once)
 		_due[id] = float(_due[id]) - delta
@@ -88,7 +104,20 @@ func _puff(fig: Figure3D) -> void:
 	var p: CPUParticles3D = _pool[_turn]
 	_turn = (_turn + 1) % _pool.size()
 	p.global_position = m[0]
-	p.direction = (out + Vector3(0, 0.12, 0)).normalized()
+	var way := (out + Vector3(0, 0.12, 0)).normalized()
+	var go: Vector3 = _vel.get(fig.get_instance_id(), Vector3.ZERO) if carried else Vector3.ZERO
+	go.y = 0.0
+	if go.length() > 0.05:
+		# (its own push out of his mouth, and the walker's speed with it)
+		var mid := (float(OUT[0]) + float(OUT[1])) * 0.5
+		var all := way * mid + go
+		p.direction = all.normalized()
+		p.initial_velocity_min = all.length() * float(OUT[0]) / mid
+		p.initial_velocity_max = all.length() * float(OUT[1]) / mid
+	else:
+		p.direction = way
+		p.initial_velocity_min = float(OUT[0])
+		p.initial_velocity_max = float(OUT[1])
 	p.gravity = Vector3(wind.x, RISE, wind.z)
 	p.restart()
 	p.emitting = true

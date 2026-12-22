@@ -376,6 +376,11 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 
 ## Waiting on Gary
 
+- **22 December**: his yes or changes to Corin's eight new lines over the
+  letter; which way to go with "Get back from him." (the options in the reply
+  of 22 December and in `reviews/2026-12-22.md`); whether the light on Bram's
+  hand at the end is now where he meant (two places were changed: the
+  close-up at first light and the last picture).
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
 - The attic waking's length (8.7 s before he starts to get up); the
   sign-off review's 7 says keep it.
@@ -385,10 +390,17 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 - The hooded figure's god's name; whether Solmaris knows.
 - The 7 December review's 23 (the walk down's white blob on the Mac) and 25
   (the shield's stills in the Mac's look): Gary is checking both himself.
-- The same review's re-records (0624 "Hour. Stand.", 0004, 0011, 0176 and
-  0177 as a pair, 0023): not answered yet. (0012 "Not yet. Not yet." is off
-  this list: on 8 December the critic withdrew its direction and Gary said no
-  to a new one.)
+- The same review's re-records, not answered yet. Named by their words and
+  ids (22 December: the sheet's numbers have moved since 7 December, and the
+  numbers this list had then now point at other lines): Bram's "Hour.
+  Stand." (`9c753499`); Morrowen's "He walked out of the Shardlands with the child in his coat, and the child's death in his own name." (`93fb5096`); Bram's "Hold them off." (`69db4a98`); the Pale
+  Herald's "Solhaven, for Solmaris: Ser Aldric Vane." and "Glyphmere:
+  Magister Tobias Crane." as a pair (`herald_03`, `herald_09`). Bram's old
+  shutter line has been rewritten since and is off this list. "Serpent.
+  Stand." (`cc72a1bf`) is being re-taken (22 December), and the critic would
+  have "Hold them off." made in the same generation. (0012 "Not yet. Not
+  yet." is off this list: on 8 December the critic withdrew its direction and
+  Gary said no to a new one.)
 
 - From the night review's 18, built without them: the name on the stake's
   later pay-offs ("frost at dawn, wood by noon, burnt by morning").
@@ -472,3 +484,16 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   checks the shield's metal on his Mac. The critic's three questions (the
   night arena at every hour, the crack on the shield, the two voices by ear)
   weren't answered; 5's daytime painting answers the first for now.
+- **22 December**: Gary's thirteen play-through notes on the 21 December
+  build (README, "Gary's play-through notes of 22 December"). His own, so
+  built without asking: the hand to the mark before "Cold as ever.", the look
+  round the attic, the attic's stairwell, Bram's wiping arm, the porridge and
+  the walk to the Lantern quicker, the lanterns on a yoke, the mark's light on
+  the back of Bram's hand at the end, the speed of Bram's duel. **Corin's
+  letter**: he asked for more dialogue over it and eight lines were written
+  (22-01 to 22-08, the thumb over the foot of the page and its pay-off on the
+  wall that evening): in the game as words, **his to say yes to, change or
+  cut**. **"Serpent. Stand."**: he doesn't like the take and is re-recording
+  it (three directions on the Still to Make list); the words stand unless he
+  says otherwise. **"Get back from him."**: he asked how to make it flow;
+  options put to him, nothing built.

@@ -54,9 +54,12 @@ const CRATE_HAND_OFF := 0.04
 ## The Great Lantern's hoist: the top hook at the east end of its crossbeam,
 ## a pulley there, and the line down to a hook at hand height (from the
 ## Lantern's foot). The player stands south of the low hook to use it.
+## (22 December: the low hook and where he stands at it a hand's width
+## nearer the Lantern, 2.12 and 2.32 from 2.3 and 2.5, so the yoke that hangs
+## there now and the lantern on its east hook are clear of the stake.)
 const TOP_HOOK := Vector3(1.32, 6.05, 0.0)
-const LOW_HOOK := Vector3(2.3, 1.45, 0.42)
-const HOOK_STAND := Vector3(2.5, 0.0, 1.12)
+const LOW_HOOK := Vector3(2.12, 1.45, 0.42)
+const HOOK_STAND := Vector3(2.32, 0.0, 1.12)
 ## The stake the hoist's hauling end is made fast to, clear of the Lantern's stone foot.
 const STAKE := Vector3(2.7, 0.0, 0.42)
 ## The cleat the hauling end is made fast to, from the stake's foot.
@@ -473,12 +476,43 @@ static func _dress_hoist(v: AshfordVillage, g: Node3D) -> void:
 	v.box(hoist, Vector3(0.04, 0.03, 0.03), STAKE + CLEAT + Vector3(0.025, 0, 0), v.mats.metal)
 	v.box(hoist, Vector3(0.03, 0.026, 0.17), STAKE + CLEAT, v.mats.metal)
 	# the line and the hauling end, and the hook on the line (moved by _hang)
-	var rope := StandardMaterial3D.new()
-	rope.albedo_color = Color(0.62, 0.53, 0.38)
-	rope.roughness = 1.0
-	var line := v.box(hoist, Vector3(0.018, 1.0, 0.018), Vector3.ZERO, rope)
+	# (22 December, Gary: "Putting lanterns on pole can you make that look
+	# better you can't see rope clearly or what's really happening with the
+	# lanterns and they are just stacked on top of each other". The rope was
+	# a square stick 1.8 cm thick the colour of the post behind it, the hook
+	# a ring, and the three hung one under another down the one line. Now:
+	# a laid rope as thick as a thumb, pale hemp with its strands turning
+	# round it (rope_mat), a turn of it round the cleat; and on the line's
+	# end a yoke, _yoke: a bar on a bridle with three iron hooks under it,
+	# so the three hang side by side on cords of their own, the middle one
+	# lowest. `hoist_old`: as it was, the tests' before.)
+	var rope: Material = rope_mat()
+	if hoist_old:
+		rope = StandardMaterial3D.new()
+		(rope as StandardMaterial3D).albedo_color = Color(0.62, 0.53, 0.38)
+		(rope as StandardMaterial3D).roughness = 1.0
+	var line: MeshInstance3D
+	var fall: MeshInstance3D
+	if hoist_old:
+		line = v.box(hoist, Vector3(0.018, 1.0, 0.018), Vector3.ZERO, rope)
+		fall = v.box(hoist, Vector3(0.018, 1.0, 0.018), Vector3.ZERO, rope)
+	else:
+		line = v.cyl(hoist, ROPE_R, ROPE_R, 1.0, Vector3.ZERO, rope, 8)
+		fall = v.cyl(hoist, ROPE_R, ROPE_R, 1.0, Vector3.ZERO, rope, 8)
+		# (made fast: three turns round the cleat's horns)
+		for k in 3:
+			var turn := MeshInstance3D.new()
+			var tt := TorusMesh.new()
+			tt.inner_radius = 0.022
+			tt.outer_radius = 0.022 + ROPE_R * 2.0
+			tt.rings = 12
+			tt.ring_segments = 6
+			turn.mesh = tt
+			turn.material_override = rope
+			turn.rotation = Vector3(PI * 0.5, 0.0, 0.25 - 0.25 * k)
+			turn.position = STAKE + CLEAT + Vector3(-0.005, 0.0, -0.035 + 0.035 * k)
+			hoist.add_child(turn)
 	line.name = "Line"
-	var fall := v.box(hoist, Vector3(0.018, 1.0, 0.018), Vector3.ZERO, rope)
 	fall.name = "Fall"
 	_rope(fall, PULLEY + Vector3(0.05, -0.05, 0), STAKE + CLEAT)
 	var hook := Node3D.new()
@@ -486,12 +520,14 @@ static func _dress_hoist(v: AshfordVillage, g: Node3D) -> void:
 	hoist.add_child(hook)
 	var hm := MeshInstance3D.new()
 	var tm := TorusMesh.new()
-	tm.inner_radius = 0.03
-	tm.outer_radius = 0.045
+	tm.inner_radius = 0.03 if hoist_old else 0.02
+	tm.outer_radius = 0.045 if hoist_old else 0.036
 	hm.mesh = tm
 	hm.rotation.z = PI * 0.5
 	hm.material_override = v.mats.metal
 	hook.add_child(hm)
+	if not hoist_old:
+		_yoke(v, hook, rope)
 	_set_hook(v, LOW_HOOK)
 	_dress_names(v, hoist)
 	_dress_riddle(v, g)
@@ -501,14 +537,129 @@ static func _dress_hoist(v: AshfordVillage, g: Node3D) -> void:
 		var lit: bool = Game.flag("p1_lit")
 		for k in 3:
 			var l := own_lantern(v)
-			hook.add_child(l)
-			l.position = Vector3(0, -0.03 - k * HANG_GAP, 0)
+			_hang_on(v, hook, l, k)
 			if lit:
 				light_own(v, l, 0.0)
 		_set_hook(v, TOP_HOOK + Vector3(0, -0.08, 0))
 
 ## The pulley on the crossbeam's east end, over the top hook.
 const PULLEY := Vector3(1.44, 6.25, 0.0)
+
+## (22 December) The hoist's rope: how thick (its radius, m), and the yoke
+## on its end, from the line's ring (the "Hook" node): how far down its bar
+## hangs on its bridle, how long the bar is, where its three hooks are along
+## it and how far under it, in the order they're hung (the two ends, then
+## the middle: Bram's "Top hook's yours" is said before the last), and how
+## long each lantern's own cord is (the middle one's longest, so the three
+## hang in a V and none hides another).
+static var hoist_old := false
+const ROPE_R := 0.013
+const YOKE_DROP := 0.2
+const YOKE_LEN := 0.62
+const YOKE_HOOKS := [Vector3(-0.24, -0.245, 0.0), Vector3(0.24, -0.245, 0.0), Vector3(0.0, -0.245, 0.0)]
+const YOKE_CORDS := [0.12, 0.12, 0.36]
+static var _rope_sh: Shader
+
+
+## Laid rope: pale hemp, three strands turning round it, darker in the
+## grooves between them (how many turns a metre: `twist`). On a cylinder a
+## metre tall stretched to the rope's length (_rope): the strands keep their
+## pitch however long it is.
+static func rope_mat() -> ShaderMaterial:
+	if _rope_sh == null:
+		_rope_sh = Shader.new()
+		_rope_sh.code = """shader_type spatial;
+uniform vec3 hemp : source_color = vec3(0.80, 0.69, 0.47);
+uniform vec3 groove : source_color = vec3(0.42, 0.33, 0.20);
+uniform float twist = 16.0;
+varying float along;
+void vertex() {
+	along = (UV.y - 0.5) * length(MODEL_MATRIX[1].xyz);
+}
+void fragment() {
+	float s = fract(UV.x * 3.0 + along * twist);
+	float ridge = sin(s * 3.14159);
+	float fibre = 0.92 + 0.08 * sin((UV.x * 3.0 - along * twist * 2.0) * 40.0);
+	ALBEDO = mix(groove, hemp, smoothstep(0.08, 0.7, ridge)) * fibre;
+	ROUGHNESS = 0.95;
+	SPECULAR = 0.15;
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = _rope_sh
+	return m
+
+
+## The yoke on the line's end: a ring, a bridle of two cords down to the ends
+## of a wooden bar, and three iron hooks under the bar (YOKE_HOOKS).
+static func _yoke(v: AshfordVillage, hook: Node3D, rope: Material) -> void:
+	var y := Node3D.new()
+	y.name = "Yoke"
+	hook.add_child(y)
+	var bar := v.box(y, Vector3(YOKE_LEN, 0.045, 0.05), Vector3(0, -YOKE_DROP, 0), v.mats.wood_h)
+	bar.name = "Bar"
+	for sx in [-1.0, 1.0]:
+		var cord := v.cyl(y, 0.008, 0.008, 1.0, Vector3.ZERO, rope, 6)
+		_rope(cord, Vector3(0, -0.03, 0), Vector3(sx * (YOKE_LEN * 0.5 - 0.04), -YOKE_DROP + 0.02, 0))
+		# (an iron band on each end of the bar, the bridle through it)
+		v.box(y, Vector3(0.03, 0.055, 0.06), Vector3(sx * (YOKE_LEN * 0.5 - 0.04), -YOKE_DROP, 0), v.mats.metal)
+	for h: Vector3 in YOKE_HOOKS:
+		# an S of iron under the bar: a shank and a turned-up tip
+		v.box(y, Vector3(0.012, 0.05, 0.012), Vector3(h.x, -YOKE_DROP - 0.045, 0.0), v.mats.metal)
+		v.box(y, Vector3(0.012, 0.012, 0.035), Vector3(h.x, h.y - 0.02, 0.012), v.mats.metal)
+		v.box(y, Vector3(0.012, 0.03, 0.012), Vector3(h.x, h.y - 0.008, 0.028), v.mats.metal)
+
+
+## Where the `k`-th of the three hangs from (its hook) and where its ring is,
+## from the line's ring.
+static func hang_point(k: int) -> Vector3:
+	if hoist_old:
+		return Vector3(0, -0.03 - k * HANG_GAP, 0)
+	var h: Vector3 = YOKE_HOOKS[clampi(k, 0, 2)]
+	return h + Vector3(0, -float(YOKE_CORDS[clampi(k, 0, 2)]), 0.012)
+
+
+## One of his lanterns onto the yoke's `k`-th hook: on a cord of its own that
+## swings from the hook (the "Drop" it's put in), its ring at the cord's end.
+static func _hang_on(v: AshfordVillage, hook: Node3D, l: Node3D, k: int) -> Node3D:
+	if hoist_old:
+		if l.get_parent() != null:
+			l.reparent(hook)
+		else:
+			hook.add_child(l)
+		l.position = hang_point(k)
+		l.rotation = Vector3.ZERO
+		return l
+	var h: Vector3 = YOKE_HOOKS[clampi(k, 0, 2)]
+	var drop := Node3D.new()
+	drop.name = "Drop%d" % k
+	hook.add_child(drop)
+	drop.position = h + Vector3(0, -0.02, 0.012)
+	var cord_len := float(YOKE_CORDS[clampi(k, 0, 2)]) - 0.02
+	var cord := v.cyl(drop, 0.006, 0.006, 1.0, Vector3.ZERO, rope_mat(), 6)
+	_rope(cord, Vector3.ZERO, Vector3(0, -cord_len, 0))
+	if l.get_parent() != null:
+		l.reparent(drop)
+	else:
+		drop.add_child(l)
+	l.position = Vector3(0, -cord_len, 0)
+	l.rotation = Vector3.ZERO
+	l.scale = Vector3.ONE
+	var own: Array = hook.get_meta("own", [])
+	own.append(l)
+	hook.set_meta("own", own)
+	return drop
+
+
+## A lantern just hung (or hauled): it swings on its cord and settles.
+static func _swing(drop: Node3D, by := 0.22, secs := 1.6) -> void:
+	if drop == null or not is_instance_valid(drop) or hoist_old:
+		return
+	var tw := drop.create_tween()
+	tw.tween_method(func(t: float) -> void:
+		drop.rotation.z = by * exp(-2.6 * t / secs) * cos(t * TAU * 1.15)
+		drop.rotation.x = by * 0.35 * exp(-2.6 * t / secs) * sin(t * TAU * 0.9), 0.0, secs, secs)
+	tw.tween_callback(func() -> void: drop.rotation = Vector3.ZERO)
 
 ## The board on the hoist's stake (17 December, the morning review's 21 and
 ## the night review's 18): every Lantern Duel's winner, cut in with a knife,
@@ -650,7 +801,15 @@ static func _dress_riddle(v: AshfordVillage, g: Node3D) -> void:
 static func _rope(r: Node3D, a: Vector3, b: Vector3) -> void:
 	var d := b - a
 	var l := maxf(0.02, d.length())
-	r.basis = Basis(Quaternion(Vector3.UP, d / l)).scaled(Vector3(1, l, 1))
+	# (22 December: stretched along its own length. It was stretched up and
+	# down after being turned, Basis.scaled, which is the same thing only for
+	# a rope that hangs straight down: the line, slanting out from the pulley,
+	# was a touch fat and short of its hook, and a cord lying nearer level,
+	# the yoke's bridle, went yards past its ends)
+	if hoist_old:
+		r.basis = Basis(Quaternion(Vector3.UP, d / l)).scaled(Vector3(1, l, 1))
+	else:
+		r.basis = Basis(Quaternion(Vector3.UP, d / l)) * Basis.from_scale(Vector3(1, l, 1))
 	r.position = (a + b) * 0.5
 
 
@@ -661,7 +820,7 @@ static func _set_hook(v: AshfordVillage, at: Vector3) -> void:
 	if hoist == null:
 		return
 	(hoist.get_node("Hook") as Node3D).position = at
-	_rope(hoist.get_node("Line") as Node3D, PULLEY + Vector3(-0.05, -0.05, 0), at + Vector3(0, 0.04, 0))
+	_rope(hoist.get_node("Line") as Node3D, PULLEY + Vector3(-0.05, -0.05, 0), at + Vector3(0, 0.04 if hoist_old else 0.03, 0))
 
 
 ## A point on the hauling end, `k` of the way down from the pulley.
@@ -1652,10 +1811,20 @@ const REFLECTION := [
 		# carrying a baby tucked inside his heavy coat." Now it's what he's been
 		# told, and what Bram won't say: the player knows what else was there.)
 		[
+			# (22 December, Gary: "Look around attic - he doesn't look". The
+			# choice was a thing he does since 16 December, and all that
+			# happened was three thoughts over his face in the glass. Now he
+			# turns from the glass and looks: the room in the picture, his
+			# eyes going over it, and the picture with them; the thoughts
+			# over that, the last of them on the bed; then back to the glass
+			# for whatever's left to ask: look_round, look_back)
+			{"scene": "attic_look_round"},
 			{"who": "player", "say": "[i]Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat.[/i]"},
 			{"who": "player", "say": "[i]Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving.[/i]"},
+			{"scene": "attic_look_bed"},
 			# (28 November, Gary's recording, 0021: "unexplained gold")
 			{"who": "player", "say": "[i]He bought this inn with unexplained gold, gave me a bed, and taught me to keep my head down.[/i]"},
+			{"scene": "attic_look_back"},
 		],
 	]},
 ]
@@ -2727,6 +2896,105 @@ static func _rub_neck(w: World, fig: Figure3D, window: Vector3) -> void:
 		t.queue_free()
 
 
+## At the glass, before his first thought about it (22 December, Gary: "When
+## player says cold as ever he should be touching his neck or feel the mark
+## first"). The picture in the glass showed the mark on his neck, held, and
+## the words came up over a man stood with his arms at his sides: he said it
+## was cold without having touched it. Now his right hand comes up his side
+## and in to it (FEEL_UP, the way _rub_neck takes it: the same place on his
+## neck, the same elbow), his fingers go over it once, slowly, feeling for
+## the heat that woke him (FEEL_SECS, FEEL_R across), and rest there, and
+## the thought comes with his hand still on it; it comes down again
+## (FEEL_DOWN) before the second, so the mark is seen bare for "All my life,
+## and it's never done that." `feel_mark` false: as it was (the tests'
+## before); `felt_mark`: how many times he has (the tests').
+const FEEL_UP := 0.6
+const FEEL_SECS := 1.0
+const FEEL_R := 0.009
+const FEEL_REST := 0.25
+const FEEL_DOWN := 0.5
+static var feel_mark := true
+static var felt_mark := 0
+## (the tests) the furthest his palm was from the mark while it rested there (m)
+static var felt_gap := -1.0
+
+
+## His hand up to the mark and over it, left resting on it. Hands back what
+## _hand_off_mark needs to take it down again ({} if he has no mark to feel).
+static func _hand_on_mark(w: World, fig: Figure3D) -> Dictionary:
+	var mi := SealMark.on_hero(w)
+	if not feel_mark or mi == null or not is_instance_valid(mi):
+		return {}
+	felt_mark += 1
+	var n := mi.global_transform.basis.z.normalized()
+	var up_skin := (Vector3.UP - n * Vector3.UP.dot(n)).normalized()
+	var across := up_skin.cross(n).normalized()
+	var t := Node3D.new()
+	t.name = "FeelHand"
+	mi.get_parent().add_child(t)
+	var pb := (mi.get_parent() as Node3D).global_transform.affine_inverse()
+	t.global_position = mi.global_position + n * NECK_HAND_OUT - up_skin * RUB_DOWN_BY
+	var base_local := t.position
+	var across_local := pb.basis * across
+	var up_local := pb.basis * up_skin
+	var fwd := fig.facing()
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	var right := fwd.cross(Vector3.UP).normalized()
+	fig.elbow_to("right", fig.bone_pos("RightArm") + Vector3.DOWN * 0.24 + right * 0.14 + fwd * 0.06)
+	var from_local := pb * (fig.bone_pos("RightHand") + Vector3.UP * 0.04)
+	var by_local := pb * (fig.bone_pos("RightArm") + right * 0.1 + fwd * 0.12 + Vector3.DOWN * 0.12)
+	t.position = from_local
+	fig._reach("right", t, 0.08)
+	var up_tw := w.create_tween()
+	up_tw.tween_method(func(u: float) -> void:
+		if is_instance_valid(t):
+			var q := 1.0 - u
+			t.position = from_local * q * q + by_local * 2.0 * q * u + base_local * u * u, 0.0, 1.0, FEEL_UP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await up_tw.finished
+	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(t):
+		return {}
+	# over it once, slowly: down the skin and back up it, a little across
+	var tw := w.create_tween()
+	tw.tween_method(func(u: float) -> void:
+		if not is_instance_valid(t):
+			return
+		var a := u * TAU
+		t.position = base_local + (across_local * sin(a) * 0.5 - up_local * (1.0 - cos(a)) * 0.5) * FEEL_R * 2.0, 0.0, 1.0, FEEL_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+	if is_instance_valid(t):
+		t.position = base_local
+	await Cine.wait(w, FEEL_REST)
+	if is_instance_valid(fig) and is_instance_valid(mi):
+		felt_gap = fig.palm_frame("right").origin.distance_to(mi.global_position)
+	return {"t": t, "base": base_local, "by": by_local, "from": from_local}
+
+
+## And down again the way it came, let go of as it nears his side.
+static func _hand_off_mark(w: World, fig: Figure3D, st: Dictionary, wait := true) -> void:
+	if st.is_empty() or not is_instance_valid(fig):
+		return
+	var t: Node3D = st.t
+	var base_local: Vector3 = st.base
+	var by_local: Vector3 = st.by
+	var from_local: Vector3 = st.from
+	var down_tw := w.create_tween()
+	down_tw.tween_method(func(u: float) -> void:
+		if is_instance_valid(t):
+			var q := 1.0 - u
+			t.position = base_local * q * q + by_local * 2.0 * q * u + from_local * u * u, 0.0, 1.0, FEEL_DOWN).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	w.get_tree().create_timer(FEEL_DOWN * 0.6, false).timeout.connect(func() -> void:
+		if is_instance_valid(fig):
+			fig._reach("right", null, FEEL_DOWN * 0.5))
+	w.get_tree().create_timer(FEEL_DOWN + 0.05, false).timeout.connect(func() -> void:
+		if is_instance_valid(fig):
+			fig.elbow("right", Vector3.INF, 0.3)
+		if is_instance_valid(t):
+			t.queue_free())
+	if wait:
+		await Cine.wait(w, FEEL_DOWN)
+
+
 ## The shot of the whole of him asleep, head to foot: [camera, looking at,
 ## lens]. From the room's side of the bed (it stands against the north wall),
 ## square on to the line of him, high enough to look down over the blanket
@@ -3056,7 +3324,22 @@ static func _at_the_glass(w: World, a: Dictionary) -> void:
 	SealMark.show_on(w, true)
 	await Cine.wait(w, 1.6)
 	# (16 December: and the one thought it asks for, MARK_BURNED)
-	await w.run_steps(MARK_BURNED, null)
+	# (22 December, Gary: "When player says cold as ever he should be touching
+	# his neck or feel the mark first": his hand to it and over it, the first
+	# thought with his fingers on it, the second with it bare again)
+	var feel := {}
+	if pf is Figure3D:
+		feel = await _hand_on_mark(w, pf as Figure3D)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	if feel.is_empty():
+		await w.run_steps(MARK_BURNED, null)
+	else:
+		await w.run_steps([MARK_BURNED[0]], null)
+		w.hud.dialogue.close()
+		await _hand_off_mark(w, pf as Figure3D, feel)
+		await Cine.wait(w, 0.25)
+		await w.run_steps(MARK_BURNED.slice(1), null)
 	w.hud.dialogue.close()
 	# the frost already creeping back; without thinking he writes his name in it
 	var back := w.create_tween()
@@ -3101,7 +3384,198 @@ static func _at_the_glass(w: World, a: Dictionary) -> void:
 	await _leave_attic(w, a)
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
+	# (22 December: and down them, the first of the flight, as the picture goes)
+	await _to_stairs_head(w, a)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	_down_the_stairs(w, a)
+	await Cine.wait(w, DOWN_BEFORE_FADE)
 	await Cine.fade(w, 1.0, 0.7)
+	w.set_meta("attic_going_down", 0)
+
+
+## "Look round the attic." (22 December, Gary: "Look around attic - he
+## doesn't look"). Out of the glass's oval: the room from beside the mirror,
+## him in the near side of the picture turning from the glass to it
+## (LOOK_TURN s), his eyes going to the window he woke at, over his desk
+## under it and along to the bed (LOOK_EYES, the attic's own places), and the
+## picture going slowly the same way with them (LOOK_DRIFT s, on under his
+## thoughts); for the last thought, of the bed Bram gave him, the picture
+## comes down onto the bed (look_bed); then he turns back and the glass has
+## him again (look_back). All in the attic's own frame: LOOK_CAM, where the
+## walk's own camera stands at the mirror's end of the room (_attic_follow_
+## east), so it's a place the room has been drawn from. `looked_round`: how
+## many times (the tests'); `look_round_on` false: none of it, as it was.
+const LOOK_CAM := [Vector3(2.8, 1.64, -0.1), Vector3(2.7, 1.62, -0.45)]
+const LOOK_AT := [Vector3(-3.0, 1.3, 1.4), Vector3(-2.4, 1.0, -1.2)]
+const LOOK_LENS := 52.0
+const LOOK_TURN := 1.1
+const LOOK_DRIFT := 9.0
+const LOOK_BEFORE_WORDS := 1.7
+## (what he looks at, in the room's own frame, and when, s from the turn's
+## start: his desk under the window, the window, the rafters over the bed,
+## the bed)
+const LOOK_EYES := [[0.0, Vector3(-2.7, 0.85, 1.0)], [2.0, Vector3(-3.1, 1.5, 0.0)], [3.9, Vector3(-1.4, 1.7, -1.4)], [5.6, Vector3(-1.2, 0.6, -1.9)]]
+## The bed, for the last thought: [camera, looking at], the lens, how long the move takes.
+const LOOK_BED := [Vector3(1.55, 1.5, -0.35), Vector3(-0.9, 0.55, -1.9)]
+const LOOK_BED_LENS := 40.0
+const LOOK_BED_SECS := 1.4
+static var look_round_on := true
+static var looked_round := 0
+## (the tests) how far he'd turned from the glass when his thoughts began (degrees)
+static var looked_turn := 0.0
+
+
+static func look_round(w: World) -> void:
+	if not look_round_on:
+		return
+	var a := InnRooms.attic(village(w))
+	var root: Node3D = a.root
+	var pf = w.player_doll
+	looked_round += 1
+	mirror_mask(w, false)
+	_glass_shot_done(w)
+	Cine.shot(w, root.to_global(LOOK_CAM[0]), root.to_global(LOOK_AT[0]), LOOK_LENS)
+	# (its own move, eased in and out; the next shot, look_bed's, takes the
+	# camera and this lets go of it)
+	var cam_token := Cine.take_camera(w)
+	w.create_tween().tween_method(func(u: float) -> void:
+		if not Cine.has_camera(w, cam_token) or not is_instance_valid(root):
+			return
+		var at := root.to_global(LOOK_AT[0].lerp(LOOK_AT[1], u))
+		w.cam.global_position = root.to_global(LOOK_CAM[0].lerp(LOOK_CAM[1], u))
+		w.cam.look_at(at, Vector3.UP)
+		Cine.light_shot(w, at), 0.0, 1.0, LOOK_DRIFT).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if pf is Figure3D:
+		var fig := pf as Figure3D
+		var yaw0 := fig._yaw
+		# round from the glass to the room, the short way, which is past the
+		# camera beside the mirror: his face is seen coming round, then his
+		# shoulder, the room past it
+		var to_room := root.to_global(Vector3(-1.2, 0.0, 0.1)) - fig.global_position
+		fig.turn_slow(to_room, LOOK_TURN)
+		var token := Time.get_ticks_usec()
+		w.set_meta("attic_looking", token)
+		var eyes := func() -> void:
+			var t := 0.0
+			var k := 0
+			while is_instance_valid(w) and w.is_inside_tree() and is_instance_valid(fig) and int(w.get_meta("attic_looking", 0)) == token:
+				while k < LOOK_EYES.size() and t >= float(LOOK_EYES[k][0]):
+					fig.eyes_on(root.to_global(LOOK_EYES[k][1]))
+					k += 1
+				if k >= LOOK_EYES.size():
+					return
+				await w.get_tree().process_frame
+				t += w.get_process_delta_time()
+		eyes.call()
+		await Cine.wait(w, LOOK_BEFORE_WORDS)
+		if is_instance_valid(fig):
+			looked_turn = absf(rad_to_deg(wrapf(fig._yaw - yaw0, -PI, PI)))
+	else:
+		await Cine.wait(w, LOOK_BEFORE_WORDS)
+
+
+## The picture down onto his bed, for the thought that has it in.
+static func look_bed(w: World) -> void:
+	if not look_round_on:
+		return
+	var a := InnRooms.attic(village(w))
+	var root: Node3D = a.root
+	var pf = w.player_doll
+	w.set_meta("attic_looking", 0)
+	if pf is Figure3D:
+		(pf as Figure3D).eyes_on(root.to_global(LOOK_BED[1]))
+	await Cine.move(w, root.to_global(LOOK_BED[0]), root.to_global(LOOK_BED[1]), LOOK_BED_SECS, LOOK_BED_LENS)
+
+
+## Back to the glass: he turns to it, and the picture is his reflection again.
+static func look_back(w: World) -> void:
+	if not look_round_on:
+		return
+	var a := InnRooms.attic(village(w))
+	var glass_at: Vector3 = a.mirror
+	var pf = w.player_doll
+	w.set_meta("attic_looking", 0)
+	if pf is Figure3D:
+		(pf as Figure3D).eyes_on(null)
+		(pf as Figure3D).turn_slow(glass_at - (pf as Figure3D).global_position, 0.7)
+	await Cine.wait(w, 0.75)
+	mirror_mask(w, true)
+	_glass_shot(w, glass_at, Cine.head(w, "player") - Vector3(0, 0.08, 0))
+
+
+## Down the attic's stairs (22 December, Gary: "Stairs down from attic don't
+## look right"; InnRooms._attic_stairs). The press at the top of them was the
+## end of it: the picture went black with him stood on the boards beside a
+## dark square. Now he walks to the head of the flight (_to_stairs_head: the
+## picture cut to across the well from the room's north side, low, its near
+## rail and the edge of the boards between the lens and his legs, DOWN_CAM,
+## DOWN_LOOK, DOWN_LENS, the attic's own frame: from behind him, looking
+## down the flight, a man going down it only got smaller, the stills) and
+## goes down it, a step and a half a second
+## (DOWN_PACE m/s along it), sinking into the floor by the flight's own slope
+## (InnRooms.stair_drop), and the picture goes as his hips reach the
+## boards (DOWN_BEFORE_FADE s after he starts down: the well is 1.3 m long, and
+## his head would meet the boards before his shoulders reached them). `went_down`: how far
+## down he'd got when it was black (m; the tests').
+const DOWN_CAM := Vector3(0.2, 1.3, -1.1)
+const DOWN_LOOK := Vector3(1.9, 0.7, 1.33)
+const DOWN_LENS := 52.0
+const DOWN_PACE := 0.85
+const DOWN_BEFORE_FADE := 0.55
+static var went_down := 0.0
+
+
+static func _to_stairs_head(w: World, a: Dictionary) -> void:
+	if InnRooms.stairs_old or not a.has("stairs_head"):
+		return
+	var root: Node3D = a.root
+	var head: Vector3 = a.stairs_head
+	head.y = w.player.global_position.y
+	Cine.shot(w, root.to_global(DOWN_CAM), root.to_global(DOWN_LOOK), DOWN_LENS)
+	if w.player.global_position.distance_to(head) > 0.08:
+		await Cine.path(w, "player", [head], 1.3)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	Cine.look(w, "player", head + root.global_basis.x * 2.0)
+	await Cine.wait(w, 0.12)
+
+
+## The walk down it (not waited on: it goes on under the fade, and stops
+## when the world's "attic_going_down" is taken back or the flight's walked).
+static func _down_the_stairs(w: World, a: Dictionary) -> void:
+	if InnRooms.stairs_old or not a.has("stairs_head"):
+		return
+	var root: Node3D = a.root
+	var pf = w.player_doll
+	var east := root.global_basis.x.normalized()
+	var from: Vector3 = w.player.global_position
+	# (how far short of the hole's edge he starts)
+	var lead := maxf(0.0, InnRooms.STAIR_HOLE.position.x - root.to_local(from).x)
+	var total := lead + InnRooms.STAIR_RUN * InnRooms.STAIR_WALKED
+	var token := Time.get_ticks_usec()
+	w.set_meta("attic_going_down", token)
+	went_down = 0.0
+	if pf is Figure3D:
+		(pf as Figure3D).gait = "walk"
+		(pf as Figure3D).pace = DOWN_PACE
+	if pf != null:
+		pf.walking = true
+		pf.face(east, w.cam)
+	var gone := 0.0
+	while is_instance_valid(w) and w.is_inside_tree() and int(w.get_meta("attic_going_down", 0)) == token and gone < total:
+		await w.get_tree().process_frame
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		gone = minf(total, gone + DOWN_PACE * w.get_process_delta_time())
+		var p := from + east * gone
+		went_down = InnRooms.stair_drop(gone - lead)
+		p.y = from.y - went_down
+		w.player.global_position = p
+	if is_instance_valid(w) and pf != null and is_instance_valid(pf):
+		pf.walking = false
+		if pf is Figure3D:
+			(pf as Figure3D).pace = 0.0
 
 
 ## The attic's camera coming along behind the player as he walks it, under
@@ -3931,7 +4405,7 @@ static func _eat(w: World, e: Dictionary) -> void:
 		chew.call()
 		apply.call()
 		drive.call()
-		await Cine.wait(w, 0.8)
+		await Cine.wait(w, 0.8 * eat_pace())
 		hold.spoon = spoon   # (in the fist, by its handle's end)
 		# the bowl end over the bowl, the spoon turned down into it
 		var to_bowl := func(from_end: Vector3, from_dir: Vector3, secs: float) -> void:
@@ -3942,7 +4416,7 @@ static func _eat(w: World, e: Dictionary) -> void:
 				st.dir = from_dir.slerp(dir_bowl, ez)
 				st.k = 0.0, 0.0, 1.0, secs)
 			await tw.finished
-		await to_bowl.call(st.end, st.dir, 0.45)
+		await to_bowl.call(st.end, st.dir, 0.45 * eat_pace())
 		for mouthful in 3:
 			# into the oats and through them towards him, and up off the bowl
 			var sc := w.create_tween()
@@ -4008,7 +4482,7 @@ static func _eat(w: World, e: Dictionary) -> void:
 			back.tween_method(func(u: float) -> void:
 				var ez := smoothstep(0.0, 1.0, u)
 				st.end = from_end.lerp(rest_end, ez) + Vector3(0, sin(ez * PI) * 0.03, 0)
-				st.dir = from_dir.slerp(rest_dir, ez), 0.0, 1.0, 0.5)
+				st.dir = from_dir.slerp(rest_dir, ez), 0.0, 1.0, 0.5 * eat_pace())
 			await back.finished
 			await Cine.wait(w, 0.1)
 		feeding[0] = false
@@ -4091,7 +4565,19 @@ const SPOON_ARC_IN := Vector3(-0.05, -0.04, 0.09)
 const SPOON_TAKE := Vector3(0.012, 0.03, 16.0)
 ## A mouthful's parts (s): the scoop, the way up, at the lips, the way down,
 ## the pause over the bowl.
-const SPOON_SECS := [0.5, 0.8, 0.55, 0.65, 0.18]
+## (22 December, Gary: "Eating porridge make it a little bit faster". A
+## mouthful was 2.68 s, [0.5, 0.8, 0.55, 0.65, 0.18], and the three of them
+## with the spoon taken up and put down just under eleven seconds. A fifth
+## quicker now, every part alike so it's the same movement: 2.14 s a
+## mouthful. `eat_slow` true: as it was, the tests' before.)
+const SPOON_SECS_WAS := [0.5, 0.8, 0.55, 0.65, 0.18]
+const EAT_QUICKER := 0.8
+static var eat_slow := false
+static var SPOON_SECS: Array:
+	get:
+		if eat_slow:
+			return SPOON_SECS_WAS
+		return SPOON_SECS_WAS.map(func(x: float) -> float: return x * EAT_QUICKER)
 ## His mouth through a mouthful (18 November; Figure3D.jaw, 0 shut to 1 open):
 ## it opens from this share of the spoon's way up, is this far open closed on
 ## the spoon, chews this far open this many times a second, and for this
@@ -4101,6 +4587,12 @@ const JAW_ON_SPOON := 0.22
 const JAW_CHEW := 0.5
 const JAW_CHEW_HZ := 2.3
 const JAW_LAST_CHEWS := 0.85
+## How long the eating's own moves take, of what they did (the spoon taken
+## up, turned to the bowl and put back on its rim go at the mouthfuls' pace).
+static func eat_pace() -> float:
+	return 1.0 if eat_slow else EAT_QUICKER
+
+
 ## What the tests read: how many mouthfuls his lips closed on, and the
 ## widest his mouth opened (0..1).
 static var mouthfuls := 0
@@ -4237,14 +4729,23 @@ const WIPE_RATE := 2.0
 ## The rag held where it is, his hand on it (16 December: "Was it.", and the
 ## rag stops; the scenes "rag_stops" and "rag_goes_on").
 static var rag_still := false
+## (22 December) false: the wiping as it was (the tests' before).
+static var wipe_fixed := true
 
 
 static func _wipe(w: World, root: Node3D, state: Array) -> void:
 	var f = Cine.fig(w, "bram")
 	if not (f is Figure3D):
 		return
-	var fig := f as Figure3D
-	var e := InnRooms.eve(village(w))
+	await wipe(w, f as Figure3D, InnRooms.eve(village(w)), root, state)
+
+
+## The wiping itself, for `fig` behind the taproom's counter (`e`: the
+## room, InnRooms.eve; `host`: whatever its tweens and clock are taken from,
+## the world in the game), until state[0] is false. (22 December: apart from
+## _wipe so a test can have him wipe the counter with no village round it,
+## tests/wipe_probe.)
+static func wipe(w: Node, fig: Figure3D, e: Dictionary, root: Node3D, state: Array) -> void:
 	fig.hands_off(e.get("hand_solids", []))
 	var top: float = (e.bar_top as Vector3).y if e.has("bar_top") else root.global_position.y + 1.13
 	var rag: Node3D = e.get("rag", null)
@@ -4271,6 +4772,12 @@ static func _wipe(w: World, root: Node3D, state: Array) -> void:
 		rag.global_position = Vector3(pal.x, top + 0.001, pal.z) + way * 0.015
 		rag.rotation = Vector3(0.0, atan2(way.x, way.z) + 0.12 * sin(t * WIPE_RATE), 0.0)
 	place.call(0.0)
+	# (22 December, Gary: "Bram's arm changes as he's wiping counter in the
+	# inn": every time he spoke, his talking clip took that arm up to gesture
+	# under the reach, and his forearm went half a turn round and back; the
+	# arm on the rag is kept out of his clips while it's there, Figure3D.steady)
+	if wipe_fixed:
+		fig.steady("right")
 	fig.reach(null, hand, 0.5)
 	fig.palm("right", Vector3.DOWN, 0.5, 0.55)   # (palm down on the wad, the fingers half curled round it)
 	# the palm pressed onto the wad, eased down as the arm comes to it
@@ -4290,6 +4797,11 @@ static func _wipe(w: World, root: Node3D, state: Array) -> void:
 		fig.press("right", NAN)
 		fig.let_go(0.4)
 		fig.palm("right", Vector3.ZERO, 0.4)
+		# (his arm his clip's again once it's come off the rag)
+		if wipe_fixed and fig.is_inside_tree():
+			fig.get_tree().create_timer(0.45, false).timeout.connect(func() -> void:
+				if is_instance_valid(fig):
+					fig.steady("right", false))
 	if is_instance_valid(hand):
 		hand.queue_free()
 
@@ -4885,14 +5397,14 @@ static func _green(w: World) -> void:
 		Cine.fade(w, 0.0, 0.8)
 	# Bram sets off a beat after them and swings wide on his own side on
 	# the way, so his line never crosses theirs (Gary, 23 October)
-	Cine.path(w, "player", round_lantern(w, p, spot), 1.4)
-	await Cine.wait(w, 0.45)
+	Cine.path(w, "player", round_lantern(w, p, spot), GREEN_WALK)
+	await Cine.wait(w, 0.45 * 1.4 / GREEN_WALK)
 	var bp := Cine.body(w, "bram").global_position
 	var wide_way := (bp + bram_to) * 0.5 + side * 1.5
 	wide_way.y = v.height(wide_way.x, wide_way.z)
 	var bram_there := [false]
 	var bram_walk := func() -> void:
-		await Cine.path(w, "bram", round_lantern(w, bp, wide_way) + round_lantern(w, wide_way, bram_to), 1.6)
+		await Cine.path(w, "bram", round_lantern(w, bp, wide_way) + round_lantern(w, wide_way, bram_to), GREEN_WALK_BRAM)
 		bram_there[0] = true
 	bram_walk.call()
 	var t := 0.0
@@ -4974,8 +5486,33 @@ static func _green(w: World) -> void:
 	await home(w, 0.9)
 
 
+## The walk round to the Lantern with the crate, Bram coming up beside them
+## (m/s: 22 December, Gary: "Make walk to lantern with Bram a little bit
+## quicker". They went at 1.4 and 1.6, a slow walk for a man with a crate he
+## wants to put down, and the game waited the six or seven seconds it took;
+## a brisk walk now, both alike, so Bram still comes up beside them as they
+## stop. `green_walk_slow` true: as it was, the tests' before.)
+static var green_walk_slow := false
+static var GREEN_WALK: float:
+	get: return 1.4 if green_walk_slow else 1.8
+static var GREEN_WALK_BRAM: float:
+	get: return 1.6 if green_walk_slow else 2.05
+
+
 ## How far one of the player's lanterns hangs under the last, on the line.
 const HANG_GAP := 0.4
+## (22 December) Hanging one on the yoke: how long his hand takes to carry
+## it to its hook (s), how far over the hook it's lifted on the way (m), and
+## how long it's left swinging before the next press is asked for (s); and
+## where the picture looks while he works there (from the line's low ring)
+## and through what lens. `hung_on_yoke`: how many have been (the tests').
+const HANG_LIFT := 0.55
+const HANG_OVER := 0.09
+const HANG_SETTLE := 0.55
+const HOOK_CAM_FROM := Vector3(-0.3, 0.05, -2.1)
+const HOOK_WORK_LOOK := Vector3(0.0, -0.3, 0.0)
+const HOOK_WORK_LENS := 36.0
+static var hung_on_yoke := 0
 ## How long the full haul to the top hook takes (s).
 const HAUL_SECS := 3.4
 
@@ -5029,7 +5566,15 @@ static func _hook_cam(w: World) -> Vector3:
 	var v := village(w)
 	var base := Vector3(0, v.height(0, 0), 0)
 	var look := base + LOW_HOOK
-	return clear_cam(w, [look + Vector3(2.1, 0.15, -2.0), look + Vector3(3.0, 0.15, 0.5), base + HOOK_STAND + Vector3(2.6, 1.5, 2.6)], look)
+	if hoist_old:
+		return clear_cam(w, [look + Vector3(2.1, 0.15, -2.0), look + Vector3(3.0, 0.15, 0.5), base + HOOK_STAND + Vector3(2.6, 1.5, 2.6)], look)
+	# (22 December: nearer, and more nearly square on to the yoke's bar, which
+	# lies east and west: the three hooks side by side across the picture,
+	# his hands coming to them from behind)
+	# (from the Lantern's side of north first: from the stake's side the
+	# hauling end, coming down to its cleat, crossed his face: the stills)
+	return clear_cam(w, [look + HOOK_CAM_FROM, look + Vector3(1.05, 0.0, -2.0), look + Vector3(1.6, 0.05, -1.75), look + Vector3(2.1, 0.15, -2.0),
+		look + Vector3(3.0, 0.15, 0.5), base + HOOK_STAND + Vector3(2.6, 1.5, 2.6)], look)
 
 
 ## The line hauled (or paid out) from `u0` to `u1` of the way up, the
@@ -5049,6 +5594,11 @@ static func _haul(w: World, u0: float, u1: float, secs: float) -> void:
 	var top_k := 1.0 - (1.85 - 1.1) / (PULLEY.y - 1.1)
 	var low_k := 1.0 - (1.25 - 1.1) / (PULLEY.y - 1.1)
 	var pulls := maxf(1.0, absf(u1 - u0) * 6.0)
+	# (22 December: what's on the yoke swings a little as the line takes up, and again as it stops)
+	var hk: Node3D = hoist.get_node("Hook")
+	for l in hk.get_meta("own", []):
+		if is_instance_valid(l):
+			_swing((l as Node3D).get_parent() as Node3D, 0.1, minf(secs, 2.0))
 	var haul := w.create_tween()
 	haul.tween_method(func(k0: float) -> void:
 		_set_hook(v, _hook_at(lerpf(u0, u1, k0)))
@@ -5056,6 +5606,9 @@ static func _haul(w: World, u0: float, u1: float, secs: float) -> void:
 		grip_a.position = fall_at(lerpf(top_k, low_k, k))
 		grip_b.position = fall_at(lerpf(low_k, top_k, k)), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE)
 	await haul.finished
+	for l in hk.get_meta("own", []):
+		if is_instance_valid(l):
+			_swing((l as Node3D).get_parent() as Node3D, 0.07, 1.4)
 	if pf is Figure3D:
 		(pf as Figure3D).let_go(0.3)
 	grip_a.queue_free()
@@ -5095,7 +5648,9 @@ static func _hang_three(w: World) -> void:
 	if fig != null:
 		fig.release(0.6)
 	# to the line's hook, the camera on him and the hook
-	Cine.move(w, _hook_cam(w), base + LOW_HOOK + Vector3(0, 0.25, 0), 1.2, 40.0)
+	# (22 December: on the yoke and what hangs under it, a little longer a lens)
+	var work_look := base + LOW_HOOK + (Vector3(0, 0.25, 0) if hoist_old else HOOK_WORK_LOOK)
+	Cine.move(w, _hook_cam(w), work_look, 1.2, 40.0 if hoist_old else HOOK_WORK_LENS)
 	await Cine.path(w, "player", [stand], 1.3)
 	Cine.look(w, "player", base + LOW_HOOK)
 	await Cine.wait(w, 0.3)
@@ -5114,23 +5669,56 @@ static func _hang_three(w: World) -> void:
 		var l: Node3D = mine[k]
 		var to := Node3D.new()
 		hook.add_child(to)
-		to.position = Vector3(0, -0.04 - k * HANG_GAP, 0.06)
-		if fig != null:
-			fig.reach(bunch if k < 2 else null, to, 0.4)
-		await Cine.wait(w, 0.45)
-		l.reparent(hook)
-		l.position = Vector3(0, -0.03 - k * HANG_GAP, 0)
-		l.rotation = Vector3.ZERO
-		Sfx.prop("box_latch")
-		to.queue_free()
-		await Cine.wait(w, 0.2)
-		if k < 2:
-			# up one lantern's length, so the next goes on at hand height
+		if hoist_old:
+			to.position = Vector3(0, -0.04 - k * HANG_GAP, 0.06)
 			if fig != null:
-				fig.reach(bunch, null, 0.25)
-			var up := w.create_tween()
-			up.tween_method(func(u: float) -> void: _set_hook(v, _hook_at(u)), k * notch, (k + 1) * notch, 0.5).set_trans(Tween.TRANS_SINE)
-			await up.finished
+				fig.reach(bunch if k < 2 else null, to, 0.4)
+			await Cine.wait(w, 0.45)
+			l.reparent(hook)
+			l.position = Vector3(0, -0.03 - k * HANG_GAP, 0)
+			l.rotation = Vector3.ZERO
+			Sfx.prop("box_latch")
+			to.queue_free()
+			await Cine.wait(w, 0.2)
+			if k < 2:
+				# up one lantern's length, so the next goes on at hand height
+				if fig != null:
+					fig.reach(bunch, null, 0.25)
+				var up := w.create_tween()
+				up.tween_method(func(u: float) -> void: _set_hook(v, _hook_at(u)), k * notch, (k + 1) * notch, 0.5).set_trans(Tween.TRANS_SINE)
+				await up.finished
+			continue
+		# (22 December) his right hand takes it out of the bunch by its ring
+		# and carries it up and over to its hook on the yoke, the lantern going
+		# with his hand (HANG_LIFT s: up past the hook's tip, HANG_OVER, and
+		# down onto it); it drops the last of the way onto its cord and swings
+		# there. One hook each: the two ends, then, after Bram's line, the
+		# middle one, lowest.
+		var ring_at := hang_point(k)
+		to.position = ring_at + Vector3(0.0, 0.02, 0.07)
+		if fig != null:
+			fig.reach(bunch if k < 2 else null, to, HANG_LIFT)
+		l.reparent(hook)
+		var from: Vector3 = l.position
+		var rot0 := l.rotation
+		var lift := w.create_tween()
+		lift.tween_method(func(u: float) -> void:
+			if not is_instance_valid(l):
+				return
+			var ez := smoothstep(0.0, 1.0, u)
+			l.position = from.lerp(ring_at, ez) + Vector3(0, sin(ez * PI) * HANG_OVER, 0.05 * sin(ez * PI))
+			l.rotation = rot0 * (1.0 - ez), 0.0, 1.0, HANG_LIFT).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await lift.finished
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		var drop := _hang_on(v, hook, l, k)
+		hung_on_yoke += 1
+		Sfx.prop("box_latch")
+		_swing(drop)
+		to.queue_free()
+		if fig != null and k < 2:
+			fig.reach(bunch, null, 0.3)
+		await Cine.wait(w, HANG_SETTLE)
 	bunch.queue_free()
 	if fig != null:
 		fig.let_go(0.25)
@@ -5140,9 +5728,16 @@ static func _hang_three(w: World) -> void:
 	spot.y = v.height(spot.x, spot.z)
 	corin_sets_off(w, spot)
 	var hc := _hook_cam(w)
-	Cine.drift(w, hc, hc + (hc - base - LOW_HOOK).normalized() * 2.2 + Vector3(0, -0.4, 0), base + LOW_HOOK + Vector3(0, 0.25, 0), base + TOP_HOOK, HAUL_SECS, 42.0)
-	await _haul(w, 2.0 * notch, 1.0, HAUL_SECS)
-	await Cine.wait(w, 0.4)
+	if hoist_old:
+		Cine.drift(w, hc, hc + (hc - base - LOW_HOOK).normalized() * 2.2 + Vector3(0, -0.4, 0), base + LOW_HOOK + Vector3(0, 0.25, 0), base + TOP_HOOK, HAUL_SECS, 42.0)
+		await _haul(w, 2.0 * notch, 1.0, HAUL_SECS)
+	else:
+		# (the picture goes back and up with them, the three under the bar
+		# all the way to the top hook)
+		Cine.drift(w, hc, hc + (hc - base - LOW_HOOK).normalized() * 2.4 + Vector3(0, -0.5, 0), base + LOW_HOOK + HOOK_WORK_LOOK,
+			base + TOP_HOOK + Vector3(0, -0.45, 0), HAUL_SECS, 42.0)
+		await _haul(w, 0.0, 1.0, HAUL_SECS)
+	await Cine.wait(w, 0.4 if hoist_old else 0.7)
 	Game.set_flag("p1_hung")
 	await Cine.path(w, "player", [spot], 1.3)
 
@@ -5159,12 +5754,20 @@ static func light_three(w: World) -> void:
 		return
 	var hook: Node3D = hoist.get_node("Hook")
 	var mine: Array = []
-	for c in hook.get_children():
-		if c.name.begins_with("OwnLantern") or c.has_meta("lit_by"):
-			mine.append(c)
+	if hoist_old:
+		for c in hook.get_children():
+			if c.name.begins_with("OwnLantern") or c.has_meta("lit_by"):
+				mine.append(c)
+	else:
+		# (22 December: on the yoke, lit across it: the west end's, the
+		# middle one, the east end's; hung, they're the ends then the middle)
+		var own: Array = hook.get_meta("own", [])
+		if own.size() >= 3:
+			mine = [own[0], own[2], own[1]]
 	if mine.size() < 3:
 		return
-	mine.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.y < b.position.y)   # lowest first
+	if hoist_old:
+		mine.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.y < b.position.y)   # lowest first
 	var base := Vector3(0, v.height(0, 0), 0)
 	var pf = w.player_doll
 	var fig := pf as Figure3D if pf is Figure3D else null
@@ -5184,7 +5787,7 @@ static func light_three(w: World) -> void:
 	# catches, so Bram's "Watched you light all three and went off without a
 	# word" tells the player what he half-saw)
 	_corin_watches(w, base)
-	Cine.shot(w, _hook_cam(w), base + LOW_HOOK + Vector3(0, 0.6, 0), 42.0)
+	Cine.shot(w, _hook_cam(w), base + LOW_HOOK + (Vector3(0, 0.6, 0) if hoist_old else Vector3(0, 0.3, 0)), 42.0)
 	await Cine.fade(w, 0.0, 0.6)
 	await w.run_steps(LIGHT_THEM, null)
 	if not is_instance_valid(w) or not w.is_inside_tree():
@@ -5193,8 +5796,12 @@ static func light_three(w: World) -> void:
 	# paid out until the lowest is in reach
 	var hc := _hook_cam(w)
 	var far := hc + (hc - base - LOW_HOOK).normalized() * 2.2 + Vector3(0, -0.4, 0)
-	Cine.drift(w, far, hc, base + TOP_HOOK, base + LOW_HOOK + Vector3(0, 0.6, 0), 2.6, 42.0)
-	await _haul(w, 1.0, 2.0 * notch, 2.6)
+	if hoist_old:
+		Cine.drift(w, far, hc, base + TOP_HOOK, base + LOW_HOOK + Vector3(0, 0.6, 0), 2.6, 42.0)
+		await _haul(w, 1.0, 2.0 * notch, 2.6)
+	else:
+		Cine.drift(w, far, hc, base + TOP_HOOK + Vector3(0, -0.45, 0), base + LOW_HOOK + HOOK_WORK_LOOK, 2.6, 42.0)
+		await _haul(w, 1.0, 0.0, 2.6)
 	# a taper in his right hand
 	var taper := Node3D.new()
 	v.cyl(taper, 0.008, 0.008, 0.26, Vector3(0, 0.13, 0), v.mats.wood, 6)
@@ -5237,7 +5844,7 @@ static func light_three(w: World) -> void:
 		to.queue_free()
 		if k == 2:
 			await _corin_goes(w, base)
-		if k < 2:
+		if k < 2 and hoist_old:
 			var dn := w.create_tween()
 			dn.tween_method(func(u: float) -> void: _set_hook(v, _hook_at(u)), (2 - k) * notch, (1 - k) * notch, 0.5).set_trans(Tween.TRANS_SINE)
 			await dn.finished
@@ -5246,8 +5853,9 @@ static func light_three(w: World) -> void:
 	elif is_instance_valid(taper):
 		taper.queue_free()
 	Game.set_flag("p1_lit")
-	Cine.shot(w, hc, base + LOW_HOOK + Vector3(0, 0.6, 0), 42.0)
-	Cine.drift(w, hc, far, base + LOW_HOOK + Vector3(0, 0.6, 0), base + TOP_HOOK, HAUL_SECS, 42.0)
+	var lit_look := base + LOW_HOOK + (Vector3(0, 0.6, 0) if hoist_old else HOOK_WORK_LOOK)
+	Cine.shot(w, hc, lit_look, 42.0)
+	Cine.drift(w, hc, far, lit_look, base + TOP_HOOK + (Vector3.ZERO if hoist_old else Vector3(0, -0.45, 0)), HAUL_SECS, 42.0)
 	await _haul(w, 0.0, 1.0, HAUL_SECS)
 	await Cine.wait(w, 0.8)
 	# Corin back on the race wall, where he's sat when the player gets there
@@ -5516,6 +6124,12 @@ static func scene(name: String, w: World) -> bool:
 			mute_all_but(w, [])
 			coach(w).light("")
 			Game.set_flag("objective_key", "")
+		"attic_look_round":
+			await look_round(w)
+		"attic_look_bed":
+			await look_bed(w)
+		"attic_look_back":
+			await look_back(w)
 		"rag_stops":
 			# his hand stops on the rag and he looks at the boy, a beat
 			# before he says anything
@@ -5581,6 +6195,12 @@ static func scene(name: String, w: World) -> bool:
 			await tilly_leans(w)
 		"corin_calls":
 			await corin_calls(w)
+		"corin_letter_out":
+			await corin_letter_out(w)
+		"corin_letter_keeps":
+			await corin_letter_keeps(w)
+		"corin_letter_away":
+			await corin_letter_away(w)
 		"corin_glances":
 			await corin_glances(w)
 		"beat":
@@ -5780,7 +6400,7 @@ static func tam_letter_out(w: World) -> void:
 ## letter is in his arm rather than his hand": it hung off his right hand
 ## bone, whose turn in his rig put it along his forearm, and the arm was held
 ## straight out by the card-playing pose, the fingers splayed.)
-static func _tam_holds_letter(w: World, f: Figure3D, l: Node3D) -> void:
+static func _tam_holds_letter(w: World, f: Figure3D, l: Node3D, whose := "tam") -> void:
 	var ba = l.get_parent()
 	if ba != null:
 		ba.remove_child(l)
@@ -5789,18 +6409,19 @@ static func _tam_holds_letter(w: World, f: Figure3D, l: Node3D) -> void:
 	f.hand_light(null)
 	w.add_child(l)
 	l.scale = Vector3.ONE
-	var old = meta(w, "tam_letter_hold")
+	l.rotation = Vector3.ZERO
+	var old = meta(w, whose + "_letter_hold")
 	if old != null and is_instance_valid(old):
 		(old as Node).queue_free()
 	var hold := Node3D.new()
-	hold.name = "TamLetterHold"
+	hold.name = whose.capitalize() + "LetterHold"
 	f.carry(hold, f.hold_point(0.36, 0.42))
 	for sd in [["L", 1.0], ["R", -1.0]]:
 		var mk := Node3D.new()
 		mk.name = String(sd[0])
 		mk.position = Vector3(float(sd[1]) * 0.085, -0.02, 0.0)
 		hold.add_child(mk)
-	w.set_meta("tam_letter_hold", hold)
+	w.set_meta(whose + "_letter_hold", hold)
 	f.release(0.35)
 	# (2 November, Gary: the letter "goes through the characters' hands as
 	# they are talking": the palms faced in but the fingers were left to the
@@ -5814,17 +6435,86 @@ static func _tam_holds_letter(w: World, f: Figure3D, l: Node3D) -> void:
 
 
 ## The letter out of Tam's hands (someone takes it, or it goes in his pocket).
-static func _tam_lets_letter_go(w: World, f: Figure3D, l: Node3D) -> void:
+static func _tam_lets_letter_go(w: World, f: Figure3D, l: Node3D, whose := "tam") -> void:
 	f.detach(l)
 	f.let_go(0.3)
 	f.palm("left", Vector3.ZERO, 0.3)
 	f.palm("right", Vector3.ZERO, 0.3)
-	var hold = meta(w, "tam_letter_hold")
+	var hold = meta(w, whose + "_letter_hold")
 	if hold != null and is_instance_valid(hold):
 		(hold as Node).queue_free()
-	w.remove_meta("tam_letter_hold")
+	if w.has_meta(whose + "_letter_hold"):
+		w.remove_meta(whose + "_letter_hold")
 	if l.get_parent() != null:
 		l.get_parent().remove_child(l)
+
+
+# ------------------------------------------------------------ Corin's letter ---
+## (22 December, Gary: "Think there should be more dialogue over corins
+## letter".) Asked what's tucked in his coat, Corin named it and went
+## straight on to "I put your name down": the letter itself stayed in his
+## pocket, and the thing he's proudest of and most afraid of took two boxes.
+## Now it comes out (corin_letter_out: out of his coat's pocket into both
+## hands, held up between them, as Tam holds his); he can be asked about it
+## while it's out; asked to let it be read he holds it out and keeps hold of
+## it (corin_letter_keeps: LETTER_OFFER m towards the player and back, over
+## LETTER_OFFER_SECS each way, his eyes on it, not on them); and it goes
+## back where it lives before the talk moves on (corin_letter_away).
+## `letter_out`: how many times it's come out (the tests').
+const LETTER_OFFER := 0.16
+const LETTER_OFFER_SECS := 0.45
+static var letter_out := 0
+
+
+static func corin_letter_out(w: World) -> void:
+	var cf = Cine.fig(w, "corin")
+	var l = meta(w, "corin_letter")
+	if not (cf is Figure3D) or l == null or not is_instance_valid(l):
+		await Cine.wait(w, 0.5)
+		return
+	var f := cf as Figure3D
+	f.look_toward(w.player.global_position, w.cam)
+	_tam_holds_letter(w, f, l as Node3D, "corin")
+	letter_out += 1
+	await Cine.wait(w, 0.75)
+
+
+## Held out to be read, and not let go of.
+static func corin_letter_keeps(w: World) -> void:
+	var cf = Cine.fig(w, "corin")
+	var hold = meta(w, "corin_letter_hold")
+	if not (cf is Figure3D) or hold == null or not is_instance_valid(hold):
+		await Cine.wait(w, 0.8)
+		return
+	var f := cf as Figure3D
+	var h := hold as Node3D
+	var was := h.position
+	var out := w.create_tween()
+	out.tween_property(h, "position", was + Vector3(0, 0.02, LETTER_OFFER), LETTER_OFFER_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await out.finished
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	f.eyes_on(h.global_position)
+	await Cine.wait(w, 0.7)
+	if not is_instance_valid(h):
+		return
+	var back := w.create_tween()
+	back.tween_property(h, "position", was, LETTER_OFFER_SECS * 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await back.finished
+	if is_instance_valid(f):
+		f.eyes_on(null)
+
+
+## Folded away into his coat again.
+static func corin_letter_away(w: World) -> void:
+	var cf = Cine.fig(w, "corin")
+	var l = meta(w, "corin_letter")
+	if not (cf is Figure3D) or l == null or not is_instance_valid(l) or meta(w, "corin_letter_hold") == null:
+		return
+	var f := cf as Figure3D
+	_tam_lets_letter_go(w, f, l as Node3D, "corin")
+	attach(f, COAT_LETTER_BONE, l as Node3D, COAT_LETTER, COAT_LETTER_ROT)
+	await Cine.wait(w, 0.45)
 
 
 ## How far apart Tam and the player stand when the letter changes hands

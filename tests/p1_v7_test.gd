@@ -524,6 +524,11 @@ func _talk_to(id: String) -> void:
 	var from := b + (Vector3(1.2, 0, 8.0) - b).normalized() * 1.6
 	_teleport(from)
 	await _secs(0.4)
+	# (22 December: without the mischief round before it, the talk was asked
+	# for while the world was still busy with what came before (the note of
+	# Corin's button), and World._talk does nothing then: the bot stood by
+	# Nell until its wait ran out. It waits for the world to be free here too.)
+	await _until(func() -> bool: return not world.busy, 30.0, "free to talk to " + id)
 	world._talk(n)
 	await _secs(0.3)
 
@@ -906,5 +911,13 @@ func _finish() -> void:
 	await _shot("end")
 	if _qa != null:
 		print(_qa.summary())
+	# (22 December, Gary's play-through notes: what was staged for them ran)
+	print("  [22 December] his hand to the mark at the glass %d (%.2f s before the thought); looked round the attic %d (turned %.0f degrees); down the attic stairs %.2f m; lanterns hung on the yoke %d; Corin's letter out %d" % [
+		AshfordP1.felt_mark, AshfordP1.felt_gap, AshfordP1.looked_round, AshfordP1.looked_turn, AshfordP1.went_down, AshfordP1.hung_on_yoke, AshfordP1.letter_out])
+	if _stop_at == "":
+		_expect(AshfordP1.felt_mark >= 1, "his hand didn't go to the mark before \"Cold as ever.\"")
+		_expect(AshfordP1.went_down > 0.5, "he didn't walk down the attic's stairs (%.2f m)" % AshfordP1.went_down)
+		_expect(AshfordP1.hung_on_yoke >= 3, "the three lanterns weren't hung on the yoke (%d)" % AshfordP1.hung_on_yoke)
+		_expect(AshfordP1.letter_out >= 1, "Corin's letter never came out of his coat")
 	print("P1 V7 TEST: ", "ok" if problems.is_empty() else "%d problems: %s" % [problems.size(), "; ".join(problems)])
 	get_tree().quit(0 if problems.is_empty() else 1)

@@ -482,7 +482,11 @@ static func awakening(w: World) -> void:
 		w.area.call("_free_tracker", sh)
 	var hatch: Vector3 = a.hatch
 	hatch.y = fy
-	Cine.path(w, "bram", [root.to_global(Vector3(-0.6, 0, 0.6)), root.to_global(Vector3(1.2, 0, 0.75)), hatch + Vector3(-0.3, 0, 0)], 1.4)
+	# (22 December: the hatch is a stairwell now, InnRooms._attic_stairs: to
+	# the head of its flight, on the boards, not a step out over the hole)
+	var head: Vector3 = a.get("stairs_head", hatch + Vector3(-0.3, 0, 0))
+	head.y = fy
+	Cine.path(w, "bram", [root.to_global(Vector3(-0.6, 0, 0.6)), root.to_global(Vector3(1.2, 0, 0.75)), head], 1.4)
 	await Cine.wait(w, 0.8)
 	Cine.path(w, "player", [root.to_global(Vector3(-0.9, 0, 0.9)), root.to_global(Vector3(1.0, 0, 0.95))], 1.3)
 	await Cine.wait(w, 0.6)

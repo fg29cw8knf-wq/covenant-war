@@ -109,6 +109,8 @@ class Recorder:
 func _ready() -> void:
 	# (11 November: "oldwrist" turns hands at the wrist alone, however far, as
 	# they were until then: Figure3D.wrist_natural, the before)
+	# ("slow": each spoonful as long as it was until 22 December, for the before)
+	AshfordP1.eat_slow = "slow" in OS.get_cmdline_user_args()
 	if "oldwrist" in OS.get_cmdline_user_args():
 		Figure3D.wrist_natural = false
 	process_mode = Node.PROCESS_MODE_ALWAYS

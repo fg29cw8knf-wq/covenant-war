@@ -71,6 +71,8 @@ var _only := ""
 var _hint_under_line := 0.0
 var _duel_only := false
 var _ahead := false
+var _sw: Node = null
+var _kinds := false
 var _max := 0.0
 var _skip_at := 8.0
 ## (11 November) when the duel was built and warmed, against when the walk
@@ -197,6 +199,11 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	# ("small": a quarter of the pixels, for a strip of stills to judge movement by)
 	get_window().size = Vector2i(640, 360) if args.has("small") else Vector2i(1280, 720)
+	# ("tiny": a picture the size of a stamp, so a machine with no graphics
+	# card can draw every frame of it: for "pipes", below)
+	if args.has("tiny"):
+		get_window().size = Vector2i(256, 144)
+		_tiny = true
 	get_tree().root.theme = UITheme.make()
 	Game.settings["seen_white_sky"] = false
 	# (the Summon's video as a new game has it: on, and not seen yet; this
@@ -217,6 +224,10 @@ func _ready() -> void:
 	WhiteSky.not_yet_bowed = not args.has("not_yet_late")    # (8 December, evening; "not_yet_late": said once he's round, as that morning)
 	WhiteSky.not_yet_at_page = not args.has("not_yet_blow")  # (8 December, night; "not_yet_blow": said at the blow, as that evening)
 	WhiteSky.warg_comes_again = not args.has("warg_stays")   # (the same evening; "warg_stays": on its ring through his line)
+	# ("nokeep": no kind's shader kept once built, and a Totem's tinted copy
+	# made afresh each time, as until 22 December: for the before)
+	ShaderKeep.on = not args.has("nokeep")
+	DuelField3D.tint_copy_kept = not args.has("nokeep")
 	m = WhiteSky.new()
 	_late = args.has("late")
 	m.prep_early = not _late
@@ -225,6 +236,28 @@ func _ready() -> void:
 	m.warm_out = not args.has("nowarmout")
 	add_child(m)
 	m.finished.connect(func() -> void: _phase = "done")
+	# ("pipes", 22 December: every frame a shader or pipeline is built in,
+	# with what was new in the picture, tests/pipe_watch.gd: what a Mac
+	# builds in play, and when, after the making-ahead)
+	if args.has("pipes"):
+		var pw: Node = preload("res://tests/pipe_watch.gd").start(self, func() -> String: return "%s %.1f" % [_phase, _t])
+		# ("full": each new drawn thing set out, to find what made it)
+		pw.set("full", args.has("full"))
+	# ("shaders", 22 December: what's first drawn with a new shader, or a
+	# shader on a new kind of mesh, after the making-ahead: needs nothing
+	# drawn, so it runs headless in half a minute, tests/shader_watch.gd)
+	if args.has("shaders"):
+		_sw = preload("res://tests/shader_watch.gd").start(self, func() -> String: return "%s %.1f" % [_phase, _t])
+	# ("shaders kinds": and the built-in kinds found written to <dir>/kinds.res,
+	# added to what's there (run it once for each of the two Totems he can
+	# call, then copy it to WarmKinds.WHITE_SKY). The list as it stands isn't
+	# drawn ahead for this run, so everything it should hold is found.)
+	_kinds = args.has("kinds")
+	if _kinds:
+		WarmKinds.on = false
+	# ("noaheadout": the walk out's first things not made ahead under the
+	# title, as until 22 December, for the before)
+	m.warm_out_ahead = not args.has("noaheadout")
 	# keys: draw only the stills' frames (much faster); body: the body check
 	# (tests/body_check.gd), its stills in <dir>/body
 	_keys = args.has("keys")
@@ -245,6 +278,15 @@ func _run() -> void:
 	await get_tree().process_frame
 	var t0 := Time.get_ticks_msec()
 	if _duel_only:
+		# ("ahead duel", 22 December: made ahead as under the title, then
+		# straight to the duel: what's still built in the duel and the walk
+		# out once the making-ahead has done its work, without the walk in)
+		if _ahead:
+			await m.prepare()
+			m.release()
+			print("white_sky_test: made ahead, then the duel alone")
+		if _sw != null:
+			_sw.call("begin")
 		m._ov = m._own_overlay()
 		m._black.modulate.a = 0.0
 		# (where he'd have knelt to the child, for the walk out to start from)
@@ -302,6 +344,20 @@ func _run() -> void:
 				print("white_sky_test:   %s: %s, %s" % [fm[0], fp, "held" if m._flash_scenes.get(fp) is PackedScene else "status %d" % ResourceLoader.load_threaded_get_status(fp)])
 			if held_models < WhiteSky.FLASH_MODELS.size():
 				print("white_sky_test: FAIL: made ahead, only %d of the flashes' creatures were loaded and held" % held_models)
+			# (22 December: what's built ahead stays built, the walk out's first
+			# things and the duel's models as they stand are among it)
+			var f0: DuelField3D = m._prep.field if is_instance_valid(m._prep) else null
+			print("white_sky_test: made ahead: %d kinds of material kept built; the walk out's hand and card drawn %s; %d models drawn as they stand; the duel's pits gone %s" % [
+				ShaderKeep.kept.size(), str(m.warmed_out_ahead), f0.warm_stood if f0 != null else -1,
+				str(f0 != null and not WhiteSky.warming(f0.world))])
+			if ShaderKeep.on and ShaderKeep.kept.size() < 20:
+				print("white_sky_test: FAIL: made ahead, only %d kinds of material are kept built" % ShaderKeep.kept.size())
+			if m.warm_out and m.warm_out_ahead and not m.warmed_out_ahead:
+				print("white_sky_test: FAIL: made ahead, the walk out's small hand and card weren't drawn")
+			if DuelField3D.warm_as_stood and f0 != null and f0.warm_stood < 3:
+				print("white_sky_test: FAIL: made ahead, only %d of the duel's models were drawn as they stand" % f0.warm_stood)
+			if f0 != null and WhiteSky.warming(f0.world):
+				print("white_sky_test: FAIL: made ahead, the duel's warm-up was still going when it was left")
 			if not m._flash_bits.is_empty():
 				print("white_sky_test: FAIL: made ahead, the flashes' warm-up creatures were left on the duel's field")
 			if not m.made or not m.held or m.visible:
@@ -320,7 +376,16 @@ func _run() -> void:
 				print("white_sky_test: FAIL: let go, the camera is %.1f m off the snow (the warm-up drew from under it)" % cam_y)
 		await m.play()
 	await _still("end")
+	if _sw != null and _kinds:
+		_sw.call("save_kinds", out_dir.path_join("kinds.res"))
 	var ok := _phase == "done" and (_skip or (_filmed and _called))
+	# (22 December: at first light the mark on the back of his hand takes the
+	# light his name had on the page)
+	if not _skip and m.page_opened and WhiteSky.mark_takes_light:
+		print("white_sky_test: first light: the mark on his hand took the page's light %s" % str(m.mark_took_light))
+		if not m.mark_took_light:
+			print("white_sky_test: FAIL: at first light the mark on the back of his hand never came up as his name on the page went dark")
+			ok = false
 	# (14 November: the duel's blows slow the clock; it must never be left slow)
 	if Engine.time_scale < 0.99:
 		print("white_sky_test: FAIL: the clock was left slow (%.2f)" % Engine.time_scale)
@@ -426,8 +491,61 @@ func _clock() -> void:
 	_last_us = now
 
 
+## ("tiny") What costs a machine with no graphics card the same whatever the
+## picture's size is made small too, every second or so (the game sets some
+## of it back): the shadows' maps and the mist's volume. None of it changes
+## which shaders and pipelines are built, only how long a frame takes.
+var _tiny := false
+var _tiny_frames := 0
+
+func _shrink() -> void:
+	RenderingServer.directional_shadow_atlas_set_size(256, true)
+	RenderingServer.environment_set_volumetric_fog_volume_size(16, 16)
+	for vp: SubViewport in find_children("*", "SubViewport", true, false):
+		if vp.positional_shadow_atlas_size > 256:
+			vp.positional_shadow_atlas_size = 256
+	get_viewport().positional_shadow_atlas_size = 256
+
+
+## (22 December, Gary: "Light in brams hand at end should be back of his
+## hand at the moment it's on the front".) As his mark answers the child's in
+## the last picture: how far the back of his right hand is turned from the
+## camera, each time his skeleton is posed while it glows (0: square to it;
+## over 90: his palm is what's seen), and how far off the middle of the back
+## of his hand the mark's lamp stands.
+var _answer_on := false
+var _answer_worst := -1.0
+var _answer_best := 999.0
+var _answer_n := 0
+
+func _answer_measure() -> void:
+	if not is_instance_valid(m) or not (m._bram is Figure3D) or m._cam == null:
+		return
+	var fig := m._bram as Figure3D
+	var pf := fig.palm_frame("right")
+	var to_cam := (m._cam.global_position - pf.origin).normalized()
+	var off := rad_to_deg((-pf.basis.y.normalized()).angle_to(to_cam))
+	_answer_worst = maxf(_answer_worst, off)
+	_answer_best = minf(_answer_best, off)
+	_answer_n += 1
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	if not _answer_on and is_instance_valid(m) and m.mark_answered and m._bram is Figure3D and (m._bram as Figure3D)._skel != null:
+		_answer_on = true
+		(m._bram as Figure3D)._skel.skeleton_updated.connect(_answer_measure)
+		# (for as long as it glows: up, held, and most of its dying)
+		get_tree().create_timer(WhiteSky.ANSWER_UP + WhiteSky.ANSWER_HOLD + 0.6, false).timeout.connect(func() -> void:
+			if is_instance_valid(m) and m._bram is Figure3D and (m._bram as Figure3D)._skel.skeleton_updated.is_connected(_answer_measure):
+				(m._bram as Figure3D)._skel.skeleton_updated.disconnect(_answer_measure)
+			print("white_sky_test: his mark answers: the back of his hand %.0f to %.0f degrees off the camera over %d frames (under 90: its back is what's seen)" % [_answer_best, _answer_worst, _answer_n])
+			if _answer_n > 0 and _answer_worst > 75.0:
+				print("white_sky_test: FAIL: as his mark answers, the back of his hand is turned %.0f degrees from the camera: its light isn't seen on the back of his hand" % _answer_worst))
+	if _tiny:
+		if _tiny_frames % 10 == 0:
+			_shrink()
+		_tiny_frames += 1
 	# ("fast=<n>" with "summon": the duel up to the Last Page played n times
 	# as fast, by the game's own clock, and at its own pace from there; a
 	# slow motion of the duel's own is left to run)

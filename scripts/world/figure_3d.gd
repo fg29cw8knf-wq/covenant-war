@@ -2534,6 +2534,80 @@ class KeepTargets:
 			fig._keep_targets()
 
 
+## An arm kept out of whatever clip is playing while it reaches for
+## something (steady(); 22 December, Gary: "Bram's arm changes as he's
+## wiping counter in the inn"). A reach puts the hand where it's wanted, but
+## the arm is solved from how the clip has it that frame, and how far the
+## forearm is rolled comes from the clip: wiping in his standing clip Bram's
+## forearm sat 46 to 59 degrees round; the moment he spoke, his talking clip
+## turned that arm palm up to gesture, and the same reach and the same
+## palm-down hand were made from there by a roll the other way round, close
+## to half a turn, which is where "which way round" flips: 110 degrees in one
+## frame, and back, as the gesture went (tests/wipe_probe). A steadied arm's
+## three bones are put as his standing clip has them before the reach is
+## solved each frame, whatever's playing: the rest of him still talks.
+class SteadyArm:
+	extends SkeletonModifier3D
+	var fig: Figure3D
+
+	func _process_modification_with_delta(_delta: float) -> void:
+		if is_instance_valid(fig):
+			fig._steady_arms()
+
+
+var _steady := {}   # "left"/"right": {bone index: its rotation in the standing clip}
+
+
+## Keeps `side`'s arm (upper arm, forearm, hand) as the standing clip has it
+## under whatever reach is on it, until steady(side, false).
+func steady(side: String, on := true) -> void:
+	if _skel == null:
+		return
+	if not on:
+		_steady.erase(side)
+		return
+	var pre := "Left" if side == "left" else "Right"
+	var keep := {}
+	for bn: String in [pre + "Arm", pre + "ForeArm", pre + "Hand"]:
+		var b := _skel.find_bone(bn)
+		if b < 0:
+			continue
+		var q = _clip_rotation("idle", bn)
+		keep[b] = q if q is Quaternion else _skel.get_bone_pose_rotation(b)
+	_steady[side] = keep
+	if not _skel.has_node("SteadyArm"):
+		var sa := SteadyArm.new()
+		sa.name = "SteadyArm"
+		sa.fig = self
+		_skel.add_child(sa)
+	# (before the hands are solved: modifiers run in order)
+	_skel.move_child(_skel.get_node("SteadyArm"), 0)
+	for first in ["KeepTargets", "Posture"]:
+		if _skel.has_node(first):
+			_skel.move_child(_skel.get_node(first), 0)
+
+
+func _steady_arms() -> void:
+	for side in _steady:
+		for b: int in _steady[side]:
+			_skel.set_bone_pose_rotation(b, _steady[side][b])
+
+
+## A bone's rotation at the start of one of their clips (null if the clip
+## has none for it).
+func _clip_rotation(clip: String, bone: String):
+	if anim == null or not anim.has_animation(clip):
+		return null
+	var a := anim.get_animation(clip)
+	for i in a.get_track_count():
+		if a.track_get_type(i) != Animation.TYPE_ROTATION_3D:
+			continue
+		var path := a.track_get_path(i)
+		if path.get_subname_count() > 0 and String(path.get_subname(path.get_subname_count() - 1)) == bone:
+			return a.rotation_track_interpolate(i, 0.0)
+	return null
+
+
 ## A hand turned to face its palm one way (palm()), after the arms are
 ## solved: the IK puts the hand where it's wanted but leaves it turned as
 ## the clip has it, so Bram's rag hand on the counter was palm up from his

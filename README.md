@@ -18,6 +18,271 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's play-through notes of 22 December (the 21 December 18:32 build, on his Mac)
+
+Thirteen notes from one play-through, and his Mac's speed log of the same
+run (`user://perf_log.txt`, read off his Mac through TextEdit). What each
+became:
+
+### "Brams battle still running slow and glitches" / "Brams Battle seems to run a little slow"
+
+His log, the build's first launch: Bram's duel 160 s at 104 frames a second,
+but its slowest second at 3; 4.5 s to come up, 2.3 s stopped as Orlanthe was
+called, two more of a third of a second; then 6.0 s stopped as the walk out
+began. 73 shaders built in the duel and 47 at the walk out, after five weeks
+of drawing things ahead. Three causes, found with two new tools
+(`tests/pipe_watch.gd`, `tests/shader_watch.gd`: below):
+
+- **What was built ahead didn't stay built.** Godot shares one shader
+  between every built-in material set the same way (StandardMaterial3D, a
+  particle material), and frees it, and every pipeline built for it, the
+  moment the last such material is freed. Nearly all of this game's
+  materials are made in code as they're wanted, so a strike's sparks made
+  theirs, played a second and took their shader with them; the next strike
+  built it again. The warm-up pits had the same fault: each drew its things
+  once under the floor, was freed, and what it had built went with it. In
+  one play of Bram's duel the watch counted 87 kinds brought back after
+  they'd gone, the same sparks' eleven times. **`ShaderKeep`**
+  (`scripts/game/shader_keep.gd`) now keeps one light copy of every kind of
+  built-in material drawn in a duel's world or in the snow, for as long as
+  the game runs: built once, kept. Every duel in the game has it
+  (`DuelField3D._build`), and the White Sky's set.
+- **A glowing Totem's light rebuilt its material every 3.7 seconds.** Its
+  glow breathes; at the bottom of each breath `_tint_model` dropped the
+  Totem's tinted copy of its material for a fifth of a second and made a new
+  one on the way up: a new material, its shader and all its pipelines, for
+  as long as the Unspent Hour stood in Bram's duel, and at every flash on
+  any Totem in any duel. The copy is kept on the mesh and used again
+  (`tint_copy_kept`). Two shaders written in code were made afresh on each
+  use too (a shaft of light's, the Hour's sand): one of each now.
+- **Things were first drawn in play that could have been drawn under the
+  title.** (a) The walk out's small hand, its card and halo were "warmed"
+  under the white as the walk out began: that warm-up was the 6 s stop. It
+  runs while the memory is made ahead now (`_warm_out_ahead`); the white's
+  own pass then finds everything built. (b) The duel's models were drawn in
+  their pit only as a knockout leaves them (glowing, the crystal sheen
+  over), never as they stand, so each one's own shader was built the moment
+  it was called: now as it stands first (dressed as `_load_model` dresses
+  it: the Hour in its glass with sand, bulb and the close-up's pass, the
+  hunter's hounds in their smoke) and the frame after as a blow lights it
+  (the glowing copy, the rim of light, the sheen): `warm_as_stood`,
+  `_warm_struck`. (c) The duel's own warm-up goes by the decks, and the
+  White Sky's hands and set board aren't laid when it asks: the Unspent Hour
+  and the hunter's three standing Totems were read from disk and built as
+  the duel began (the 4.5 s). `WhiteSky._prepare_duel` asks for them itself,
+  with both of the Totems he can call first and Orlanthe, and their files
+  are kept loaded (`warm_models`'s `hold_ids`). (d) Made ahead under the
+  title, the duel's warm-up was cut off at ten seconds whether or not it had
+  finished (Orlanthe is last on the list): sixty there now
+  (`DUEL_WARM_MAX_AHEAD`), and it waits on every pit. (e) **`WarmKinds`**
+  (`scripts/game/warm_kinds.gd`, `assets/baked/white_sky_kinds.res`): one
+  small thing of each of the thirty kinds of built-in material that the duel
+  and the walk out were still first drawing in play (sparks, ribbons, the
+  pages' particles), drawn once in the snow's picture and once in the
+  duel's as the memory is made. The list is written by the watch from a
+  headless play-through (`white_sky_test ... ahead duel shaders kinds`, once
+  for each Totem he can call); a scene that changes just builds its new
+  thing when first wanted, as before, until the list is written again.
+
+The count, one play of the duel and the walk out after the making-ahead
+(`tests/shader_watch.gd`, headless, the Hour called):
+
+| | before | after |
+|---|---|---|
+| shaders first used in play | 30 | 2 |
+| a shader made again from the same text | 1 | 0 |
+| kinds gone and brought back (rebuilt) | 87 | 0 |
+| a built shader first put to a new kind of mesh | 10 | 1 |
+
+What's left (once a session each): a river hound drawn flat at about 12 s,
+not traced; Orlanthe's glowing copy, which the watch takes for new though
+her model is drawn both ways in the pit; and the ice chips' shader on
+particles. The blow's flash sprite, a page of light and his own page are
+drawn ahead too now (`warm_fx`, `_warm_duellists`, `_warm_out_ahead`).
+
+The shader library the builds bake from (`assets/baked/code_shaders.res`)
+was re-run: 178 kinds, four new (the hoist's rope, and three of the 20
+December models' materials).
+
+**Not measured on a Mac.** This machine has no graphics card: the counts
+above are what the game asks to be built, not how long his Mac takes to
+build it. The next build's speed log is the proof: Bram's duel's "shaders
+built" and "slowest second" lines, and the walk out's.
+
+`tests/pipe_watch.gd` prints every frame a shader or pipeline is built in,
+with what had just joined the picture (needs the picture drawn: on this
+machine Bram's duel takes most of an hour, `white_sky_test ... ahead duel
+tiny pipes keys`). `tests/shader_watch.gd` needs nothing drawn: it reads
+the tree every frame and says what's first drawn with a shader the picture
+hasn't used, a shader made again, a kind brought back after it had gone,
+and a shader first put to a new kind of mesh; three minutes for the duel
+(`... ahead duel shaders`; `nokeep noaheadout` for the before).
+
+### "Serpent stand I don't like let's rerecord that"
+
+The words are as they were ("Serpent. Stand."). Three ways of asking
+ElevenLabs for the take are in `docs/script/vo_new_2026-12-22.md` and the
+"Still to Make" doc (22-09, 22-09b, 22-09c): two words with a full stop
+between them read flat. Goes in at `assets/audio/vo/ashford/bram/cc72a1bf.ogg`.
+
+### "Get back form him doesn't seem to flow how can we make that part better"
+
+Asked as a question: answered with options, nothing built. Stills of the
+beat (`white_sky_test -- <dir> 1.5 duel keys only=shield`) show why it
+doesn't: the Warg strikes his back and is gone from the picture at once; he
+stands alone, bowed, for two seconds; he turns; and the line is said over
+his shoulder to a Warg already back among the pack, five metres off. Then
+the game waits for the player's card: seven seconds from "Get back from
+him." to "Hour. Stand." even tapped at once. He tells it to get back after
+it has. Put to Gary: (1) the Warg stays on him after the blow, at the
+bundle, and he says it into its face with the card coming up alight, which
+is what drives it back, the choice following at once; (2) as now, but the
+line said as the blow lands, bowed, the Warg springing away on it; (3) the
+line changed to fit what's seen. The critic's own answer is in
+`docs/critic/reviews/2026-12-22.md`.
+
+### "Light in brams hand at end should be back of his hand at the moment it's on the front"
+
+His hand is lit twice at the end, and the note fits either: both changed.
+
+- **First light, the close-up of his hand.** The mark on the back of his
+  hand began to die as his hand came over, and was dark by the time the
+  page lay open under his fingers with his name alight on it: the last
+  light in the picture was in his palm. Now the light passes from the page
+  to his hand (`mark_takes_light`): the mark is banked low while the card
+  flares white and opens, comes up to its full glow as his name on the page
+  dies to ink, is held while the page goes to his coat, and dies as the
+  picture draws back.
+- **The last picture, his mark answering the child's.** Measured
+  (`white_sky_test` prints it now, and fails over 75): the back of his hand
+  stood 36 to 51 degrees off the camera, half edge-on, so its glow read as
+  coming from the side of his hand. His palm is turned away from where the
+  camera stands (`answer_square`): 4 to 25 degrees.
+
+### "When player says cold as ever he should be touching his neck or feel the mark first"
+
+At the glass his hand goes up to the mark on his neck before the thought,
+rests there through "Cold as ever." and comes down after it
+(`AshfordP1._hand_on_mark`, `_hand_off_mark`): 0.6 s up, a second held.
+
+### "Look around attic - he doesn't look"
+
+The thought "Look round the attic" was said over him standing still. Now
+the camera leaves the glass and turns round the room as he looks (the bed,
+the eaves, the window), his head and eyes going with it, the two thoughts
+over the turn and the third on the bed (`look_round`, `look_bed`,
+`look_back`; the scenes `attic_look_round`, `attic_look_bed`,
+`attic_look_back`).
+
+### "Stairs down from attic don't look right"
+
+The attic's way down was a flat dark plate on the floor that he walked onto
+and faded. It's a stairwell now (`InnRooms._attic_stairs`): a hole cut in
+the floorboards (the floor's own mesh cut, its baked light kept), nine
+steps going down with worn treads, a rail and newel posts round three
+sides, the trapdoor leant against the gable, and the taproom's lamplight
+coming up the well. He walks to the stairhead and goes down them, seen from
+across the well, and the fade comes as his head passes the floor
+(`_to_stairs_head`, `_down_the_stairs`). Bram, at night, goes down the same
+way. Built after `BakedLight.prepare`, so the room's baked light isn't
+disturbed. `tests/stairs_peek` draws it (and the look round).
+
+### "Beams arm changes as his wiping counter in the inn"
+
+Bram's arm. Measured (`tests/wipe_probe`): while he wipes, his hand is held
+to the rag by his arm's reach, and the reach starts from wherever his clip
+has his arm; when he speaks his talking clip moves the arm under it, and the
+forearm's roll jumped 110 degrees in one frame, back and forth, as he
+talked. For as long as he wipes, that arm is held at its resting pose
+before the reach is laid on (`Figure3D.steady`, the `SteadyArm` modifier):
+the roll now moves half a degree.
+
+### "Eating porridge make it a little bit faster"
+
+A fifth quicker, each spoonful and the waits between (`EAT_QUICKER` 0.8).
+
+### "Make walk to lantern with Bram a little bit quicker"
+
+His walk 1.4 to 1.8 m/s, Bram's 1.6 to 2.05 (`GREEN_WALK`, `GREEN_WALK_BRAM`).
+
+### "Putting lanterns on pole ... you can't see rope clearly or what's really happening with the lanterns and they are just stacked on top of each other"
+
+The three lanterns hung one above the other on one hook, on a rope a
+hair's width. Now a yoke hangs from the hoist's rope: a short bar with
+three hooks, the outer two on short cords and the middle one lower, so the
+lanterns hang side by side in a shallow V and none hides another. The rope
+is thicker, twisted hemp (its own shader), running visibly from the cleat
+on the post up over the pulley and down to the yoke, with turns round the
+cleat. Each lantern is carried up in his hand and seen onto its hook, and
+they swing a little as the yoke is hauled. The camera stands closer and a
+little to one side so the rope doesn't cross his face
+(`AshfordP1._yoke`, `_hang_on`, `_hang_three`, `rope_mat`; `tests/hoist_peek`).
+
+### "Think there should be more diloige over corins letter"
+
+In the morning, after "My way out of this mud-hole!", Corin takes the
+letter out of his coat and shows it ("Look at that. Vellum. The House's own
+seal, in red..."), and there are three things to ask while it's out: when
+he goes, how he got the Guild to take him, and whether you can read it. If
+you ask to read it he holds it out and doesn't let go, his thumb over the
+foot of the page, and you notice; that evening on the wall, when he says
+his mam's note falls due in the spring, you place it ("The foot of the
+page. That's what was under his thumb."): the terms are the price. Eight
+new lines (22-01 to 22-08), in `docs/script/v7_prologue.md`,
+`vo_new_2026-12-22.md` and the "Still to Make" doc, shown as words until
+they're recorded. Written without asking, since he asked for more: his to
+change or cut.
+
+### Checked
+
+- The playtest bot on every part the day touched (the White Sky, waking,
+  the Prologue's day, the Lantern Duel, the evening's order, Lantern Night,
+  Dask's duel, Chapter 1's duels, the friendly games): nine parts, all
+  passed, no errors, no problems (`/tmp/playtest/final`), and the White Sky
+  and the day again after the last changes. `tests/load_all`: 0 failed.
+- The bot plays the White Sky made ahead now (`ahead`, as New Game makes
+  it), so the making-ahead's own checks run: 70 kinds of material kept
+  built, the walk out's hand and card drawn, 12 of the duel's models drawn
+  as they stand, every pit finished before it's left. The day's test checks
+  the new staging ran (his hand to the mark 0.67 s before the thought, the
+  look round, 0.72 m down the stairs, three lanterns on the yoke, the
+  letter out), and the White Sky's that the mark took the page's light and
+  how the back of his hand faces the camera as it answers.
+- Drawn here and looked at: the attic's stairwell, the walk down it and the
+  look round (`tests/stairs_peek`); the hoist, yoke and lanterns
+  (`tests/hoist_peek`); the first light close-up of his hand and the walk
+  out's last pictures (`tests/white_sky_look ... first handonly`, `out`);
+  the shield beat (above).
+- Measured, not drawn: Bram's wiping arm (`tests/wipe_probe`: five faults
+  before, none after); the porridge (`tests/eat_probe`: three mouthfuls to
+  within 2 cm, 10 s where it was 12; its one "jerk" is there at the old pace
+  too); the mark at the glass, the look round and Corin's letter (the day's
+  play-through: `felt_mark`, `looked_round`, `letter_out`).
+- **Not seen at all**: the walk to the Lantern at its new pace and the
+  lanterns hung in the village itself (the village can't be drawn on this
+  machine: the hoist was drawn alone, with the two of them at it).
+- The story critic's review of the run: `docs/critic/reviews/2026-12-22.md`
+  (eleven suggestions, all Gary's to answer). Its glitches fixed the same
+  day: the script still said "never once" at the glass; the re-record list
+  in `decisions.md` went by sheet numbers that have since moved (named by
+  words and ids now); Bram's breath hung on his back on the walk out (a
+  breath leaves with the walker's own speed now, `Breath.carried`, and the
+  storm's wind is off it at first light); the cap over the far end of the
+  stairwell was blue-black (the well's own boards); the notes said the
+  picture goes as his shoulders reach the boards (his hips).
+
+### Worth knowing
+
+- **Nothing here was seen on a Mac.** The speed work above is counted, not
+  timed.
+- `godot --headless --import` re-imports every picture on this machine
+  (five hours, as the 21 December handover says): don't. A new
+  `class_name` goes into `.godot/global_script_class_cache.cfg` by hand
+  here; GitHub's builds make their own.
+- The playtest bot's quick run (no mischief) stood by Nell until its wait
+  ran out: it asked to talk while the world was still busy with Corin's
+  button. It waits for the world now (`p1_v7_test._talk_to`).
+
 ## Gary's Mac, 21 December (15:29): "Getting game ready when you first load takes a long time then it just closed the app"
 
 The first baked .dmg (the 08:11 build), opened once, on his Mac.

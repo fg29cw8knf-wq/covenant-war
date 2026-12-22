@@ -928,7 +928,18 @@ func _start() -> void:
 		for side in game.kept_back:
 			for kid in side:
 				ids[String(kid)] = true
-		field.warm_models(ids.keys())
+		# (22 December: and which of them stand as smoke, the spectral side's,
+		# so they're drawn that way too)
+		var smoke: Array = []
+		if field.spectral_side >= 0 and field.spectral_side < game.players.size():
+			var sp = game.players[field.spectral_side]
+			for c in sp.deck:
+				smoke.append(c.id)
+			for c in sp.hand:
+				smoke.append(c.id)
+			for t in sp.totems():
+				smoke.append(t.id())
+		field.warm_models(ids.keys(), smoke)
 		field.warm_fx()   # (29 October: the new effects' shaders, drawn once now)
 		Sfx.warm_cries(ids.keys())   # (12 November: and their voices)
 	if bool(spec.get("hold", false)):

@@ -357,15 +357,20 @@ static func shaft(hgt: float, wid: float, col: Color) -> MeshInstance3D:
 	q.size = Vector2(wid, hgt)
 	q.center_offset = Vector3(0, hgt * 0.5, 0)
 	mi.mesh = q
-	var sh := Shader.new()
-	sh.code = SHAFT
+	# (22 December: one shader for every shaft. A new one was made for each,
+	# and built each time one stood up: tests/shader_watch.gd's "made again")
+	if _shaft_sh == null:
+		_shaft_sh = Shader.new()
+		_shaft_sh.code = SHAFT
 	var m := ShaderMaterial.new()
-	m.shader = sh
+	m.shader = _shaft_sh
 	m.set_shader_parameter("col", col)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = hgt
 	return mi
+
+static var _shaft_sh: Shader
 
 
 ## The picture's corners drawn down (`strength` 0..1 at the very corner).

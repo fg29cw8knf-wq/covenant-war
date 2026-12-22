@@ -686,9 +686,14 @@ was.)_
 _(The protagonist wipes the frost from the glass with a bare palm, studying their
 reflection. The ash-grey mark on the side of his neck resembles a broken seal.)_
 
+_(22 December, Gary: "When player says cold as ever he should be touching his
+neck or feel the mark first". His right hand comes up to the mark and goes over
+it once, slowly, and rests there; the first thought comes with his fingers still
+on it; his hand comes down, and the second comes with the mark bare in the glass.)_
+
 **[INNER VOICE] (16 December, the critic's 8: the mark that had him out of bed
 isn't dropped by the man it happened to):** "Cold as ever, now. A minute ago it
-had me out of bed like a brand." / "All my life, and it's never once done that."
+had me out of bed like a brand." / "All my life, and it's never done that."
 
 **Q0 (required, changed: so it doesn't sound as if he's lost his memory):**
 _(The frost is already creeping back across the glass. Without thinking, he
@@ -705,6 +710,12 @@ what the answer is. I stopped asking about the time I stopped growing."
 _(Remembered: Bram's "Keep your collar up." in the taproom, not "Do your collar up.")_
 
 **Choice 2:** "Look round the attic."
+_(22 December, Gary: "Look around attic - he doesn't look". He turns from the
+glass and looks: the picture leaves the glass's oval for the room, from beside
+the mirror, him in the near side of it; his eyes go from his desk under the
+window to the window, up over the rafters and along to the bed, and the picture
+goes slowly the same way under the first two thoughts. For the third it comes
+down onto the bed. Then he turns back, and the glass has him again.)_
 **[INNER VOICE]:** "Twenty years. Bram tells it in one breath: he found me in the
 snow, out in the Shardlands, and carried me home inside his coat." / "Ask what he
 was doing out there, or what else was there that night, and he finds a barrel that
@@ -716,6 +727,13 @@ recorded it, 28 November.)_
 
 [GAME] The shutter can be latched on the way out (the things to do, below);
 Bram's first words downstairs follow it.
+
+_(22 December, Gary: "Stairs down from attic don't look right". The way down
+is a stairwell in the boards by the south-east corner, not a dark square: its
+steps going down to the east between two rails, the trapdoor swung up and leant
+on the gable, the taproom's light coming up it. At the press to go down he
+walks to the head of the flight and down the first of it, and the picture goes
+as his hips reach the boards.)_
 
 **[BRAM] (calling up through the floorboards):** "You coming down, Sprout? The draught blew out the lamp, the porridge is getting cold, and Ironvault's
 bailiffs don't wait for the sun to clear the pass."
@@ -805,12 +823,32 @@ the attic to spare you the Lantern Duel."
 
 **Q1:** "What's that letter tucked into your coat?"
 **[CORIN]:** "My way out of this mud-hole! A clerkship, from the Ironvault Notary
-Guild." _(He glances at the player.)_ "I put your name down for an apprenticeship
-too."
+Guild."
+_(22 December, Gary: "Think there should be more dialogue over corins letter".
+The letter comes out of his coat into both his hands, the House's red seal to
+the player.)_
+**[CORIN] (new):** "Look at that. Vellum. The House's own seal, in red. 'The Guild
+is pleased to offer.' Pleased, Sprout. To offer. Me."
+**Over the letter (new; any may go unasked):**
+"When do you go?" → **[CORIN]:** "Spring. First cart out after the thaw." _(beat)_
+**[CORIN]:** "Months yet. You'll be sick of the sight of me long before."
+"How did you get the Guild to take you?" → **[CORIN]:** "I wrote to them. Once a
+month for a year, in my best hand. Eleven letters, and not a word back."
+**[CORIN]:** "The twelfth I wrote in a temper. That's the one they answered."
+"Can I read it?" → _(He holds it out, and doesn't let go of it: his thumb lies
+over the foot of the page.)_ **[CORIN]:** "That's the part worth reading. The
+rest is terms. Dull as ditch-water, terms." **[INNER VOICE]:** "(He never took
+his thumb off the foot of the page.)" [GAME] sets `corin_thumb`.
+_(leave)_ "It's a fine letter, Corin."
+_(What's under his thumb is his mam's note: said that evening, "Why Ironvault,
+Corin? Really.", and remembered there if he was asked to let it be read.)_
+_(He glances at his mam at the bakery door, and back.)_ **[CORIN]:** "I put your
+name down for an apprenticeship too."
 **Choice (16 December, the critic's 14: the plant for Corin's return):** "Without
 asking me?" → **[CORIN]:** "You'd have said no. You always say no. Then Bram says it
 again, in case you've changed your mind." / "I'm not leaving Ashford." →
 **[CORIN]:** "No. You're not. That's why I wrote it for you."
+_(He folds the letter away into his coat again.)_
 ↳ **Sub-node:** "A notary. You."
 **[CORIN]:** "They calculate the interest on the world, Sprout. They sit in warm
 rooms while the rest of Veyl freezes, deciding whose fields get watered and whose
@@ -1072,8 +1110,15 @@ stairs glow, and so does the shutter at the room's far end, standing open on
 its hinge. Latched, Bram's first line in the taproom is the first above.
 
 **Three lanterns on the Great Lantern's line.** With the crate down: three
-presses at the hoist's hook, each lantern hung under the last, the line taken
-up a lantern's length between. Before the third:
+presses at the hoist's hook. _(22 December, Gary: "you can't see rope clearly or
+what's really happening with the lanterns and they are just stacked on top of
+each other". The line is a laid rope as thick as a thumb, made fast in turns
+round its cleat, and on its end hangs a yoke: a bar on a bridle with three iron
+hooks under it. Each press, his hand lifts one lantern out of the bunch by its
+ring, over its hook and down onto it, and it swings there on a cord of its own:
+the two ends first, then the middle one, which hangs lowest. Until then each
+was hung under the last on the one line, which was taken up a lantern's length
+between.)_ Before the third:
 **[BRAM]:** "Top hook's yours. It always has been."
 _(He hauls all three to the top hook. Corin sets off across the green as they go up.)_
 [GAME] Hang the lanterns on the line. (1 of 3) ... Hang the last, and haul them
@@ -1227,6 +1272,8 @@ crowd *beautifully*. There's a difference. You'll understand when you're famous.
 first so the rest had to. Don't think I never saw."
 "Why Ironvault, Corin? Really." → _(The card stops.)_ **[CORIN]:** "Mam's note
 falls due in the spring. Two years clerking for the House and they write it off."
+**[INNER VOICE] (22 December; only if he asked to read the letter that morning):**
+"(The foot of the page. That's what was under his thumb.)"
 **[CORIN]:** "That's the clerkship, Sprout. Not the warm rooms." **[CORIN]:**
 "You're the only one I've told. You usually are." **[CORIN]:** "Don't tell her.
 She thinks I want to go." [GAME] sets `corin_truth`.
@@ -2565,8 +2612,9 @@ every line. In short:
   ..." / "Showman, Corin's: ...". Bram's "Go on. Lose a game or two. It's cheaper
   today than it'll ever be again." is the last thing said before the player is
   free. A skill learned later (Tam's, Nell's) is asked about the same way.
-- **At the glass:** "All my life, and it's never once done that." (was "Twenty
-  years"). **Bram**, if the collar was done up: "Keep your collar up."
+- **At the glass:** "All my life, and it's never done that." (was "Twenty
+  years"; "never once" until 21 December: "He's never once told me" comes
+  four boxes later). **Bram**, if the collar was done up: "Keep your collar up."
 - **Nell's bench**, if Tam made him promise: **[NELL]:** "He'll have made you promise
   something, I expect." / "He made me promise not to tell you." → "Then you've
   kept it, love. I knew before he did." / "(Say nothing.)" → "Good. Then you keep

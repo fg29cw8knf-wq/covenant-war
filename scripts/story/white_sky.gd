@@ -500,6 +500,13 @@ func prepare() -> void:
 	_ask_flash_models()
 	if warm_sigils:
 		_warm_sigils()
+	# (22 December: the walk out's first things made and drawn now, not under
+	# the white: _warm_out_ahead)
+	_warm_out_ahead()
+	# (and one small thing of every kind of material the duel and the walk
+	# out are known to make as they play: WarmKinds, its list written by
+	# tests/shader_watch.gd)
+	WarmKinds.draw(_set, WarmKinds.WHITE_SKY, _bram.position + WARM_AT + Vector3(0.3, -0.1, 0.0))
 	_warm_ice_sounds()
 	# (15 December, Gary, from his Mac, the 14 December build: "it ran real
 	# slow once it started", and the next day "it just froze before loading
@@ -513,7 +520,7 @@ func prepare() -> void:
 	# and the Sigils' pit is gone in eleven: it's drawn for those and no
 	# more, then the duel is made with the machine to itself.)
 	var drawn := 0
-	while drawn < AHEAD_FRAMES or (_set.get_node_or_null("Warm") != null and drawn < AHEAD_FRAMES_MOST):
+	while drawn < AHEAD_FRAMES or ((_set.get_node_or_null("Warm") != null or _set.get_node_or_null("WarmOutAhead") != null or _set.get_node_or_null("WarmKinds") != null) and drawn < AHEAD_FRAMES_MOST):
 		if not is_inside_tree():
 			return
 		await get_tree().process_frame
@@ -524,7 +531,7 @@ func prepare() -> void:
 		PerfLog.busy("making the White Sky: Bram's duel")
 		_prepare_duel()
 		var el := 0.0
-		while not _prep_done and el < DUEL_WARM_MAX + 2.0 and is_inside_tree():
+		while not _prep_done and el < DUEL_WARM_MAX_AHEAD + 2.0 and is_inside_tree():
 			await get_tree().process_frame
 			el += get_process_delta_time()
 		PerfLog.busy("making the White Sky: the duellists and the flashes")
@@ -566,6 +573,20 @@ func _warm_duellists() -> void:
 	# (16 December) the flashes' creatures drawn here too, as the flashes
 	# draw them (smoke or not), under the mat
 	await _warm_flash_models(f)
+	# (22 December: the same list in the duel's own picture, under its mat)
+	WarmKinds.draw(f.world, WarmKinds.WHITE_SKY, Vector3(0.8, -3.0, 0.0))
+	# (and the Totems already standing, as a blow will light them)
+	f.warm_standing()
+	# (and one of the Last Page's pages of light, under the mat)
+	var pg := PageSwirl.new()
+	pg.name = "WarmPages"
+	pg.mode = "rise"
+	pg.centre = Vector3(1.2, -3.4, 0.0)
+	pg.radius = 0.05
+	pg.top = 0.2
+	pg.n = 1
+	pg.col = PAGE_PAPER
+	f.world.add_child(pg)
 	var all := Gfx.draw_all(f.world)
 	var mode := f.vp.render_target_update_mode if f.vp != null else SubViewport.UPDATE_DISABLED
 	if f.vp != null:
@@ -574,7 +595,14 @@ func _warm_duellists() -> void:
 		await get_tree().process_frame
 		if not is_instance_valid(f) or not is_inside_tree():
 			break
+	# (the pits it laid here drawn to their end, a frame or two more)
+	var more := 0
+	while more < 8 and is_instance_valid(f) and is_inside_tree() and (f.world.get_node_or_null("WarmKinds") != null or f.world.get_node_or_null("WarmStood") != null):
+		await get_tree().process_frame
+		more += 1
 	Gfx.draw_all_end(all)
+	if is_instance_valid(pg):
+		pg.queue_free()
 	_flash_clear()
 	if is_instance_valid(f) and f.vp != null and not _screen_live:
 		f.vp.render_target_update_mode = mode
@@ -2610,6 +2638,12 @@ func _far_howl() -> void:
 ## the lift have the machine to themselves.)
 const DUEL_WARM_SECS := 1.5
 const DUEL_WARM_MAX := 10.0
+## (22 December) Made ahead under the title there's no caption waiting on it,
+## and on a build's first launch ten seconds wasn't always enough to read and
+## draw every model: the ones left were never drawn, and were built as they
+## were called (Orlanthe, the last on the list: 2.3 s on Gary's Mac). Held
+## under the title, it's given this long.
+const DUEL_WARM_MAX_AHEAD := 60.0
 const WHITE_HOLD := 0.25
 ## False builds it as the pick-up prompt comes up, as before (the tests'
 ## before).
@@ -2630,6 +2664,42 @@ func _prepare_duel() -> void:
 	_root.move_child(sc, 0)   # under the memory's own picture
 	if sc.field != null:
 		_dress_duel(sc.field)
+		# (22 December: the cards in hand, and both the Totems he can call
+		# first, drawn ahead as well. The duel's own warm-up goes by the
+		# decks: its hands aren't dealt yet when it asks, so the Unspent
+		# Hour, its glass, sand and bulb, was built as it was called.)
+		# (And the Totems standing as it opens, the hunter's three: the
+		# board is laid as the duel begins, so their files were read and
+		# their smoke and rims built then: most of the 4.5 s Bram's duel
+		# took to come up on Gary's Mac. They, the two he can call and the
+		# Last Page's Summon are certain to be wanted: their files are kept
+		# loaded from here.)
+		var first: Array = WhiteSkyDuel.PLAY_CHOICE.duplicate()
+		var smoke: Array = []
+		var sure: Array = WhiteSkyDuel.PLAY_CHOICE.duplicate()
+		sure.append(WhiteSkyDuel.SUMMON)
+		first.append(WhiteSkyDuel.SUMMON)
+		# (the set board, the hands and the decks are the spec's "puzzle")
+		var laid: Dictionary = spec.get("puzzle", {})
+		for h in laid.get("hand", []):
+			if h is Array:
+				first.append_array(h)
+		var boards: Array = laid.get("board", [])
+		var smoke_side := int(spec.get("spectral_side", -1))
+		for side in boards.size():
+			if not (boards[side] is Array):
+				continue
+			for chain in boards[side]:
+				if not (chain is Array) or (chain as Array).is_empty():
+					continue
+				first.append_array(chain)
+				sure.append((chain as Array).back())
+				if side == smoke_side:
+					smoke.append_array(chain)
+		var decks: Array = laid.get("deck", [])
+		if smoke_side >= 0 and smoke_side < decks.size() and decks[smoke_side] is Array:
+			smoke.append_array(decks[smoke_side])
+		sc.field.warm_models(first, smoke, sure)
 	# (9 December: the whole of the duel's ice drawn while it warms, whatever
 	# its camera sees, Gfx.draw_all; and drawn at all when it's being made
 	# ahead under the title, where the memory isn't showing)
@@ -2642,18 +2712,27 @@ func _prepare_duel() -> void:
 	# "Warm" and "WarmFX" pits gone), DUEL_WARM_SECS at the least and
 	# DUEL_WARM_MAX at the most; then not drawn again until the cut
 	var el := 0.0
-	while el < DUEL_WARM_MAX and is_instance_valid(sc) and not _screen_live:
+	var most := DUEL_WARM_MAX_AHEAD if held else DUEL_WARM_MAX
+	while el < most and is_instance_valid(sc) and not _screen_live:
 		await get_tree().process_frame
 		if not is_instance_valid(sc):
 			break   # (skipped while it warmed: the screen's gone)
 		el += get_process_delta_time()
-		if el >= DUEL_WARM_SECS and sc.field != null and sc.field.world != null \
-				and sc.field.world.get_node_or_null("Warm") == null and sc.field.world.get_node_or_null("WarmFX") == null:
+		if el >= DUEL_WARM_SECS and sc.field != null and sc.field.world != null and not warming(sc.field.world):
 			break
 	Gfx.draw_all_end(all)
 	if is_instance_valid(sc) and sc.field != null and sc.field.vp != null and not _screen_live:
 		sc.field.vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_prep_done = true
+
+
+## True while any of a duel's warm-up pits is still under `world` (their
+## names all have "Warm" in them; a second pit of a name gets a number).
+static func warming(world: Node) -> bool:
+	for c in world.get_children():
+		if String(c.name).contains("Warm") and not c.is_queued_for_deletion():
+			return true
+	return false
 
 
 ## A duel screen let go: its duel ended first and cut off from the screen
@@ -2673,6 +2752,8 @@ static func _end_screen(sc: DuelScreen) -> void:
 ## and its two sides' players (WhiteSkyDuel.Staged: Bram's waits for the
 ## player at each of his three moves).
 var _prep: DuelScreen
+## His breath in the cold (Breath, made with him).
+var _cold: Breath = null
 var _screen_live := false
 var _players: Array = []
 
@@ -9266,6 +9347,62 @@ var _seal: SealMark.Held
 var warm_out := true
 var warmed_out := false
 const WARM_OUT_FRAMES := 5
+## (22 December, Gary, from his Mac, the 21 December build: "Brams battle
+## still running slow and glitches". Its speed log: 6.0 s stopped as the
+## walk out began, 39 shaders built in it, "new: HandMesh, Card, Glow,
+## OmniLight3D Light": this warm-up itself, done under the white. Hidden,
+## but six seconds of white after the Summon is a stop all the same, and it
+## was 9.5 s on the 16th. The same things are made and drawn once when the
+## memory is made ahead now, under the title (prepare): the small hand's
+## model read from disk there, its skin's and its sleeve's shaders and the
+## held card's and the halo's built there; the white's own pass then finds
+## them built and is five quick frames. `warm_out_ahead` false: as it was
+## (the tests' before); `warmed_out_ahead`: that it was done (the tests').)
+var warm_out_ahead := true
+var warmed_out_ahead := false
+
+func _warm_out_ahead() -> void:
+	if not warm_out or not warm_out_ahead or not is_inside_tree() or _set == null or not is_instance_valid(_bram):
+		return
+	var pit := Node3D.new()
+	pit.name = "WarmOutAhead"
+	# (beside the Sigils' pit, in the made-ahead picture's wide shot)
+	pit.position = _bram.position + WARM_AT + Vector3(0.12, 0.0, 0.0)
+	pit.scale = Vector3.ONE * 0.05
+	_set.add_child(pit)
+	if _tiny == null and _bram is Figure3D:
+		_tiny = _make_tiny_hand()
+		_set.add_child(_tiny)
+	var tiny_was := Transform3D.IDENTITY
+	if _tiny != null and is_instance_valid(_tiny):
+		tiny_was = _tiny.global_transform
+		_tiny.visible = true
+		_tiny.global_transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.05), pit.position + Vector3(0.0, 0.02, 0.0))
+	var card := _make_held_card()
+	pit.add_child(card)
+	# (and the page with his name on it, as he holds it at first light)
+	var leaf := NameSign.leaf(Vector2(0.25, 0.35), true)
+	leaf.position = Vector3(0.6, 0.0, 0.0)
+	pit.add_child(leaf)
+	var face := card.get_node_or_null("Card") as MeshInstance3D
+	var halo := _mark_halo(pit.position)
+	halo.scale = Vector3.ONE * 0.01
+	((halo.mesh as QuadMesh).material as StandardMaterial3D).albedo_color = Color(0.2, 0.22, 0.3)
+	for k in WARM_OUT_FRAMES:
+		if face != null and is_instance_valid(face):
+			face.set_instance_shader_parameter("white_k", float(k) / float(WARM_OUT_FRAMES - 1))
+			face.set_instance_shader_parameter("heat", 1.0 + 0.1 * k)
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	if _tiny != null and is_instance_valid(_tiny):
+		_tiny.visible = false
+		_tiny.global_transform = tiny_was
+	if is_instance_valid(halo):
+		halo.queue_free()
+	if is_instance_valid(pit):
+		pit.queue_free()
+	warmed_out_ahead = true
 
 func _warm_out() -> void:
 	if not warm_out or not is_inside_tree() or _set == null or not is_instance_valid(_bram):
@@ -9327,6 +9464,10 @@ func _walk_out() -> void:
 	_vpc.visible = true
 	if _vignette != null:
 		_vignette.visible = true
+	# (22 December, the critic's G3: the storm is over at first light; his
+	# breath isn't blown aside any more)
+	if is_instance_valid(_cold):
+		_cold.wind = Vector3.ZERO
 	var away := -_ad
 	var b := _bottom
 	_flat = Vector3(b.x, 0.0, b.z)
@@ -9793,6 +9934,10 @@ const ANSWER_DOWN := 1.8
 const ANSWER_EMBER := 0.85
 const ANSWER_LIGHT := 0.6
 const ANSWER_PALM := Vector3(0.5, -0.1, 0.85)
+## (22 December) `answer_square` false: the set pose, as it was (the tests'
+## before).
+static var answer_square := true
+const ANSWER_SQUARE := 0.85
 ## (the tests: it warmed)
 var mark_answered := false
 ## (2 December, Gary's "3 yes") the five high notes of his music for the
@@ -9809,7 +9954,24 @@ func _mark_answers(at := ANSWER_AT) -> void:
 	if not is_instance_valid(_name_mark) or not is_instance_valid(_bram) or not (_bram is Figure3D):
 		return
 	var fig := _bram as Figure3D
-	fig.palm("right", ANSWER_PALM, minf(1.4, at), 0.0, true)
+	# (22 December, Gary: "Light in brams hand at end should be back of his
+	# hand at the moment it's on the front". Measured in this picture
+	# (white_sky_test): the back of his hand stood 36 to 51 degrees off the
+	# camera, half edge-on, so its light read as coming from the side of his
+	# hand or his palm. His palm is turned away from where the camera stands
+	# now, not to a set way: the back of his hand nearly square to it
+	# (ANSWER_SQUARE of the way from the set pose to exactly square).)
+	var want := ANSWER_PALM.normalized()
+	if answer_square and _cam != null:
+		var pf := fig.palm_frame("right")
+		var away := pf.origin - _cam.global_position
+		if away.length() > 0.2:
+			var own := fig.global_basis.orthonormalized() * Basis(Vector3.UP, fig._yaw)
+			var local := (own.inverse() * away.normalized()).normalized()
+			# (never turned to face behind him or up: his hand hangs at his side)
+			local.y = clampf(local.y, -0.35, 0.1)
+			want = want.lerp(local.normalized(), ANSWER_SQUARE).normalized()
+	fig.palm("right", want, minf(1.4, at), 0.0, true)
 	await _wait(at)
 	_answer_now()
 
@@ -10155,7 +10317,30 @@ func _signed_begin() -> void:
 		_page_begin()
 	if is_instance_valid(_name_mark):
 		var tw := create_tween()
-		if _looking and is_instance_valid(_held_page):
+		if _looking and is_instance_valid(_held_page) and mark_takes_light:
+			# (22 December, Gary: "Light in brams hand at end should be back
+			# of his hand at the moment it's on the front". The mark began to
+			# die as his hand came over, and was dark on the back of his hand
+			# by the time the page lay open under his fingers with his name
+			# alight on it: the last light in the picture was in his palm.
+			# Now the light goes the other way. The mark is banked low while
+			# the card flares white and opens (the page's the brighter then);
+			# as his name on the page dies to ink the mark takes its light,
+			# up to its full glow as the name goes dark, so the last light in
+			# the close-up is the mark on the back of his hand; held as the
+			# page goes to his coat, and dying as the picture draws back.)
+			tw.tween_interval(PAGE_EMBER_AT)
+			tw.tween_method(func(v: float) -> void: NameSign.set_ember(_name_mark, v), 1.0, MARK_BANKED, maxf(0.2, PAGE_T_CARD + 0.15 - PAGE_EMBER_AT)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			# (up in the first part of the name's dying, MARK_UP_IN of it, so it's
+			# at its full glow for most of a second with the page still under
+			# his fingers: the stills showed it only reaching it as his hand left)
+			var dying := maxf(0.2, PAGE_NAME_DARK - PAGE_T_CARD - 0.15)
+			tw.tween_method(func(v: float) -> void: NameSign.set_ember(_name_mark, v), MARK_BANKED, 1.0, dying * MARK_UP_IN).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			tw.tween_interval(dying * (1.0 - MARK_UP_IN))
+			tw.tween_callback(func() -> void: mark_took_light = true)
+			tw.tween_interval(MARK_LIT_HOLD)
+			tw.tween_method(func(v: float) -> void: NameSign.set_ember(_name_mark, v), 1.0, 0.0, PAGE_EMBER_DIE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		elif _looking and is_instance_valid(_held_page):
 			# (2 December, evening: glowing until his hand turns over with the
 			# page, and dying as he puts it away)
 			tw.tween_interval(PAGE_EMBER_AT)
@@ -10381,6 +10566,17 @@ func _name_dark_now() -> void:
 	tw.tween_callback(func() -> void: page_name_dark = true)
 const PAGE_EMBER_AT := LOOK_UP + LOOK_TURN * 0.7
 const PAGE_EMBER_DIE := 3.0
+## (22 December) The mark takes the page's light (_signed_begin): how low it's
+## banked while the page is the brighter, and how long it's held at its full
+## glow after his name has gone to ink, before it dies. `mark_takes_light`
+## false: dying from the moment his hand comes over, as until then (the
+## tests' before); `mark_took_light`: it came up as the name went dark (the
+## tests').
+static var mark_takes_light := true
+const MARK_BANKED := 0.4
+const MARK_UP_IN := 0.6
+const MARK_LIT_HOLD := 1.2
+var mark_took_light := false
 var page_carded := false
 var page_opened := false
 var page_stowed := false
@@ -12446,6 +12642,8 @@ static func height(x: float, z: float) -> float:
 func _build_set() -> void:
 	_set = Node3D.new()
 	_vp.add_child(_set)
+	# (22 December: what's drawn in the snow keeps its shader once built)
+	ShaderKeep.scope(_set)
 	ice_sky(0.0)   # (the ice dark again: the sky isn't open yet)
 	_env = Environment.new()
 	var sky := Sky.new()
@@ -12550,6 +12748,7 @@ func _build_set() -> void:
 		cold.who = [_bram]
 		cold.wind = Vector3(-1.1, 0.0, 0.3)   # (the way the snow is blown)
 		_set.add_child(cold)
+		_cold = cold
 	_bram.position = WALK_FROM
 	_face(_bram, Vector3.FORWARD)   # his back to us, from the first frame
 	_dress_bram.call_deferred()

@@ -983,6 +983,38 @@ static func _corin_morning() -> Array:
 			[
 				{"set": "corin_letter"},
 				{"who": "corin", "say": "My way out of this mud-hole! A clerkship, from the Ironvault Notary Guild."},
+				# (22 December, Gary: "Think there should be more dialogue over
+				# corins letter". It stayed in his coat and he was on to "I put
+				# your name down" in the next box. Now it comes out, and it can
+				# be asked about while it's out: when he goes (the spring: the
+				# evening's "There's room on the cart when I go"), how he got it
+				# (twelve letters: by the evening the player knows what for),
+				# and to read it, which he doesn't quite allow: his thumb stays
+				# over the foot of the page, where the terms are, and the terms
+				# are his mam's note. Nothing here says so; "Why Ironvault,
+				# Corin? Really." does, that evening, and the thumb is
+				# remembered there. His bravado is as it was: what's new is
+				# what's under it.)
+				{"scene": "corin_letter_out"},
+				{"who": "corin", "say": "Look at that. Vellum. The House's own seal, in red. 'The Guild is pleased to offer.' Pleased, Sprout. To offer. Me."},
+				{"ask": ["When do you go?", "How did you get the Guild to take you?", "Can I read it?"],
+					"leave": "It's a fine letter, Corin.", "then": [
+					[
+						{"who": "corin", "say": "Spring. First cart out after the thaw."},
+						{"scene": "beat"},
+						{"who": "corin", "say": "Months yet. You'll be sick of the sight of me long before."},
+					],
+					[
+						{"who": "corin", "say": "I wrote to them. Once a month for a year, in my best hand. Eleven letters, and not a word back."},
+						{"who": "corin", "say": "The twelfth I wrote in a temper. That's the one they answered."},
+					],
+					[
+						{"set": "corin_thumb"},
+						{"scene": "corin_letter_keeps"},
+						{"who": "corin", "say": "That's the part worth reading. The rest is terms. Dull as ditch-water, terms."},
+						{"who": "player", "say": "[i](He never took his thumb off the foot of the page.)[/i]"},
+					],
+				]},
 				{"scene": "corin_glances"},
 				{"who": "corin", "say": "I put your name down for an apprenticeship too."},
 				# (16 December, the critic's 14: it's the plant for Corin's
@@ -992,6 +1024,7 @@ static func _corin_morning() -> Array:
 					[{"who": "corin", "say": "You'd have said no. You always say no. Then Bram says it again, in case you've changed your mind."}],
 					[{"who": "corin", "say": "No. You're not. That's why I wrote it for you."}],
 				]},
+				{"scene": "corin_letter_away"},
 			],
 			[
 				{"who": "corin", "say": "The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit."},
@@ -1182,6 +1215,9 @@ static func _corin_wall() -> Array:
 			# the card stops
 			{"scene": "beat"},
 			{"who": "corin", "say": "Mam's note falls due in the spring. Two years clerking for the House and they write it off."},
+			# (22 December: if he asked to read the letter that morning, what
+			# Corin kept his thumb over is paid here, in one thought)
+			{"if": "corin_thumb", "then": [{"who": "player", "say": "[i](The foot of the page. That's what was under his thumb.)[/i]"}]},
 			{"who": "corin", "say": "That's the clerkship, Sprout. Not the warm rooms."},
 			# (who gets told things. It comes before "Don't tell her", which
 			# keeps the last word, and it doesn't say the thing itself.)
@@ -1721,15 +1757,15 @@ static func _barks_for(id: String, barks: Dictionary) -> Dictionary:
 	return barks
 
 
-## "Tam starts on 55 Life to your 40." (the first time, "Life"; after, the
-## number's enough: Nell's and Hob's games come after Tam's)
+## "Tam starts on 55 Life to your 40." (22 December, the critic's G7: "Life"
+## was said for Tam's game alone, as the first of them, but nothing makes his
+## the first: sat with Nell before him, the first banner a player saw had
+## the bare numbers. Every friendly game's says it now.)
 static func _life_line(f: Dictionary) -> String:
 	var theirs := int(f.get("life", FRIENDLY_LIFE))
 	var mine := int(f.get("my_life", FRIENDLY_LIFE))
 	var nm := String(f.name).get_slice(" ", 0)
-	if String(f.name) == "Tam":
-		return "%s starts on %d Life to your %d." % [nm, theirs, mine]
-	return "%s starts on %d to your %d." % [nm, theirs, mine]
+	return "%s starts on %d Life to your %d." % [nm, theirs, mine]
 
 
 ## A friendly game with Tam or Nell: the player's own deck (its Totems dealt
