@@ -420,7 +420,24 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   "Get back from him." until then: 22-10 on the Still to Make list); and,
   only if he'd like it, a long low growl for under the wait while the
   player chooses (`warg_growl_low`, on the same list: the part of the
-  critic's 13 that wants a sound of his).
+  critic's 13 that wants a sound of his). **From the night's second look
+  at the first move** (`reviews/2026-12-22c.md`, none built): 17, the Warg
+  still coming when the light hits it (a steady spring to the strike, the
+  lens closing through his word, its ember put out by the Totem's light);
+  18, a kept early tap answered sooner and shown more plainly (played as
+  the second card lands, the tapped card lifted further, the other dimmed,
+  the last tap wins); 19, the ruts drawn as ploughed snow (about half as
+  dark, ragged, a pale rim, a churned patch where it was struck); 20, the
+  rock from 18 cm to about 40, and the buzz on the gather and the first
+  three growls only; 21, 14 b offered once (the Hour only: the Warg's last
+  second un-happens along its own path; the Serpent keeps the blade). And
+  its three questions for him: can the Warg's whimper be heard under the
+  Hour's chime; is the growl's buzz softer than the tap's on his phone; do
+  the ruts look like ploughed snow or two dark bars on his Mac. **From the
+  Hour's review** (`reviews/2026-12-22-hour.md`), still open: 1, close the
+  Hour's call (keep `ec1e37a5`, no more takes: just his yes); 2 b, the
+  climb up the Totem in 1.2 s at this one call; 3, the Hour's chime begun
+  with "Hour" (its 2 is overtaken: his call is said on the cut now).
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
 - The attic waking's length (8.7 s before he starts to get up); the
   sign-off review's 7 says keep it.

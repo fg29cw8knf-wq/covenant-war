@@ -276,7 +276,7 @@ the child's side, the bundle in the foot of the picture. The Warg breaks from it
 crouch at them. **(22 December, night:)** as he says it the shot eases a little to
 its left and opens, so the place his Totem will rise from is in the picture.)_
 
-**[BRAM] (a bark at the beast as it comes, the moment the player taps the card; it
+**[BRAM] (low and hard, at the beast as it comes, the moment the player taps the card; it
 was "Get back from him.", said before the cards came up, to a Warg that stopped on
 the word; shortened and moved 22 December, Gary: "get back from him - 1 and 3"):**
 "Get back."
@@ -285,9 +285,10 @@ _(As the word ends his Totem's light comes up at its place on the Circle, on his
 left. **(22 December, night:)** a blade of that light runs low across the snow from
 it to the Warg, in the Totem's own gold; the Warg breaks against it with a hurt
 hound's whimper and is driven back onto its ring, ploughing a furrow in the snow
-that stays; and the shot holds half a second on that: the Warg back where it
-began, the furrow between it and him, the Totem's light standing. Then the cut,
-and out of the light the Unspent Hour rises before him, a winged
+that stays (two ruts, one under each side's paws); and the shot holds half a
+second on that: the Warg back where it began, the ruts between it and him, the
+Totem risen in its light at his left. Then the cut to the low shot up it, where
+it stands before him as he calls it by name: the Unspent Hour, a winged
 hourglass of clear silver glass, starlit sand running up through its neck the wrong
 way **(3 December: Gary's model, silvered; it was violet)**; or the Weft Serpent, a
 great serpent woven of grey and silver thread.)_

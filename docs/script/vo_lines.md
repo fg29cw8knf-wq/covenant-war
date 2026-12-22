@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 721 lines, 58 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-22 (300c521); run it again after the words change.
+Every line the game speaks, in the order it's played: 721 lines, 59 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-22 (565798d); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves: say "you", or leave that line out. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -1224,7 +1224,7 @@ Every line the game speaks, in the order it's played: 721 lines, 58 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0719 | Bram | Hour. Buy me some time. | `ec1e37a5` |
+| 0719 | Bram | Hour. Buy me some time. *(recorded already)* | `ec1e37a5` |
 
 ### The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; the name thrown, the order under his breath) (22 December: was "Serpent. Stand.", then "Hold them off.")
 

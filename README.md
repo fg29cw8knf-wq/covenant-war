@@ -313,8 +313,9 @@ false is as it was, the tests' `tap_late`):
     over the hold, written when "Buy me some time." was a line of its own;
     with the two one recording, the face in the glass comes 0.9 s into it
     and the low shot between must have its time. From the tap to the next
-    prompt: 4.7 s, measured (the critic reckoned 5.7 for this; the two
-    lines made one took a second back out the same evening).
+    prompt: 4.7 s as the test plays it, which taps his call through 1.6 s
+    in; about 5.3 s for a player who lets him finish it (by the code's
+    numbers, not measured), 4.9 before tonight.
   - **16, an early tap is kept** (`keep_early_tap`). For about 1.2 s the
     first card is in the picture and lit while the second is still being
     drawn in. A tap on a lit card then lifts it at once, with its sound,
@@ -347,6 +348,30 @@ false is as it was, the tests' `tap_late`):
     (`white_sky_test -- <dir> 99 duel keys dither=4 only=tapsays_gather_00,
     tapsays_ember_1,tapsays_rock_1,tapsays_blade,tapsays_landed_03,...`).
     The critic's review of it: `docs/critic/reviews/2026-12-22c.md`.
+  - **The critic's second look** (`docs/critic/reviews/2026-12-22c.md`:
+    12 and 16 "yes", 13 and 14 "mostly"; "the order is right") found
+    these, mended the same night. The hooded figure stood behind its Warg
+    for the last frame of the held shot (G19: it's sent home on the cut,
+    and the cut was drawn a frame late, as every cut this film makes off a
+    timer was; `_take` places the camera as it cuts now, which cures all of
+    them). A tap in the first third of a second could land on the Serpent's
+    card where it waits unseen, up and to the right of his hand, before it
+    flies in (G20: an early tap is kept only on a card that's down in his
+    hand, `_card_at`'s `landed`; the test's `earlyghost` taps there and
+    fails if it's kept). "Get back." stayed on the screen across the Warg's
+    forefeet as the light reached it (G21: taken down as the blade sets
+    off). A skip while he's choosing left the ember and the growl bed to
+    themselves (G26). The script still called the line "a bark" and had the
+    Hour rise after the cut (G23), two of the test's printed lines misled
+    (G24), and "4.7 s" had the test's own tap in it (G22, above). Drawn
+    frame by frame after them (`only=savestrip`: every frame from the
+    Totem's call to the face in the glass, G25).
+    **Its five new suggestions wait for Gary, none built**: 17 (the Warg
+    still coming when the light hits it: a steady spring, the lens closing
+    through his word, its ember put out by the Totem's light), 18 (a kept
+    tap answered sooner and shown more plainly), 19 (the ruts drawn as
+    ploughed snow: lighter, ragged, a pale rim), 20 (a bigger rock, and
+    the buzz on the first three growls only), 21 (14 b, for the Hour only).
   - **Not checked.** Nothing was heard (no sound device here): the growls'
     spacing and levels, the whimper's pitch and length, and where "Get
     back." and his call fall against the picture are by the numbers. The

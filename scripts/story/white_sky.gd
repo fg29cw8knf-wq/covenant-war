@@ -854,6 +854,10 @@ func skip() -> void:
 		# (a line said over the walk: down with it, and its voice)
 		_ov.end_over()
 		VoiceLines.stop(w if w != null else self)
+	# (the critic's G26: the Warg's ember and the growl under the wait, if
+	# it's skipped while he's choosing; only the tap put them out)
+	_ember_off(0.0)
+	_coil_bed_off(0.0)
 	_tapped = true
 
 
@@ -8086,7 +8090,7 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 			await get_tree().process_frame
 			if _tapped and not early:
 				_tapped = false
-				var on := _card_at(_tap_at) if _tap_at != Vector2.INF else -1
+				var on := _card_at(_tap_at, true) if _tap_at != Vector2.INF else -1
 				if on >= 0:
 					early = true
 					early_tap_kept = true
@@ -8396,12 +8400,17 @@ func _quill_on(on: bool, from := 0.0) -> void:
 
 ## The card of the lit ones under a tap at `pos` (the nearest, where two
 ## overlap; MOVE_NEAR px round each counts), or -1.
-func _card_at(pos: Vector2) -> int:
+func _card_at(pos: Vector2, landed := false) -> int:
 	var best := -1
 	var best_d := INF
 	for i in _hand_lit.size():
 		var c: Control = _hand_lit[i]
 		if not is_instance_valid(c):
+			continue
+		# (`landed`, the critic's G20: not the card being drawn in, until
+		# it's down in his hand. It waits unseen up and to the right of his
+		# hand before it flies in, where a right thumb rests.)
+		if landed and c == _draw_card and _t < _draw_lands:
 			continue
 		var r := c.get_global_rect()
 		if r.grow(MOVE_NEAR * SafeArea.ui_scale()).has_point(pos):
@@ -8562,12 +8571,15 @@ const DRAW_SECS := 0.42
 var _drawn_ids: Array = []
 var draws_shown := 0
 var _draw_in := 0.0     # how long the card drawn takes to land (s; 0 with none)
+var _draw_card: Control = null   # the card being drawn in, and when (by _t) it's down in his hand
+var _draw_lands := 0.0
 
 func _show_hand(glow_id: String, also: Array = []) -> Control:
 	_drop_hand(0.0)
 	_hand_lit = []
 	_hand_sel = 0
 	_draw_in = 0.0
+	_draw_card = null
 	if not is_instance_valid(_screen) or _screen.game == null:
 		return null
 	var ids: Array = []
@@ -8620,6 +8632,8 @@ func _show_hand(glow_id: String, also: Array = []) -> Control:
 		if dc != null:
 			draws_shown += 1
 			_draw_in = DRAW_AFTER + DRAW_SECS
+			_draw_card = dc
+			_draw_lands = _t + _draw_in
 			var home := dc.position
 			var home_rot := dc.rotation
 			var col := dc.modulate
@@ -8847,6 +8861,15 @@ func _take(c: Array, glide: float, hold: float, creep := false) -> void:
 		return
 	_home_on(c)
 	f.cam_shot(c[0], c[1], glide, float(c[2]), glide <= 0.0)
+	# (22 December, night, the critic's G19: a cut places the camera as it's
+	# made. Most of this film's cuts are made off a timer, after the field
+	# has placed its camera for the frame, so the new shot was drawn a frame
+	# late while whatever the cut switches was switched at once: the hooded
+	# figure, sent home on the cut from the shot over Bram's shoulder
+	# (cam_shot's on_cut), stood behind its Warg for the last frame of that
+	# shot. _hour_face had this for its own cut already.)
+	if glide <= 0.0:
+		f._place_camera()
 	_cut_at = _t
 	_free_at = _t + maxf(hold, MIN_HOLD)
 	if creep:
@@ -9033,6 +9056,11 @@ func _beat_call(t: DuelTotem) -> void:
 				# from its place to a step in front of where the Warg will be)
 				var lead: Vector3 = _warg_to.normalized() * 1.0
 				var to: Vector3 = _warg_slot.global_position + _warg_slot.lunge + lead
+				# (the critic's G21: his word off the screen as the light
+				# sets off. It's said by now, and its reading-time stay kept
+				# it across the Warg's forefeet at the strike.)
+				if _ov != null and is_instance_valid(_ov) and _ov.passing:
+					_ov.end_over()
 				_rescue_blade(f, f.foot_world(t.owner, t.slot), to, col)
 				await _wait(RESCUE_CROSS)
 			if not _skipping and not _climax and _dir_f == f and is_instance_valid(f) and _warg_out:

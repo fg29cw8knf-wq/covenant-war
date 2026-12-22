@@ -266,6 +266,7 @@ func _ready() -> void:
 	WhiteSky.save_staged = not args.has("nosave")
 	WhiteSky.keep_early_tap = not args.has("noearly")
 	_early_tap = args.has("earlytap")
+	_early_ghost = args.has("earlyghost")
 	# ("bed=<sound>": a sound to stand in for the long low growl Gary may
 	# make for under the wait (WhiteSky.coil_bed_sound), so its playing,
 	# beginning again and stopping at the tap can be checked without it)
@@ -798,6 +799,11 @@ func _process(delta: float) -> void:
 			var edge := vp.x * 0.03
 			if at.x < -edge or at.x > vp.x + edge or at.y < -edge or at.y > vp.y + edge:
 				_bram_out_in_hold += 1
+	# ("only=...savestrip", the critic's G25: every frame drawn from the
+	# Totem's call to the child's face in the glass: the light crossing, the
+	# Warg thrown, the hold, the cut to the Totem and the cut to the face)
+	if _strip == 0 and _only.contains("savestrip") and m.rescue_call_at >= 0.0 and DisplayServer.get_name() != "headless":
+		_save_strip()
 	# ("only=...facecut": every frame drawn from under a second before the cut
 	# to the child's face in the glass to three frames after it: the frame the
 	# cut is made in was drawn a frame late until 22 December, _face_cut_frames)
@@ -837,6 +843,11 @@ func _process(delta: float) -> void:
 	if m._life_strikes >= 2:
 		for pair in [["shield_down_a", 0.0], ["shield_down_b", 0.35], ["shield_down_c", 0.7], ["shield_down_d", 1.1], ["shield_down_e", 1.6], ["shield_down_f", 2.3]]:
 			_once(String(pair[0]), float(pair[1]))
+	# (when the kept early tap's move was made: looked at every frame, not
+	# only while something's asked for, which gave the time of the next ask;
+	# the critic's G24)
+	if _early_done and _early_played < 0.0 and m.tap_rescued:
+		_early_played = _t
 	# the player's three moves: a tap off the mark first (nothing happens),
 	# then the move, a second after it's asked for
 	var ask := m.asking()
@@ -869,15 +880,23 @@ func _process(delta: float) -> void:
 			# (once the card is in the picture: the Serpent is drawn in after the Hour)
 			if is_instance_valid(want) and want.modulate.a > 0.9 and want.get_global_rect().get_center().y < get_viewport().get_visible_rect().size.y:
 				_early_frames += 1
-			if _early_frames >= 3:
+			# (and down in his hand, if it's the one drawn in: a tap on it in
+			# flight isn't kept, the critic's G20)
+			if _early_frames >= 3 and (want != m._draw_card or m._t >= m._draw_lands):
 				_early_done = true
 				_early_at = _t
 				_asked[-1][2] = _t
 				m._tap_at = want.get_global_rect().get_center()
 				m._tapped = true
 				print("white_sky_test: tapped the card as his hand was coming up")
-		if _early_done and _early_played < 0.0 and m.tap_rescued:
-			_early_played = _t
+		# ("earlyghost", the critic's G20: a tap where the drawn card waits
+		# unseen, up and to the right of his hand, before it flies in. It
+		# mustn't be kept: nothing is there to be tapped yet.)
+		if _early_ghost and ask == "call" and not _ghost_done and is_instance_valid(m._draw_card) and m._draw_card.modulate.a < 0.1 and m._t < m._draw_lands:
+			_ghost_done = true
+			m._tap_at = m._draw_card.get_global_rect().get_center()
+			m._tapped = true
+			print("white_sky_test: tapped where the drawn card waits unseen (%d, %d)" % [int(m._tap_at.x), int(m._tap_at.y)])
 		if _ask_hold > 0.6 and not _missed:
 			_missed = true
 			m._tap_at = Vector2(6, 6)
@@ -980,6 +999,8 @@ var _hold_w := 1920.0         # the picture's width as it was measured
 var _place_at: Array = []     # where the Totem's place was in the picture, each frame of it
 var _bed := false             # ("bed=<sound>")
 var _early_tap := false       # ("earlytap")
+var _early_ghost := false     # ("earlyghost")
+var _ghost_done := false
 var _early_done := false
 var _early_frames := 0
 var _early_played := -1.0     # when the kept tap's move was made
@@ -1004,6 +1025,30 @@ func _face_cut_frames() -> void:
 			after += 1
 	DrawHold.release()
 	_facecut = 2
+
+
+## Every frame from the Totem's call at the first move to four after the
+## cut to the child's face (or sixty, if that never comes), each drawn and
+## kept: "strip_NN.png", with "_low" from the cut to the Totem's own shot
+## and "_face" from the cut to the face. The stills (_still) are each two or
+## three frames late and can't be nearer together than that.
+var _strip := 0
+
+func _save_strip() -> void:
+	_strip = 1
+	DrawHold.hold()
+	var n := 0
+	var after := 0
+	while n < 60 and after < 4 and is_instance_valid(m):
+		await RenderingServer.frame_post_draw
+		n += 1
+		var tag := "_face" if m.hour_face_seen else ("_low" if m.rescue_cut_at >= 0.0 else "")
+		get_viewport().get_texture().get_image().save_png(out_dir.path_join("strip_%02d%s.png" % [n, tag]))
+		if m.hour_face_seen:
+			after += 1
+	DrawHold.release()
+	_strip = 2
+	print("white_sky_test: the save drawn frame by frame: %d frames" % n)
 
 
 ## A still of one of the new moments, once.
@@ -1599,13 +1644,17 @@ func _third_pass(skipped: bool) -> bool:
 						print("white_sky_test: the growl under the wait (%s) asked for %d times, begun %d; let go of at the tap %s" % [WhiteSky.coil_bed_sound, m.coil_bed_tries, m.coil_bed_plays, str(not left_on)])
 						if m.coil_bed_tries < 1 or left_on:
 							fails.append("the growl under the wait wasn't asked for, or wasn't let go of at the tap (asked for %d times)" % m.coil_bed_tries)
+					if _early_ghost and not _skip:
+						print("white_sky_test: a tap where the drawn card waited unseen: made %s, kept %s, '%s' called" % [str(_ghost_done), str(m.early_tap_kept), m.call_picked])
+						if not _ghost_done or m.early_tap_kept:
+							fails.append("a tap on the drawn card before it was in his hand was kept (made %s, kept %s)" % [str(_ghost_done), str(m.early_tap_kept)])
 					if _early_tap and not _skip:
 						print("white_sky_test: the tap made as his hand came up was kept %s; the first call's instruction was up for %d frames; the move made %.1f s after that tap, the Totem called %.1f s after it" % [str(m.early_tap_kept), _hints_at_call, _early_played - _early_at, _call_at - _early_at])
 						if WhiteSky.keep_early_tap and (not m.early_tap_kept or _hints_at_call > 0):
 							fails.append("a tap on the card as his hand came up wasn't kept and played (kept %s, the instruction up for %d frames)" % [str(m.early_tap_kept), _hints_at_call])
 					var shot_held := m.rescue_cut_at - m.rescue_call_at
 					print("white_sky_test: the shot over his shoulder held %.2f s from the call to the cut to the Totem (the throw %.1f s in, %.1f s long); the field's lean let go again %s; his head well out of the picture in %d of its %d frames" % [
-						shot_held, WhiteSky.RESCUE_PILLAR, WhiteSky.RESCUE_BACK, str(not (is_instance_valid(m._dir_f) and m._dir_f.focus_held)), _bram_out_in_hold, _hold_frames])
+						shot_held, WhiteSky.RESCUE_PILLAR + (WhiteSky.RESCUE_CROSS if WhiteSky.save_staged else 0.0), WhiteSky.RESCUE_BACK, str(not (is_instance_valid(m._dir_f) and m._dir_f.focus_held)), _bram_out_in_hold, _hold_frames])
 					print("white_sky_test: his head in the picture through it (%d across; on his left, the child's side %s): %s" % [int(_hold_w), str(m.warn_side_left), " ".join(_hold_at)])
 					if m.rescue_cut_at < 0.0 or shot_held < due - 0.05 or shot_held > due + 0.35:
 						fails.append("the cut to the Totem came %.2f s after it was called: the Warg should be seen thrown back first (%.1f s), and no longer than that" % [shot_held, due])
