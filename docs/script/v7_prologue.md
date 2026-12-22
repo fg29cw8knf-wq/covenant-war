@@ -247,20 +247,12 @@ facing the pack **(8 December)**. The side of his face may show for a moment in
 either turn; never the front of it.)_
 
 _(As he straightens the Warg starts for the child again: off its ring, low, at a
-stalk **(8 December, evening, Gary's yes to the critic's 2)**. The moment he's
-round, the cut: over his shoulder on the child's side again, as the Warg was seen
-gathering; the bundle in the foot of the picture, the child's mark lit on it, the
-Warg coming, a growl low in its throat. His eyes on it.)_
-
-**[BRAM] (a shout at the beast that struck at the child, once he's up again, and what
-he calls next makes it good; moved 8 December, Gary: "Bram has no totems out gets
-attacked by enemy totem while protecting the baby from it then says get back and
-summons serpent or hour glass". On the 7th it was shouted as the Warg gathered itself;
-until then at its second charge, at the Loomwarden):** "Get back from him."
-
-_(On his words the Warg stops, a pace or two off its ring, and stands there, low,
-while the player chooses. It gives ground, backing onto its ring, as the Totem the
-player calls arrives **(8 December, evening)**.)_
+stalk **(8 December, evening, Gary's yes to the critic's 2)**. **(Changed 22
+December, Gary: "get back from him - 1 and 3".)** Nothing is said. A pace or two
+off its ring it sinks into its gather, the crouch it sprang from the first time, an
+ember kindling at its jaws, a growl low in its throat, the child's mark lit on the
+bundle. It holds there while the player chooses, growling again every two or three
+seconds, and comes no nearer.)_
 
 [GAME] The player is Bram. His hand comes up along the bottom of the picture as
 paintings alone: the Unspent Hour, his last card, and then the card he draws, the
@@ -272,8 +264,19 @@ taps.
 **(Tap either glowing card to call a Totem.)** / **(Click either glowing card to
 call a Totem.)** / **(Left or right to choose, then A to call a Totem.)**
 
-_(The painting he taps flares white as it goes up off his hand **(3 December)**,
-and out of the light on the Circle the Unspent Hour rises before him, a winged
+_(The painting he taps flares white as it goes up off his hand **(3 December)**.
+**(22 December: the tap is what answers the Warg.)** The cut: over his shoulder on
+the child's side, the bundle in the foot of the picture. The Warg breaks from its
+crouch at them.)_
+
+**[BRAM] (a bark at the beast as it comes, the moment the player taps the card; it
+was "Get back from him.", said before the cards came up, to a Warg that stopped on
+the word; shortened and moved 22 December, Gary: "get back from him - 1 and 3"):**
+"Get back."
+
+_(As the word ends his Totem's light comes up on the Circle and bursts across the
+Warg's path: it's thrown back onto its ring, seen in the same shot. Then the cut,
+and out of the light the Unspent Hour rises before him, a winged
 hourglass of clear silver glass, starlit sand running up through its neck the wrong
 way **(3 December: Gary's model, silvered; it was violet)**; or the Weft Serpent, a
 great serpent woven of grey and silver thread.)_
@@ -376,14 +379,15 @@ _(His name written, the storm comes back. Bram comes up off his knee.)_
 page, and the page is called):** "You'll not have him."
 
 _(The duel has eight lines of his now with the Unspent Hour picked, seven with
-the Weft Serpent, none of which holds it up: Get back from
-him. / Hour. Stand. (or Serpent. Hold them off.) / Buy me some time. (with the Hour only) /
+the Weft Serpent, none of which holds it up: Get back. /
+Hour. Stand. (or Serpent. Hold them off.) / Buy me some time. (with the Hour only) /
 Break it. / Shh, little one. I've got you. / Not yet. Not yet. / Write it in my
 name, then. / You'll not have him. And the hooded figure's one, after Morrowen's
 price and before his "Not yet." **(7 December: "Get back from him." and "Not yet.
 Not yet." opened it. 8 December: "Not yet. Not yet." first, then "Get back from
 him.", both after the blow. 8 December, night: "Not yet. Not yet." on his knee,
-just before "Write it in my name, then.")**)_
+just before "Write it in my name, then." 22 December: "Get back." for "Get back
+from him.", said on the player's tap.)**)_
 
 _(changed, 15 November; Gary: "can we make the whole summon process look more
 magical and better".)_

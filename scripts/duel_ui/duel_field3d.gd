@@ -2760,7 +2760,16 @@ func cam_home(dur: float = 0.6) -> void:
 ## Leans towards a point on the field: a touch closer and lower, so both
 ## rows stay on screen under the HUD. (With the far blur on, what lies well
 ## beyond the point softens.)
+## (22 December) A film holding its own shot through something the screen
+## leans the camera towards (WhiteSky: the shot over Bram's shoulder held
+## while the Totem he calls throws the Warg back): no lean is taken while
+## true. Set before the thing is staged: the film hears of a call after the
+## screen has already begun to lean (WhiteSky sets it at the player's tap).
+var focus_held := false
+
 func cam_focus(target: Vector3, amount: float = 0.35, dur: float = 0.35) -> void:
+	if focus_held:
+		return
 	if roam_on:
 		# (the moving camera leans in from its own path, not from home)
 		roam_lean(target, amount, dur)

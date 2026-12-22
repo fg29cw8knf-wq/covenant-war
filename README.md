@@ -159,12 +159,15 @@ false is as it was, the tests' `tap_late`):
   never comes nearer, so nothing can be lost by taking your time. The tap:
   the cut over his shoulder that the line always had, the Warg springing
   (slowed, `_warg_springs`), "Get back." 0.1 s in (`_tap_rescue`). As his
-  word ends the Totem is called: a burst of its light across the Warg's
-  path, 3.1 m off its ring by then, and the Warg thrown back onto its ring
-  in half a second (`_warg_backs(RESCUE_BACK, driven)`), not backed off
-  slowly; the shot over his shoulder is held half a second on that
-  (`RESCUE_SEEN`) before the cut to the Totem rising. Then "Hour. Stand."
-  and "Buy me some time." as before, to something standing in the picture.
+  word ends the Totem is called, and as its light comes up, 0.3 s on
+  (`RESCUE_PILLAR`), a burst of it across the Warg's path, 3.2 m off its
+  ring by then, and the Warg thrown back onto its ring in half a second
+  (`_warg_backs(RESCUE_BACK, driven)`), not backed off slowly. The shot
+  over his shoulder is held through that and 0.2 s more (`RESCUE_SEEN`)
+  before the cut to the Totem rising: a second from the call to the cut.
+  "Hour. Stand." is said 0.6 s later than at the other moves
+  (`RESCUE_LINE_LATER`), over the throw, so the shot up the Totem keeps its
+  1.3 s before "Buy me some time." cuts to the face in the glass.
 - **Tried and taken out the same evening: the Totem called into the middle
   place**, straight across from the Warg, so that it landed in the Warg's
   way (`WhiteSkyDuel.PLAY_CALL_SLOT`; `DuelHuman.Scripted`'s "call" step
@@ -188,20 +191,49 @@ false is as it was, the tests' `tap_late`):
   close-up shown), and again with the Serpent called (`serpent`); `tap_late`
   for the before (6.4 s from the blow to the cards, his word at 4.6);
   `white_sky_play_probe` with each of the two Totems (every step made, none
-  skipped); the playtest bot's White Sky, whole (`/tmp/playtest/tap2`:
-  passed, no errors, no problems; "Get back." voiced at 2:23, "Hour. Stand."
-  at 2:25); `tests/load_all`: 0 failed. Drawn and looked at: the beat
+  skipped); the playtest bot's White Sky, whole, and its skip
+  (`/tmp/playtest/tap4`: passed, no errors, no problems; "Get back." voiced
+  at 2:37, "Hour. Stand." at 2:39); `tests/load_all`: 0 failed. Drawn and
+  looked at: the beat, three times as it changed
   (`white_sky_test -- <dir> 99 duel keys small only=tapsays max=21`), and
   the Last Page with the Totem in the middle (`... 1.5 duel keys small page
   summon fast=4`), which is what took it out of the middle. The critic's
   review of the run: `docs/critic/reviews/2026-12-22b.md`.
+- **The critic's review of the beat** (`docs/critic/reviews/2026-12-22b.md`:
+  "It flows now"; five suggestions, 12 to 16, Gary's to answer) found
+  glitches in it, mended the same evening: the duel screen's own lean
+  towards a called Totem (`DuelScreen.fx_call`'s `cam_focus`) pulled the
+  held shot 36 cm down and off Bram, his head and shoulder out of the
+  picture for half of it (G9: the lean is begun before the film is told of
+  the call, and every other call's shot ends it by cutting; here no lean
+  is taken from the tap until the held shot is cut from,
+  `DuelField3D.focus_held`. The test follows his head through the shot
+  now: well out of the picture in 4 of its 11 frames before, `nopin`, none
+  after); the Warg was thrown
+  0.3 s before the Totem's light
+  came up (G10: on the light now); the hold ran alongside the throw, so the
+  cut came as the Warg arrived (G11: after it); the master script was a
+  version behind for the beat (G12); the played card's white flare stood
+  under "Get back." for the first third of its caption (G13: the card is
+  gone in a third of the time at this move, `_play_hand(card, quick)`).
+  And one the test's new measure of his head found in the bot's whole
+  play-through: the shot over his shoulder is taken on "the child's side",
+  which was whichever side of his head's line the bundle lay, and the
+  bundle lies 0 to 6 cm left of it and sways across as he breathes. Cut at
+  a fixed moment as he came round, it was always his left; cut at the
+  player's tap, it was sometimes his right, his head half out of the
+  picture's side and the bundle behind him. His left now, whenever he's
+  holding the child (`_warn_shot`). Four whole play-throughs after it: his
+  left each time, his head 8 to 11% in from the picture's side and still
+  through the shot.
 - **A glitch found on the way, there since 6 December**: the cut to the
   child's face in the Hour's glass was drawn a frame late (it's made off a
   timer, after the field has placed its camera for the frame), and for that
   one frame the glass's clean face was already on in the shot before, so
   the Warg's mane showed its own orange through the Hour's upper bulb. The
-  camera is put in place as the cut is made now (`_hour_face`). Not drawn
-  again after the fix.
+  camera is put in place as the cut is made now (`_hour_face`). Drawn after
+  the fix, every frame from 0.7 s before the cut to three after it
+  (`white_sky_test ... only=facecut`): the frame of the cut is the close-up.
 
 ### "Light in brams hand at end should be back of his hand at the moment it's on the front"
 

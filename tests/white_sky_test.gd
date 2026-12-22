@@ -237,6 +237,9 @@ func _ready() -> void:
 	# ("tap_late": "Get back from him." said before the cards come up, to a
 	# Warg that stops on the word, as from 8 to 22 December: for the before)
 	WhiteSky.tap_says_it = not args.has("tap_late")
+	# ("nopin": the screen's lean at the called Totem left to fall on the shot
+	# held over his shoulder, as first built: the test must then fail)
+	WhiteSky.rescue_pin = not args.has("nopin")
 	m = WhiteSky.new()
 	_late = args.has("late")
 	m.prep_early = not _late
@@ -727,6 +730,31 @@ func _process(delta: float) -> void:
 	if m.hour_face_seen:
 		for i in 5:
 			_once("tapsays_face_%02d" % i, 0.05 + float(i) * 0.55)
+	# (the critic's G9: through the shot held over his shoulder, from the call
+	# to the cut to the Totem, his head stays in the picture)
+	if m.rescue_call_at >= 0.0 and m.rescue_cut_at < 0.0 and is_instance_valid(m._dir_f) and m._dir_f.cam != null:
+		_hold_frames += 1
+		var cam3: Camera3D = m._dir_f.cam
+		var head: Vector3 = m._bram_head()
+		var vp := cam3.get_viewport().get_visible_rect().size if cam3.get_viewport() != null else Vector2(1280, 720)
+		if cam3.is_position_behind(head):
+			_bram_out_in_hold += 1
+		else:
+			var at := cam3.unproject_position(head)
+			_hold_w = vp.x
+			_hold_at.append("%.0f,%.0f" % [at.x, at.y])
+			# (well out: past the picture's edge by 3% of its width. At the
+			# call itself his head is at the very edge for a frame or two,
+			# the wind-up of his throw; the lean had it a tenth of the
+			# picture's width outside)
+			var edge := vp.x * 0.03
+			if at.x < -edge or at.x > vp.x + edge or at.y < -edge or at.y > vp.y + edge:
+				_bram_out_in_hold += 1
+	# ("only=...facecut": every frame drawn from under a second before the cut
+	# to the child's face in the glass to three frames after it: the frame the
+	# cut is made in was drawn a frame late until 22 December, _face_cut_frames)
+	if _facecut == 0 and _only.contains("facecut") and m.rescue_cut_at >= 0.0 and m._t >= m.rescue_cut_at + 0.7 and DisplayServer.get_name() != "headless":
+		_face_cut_frames()
 	# (8 December: "Get back from him." after the blow, at the Warg)
 	if m.beat_lines_said.has("charge") and WhiteSky.charge_after_blow and WhiteSkyDuel.shield_first:
 		for pair in [["shield_warn_a", 0.05], ["shield_warn_b", 0.5], ["shield_warn_c", 1.1], ["shield_warn_d", 1.8]]:
@@ -861,6 +889,31 @@ func _carry(ws: WhiteSky) -> void:
 	var glow := ws._baby.get_node_or_null("MarkGlow") as OmniLight3D
 	if glow != null:
 		glow.light_energy = 0.15
+
+
+var _facecut := 0
+var _bram_out_in_hold := 0    # frames of the held shot with his head outside the picture
+var _hold_frames := 0
+var _hold_at: Array = []      # where his head was in the picture, each frame of it
+var _hold_w := 1920.0         # the picture's width as it was measured
+
+## Every frame up to the cut to the child's face in the Hour's glass and three
+## after it, each drawn and kept: "facecut_NN.png", "_face" on those from the
+## cut on. The first "_face" one is the frame the cut is made in: it must be
+## the close-up, not the shot before with the glass's clean face already on.
+func _face_cut_frames() -> void:
+	_facecut = 1
+	DrawHold.hold()
+	var n := 0
+	var after := 0
+	while n < 30 and after < 3 and is_instance_valid(m):
+		await RenderingServer.frame_post_draw
+		n += 1
+		get_viewport().get_texture().get_image().save_png(out_dir.path_join("facecut_%02d%s.png" % [n, "_face" if m.hour_face_seen else ""]))
+		if m.hour_face_seen:
+			after += 1
+	DrawHold.release()
+	_facecut = 2
 
 
 ## A still of one of the new moments, once.
@@ -1410,6 +1463,30 @@ func _third_pass(skipped: bool) -> bool:
 						fails.append("\"%s\" came %.1f s after the tap: it should be on it" % [his_word, said_at - tapped_at])
 					if _call_at < 0.0 or _call_at < said_at:
 						fails.append("the Totem was called (%.1f s) before his word (%.1f s)" % [_call_at, said_at])
+					# (the critic's G9 to G11: thrown as the Totem's light comes
+					# up, seen back on its ring, and then the cut; the screen's
+					# lean let go of again)
+					var shot_held := m.rescue_cut_at - m.rescue_call_at
+					print("white_sky_test: the shot over his shoulder held %.2f s from the call to the cut to the Totem (the throw %.1f s in, %.1f s long); the field's lean let go again %s; his head well out of the picture in %d of its %d frames" % [
+						shot_held, WhiteSky.RESCUE_PILLAR, WhiteSky.RESCUE_BACK, str(not (is_instance_valid(m._dir_f) and m._dir_f.focus_held)), _bram_out_in_hold, _hold_frames])
+					print("white_sky_test: his head in the picture through it (%d across; on his left, the child's side %s): %s" % [int(_hold_w), str(m.warn_side_left), " ".join(_hold_at)])
+					if m.rescue_cut_at < 0.0 or shot_held < WhiteSky.RESCUE_PILLAR + WhiteSky.RESCUE_BACK or shot_held > WhiteSky.RESCUE_PILLAR + WhiteSky.RESCUE_BACK + WhiteSky.RESCUE_SEEN + 0.35:
+						fails.append("the cut to the Totem came %.2f s after it was called: the Warg should be seen thrown back first (%.1f s), and no longer than that" % [shot_held, WhiteSky.RESCUE_PILLAR + WhiteSky.RESCUE_BACK + WhiteSky.RESCUE_SEEN])
+					if is_instance_valid(m._dir_f) and m._dir_f.focus_held:
+						fails.append("the field's lean was left held after the shot over his shoulder")
+					if not m.warn_side_left:
+						fails.append("the shot over his shoulder wasn't taken on the child's side (his left)")
+					# (well inside: his head not within 4% of the picture's
+					# width of its side at the shot's end, when the push-in is
+					# done)
+					if _hold_at.size() > 0:
+						var last := String(_hold_at[-1]).split(",")
+						if float(last[0]) < _hold_w * 0.04 or float(last[0]) > _hold_w * 0.96:
+							fails.append("at the end of the shot held over his shoulder his head is at the picture's side (%s of %d across)" % [last[0], int(_hold_w)])
+					if not m.rescue_pinned:
+						fails.append("the shot over his shoulder wasn't kept on him through the call (the screen's lean at the Totem's foot takes it off him)")
+					if _bram_out_in_hold > 0:
+						fails.append("Bram's head was well out of the picture for %d frames of the shot held over his shoulder" % _bram_out_in_hold)
 					if m.coiled_at < WhiteSky.WARG_COMES * 0.9:
 						fails.append("the Warg wasn't gathered off its ring while the player chose (%.2f m)" % m.coiled_at)
 					if m.sprang_to <= m.coiled_at + 0.3 or m.sprang_to > WhiteSky.SPRING_TO + 0.05:

@@ -4537,10 +4537,12 @@ func _shield_back() -> void:
 ##   on the tap: the cut over his shoulder on the child's side, the shot his
 ##     line had. It springs, slowed. His word, RESCUE_WORD after the cut:
 ##     "Get back." (_tap_rescue);
-##   as his word ends the Totem is called: in the same shot, a burst of its
-##     light across the Warg's path, and the Warg thrown back onto its ring
-##     in RESCUE_BACK, not backing off slowly. The shot is held RESCUE_SEEN
-##     on that before the cut (_beat_call);
+##   as his word ends the Totem is called: in the same shot, as its light
+##     comes up (RESCUE_PILLAR after the call), a burst of it across the
+##     Warg's path and the Warg thrown back onto its ring in RESCUE_BACK, not
+##     backing off slowly. The shot is held until it's back and RESCUE_SEEN
+##     more before the cut (_beat_call); his call of the Totem is said
+##     RESCUE_LINE_LATER later than at the other moves, over the throw;
 ##   then the low shot up the Totem and "Hour. Stand." (or the Serpent's), to
 ##     something standing in the picture, and "Buy me some time." as before.
 ## (The Totem is called into its old place, on his left. In the middle place,
@@ -4558,7 +4560,9 @@ const SPRING_TO := 3.3                    # m off its place its spring would car
 const RESCUE_SPRING := 2.0                # s it would take to get there (slowed: it's cut off long before)
 const SPRING_HIGH := Vector2(0.94, 1.1)   # in the air: longer and higher (Slot.lunge_pose)
 const RESCUE_BACK := 0.5                  # s to be driven back onto its ring as the Totem lands
-const RESCUE_SEEN := 0.5                  # s the shot over his shoulder is held on that before the cut to the Totem
+const RESCUE_PILLAR := 0.3                # s after the call that its light comes up (DuelScreen.fx_call's pause): the Warg is thrown then
+const RESCUE_SEEN := 0.2                  # s the shot over his shoulder is held on the Warg back on its ring before the cut to the Totem
+const RESCUE_LINE_LATER := 0.6            # s later his call of the Totem is said, so the shot up it has its time before the close-up of the Hour's face
 var _coiled := false
 var _coil_next := 0.0
 var coil_began := -1.0      # (tests) the scene's clock as the player's move was handed over (s)
@@ -4566,7 +4570,10 @@ var coiled_at := -1.0       # (tests) how far off its ring it stood, gathered (m
 var coil_growls := 0        # (tests) its growls while the player chose
 var tap_rescued := false    # (tests) the tap was answered with the cut, its spring and his word
 var charge_on_tap := false  # (tests) his word was said on the tap, not before the cards
-var sprang_to := -1.0       # (tests) how far off its ring its spring had carried it as the Totem was called (m)
+var sprang_to := -1.0       # (tests) how far off its ring its spring had carried it as it was thrown back (m)
+var rescue_held := false    # the shot over his shoulder held through the throw, once
+var rescue_call_at := -1.0  # (tests) the scene's clock as the Totem was called
+var rescue_cut_at := -1.0   # (tests) and at the cut to the Totem, after the throw
 
 func _shield_coil() -> void:
 	var f := _dir_f
@@ -4635,6 +4642,9 @@ func _tap_rescue() -> void:
 	tap_rescued = true
 	warg_at_cut = _warg_off()
 	_warn_shot(warg, RESCUE_WORD + 1.6)
+	# (this shot is held through the Totem's call: the screen's lean at the
+	# Totem isn't to fall on it, _beat_call)
+	f.focus_held = rescue_pin
 	_warg_springs()
 	# (its snarl as it leaves the snow)
 	_snd("cry_hound", _rng.randf_range(0.8, 0.86), -3.0)
@@ -4916,7 +4926,15 @@ func _warn_shot(warg: DuelTotem, secs: float) -> void:
 	var child := head + fwd * 0.3 + Vector3(0, -0.45, 0)
 	if is_instance_valid(_baby) and _baby.global_position.distance_to(head) < 1.0:
 		child = _baby.global_position
-	var side := lft if (child - head).dot(lft) >= 0.0 else -lft
+	# (22 December: his left, where he carries the child, while he's holding
+	# it. It was whichever side of his head's line the bundle lay, and the
+	# bundle lies 0 to 6 cm left of that line and sways across it as he
+	# breathes: taken at the player's tap, at no fixed moment, the shot
+	# sometimes came from over his other shoulder, his head half out of the
+	# picture's side and the bundle behind him.)
+	var holding := is_instance_valid(_baby) and _baby.global_position.distance_to(head) < 1.0
+	var side := lft if holding or (child - head).dot(lft) >= 0.0 else -lft
+	warn_side_left = side == lft
 	var at_it := _body(warg) + (_warg_to if _warg_out else Vector3.ZERO)
 	var cands: Array = []
 	for wc: Array in WARN_CAMS:
@@ -4935,6 +4953,11 @@ func _warn_shot(warg: DuelTotem, secs: float) -> void:
 		f.cam_shot(p, c[1], secs, float(c[2]) - WARN_LENS_IN)
 	if _bram is Figure3D:
 		(_bram as Figure3D).eyes_on(at_it + Vector3(0, 0.4, 0))
+
+var rescue_pinned := false   # (tests) the screen's lean was being turned away as the Totem was called
+var warn_side_left := false  # (tests) the shot over his shoulder was taken on his left, the child's side
+## (false: the screen's lean left to fall on the held shot, the tests' before)
+static var rescue_pin := true
 
 
 func _shield_warn() -> void:
@@ -7621,12 +7644,13 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 	if _hushed_for_page and gate != WhiteSkyDuel.PLAY_GATES[-1]:
 		_storm_back()
 	_move_sound(gate, action)
-	_play_hand(card)
+	var answers := gate == "call" and tap_says_it and (_coiled or (charge_after_blow and WhiteSkyDuel.shield_first and shield_taken and not beat_lines_said.has("charge")))
+	_play_hand(card, answers)
 	_drop_ring()
 	# (22 December: the tap is what answers the Warg: the cut over his
 	# shoulder, its spring, "Get back."; and the Totem's called as his word
 	# ends: _tap_rescue)
-	if gate == "call" and tap_says_it and (_coiled or (charge_after_blow and WhiteSkyDuel.shield_first and shield_taken and not beat_lines_said.has("charge"))):
+	if answers:
 		# (the instruction off at once: his word comes up where it was)
 		if _hint_tw != null and _hint_tw.is_valid():
 			_hint_tw.kill()
@@ -7894,6 +7918,12 @@ func _move_line(gate: String) -> void:
 	if shout != "":
 		lines.push_front({"who": "bram", "say": shout, "shout": true})
 		first = SHOUT_AT
+		# (22 December: at the first call the shot over his shoulder is held
+		# on the Warg thrown back; his call is said over that, and the shot
+		# up the Totem has its time before "Buy me some time." cuts to the
+		# face in the glass)
+		if gate == "call" and tap_rescued:
+			first += RESCUE_LINE_LATER
 	if gate == WhiteSkyDuel.PLAY_GATES[-1]:
 		# (15 November) at the Last Page he has a word for the hunter
 		# first, as he comes up off his knee; the move's own line is said
@@ -8089,19 +8119,24 @@ const CARD_FLARE := 2.4
 const CARD_FLARE_SECS := 0.14
 var cards_flared := 0
 
-func _play_hand(card: Control) -> void:
+## `quick` (22 December): gone in a third of the time, for the move whose
+## line comes up at once where the card goes (the first call: "Get back."
+## stood over the card's white flare for the first third of its caption, the
+## critic's G13).
+func _play_hand(card: Control, quick := false) -> void:
+	var k := 0.35 if quick else 1.0
 	if card != null and is_instance_valid(card):
 		var tw := create_tween().set_parallel(true)
-		tw.tween_property(card, "position:y", card.position.y - card.size.y * 0.7, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(card, "position:y", card.position.y - card.size.y * 0.7, 0.32 * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		if card_flare:
 			cards_flared += 1
 			var hot := Color(CARD_FLARE, CARD_FLARE * 0.97, CARD_FLARE * 0.9, 1.0)
 			var fl := create_tween()
-			fl.tween_property(card, "modulate", hot, CARD_FLARE_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-			fl.tween_property(card, "modulate", Color(CARD_FLARE, CARD_FLARE, CARD_FLARE, 0.0), 0.32 - CARD_FLARE_SECS * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			fl.tween_property(card, "modulate", hot, CARD_FLARE_SECS * k).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			fl.tween_property(card, "modulate", Color(CARD_FLARE, CARD_FLARE, CARD_FLARE, 0.0), (0.32 - CARD_FLARE_SECS * 0.5) * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		else:
-			tw.tween_property(card, "modulate:a", 0.0, 0.32).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_drop_hand(0.4)
+			tw.tween_property(card, "modulate:a", 0.0, 0.32 * k).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_drop_hand(0.4 * k)
 
 
 func _drop_hand(secs: float) -> void:
@@ -8445,18 +8480,37 @@ func _beat_call(t: DuelTotem) -> void:
 	if t.owner == 0 and _warg_out:
 		# (8 December, evening: the Warg gives ground as his Totem comes)
 		warg_at_call = _warg_off()
-		if tap_rescued:
+		if tap_rescued and not rescue_held:
 			# (22 December: mid-spring, and the Totem's light bursts across
 			# its path: seen in the shot over his shoulder before the cut to
-			# the Totem itself)
-			sprang_to = warg_at_call
-			_warg_backs(RESCUE_BACK, true)
-			f.cam_shake(5.0)
-			await _wait(RESCUE_SEEN)
+			# the Totem itself. The Warg is thrown as the Totem's light comes
+			# up, RESCUE_PILLAR after the call, not before it. And the shot
+			# is kept on Bram: the screen leans the camera at the Totem's
+			# foot as it's called (DuelScreen.fx_call's cam_focus, begun
+			# before this is told of the call, which every other call's shot
+			# ends by cutting), 36 cm down and off him with the far blur on:
+			# no lean is taken from the tap until this shot is cut from
+			# (DuelField3D.focus_held, set in _tap_rescue). The critic's G9
+			# to G11.)
+			rescue_held = true
+			rescue_call_at = _t
+			rescue_pinned = f.focus_held
+			await _wait(RESCUE_PILLAR)
+			if not _skipping and not _climax and _dir_f == f and is_instance_valid(f) and _warg_out:
+				sprang_to = _warg_off()
+				_warg_backs(RESCUE_BACK, true)
+				f.cam_shake(5.0)
+				await _wait(RESCUE_BACK + RESCUE_SEEN)
+			if is_instance_valid(f):
+				f.focus_held = false
 			if _skipping or _climax or _dir_f != f or f == null or not is_instance_valid(f) or not is_instance_valid(_screen):
 				return
+			rescue_cut_at = _t
 		else:
 			_warg_backs()
+	# (never left on past the call it was for)
+	if t.owner == 0 and f != null and is_instance_valid(f):
+		f.focus_held = false
 	var lo: Array = f.shot_hero(t.owner, t.slot, 0.0)
 	var hi: Array = f.shot_hero(t.owner, t.slot, 1.0)
 	var cands_lo: Array = [[lo[0], lo[1], DuelField3D.SHOT_FOV_HERO], _side_on(t, 0.0), _behind_low(t, 0.0)]

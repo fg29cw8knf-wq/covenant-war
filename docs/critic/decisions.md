@@ -219,7 +219,8 @@ game and the script, and the line here can go.
     growls again while the player chooses and never comes nearer. The tap is
     the cut over his shoulder, the Warg springing, "Get back.", and the Totem
     called as his word ends: a burst of its light across the Warg's path and
-    the Warg thrown back onto its ring, seen before the cut to the Totem.
+    the Warg thrown back onto its ring as that light comes up, seen back
+    on its ring before the cut to the Totem.
     The order of 8 December holds (the blow, his word, the Totem). Don't
     offer to put the line back before the cards, or "from him" back on it.
     **The Totem stays in its old place on his left**: called into the middle,
@@ -396,7 +397,14 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   letter; whether the light on Bram's hand at the end is now where he meant
   (two places were changed: the close-up at first light and the last
   picture); a take of "Get back." of its own (it plays from a cut of his
-  "Get back from him." until then: 22-10 on the Still to Make list).
+  "Get back from him." until then: 22-10 and 22-10b on the Still to Make
+  list, the second the critic's "bark"); and the evening review's five on
+  the new beat (`reviews/2026-12-22b.md`, 12 to 16): the shot behind him
+  held until the Warg has crouched before the cards come up; the Warg kept
+  moving and lit while he chooses, with a buzz on each growl; the save
+  given a second of its own, the Totem's light seen crossing to the Warg;
+  "Get back!" asked for as a bark; a tap made while the cards are still
+  coming up kept and played. None built.
 - Old Bram's walk (a new walking clip, if the hands don't settle it).
 - The attic waking's length (8.7 s before he starts to get up); the
   sign-off review's 7 says keep it.
