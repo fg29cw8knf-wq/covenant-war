@@ -1476,6 +1476,10 @@ func _third_pass(skipped: bool) -> bool:
 						fails.append("the field's lean was left held after the shot over his shoulder")
 					if not m.warn_side_left:
 						fails.append("the shot over his shoulder wasn't taken on the child's side (his left)")
+					# (the Weft Serpent's cry answers "Serpent," in his call:
+					# put back with his call at this move, or it's under the name)
+					if WhiteSky.move_calls and not m.serpent_cry_kept:
+						fails.append("the Weft Serpent's cry wasn't put back with his call at the first move (it's timed to the gap after \"Serpent,\")")
 					# (well inside: his head not within 4% of the picture's
 					# width of its side at the shot's end, when the push-in is
 					# done)

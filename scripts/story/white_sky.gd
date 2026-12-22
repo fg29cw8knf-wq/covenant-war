@@ -4645,6 +4645,12 @@ func _tap_rescue() -> void:
 	# (this shot is held through the Totem's call: the screen's lean at the
 	# Totem isn't to fall on it, _beat_call)
 	f.focus_held = rescue_pin
+	# (and the Weft Serpent still answers its name: its cry is timed to the
+	# gap after "Serpent," in his call, SERPENT_CRY_LATE, and his call is
+	# said RESCUE_LINE_LATER later at this move, _move_line: so is the cry)
+	if move_calls and is_instance_valid(_screen) and _screen.call_cry_late.has("weft_serpent"):
+		_screen.call_cry_late["weft_serpent"] = SERPENT_CRY_LATE + RESCUE_LINE_LATER
+		serpent_cry_kept = true
 	_warg_springs()
 	# (its snarl as it leaves the snow)
 	_snd("cry_hound", _rng.randf_range(0.8, 0.86), -3.0)
@@ -4956,6 +4962,7 @@ func _warn_shot(warg: DuelTotem, secs: float) -> void:
 
 var rescue_pinned := false   # (tests) the screen's lean was being turned away as the Totem was called
 var warn_side_left := false  # (tests) the shot over his shoulder was taken on his left, the child's side
+var serpent_cry_kept := false  # (tests) the Weft Serpent's cry was put back as far as his call was
 ## (false: the screen's lean left to fall on the held shot, the tests' before)
 static var rescue_pin := true
 

@@ -191,9 +191,11 @@ false is as it was, the tests' `tap_late`):
   close-up shown), and again with the Serpent called (`serpent`); `tap_late`
   for the before (6.4 s from the blow to the cards, his word at 4.6);
   `white_sky_play_probe` with each of the two Totems (every step made, none
-  skipped); the playtest bot's White Sky, whole, and its skip
-  (`/tmp/playtest/tap4`: passed, no errors, no problems; "Get back." voiced
-  at 2:37, "Hour. Stand." at 2:39); `tests/load_all`: 0 failed. Drawn and
+  skipped); the playtest bot's White Sky, whole, with each of the two
+  Totems, and its skip (`/tmp/playtest/tap5`: all three passed, no errors,
+  no problems; "Get back." voiced at 2:30, "Hour. Stand." at 2:32, or
+  "Serpent. Hold them off." at 2:31); `white_sky_sounds_test`; `tests/load_all`:
+  0 failed. Drawn and
   looked at: the beat, three times as it changed
   (`white_sky_test -- <dir> 99 duel keys small only=tapsays max=21`), and
   the Last Page with the Totem in the middle (`... 1.5 duel keys small page
@@ -226,6 +228,13 @@ false is as it was, the tests' `tap_late`):
   holding the child (`_warn_shot`). Four whole play-throughs after it: his
   left each time, his head 8 to 11% in from the picture's side and still
   through the shot.
+- **The Serpent's cry still answers its name.** The same evening another
+  session put Gary's new call in ("Serpent. Hold them off.", above) with
+  the Weft Serpent's cry timed to the gap after "Serpent,"
+  (`SERPENT_CRY_LATE`). His call is said 0.6 s later at this move now, so
+  the cry is put back by the same (`_tap_rescue`): in the test's record of
+  what's heard it comes 1.4 s after the Totem's call sound, between the end
+  of "Serpent," and the start of "hold", as it did.
 - **A glitch found on the way, there since 6 December**: the cut to the
   child's face in the Hour's glass was drawn a frame late (it's made off a
   timer, after the field has placed its camera for the frame), and for that

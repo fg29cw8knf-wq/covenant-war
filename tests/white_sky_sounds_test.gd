@@ -10,7 +10,7 @@ extends Node
 
 const LINES := [
 	"Come on then, Sprout.", "Serpent. Hold them off.",
-	"Get back from him.", "Not yet. Not yet.", "You'll not have him.",
+	"Get back.", "Not yet. Not yet.", "You'll not have him.",   # (22 December: "Get back." was "Get back from him."; it plays from a cut of that take until his own of it)
 	"Write it in my name, then.",
 ]
 ## (19 November) lines whose words changed, waiting for Gary's new recording:
