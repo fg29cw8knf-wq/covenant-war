@@ -9,7 +9,7 @@ extends Node
 ## Ends "WHITE SKY SOUNDS: ok" or the problems.
 
 const LINES := [
-	"Come on then, Sprout.", "Serpent. Hold them off.",
+	"Come on then, Sprout.", "Serpent. Hold them off.", "Hour. Buy me some time.",
 	"Get back.", "Not yet. Not yet.", "You'll not have him.",   # (22 December: "Get back." was "Get back from him."; it plays from a cut of that take until his own of it)
 	"Write it in my name, then.",
 ]
@@ -17,7 +17,6 @@ const LINES := [
 ## shown by "list", not counted as problems till they're made.
 const TO_RECORD := [
 	["bram", "Hush now, little one. I've got you."], ["bram", "Shh, little one. I've got you."],
-	["bram", "Buy me some time. That's all I need."],
 	["hunter", "The child is owed."],   # (30 November: the hooded figure's one line; Gary's recording came in that afternoon)
 	["morrowen", "The child's death was already written in my book. The Last Page could save him... but only by writing another name in its place."],
 	["morrowen", "He walked out of the Shardlands with the child in his coat, and the child's death in his own name."],

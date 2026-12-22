@@ -352,8 +352,8 @@ LATE.append(("ashford", "morrowen", "It was the last thing asked of him. Bring t
 	"The Night of the White Sky: over the first sight of the child in the bowl and the walk down to it (2 December)"))
 # (2 December, night, Gary's "1 yes": Bram's short calls as he makes his moves
 # in the duel: low and hard, a command, not shouted)
-LATE.append(("ashford", "bram", "Hour. Stand.",
-	"The Night of the White Sky, Bram's duel: as he calls the Unspent Hour (low and hard, a command; then \"Buy me some time.\") (2 December)"))
+LATE.append(("ashford", "bram", "Hour. Buy me some time.",
+	"The Night of the White Sky, Bram's duel: as he calls the Unspent Hour, if it's the one chosen (low and hard; the name thrown, a beat, then the order) (22 December: was \"Hour. Stand.\", then \"Buy me some time.\")"))
 LATE.append(("ashford", "bram", "Serpent. Hold them off.",
 	"The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; the name thrown, the order under his breath) (22 December: was \"Serpent. Stand.\", then \"Hold them off.\")"))
 LATE.append(("ashford", "bram", "Break it.",

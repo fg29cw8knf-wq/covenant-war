@@ -128,7 +128,19 @@ the Weft Serpent's call is now one line, "Serpent. Hold them off."
 2.09 s; heard as "Serpent, hold them off.", 0.7 s between the name and the
 order); his original is `assets/audio/source/vo/9cac41fc.mp3`. The two old
 takes ("Serpent. Stand.", `cc72a1bf`; "Hold them off.", `69db4a98`) are out.
-The Unspent Hour keeps "Hour. Stand." and "Buy me some time.".
+The same evening, asked what "Hour. Stand." could be (by machine it was
+heard as "our stand"), three ways were put to him and he chose 1, with his
+take: the Unspent Hour's call is one line too, "Hour. Buy me some time."
+(`WhiteSky.SHOUT_HOUR`), and the first move has no line of its own now
+(`MOVE_LINES["call"]` and `CALL_LINES` are gone). Both cards are called the
+same way: the name, a beat, the order. The close-up of the child's face in
+the glass comes 0.9 s into his call (`HOUR_FACE_AT`), where "Buy" begins in
+his take, so the shot up the Totem has 0.9 s of its own now, where it had
+1.3 s before "Buy me some time." as a line. His take is
+`assets/audio/vo/ashford/bram/ec1e37a5.ogg` (2.03 s; heard as "Our. Buy me
+some time.", "Hour" ending at 0.32 s); his original is
+`assets/audio/source/vo/ec1e37a5.mp3`. The old takes ("Hour. Stand.",
+`9c753499`; "Buy me some time.", `67bb762c`) are out.
 
 ### "Get back form him doesn't seem to flow how can we make that part better"
 
@@ -167,7 +179,9 @@ false is as it was, the tests' `tap_late`):
   before the cut to the Totem rising: a second from the call to the cut.
   "Hour. Stand." is said 0.6 s later than at the other moves
   (`RESCUE_LINE_LATER`), over the throw, so the shot up the Totem keeps its
-  1.3 s before "Buy me some time." cuts to the face in the glass.
+  1.3 s before "Buy me some time." cuts to the face in the glass. (Since
+  that night his call is "Hour. Buy me some time.", the face 0.9 s into it:
+  above.)
 - **Tried and taken out the same evening: the Totem called into the middle
   place**, straight across from the Warg, so that it landed in the Warg's
   way (`WhiteSkyDuel.PLAY_CALL_SLOT`; `DuelHuman.Scripted`'s "call" step

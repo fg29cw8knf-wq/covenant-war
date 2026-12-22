@@ -281,10 +281,9 @@ hourglass of clear silver glass, starlit sand running up through its neck the wr
 way **(3 December: Gary's model, silvered; it was violet)**; or the Weft Serpent, a
 great serpent woven of grey and silver thread.)_
 
-**[BRAM] (the moment the card goes down, low and hard, a command; new, 2 December, Gary's "1 yes" to Bram calling his moves):** "Hour. Stand." _(the Unspent Hour)_ / "Serpent. Hold them off." _(the Weft Serpent; 22 December, Gary's "going for number 3": it was "Serpent. Stand.", with "Hold them off." after it as its own line)_
+**[BRAM] (the moment the card goes down, low and hard, a command; new, 2 December, Gary's "1 yes" to Bram calling his moves):** "Hour. Buy me some time." _(the Unspent Hour; 22 December, night, Gary's "i went for 1": it was "Hour. Stand.", with "Buy me some time." after it as its own line)_ / "Serpent. Hold them off." _(the Weft Serpent; 22 December, Gary's "going for number 3": it was "Serpent. Stand.", with "Hold them off." after it as its own line)_
 
-**[BRAM] (as he calls it; new, 12 November; changed 19 November, Gary's "1 yes": it was "One more hour. That's all I need.", which only made sense knowing the card's name; trimmed 3 December, Gary's yes to the story critic: "That's all I need." was a stock tag on top of his call, cut from his recording):** "Buy me some time."
-_(the Unspent Hour)_ / _(the Weft Serpent: nothing more since 22 December, "Hold them off." being in its call)_
+**[BRAM] (as he calls it; new, 12 November; changed 19 November, Gary's "1 yes": it was "One more hour. That's all I need.", which only made sense knowing the card's name; trimmed 3 December, Gary's yes to the story critic: "That's all I need." was a stock tag on top of his call, cut from his recording):** _(nothing more since 22 December, with either card: "Buy me some time." is in the Hour's call and "Hold them off." in the Serpent's)_
 
 [GAME] A ring of light closes on the Blazehound across from it.
 **(Tap the hound to strike it.)** / **(Click the hound, or press E, to strike
@@ -378,9 +377,8 @@ _(His name written, the storm comes back. Bram comes up off his knee.)_
 **[BRAM] (new, 15 November; Gary: "18 yes"; to the hunter, as he rises with the
 page, and the page is called):** "You'll not have him."
 
-_(The duel has eight lines of his now with the Unspent Hour picked, seven with
-the Weft Serpent, none of which holds it up: Get back. /
-Hour. Stand. (or Serpent. Hold them off.) / Buy me some time. (with the Hour only) /
+_(The duel has seven lines of his now, whichever card is called, none of which holds it up: Get back. /
+Hour. Buy me some time. (or Serpent. Hold them off.) /
 Break it. / Shh, little one. I've got you. / Not yet. Not yet. / Write it in my
 name, then. / You'll not have him. And the hooded figure's one, after Morrowen's
 price and before his "Not yet." **(7 December: "Get back from him." and "Not yet.

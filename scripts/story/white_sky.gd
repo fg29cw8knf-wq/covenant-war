@@ -148,20 +148,18 @@ const COME_ON := {"who": "bram", "say": "Come on then, Sprout."}
 ## from his recording, a stock tag on top of his call; "Get back from him."
 ## moved off the strike, where it doubled "Break it.", to the Warg's charge
 ## at the child (BEAT_LINES "charge"). The strike keeps its call alone.)
+## (22 December, night, Gary's "i went for 1": "Buy me some time." is in his
+## call of the Unspent Hour now, SHOUT_HOUR, as "Hold them off." went into the
+## Serpent's that day: both cards are called the same way, the name, a beat,
+## the order, one line, and neither has a second. The first move has no line
+## of its own; with his calls off (the tests' before) it has none.)
 const MOVE_LINES := {
-	"call": {"who": "bram", "say": "Buy me some time."},
 	"last_page": {"who": "bram", "say": "Write it in my name, then."},
 }
-## (15 November) his line at the first move when the Weft Serpent is the one
-## called (the "call" line above is the Unspent Hour's: an hour he hasn't got).
-## (3 December, the critic's 12: "Just a little longer." cut from his take.)
-## (22 December, Gary's "going for number 3": "Hold them off." is in his call
-## now, SHOUT_SERPENT, so the Weft Serpent has no second line: one order, one
-## take, one register, where "Serpent. Stand." then "Hold them off." went soft,
-## hard, then high in three seconds. The Unspent Hour keeps its two.)
-const CALL_LINES := {
-	"weft_serpent": [],
-}
+## (CALL_LINES, the Weft Serpent's own line at the first move, went on 22
+## December: "Hold them off." is in its call, SHOUT_SERPENT, Gary's "going for
+## number 3", where "Serpent. Stand." then "Hold them off." went soft, hard,
+## then high in three seconds.)
 ## (2 December, night, Gary's "1 yes" to "Bram's short calls in the duel":
 ## he'd asked whether Bram should call out the moves, like a battle on
 ## television.) His call as each move is made, the moment the card goes
@@ -172,7 +170,7 @@ const CALL_LINES := {
 ## LATE). Without his recording each shows for SHOUT_SECS and goes, as the
 ## move's own lines do. `move_calls` false: none (the tests' before).
 static var move_calls := true
-const SHOUT_HOUR := "Hour. Stand."
+const SHOUT_HOUR := "Hour. Buy me some time."   # (22 December, night: was "Hour. Stand.", then "Buy me some time." as its own line; heard as "our stand")
 const SHOUT_SERPENT := "Serpent. Hold them off."   # (22 December: was "Serpent. Stand.", then "Hold them off." as its own line)
 const SHOUT_ATTACK := "Break it."
 const SHOUT_SECS := 1.0
@@ -189,6 +187,11 @@ const SHOUT_AT := 0.3
 ## speed, and his call starts 0.17 s after it). Real seconds. Only with his
 ## calls on.
 const SERPENT_CRY_LATE := 0.6
+## (22 December, night) the close-up of the child's face in the Hour's glass
+## comes as he says "Buy me some time.", as it did when that was its own line:
+## this many seconds into his call, where "Buy" begins in his take ("Hour"
+## ends 0.32 s in, "Buy" starts at 0.90 s, the line 2.03 s).
+const HOUR_FACE_AT := 0.9
 var calls_said: Array = []
 ## (15 November, Gary's yes to 16, 17 and 18; he'd asked "is it worth adding
 ## dialogue during the duel to make it more action and story led?") His
@@ -4543,8 +4546,9 @@ func _shield_back() -> void:
 ##     backing off slowly. The shot is held until it's back and RESCUE_SEEN
 ##     more before the cut (_beat_call); his call of the Totem is said
 ##     RESCUE_LINE_LATER later than at the other moves, over the throw;
-##   then the low shot up the Totem and "Hour. Stand." (or the Serpent's), to
-##     something standing in the picture, and "Buy me some time." as before.
+##   then the low shot up the Totem and "Hour. Buy me some time." (or the
+##     Serpent's), to something standing in the picture, the face in the
+##     glass coming at "Buy" (HOUR_FACE_AT).
 ## (The Totem is called into its old place, on his left. In the middle place,
 ## straight in the Warg's way, it spoiled the Last Page: WhiteSkyDuel.
 ## PLAY_CALL_SLOT.)
@@ -7907,13 +7911,11 @@ func _choose_card(i: int) -> void:
 var _move_line_on := false
 
 func _move_line(gate: String) -> void:
-	if (not MOVE_LINES.has(gate) and not (move_calls and gate == "attack")) or _skipping:
+	if (not MOVE_LINES.has(gate) and not (move_calls and gate in ["call", "attack"])) or _skipping:
 		return
 	var lines: Array = [MOVE_LINES[gate]] if MOVE_LINES.has(gate) else []
 	if gate == WhiteSkyDuel.PLAY_GATES[-1] and decided:
 		lines = []   # (6 December: said before the hold now, _decide)
-	if gate == "call" and CALL_LINES.has(call_picked):
-		lines = (CALL_LINES[call_picked] as Array).duplicate()
 	var first := 0.35   # (the card down first)
 	# (2 December, night) his call first, as the card goes down
 	var shout := ""
@@ -7928,7 +7930,7 @@ func _move_line(gate: String) -> void:
 		# (22 December: at the first call the shot over his shoulder is held
 		# on the Warg thrown back; his call is said over that, and the shot
 		# up the Totem has its time before "Buy me some time." cuts to the
-		# face in the glass)
+		# face in the glass, HOUR_FACE_AT into his call)
 		if gate == "call" and tap_rescued:
 			first += RESCUE_LINE_LATER
 	if gate == WhiteSkyDuel.PLAY_GATES[-1]:
@@ -7950,8 +7952,8 @@ func _move_line(gate: String) -> void:
 			beat_lines_said.append("rise")
 		if line == BEAT_LINES["first_loss"]:
 			beat_lines_said.append("first_loss")
-		if gate == "call" and line == MOVE_LINES["call"] and call_picked == "unspent_hour":
-			_hour_face()
+		if gate == "call" and line.get("shout", false) and call_picked == "unspent_hour":
+			_hour_face_in(HOUR_FACE_AT)
 		var who := String(line.who)
 		var host: Node = w if w != null else self
 		var secs := VoiceLines.play(host, who, String(line.say), String(line.get("vo", "")))
@@ -8560,6 +8562,13 @@ var hour_face_shot := -1    # (tests) which of HOUR_FACE_SHOTS it was
 ## hour_face_clean); false: as it was, the inside of the glass seen through
 ## it as a ladder of pale diamonds by the mouth (the tests' before).
 static var hour_face_clean := true
+
+## The close-up, `secs` from now, not waited on (his call goes on over it).
+func _hour_face_in(secs: float) -> void:
+	await _wait(secs)
+	if not _skipping:
+		_hour_face()
+
 
 func _hour_face() -> void:
 	var f := _dir_f
