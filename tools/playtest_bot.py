@@ -139,7 +139,7 @@ PARTS = [
     # (3 December, Gary's yes to the critic: once the Prologue's been finished
     # in any save, the White Sky and its cutscenes can be held to skip; these
     # play them skipped, and must end where a watched play-through does)
-    dict(name="skip_white_sky", title="Skipping the White Sky (a player who has finished the Prologue, Skip held in Bram's duel)",
+    dict(name="skip_white_sky", title="Skipping the White Sky (a player who has finished the Prologue, Skip held on the walk in, 100 s in)",
          scene="mark_wake_test", args=["button", "skipat=100"], fps=10, timeout=1200,
          ok=r"mark_wake_test: PASS", bad=[r"mark_wake_test: FAIL"], quick=False),
     dict(name="skip_lantern_night", title="Skipping Lantern Night's cutscenes (Skip held whenever it's offered)",

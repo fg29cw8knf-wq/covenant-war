@@ -375,8 +375,9 @@ _(His name written, the storm comes back. Bram comes up off his knee.)_
 **[BRAM] (new, 15 November; Gary: "18 yes"; to the hunter, as he rises with the
 page, and the page is called):** "You'll not have him."
 
-_(The duel has eight lines of his now, none of which holds it up: Get back from
-him. / Hour. Stand. (or Serpent. Stand.) / Buy me some time. (or Hold them off.) /
+_(The duel has eight lines of his now with the Unspent Hour picked, seven with
+the Weft Serpent, none of which holds it up: Get back from
+him. / Hour. Stand. (or Serpent. Hold them off.) / Buy me some time. (with the Hour only) /
 Break it. / Shh, little one. I've got you. / Not yet. Not yet. / Write it in my
 name, then. / You'll not have him. And the hooded figure's one, after Morrowen's
 price and before his "Not yet." **(7 December: "Get back from him." and "Not yet.

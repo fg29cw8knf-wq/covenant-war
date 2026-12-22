@@ -393,12 +393,13 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 - The same review's re-records, not answered yet. Named by their words and
   ids (22 December: the sheet's numbers have moved since 7 December, and the
   numbers this list had then now point at other lines): Bram's "Hour.
-  Stand." (`9c753499`); Morrowen's "He walked out of the Shardlands with the child in his coat, and the child's death in his own name." (`93fb5096`); Bram's "Hold them off." (`69db4a98`); the Pale
+  Stand." (`9c753499`); Morrowen's "He walked out of the Shardlands with the child in his coat, and the child's death in his own name." (`93fb5096`); the Pale
   Herald's "Solhaven, for Solmaris: Ser Aldric Vane." and "Glyphmere:
   Magister Tobias Crane." as a pair (`herald_03`, `herald_09`). Bram's old
   shutter line has been rewritten since and is off this list. "Serpent.
-  Stand." (`cc72a1bf`) is being re-taken (22 December), and the critic would
-  have "Hold them off." made in the same generation. (0012 "Not yet. Not
+  Stand." and "Hold them off." are off it too: on 22 December Gary chose
+  the critic's 3 b, one line, "Serpent. Hold them off.", and his take of it
+  is in (`9cac41fc`). (0012 "Not yet. Not
   yet." is off this list: on 8 December the critic withdrew its direction and
   Gary said no to a new one.)
 
@@ -493,7 +494,7 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   letter**: he asked for more dialogue over it and eight lines were written
   (22-01 to 22-08, the thumb over the foot of the page and its pay-off on the
   wall that evening): in the game as words, **his to say yes to, change or
-  cut**. **"Serpent. Stand."**: he doesn't like the take and is re-recording
-  it (three directions on the Still to Make list); the words stand unless he
-  says otherwise. **"Get back from him."**: he asked how to make it flow;
+  cut**. **"Serpent. Stand."**: he didn't like the take, and chose the critic's
+  3 b ("going for number 3"): the call is "Serpent. Hold them off." now,
+  one line in place of two, and his take of it is in (`9cac41fc`). **"Get back from him."**: he asked how to make it flow;
   options put to him, nothing built.
