@@ -1080,6 +1080,12 @@ const SUMMON_KO_SLOW := 0.2      # a Summon's blow that knocks a Totem out: time
 const SUMMON_KO_MS := 600        # ...for this long, real time...
 const SUMMON_KO_RAMP_MS := 350   # ...then back up to speed over this
 const CRY_AFTER_CALL := 0.22     # a called Totem's voice comes this long after its card lands (12 November)
+## (22 December, Gary's yes to the story critic's "let the Serpent answer its
+## name") more seconds on a called Totem's cry, by card id, for a film whose
+## spoken call has a beat in it to fill: the White Sky's Weft Serpent, whose
+## cry falls in the gap after Bram's "Serpent," (WhiteSky.SERPENT_CRY_LATE).
+## Real seconds: the spoken line doesn't run at the duel's speed.
+var call_cry_late := {}
 const CRY_AFTER_LANDING := 0.18  # ...a Summon's this long after its landing's boom
 const CRY_AFTER_CHARGE := 0.1    # ...an attacker's this long into its wind-up
 const CRY_HURT_DAMAGE := 40      # ...and a Totem cries out under a blow this big that it lives through
@@ -4177,7 +4183,7 @@ func fx_call(t: DuelTotem) -> void:
 		await _fly_card("" if hidden else t.id(), from, foot - Vector2(0, 30), 0.3 / speed)
 	sfx.play("call_totem")
 	if not hidden:
-		_cry(t, "call", CRY_AFTER_CALL)   # (as it stands up out of the light)
+		_cry(t, "call", CRY_AFTER_CALL + float(call_cry_late.get(t.id(), 0.0)) * speed)   # (as it stands up out of the light; the extra in real seconds, as the voice it answers runs)
 	if hero:
 		_hero_shot(t.owner, t.slot, CALL_WAIT_MAX)
 	elif field != null and field.roam_on and not hidden:

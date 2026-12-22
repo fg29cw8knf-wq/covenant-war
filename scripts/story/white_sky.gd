@@ -181,6 +181,14 @@ const SHOUT_SECS := 1.0
 ## instruction still fading. His hand is off the picture in 0.4 s, the card
 ## gone in 0.32 (_play_hand): the call as it goes.)
 const SHOUT_AT := 0.3
+## (22 December, Gary's "do suggestion 2", the critic's review of the new
+## call) the Weft Serpent answers its name: its cry comes this much later
+## than a called Totem's does, so it falls in the beat between "Serpent," and
+## "hold them off." in his take (his "Serpent" ends 0.58 s in, "hold" starts
+## at 1.32 s; the cry was under the name, 0.1 s after the card at the film's
+## speed, and his call starts 0.17 s after it). Real seconds. Only with his
+## calls on.
+const SERPENT_CRY_LATE := 0.6
 var calls_said: Array = []
 ## (15 November, Gary's yes to 16, 17 and 18; he'd asked "is it worth adding
 ## dialogue during the duel to make it more action and story led?") His
@@ -2663,6 +2671,8 @@ func _prepare_duel() -> void:
 	_players = spec.get("controllers", [])
 	var sc: DuelScreen = DuelScreen.new().configure(spec)
 	_prep = sc
+	if move_calls:
+		sc.call_cry_late = {"weft_serpent": SERPENT_CRY_LATE}
 	sc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(sc)
 	_root.move_child(sc, 0)   # under the memory's own picture
