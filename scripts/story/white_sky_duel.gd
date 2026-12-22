@@ -168,7 +168,7 @@ static func hunter_profile() -> Dictionary:
 ##      deck's top the other).
 ##   2. It strikes the Blazehound and breaks it.
 ##   The pack answers: the Warg's charge at what he called, which holds it
-##     ("Buy me some time." / "Hold them off."), and the Veilfox's Mirage at
+##     ("Buy me some time." / "Serpent. Hold them off.", his call), and the Veilfox's Mirage at
 ##     him past it, which puts him on his knee with the child crying.
 ##   3. He draws the Last Page and calls it down.
 ## Nothing of his breaks now, and his Life is struck twice (the Warg's

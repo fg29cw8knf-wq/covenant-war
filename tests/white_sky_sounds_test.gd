@@ -9,7 +9,7 @@ extends Node
 ## Ends "WHITE SKY SOUNDS: ok" or the problems.
 
 const LINES := [
-	"Come on then, Sprout.", "Hold them off. Just a little longer.",
+	"Come on then, Sprout.", "Serpent. Hold them off.",
 	"Get back from him.", "Not yet. Not yet.", "You'll not have him.",
 	"Write it in my name, then.",
 ]

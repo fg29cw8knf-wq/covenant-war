@@ -120,10 +120,15 @@ and a shader first put to a new kind of mesh; three minutes for the duel
 
 ### "Serpent stand I don't like let's rerecord that"
 
-The words are as they were ("Serpent. Stand."). Three ways of asking
-ElevenLabs for the take are in `docs/script/vo_new_2026-12-22.md` and the
-"Still to Make" doc (22-09, 22-09b, 22-09c): two words with a full stop
-between them read flat. Goes in at `assets/audio/vo/ashford/bram/cc72a1bf.ogg`.
+Gary chose the story critic's 3 b (22 December, "going for number 3"):
+the Weft Serpent's call is now one line, "Serpent. Hold them off."
+(`WhiteSky.SHOUT_SERPENT`), and `CALL_LINES["weft_serpent"]` is empty, so
+"Hold them off." is no longer said again after it. His take is in at
+`assets/audio/vo/ashford/bram/9cac41fc.ogg` (levelled by `tools/vo_master.py`,
+2.09 s; heard as "Serpent, hold them off.", 0.7 s between the name and the
+order); his original is `assets/audio/source/vo/9cac41fc.mp3`. The two old
+takes ("Serpent. Stand.", `cc72a1bf`; "Hold them off.", `69db4a98`) are out.
+The Unspent Hour keeps "Hour. Stand." and "Buy me some time.".
 
 ### "Get back form him doesn't seem to flow how can we make that part better"
 

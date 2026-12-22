@@ -155,8 +155,12 @@ const MOVE_LINES := {
 ## (15 November) his line at the first move when the Weft Serpent is the one
 ## called (the "call" line above is the Unspent Hour's: an hour he hasn't got).
 ## (3 December, the critic's 12: "Just a little longer." cut from his take.)
+## (22 December, Gary's "going for number 3": "Hold them off." is in his call
+## now, SHOUT_SERPENT, so the Weft Serpent has no second line: one order, one
+## take, one register, where "Serpent. Stand." then "Hold them off." went soft,
+## hard, then high in three seconds. The Unspent Hour keeps its two.)
 const CALL_LINES := {
-	"weft_serpent": {"who": "bram", "say": "Hold them off."},
+	"weft_serpent": [],
 }
 ## (2 December, night, Gary's "1 yes" to "Bram's short calls in the duel":
 ## he'd asked whether Bram should call out the moves, like a battle on
@@ -169,7 +173,7 @@ const CALL_LINES := {
 ## move's own lines do. `move_calls` false: none (the tests' before).
 static var move_calls := true
 const SHOUT_HOUR := "Hour. Stand."
-const SHOUT_SERPENT := "Serpent. Stand."
+const SHOUT_SERPENT := "Serpent. Hold them off."   # (22 December: was "Serpent. Stand.", then "Hold them off." as its own line)
 const SHOUT_ATTACK := "Break it."
 const SHOUT_SECS := 1.0
 ## (3 December, the playtest's stills: at 0.1 s his call's subtitle came up
@@ -7648,7 +7652,7 @@ func _move_line(gate: String) -> void:
 	if gate == WhiteSkyDuel.PLAY_GATES[-1] and decided:
 		lines = []   # (6 December: said before the hold now, _decide)
 	if gate == "call" and CALL_LINES.has(call_picked):
-		lines = [CALL_LINES[call_picked]]
+		lines = (CALL_LINES[call_picked] as Array).duplicate()
 	var first := 0.35   # (the card down first)
 	# (2 December, night) his call first, as the card goes down
 	var shout := ""
