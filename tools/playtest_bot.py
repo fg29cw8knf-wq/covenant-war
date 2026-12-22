@@ -68,6 +68,12 @@ PARTS = [
          # out's first things, the duel's models drawn as they stand)
          scene="white_sky_test", args=["4", "mischief", "ahead"], fps=10, timeout=1800,
          ok=r"white_sky_test: PASS", bad=[r"white_sky_test: FAIL"]),
+    dict(name="white_sky_serpent", title="The Night of the White Sky with the Weft Serpent picked (Bram's duel, the other card)",
+         # (22 December: the first move's other card, which the part above
+         # never takes; its call is "Serpent. Hold them off." since Gary's
+         # take that day)
+         scene="white_sky_test", args=["4", "mischief", "ahead", "serpent"], fps=10, timeout=1800,
+         ok=r"white_sky_test: PASS", bad=[r"white_sky_test: FAIL"]),
     dict(name="waking", title="Waking in the attic (the mark, the title, the bed)",
          scene="mark_wake_test", args=[], fps=10, timeout=1200,
          ok=r"mark_wake_test: PASS", bad=[r"mark_wake_test: FAIL"]),
