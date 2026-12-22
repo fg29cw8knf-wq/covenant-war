@@ -425,8 +425,8 @@
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/f6dabd70.ogg",
   "diff": [],
-  "pitch_vs_own": 12.5,
-  "loud_vs_own": -1.7
+  "pitch_vs_own": 12.7,
+  "loud_vs_own": -2.0
  },
  {
   "secs": 1.62,
@@ -475,8 +475,8 @@
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/cb5440f1.ogg",
   "diff": [],
-  "pitch_vs_own": -2.0,
-  "loud_vs_own": -0.7
+  "pitch_vs_own": -1.8,
+  "loud_vs_own": -1.0
  },
  {
   "secs": 6.34,
@@ -1284,67 +1284,8 @@
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/f11e5498.ogg",
   "diff": [],
-  "pitch_vs_own": -5.2,
-  "loud_vs_own": -0.2
- },
- {
-  "secs": 1.72,
-  "heard": "Buy me some time.",
-  "words": [
-   {
-    "w": "Buy",
-    "t0": 0.0,
-    "t1": 0.34,
-    "db": -12.477689170837401,
-    "f0": null,
-    "len": 0.34,
-    "stress": false
-   },
-   {
-    "w": "me",
-    "t0": 0.34,
-    "t1": 0.54,
-    "db": -20.816982269287113,
-    "f0": null,
-    "len": 0.2,
-    "stress": false
-   },
-   {
-    "w": "some",
-    "t0": 0.54,
-    "t1": 0.82,
-    "db": -14.829818201065063,
-    "f0": 115.78965022674004,
-    "len": 0.28,
-    "stress": false
-   },
-   {
-    "w": "time.",
-    "t0": 0.82,
-    "t1": 1.3,
-    "db": -14.317762279510497,
-    "f0": 169.3314162978821,
-    "len": 0.48,
-    "stress": true
-   }
-  ],
-  "pauses": [],
-  "rate": 3.08,
-  "f0_med": 115.78965022674004,
-  "f0_range": 21.56418332282896,
-  "db": -14.310951232910154,
-  "voiced": 0.06,
-  "end": "rises",
-  "id": "67bb762c",
-  "speaker": "bram",
-  "no": "0009",
-  "who": "Bram",
-  "text": "Buy me some time.",
-  "section": "The Night of the White Sky (the memory before the attic) / Lines",
-  "file": "assets/audio/vo/ashford/bram/67bb762c.ogg",
-  "diff": [],
-  "pitch_vs_own": 0.7,
-  "loud_vs_own": -2.3
+  "pitch_vs_own": -5.0,
+  "loud_vs_own": -0.4
  },
  {
   "secs": 1.92,
@@ -1414,14 +1355,14 @@
   "end": "falls",
   "id": "e021abca",
   "speaker": "bram",
-  "no": "0010",
+  "no": "0009",
   "who": "Bram",
   "text": "Write it in my name, then.",
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/e021abca.ogg",
   "diff": [],
-  "pitch_vs_own": -3.5,
-  "loud_vs_own": 0.7
+  "pitch_vs_own": -3.3,
+  "loud_vs_own": 0.5
  },
  {
   "secs": 3.56,
@@ -1478,73 +1419,79 @@
   "end": "falls",
   "id": "c9b22f07",
   "speaker": "bram",
-  "no": "0011",
+  "no": "0010",
   "who": "Bram",
   "text": "Not yet. Not yet.",
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/c9b22f07.ogg",
   "diff": [],
-  "pitch_vs_own": -0.4,
-  "loud_vs_own": -4.2
+  "pitch_vs_own": -0.2,
+  "loud_vs_own": -4.5
  },
  {
-  "secs": 1.53,
-  "heard": "Get back from him!",
+  "secs": 0.85,
+  "heard": "Get back f -",
   "words": [
    {
     "w": "Get",
     "t0": 0.0,
     "t1": 0.32,
-    "db": -11.828737831115722,
-    "f0": 158.68698446503348,
+    "db": -11.889444364011288,
+    "f0": 158.65048787712786,
     "len": 0.32,
     "stress": false
    },
    {
     "w": "back",
     "t0": 0.32,
-    "t1": 0.74,
-    "db": -10.837262105941774,
-    "f0": 308.41341647285924,
-    "len": 0.42,
+    "t1": 0.72,
+    "db": -10.51488474160433,
+    "f0": 307.0602481636526,
+    "len": 0.4,
     "stress": true
    },
    {
-    "w": "from",
-    "t0": 0.74,
-    "t1": 1.04,
-    "db": -11.908087539672858,
-    "f0": 209.31531967951915,
-    "len": 0.3,
-    "stress": true
+    "w": "f",
+    "t0": 0.72,
+    "t1": 0.82,
+    "db": -27.588987483382226,
+    "f0": null,
+    "len": 0.1,
+    "stress": false
    },
    {
-    "w": "him!",
-    "t0": 1.04,
-    "t1": 1.28,
-    "db": -14.484667205810547,
-    "f0": 154.48997031221842,
-    "len": 0.24,
+    "w": "-",
+    "t0": 0.82,
+    "t1": 0.82,
+    "db": -90.0,
+    "f0": null,
+    "len": 0.0,
     "stress": false
    }
   ],
   "pauses": [],
-  "rate": 3.12,
-  "f0_med": 159.90317631790924,
-  "f0_range": 17.801266193062506,
-  "db": -11.934252691268927,
-  "voiced": 0.51,
-  "end": "falls",
-  "id": "e12f55e3",
+  "rate": 4.88,
+  "f0_med": 160.35132605536108,
+  "f0_range": 14.0607940815691,
+  "db": -11.489131201505659,
+  "voiced": 0.28,
+  "end": "rises",
+  "id": "327c1433",
   "speaker": "bram",
-  "no": "0012",
+  "no": "0011",
   "who": "Bram",
-  "text": "Get back from him.",
+  "text": "Get back.",
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
-  "file": "assets/audio/vo/ashford/bram/e12f55e3.ogg",
-  "diff": [],
-  "pitch_vs_own": 6.3,
-  "loud_vs_own": 0.1
+  "file": "assets/audio/vo/ashford/bram/327c1433.ogg",
+  "diff": [
+   [
+    "insert",
+    "",
+    "f"
+   ]
+  ],
+  "pitch_vs_own": 6.5,
+  "loud_vs_own": 0.3
  },
  {
   "secs": 3.51,
@@ -1623,7 +1570,7 @@
   "end": "falls",
   "id": "f5cba33f",
   "speaker": "bram",
-  "no": "0013",
+  "no": "0012",
   "who": "Bram",
   "text": "Shh, little one. I've got you.",
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
@@ -1635,8 +1582,8 @@
     "shhh"
    ]
   ],
-  "pitch_vs_own": 1.1,
-  "loud_vs_own": -2.7
+  "pitch_vs_own": 1.3,
+  "loud_vs_own": -2.9
  },
  {
   "secs": 1.7,
@@ -1688,14 +1635,14 @@
   "end": "rises",
   "id": "a625aa10",
   "speaker": "bram",
-  "no": "0014",
+  "no": "0013",
   "who": "Bram",
   "text": "You'll not have him.",
   "section": "The Night of the White Sky (the memory before the attic) / Lines",
   "file": "assets/audio/vo/ashford/bram/a625aa10.ogg",
   "diff": [],
-  "pitch_vs_own": -4.7,
-  "loud_vs_own": -0.0
+  "pitch_vs_own": -4.5,
+  "loud_vs_own": -0.2
  },
  {
   "secs": 3.67,
@@ -1797,7 +1744,7 @@
   "end": "rises",
   "id": "3ce37a3b",
   "speaker": "narrator",
-  "no": "0015",
+  "no": "0014",
   "who": "Narrator",
   "text": "{name}. Same as every winter. Bram still calls me Sprout.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -1969,7 +1916,7 @@
   "end": "rises",
   "id": "a2de383e",
   "speaker": "narrator",
-  "no": "0016",
+  "no": "0015",
   "who": "Narrator",
   "text": "Cold as ever, now. A minute ago it had me out of bed like a brand.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -2069,7 +2016,7 @@
   "end": "falls",
   "id": "a156fa6d",
   "speaker": "narrator",
-  "no": "0017",
+  "no": "0016",
   "who": "Narrator",
   "text": "All my life, and it's never done that.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -2281,7 +2228,7 @@
   "end": "falls",
   "id": "77713fac",
   "speaker": "narrator",
-  "no": "0018",
+  "no": "0017",
   "who": "Narrator",
   "text": "Every morning since I could manage the buttons, Bram's had me do this. \"Folk ask questions about marks,\" he says.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -2471,7 +2418,7 @@
   "end": "rises",
   "id": "7aef8e13",
   "speaker": "narrator",
-  "no": "0019",
+  "no": "0018",
   "who": "Narrator",
   "text": "He's never once told me what the answer is. I stopped asking about the time I stopped growing.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -2736,7 +2683,7 @@
   "end": "rises",
   "id": "4f722975",
   "speaker": "narrator",
-  "no": "0020",
+  "no": "0019",
   "who": "Narrator",
   "text": "Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -2972,7 +2919,7 @@
   "end": "rises",
   "id": "438f5f9a",
   "speaker": "narrator",
-  "no": "0021",
+  "no": "0020",
   "who": "Narrator",
   "text": "Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -3175,7 +3122,7 @@
   "end": "level",
   "id": "eabe2aea",
   "speaker": "narrator",
-  "no": "0022",
+  "no": "0021",
   "who": "Narrator",
   "text": "He bought this inn with unexplained gold, gave me a bed, and taught me to keep my head down.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -3460,7 +3407,7 @@
   "end": "rises",
   "id": "5b7988cf",
   "speaker": "bram",
-  "no": "0023",
+  "no": "0022",
   "who": "Bram",
   "text": "You coming down, Sprout? The draught blew out the lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -3477,8 +3424,8 @@
     "draft"
    ]
   ],
-  "pitch_vs_own": 3.9,
-  "loud_vs_own": 0.6
+  "pitch_vs_own": 4.1,
+  "loud_vs_own": 0.4
  },
  {
   "secs": 2.9,
@@ -3553,7 +3500,7 @@
   "end": "rises",
   "id": "bf6eeebb",
   "speaker": "bram",
-  "no": "0024",
+  "no": "0023",
   "who": "Bram",
   "text": "Shutter's latched. First time this winter.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -3565,8 +3512,8 @@
     "shutters"
    ]
   ],
-  "pitch_vs_own": 0.5,
-  "loud_vs_own": -0.9
+  "pitch_vs_own": 0.7,
+  "loud_vs_own": -1.2
  },
  {
   "secs": 1.93,
@@ -3618,14 +3565,14 @@
   "end": "level",
   "id": "15987288",
   "speaker": "bram",
-  "no": "0025",
+  "no": "0024",
   "who": "Bram",
   "text": "You sickening for something?",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/bram/15987288.ogg",
   "diff": [],
-  "pitch_vs_own": 5.1,
-  "loud_vs_own": -1.6
+  "pitch_vs_own": 5.3,
+  "loud_vs_own": -1.8
  },
  {
   "secs": 10.59,
@@ -3897,14 +3844,14 @@
   "end": "level",
   "id": "e30ac8a9",
   "speaker": "bram",
-  "no": "0026",
+  "no": "0025",
   "who": "Bram",
   "text": "You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/bram/e30ac8a9.ogg",
   "diff": [],
-  "pitch_vs_own": 3.1,
-  "loud_vs_own": 0.3
+  "pitch_vs_own": 3.3,
+  "loud_vs_own": 0.1
  },
  {
   "secs": 4.7,
@@ -4069,14 +4016,14 @@
   "end": "falls",
   "id": "08f62a89",
   "speaker": "bram",
-  "no": "0027",
+  "no": "0026",
   "who": "Bram",
   "text": "Eat something first. I'm not having you walking down to the green on an empty stomach.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/bram/08f62a89.ogg",
   "diff": [],
-  "pitch_vs_own": -2.3,
-  "loud_vs_own": 1.3
+  "pitch_vs_own": -2.1,
+  "loud_vs_own": 1.1
  },
  {
   "secs": 1.29,
@@ -4110,14 +4057,14 @@
   "end": "falls",
   "id": "c902e1ba",
   "speaker": "bram",
-  "no": "0028",
+  "no": "0027",
   "who": "Bram",
   "text": "Was it.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/bram/c902e1ba.ogg",
   "diff": [],
-  "pitch_vs_own": -1.1,
-  "loud_vs_own": -0.0
+  "pitch_vs_own": -0.9,
+  "loud_vs_own": -0.2
  },
  {
   "secs": 5.92,
@@ -4304,7 +4251,7 @@
   "end": "rises",
   "id": "9ca6ba2b",
   "speaker": "bram",
-  "no": "0029",
+  "no": "0028",
   "who": "Bram",
   "text": "Keep your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -4316,8 +4263,8 @@
     "once"
    ]
   ],
-  "pitch_vs_own": -1.4,
-  "loud_vs_own": 0.4
+  "pitch_vs_own": -1.2,
+  "loud_vs_own": 0.2
  },
  {
   "secs": 5.12,
@@ -4504,7 +4451,7 @@
   "end": "level",
   "id": "8af795cc",
   "speaker": "bram",
-  "no": "0030",
+  "no": "0029",
   "who": "Bram",
   "text": "Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -4516,8 +4463,8 @@
     "once"
    ]
   ],
-  "pitch_vs_own": 1.8,
-  "loud_vs_own": 0.0
+  "pitch_vs_own": 2.0,
+  "loud_vs_own": -0.2
  },
  {
   "secs": 8.08,
@@ -4736,7 +4683,7 @@
   "end": "rises",
   "id": "56e857d3",
   "speaker": "bram",
-  "no": "0031",
+  "no": "0030",
   "who": "Bram",
   "text": "They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -4748,8 +4695,8 @@
     "calder stern"
    ]
   ],
-  "pitch_vs_own": -2.2,
-  "loud_vs_own": 0.6
+  "pitch_vs_own": -2.0,
+  "loud_vs_own": 0.4
  },
  {
   "secs": 3.24,
@@ -4864,14 +4811,14 @@
   "end": "falls",
   "id": "2b6367fa",
   "speaker": "bram",
-  "no": "0032",
+  "no": "0031",
   "who": "Bram",
   "text": "They hold paper on every roof in Ashford but this one.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/bram/2b6367fa.ogg",
   "diff": [],
-  "pitch_vs_own": 0.0,
-  "loud_vs_own": 1.0
+  "pitch_vs_own": 0.2,
+  "loud_vs_own": 0.8
  },
  {
   "secs": 5.55,
@@ -5018,7 +4965,7 @@
   "end": "falls",
   "id": "168b75fa",
   "speaker": "bram",
-  "no": "0033",
+  "no": "0032",
   "who": "Bram",
   "text": "Tam's down there right now counting flour sacks he hasn't even ground yet.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -5035,8 +4982,8 @@
     "flower"
    ]
   ],
-  "pitch_vs_own": 1.3,
-  "loud_vs_own": -0.1
+  "pitch_vs_own": 1.5,
+  "loud_vs_own": -0.4
  },
  {
   "secs": 5.5,
@@ -5205,14 +5152,14 @@
   "end": "level",
   "id": "78ec13b9",
   "speaker": "bram",
-  "no": "0034",
+  "no": "0033",
   "who": "Bram",
   "text": "Poor bastard can't read the letter in his own pocket, and he's too proud to ask Nell.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/bram/78ec13b9.ogg",
   "diff": [],
-  "pitch_vs_own": -3.2,
-  "loud_vs_own": -0.2
+  "pitch_vs_own": -3.0,
+  "loud_vs_own": -0.4
  },
  {
   "secs": 4.27,
@@ -5368,14 +5315,14 @@
   "end": "level",
   "id": "fedacf72",
   "speaker": "bram",
-  "no": "0035",
+  "no": "0034",
   "who": "Bram",
   "text": "He'd not show it to me: I'm the one man here who owes them nothing.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/bram/fedacf72.ogg",
   "diff": [],
-  "pitch_vs_own": 0.5,
-  "loud_vs_own": 0.3
+  "pitch_vs_own": 0.7,
+  "loud_vs_own": 0.1
  },
  {
   "secs": 4.53,
@@ -5540,14 +5487,14 @@
   "end": "falls",
   "id": "c970c105",
   "speaker": "bram",
-  "no": "0036",
+  "no": "0035",
   "who": "Bram",
   "text": "Look in on him once Corin's had his duel. He won't ask, so you'll have to.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/bram/c970c105.ogg",
   "diff": [],
-  "pitch_vs_own": 0.5,
-  "loud_vs_own": 0.9
+  "pitch_vs_own": 0.7,
+  "loud_vs_own": 0.7
  },
  {
   "secs": 8.4,
@@ -5774,7 +5721,7 @@
   "end": "falls",
   "id": "1a6523e7",
   "speaker": "bram",
-  "no": "0037",
+  "no": "0036",
   "who": "Bram",
   "text": "Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
@@ -5786,8 +5733,8 @@
     "stern"
    ]
   ],
-  "pitch_vs_own": -1.8,
-  "loud_vs_own": 0.5
+  "pitch_vs_own": -1.6,
+  "loud_vs_own": 0.3
  },
  {
   "secs": 3.71,
@@ -5880,14 +5827,14 @@
   "end": "level",
   "id": "28d82deb",
   "speaker": "bram",
-  "no": "0038",
+  "no": "0037",
   "who": "Bram",
   "text": "Three winters on, it's cost you the roof.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/bram/28d82deb.ogg",
   "diff": [],
-  "pitch_vs_own": -2.1,
-  "loud_vs_own": 0.4
+  "pitch_vs_own": -1.9,
+  "loud_vs_own": 0.2
  },
  {
   "secs": 5.15,
@@ -6056,14 +6003,14 @@
   "end": "falls",
   "id": "a05d43a2",
   "speaker": "bram",
-  "no": "0039",
+  "no": "0038",
   "who": "Bram",
   "text": "Finish your porridge. Then the lantern crate, from the corner: take it down to the green.",
   "section": "Ashford: the last morning (the opening) / Bram and the player, walking",
   "file": "assets/audio/vo/ashford/bram/a05d43a2.ogg",
   "diff": [],
-  "pitch_vs_own": 2.3,
-  "loud_vs_own": 1.1
+  "pitch_vs_own": 2.5,
+  "loud_vs_own": 0.9
  },
  {
   "secs": 3.56,
@@ -6147,14 +6094,14 @@
   "end": "falls",
   "id": "5686e855",
   "speaker": "bram",
-  "no": "0050",
+  "no": "0049",
   "who": "Bram",
   "text": "That's more like it. Now the crate.",
   "section": "Ashford: the last morning (the opening) / Eat",
   "file": "assets/audio/vo/ashford/bram/5686e855.ogg",
   "diff": [],
-  "pitch_vs_own": 0.8,
-  "loud_vs_own": 1.1
+  "pitch_vs_own": 1.0,
+  "loud_vs_own": 0.9
  },
  {
   "secs": 3.04,
@@ -6229,7 +6176,7 @@
   "end": "rises",
   "id": "morrowen_loss_01",
   "speaker": "morrowen_loss",
-  "no": "0172",
+  "no": "0171",
   "who": "Morrowen",
   "text": "No. That isn't how it went.",
   "section": "Ashford: the village, the Lantern Night, the dawn / The duel",
@@ -6548,7 +6495,7 @@
   "end": "rises",
   "id": "herald_21",
   "speaker": "herald",
-  "no": "0270",
+  "no": "0269",
   "who": "The Pale Herald",
   "text": "The Age is turned. The Turning year begins. I am the witness. I record the current holders of the seven Dominion Seats, subject to open challenge. Let the contenders be counted.",
   "section": "Ashford: the village, the Lantern Night, the dawn / Herald 3d",
@@ -6652,7 +6599,7 @@
   "end": "falls",
   "id": "herald_03",
   "speaker": "herald",
-  "no": "0271",
+  "no": "0270",
   "who": "The Pale Herald",
   "text": "Solhaven, for Solmaris: Ser Aldric Vane.",
   "section": "Ashford: the village, the Lantern Night, the dawn / Herald 3d",
@@ -6727,7 +6674,7 @@
   "end": "level",
   "id": "herald_09",
   "speaker": "herald",
-  "no": "0272",
+  "no": "0271",
   "who": "The Pale Herald",
   "text": "Glyphmere: Magister Tobias Crane.",
   "section": "Ashford: the village, the Lantern Night, the dawn / Herald 3d",
@@ -7069,7 +7016,7 @@
   "end": "falls",
   "id": "herald_22",
   "speaker": "herald",
-  "no": "0273",
+  "no": "0272",
   "who": "The Pale Herald",
   "text": "The Covenant updates. An eighth Seat is forged. The holder of the Last Seal claims this position. Unmarked by any god, until challenged and broken... they are witnessed. I name the Unsworn.",
   "section": "Ashford: the village, the Lantern Night, the dawn / Herald 3d",
@@ -7100,7 +7047,7 @@
   "end": "",
   "id": "fad059d8",
   "speaker": "nell",
-  "no": "0302",
+  "no": "0301",
   "who": "Nell Hayes",
   "text": "Tam!",
   "section": "Ashford: the midnight and dawn films / Lines",
@@ -7305,7 +7252,7 @@
   "end": "level",
   "id": "solmaris_02",
   "speaker": "solmaris",
-  "no": "0499",
+  "no": "0498",
   "who": "Solmaris",
   "text": "I watched your village burn. Nobody there was praying to me, and I can't answer a prayer nobody says.",
   "section": "Solhaven: the films / Solmaris",
@@ -7481,7 +7428,7 @@
   "end": "falls",
   "id": "solmaris_03",
   "speaker": "solmaris",
-  "no": "0500",
+  "no": "0499",
   "who": "Solmaris",
   "text": "And what I want from you, I can't take. The Covenant lets me ask. Nothing more.",
   "section": "Solhaven: the films / Solmaris",
@@ -7772,7 +7719,7 @@
   "end": "falls",
   "id": "solmaris_04",
   "speaker": "solmaris",
-  "no": "0501",
+  "no": "0500",
   "who": "Solmaris",
   "text": "So I will offer. Give me that card, freely, and Ashford will stand again by the next new moon. Every roof. Every note paid. The mill turning.",
   "section": "Solhaven: the films / Solmaris",
@@ -7952,7 +7899,7 @@
   "end": "level",
   "id": "solmaris_05",
   "speaker": "solmaris",
-  "no": "0502",
+  "no": "0501",
   "who": "Solmaris",
   "text": "I can't give you back the miller. Morrowen keeps what she keeps. Everything else, I can.",
   "section": "Solhaven: the films / Solmaris",
@@ -8035,7 +7982,7 @@
   "end": "rises",
   "id": "solmaris_06",
   "speaker": "solmaris",
-  "no": "0503",
+  "no": "0502",
   "who": "Solmaris",
   "text": "Nobody says yes the first time.",
   "section": "Solhaven: the films / Solmaris",
@@ -8130,7 +8077,7 @@
   "end": "falls",
   "id": "solmaris_07",
   "speaker": "solmaris",
-  "no": "0504",
+  "no": "0503",
   "who": "Solmaris",
   "text": "Then keep my offer. It doesn't spoil.",
   "section": "Solhaven: the films / Solmaris",
@@ -8302,7 +8249,7 @@
   "end": "falls",
   "id": "solmaris_08",
   "speaker": "solmaris",
-  "no": "0505",
+  "no": "0504",
   "who": "Solmaris",
   "text": "Something I have spent two thousand years making sure nobody found. And then it found you.",
   "section": "Solhaven: the films / Solmaris",
@@ -8462,7 +8409,7 @@
   "end": "level",
   "id": "solmaris_09",
   "speaker": "solmaris",
-  "no": "0506",
+  "no": "0505",
   "who": "Solmaris",
   "text": "I'll ask again, when you've seen what that card costs the people around you.",
   "section": "Solhaven: the films / Solmaris",
@@ -8521,7 +8468,7 @@
   "end": "falls",
   "id": "6f23cd4a",
   "speaker": "hunter",
-  "no": "0717",
+  "no": "0716",
   "who": "The hooded figure",
   "text": "The child is owed.",
   "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky: the hooded figure's one line, before \"You'll not have him.\" (30 November)",
@@ -8699,7 +8646,7 @@
   "end": "level",
   "id": "ced0a123",
   "speaker": "morrowen",
-  "no": "0718",
+  "no": "0717",
   "who": "Morrowen",
   "text": "He had been sent for what fell that night. He was not the only one sent.",
   "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky: over the walk in, as the hooded figure is first glimpsed in the snow (30 November, night)",
@@ -8956,7 +8903,7 @@
   "end": "level",
   "id": "35845bfc",
   "speaker": "morrowen",
-  "no": "0719",
+  "no": "0718",
   "who": "Morrowen",
   "text": "It was the last thing asked of him. Bring the child out of the Shardlands, and his own name would come out of my book.",
   "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky: over the first sight of the child in the bowl and the walk down to it (2 December)",
@@ -8966,42 +8913,74 @@
   "loud_vs_own": -0.1
  },
  {
-  "secs": 1.72,
-  "heard": "our stand.",
+  "secs": 2.03,
+  "heard": "Our. Buy me some time.",
   "words": [
    {
-    "w": "our",
+    "w": "Our.",
     "t0": 0.0,
-    "t1": 0.42,
-    "db": -12.470493221282958,
-    "f0": 67.92561858170772,
-    "len": 0.42,
+    "t1": 0.34,
+    "db": -10.978174114227297,
+    "f0": 104.72729523141084,
+    "len": 0.34,
     "stress": false
    },
    {
-    "w": "stand.",
-    "t0": 0.42,
+    "w": "Buy",
+    "t0": 0.86,
+    "t1": 1.14,
+    "db": -11.404912900924685,
+    "f0": 89.92410562567115,
+    "len": 0.28,
+    "stress": false
+   },
+   {
+    "w": "me",
+    "t0": 1.14,
+    "t1": 1.3,
+    "db": -11.67362666130066,
+    "f0": 90.2853005671708,
+    "len": 0.16,
+    "stress": false
+   },
+   {
+    "w": "some",
+    "t0": 1.3,
     "t1": 1.48,
-    "db": -16.063083410263104,
-    "f0": 84.72679736551099,
-    "len": 1.06,
+    "db": -16.854160308837887,
+    "f0": 139.36775362778067,
+    "len": 0.18,
+    "stress": false
+   },
+   {
+    "w": "time.",
+    "t0": 1.48,
+    "t1": 1.8,
+    "db": -17.492460346221904,
+    "f0": 102.86777385831199,
+    "len": 0.32,
     "stress": false
    }
   ],
-  "pauses": [],
-  "rate": 1.35,
-  "f0_med": 75.28126670545838,
-  "f0_range": 22.714485396452307,
-  "db": -12.321039199829094,
-  "voiced": 0.28,
-  "end": "rises",
-  "id": "9c753499",
+  "pauses": [
+   {
+    "after": "Our.",
+    "secs": 0.52
+   }
+  ],
+  "rate": 3.91,
+  "f0_med": 92.70713313123254,
+  "f0_range": 10.079603717397479,
+  "db": -11.77946562767029,
+  "voiced": 0.41,
+  "end": "falls",
+  "id": "ec1e37a5",
   "speaker": "bram",
-  "no": "0720",
+  "no": "0719",
   "who": "Bram",
-  "text": "Hour. Stand.",
-  "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky, Bram's duel: as he calls the Unspent Hour (low and hard, a command; then \"Buy me some time.\") (2 December)",
-  "file": "assets/audio/vo/ashford/bram/9c753499.ogg",
+  "text": "Hour. Buy me some time.",
+  "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky, Bram's duel: as he calls the Unspent Hour, if it's the one chosen (low and hard; the name thrown, a beat, then the order) (22 December: was \"Hour. Stand.\", then \"Buy me some time.\")",
+  "file": "assets/audio/vo/ashford/bram/ec1e37a5.ogg",
   "diff": [
    [
     "replace",
@@ -9009,8 +8988,8 @@
     "our"
    ]
   ],
-  "pitch_vs_own": -6.8,
-  "loud_vs_own": -0.3
+  "pitch_vs_own": -3.0,
+  "loud_vs_own": 0.0
  },
  {
   "secs": 2.09,
@@ -9067,14 +9046,14 @@
   "end": "falls",
   "id": "9cac41fc",
   "speaker": "bram",
-  "no": "0721",
+  "no": "0720",
   "who": "Bram",
   "text": "Serpent. Hold them off.",
   "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; the name thrown, the order under his breath) (22 December: was \"Serpent. Stand.\", then \"Hold them off.\")",
   "file": "assets/audio/vo/ashford/bram/9cac41fc.ogg",
   "diff": [],
-  "pitch_vs_own": -3.4,
-  "loud_vs_own": -1.3
+  "pitch_vs_own": -3.2,
+  "loud_vs_own": -1.5
  },
  {
   "secs": 1.07,
@@ -9108,14 +9087,14 @@
   "end": "",
   "id": "d3553f27",
   "speaker": "bram",
-  "no": "0722",
+  "no": "0721",
   "who": "Bram",
   "text": "Break it.",
   "section": "Added later (kept at the end, so no earlier number moves) / The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth) (2 December)",
   "file": "assets/audio/vo/ashford/bram/d3553f27.ogg",
   "diff": [],
   "pitch_vs_own": null,
-  "loud_vs_own": -3.2
+  "loud_vs_own": -3.4
  },
  {
   "secs": 2.75,
