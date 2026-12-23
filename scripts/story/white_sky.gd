@@ -4738,6 +4738,16 @@ var coil_rock_least := 99.0    # (tests) the nearest its ring it rocked back to 
 var rim_marks := 0             # (tests) the pale marks along the ruts
 var turned_back := false       # (tests) the Hour turned its spring back
 var turn_crouch := -1.0        # (tests) how far off its ring it was as it passed back through its gather
+## (false: the low shot after the held one as every call's is, the tests' before)
+static var hero_keeps_head := true
+## That shot: [m behind the Totem, m out to its side, the lens's height at
+## its start and its end (m), how far up the Totem it looks at its start and
+## its end (of its height), the lens at its start and its end].
+static var HEAD_SHOT: Array = [4.2, 2.6, 0.5, 0.9, 0.62, 0.6, 44.0, 42.0]
+var hero_head_kept := false    # (tests) the low shot after the held one was the one that keeps the Totem's head
+var hero_cand := -1            # (tests) which of the low shot's places was taken at the last call
+var hero_why: Array = []       # (tests) for each tried: [his face seen from its start, from its end, its start in the way, its end]
+var hero_h2 := 0.0             # (tests) the Totem's height as its model stands (m)
 var ember_at_head := false     # (tests) its ember is carried on its head's bone
 var ember_reach := -1.0        # (tests) how far ahead of its middle its ember last was (m, flat)
 var snow_turned := 0           # (tests) how often the falling snow was turned back
@@ -4866,7 +4876,9 @@ func _ember_on(s) -> void:
 		var g: float = float(EMBER_GLOW[0]) * flick + (float(EMBER_GLOW[1]) - float(EMBER_GLOW[0])) * _ember_boost
 		var at: Vector3 = s.global_position + s.lunge + dir * 1.3 + Vector3(0, 0.6, 0)
 		if sk != null and is_instance_valid(sk) and hb >= 0:
-			at = sk.global_transform * sk.get_bone_global_pose(hb).origin + dir * 0.18
+			# (and 17 cm under it: on the bone itself it was on its brow from
+			# over his shoulder, the critic's G28)
+			at = sk.global_transform * sk.get_bone_global_pose(hb).origin + dir * 0.18 + Vector3(0, -0.17, 0)
 		sp.position = at
 		ember_reach = Vector2(at.x - s.global_position.x - s.lunge.x, at.z - s.global_position.z - s.lunge.z).length()
 		sp.scale = Vector3.ONE * (0.85 + 0.45 * _ember_boost)
@@ -5438,6 +5450,31 @@ func _hour_tick() -> void:
 		tw.tween_interval(0.07)
 		tw.tween_property(pl, "volume_db", -60.0, 0.05)
 		tw.tween_callback(pl.stop)
+
+
+## The top of a slot's model as it stands: the middle of the top face of its
+## meshes' own boxes (as it's made, not as its clip has it; a box's corner
+## would be half its breadth off to one side). Vector3.INF with no model.
+func _model_top(s) -> Vector3:
+	if s == null or not is_instance_valid(s) or s.model == null or not is_instance_valid(s.model):
+		return Vector3.INF
+	var pts: Array = []
+	var hi := -INF
+	for mi: MeshInstance3D in (s.model as Node).find_children("*", "MeshInstance3D", true, false):
+		var b := mi.get_aabb()
+		for i in 8:
+			var pt: Vector3 = mi.global_transform * b.get_endpoint(i)
+			pts.append(pt)
+			hi = maxf(hi, pt.y)
+	if pts.is_empty():
+		return Vector3.INF
+	var sum := Vector3.ZERO
+	var n := 0
+	for pt: Vector3 in pts:
+		if pt.y > hi - 0.02:
+			sum += pt
+			n += 1
+	return sum / float(maxi(1, n))
 
 
 ## The Totem's light crossing the snow to the Warg (the critic's 14): a blade
@@ -9446,10 +9483,38 @@ func _beat_call(t: DuelTotem) -> void:
 	var hi: Array = f.shot_hero(t.owner, t.slot, 1.0)
 	var cands_lo: Array = [[lo[0], lo[1], DuelField3D.SHOT_FOV_HERO], _side_on(t, 0.0), _behind_low(t, 0.0)]
 	var cands_hi: Array = [[hi[0], hi[1], DuelField3D.SHOT_FOV_HERO - 4.0], _side_on(t, 1.0, 25.0), _behind_low(t, 1.0, 36.0)]
+	# (23 December, the critic's G31: "the low shot on the Serpent's side
+	# opens on coils". The low shot of one of Bram's own Totems is the one
+	# from low behind it, over its shoulder at what it faces (_behind_low:
+	# from in front the picture would look back into his face). It was made
+	# for a Totem rising into it, and the head of one still coming up passes
+	# through the picture. Since the save is held over Bram's shoulder first
+	# (22 December), the Totem has risen by the cut: the Weft Serpent's head
+	# was above the picture for the whole of the shot, coils and a column of
+	# neck as he called it by name. After the held shot, for a Totem with no
+	# close-up of its own to come: from further back and out, low, looking
+	# up past its head (the top of its model as it stands), so its head is in
+	# the picture all the way and the pack across the Circle is under it.
+	# (The Hour keeps its own: its face is the close-up that follows.))
+	hero_why = []
+	if hero_keeps_head and t.owner == 0 and rescue_cut_at >= 0.0 and absf(rescue_cut_at - _t) < 0.01 and String(t.id()) != "unspent_hour":
+		var foot := f.foot_world(t.owner, t.slot)
+		var top := _model_top(f.slots[t.owner][t.slot])
+		var h2 := maxf(_height(t), top.y - foot.y) if top != Vector3.INF else _height(t)
+		hero_h2 = h2
+		var d := f.ahead_of(t.owner)
+		var out := Vector3(signf(foot.x) if absf(foot.x) > 0.5 else 1.0, 0, 0)
+		var hs: Array = HEAD_SHOT
+		var from: Vector3 = foot - d * float(hs[0]) + out * float(hs[1])
+		cands_lo.push_front([from + Vector3(0, float(hs[2]), 0), foot + d * 1.0 + Vector3(0, h2 * float(hs[4]), 0), float(hs[6])])
+		cands_hi.push_front([from + Vector3(0, float(hs[3]), 0), foot + d * 1.0 + Vector3(0, h2 * float(hs[5]), 0), float(hs[7])])
+		hero_head_kept = true
 	for i in cands_lo.size():
 		var a: Array = cands_lo[i]
 		var b: Array = cands_hi[i]
+		hero_why.append([_face_seen(a[0], a[1], float(a[2])), _face_seen(b[0], b[1], float(b[2])), _in_the_way(a[0]), _in_the_way(b[0])])
 		if not _face_seen(a[0], a[1], float(a[2])) and not _face_seen(b[0], b[1], float(b[2])) and not _in_the_way(a[0]) and not _in_the_way(b[0]):
+			hero_cand = i
 			_take(a, 0.0, CALL_HOLD)
 			_home_on(b)
 			f.cam_shot(b[0], b[1], HERO_RISE_SECS, float(b[2]))

@@ -278,6 +278,15 @@ func _ready() -> void:
 	WhiteSky.ruts_as_snow = not args.has("no19")
 	WhiteSky.rock_big = not args.has("no20")
 	WhiteSky.hour_turns_back = not args.has("no21")
+	# ("nohead": the low shot after the held one as every call's is, the
+	# critic's G31 before)
+	WhiteSky.hero_keeps_head = not args.has("nohead")
+	for a in args:
+		if String(a).begins_with("headshot="):
+			var hs: Array = []
+			for v in String(a).substr(9).split(","):
+				hs.append(float(v))
+			WhiteSky.HEAD_SHOT = hs
 	_early_tap = args.has("earlytap")
 	_early_ghost = args.has("earlyghost")
 	# ("bed=<sound>": a sound to stand in for the long low growl Gary may
@@ -812,6 +821,24 @@ func _process(delta: float) -> void:
 			var edge := vp.x * 0.03
 			if at.x < -edge or at.x > vp.x + edge or at.y < -edge or at.y > vp.y + edge:
 				_bram_out_in_hold += 1
+	# (the critic's G31: through the low shot up the Totem after the held
+	# one, where the top of its model stands in the picture, down it: 0 its
+	# top, 1 its foot. Not the Hour's: its face is the close-up that follows.)
+	if _serpent and m.rescue_cut_at >= 0.0 and m._t >= m.rescue_cut_at + 0.05 and m._t <= m.rescue_cut_at + 1.5 and m._asking == "" and is_instance_valid(m._dir_f) and m._dir_f.cam != null:
+		var hs = m._dir_f.slots[0][WhiteSkyDuel.PLAY_CALL_SLOT]
+		var tp: Vector3 = m._model_top(hs)
+		var c3: Camera3D = m._dir_f.cam
+		if tp != Vector3.INF and c3.get_viewport() != null:
+			var vh := c3.get_viewport().get_visible_rect().size.y
+			_head_at.append(-1.0 if c3.is_position_behind(tp) else snappedf(c3.unproject_position(tp).y / maxf(1.0, vh), 0.01))
+			var wg = m._warg_slot
+			if wg != null and is_instance_valid(wg):
+				var wp: Vector3 = (wg as Node3D).global_position + Vector3(0, 0.9, 0)
+				var vw := c3.get_viewport().get_visible_rect().size.x
+				var sp2 := c3.unproject_position(wp)
+				_warg_in.append("%.2f,%.2f" % [sp2.x / maxf(1.0, vw), sp2.y / maxf(1.0, vh)])
+			var sp3 := c3.unproject_position(tp)
+			_head_x.append(snappedf(sp3.x / maxf(1.0, c3.get_viewport().get_visible_rect().size.x), 0.01))
 	# ("only=...savestrip", the critic's G25: every frame drawn from the
 	# Totem's call to the child's face in the glass: the light crossing, the
 	# Warg thrown, the hold, the cut to the Totem and the cut to the face)
@@ -1019,6 +1046,9 @@ var _hold_w := 1920.0         # the picture's width as it was measured
 var _place_at: Array = []     # where the Totem's place was in the picture, each frame of it
 var _bed := false             # ("bed=<sound>")
 var _early_tap := false       # ("earlytap")
+var _head_at: Array = []      # (the Serpent's low shot) where its model's top stood down the picture, each frame
+var _head_x: Array = []       # ...and across it
+var _warg_in: Array = []      # ...and the Warg's middle, across and down
 var _early_ghost := false     # ("earlyghost")
 var _ghost_done := false
 var _early_done := false
@@ -1724,6 +1754,16 @@ func _third_pass(skipped: bool) -> bool:
 						print("white_sky_test: the growl under the wait (%s) asked for %d times, begun %d; let go of at the tap %s" % [WhiteSky.coil_bed_sound, m.coil_bed_tries, m.coil_bed_plays, str(not left_on)])
 						if m.coil_bed_tries < 1 or left_on:
 							fails.append("the growl under the wait wasn't asked for, or wasn't let go of at the tap (asked for %d times)" % m.coil_bed_tries)
+					if _serpent and not _skip:
+						print("white_sky_test: the Serpent's head (the top of its model) down the picture through the low shot up it (0 the top, 1 the foot; kept %s, the %d-th place taken, its model %.2f m tall, tried %s): %s" % [str(m.hero_head_kept), m.hero_cand, m.hero_h2, str(m.hero_why), str(_head_at)])
+						print("white_sky_test: ...its head across the picture %s; the Warg's middle across,down %s" % [str(_head_x), " ".join(_warg_in)])
+						if WhiteSky.hero_keeps_head and WhiteSky.save_staged:
+							var outs := 0
+							for v in _head_at:
+								if float(v) < 0.1 or float(v) > 0.6:
+									outs += 1
+							if not m.hero_head_kept or _head_at.is_empty() or outs > 0:
+								fails.append("the Serpent's head isn't in the picture through the low shot up it (kept %s; out in %d of %d frames)" % [str(m.hero_head_kept), outs, _head_at.size()])
 					if _early_ghost and not _skip:
 						print("white_sky_test: a tap where the drawn card waited unseen: made %s, kept %s, '%s' called" % [str(_ghost_done), str(m.early_tap_kept), m.call_picked])
 						if not _ghost_done or m.early_tap_kept:
