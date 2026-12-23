@@ -455,6 +455,12 @@ false is as it was, the tests' `tap_late`):
     holds as long as the blade's save does. **The Weft Serpent keeps the
     blade, the whimper and the ruts**, so the two cards differ in their
     first second.
+  - **Found on the way.** The ember and the blade's head came up from
+    black and went out to black, and a sprite is laid over the picture,
+    not added to it: for a tenth or two of a second each was a dark smudge,
+    seen on the Warg's face at the strike in the Serpent's strip. They
+    fade by their alpha now, as the field's own flash does. (Last night's
+    too: it's in what went up at 01:21.)
   - **Checked.** `white_sky_test ... duel ahead` headless, each of: the
     Hour, `serpent`, `earlytap`, `earlytap serpent`, `earlyghost`,
     `dither=16`, `calltap=0.3`, the five's before (`no17 no18 no19 no20

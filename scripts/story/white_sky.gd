@@ -4822,7 +4822,12 @@ func _ember_on(s) -> void:
 	sp.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 	sp.pixel_size = float(EMBER_GLOW[2]) / 128.0
 	sp.no_depth_test = true
-	sp.modulate = Color(0, 0, 0, 1)
+	# (23 December: it comes up and goes out by its alpha, as the field's own
+	# flash does. It came up from black and went out to black, and a sprite
+	# is laid over the picture, not added to it: for those tenths of a second
+	# it was a dark smudge on the Warg's face, seen in the strip of the
+	# Serpent's save. The blade's head the same.)
+	sp.modulate = Color(EMBER_COL.r, EMBER_COL.g, EMBER_COL.b, 0.0)
 	f._fx_parent().add_child(sp)
 	var l := OmniLight3D.new()
 	l.name = "WargEmberLight"
@@ -4858,14 +4863,14 @@ func _ember_on(s) -> void:
 		if not is_instance_valid(sp) or not is_instance_valid(l) or not is_instance_valid(s):
 			return
 		var flick := 0.88 + 0.12 * sin(k * TAU) + 0.05 * sin(k * TAU * 3.0 + 1.3)
-		var g: float = (float(EMBER_GLOW[0]) * flick + (float(EMBER_GLOW[1]) - float(EMBER_GLOW[0])) * _ember_boost) * float(up[0])
+		var g: float = float(EMBER_GLOW[0]) * flick + (float(EMBER_GLOW[1]) - float(EMBER_GLOW[0])) * _ember_boost
 		var at: Vector3 = s.global_position + s.lunge + dir * 1.3 + Vector3(0, 0.6, 0)
 		if sk != null and is_instance_valid(sk) and hb >= 0:
 			at = sk.global_transform * sk.get_bone_global_pose(hb).origin + dir * 0.18
 		sp.position = at
 		ember_reach = Vector2(at.x - s.global_position.x - s.lunge.x, at.z - s.global_position.z - s.lunge.z).length()
 		sp.scale = Vector3.ONE * (0.85 + 0.45 * _ember_boost)
-		sp.modulate = Color(EMBER_COL.r * g, EMBER_COL.g * g, EMBER_COL.b * g, 1.0)
+		sp.modulate = Color(EMBER_COL.r * g, EMBER_COL.g * g, EMBER_COL.b * g, clampf(float(up[0]), 0.0, 1.0))
 		l.position = Vector3(at.x, s.global_position.y + 0.4, at.z) + dir * 0.5
 		l.light_energy = (float(EMBER_LIGHT[0]) * flick + (float(EMBER_LIGHT[1]) - float(EMBER_LIGHT[0])) * _ember_boost) * float(up[0]), 0.0, 1.0, 0.62)
 
@@ -4889,7 +4894,7 @@ func _ember_off(secs := 0.25) -> void:
 	_ember_light = null
 	if sp != null and is_instance_valid(sp):
 		var tw := sp.create_tween()
-		tw.tween_property(sp, "modulate", Color(0, 0, 0, 1), secs)
+		tw.tween_property(sp, "modulate:a", 0.0, secs)
 		tw.tween_callback(sp.queue_free)
 	if l != null and is_instance_valid(l):
 		var tl := l.create_tween()
@@ -5494,7 +5499,7 @@ func _rescue_blade(f: DuelField3D, from: Vector3, to: Vector3, col: Color) -> vo
 	f._fx_parent().add_child(sp)
 	var th := sp.create_tween()
 	th.tween_property(sp, "position", b + Vector3(0, ya + 0.5, 0), RESCUE_CROSS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	th.tween_property(sp, "modulate", Color(0, 0, 0, 1), 0.3)
+	th.tween_property(sp, "modulate:a", 0.0, 0.3)
 	th.tween_callback(sp.queue_free)
 	# (and its light on the snow, running with it)
 	var l := OmniLight3D.new()
