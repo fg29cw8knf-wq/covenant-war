@@ -5090,7 +5090,7 @@ var shield_gathered := false
 ## and back to its place on the next cut (_hunter_home, the field's on_cut).
 const HUNTER_BREADTH := 0.35   # its own half-breadth from the lens (m)
 const TOTEM_BREADTH := 0.78    # the Totem's, standing three-quarters on (m)
-const HUNTER_ASIDE := 1.6
+const HUNTER_ASIDE := 1.75   # (1.6 until 23 December: from some of the places the shot over his shoulder is taken, as his head moves, 1.6 left it a tenth of a degree short of clear; it only steps as far as it needs)
 var _hunter_aside := false
 var hunter_stepped := 0       # (tests) how often it stood aside for a shot
 var hunter_clear_by := 99.0   # (tests) the least it stood clear by in those shots (degrees; under 0: behind it)

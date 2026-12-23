@@ -1658,7 +1658,10 @@ func _third_pass(skipped: bool) -> bool:
 						if m.ember_flares < 1 + m.coil_growls or m.coil_rocks != m.coil_growls:
 							fails.append("the Warg didn't flare and rock with each growl (%d growls, %d flares, %d rocks)" % [m.coil_growls, m.ember_flares, m.coil_rocks])
 						var rock_to := WhiteSky.COIL_ROCK_FWD if WhiteSky.rock_big else WhiteSky.COIL_ROCK
-						if m.coil_rock_most > WhiteSky.WARG_COMES + rock_to + 0.03 or m.warg_at_cut > WhiteSky.WARG_COMES + 0.03:
+						# (a tap can come in the middle of a rock: it's within
+						# the rock's reach then, and springs from its mark,
+						# which the spring's own check below holds it to)
+						if m.coil_rock_most > WhiteSky.WARG_COMES + rock_to + 0.03 or m.warg_at_cut > WhiteSky.WARG_COMES + (rock_to if m.coil_rocks > 0 else 0.0) + 0.03:
 							fails.append("the Warg came nearer while the player chose (%.2f m at the most, %.2f at the tap; its mark is %.1f)" % [m.coil_rock_most, m.warg_at_cut, WhiteSky.WARG_COMES])
 						# (the critic's 20: its weight back and then forward,
 						# 40 cm in all; a buzz with its first three growls only)
