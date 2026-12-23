@@ -468,8 +468,27 @@ false is as it was, the tests' `tap_late`):
     `serpent no19`. The whole memory. The shader watch for each Totem: 2
     new shaders and 1 new pairing, the same three as before (the pale
     rim, the ring and the snow's turning build nothing). The play probe,
-    the sounds test, `load_all`. Drawn frame by frame for each Totem
-    (`only=savestrip,rockstrip,earlystrip`).
+    the sounds test, `load_all`. The playtest bot's four parts of the
+    White Sky (`/tmp/playtest/five1`: all passed, no errors, no problems).
+    Drawn frame by frame (`only=savestrip,rockstrip,earlystrip`): the
+    Hour's turning-back; the Serpent's blade and ruts, and the high shot
+    after; the rock from the high shot; an early tap on the Serpent's
+    card (the Serpent lifted, the Hour dimmed, the cut over his shoulder
+    on the next frame). The Hour's strip was drawn before the ember was
+    moved to its jaws and its fade mended; the Serpent's after.
+  - **Two things the long waits turned up** (`dither=12`, `dither=16`).
+    The hooded figure steps aside for the shot over Bram's shoulder until
+    it's clear of its Warg, up to 1.6 m; from some of the places that shot
+    is taken, as Bram's head moves, 1.6 left it a tenth of a degree short,
+    and the test failed one wait in three. 1.75 now (`HUNTER_ASIDE`); it
+    steps only as far as it needs. And a tap can land in the middle of a
+    rock: the test allowed the Warg no nearer than its mark at the tap,
+    which the rock itself now breaks by up to 26 cm (it springs from its
+    mark all the same).
+  - **Not checked.** Nothing heard: the tick (and whether the Hour's own
+    chime covers it), the growls, the whimper. The buzzes not felt. The
+    snow's turning seen only in the probe, not in the duel at full frame
+    rate. Nothing on a Mac or a phone.
 
 ### "Light in brams hand at end should be back of his hand at the moment it's on the front"
 
