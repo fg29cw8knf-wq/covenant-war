@@ -476,6 +476,38 @@ false is as it was, the tests' `tap_late`):
     card (the Serpent lifted, the Hour dimmed, the cut over his shoulder
     on the next frame). The Hour's strip was drawn before the ember was
     moved to its jaws and its fade mended; the Serpent's after.
+  - **The critic's third look** (`docs/critic/reviews/2026-12-23.md`:
+    17, 18 and 20 "yes"; 19 "half": the painted bars are gone, but the
+    pale rim and the churned patch can't be found at any enlargement, and
+    from above the ruts run into the hooded figure's shadow; 21 "yes as
+    built; the time of it unproven": not a blow and not a stutter, but
+    the gold ring runs out like a shockwave, and the snow takes a quarter
+    of a second to turn and turns for half a second while the Warg goes
+    back for 0.8, so at each end of it the Warg goes back through snow
+    falling forward). Mended from it the same night: the ember sat on the
+    Warg's brow from over his shoulder (G28: 17 cm lower, in its jaws
+    from there too); and **the Serpent's low shot had lost its head**
+    (G31). The low shot of one of Bram's own Totems is the one from low
+    behind it (`_behind_low`: from in front the picture would look back
+    into his face), made for a Totem rising into it. Since the save is
+    held over his shoulder first, the Serpent has risen by the cut: its
+    head was above the picture for the whole 1.6 s, coils and a column of
+    neck as he called it by name. This was 22 December night's doing (the
+    critic's 14), not the five's. After the held shot, for a Totem with no
+    close-up of its own to come, the shot is from further back and out,
+    looking up past the top of its model (`hero_keeps_head`, `HEAD_SHOT`,
+    `_model_top`): the top of the Serpent a fifth of the way down the
+    picture all the way, the Warg across the Circle two thirds down. The
+    Hour keeps its own low shot: its face is the close-up that follows.
+    Not mended, on its say: the played card fading across the Warg's
+    forelegs for a frame after an early tap (G30: "look on the Mac; don't
+    mend blind"), and the rim that doesn't show (G29: its cure is its
+    suggestion 24). **Its three new suggestions wait for Gary, none
+    built**: 22 (the Warg hung an eighth of a second as the ring reaches
+    it, then it and the snow going back together, the snow for as long as
+    the Warg), 23 (the Warg's own snarl played backwards under the tick),
+    24 (a rim on the ruts that shows, and the ruts turned off the line of
+    the hooded figure's shadow).
   - **Two things the long waits turned up** (`dither=12`, `dither=16`).
     The hooded figure steps aside for the shot over Bram's shoulder until
     it's clear of its Warg, up to 1.6 m; from some of the places that shot

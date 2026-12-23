@@ -439,7 +439,21 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   "Get back from him." until then: 22-10 on the Still to Make list); and,
   only if he'd like it, a long low growl for under the wait while the
   player chooses (`warg_growl_low`, on the same list: the part of the
-  critic's 13 that wants a sound of his). **From the night's second look
+  critic's 13 that wants a sound of his). **From the third look at the first move, after the five were
+  built** (`reviews/2026-12-23.md`: 17, 18, 20 "yes", 19 "half", 21 "yes
+  as built; the time of it unproven"; none of these built): 22, the Warg
+  hung in the air an eighth of a second as the Hour's ring reaches it,
+  then it and the snow going back together for the whole 0.8 s (the snow
+  turns for half a second now and takes a quarter to turn, so at each end
+  the Warg goes back through forward-falling snow); 23, the Warg's own
+  snarl played backwards under the tick (no new recording); 24, a rim on
+  the Serpent's ruts that shows (a little light of its own) and the ruts
+  turned off the line of the hooded figure's shadow. And its questions
+  for him: on the Mac with sound, does the Hour's card look like time
+  running backwards or like the Warg being pushed back, and can he hear
+  the tick; on the phone, can he see the lean on a growl and does the buzz
+  stop after the third; on the Serpent's card from above, can he tell the
+  ruts from the hooded figure's shadow. **From the night's second look
   at the first move** (`reviews/2026-12-22c.md`; its 17 to 21 he said yes
   to, above): a tick of his own for the Hour's turning-back, only if he'd
   like one (`hour_tick`, on the Still to Make list; a cut of his ice crack
