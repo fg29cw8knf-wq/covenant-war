@@ -1681,8 +1681,8 @@ func _third_pass(skipped: bool) -> bool:
 						# (the critic's 21: the Hour turns its spring back; the
 						# Serpent's light strikes it)
 						var turn_due := WhiteSky.hour_turns_back and m.call_picked == "unspent_hour"
-						print("white_sky_test: 17: it had come %.2f m and was still coming when the light reached it (steady %s); the shot taken already turned and opened %s, lens %s, the Totem's place %.0f%% across at the cut; its ember lit to that moment %s. 19: %d dark marks, %d pale. 21: turned back %s (due %s), through its gather at %.2f m, the snow turned %d times, the tick %s" % [
-							m.sprang_to, str(WhiteSky.spring_steady), str(m.warn_composed), str(m.warn_lens), m.warn_place_at * 100.0, str(m.ember_at_strike), m.furrow_marks, m.rim_marks, str(m.turned_back), str(turn_due), m.turn_crouch, m.snow_turned, str(m.tick_heard)])
+						print("white_sky_test: 17: it had come %.2f m and was still coming when the light reached it (steady %s); the shot taken already turned and opened %s, lens %s, the Totem's place %.0f%% across at the cut; its ember lit to that moment %s. 19: %d dark marks, %d pale. 21: turned back %s (due %s), through its gather at %.2f m, the snow turned %d times (each turn %.2f s, the storm at %.2f of its speed), the tick %s" % [
+							m.sprang_to, str(WhiteSky.spring_steady), str(m.warn_composed), str(m.warn_lens), m.warn_place_at * 100.0, str(m.ember_at_strike), m.furrow_marks, m.rim_marks, str(m.turned_back), str(turn_due), m.turn_crouch, m.snow_turned, m.snow_flip, m.snow_speed, str(m.tick_heard)])
 						if turn_due:
 							if not m.turned_back or m.furrow_marks > 0 or m.blade_at >= 0.0 or m.whine_heard:
 								fails.append("the Hour didn't turn the Warg's spring back, or struck it as well (turned %s, %d marks, blade %s, whine %s)" % [str(m.turned_back), m.furrow_marks, str(m.blade_at >= 0.0), str(m.whine_heard)])
@@ -1707,6 +1707,9 @@ func _third_pass(skipped: bool) -> bool:
 							fails.append("the Warg wasn't still coming when the light reached it (%.2f m off its ring; %.1f is as far as it goes)" % [m.sprang_to, WhiteSky.SPRING_TO])
 						if WhiteSky.rescue_composed and (not m.warn_composed or m.warn_place_at < 0.08 or m.warn_place_at > 0.92):
 							fails.append("the shot over his shoulder wasn't taken with the Totem's place in it (composed %s, the place %.0f%% across)" % [str(m.warn_composed), m.warn_place_at * 100.0])
+						print("white_sky_test: its ember on its head's bone %s, last %.2f m ahead of its middle" % [str(m.ember_at_head), m.ember_reach])
+						if WhiteSky.coil_alive and (not m.ember_at_head or m.ember_reach < 0.5 or m.ember_reach > 2.6):
+							fails.append("the Warg's ember isn't at its jaws (on its head's bone %s, %.2f m ahead of its middle)" % [str(m.ember_at_head), m.ember_reach])
 						if WhiteSky.ember_rides and WhiteSky.coil_alive and not m.ember_at_strike:
 							fails.append("the Warg's ember wasn't lit through its spring, for the Totem's light to put out")
 						if _place_at.size() > 0:

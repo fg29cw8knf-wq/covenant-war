@@ -4738,7 +4738,11 @@ var coil_rock_least := 99.0    # (tests) the nearest its ring it rocked back to 
 var rim_marks := 0             # (tests) the pale marks along the ruts
 var turned_back := false       # (tests) the Hour turned its spring back
 var turn_crouch := -1.0        # (tests) how far off its ring it was as it passed back through its gather
+var ember_at_head := false     # (tests) its ember is carried on its head's bone
+var ember_reach := -1.0        # (tests) how far ahead of its middle its ember last was (m, flat)
 var snow_turned := 0           # (tests) how often the falling snow was turned back
+var snow_flip := 0.0           # (tests) how long each turn of it took (s)
+var snow_speed := 0.0          # (tests) the storm's speed then (its particles' speed_scale)
 var tick_heard := false        # (tests) the Hour's tick was asked for
 var early_taps := 0            # (tests) taps taken while the cards were coming up
 var early_dimmed := 0          # (tests) cards dimmed for a card tapped early
@@ -4833,6 +4837,20 @@ func _ember_on(s) -> void:
 	_ember_boost = 0.0
 	ember_lit_at = _t
 	var dir := _warg_to.normalized()
+	# (23 December: at its jaws. It was 0.55 m ahead of its middle, and on a
+	# beast this long that's its chest: seen so from the high shot, the
+	# critic's second look. The last of its head's bones, wherever its clip
+	# has put it, and a little ahead of that; its middle and 1.3 m, if it
+	# has no such bone.)
+	var sk: Skeleton3D = null
+	var hb := -1
+	if s.model != null and is_instance_valid(s.model):
+		for k: Skeleton3D in (s.model as Node).find_children("*", "Skeleton3D", true, false):
+			for i in k.get_bone_count():
+				if k.get_bone_name(i).to_lower().contains("head"):
+					sk = k
+					hb = i
+	ember_at_head = sk != null
 	var up := [0.0]   # (kindling: up from nothing over a third of a second)
 	create_tween().tween_method(func(k: float) -> void: up[0] = k, 0.0, 1.0, 0.35)
 	_ember_tw = create_tween().set_loops()
@@ -4841,11 +4859,14 @@ func _ember_on(s) -> void:
 			return
 		var flick := 0.88 + 0.12 * sin(k * TAU) + 0.05 * sin(k * TAU * 3.0 + 1.3)
 		var g: float = (float(EMBER_GLOW[0]) * flick + (float(EMBER_GLOW[1]) - float(EMBER_GLOW[0])) * _ember_boost) * float(up[0])
-		var at: Vector3 = s.global_position + s.lunge + dir * 0.55 + Vector3(0, 0.55, 0)
+		var at: Vector3 = s.global_position + s.lunge + dir * 1.3 + Vector3(0, 0.6, 0)
+		if sk != null and is_instance_valid(sk) and hb >= 0:
+			at = sk.global_transform * sk.get_bone_global_pose(hb).origin + dir * 0.18
 		sp.position = at
+		ember_reach = Vector2(at.x - s.global_position.x - s.lunge.x, at.z - s.global_position.z - s.lunge.z).length()
 		sp.scale = Vector3.ONE * (0.85 + 0.45 * _ember_boost)
 		sp.modulate = Color(EMBER_COL.r * g, EMBER_COL.g * g, EMBER_COL.b * g, 1.0)
-		l.position = at + dir * 0.75 + Vector3(0, -0.2, 0)
+		l.position = Vector3(at.x, s.global_position.y + 0.4, at.z) + dir * 0.5
 		l.light_energy = (float(EMBER_LIGHT[0]) * flick + (float(EMBER_LIGHT[1]) - float(EMBER_LIGHT[0])) * _ember_boost) * float(up[0]), 0.0, 1.0, 0.62)
 
 
@@ -5343,41 +5364,57 @@ func _warg_turns_back(f: DuelField3D, foot: Vector3, col: Color) -> void:
 func _snow_turns(secs: float) -> void:
 	if _duel_storm.is_empty():
 		return
+	var got: Array = storm_turn_sets(_duel_storm)
+	var sets: Array = got[0]
+	var flip: float = got[1]
+	if sets.is_empty():
+		return
+	snow_turned += 1
+	snow_flip = flip
+	snow_speed = float((sets[0] as Array)[4])
+	for e: Array in sets:
+		(e[0] as GPUParticles3D).emitting = false
+	storm_pull(sets, 1.0, flip)
+	var tw := create_tween()
+	tw.tween_interval(flip)
+	tw.tween_callback(func() -> void: storm_pull(sets, 0.0, flip))
+	tw.tween_interval(maxf(0.05, secs - flip))
+	tw.tween_callback(func() -> void: storm_pull(sets, -1.0, flip))
+	tw.tween_interval(flip)
+	tw.tween_callback(func() -> void:
+		storm_pull(sets, 0.0, flip)
+		for e: Array in sets:
+			if is_instance_valid(e[0]):
+				(e[0] as GPUParticles3D).emitting = true)
+
+
+## The storm's sets of flakes that are turned (_snow_turns), each as [its
+## particles, their material, its own gravity, its flakes' mean velocity,
+## its speed], and how long a turn takes: SNOW_FLIP, or longer for a storm
+## slowed so far that it would be fewer than six of its own steps.
+static func storm_turn_sets(storm: Dictionary) -> Array:
 	var sets: Array = []
 	var flip := SNOW_FLIP
 	for key in ["fall", "near", "blown"]:
-		var p := _duel_storm.get(key) as GPUParticles3D
+		var p := storm.get(key) as GPUParticles3D
 		if p == null or not is_instance_valid(p):
 			continue
 		var pm := p.process_material as ParticleProcessMaterial
 		if pm == null:
 			continue
 		var sc := maxf(0.1, p.speed_scale)
-		# (six of its own steps at the least to turn in: it's moved thirty
-		# times a second of its own time)
 		flip = maxf(flip, 6.0 / (float(maxi(10, p.fixed_fps)) * sc))
 		sets.append([p, pm, pm.gravity, pm.direction.normalized() * ((pm.initial_velocity_min + pm.initial_velocity_max) * 0.5), sc])
-	if sets.is_empty():
-		return
-	snow_turned += 1
-	var pull := func(way: float) -> void:
-		for e: Array in sets:
-			if is_instance_valid(e[0]):
-				(e[1] as ParticleProcessMaterial).gravity = (e[2] as Vector3) - (e[3] as Vector3) * (way * 2.0 / (flip * float(e[4])))
+	return [sets, flip]
+
+
+## The pull on those sets: `way` 1 against the way they're blown (turning
+## them back over `flip` s), -1 with it (turning them again), 0 their own
+## gravity.
+static func storm_pull(sets: Array, way: float, flip: float) -> void:
 	for e: Array in sets:
-		(e[0] as GPUParticles3D).emitting = false
-	pull.call(1.0)
-	var tw := create_tween()
-	tw.tween_interval(flip)
-	tw.tween_callback(func() -> void: pull.call(0.0))
-	tw.tween_interval(maxf(0.05, secs - flip))
-	tw.tween_callback(func() -> void: pull.call(-1.0))
-	tw.tween_interval(flip)
-	tw.tween_callback(func() -> void:
-		pull.call(0.0)
-		for e: Array in sets:
-			if is_instance_valid(e[0]):
-				(e[0] as GPUParticles3D).emitting = true)
+		if is_instance_valid(e[0]):
+			(e[1] as ParticleProcessMaterial).gravity = (e[2] as Vector3) - (e[3] as Vector3) * (way * 2.0 / (flip * float(e[4])))
 
 
 ## The Hour's tick as it turns the Warg's spring back (the critic's 21: "a

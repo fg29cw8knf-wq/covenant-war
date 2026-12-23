@@ -413,7 +413,10 @@ false is as it was, the tests' `tap_late`):
     as far inside the picture's edge at the word's end as it was). (c)
     Its ember went out on the tap. It stays lit through the spring and
     flares as it leaves the snow (`ember_rides`); the Totem's light is
-    what puts it out.
+    what puts it out. And it's at its jaws now, carried on the last of
+    its head's bones (`_ember_on`): it was 0.55 m ahead of its middle,
+    which on a beast this long is its chest, and read so from the high
+    shot.
   - **18, an early tap answered sooner and seen** (`early_quick`). It's
     played as the second card lands, not 0.45 s after (that wait is for
     the bracket and the instruction, which a kept tap doesn't show): 0.2
@@ -440,7 +443,12 @@ false is as it was, the tests' `tap_late`):
     out. For half a second the falling snow in the whole picture rises
     (`_snow_turns`: a pull against the way the storm's flakes are blown,
     twice their speed's worth, and the same pull back; a number on a
-    material the storm already has). A tick of glass in place of the
+    material the storm already has). The duel can't be drawn here fast
+    enough to see it move, so it has a probe of its own, drawn at 30
+    frames a second on black with the same two functions
+    (`tests/snow_turn_probe.tscn`): the flakes by the lens drift 22 px
+    left and 8 down a frame before; 26 right and 16 up turned, for 0.47 s;
+    24 left and 10 down after. A tick of glass in place of the
     whimper (`_hour_tick`: the first snap of his ice crack pitched up,
     until there's an `hour_tick` of his own in `assets/sfx`; on the Still
     to Make list as optional). No blow, no cry, no ruts, and the shot
