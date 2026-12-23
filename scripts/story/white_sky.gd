@@ -4671,11 +4671,77 @@ const RESCUE_SEEN := 0.5                  # s the shot over his shoulder is held
 const RESCUE_LINE_LATER := 1.35           # s later his call of the Totem is said: a tenth of a second after the cut to the shot up it (0.6)
 const BLADE_REACH := 1.4                  # the blade's sheets run this much past the Warg, fading (their far end is the texture's faint one)
 const RESCUE_PAN := 3.5                   # degrees the shot eases towards the Totem's place while he says it
-const RESCUE_LENS_OUT := 4.0              # degrees its lens opens by, where the line said before the cards closed 1.5 (WARN_LENS_IN)
+const RESCUE_LENS_OUT := 4.5              # degrees its lens opens by, where the line said before the cards closed 1.5 (WARN_LENS_IN). (4.0 until it closed RESCUE_LENS_IN through his word, 23 December: half a degree more keeps his head as far inside the picture's edge at the word's end as it was)
 const BLADE_TALL := 0.7                   # the blade of light, on its edge (m)
 const BLADE_WIDE := 1.0                   # ...and flat on the snow
 const WHINE_FIRST := 0.47                 # s of hound_whine that is its first whimper
 const FURROW_STEP := 0.2                  # m between the furrow's marks
+## (23 December, Gary: "yes to all 5", the critic's 17 to 21 from its second
+## look at this move, reviews/2026-12-22c.md.) Each behind a switch, false
+## for the tests' before:
+## `spring_steady` (17 a): its spring at one pace from its gather to the
+## moment the Totem's light reaches it (SPRING_STRIKE after the tap), so it
+## is SPRING_AT_STRIKE off its ring and still coming when it's hit. It was
+## quickest at first and all but stopped by then: "the Warg has stopped
+## coming before the light reaches it".
+## `rescue_composed` (17 b): the shot over his shoulder is taken already
+## turned towards the Totem's place and opened, and its lens closes
+## RESCUE_LENS_IN through his word, where it eased round and open through
+## it: the Totem's empty place is in the picture from the cut, and the Warg
+## grows as it comes.
+## `ember_rides` (17 c): its ember stays lit through its spring and flares
+## as it leaves the snow; the Totem's light is what puts it out.
+## `early_quick` (18): a tap kept from while the cards were coming up is
+## played as the second card lands, not MOVE_SHOWN after; the tapped card
+## lifts twice as far and the other dims; a second tap changes the choice.
+## `ruts_as_snow` (19): the ruts about half as dark and towards the
+## shadows' violet, each mark's breadth, length and turn its own, a pale rim
+## of heaped snow along the outer side of each and a churned patch where it
+## was struck.
+## `rock_big` (20): on a growl its weight goes back COIL_ROCK_BACK and then
+## forward COIL_ROCK_FWD, 40 cm in all where it was 18 forward and back; and
+## the buzz comes with its gather and its first COIL_GROWLS_QUICK growls
+## only (a phone left lying isn't buzzed every five seconds).
+## `hour_turns_back` (21, the critic's 14 b): called against it, the Unspent
+## Hour doesn't strike the Warg: it turns its last second back. The Warg's
+## spring runs backwards along its own path to where it gathered and on
+## back to its ring (_warg_turns_back), the falling snow in the whole
+## picture rises for half a second (_snow_turns), a tick of glass in place
+## of its whimper (_hour_tick), no ruts. The Weft Serpent keeps the blade.
+static var spring_steady := true
+static var rescue_composed := true
+static var ember_rides := true
+static var early_quick := true
+static var ruts_as_snow := true
+static var rock_big := true
+static var hour_turns_back := true
+const SPRING_STRIKE := 1.7                # s from the tap to the Totem's light reaching it (the Hour turns it 0.2 s sooner)
+const SPRING_AT_STRIKE := 3.2             # m off its ring it has come by then
+const RESCUE_LENS_IN := 1.5               # degrees the composed shot's lens closes through his word
+const COIL_ROCK_BACK := 0.14              # m its weight goes back on a growl
+const COIL_ROCK_FWD := 0.26               # ...and then forward
+const COIL_ROCK_BIG_SECS := 0.9
+const EARLY_LIFT := 0.14                  # of its height a card tapped early lifts (0.07 for one chosen by a key)
+const EARLY_DIM := Color(0.55, 0.55, 0.62)   # the other card then
+const TURN_SPRING := 0.45                 # s its spring takes run backwards to where it gathered
+const TURN_RING := 0.35                   # ...and its coming-in, back onto its ring
+const TURN_SEEN := 0.4                    # s held on it back on its ring (with the two above, as long as the blade's save)
+const SNOW_TURN := 0.5                    # s the falling snow rises
+const SNOW_FLIP := 0.25                   # s it takes to turn, each way
+const HOUR_TICK_SOUND := "hour_tick"      # Gary's own, if it's ever in assets/sfx; ice_crack's first snap until then
+var ember_at_strike := false   # (tests) its ember was still lit as the Totem's light reached it
+var warn_composed := false     # (tests) the shot over his shoulder was taken already turned and opened
+var warn_lens: Array = []      # (tests) its lens at the cut and at his word's end
+var warn_place_at := -1.0      # (tests) where the Totem's place stood across the picture at the cut (0..1)
+var coil_buzzes := 0           # (tests) how many of its growls came with a buzz
+var coil_rock_least := 99.0    # (tests) the nearest its ring it rocked back to (m off it)
+var rim_marks := 0             # (tests) the pale marks along the ruts
+var turned_back := false       # (tests) the Hour turned its spring back
+var turn_crouch := -1.0        # (tests) how far off its ring it was as it passed back through its gather
+var snow_turned := 0           # (tests) how often the falling snow was turned back
+var tick_heard := false        # (tests) the Hour's tick was asked for
+var early_taps := 0            # (tests) taps taken while the cards were coming up
+var early_dimmed := 0          # (tests) cards dimmed for a card tapped early
 const FURROW_APART := 0.36                # m each of its two ruts lies from the line it was driven back along: its paws' width, and clear of the hunter's shadow, which lies along that line
 var _coiled := false
 var _coil_next := 0.0
@@ -4841,12 +4907,27 @@ func _coil_growl() -> void:
 				s.lunge_pose = COIL_LOW + Vector2(0.03, -0.04) * sin(k * PI), 0.0, 1.0, 0.5)
 		return
 	_ember_flare()
-	Haptics.buzz(int(COIL_BUZZ[0]), float(COIL_BUZZ[1]))
+	# (the critic's 20: with its first growls only. A phone left lying isn't
+	# to be buzzed every five seconds for as long as it lies there.)
+	if not rock_big or coil_growls <= COIL_GROWLS_QUICK:
+		Haptics.buzz(int(COIL_BUZZ[0]), float(COIL_BUZZ[1]))
+		coil_buzzes += 1
 	# (forward and back: a move that reads from the high shot. Never nearer
 	# when it's done)
 	coil_rocks += 1
 	var dir := _warg_to.normalized()
 	var tw := create_tween()
+	if rock_big:
+		# (the critic's 20: 18 cm forward and back was 12 px of the high
+		# shot. Its weight back first, lower, then forward, longer: 40 cm.)
+		tw.tween_method(func(k: float) -> void:
+			if is_instance_valid(s) and not _warg_busy(s) and _coiled:
+				var d := -COIL_ROCK_BACK * sin(PI * k / 0.32) if k < 0.32 else COIL_ROCK_FWD * sin(PI * (k - 0.32) / 0.68)
+				s.lunge = _warg_to + dir * d
+				s.lunge_pose = COIL_LOW + (Vector2(0.03, -0.04) * (-d / COIL_ROCK_BACK) if d < 0.0 else Vector2(0.05, -0.02) * (d / COIL_ROCK_FWD))
+				coil_rock_most = maxf(coil_rock_most, _warg_off())
+				coil_rock_least = minf(coil_rock_least, _warg_off()), 0.0, 1.0, COIL_ROCK_BIG_SECS)
+		return
 	tw.tween_method(func(k: float) -> void:
 		if is_instance_valid(s) and not _warg_busy(s) and _coiled:
 			var out := sin(k * PI)
@@ -4862,12 +4943,18 @@ func _tap_rescue() -> void:
 	var was_coiled := _coiled
 	_coiled = false
 	ember_at_tap = _ember != null and is_instance_valid(_ember)
-	_ember_off(0.25)
+	# (the critic's 17 c: lit through its spring; the Totem's light puts it
+	# out, _beat_call. It went out here, on the tap.)
+	var rides := ember_rides and save_staged
+	if not rides:
+		_ember_off(0.25)
 	_coil_bed_off(0.25)
 	if f == null or not is_instance_valid(f) or _skipping or _climax:
+		_ember_off(0.1)
 		return
 	var warg := _the_warg()
 	if warg == null or not _warg_out or not was_coiled:
+		_ember_off(0.1)
 		# (it's gone, somehow, or never came: said where he stands)
 		await _beat_line("charge", 0.1)
 		charge_said_after = beat_lines_said.has("charge")
@@ -4894,6 +4981,8 @@ func _tap_rescue() -> void:
 		_screen.call_cry_late["weft_serpent"] = SERPENT_CRY_LATE + RESCUE_LINE_LATER
 		serpent_cry_kept = true
 	_warg_springs()
+	if rides:
+		_ember_flare()
 	# (its snarl as it leaves the snow)
 	_snd("cry_hound", _rng.randf_range(0.8, 0.86), -3.0)
 	_mark_glow_to(WARN_GLOW, 0.15)
@@ -4921,10 +5010,16 @@ func _warg_springs() -> void:
 	var to := _warg_to.normalized() * SPRING_TO
 	f.play_clip(int(_warg_at[0]), int(_warg_at[1]), "run", 0.6)
 	_warg_tw = create_tween()
+	# (the critic's 17 a: at one pace, so it's still coming when the Totem's
+	# light reaches it, SPRING_STRIKE on; never past SPRING_TO, as before)
+	var secs := RESCUE_SPRING
+	var gone := Vector2(from.x, from.z).length()
+	if spring_steady and SPRING_AT_STRIKE > gone + 0.2:
+		secs = maxf(0.3, (SPRING_TO - gone) * SPRING_STRIKE / (SPRING_AT_STRIKE - gone))
 	_warg_tw.tween_method(func(k: float) -> void:
 		if not _warg_busy(s):
 			s.lunge = from.lerp(to, k)
-			s.lunge_pose = pose.lerp(SPRING_HIGH, minf(1.0, k * 3.0)), 0.0, 1.0, RESCUE_SPRING).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			s.lunge_pose = pose.lerp(SPRING_HIGH, minf(1.0, k * 3.0)), 0.0, 1.0, secs).set_trans(Tween.TRANS_LINEAR if spring_steady else Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## (8 December, Gary: "Get back from him still doesn't work you were going to
@@ -5137,6 +5232,8 @@ func _warg_backs(secs := WARG_BACK_SECS, driven := false, col := Color(1.0, 0.96
 	var s = _warg_slot
 	if _warg_tw != null and _warg_tw.is_valid():
 		_warg_tw.kill()
+	# (its ember never outlasts its going back, whichever way it goes)
+	_ember_off(0.12)
 	if f == null or not is_instance_valid(f) or _warg_busy(s):
 		return   # (a blow of its own has it: that brings it home)
 	warg_backed = true
@@ -5174,6 +5271,131 @@ func _warg_backs(secs := WARG_BACK_SECS, driven := false, col := Color(1.0, 0.96
 			s.lunge_pose = Vector2.ONE
 			f.play_clip(int(_warg_at[0]), int(_warg_at[1]), "idle")
 			f.face_at(int(_warg_at[0]), int(_warg_at[1]), BRAM_AT, 0.0))
+
+
+## (23 December, the critic's 21, Gary's yes.) The Unspent Hour doesn't
+## strike the Warg: it turns its last second back. From where its spring
+## had carried it, the Warg goes back along its own path, its run played
+## backwards: to where it gathered in TURN_SPRING (its ember, lit through
+## its spring, still lit there), and on back onto its ring in TURN_RING,
+## its ember going out as it un-gathers. A ring of the Hour's light runs out
+## over the snow from its foot; the falling snow in the whole picture rises
+## (_snow_turns); a tick of glass (_hour_tick). No blow, no cry, no ruts.
+func _warg_turns_back(f: DuelField3D, foot: Vector3, col: Color) -> void:
+	if not _warg_out:
+		return
+	_warg_out = false
+	var s = _warg_slot
+	if _warg_tw != null and _warg_tw.is_valid():
+		_warg_tw.kill()
+	if f == null or not is_instance_valid(f) or _warg_busy(s):
+		_ember_off(0.1)
+		return   # (a blow of its own has it: that brings it home)
+	warg_backed = true
+	turned_back = true
+	var from: Vector3 = s.lunge
+	var pose: Vector2 = s.lunge_pose
+	var crouch := _warg_to
+	f.floor_wave(foot, col, 7.0, TURN_SPRING + TURN_RING)
+	f.flash_light(foot + Vector3(0, 1.2, 0), col, 4.0, TURN_SPRING + TURN_RING, 9.0)
+	_hour_tick()
+	Haptics.buzz(35, 0.7)
+	_snow_turns(SNOW_TURN)
+	# (its run, backwards, as much faster than it sprang as this is shorter)
+	var run := DuelField3D._clip_name(s, "run")
+	if s.anim != null and run != "":
+		s.anim.speed_scale = 0.6 * SPRING_STRIKE / TURN_SPRING
+		s.anim.play(run, 0.05, -1.0, true)
+	_warg_tw = create_tween()
+	_warg_tw.tween_method(func(k: float) -> void:
+		if not _warg_busy(s):
+			s.lunge = from.lerp(crouch, k)
+			s.lunge_pose = COIL_LOW.lerp(pose, clampf((1.0 - k) * 3.0, 0.0, 1.0)), 0.0, 1.0, TURN_SPRING)
+	_warg_tw.tween_callback(func() -> void:
+		turn_crouch = _warg_off()
+		_ember_off(TURN_RING * 0.8)
+		if s.anim != null and run != "" and not _warg_busy(s):
+			s.anim.speed_scale = WARG_STALK * COIL_SECS / TURN_RING
+			s.anim.play(run, 0.05, -1.0, true))
+	_warg_tw.tween_method(func(k: float) -> void:
+		if not _warg_busy(s):
+			s.lunge = crouch.lerp(Vector3.ZERO, k)
+			s.lunge_pose = Vector2.ONE.lerp(COIL_LOW, clampf((1.0 - k) * 2.5, 0.0, 1.0)), 0.0, 1.0, TURN_RING).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_warg_tw.tween_callback(func() -> void:
+		if not _warg_busy(s) and is_instance_valid(f):
+			s.lunge = Vector3.ZERO
+			s.lunge_pose = Vector2.ONE
+			f.play_clip(int(_warg_at[0]), int(_warg_at[1]), "idle")
+			f.face_at(int(_warg_at[0]), int(_warg_at[1]), BRAM_AT, 0.0))
+
+
+## The falling snow in the whole picture turned back for `secs` (the
+## critic's 21: "that is what says it's time turned and not a stutter").
+## The duel's storm is three sets of flakes blown along the wind
+## (ShardSet.storm: the fall, the few by the lens, the sheets along the
+## ground), each moved by its own speed and a gravity. A pull against the
+## way they're going, twice their speed's worth over SNOW_FLIP, turns them
+## round; the same pull the other way turns them back, `secs` of rising
+## later. No flake is made while they're turned (one born then would get
+## only half of it and be left at three times its speed), and each set's
+## own gravity is put back at the end. Nothing is built for it: a number
+## on a material the storm already has.
+func _snow_turns(secs: float) -> void:
+	if _duel_storm.is_empty():
+		return
+	var sets: Array = []
+	var flip := SNOW_FLIP
+	for key in ["fall", "near", "blown"]:
+		var p := _duel_storm.get(key) as GPUParticles3D
+		if p == null or not is_instance_valid(p):
+			continue
+		var pm := p.process_material as ParticleProcessMaterial
+		if pm == null:
+			continue
+		var sc := maxf(0.1, p.speed_scale)
+		# (six of its own steps at the least to turn in: it's moved thirty
+		# times a second of its own time)
+		flip = maxf(flip, 6.0 / (float(maxi(10, p.fixed_fps)) * sc))
+		sets.append([p, pm, pm.gravity, pm.direction.normalized() * ((pm.initial_velocity_min + pm.initial_velocity_max) * 0.5), sc])
+	if sets.is_empty():
+		return
+	snow_turned += 1
+	var pull := func(way: float) -> void:
+		for e: Array in sets:
+			if is_instance_valid(e[0]):
+				(e[1] as ParticleProcessMaterial).gravity = (e[2] as Vector3) - (e[3] as Vector3) * (way * 2.0 / (flip * float(e[4])))
+	for e: Array in sets:
+		(e[0] as GPUParticles3D).emitting = false
+	pull.call(1.0)
+	var tw := create_tween()
+	tw.tween_interval(flip)
+	tw.tween_callback(func() -> void: pull.call(0.0))
+	tw.tween_interval(maxf(0.05, secs - flip))
+	tw.tween_callback(func() -> void: pull.call(-1.0))
+	tw.tween_interval(flip)
+	tw.tween_callback(func() -> void:
+		pull.call(0.0)
+		for e: Array in sets:
+			if is_instance_valid(e[0]):
+				(e[0] as GPUParticles3D).emitting = true)
+
+
+## The Hour's tick as it turns the Warg's spring back (the critic's 21: "a
+## tick of glass in place of the whimper"): Gary's own if there's ever an
+## hour_tick in assets/sfx; until then the first snap of his ice_crack,
+## pitched up and cut off before the split runs on through it.
+func _hour_tick() -> void:
+	var sx: Sfx = _screen.sfx if is_instance_valid(_screen) and is_instance_valid(_screen.sfx) else Sfx.shared()
+	tick_heard = true
+	if Sfx.has_file(HOUR_TICK_SOUND):
+		sx._play(HOUR_TICK_SOUND, 1.0, -3.0)
+		return
+	var pl := sx._play("ice_crack", 1.7, -7.0)
+	if pl != null:
+		var tw := pl.create_tween()
+		tw.tween_interval(0.07)
+		tw.tween_property(pl, "volume_db", -60.0, 0.05)
+		tw.tween_callback(pl.stop)
 
 
 ## The Totem's light crossing the snow to the Warg (the critic's 14): a blade
@@ -5290,8 +5512,29 @@ func _plough(f: DuelField3D, s, from: Vector3, secs: float) -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 71
 	var xs: Array = []
+	var rs: Array = []   # (the pale rim and the clods, ruts_as_snow)
 	var n := int(ceil(span / FURROW_STEP)) + 1
 	var across := Vector3(-dir.z, 0.0, dir.x)
+	# (23 December, the critic's 19, Gary's yes: "two straight, even, navy
+	# bars with a ladder of bands along them, darker than any shadow on the
+	# field. Ploughed snow under a low sun is a blue trough with a pale
+	# heaped rim." Each mark's breadth, length and turn its own; a pale mark
+	# along the outer side of each; and where it was struck, laid first, a
+	# patch of broken snow, dark hollows and pale clods.)
+	var soft := ruts_as_snow
+	if soft:
+		for j in 17:
+			var ang := r.randf_range(0.0, TAU)
+			var c0 := p0 + Vector3(cos(ang), 0.0, sin(ang)) * r.randf_range(0.08, 0.8) - dir * 0.15
+			var y0 := _duel_snow_at(c0.x, c0.z)
+			var pale := j % 2 == 1
+			var w0 := r.randf_range(0.14, 0.3) if pale else r.randf_range(0.26, 0.5)
+			var l0 := r.randf_range(0.16, 0.34) if pale else r.randf_range(0.28, 0.55)
+			var x0 := Transform3D(Basis(Vector3.UP, r.randf_range(0.0, TAU)) * Basis(Vector3(w0, 0, 0), Vector3.UP, Vector3(0, 0, l0)), Vector3(c0.x, y0 + (0.036 if pale else 0.03), c0.z))
+			if pale:
+				rs.append(x0)
+			else:
+				xs.append(x0)
 	# (two ruts, one under each side's paws, FURROW_APART from the line it
 	# went back along: one trough down that line lay under the hunter's own
 	# shadow from the high shot and under the Warg's from the one over his
@@ -5300,8 +5543,9 @@ func _plough(f: DuelField3D, s, from: Vector3, secs: float) -> void:
 	for i in n:
 		var u := float(i) / float(maxi(1, n - 1))
 		for rut in 2:
-			var off := FURROW_APART * (1.0 if rut == 0 else -1.0)
-			var c := p0 + dir * (span * u) + across * (off + r.randf_range(-0.03, 0.03))
+			var sgn := 1.0 if rut == 0 else -1.0
+			var off := FURROW_APART * sgn
+			var c := p0 + dir * (span * u + (r.randf_range(-0.06, 0.06) if soft else 0.0)) + across * (off + (r.randf_range(-0.06, 0.06) if soft else r.randf_range(-0.03, 0.03)))
 			var y := _duel_snow_at(c.x, c.z)
 			var e := 0.25
 			var nrm := Vector3(_duel_snow_at(c.x - e, c.z) - _duel_snow_at(c.x + e, c.z), 2.0 * e, _duel_snow_at(c.x, c.z - e) - _duel_snow_at(c.x, c.z + e)).normalized()
@@ -5310,9 +5554,14 @@ func _plough(f: DuelField3D, s, from: Vector3, secs: float) -> void:
 			# (deepest and widest where it was struck, where its feet dug
 			# in. Small marks close together, each lying as the snow lies
 			# under it)
-			var wid := lerpf(0.42, 0.3, u) * r.randf_range(0.9, 1.1)
-			var lng := 0.5 * r.randf_range(0.9, 1.15)
-			xs.append(Transform3D(Basis(rt * wid, nrm, -fwd * lng) * Basis(Vector3.UP, r.randf_range(-0.1, 0.1)), Vector3(c.x, y, c.z) + nrm * 0.03))
+			var wid := lerpf(0.42, 0.3, u) * (r.randf_range(0.7, 1.3) if soft else r.randf_range(0.9, 1.1))
+			var lng := 0.5 * (r.randf_range(0.8, 1.35) if soft else r.randf_range(0.9, 1.15))
+			var turn := r.randf_range(-0.3, 0.3) if soft else r.randf_range(-0.1, 0.1)
+			xs.append(Transform3D(Basis(rt * wid, nrm, -fwd * lng) * Basis(Vector3.UP, turn), Vector3(c.x, y, c.z) + nrm * 0.03))
+			if soft:
+				# (the snow heaped along its outer side)
+				var rc := c + across * (sgn * (wid * 0.5 + r.randf_range(0.03, 0.1)))
+				rs.append(Transform3D(Basis(rt * r.randf_range(0.13, 0.22), nrm, -fwd * (lng * r.randf_range(0.8, 1.1))) * Basis(Vector3.UP, turn + r.randf_range(-0.2, 0.2)), Vector3(rc.x, _duel_snow_at(rc.x, rc.z), rc.z) + nrm * 0.036))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	var pm := PlaneMesh.new()
@@ -5328,7 +5577,8 @@ func _plough(f: DuelField3D, s, from: Vector3, secs: float) -> void:
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.albedo_texture = _furrow_texture()
-	m.albedo_color = Color(0.1, 0.13, 0.3, 0.8)
+	# (about half as dark, and towards the violet of the field's shadows)
+	m.albedo_color = Color(0.2, 0.18, 0.42, 0.5) if soft else Color(0.1, 0.13, 0.3, 0.8)
 	m.roughness = 1.0
 	m.metallic_specular = 0.0
 	m.disable_receive_shadows = false
@@ -5338,6 +5588,33 @@ func _plough(f: DuelField3D, s, from: Vector3, secs: float) -> void:
 	furrow_marks = xs.size()
 	var tw := mmi.create_tween()
 	tw.tween_method(func(k: float) -> void: mm.visible_instance_count = clampi(int(ceil(k * xs.size())), 0, xs.size()), 0.0, 1.0, maxf(0.1, secs)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# (the pale marks: the same kind of thing again, white, laid as it goes)
+	if not rs.is_empty():
+		var mm2 := MultiMesh.new()
+		mm2.transform_format = MultiMesh.TRANSFORM_3D
+		var pm2 := PlaneMesh.new()
+		pm2.size = Vector2.ONE
+		mm2.mesh = pm2
+		mm2.instance_count = rs.size()
+		for i in rs.size():
+			mm2.set_instance_transform(i, rs[i])
+		mm2.visible_instance_count = 0
+		var rim := MultiMeshInstance3D.new()
+		rim.name = "WargFurrowRim"
+		rim.multimesh = mm2
+		var m2 := StandardMaterial3D.new()
+		m2.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m2.albedo_texture = _furrow_texture()
+		m2.albedo_color = Color(1.0, 1.0, 1.0, 0.62)
+		m2.roughness = 1.0
+		m2.metallic_specular = 0.0
+		m2.disable_receive_shadows = false
+		rim.material_override = m2
+		rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.world.add_child(rim)
+		rim_marks = rs.size()
+		var tw2 := rim.create_tween()
+		tw2.tween_method(func(k: float) -> void: mm2.visible_instance_count = clampi(int(ceil(k * rs.size())), 0, rs.size()), 0.0, 1.0, maxf(0.1, secs)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	# (the snow it throws up as it goes)
 	var snow := Color(0.93, 0.96, 1.0)
 	for i in 3:
@@ -5439,12 +5716,10 @@ func _warn_shot(warg: DuelTotem, secs: float, bring := Vector3.INF) -> void:
 	cands.append(_over_bram(at_it, 36.0, 2.4, 1.0, 0.5))
 	var c := _pick(cands)
 	if not c.is_empty():
-		_take(c, 0.0, 60.0)
-		# (coming at him it's head on to this lens, narrower: WARG_HEAD_ON)
-		_hunter_clear(c[0], at_it, WARG_HEAD_ON if _warg_out else TOTEM_BREADTH)
 		var p: Vector3 = (c[0] as Vector3).lerp(c[1] as Vector3, WARN_PUSH)
 		var look: Vector3 = c[1]
 		var lens := float(c[2]) - WARN_LENS_IN
+		var composed := false
 		if bring != Vector3.INF:
 			var d0: Vector3 = look - p
 			var d1: Vector3 = bring - p
@@ -5453,6 +5728,22 @@ func _warn_shot(warg: DuelTotem, secs: float, bring := Vector3.INF) -> void:
 			look = p + d0.rotated(Vector3.UP, turn)
 			lens = float(c[2]) + RESCUE_LENS_OUT
 			warn_pan_deg = rad_to_deg(turn)
+			composed = rescue_composed
+		if composed:
+			# (the critic's 17 b: taken already turned and opened, the
+			# Totem's place in the picture from the cut; and the lens closes
+			# through his word, so the Warg grows as it comes)
+			_take([c[0], look, lens], 0.0, 60.0)
+			warn_composed = true
+			warn_lens = [lens, lens - RESCUE_LENS_IN]
+			if f.cam != null and f.cam.get_viewport() != null and not f.cam.is_position_behind(bring):
+				warn_place_at = f.cam.unproject_position(bring).x / maxf(1.0, f.cam.get_viewport().get_visible_rect().size.x)
+			lens -= RESCUE_LENS_IN
+			secs = minf(secs, RESCUE_WORD + 0.9)
+		else:
+			_take(c, 0.0, 60.0)
+		# (coming at him it's head on to this lens, narrower: WARG_HEAD_ON)
+		_hunter_clear(c[0], at_it, WARG_HEAD_ON if _warg_out else TOTEM_BREADTH)
 		_home_on([p, look, lens])
 		f.cam_shot(p, look, secs, lens)
 	if _bram is Figure3D:
@@ -8086,15 +8377,21 @@ func _ask_move(gate: String, action: Dictionary, choices: Array = []) -> String:
 	var early := false
 	if keep_early_tap and choosing:
 		var up_by := _t + MOVE_SHOWN + _draw_in
-		while _t < up_by and not _skipping:
+		# (23 December, the critic's 18: played as the second card lands, not
+		# MOVE_SHOWN after it, which is the wait for a bracket and a line that
+		# a kept tap doesn't show; the tapped card lifted twice as far and
+		# the other dimmed; and a second tap changes the choice)
+		var land_by := _t + _draw_in
+		while _t < up_by and not _skipping and not (early and early_quick and _t >= land_by):
 			await get_tree().process_frame
-			if _tapped and not early:
+			if _tapped and (early_quick or not early):
 				_tapped = false
 				var on := _card_at(_tap_at, true) if _tap_at != Vector2.INF else -1
 				if on >= 0:
 					early = true
 					early_tap_kept = true
-					_choose_card(on)
+					early_taps += 1
+					_choose_card(on, early_quick)
 					_snd("card_lift", 1.1, -4.0)
 	else:
 		await _wait(MOVE_SHOWN + _draw_in)
@@ -8422,7 +8719,10 @@ func _card_at(pos: Vector2, landed := false) -> int:
 
 
 ## The `i`-th of the lit cards chosen: a little higher than the other.
-func _choose_card(i: int) -> void:
+## `kept` (the critic's 18): chosen by a tap made while the cards were still
+## coming up: lifted twice as far, and the other dimmed, so the tap is seen
+## to have been taken.
+func _choose_card(i: int, kept := false) -> void:
 	if _hand_lit.is_empty():
 		return
 	_hand_sel = clampi(i, 0, _hand_lit.size() - 1)
@@ -8430,8 +8730,17 @@ func _choose_card(i: int) -> void:
 		var c: Control = _hand_lit[k]
 		if not is_instance_valid(c) or not c.has_meta("home_y"):
 			continue
-		var y := float(c.get_meta("home_y")) - (c.size.y * 0.07 if k == _hand_sel else 0.0)
+		# (the card being drawn in is left to its flight: its place and its
+		# light are being written by that, _show_hand)
+		var flying := c == _draw_card and _t < _draw_lands + 0.4
+		if flying and k != _hand_sel:
+			continue
+		var y := float(c.get_meta("home_y")) - (c.size.y * (EARLY_LIFT if kept else 0.07) if k == _hand_sel else 0.0)
 		create_tween().tween_property(c, "position:y", y, 0.14).set_trans(Tween.TRANS_SINE)
+		if kept and not flying:
+			if k != _hand_sel:
+				early_dimmed += 1
+			create_tween().tween_property(c, "modulate", EARLY_DIM if k != _hand_sel else Color.WHITE, 0.14)
 
 
 ## His line for a move (MOVE_LINES), over the move as it's made: up for its
@@ -9050,8 +9359,18 @@ func _beat_call(t: DuelTotem) -> void:
 			rescue_call_at = _t
 			rescue_pinned = f.focus_held
 			var col := DuelFX.light(t.element())
+			# (the critic's 21: the Hour turns its spring back, where the
+			# Serpent's light strikes it)
+			var turns := hour_turns_back and save_staged and String(t.id()) == "unspent_hour"
 			await _wait(RESCUE_PILLAR)
-			if save_staged and not _skipping and not _climax and _dir_f == f and is_instance_valid(f) and _warg_out and is_instance_valid(_warg_slot):
+			if turns and not _skipping and not _climax and _dir_f == f and is_instance_valid(f) and _warg_out and is_instance_valid(_warg_slot):
+				if _ov != null and is_instance_valid(_ov) and _ov.passing:
+					_ov.end_over()
+				sprang_to = _warg_off()
+				ember_at_strike = _ember != null and is_instance_valid(_ember)
+				_warg_turns_back(f, f.foot_world(t.owner, t.slot), col)
+				await _wait(TURN_SPRING + TURN_RING + TURN_SEEN)
+			elif save_staged and not _skipping and not _climax and _dir_f == f and is_instance_valid(f) and _warg_out and is_instance_valid(_warg_slot):
 				# (the critic's 14: the Totem's light crosses the snow to it,
 				# from its place to a step in front of where the Warg will be)
 				var lead: Vector3 = _warg_to.normalized() * 1.0
@@ -9065,11 +9384,14 @@ func _beat_call(t: DuelTotem) -> void:
 				await _wait(RESCUE_CROSS)
 			if not _skipping and not _climax and _dir_f == f and is_instance_valid(f) and _warg_out:
 				sprang_to = _warg_off()
+				# (the critic's 17 c: its ember, lit till now, put out by it)
+				ember_at_strike = _ember != null and is_instance_valid(_ember)
 				_warg_backs(RESCUE_BACK, true, col if save_staged else Color(1.0, 0.96, 0.86))
 				f.cam_shake(5.0)
 				await _wait(RESCUE_BACK + (RESCUE_SEEN if save_staged else 0.2))
 			if is_instance_valid(f):
 				f.focus_held = false
+			_ember_off(0.1)
 			if _skipping or _climax or _dir_f != f or f == null or not is_instance_valid(f) or not is_instance_valid(_screen):
 				return
 			rescue_cut_at = _t

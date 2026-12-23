@@ -265,6 +265,19 @@ func _ready() -> void:
 	WhiteSky.coil_alive = not args.has("noalive")
 	WhiteSky.save_staged = not args.has("nosave")
 	WhiteSky.keep_early_tap = not args.has("noearly")
+	# (23 December, the critic's 17 to 21, Gary's "yes to all 5"; each one's
+	# before: "no17" its spring quickest at first, the shot eased round and
+	# open, its ember out on the tap; "no18" a kept tap played MOVE_SHOWN
+	# after the cards are up; "no19" the two dark ruts; "no20" 18 cm forward
+	# and back and a buzz on every growl; "no21" the Hour's light strikes
+	# it as the Serpent's does)
+	WhiteSky.spring_steady = not args.has("no17")
+	WhiteSky.rescue_composed = not args.has("no17")
+	WhiteSky.ember_rides = not args.has("no17")
+	WhiteSky.early_quick = not args.has("no18")
+	WhiteSky.ruts_as_snow = not args.has("no19")
+	WhiteSky.rock_big = not args.has("no20")
+	WhiteSky.hour_turns_back = not args.has("no21")
 	_early_tap = args.has("earlytap")
 	_early_ghost = args.has("earlyghost")
 	# ("bed=<sound>": a sound to stand in for the long low growl Gary may
@@ -804,6 +817,13 @@ func _process(delta: float) -> void:
 	# Warg thrown, the hold, the cut to the Totem and the cut to the face)
 	if _strip == 0 and _only.contains("savestrip") and m.rescue_call_at >= 0.0 and DisplayServer.get_name() != "headless":
 		_save_strip()
+	# ("only=...rockstrip", 23 December: every frame of its first rock on a
+	# growl, from the high shot; "only=...earlystrip": every frame from a tap
+	# made while the cards are coming up to the cut over his shoulder)
+	if not _strips.has("rock") and _only.contains("rockstrip") and m.coil_growl_at.size() >= 1 and DisplayServer.get_name() != "headless":
+		_frames_strip("rock", 13, func() -> bool: return false)
+	if not _strips.has("early") and _only.contains("earlystrip") and _early_done and DisplayServer.get_name() != "headless":
+		_frames_strip("early", 14, func() -> bool: return m.tap_rescued)
 	# ("only=...facecut": every frame drawn from under a second before the cut
 	# to the child's face in the glass to three frames after it: the frame the
 	# cut is made in was drawn a frame late until 22 December, _face_cut_frames)
@@ -1049,6 +1069,24 @@ func _save_strip() -> void:
 	DrawHold.release()
 	_strip = 2
 	print("white_sky_test: the save drawn frame by frame: %d frames" % n)
+
+
+## `n` frames from now, each drawn and kept, "<name>_NN.png"; three more
+## once `until` says so, and then it stops.
+var _strips := {}
+
+func _frames_strip(nm: String, n: int, until: Callable) -> void:
+	_strips[nm] = true
+	DrawHold.hold()
+	var i := 0
+	var after := 0
+	while i < n and after < 3 and is_instance_valid(m):
+		await RenderingServer.frame_post_draw
+		i += 1
+		get_viewport().get_texture().get_image().save_png(out_dir.path_join("%s_%02d.png" % [nm, i]))
+		if until.call():
+			after += 1
+	DrawHold.release()
 
 
 ## A still of one of the new moments, once.
@@ -1605,6 +1643,8 @@ func _third_pass(skipped: bool) -> bool:
 					# lean let go of again)
 					# (22 December, night: the critic's 12, 13, 14 and 16)
 					var due := WhiteSky.RESCUE_PILLAR + (WhiteSky.RESCUE_CROSS if WhiteSky.save_staged else 0.0) + WhiteSky.RESCUE_BACK + (WhiteSky.RESCUE_SEEN if WhiteSky.save_staged else 0.2)
+					if m.turned_back:
+						due = WhiteSky.RESCUE_PILLAR + WhiteSky.TURN_SPRING + WhiteSky.TURN_RING + WhiteSky.TURN_SEEN
 					print("white_sky_test: it had gathered %.2f s before the picture began up to the cards (held for it %s); its ember lit %s, still lit at the tap %s, flared %d times; it rocked %d times, never further than %.2f m off its ring, and sprang from %.2f; growls at %s" % [
 						m.call_asked_at - m.coil_ready_at, str(WhiteSky.coil_hold), str(m.ember_lit_at >= 0.0), str(m.ember_at_tap), m.ember_flares, m.coil_rocks, m.coil_rock_most, m.warg_at_cut,
 						str(m.coil_growl_at.map(func(v): return snappedf(float(v) - m.coil_ready_at, 0.1)))])
@@ -1617,8 +1657,17 @@ func _third_pass(skipped: bool) -> bool:
 							fails.append("the Warg's ember wasn't lit while the player chose")
 						if m.ember_flares < 1 + m.coil_growls or m.coil_rocks != m.coil_growls:
 							fails.append("the Warg didn't flare and rock with each growl (%d growls, %d flares, %d rocks)" % [m.coil_growls, m.ember_flares, m.coil_rocks])
-						if m.coil_rock_most > WhiteSky.WARG_COMES + WhiteSky.COIL_ROCK + 0.03 or m.warg_at_cut > WhiteSky.WARG_COMES + 0.03:
+						var rock_to := WhiteSky.COIL_ROCK_FWD if WhiteSky.rock_big else WhiteSky.COIL_ROCK
+						if m.coil_rock_most > WhiteSky.WARG_COMES + rock_to + 0.03 or m.warg_at_cut > WhiteSky.WARG_COMES + 0.03:
 							fails.append("the Warg came nearer while the player chose (%.2f m at the most, %.2f at the tap; its mark is %.1f)" % [m.coil_rock_most, m.warg_at_cut, WhiteSky.WARG_COMES])
+						# (the critic's 20: its weight back and then forward,
+						# 40 cm in all; a buzz with its first three growls only)
+						if WhiteSky.rock_big:
+							print("white_sky_test: it rocked back to %.2f m and forward to %.2f (its mark %.1f); %d of its %d growls came with a buzz" % [m.coil_rock_least, m.coil_rock_most, WhiteSky.WARG_COMES, m.coil_buzzes, m.coil_growls])
+							if m.coil_buzzes != mini(m.coil_growls, WhiteSky.COIL_GROWLS_QUICK):
+								fails.append("%d of its %d growls came with a buzz: the first %d only" % [m.coil_buzzes, m.coil_growls, WhiteSky.COIL_GROWLS_QUICK])
+							if _dither >= 12.0 and (m.coil_rock_least > WhiteSky.WARG_COMES - WhiteSky.COIL_ROCK_BACK + 0.04 or m.coil_rock_most < WhiteSky.WARG_COMES + WhiteSky.COIL_ROCK_FWD - 0.04):
+								fails.append("its rock on a growl was from %.2f to %.2f m: %.2f back and %.2f forward of its mark" % [m.coil_rock_least, m.coil_rock_most, WhiteSky.COIL_ROCK_BACK, WhiteSky.COIL_ROCK_FWD])
 						if is_instance_valid(m._ember) or is_instance_valid(m._ember_light):
 							fails.append("the Warg's ember was left lit after the tap")
 						if _dither >= 12.0:
@@ -1629,12 +1678,37 @@ func _third_pass(skipped: bool) -> bool:
 								if gap < float(WhiteSky.COIL_GROWL_LATER[0]) - 0.15:
 									fails.append("growl %d came %.1f s after the one before: after the third they're %.0f to %.0f s apart" % [gi + 1, gap, float(WhiteSky.COIL_GROWL_LATER[0]), float(WhiteSky.COIL_GROWL_LATER[1])])
 					if WhiteSky.save_staged:
-						if m.blade_at < 0.0 or m.blade_len < 2.0:
-							fails.append("the Totem's light didn't cross to the Warg (%.1f m)" % m.blade_len)
-						if m.furrow_marks < 8:
-							fails.append("the Warg left no furrow where it was driven back (%d marks)" % m.furrow_marks)
-						if not m.whine_heard:
-							fails.append("the Warg's hurt cry wasn't heard as it broke against the light")
+						# (the critic's 21: the Hour turns its spring back; the
+						# Serpent's light strikes it)
+						var turn_due := WhiteSky.hour_turns_back and m.call_picked == "unspent_hour"
+						print("white_sky_test: 17: it had come %.2f m and was still coming when the light reached it (steady %s); the shot taken already turned and opened %s, lens %s, the Totem's place %.0f%% across at the cut; its ember lit to that moment %s. 19: %d dark marks, %d pale. 21: turned back %s (due %s), through its gather at %.2f m, the snow turned %d times, the tick %s" % [
+							m.sprang_to, str(WhiteSky.spring_steady), str(m.warn_composed), str(m.warn_lens), m.warn_place_at * 100.0, str(m.ember_at_strike), m.furrow_marks, m.rim_marks, str(m.turned_back), str(turn_due), m.turn_crouch, m.snow_turned, str(m.tick_heard)])
+						if turn_due:
+							if not m.turned_back or m.furrow_marks > 0 or m.blade_at >= 0.0 or m.whine_heard:
+								fails.append("the Hour didn't turn the Warg's spring back, or struck it as well (turned %s, %d marks, blade %s, whine %s)" % [str(m.turned_back), m.furrow_marks, str(m.blade_at >= 0.0), str(m.whine_heard)])
+							if absf(m.turn_crouch - WhiteSky.WARG_COMES) > 0.1:
+								fails.append("turned back, the Warg didn't go through where it gathered (%.2f m off its ring there; its mark is %.1f)" % [m.turn_crouch, WhiteSky.WARG_COMES])
+							if m.snow_turned != 1 or not m.tick_heard:
+								fails.append("turned back without the snow rising or the tick (snow %d, tick %s)" % [m.snow_turned, str(m.tick_heard)])
+							if m._warg_off() > 0.05:
+								fails.append("turned back, the Warg isn't on its ring (%.2f m off it)" % m._warg_off())
+						else:
+							if m.turned_back or m.snow_turned > 0:
+								fails.append("the Warg's spring was turned back for a Totem that isn't the Hour")
+							if m.blade_at < 0.0 or m.blade_len < 2.0:
+								fails.append("the Totem's light didn't cross to the Warg (%.1f m)" % m.blade_len)
+							if m.furrow_marks < 8:
+								fails.append("the Warg left no furrow where it was driven back (%d marks)" % m.furrow_marks)
+							if WhiteSky.ruts_as_snow and (m.rim_marks < 12 or m.furrow_marks < 20):
+								fails.append("the ruts aren't drawn as snow (%d dark marks, %d pale)" % [m.furrow_marks, m.rim_marks])
+							if not m.whine_heard:
+								fails.append("the Warg's hurt cry wasn't heard as it broke against the light")
+						if WhiteSky.spring_steady and (m.sprang_to < 2.9 or m.sprang_to > WhiteSky.SPRING_TO - 0.02):
+							fails.append("the Warg wasn't still coming when the light reached it (%.2f m off its ring; %.1f is as far as it goes)" % [m.sprang_to, WhiteSky.SPRING_TO])
+						if WhiteSky.rescue_composed and (not m.warn_composed or m.warn_place_at < 0.08 or m.warn_place_at > 0.92):
+							fails.append("the shot over his shoulder wasn't taken with the Totem's place in it (composed %s, the place %.0f%% across)" % [str(m.warn_composed), m.warn_place_at * 100.0])
+						if WhiteSky.ember_rides and WhiteSky.coil_alive and not m.ember_at_strike:
+							fails.append("the Warg's ember wasn't lit through its spring, for the Totem's light to put out")
 						if _place_at.size() > 0:
 							var px := float(_place_at[-1])
 							if px < _hold_w * 0.08 or px > _hold_w * 0.92:
@@ -1652,6 +1726,14 @@ func _third_pass(skipped: bool) -> bool:
 						print("white_sky_test: the tap made as his hand came up was kept %s; the first call's instruction was up for %d frames; the move made %.1f s after that tap, the Totem called %.1f s after it" % [str(m.early_tap_kept), _hints_at_call, _early_played - _early_at, _call_at - _early_at])
 						if WhiteSky.keep_early_tap and (not m.early_tap_kept or _hints_at_call > 0):
 							fails.append("a tap on the card as his hand came up wasn't kept and played (kept %s, the instruction up for %d frames)" % [str(m.early_tap_kept), _hints_at_call])
+						# (the critic's 18: played as the second card lands;
+						# the other card dimmed, if it's down in his hand)
+						if WhiteSky.keep_early_tap and WhiteSky.early_quick:
+							print("white_sky_test: 18: %d taps taken early, %d cards dimmed for it" % [m.early_taps, m.early_dimmed])
+							if _early_played - _early_at > 0.9:
+								fails.append("a tap kept from while the cards came up was played %.1f s later: it's played as the second card lands" % (_early_played - _early_at))
+							if _serpent and m.early_dimmed < 1:
+								fails.append("the other card wasn't dimmed for the one tapped early")
 					var shot_held := m.rescue_cut_at - m.rescue_call_at
 					print("white_sky_test: the shot over his shoulder held %.2f s from the call to the cut to the Totem (the throw %.1f s in, %.1f s long); the field's lean let go again %s; his head well out of the picture in %d of its %d frames" % [
 						shot_held, WhiteSky.RESCUE_PILLAR + (WhiteSky.RESCUE_CROSS if WhiteSky.save_staged else 0.0), WhiteSky.RESCUE_BACK, str(not (is_instance_valid(m._dir_f) and m._dir_f.focus_held)), _bram_out_in_hold, _hold_frames])

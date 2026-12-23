@@ -395,6 +395,68 @@ false is as it was, the tests' `tap_late`):
     buzzes haven't been felt on a phone. Nothing has run on a Mac or a
     phone.
 
+- **"yes to all 5 and push"** (Gary, 23 December, 01:21, to the second
+  look's 17 to 21). 12, 13, 14 and 16 were pushed at once (10134a0). The
+  five, built that night, each behind a switch on `WhiteSky` with a test
+  argument for its before (`no17` to `no21`):
+  - **17, the Warg is still coming when it's answered.** (a) Its spring
+    was quickest at first and all but spent by the time the Totem's light
+    reached it. It's at one pace now (`spring_steady`, `SPRING_STRIKE`,
+    `SPRING_AT_STRIKE`): 3.2 m off its ring and moving when the Serpent's
+    blade reaches it, 3.0 when the Hour turns it (0.2 s sooner); never
+    past 3.3, as before. (b) The shot over his shoulder eased round to
+    the Totem's place and opened while he said "Get back.", which worked
+    against the Warg's approach. It's taken already turned and opened
+    (`rescue_composed`: the Totem's empty place 15% across the picture
+    from the cut) and its lens closes 1.5 degrees through his word
+    (`RESCUE_LENS_IN`; it opens 4.5 now, `RESCUE_LENS_OUT`, so his head is
+    as far inside the picture's edge at the word's end as it was). (c)
+    Its ember went out on the tap. It stays lit through the spring and
+    flares as it leaves the snow (`ember_rides`); the Totem's light is
+    what puts it out.
+  - **18, an early tap answered sooner and seen** (`early_quick`). It's
+    played as the second card lands, not 0.45 s after (that wait is for
+    the bracket and the instruction, which a kept tap doesn't show): 0.2
+    to 0.7 s after the tap, where it was 1.3. The tapped card lifts twice
+    as far (`EARLY_LIFT`), the other dims (`EARLY_DIM`, once it's down in
+    his hand), and a second tap changes the choice.
+  - **19, the ruts drawn as ploughed snow** (`ruts_as_snow`, `_plough`).
+    About half as dark and towards the violet of the field's shadows;
+    each mark its own breadth, length and turn; a pale mark of heaped snow
+    along the outer side of each (`WargFurrowRim`: a second MultiMesh of
+    the same kind, white); and a churned patch where it was struck, dark
+    hollows and pale clods, laid first. The Serpent's side only now (21).
+  - **20, a rock that can be seen and a buzz that stops** (`rock_big`).
+    On a growl its weight goes back 14 cm, lower, and then forward 26,
+    longer, over 0.9 s (`COIL_ROCK_BACK`, `COIL_ROCK_FWD`): 40 cm in all
+    where 18 was about 12 px of the high shot. Never nearer when it's
+    done. The buzz comes with its gather and its first three growls only.
+  - **21, the Unspent Hour turns the Warg's spring back**
+    (`hour_turns_back`, `_warg_turns_back`; the critic's 14 b). The Hour
+    doesn't strike. As its light comes up a ring of it runs out over the
+    snow from its foot, and the Warg goes back along its own path with
+    its run played backwards: to where it gathered in 0.45 s, its ember
+    still lit there, and on back onto its ring in 0.35, the ember going
+    out. For half a second the falling snow in the whole picture rises
+    (`_snow_turns`: a pull against the way the storm's flakes are blown,
+    twice their speed's worth, and the same pull back; a number on a
+    material the storm already has). A tick of glass in place of the
+    whimper (`_hour_tick`: the first snap of his ice crack pitched up,
+    until there's an `hour_tick` of his own in `assets/sfx`; on the Still
+    to Make list as optional). No blow, no cry, no ruts, and the shot
+    holds as long as the blade's save does. **The Weft Serpent keeps the
+    blade, the whimper and the ruts**, so the two cards differ in their
+    first second.
+  - **Checked.** `white_sky_test ... duel ahead` headless, each of: the
+    Hour, `serpent`, `earlytap`, `earlytap serpent`, `earlyghost`,
+    `dither=16`, `calltap=0.3`, the five's before (`no17 no18 no19 no20
+    no21`), the night before's before (`nohold noalive nosave noearly`),
+    `serpent no19`. The whole memory. The shader watch for each Totem: 2
+    new shaders and 1 new pairing, the same three as before (the pale
+    rim, the ring and the snow's turning build nothing). The play probe,
+    the sounds test, `load_all`. Drawn frame by frame for each Totem
+    (`only=savestrip,rockstrip,earlystrip`).
+
 ### "Light in brams hand at end should be back of his hand at the moment it's on the front"
 
 His hand is lit twice at the end, and the note fits either: both changed.

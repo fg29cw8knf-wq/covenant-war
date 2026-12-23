@@ -248,6 +248,25 @@ game and the script, and the line here can go.
     Don't offer the bark again. **14 b** (for the Hour only, the Warg's
     charge run backwards in place of a blow) wasn't in what was put to him
     and isn't built; it can be offered once.
+  - (23 Dec 2026, 01:21, "yes to all 5 and push", to the second look's 17
+    to 21, `reviews/2026-12-22c.md`) **Yes to all five**, built that
+    night. 17: the Warg's spring at one pace, still coming when the Totem's
+    light reaches it; the shot over his shoulder taken already turned and
+    opened, its lens closing through his word; its ember lit through its
+    spring and put out by the Totem's light. 18: a kept early tap played
+    as the second card lands, the tapped card lifted twice as far, the
+    other dimmed, a second tap changing the choice. 19: the ruts drawn as
+    ploughed snow (half as dark, towards the shadows' violet, each mark
+    its own size and turn, a pale rim, a churned patch where it was
+    struck). 20: its rock 14 cm back and then 26 forward, and the buzz
+    with its gather and first three growls only. 21 (14 b, offered once
+    and taken): **the Unspent Hour turns the Warg's spring back** (its
+    spring run backwards to where it gathered and on to its ring, the
+    falling snow rising for half a second, a tick of glass, no cry, no
+    ruts); **the Weft Serpent keeps the blade and the ruts.** The two
+    cards differ in their first second from here on: don't make them the
+    same again without his say. "Push": 12, 13, 14 and 16 went up at
+    once (10134a0), 17 to 21 once checked.
   - (8 Dec 2026, 14:29) Both his turns in the shield are made in the picture,
     each across a cut, and the side of his face may show in them (Gary: "you
     never see him turn around to shield the baby then turn back so looks like
@@ -421,19 +440,14 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   only if he'd like it, a long low growl for under the wait while the
   player chooses (`warg_growl_low`, on the same list: the part of the
   critic's 13 that wants a sound of his). **From the night's second look
-  at the first move** (`reviews/2026-12-22c.md`, none built): 17, the Warg
-  still coming when the light hits it (a steady spring to the strike, the
-  lens closing through his word, its ember put out by the Totem's light);
-  18, a kept early tap answered sooner and shown more plainly (played as
-  the second card lands, the tapped card lifted further, the other dimmed,
-  the last tap wins); 19, the ruts drawn as ploughed snow (about half as
-  dark, ragged, a pale rim, a churned patch where it was struck); 20, the
-  rock from 18 cm to about 40, and the buzz on the gather and the first
-  three growls only; 21, 14 b offered once (the Hour only: the Warg's last
-  second un-happens along its own path; the Serpent keeps the blade). And
-  its three questions for him: can the Warg's whimper be heard under the
-  Hour's chime; is the growl's buzz softer than the tap's on his phone; do
-  the ruts look like ploughed snow or two dark bars on his Mac. And one
+  at the first move** (`reviews/2026-12-22c.md`; its 17 to 21 he said yes
+  to, above): a tick of his own for the Hour's turning-back, only if he'd
+  like one (`hour_tick`, on the Still to Make list; a cut of his ice crack
+  stands in). And its three questions for him, as they
+  stand after the five: can the Hour's tick be heard under its chime (the
+  Warg whimpers on the Serpent's side only now); is the growl's buzz
+  softer than the tap's on his phone; do the Serpent's ruts look like
+  ploughed snow on his Mac. And one
   thing to look at, not his to answer: whether the child's face in the
   Hour's glass can reach the top bar on a Mac (handover, 22 December).
   **From the
