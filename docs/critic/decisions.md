@@ -433,7 +433,10 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   second un-happens along its own path; the Serpent keeps the blade). And
   its three questions for him: can the Warg's whimper be heard under the
   Hour's chime; is the growl's buzz softer than the tap's on his phone; do
-  the ruts look like ploughed snow or two dark bars on his Mac. **From the
+  the ruts look like ploughed snow or two dark bars on his Mac. And one
+  thing to look at, not his to answer: whether the child's face in the
+  Hour's glass can reach the top bar on a Mac (handover, 22 December).
+  **From the
   Hour's review** (`reviews/2026-12-22-hour.md`), still open: 1, close the
   Hour's call (keep `ec1e37a5`, no more takes: just his yes); 2 b, the
   climb up the Totem in 1.2 s at this one call; 3, the Hour's chime begun

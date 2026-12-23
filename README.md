@@ -344,7 +344,7 @@ false is as it was, the tests' `tap_late`):
     blade and the ruts build nothing new. `white_sky_play_probe`,
     `white_sky_sounds_test`, `tests/load_all` (0 failed). The playtest
     bot's four parts of the White Sky (`/tmp/playtest/save1`: all passed,
-    no errors, no problems). Drawn and looked at three times as it changed
+    no errors, no problems). Drawn and looked at four times as it changed
     (`white_sky_test -- <dir> 99 duel keys dither=4 only=tapsays_gather_00,
     tapsays_ember_1,tapsays_rock_1,tapsays_blade,tapsays_landed_03,...`).
     The critic's review of it: `docs/critic/reviews/2026-12-22c.md`.
@@ -365,7 +365,24 @@ false is as it was, the tests' `tap_late`):
     Hour rise after the cut (G23), two of the test's printed lines misled
     (G24), and "4.7 s" had the test's own tap in it (G22, above). Drawn
     frame by frame after them (`only=savestrip`: every frame from the
-    Totem's call to the face in the glass, G25).
+    Totem's call to the face in the glass, a tenth of a second apart, G25):
+    the pillar at its place, the light across to the Warg two frames
+    later with his word already off the screen, the Warg struck and going
+    back over the next four, the two ruts and the hooded figure standing
+    clear of its Warg in every frame of the hold up to the cut, his call's
+    caption on the frame after the cut. Every check above run again on
+    the mended code, and the bot's four parts (`/tmp/playtest/save2`: all
+    passed, no errors, no problems).
+    **One thing it raised outside the four, not settled:** whether the
+    child's face in the Hour's glass can touch the film's top bar. In the
+    strip the face is well clear at the cut with the bars on (its eye a
+    quarter of the way down the picture). But the Hour bobs 8 cm up and
+    down every 3.5 s and the close-up is aimed where the face was at the
+    cut, so the face rides about 45 px up and down a 720-line picture;
+    by arithmetic, a cut made at the bottom of its bob could bring the brow
+    to the bar (72 px at 16:9, half that on a phone) just before his line
+    ends and the bars go. Not drawn, not changed (it's as it has been
+    since 4 December): `_hour_face`, `DuelField3D`'s `hover`.
     **Its five new suggestions wait for Gary, none built**: 17 (the Warg
     still coming when the light hits it: a steady spring, the lens closing
     through his word, its ember put out by the Totem's light), 18 (a kept
