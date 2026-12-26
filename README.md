@@ -44,6 +44,21 @@ three seconds and a half.
 - **Tests:** `p1_v7_test` (and with `nocollar`, the bar's way); stills:
   `tests/collar_peek.tscn`.
 
+### "yes to both suggestions and push" (23:14): the cloth heard, and Corin notices
+
+- **The cloth is heard**: the shirt's edges drawn together, each button through
+  its hole, his hand smoothing the collar (`cloth_pull`, `cloth_button`,
+  `cloth_smooth`, four takes each). Made by `tools/make_cloth.py`, not
+  recorded; a recording saved under the same name plays instead.
+- **Corin, on the mill-race wall**, between the button and the cart: "Hold
+  still. You're crooked." His hand comes over and puts the collar straight
+  (`AshfordDay.corin_collar`), and stays there while he says "Done up to the
+  chin, every day I've known you. You'll have noticed I never ask." It goes a
+  breath later than it needs to (`corin_collar_off`). "(I'd noticed.)" Only if
+  the collar's up. He doesn't know about the mark (`docs/critic/decisions.md`).
+  Three lines to record: `docs/script/vo_new_2026-12-27.md`. Stills:
+  `tests/corin_collar_peek.tscn`.
+
 ### "When player goes down stairs it took ages then he walks out from between the counter and he's tiny"
 
 One fault, there since the walk down the attic's stairs was made on 22

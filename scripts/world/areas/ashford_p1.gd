@@ -3096,6 +3096,8 @@ const COLLAR_TIP_OUT := 0.012
 const COLLAR_PINCH := 0.007
 ## His elbows while he does it (his own frame: x to his left, y up, z ahead; his right's).
 const COLLAR_ELBOW := Vector3(-0.31, 1.06, 0.04)
+## (how loud the cloth is, dB on the sound's own level)
+const COLLAR_HEARD := 2.0
 static var collar := true
 static var collar_did := 0
 static var collar_covers := -1.0
@@ -3177,6 +3179,10 @@ static func collar_up(w: World, press := true) -> Dictionary:
 	await Cine.wait(w, COLLAR_UP)
 	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(fig):
 		return {}
+	# (27 December, Gary's yes: the cloth heard as he does it: the edges
+	# drawn together, each button through its hole, his hand smoothing it.
+	# tools/make_cloth.py)
+	Sfx.prop("cloth_pull", COLLAR_HEARD)
 	# a button at a time, from the lowest up: to it, and it worked through
 	# (his hands in together on it and a little down, and back), the cloth
 	# drawn across to it as they come
@@ -3196,6 +3202,8 @@ static func collar_up(w: World, press := true) -> Dictionary:
 				if is_instance_valid(t):
 					var k := sin(u * PI)
 					t.position = wrist.call(side, y - 0.004 * k, k), 0.0, 1.0, COLLAR_BUTTON).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		w.get_tree().create_timer(COLLAR_MOVE + COLLAR_BUTTON * 0.2, false).timeout.connect(func() -> void:
+			Sfx.prop("cloth_button", COLLAR_HEARD))
 		y_now = y
 		await Cine.wait(w, COLLAR_MOVE + COLLAR_BUTTON)
 		if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(fig):
@@ -3264,6 +3272,7 @@ static func _hand_on_collar(w: World, fig: Figure3D, was: Node3D) -> Dictionary:
 			var q := 1.0 - u
 			t.position = from_local * q * q + by_local * 2.0 * q * u + (base_local + up_local * 0.012) * u * u, 0.0, 1.0, COLLAR_PRESS * 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	# and down the collar, a finger's width: smoothing it over the mark
+	go.tween_callback(func() -> void: Sfx.prop("cloth_smooth", COLLAR_HEARD))
 	go.tween_method(func(u: float) -> void:
 		if is_instance_valid(t):
 			t.position = base_local + up_local * 0.012 * (1.0 - u), 0.0, 1.0, COLLAR_PRESS * 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)

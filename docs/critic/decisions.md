@@ -607,3 +607,12 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   three ways put to him, and he chose two of them the same day ("get back
   from him - 1 and 3 - push"): the tap says it, and the line is "Get back."
   Built and pushed (The story, above).
+
+## 26 and 27 December: the collar
+
+- **He does his collar up at the mirror** (Gary's note), and it stays up until
+  the mark shows itself at midnight.
+- **Corin notices it on the wall that evening** (Gary's yes). As built, Corin
+  does **not** know there's a mark: he has noticed the collar for years and
+  never asked, and lets the hero see that. Nobody in Ashford but Bram is said
+  to know before midnight. Any later line that has Corin knowing goes to Gary.

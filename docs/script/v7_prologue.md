@@ -1333,6 +1333,12 @@ _(He twists one of the iron-plated buttons off his new coat and holds it out.)_
 city, you can sell it and buy a cow."
 **[PROTAGONIST]:** "That's off your new coat."
 **[CORIN]:** "It's got five. It only needs four." _(beat)_
+_(27 December, Gary's yes: only if his collar is done up.)_ **[CORIN]:** "Hold
+still. You're crooked." _(His near hand comes up off the wall to the hero's collar,
+two small tugs, and stays there: over the mark, which he doesn't know about.)_
+**[CORIN]:** "Done up to the chin, every day I've known you. You'll have noticed I
+never ask." _(His hand stays a breath longer than it needs to; he looks at the
+water.)_ **[PROTAGONIST]:** _(thought)_ "(I'd noticed.)"
 **[CORIN]:** "There's room on the cart when I go. I'm only saying it so I've said it."
 **Choice:** "I'll miss you, you know." / "You'll hate the city."
 **[CORIN] (miss you):** "Course you will. I'm wonderful." _(beat)_ "...Me too. Shut up."

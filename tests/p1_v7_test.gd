@@ -407,7 +407,11 @@ func _misbehave(where: String) -> void:
 		# (back where the round began after each, as a player walks back: so
 		# the next target is tried from there, and the story's own walk
 		# afterwards starts where it would have)
-		if absf(world.player.global_position.y - p0.y) < 3.0:
+		# (27 December: not while the story has him. The evening on the wall is
+		# a film from its first step, and put back every few seconds he sat it
+		# out 11 m from Corin: nothing looked where he was until Corin's hand
+		# went to his collar)
+		if absf(world.player.global_position.y - p0.y) < 3.0 and not world.busy:
 			world.player.global_position = p0
 			world._focus = world._cam_focus_target()
 			world._move_target = null
@@ -949,5 +953,11 @@ func _finish() -> void:
 		_expect(AshfordP1.went_down > 0.5, "he didn't walk down the attic's stairs (%.2f m)" % AshfordP1.went_down)
 		_expect(AshfordP1.hung_on_yoke >= 3, "the three lanterns weren't hung on the yoke (%d)" % AshfordP1.hung_on_yoke)
 		_expect(AshfordP1.letter_out >= 1, "Corin's letter never came out of his coat")
+		# (27 December: Corin puts his collar straight on the wall, and it's
+		# heard as he does it up)
+		print("  [27 December] Corin put his collar straight %d (his fingertip %.1f cm from it); the cloth heard: %s" % [AshfordDay.collar_set, AshfordDay.collar_gap * 100.0, _heard("cloth_button")])
+		_expect(AshfordDay.collar_set == 1, "Corin never put his collar straight on the wall (%d)" % AshfordDay.collar_set)
+		_expect(AshfordDay.collar_gap < 0.07, "Corin's fingers never came to the collar (%.1f cm off)" % (AshfordDay.collar_gap * 100.0))
+		_expect(_heard("cloth_button") and _heard("cloth_pull") and _heard("cloth_smooth"), "his collar was done up without a sound")
 	print("P1 V7 TEST: ", "ok" if problems.is_empty() else "%d problems: %s" % [problems.size(), "; ".join(problems)])
 	get_tree().quit(0 if problems.is_empty() else 1)

@@ -1175,6 +1175,20 @@ static func _corin_evening() -> Array:
 			# comes out of that pocket in his return. So he stops at "four".)
 			{"who": "corin", "say": "It's got five. It only needs four."},
 			{"scene": "beat"},
+			# (27 December, Gary's yes to Corin noticing the collar the hero
+			# did up that morning over the mark. Nobody but Bram is ever said
+			# to know what's under it, and Corin isn't here either: he's
+			# noticed for twelve years, and let him see that he won't ask. His
+			# hand is on the mark as he says it, through the cloth; the cart
+			# after it is offered to someone he knows is hiding something.
+			# Only if it's done up: at the glass, or when Bram told him to.)
+			{"if": "collar_up", "then": [
+				{"who": "corin", "say": "Hold still. You're crooked."},
+				{"scene": "corin_collar"},
+				{"who": "corin", "say": "Done up to the chin, every day I've known you. You'll have noticed I never ask."},
+				{"scene": "corin_collar_off"},
+				{"who": "player", "say": "[i](I'd noticed.)[/i]"},
+			]},
 			{"who": "corin", "say": "There's room on the cart when I go. I'm only saying it so I've said it."},
 			# (17 December, yesterday evening's 11f: "Corin will remember that."
 			# after either answer: the README said there was a note, and there
