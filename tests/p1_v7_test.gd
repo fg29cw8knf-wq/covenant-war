@@ -25,7 +25,8 @@ extends Node
 ## qa: the glitch watch as it plays (tests/qa_monitor.gd); body: that and the
 ## body check (tests/body_check.gd: twisted joints, the skin pulled out of
 ## shape, hands and bodies through things and people, things left hanging;
-## its stills in <out_dir>/body); look=<b|c|d>: the player as that look.
+## its stills in <out_dir>/body); look=<b|c|d>: the player as that look;
+## nocollar: his collar left undone at the glass, and done up at the bar.
 ##
 ## mischief (2 December, Gary: "Is there anyway you can play through the game
 ## or fine something that can play through the game and look for these errors
@@ -77,6 +78,7 @@ var _pending: Array = []  # [frame, who, problem]: inside something, unless they
 ## it tried; the direction it's pressing the keys in (ZERO: none); the walls
 ## (solids too long for the small things' check), checked for the player
 var _mischief := false
+var _nocollar := false
 var _mis_rounds := 0
 var _mis_tries := 0
 var _steer := Vector3.ZERO
@@ -113,6 +115,8 @@ func _ready() -> void:
 			DollArt.test_look = s.substr(5)   # the player as look B, C or D
 		elif s == "mischief":
 			_mischief = true
+		elif s == "nocollar":
+			_nocollar = true   # (the collar left undone at the glass: Bram has him do it up)
 	if _keys:
 		DrawHold.start_keys()
 	Game.new_game("Sprout", "")
@@ -763,6 +767,10 @@ func _type_name(le: LineEdit) -> void:
 ## always played.
 func _answer(dlg: DialogueBox) -> int:
 	var first := String((dlg._choices.get_child(0) as Button).text)
+	# (26 December, `nocollar`: he leaves his collar undone at the glass, and
+	# Bram tells him to do it up at the bar)
+	if _nocollar and "collar" in first:
+		return 1
 	if first == "Talk me through it.":
 		return 0 if coach else 1
 	return 0
@@ -914,6 +922,28 @@ func _finish() -> void:
 	# (22 December, Gary's play-through notes: what was staged for them ran)
 	print("  [22 December] his hand to the mark at the glass %d (%.2f s before the thought); looked round the attic %d (turned %.0f degrees); down the attic stairs %.2f m; lanterns hung on the yoke %d; Corin's letter out %d" % [
 		AshfordP1.felt_mark, AshfordP1.felt_gap, AshfordP1.looked_round, AshfordP1.looked_turn, AshfordP1.went_down, AshfordP1.hung_on_yoke, AshfordP1.letter_out])
+	# (26 December, Gary: "When player is looking in mirror and talking about
+	# collar he should actually do up his collar"; "When player goes down
+	# stairs it took ages then he walks out from between the counter and he's
+	# tiny")
+	var hero := world.player_doll as Figure3D
+	var cloth := hero != null and CollarUp.has_cloth(hero)
+	var mark := SealMark.on_hero(world)
+	print("  [26 December] did his collar up %d; the cloth across %.2f (the mark under it at %.2f, %.0f%% of it covered); worn %s; the mark seen %s; came into the taproom %.2f m from the stairs' foot, %.1f s from the bar" % [
+		AshfordP1.collar_did, CollarUp.amount(hero) if cloth else -1.0, AshfordP1.collar_covers, CollarUp.mark_covered(hero) * 100.0 if cloth else -1.0,
+		CollarUp.worn(), mark != null and mark.visible, AshfordP1.arrived_off, AshfordP1.arrive_secs])
+	if AshfordP1.arrived_off >= 0.0:
+		_expect(AshfordP1.arrived_off < 0.1, "he wasn't at the foot of the stairs when the taproom came up (%.1f m off: the attic's walk down put him back?)" % AshfordP1.arrived_off)
+		_expect(AshfordP1.arrive_secs < 4.5, "his walk from the stairs to the bar took %.1f s" % AshfordP1.arrive_secs)
+	if _nocollar:
+		_expect(not Game.flag("collar_done"), "nocollar: his collar was done up at the glass all the same")
+	# (after midnight the mark has shown itself, and his collar is open for good)
+	if cloth and AshfordP1.collar and AshfordP1.arrived_off >= 0.0 and CollarUp.opened == 0:
+		_expect(AshfordP1.collar_did >= 1, "his collar was to be done up (by him at the glass, or told to at the bar) and his hands never moved")
+		_expect(CollarUp.worn() and CollarUp.amount(hero) > 0.99, "his collar isn't done up after he did it up at the glass (worn %s, across %.2f)" % [CollarUp.worn(), CollarUp.amount(hero)])
+		_expect(AshfordP1.collar_covers > 0.0, "the mark never went under his collar")
+		_expect(CollarUp.mark_covered(hero) >= 0.8, "his collar is cut to cover %.0f%% of the mark" % (CollarUp.mark_covered(hero) * 100.0))
+		_expect(mark == null or not mark.visible, "the mark is still seen with his collar done up over it")
 	if _stop_at == "":
 		_expect(AshfordP1.felt_mark >= 1, "his hand didn't go to the mark before \"Cold as ever.\"")
 		_expect(AshfordP1.went_down > 0.5, "he didn't walk down the attic's stairs (%.2f m)" % AshfordP1.went_down)

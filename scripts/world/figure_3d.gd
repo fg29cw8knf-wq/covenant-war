@@ -490,6 +490,9 @@ func _ready() -> void:
 	# (21 December) the player's card case, once Bram has given them cards
 	if char_id == "player" and wears_case():
 		wear_case()
+	# (26 December) and his collar, if he's done it up that morning
+	if char_id == "player":
+		CollarUp.dress(self)
 
 
 ## Where the marker floats: a hand's breadth over their head.

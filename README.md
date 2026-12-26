@@ -18,6 +18,45 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's two notes of 26 December, 21:03: the collar at the mirror, and the stairs
+
+### "When player is looking in mirror and talking about collar he should Actually do up his collar"
+
+"Do up my collar over the mark." has been a thing he does since 16 December,
+and he did nothing: two thoughts over his face, his arms at his sides, his
+shirt open and the mark bare. Now (`AshfordP1.collar_up`): both hands come up
+to his shirt's front and go up it a button at a time, the shirt closing behind
+them; the collar stands round his neck and the mark goes under it; his right
+hand smooths it down there for the first thought and comes away for the second
+(`collar_settle`). The glass's picture tips down to his hands and back. About
+three seconds and a half.
+
+- **It stays up** all day (the save's `collar_up`; `CollarUp.worn`), through
+  every scene, until the mark next shows itself, at midnight:
+  `SealMark.show_on` and `blaze` open it, as every scene the mark is seen in
+  was made on his bare neck.
+- **Left undone at the glass**, Bram's "Do your collar up." at the bar has him
+  do it there (the scene `bar_collar_up`; the line was there, nothing came of it).
+- **The cloth** is cut from Player A's own model by `tools/make_collar.py`
+  (run it again if his model is remade) into `scripts/world/collar_data.gd`;
+  `scripts/world/collar_up.gd` puts it on his skeleton;
+  `assets/shaders/collar_up.gdshader` draws it across. Player A only.
+- **Tests:** `p1_v7_test` (and with `nocollar`, the bar's way); stills:
+  `tests/collar_peek.tscn`.
+
+### "When player goes down stairs it took ages then he walks out from between the counter and he's tiny"
+
+One fault, there since the walk down the attic's stairs was made on 22
+December. That walk goes on under the fade, and it was told to stop but only
+looked before each frame's wait, not after: the taproom stood him at the foot
+of its stairs, and a frame later the old walk put him back on the attic's, 28 m
+west of the bar and 0.72 m under the floor. So the taproom came up without him,
+he walked those 28 m (19 seconds), and came in through the wall and the counter
+sunk to his thighs. Now he's at the foot of the stairs as the room comes up and
+at the bar in 2.9 s. `p1_v7_test` watches both (it fails with the fault put
+back: 28.0 m, 19.4 s); it had passed all week because it only waited for him to
+get there. No other walk in the game has the same fault (all looked through).
+
 ## Gary's "a mac version that starts from waking in bed" (26 December, 14:15): the tester's start
 
 "can you give me a mac version that starts from waking in bed as im happy

@@ -2,7 +2,7 @@ extends Node
 ## Stills of the attic opening as it plays (the dream, the sleeper, the
 ## get-up), one every `every` seconds of game time, for looking at.
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolution 960x540 --fixed-fps 10 \
-##       res://tests/attic_peek.tscn -- <out_dir> [seconds=18] [every=0.5] [tap] [woken | fromwaking]
+##       res://tests/attic_peek.tscn -- <out_dir> [seconds=18] [every=0.5] [tap] [woken | fromwaking] [stage=taproom]
 ## `tap` (8 November): every line and caption is tapped on as soon as it
 ## waits, as tests/bed_probe.gd does, so the stills are of the rise and not
 ## of Morrowen's line held for its recording.
@@ -38,6 +38,11 @@ func _ready() -> void:
 		AshfordP1.test_memory = true
 		Game.set_flag(AshfordP1.FROM_WAKING)
 	Game.settings["first_steps"] = 0
+	# (26 December) `stage=taproom` (or street, green): the morning picked up
+	# there, as a game closed part-way is (AshfordP1.STAGES)
+	for a in args.slice(1):
+		if String(a).begins_with("stage="):
+			Game.set_flag("p1_stage", String(a).substr(6))
 	var world := World.new().setup("ashford", "green")
 	add_child(world)
 	var t := 0.0

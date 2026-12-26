@@ -739,7 +739,12 @@ and confirms it; it is saved as `{name}` for every line and plate from here on.
 **[INNER VOICE]:** "Every morning since I could manage the buttons, Bram's had me
 do this. "Folk ask questions about marks," he says." / "He's never once told me
 what the answer is. I stopped asking about the time I stopped growing."
-_(Remembered: Bram's "Keep your collar up." in the taproom, not "Do your collar up.")_
+_(26 December, Gary: "he should actually do up his collar". Before the first line
+his hands go up his shirt's front a button at a time, the collar stands round his
+neck over the mark, and his right hand smooths it there; it comes down before the
+second line. It stays up until midnight.)_
+_(Remembered: Bram's "Keep your collar up." in the taproom, not "Do your collar up."
+Left undone, he does it up at the bar when Bram says so.)_
 
 **Choice 2:** "Look round the attic."
 _(22 December, Gary: "Look around attic - he doesn't look". He turns from the

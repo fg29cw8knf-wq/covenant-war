@@ -1800,9 +1800,16 @@ const REFLECTION := [
 		# thoughts are "I" throughout, as the name in the frost was.)
 		[
 			{"set": "collar_done"},
+			# (26 December, Gary: "When player is looking in mirror and talking
+			# about collar he should actually do up his collar": his hands up
+			# his shirt's front, a button at a time, the collar stood round
+			# his neck over the mark, his right hand smoothing it there for
+			# the first thought, and down for the second: collar_up, collar_settle)
+			{"scene": "attic_collar_up"},
 			# (17 December, the critic's Prologue 13: the choice is an action now, so
 			# no "Because")
 			{"who": "player", "say": "[i]Every morning since I could manage the buttons, Bram's had me do this. \"Folk ask questions about marks,\" he says.[/i]"},
+			{"scene": "attic_collar_settle"},
 			{"who": "player", "say": "[i]He's never once told me what the answer is. I stopped asking about the time I stopped growing.[/i]"},
 		],
 		# (12 November, Gary: "The mirror's crater answer should add something
@@ -1867,6 +1874,8 @@ const TAPROOM := [
 				{"who": "bram", "say": "Keep your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving."},
 			], "else": [
 				{"who": "bram", "say": "Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving."},
+				# (26 December: told to, he does: the same hands, at the bar)
+				{"scene": "bar_collar_up"},
 			]},
 		],
 		[
@@ -2016,6 +2025,12 @@ static func _attic(w: World) -> void:
 	ov.black(true)
 	w.cine = true
 	var pf = w.player_doll
+	# (26 December: the morning begun again, a game closed in the attic and
+	# continued: his collar as he slept in it, open, and not yet done up)
+	Game.set_flag(CollarUp.FLAG, false)
+	Game.set_flag("collar_done", false)
+	if pf is Figure3D:
+		CollarUp.dress(pf as Figure3D)
 	asleep(w)
 	# (2 December, night, Gary: "Players eyes are already open when he is in
 	# bed": asleep, they're shut, until he wakes)
@@ -3035,6 +3050,276 @@ static func _hand_off_mark(w: World, fig: Figure3D, st: Dictionary, wait := true
 		await Cine.wait(w, FEEL_DOWN)
 
 
+## Doing his collar up (26 December, Gary: "When player is looking in mirror
+## and talking about collar he should actually do up his collar"). The choice
+## at the glass has been a thing he does since 16 December ("Do up my collar
+## over the mark."), and all that happened was the two thoughts over his face,
+## his arms at his sides and his shirt as open as before: "Every morning
+## since I could manage the buttons, Bram's had me do this", said by a man
+## doing nothing, the mark bare beside his jaw to the end of the scene.
+##
+## Now he does it. Both hands come up to his shirt's front (COLLAR_UP s), take
+## its two edges at the lowest of the three buttons and go up it a button at
+## a time (COLLAR_MOVE s to each, COLLAR_BUTTON s working it through, his
+## hands coming together on it), the cloth drawn across behind them
+## (CollarUp: the shirt closed from his chest to his throat, the collar stood
+## round his neck to the jaw); the mark is under it before the last button
+## (SealMark goes away as the cloth covers it). Then, at the glass, his left
+## hand comes away and his right goes to the collar over the mark and
+## smooths it down (COLLAR_PRESS s), and the first thought comes with his
+## fingers still on it; it comes down before the second (collar_settle), as
+## his hand on the mark does for "Cold as ever." The picture in the glass
+## tips down a little to his hands while he does it (COLLAR_TIP m) and back.
+## At the bar (`press` false: Bram's "Do your collar up.") both hands come
+## down when the last button's through.
+##
+## From then the collar is worn (CollarUp.FLAG in the save) until the mark
+## next shows itself. A look with no cloth cut for it (CollarUp.has_cloth)
+## does nothing, as before. `collar` false: as it was (the tests' before);
+## `collar_did`: how many times he has; `collar_covers`: how far across the
+## cloth was when the mark went under it (the tests').
+const COLLAR_UP := 0.55
+const COLLAR_MOVE := 0.22
+const COLLAR_BUTTON := 0.26
+const COLLAR_PRESS := 0.75
+const COLLAR_TIP := 0.075
+## (how long it is from his hands starting up to the last button through)
+const COLLAR_SECS := COLLAR_UP + 3.0 * (COLLAR_MOVE + COLLAR_BUTTON)
+## Where a wrist is from the point of the placket its fingertips are on
+## (his model's own space, m: his right hand's; his left's is the other way
+## in x): out to its own side, below, and off his chest. And how far to
+## their own sides of the line the two hands' fingertips are, and off the
+## cloth; and how far each comes in to the button as it works it.
+const COLLAR_WRIST := Vector3(-0.056, -0.066, 0.066)
+const COLLAR_TIP_ASIDE := 0.017
+const COLLAR_TIP_OUT := 0.012
+const COLLAR_PINCH := 0.007
+## His elbows while he does it (his own frame: x to his left, y up, z ahead; his right's).
+const COLLAR_ELBOW := Vector3(-0.31, 1.06, 0.04)
+static var collar := true
+static var collar_did := 0
+static var collar_covers := -1.0
+
+
+## His collar done up, his hands doing it. Hands back what collar_settle
+## needs to take his right hand down again ({} if there's nothing to take
+## down: the bar's, a look with no cloth, the tests' before).
+static func collar_up(w: World, press := true) -> Dictionary:
+	var pf = w.player_doll
+	if not collar or not (pf is Figure3D) or not CollarUp.has_cloth(pf as Figure3D):
+		return {}
+	var fig := pf as Figure3D
+	var sk := fig.model.find_child("Skeleton3D", true, false) as Skeleton3D
+	var chest := sk.find_bone("Spine2") if sk != null else -1
+	if chest < 0:
+		return {}
+	collar_did += 1
+	collar_covers = -1.0
+	Game.set_flag(CollarUp.FLAG)
+	var st := fig.stature()
+	# what his hands are sent to, carried on his chest (it rises and falls
+	# as he breathes, and the cloth with it)
+	var ba := BoneAttachment3D.new()
+	ba.name = "CollarHands"
+	ba.bone_name = "Spine2"
+	sk.add_child(ba)
+	var to_bone := sk.get_bone_global_rest(chest).affine_inverse()
+	var targets := {}
+	var from := {}
+	for side: String in ["left", "right"]:
+		var t := Node3D.new()
+		t.name = "Collar" + side.capitalize()
+		ba.add_child(t)
+		t.global_position = fig.bone_pos(("Left" if side == "left" else "Right") + "Hand")
+		targets[side] = t
+		from[side] = t.position
+	# a wrist's place (the chest bone's frame) for fingertips at `y` up the
+	# placket, `inward` of the way in to the button
+	var wrist := func(side: String, y: float, inward: float) -> Vector3:
+		var sx := 1.0 if side == "left" else -1.0
+		var tip := CollarUp.front_at(fig, y, sx * (COLLAR_TIP_ASIDE - COLLAR_PINCH * inward), COLLAR_TIP_OUT)
+		return to_bone * (tip + Vector3(-sx * COLLAR_WRIST.x, COLLAR_WRIST.y, COLLAR_WRIST.z))
+	var btns := CollarUp.buttons(fig)     # [height, amount], the collar's first
+	var low: float = btns[btns.size() - 1][0]
+	# up his front to the lowest button: out round his sides and in, his
+	# palms turning in to his chest, his fingers closing to take the cloth
+	for side: String in ["left", "right"]:
+		var sx := 1.0 if side == "left" else -1.0
+		fig.elbow(side, Vector3(-sx * COLLAR_ELBOW.x, COLLAR_ELBOW.y, COLLAR_ELBOW.z) * st, COLLAR_UP)
+		fig.palm(side, Vector3(-sx * 0.2, -0.15, -1.0), COLLAR_UP * 0.8, 0.0, true, Vector3(-sx * 0.82, 0.5, -0.28))
+		# (his fingers by their joints alone: close_hand's closing is done by
+		# the skin's shader on whatever of his body is within the hand's
+		# reach, and at his chest that's his shirt, drawn out in strings
+		# to his fingers)
+		fig.curl(side, 1.15, COLLAR_UP)
+		fig._reach(side, targets[side], 0.1)
+		var t: Node3D = targets[side]
+		var a0: Vector3 = from[side]
+		var a2: Vector3 = wrist.call(side, low, 0.0)
+		# (by a point out in front of his ribs on its own side, so the hand
+		# comes up round his front and not through his waistcoat)
+		var a1 := to_bone * (CollarUp.front_at(fig, low - 0.16, sx * 0.2, 0.2))
+		w.create_tween().tween_method(func(u: float) -> void:
+			if is_instance_valid(t):
+				var q := 1.0 - u
+				t.position = a0 * q * q + a1 * 2.0 * q * u + a2 * u * u, 0.0, 1.0, COLLAR_UP).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# the glass's picture tips down to his hands (not at the bar)
+	var tipped := []
+	if press and w.has_meta("mirror_mask"):
+		tipped = _glass_tip(w, COLLAR_TIP, COLLAR_UP + 0.2)
+	# the mark goes under it: SealMark away as the cloth covers it
+	var mark_at := CollarUp.mark_under(fig)
+	var watch := w.create_tween()
+	watch.tween_method(func(_u: float) -> void:
+		if collar_covers < 0.0 and is_instance_valid(fig) and CollarUp.amount(fig) >= mark_at:
+			collar_covers = CollarUp.amount(fig)
+			SealMark.show_on(w, false), 0.0, 1.0, COLLAR_SECS + 1.0)
+	await Cine.wait(w, COLLAR_UP)
+	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(fig):
+		return {}
+	# a button at a time, from the lowest up: to it, and it worked through
+	# (his hands in together on it and a little down, and back), the cloth
+	# drawn across to it as they come
+	var y_now := low
+	for i in range(btns.size() - 1, -1, -1):
+		var y: float = btns[i][0]
+		var across: float = btns[i][1]
+		CollarUp.do_up(fig, COLLAR_MOVE + COLLAR_BUTTON * 0.5, across)
+		for side: String in ["left", "right"]:
+			var t: Node3D = targets[side]
+			var y0 := y_now
+			var tw := w.create_tween()
+			tw.tween_method(func(u: float) -> void:
+				if is_instance_valid(t):
+					t.position = wrist.call(side, lerpf(y0, y, u), 0.0), 0.0, 1.0, COLLAR_MOVE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			tw.tween_method(func(u: float) -> void:
+				if is_instance_valid(t):
+					var k := sin(u * PI)
+					t.position = wrist.call(side, y - 0.004 * k, k), 0.0, 1.0, COLLAR_BUTTON).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		y_now = y
+		await Cine.wait(w, COLLAR_MOVE + COLLAR_BUTTON)
+		if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(fig):
+			return {}
+	# all of it across: the collar's own edge round to his jaw
+	CollarUp.do_up(fig, 0.3, 1.0)
+	var done := func(side: String, secs: float) -> void:
+		fig._reach(side, null, secs)
+		fig.palm(side, Vector3.ZERO, secs)
+		fig.curl(side, 0.0, secs)
+		fig.elbow(side, Vector3.INF, secs)
+	var clear := func() -> void:
+		if is_instance_valid(ba):
+			ba.queue_free()
+	if not press:
+		done.call("left", 0.45)
+		done.call("right", 0.45)
+		w.get_tree().create_timer(0.6, false).timeout.connect(clear)
+		await Cine.wait(w, 0.45)
+		return {}
+	# at the glass: his left hand away, his right to the collar over the
+	# mark, smoothing it down on his neck (the hand's own turn given back as
+	# it goes: on his neck it lies as his hand on the mark lay)
+	done.call("left", 0.5)
+	fig.palm("right", Vector3.ZERO, 0.3)
+	fig.curl("right", 0.0, 0.3)
+	var held := await _hand_on_collar(w, fig, targets["right"])
+	w.get_tree().create_timer(0.1, false).timeout.connect(clear)
+	if not tipped.is_empty():
+		held["tipped"] = tipped
+	return held
+
+
+## His right hand from his shirt's front to the collar over the mark, and
+## down it once, smoothing it; left resting there. What collar_settle needs.
+static func _hand_on_collar(w: World, fig: Figure3D, was: Node3D) -> Dictionary:
+	var mi := SealMark.on_hero(w)
+	if mi == null or not is_instance_valid(mi):
+		fig._reach("right", null, 0.4)
+		fig.elbow("right", Vector3.INF, 0.4)
+		return {}
+	var n := mi.global_transform.basis.z.normalized()
+	var up_skin := (Vector3.UP - n * Vector3.UP.dot(n)).normalized()
+	var t := Node3D.new()
+	t.name = "CollarPress"
+	mi.get_parent().add_child(t)
+	var pb := (mi.get_parent() as Node3D).global_transform.affine_inverse()
+	# (the cloth's thickness further off his neck than his hand on the mark
+	# was, and lower: his fingers on the collar, not behind his jaw)
+	t.global_position = mi.global_position + n * (NECK_HAND_OUT + 0.009) - up_skin * (RUB_DOWN_BY + 0.024)
+	var base_local := t.position
+	var up_local := pb.basis * up_skin
+	var fwd := fig.facing()
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	var right := fwd.cross(Vector3.UP).normalized()
+	fig.elbow_to("right", fig.bone_pos("RightArm") + Vector3.DOWN * 0.24 + right * 0.14 + fwd * 0.06)
+	var from_local := pb * (was.global_position if is_instance_valid(was) else fig.bone_pos("RightHand"))
+	# (out round the front of his shoulder, not across his chin)
+	var by_local := pb * (fig.bone_pos("RightArm") + right * 0.06 + fwd * 0.17 + Vector3.UP * 0.03)
+	t.position = from_local
+	fig._reach("right", t, 0.05)
+	var go := w.create_tween()
+	go.tween_method(func(u: float) -> void:
+		if is_instance_valid(t):
+			var q := 1.0 - u
+			t.position = from_local * q * q + by_local * 2.0 * q * u + (base_local + up_local * 0.012) * u * u, 0.0, 1.0, COLLAR_PRESS * 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# and down the collar, a finger's width: smoothing it over the mark
+	go.tween_method(func(u: float) -> void:
+		if is_instance_valid(t):
+			t.position = base_local + up_local * 0.012 * (1.0 - u), 0.0, 1.0, COLLAR_PRESS * 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await go.finished
+	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(t):
+		return {}
+	# (down again the way his hand on the mark comes down: out by his side)
+	var side_by := pb * (fig.bone_pos("RightArm") + right * 0.1 + fwd * 0.12 + Vector3.DOWN * 0.12)
+	var side_from := pb * (fig.to_world(Vector3(-0.27, 0.93, 0.03) * fig.stature()))
+	return {"t": t, "base": base_local, "by": side_by, "from": side_from}
+
+
+## His right hand down from his collar (before his second thought), and the
+## glass's picture back up to his face.
+static func collar_settle(w: World, st: Dictionary) -> void:
+	if st.is_empty():
+		return
+	var pf = w.player_doll
+	if st.has("tipped"):
+		_glass_tip_back(w, st.tipped, FEEL_DOWN + 0.2)
+	if pf is Figure3D and st.has("t"):
+		await _hand_off_mark(w, pf as Figure3D, st)
+	await Cine.wait(w, 0.2)
+
+
+## The glass's picture tipped down `by` m at his face over `secs` (the
+## camera where it is, in the glass; what it looks at lower). Hands back
+## what _glass_tip_back needs.
+static func _glass_tip(w: World, by: float, secs: float) -> Array:
+	var cam := w.cam
+	var fwd := -cam.global_transform.basis.z
+	var face := Cine.head(w, "player") - Vector3(0, 0.08, 0)
+	var dist := maxf(0.3, (face - cam.global_position).dot(fwd))
+	var look0 := cam.global_position + fwd * dist
+	var token := Cine.take_camera(w)
+	w.create_tween().tween_method(func(u: float) -> void:
+		if Cine.has_camera(w, token):
+			var at := look0 + Vector3(0, -by * u, 0)
+			w.cam.look_at(at, Vector3.UP)
+			Cine.light_shot(w, at), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	return [look0, by, token]
+
+
+static func _glass_tip_back(w: World, tipped: Array, secs: float) -> void:
+	var look0: Vector3 = tipped[0]
+	var by: float = tipped[1]
+	var token: int = tipped[2]
+	w.create_tween().tween_method(func(u: float) -> void:
+		if Cine.has_camera(w, token):
+			var at := look0 + Vector3(0, -by * (1.0 - u), 0)
+			w.cam.look_at(at, Vector3.UP)
+			Cine.light_shot(w, at), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+
+
 ## The shot of the whole of him asleep, head to foot: [camera, looking at,
 ## lens]. From the room's side of the bed (it stands against the north wall),
 ## square on to the line of him, high enough to look down over the blanket
@@ -3564,6 +3849,13 @@ const DOWN_LENS := 52.0
 const DOWN_PACE := 0.85
 const DOWN_BEFORE_FADE := 0.55
 static var went_down := 0.0
+## (the tests) how far from the foot of the taproom's stairs he stood as the
+## taproom came up (m), and how many of the game's seconds his walk from
+## there to the bar took (26 December: 28 m, and twenty seconds)
+static var arrived_off := -1.0
+static var arrive_secs := -1.0
+## His pace from the foot of the stairs to the bar (m/s).
+const ARRIVE_PACE := 1.3
 
 
 static func _to_stairs_head(w: World, a: Dictionary) -> void:
@@ -3607,6 +3899,18 @@ static func _down_the_stairs(w: World, a: Dictionary) -> void:
 		await w.get_tree().process_frame
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
+		# (26 December, Gary: "When player goes down stairs it took ages then
+		# he walks out from between the counter and he's tiny". The walk was
+		# stopped by taking the token back, and that was only looked at
+		# before the wait for a frame, not after it: the black came, the
+		# taproom stood him at the foot of its stairs, and a frame later this
+		# put him back on the attic's, 28 m west of the bar and 0.72 m under
+		# the floor. Bram's room came up without him, and he walked the 28 m
+		# at a stroll, twenty seconds of it, in through the west wall and
+		# the counter, sunk to his thighs. Since 22 December, when the walk
+		# down was made; tests/p1_v7_test watches where he is now.)
+		if int(w.get_meta("attic_going_down", 0)) != token:
+			break
 		gone = minf(total, gone + DOWN_PACE * w.get_process_delta_time())
 		var p := from + east * gone
 		went_down = InnRooms.stair_drop(gone - lead)
@@ -4021,6 +4325,12 @@ static func warm(w: World) -> void:
 	# room drawn a different way, the first time it was wiped.) Now all of
 	# Ashford is drawn for a few frames whatever the camera sees, and the
 	# mirror's reflection with it, before it's put away.
+	# (26 December: and his collar's cloth, done up for these frames and away
+	# again, so its shader is built here and not as his hands go to it)
+	var cf = w.player_doll
+	var collar_drawn: bool = cf is Figure3D and CollarUp.has_cloth(cf as Figure3D) and not CollarUp.worn()
+	if collar_drawn:
+		CollarUp.put(cf as Figure3D, 1.0)
 	var all := Gfx.draw_all(w)
 	var glass: MirrorGlass = null
 	if a.get("mirror_node") is Node3D:
@@ -4030,6 +4340,8 @@ static func warm(w: World) -> void:
 	if is_instance_valid(glass):
 		glass.stop()
 	Gfx.draw_all_end(all)
+	if collar_drawn and is_instance_valid(cf):
+		CollarUp.put(cf as Figure3D, 0.0)
 
 
 ## The player asleep in the attic bed: on his back on the mattress, head
@@ -4124,6 +4436,9 @@ static func _taproom(w: World) -> void:
 	var bram_at: Vector3 = e.bar_behind
 	var me_at := root.to_global(Vector3(InnRooms.BAR_X + 0.85, 0, 0.35))
 	Cine.place(w, "bram", bram_at, me_at)
+	# (26 December: the walk down the attic's stairs is over before he's
+	# stood here, whoever's still running it: _down_the_stairs)
+	w.set_meta("attic_going_down", 0)
 	Cine.place(w, "player", e.stairs_foot, me_at)
 	var bf = Cine.fig(w, "bram")
 	if bf is Figure3D:
@@ -4133,11 +4448,14 @@ static func _taproom(w: World) -> void:
 	var cam := root.to_global(Vector3(-0.4, 1.7, 2.1))
 	Cine.shot(w, cam, (bram_at + me_at) * 0.5 + Vector3(0, 1.2, 0), 42.0)
 	await Cine.fade(w, 0.0, 0.8)
+	# (the tests: where he is as the room comes up)
+	arrived_off = w.player.global_position.distance_to(e.stairs_foot)
 	# (3 December, the critic's 4: the inn's name, the first time the player
 	# steps into the taproom, so the wagon named after it in Chapter 1 lands)
 	await Cine.caption(w, "The Crooked Lantern", "Bram's inn", 2.4)
 	# down the last stair and up to the bar
-	await Cine.path(w, "player", [me_at], 1.3)
+	arrive_secs = Vector2(w.player.global_position.x - me_at.x, w.player.global_position.z - me_at.z).length() / ARRIVE_PACE
+	await Cine.path(w, "player", [me_at], ARRIVE_PACE)
 	Cine.look(w, "player", bram_at)
 	await Cine.wait(w, 0.3)
 	Cine.shot(w, root.to_global(Vector3(-1.55, 1.6, 1.7)), (bram_at + me_at) * 0.5 + Vector3(0, 1.3, 0), 36.0)
@@ -6170,6 +6488,16 @@ static func scene(name: String, w: World) -> bool:
 			await look_bed(w)
 		"attic_look_back":
 			await look_back(w)
+		"attic_collar_up":
+			w.hud.dialogue.close()
+			w.set_meta("p1_collar", await collar_up(w, true))
+		"attic_collar_settle":
+			w.hud.dialogue.close()
+			await collar_settle(w, w.get_meta("p1_collar", {}))
+			w.remove_meta("p1_collar")
+		"bar_collar_up":
+			w.hud.dialogue.close()
+			await collar_up(w, false)
 		"rag_stops":
 			# his hand stops on the rag and he looks at the boy, a beat
 			# before he says anything

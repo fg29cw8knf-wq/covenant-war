@@ -268,6 +268,10 @@ static func _lay_on_skin(fig: Figure3D, sk: Skeleton3D, at: Vector3, rot: Vector
 static func show_on(w: World, on: bool) -> void:
 	var mi := _mark(w)
 	if mi != null:
+		# (26 December: his collar, done up over it at the glass that morning,
+		# is open wherever the mark shows itself: CollarUp.open)
+		if on:
+			CollarUp.open(w)
 		mi.visible = on
 
 
@@ -276,6 +280,8 @@ static func blaze(w: World, amount: float, secs := 0.3) -> void:
 	var mi := _mark(w)
 	if mi == null:
 		return
+	if amount > 0.0:
+		CollarUp.open(w)
 	mi.visible = true
 	var m := mi.material_override as StandardMaterial3D
 	var from := m.emission.r / 6.0 if m.emission.r > 0.0 else 0.0
