@@ -18,6 +18,71 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's "a mac version that starts from waking in bed" (26 December, 14:15): the tester's start
+
+"can you give me a mac version that starts from waking in bed as im happy
+with the shard lands bit so dont need to check that anymore for errors or
+improvments". The Night of the White Sky is signed off; he wants to be put
+down at the waking each time he tests.
+
+- **What it does.** On a device that has seen the Night of the White Sky
+  through to its end (`Game.settings.seen_white_sky`, which the memory has
+  set as it closes since November: his Mac and his iPhone have), **New Game
+  opens on the hero waking in the attic**, the memory left out. On the title
+  screen, down in the corner over the build's line, is **"New Game from the
+  snow"**: the whole of it, as ever. A device that has never seen the snow
+  gets the snow and one button, exactly as before: anyone he sends the
+  download to still sees the opening.
+- **It's for building the game, not for players** (theirs is the Skip once
+  the Prologue's been finished, 3 December): `Game.TESTER_START`, a const in
+  `scripts/game/game_state.gd`. **False before release**: New Game is the
+  snow for everyone again and the corner's button is gone; nothing else
+  changes. `Game.new_game_at_waking()` is the one question everything asks.
+- **The waking is the game's own.** The memory isn't played or made
+  (`Main._prepare_new_game` leaves `AshfordP1.prepare_memory` out, so the
+  title is ready sooner and the first launch's bar is Ashford's alone). The
+  game is told in its save (`AshfordP1.FROM_WAKING`, the flag
+  `p1_from_waking`, set by `Main._on_new_game`), so a game closed in the
+  attic and continued wakes the same way. `AshfordP1._attic` then puts up
+  what the memory leaves, as it leaves it: the child's mark lit on the black
+  (`SealMark.hold`, up over `WAKING_MARK_IN` 1.2 s, alone `WAKING_MARK_ALONE`
+  1 s), the title's theme still playing under it (`TitleScreen._leave`
+  doesn't stop it for this start; the memory's last moments bring the same
+  theme up), the caption "Ashford / The last day of the Age.", the theme out
+  over 1.6 s, and `_wake_on_the_mark` from there, not a line of it changed:
+  his own mark under the child's, the child's tune, the draw back, the start
+  up out of sleep. Morrowen's last line and the game's title on the mark
+  belong to the memory's end and aren't played. From New Game to his own
+  mark is about eight and a half seconds.
+- **"New Game from the snow"** (`TitleScreen.new_game_snow`,
+  `Main._on_new_game(true)`): the memory wasn't made under the title on such
+  a device, so it's made then, behind "Into the Shardlands" (the words New
+  Game pressed too soon has always had), all of it drawn once as under the
+  title, and played. The button is outside the column (`SNOW_TEXT`,
+  `SNOW_W`), so the title and its buttons sit exactly where they do for a
+  player, with a save or without.
+- **Checked.** `tests/waking_start_test.tscn` starts the game's own main
+  scene and presses the title's real buttons: (nothing) New Game on a device
+  that's seen the snow: no White Sky ever made, the mark lit before the
+  caption, the theme under it and gone by the waking, woken on his mark with
+  a start, the walk to the washbasin handed over, the save saying which
+  start; `snow`: the corner's button, the memory made then and drawn;
+  `fresh`: no corner button, the snow made ahead; `continue`: closed in the
+  attic and continued. The corner's button is checked in the screen, wide
+  enough for its words, and clear of the column and the build's line. The
+  bot plays all four (`start_waking`, `start_snow`, `start_fresh`,
+  `start_continue`). Stills: `title_shot -- <dir> seen|fresh [save]` (the
+  title at a Mac's shape and a phone's, with a save and without) and
+  `attic_peek -- <dir> fromwaking` (the mark, the caption, the attic coming
+  up on his own mark, the draw back). `first_launch_test`, `mark_wake_test`
+  (the memory skipped to its end, with the button and without),
+  `white_sky_test` and `controls_test` pass as before.
+
+```sh
+godot --headless --fixed-fps 10 --path . res://tests/waking_start_test.tscn [-- snow | fresh | continue]
+python3 tools/playtest_bot.py --only opening,start_waking,start_snow,start_fresh,start_continue,waking
+```
+
 ## Gary's play-through notes of 22 December (the 21 December 18:32 build, on his Mac)
 
 Thirteen notes from one play-through, and his Mac's speed log of the same

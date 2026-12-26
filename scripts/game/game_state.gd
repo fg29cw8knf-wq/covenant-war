@@ -857,6 +857,23 @@ func mark_prologue_finished() -> void:
 		save_settings()
 
 
+## The tester's start (26 December, Gary: "can you give me a mac version that
+## starts from waking in bed as im happy with the shard lands bit so dont need
+## to check that anymore for errors or improvments"). On a device that has
+## seen the Night of the White Sky through to its end (settings.seen_white_sky,
+## which the memory sets as it closes), New Game opens on the hero waking in
+## the attic, the memory left out: the title screen's New Game does that, with
+## "New Game from the snow" under it for the whole of it (TitleScreen, Main).
+## A device that has never seen the snow gets it, and one button, as ever.
+## This is for building the game, not for players: theirs is the Skip once
+## the Prologue's been finished (above). TESTER_START false before release:
+## New Game is the snow for everyone again, and nothing else changes.
+const TESTER_START := true
+
+func new_game_at_waking() -> bool:
+	return TESTER_START and bool(settings.get("seen_white_sky", false))
+
+
 ## Settings are also kept on their own, so they survive without a save game.
 func save_settings() -> void:
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)

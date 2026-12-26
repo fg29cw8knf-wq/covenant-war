@@ -62,6 +62,24 @@ PARTS = [
     dict(name="opening", title="Opening: the notice, the opening movie, the title, New Game",
          scene="first_launch_test", args=[], fps=10, timeout=600,
          ok=r"FIRST LAUNCH: ok", bad=[r"FIRST LAUNCH: \d+ problems"], outdir=False),
+    # (26 December, Gary: "a mac version that starts from waking in bed as im
+    # happy with the shard lands bit": the tester's start,
+    # Game.new_game_at_waking. Where the snow's been seen through, New Game
+    # opens on the waking; "New Game from the snow" is in the title's corner;
+    # a device that's never seen it gets the snow; a game from the waking
+    # closed in the attic and continued wakes the same way.)
+    dict(name="start_waking", title="New Game from the waking (the tester's start): the title's corner button, the mark on the black, the caption, the waking",
+         scene="waking_start_test", args=[], fps=10, timeout=900,
+         ok=r"WAKING START \(waking\): ok", bad=[r"WAKING START \(\w+\): \d+ problems"], outdir=False),
+    dict(name="start_snow", title="\"New Game from the snow\" where New Game opens on the waking: the memory made then, and played",
+         scene="waking_start_test", args=["snow"], fps=10, timeout=900,
+         ok=r"WAKING START \(snow\): ok", bad=[r"WAKING START \(\w+\): \d+ problems"], outdir=False, record=False),
+    dict(name="start_fresh", title="New Game on a device that has never seen the snow: one button, the snow, made ahead",
+         scene="waking_start_test", args=["fresh"], fps=10, timeout=900,
+         ok=r"WAKING START \(fresh\): ok", bad=[r"WAKING START \(\w+\): \d+ problems"], outdir=False, record=False),
+    dict(name="start_continue", title="A game from the waking closed in the attic and continued",
+         scene="waking_start_test", args=["continue"], fps=10, timeout=900,
+         ok=r"WAKING START \(continue\): ok", bad=[r"WAKING START \(\w+\): \d+ problems"], outdir=False, record=False),
     dict(name="white_sky", title="The Night of the White Sky (the memory, Bram's duel, the walk out)",
          # ("ahead", 22 December: made ahead and let go, as New Game makes it,
          # so the making-ahead's own checks run: what's kept built, the walk

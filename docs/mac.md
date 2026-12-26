@@ -52,6 +52,11 @@ later** since 21 December: the baked shaders are made for it (aimed at macOS 13,
 Godot's baker left out the ones macOS 13 can't run and the app closed on the
 gaps; README, "Gary's Mac, 21 December"). Intel Macs: macOS 11 or later, as before.
 
+**New Game on a Mac that has already played the snow** (26 December): New Game
+opens on the hero waking in the attic, and **New Game from the snow**, in the
+bottom right corner of the title screen, plays the whole opening. On a Mac that
+has never played it, New Game is the whole opening, as it will be for players.
+
 The Mac app plays at full quality, with mouse, keyboard or a controller. Your
 progress is saved on the Mac, separately from the iPhone. Since 23 October the
 opening film plays at its full 4K through the Mac's own video player (about

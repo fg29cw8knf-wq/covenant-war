@@ -2034,6 +2034,30 @@ static func _attic(w: World) -> void:
 		# "woken")
 		SealMark.hold(w, WhiteSky.MARK_AT, WhiteSky.MARK_SIZE)
 		await Cine.caption(w, "Ashford", "The last day of the Age.", 2.4)
+	elif MEMORY and _memory_wanted(w) and from_waking():
+		# (26 December, Gary: "a mac version that starts from waking in bed as
+		# im happy with the shard lands bit": New Game from the waking, the
+		# tester's start, Game.new_game_at_waking.) The memory isn't played,
+		# or made. What it leaves is put up as it leaves it, so the waking is
+		# the game's own: the child's mark lit on the black, the title's theme
+		# playing under it (the title screen leaves it playing for this start,
+		# as the memory's last moments bring it up), a breath on the mark
+		# alone, the caption, and the theme out as he wakes under the mark.
+		if w.has_meta("white_sky"):
+			# (one made ahead under the title isn't wanted)
+			var unwanted = w.get_meta("white_sky")
+			w.remove_meta("white_sky")
+			if is_instance_valid(unwanted) and unwanted is Node:
+				(unwanted as Node).queue_free()
+		woke_without_snow += 1
+		PlayRecord.note("skipped", "", "New Game from the waking: the Night of the White Sky left out (the tester's start)")
+		var seal := SealMark.hold(w, WhiteSky.MARK_AT, WhiteSky.MARK_SIZE)
+		seal.glow_to(1.0, WAKING_MARK_IN)
+		await Cine.wait(w, WAKING_MARK_IN + WAKING_MARK_ALONE)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		await Cine.caption(w, "Ashford", "The last day of the Age.", 2.4)
+		Music.stop(1.6)
 	elif MEMORY and _memory_wanted(w):
 		# The Night of the White Sky (3 November, Gary): twenty years ago in
 		# the Shardlands, Bram finds the child and duels the faceless hunter
@@ -2307,6 +2331,22 @@ static func _hand_can(f: Figure3D, side: String, to: Vector3) -> Vector3:
 static var test_memory := false
 ## (tests: the memory's end without the memory, _attic)
 static var test_no_snow := false
+## New Game from the waking (26 December, Gary: "can you give me a mac version
+## that starts from waking in bed as im happy with the shard lands bit so dont
+## need to check that anymore for errors or improvments"): the Night of the
+## White Sky left out of this game, kept in its save (Main sets it on New
+## Game, when Game.new_game_at_waking says so and "New Game from the snow"
+## wasn't the button), so a game closed in the attic and continued wakes the
+## same way. _attic puts up what the memory leaves and goes on as ever. How
+## long the child's mark takes to come up on the black, and is left alone
+## there before the caption; and how many times it's been done (the tests).
+const FROM_WAKING := "p1_from_waking"
+const WAKING_MARK_IN := 1.2
+const WAKING_MARK_ALONE := 1.0
+static var woke_without_snow := 0
+
+static func from_waking() -> bool:
+	return bool(Game.flag(FROM_WAKING, false))
 
 
 ## The attic's first picture when the memory has just been played (15

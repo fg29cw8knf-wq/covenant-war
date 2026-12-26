@@ -54,6 +54,14 @@ game and the script, and the line here can go.
 
 ## The story
 
+- **The Night of the White Sky is signed off** (26 Dec 2026: "im happy with
+  the shard lands bit so dont need to check that anymore for errors or
+  improvments"). Don't review it, or offer suggestions for it, unless Gary
+  asks for it by name; the third look's 22 to 24 (23 December, never
+  answered) aren't to be offered again. His test builds open on the waking
+  in the attic (README, "the tester's start"), so a play-through's reading
+  copy may begin there: that's his choice, not a missing opening.
+
 - Story mode first, then PvP. Story as long and RPG as Final Fantasy:
   hundreds of gods (many backing another rather than seeking the throne),
   seven kingdoms, champions who rule kingdoms and can be challenged, quests
@@ -432,6 +440,16 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 
 ## Waiting on Gary
 
+- **26 December: the Night of the White Sky is signed off** ("im happy with
+  the shard lands bit so dont need to check that anymore for errors or
+  improvments"). Everything in this list that's about it is closed unless he
+  raises it himself: the first move's 22 to 24 and the questions with them,
+  the Hour's review's 1, 2 b and 3, the light on Bram's hand, the child's
+  face in the Hour's glass, the walk down's white blob, and Morrowen's
+  walk-out line's re-record. They're left written below for what they were.
+  His own takes and sounds for it ("Get back." 22-10, `hour_tick`,
+  `warg_growl_low`) go in whenever he makes them, and aren't asked for.
+  What's about Ashford and after is still open.
 - **22 December**: his yes or changes to Corin's eight new lines over the
   letter; whether the light on Bram's hand at the end is now where he meant
   (two places were changed: the close-up at first light and the last

@@ -87,6 +87,7 @@ func show_title() -> void:
 	var title := TitleScreen.new()
 	holder.add_child(title)
 	title.new_game.connect(_on_new_game)
+	title.new_game_snow.connect(func() -> void: _on_new_game(true))
 	title.continue_game.connect(_on_continue)
 	title.watch_opening.connect(func() -> void:
 		await play_opening())
@@ -142,9 +143,14 @@ func _prepare_new_game() -> void:
 	# of the White Sky, which New Game opens on, is made here too, and all of
 	# it drawn once behind the title (on a first launch, behind the bar): New
 	# Game's snow comes up at once.
+	# (26 December: not where New Game opens on the waking, the tester's
+	# start, Game.new_game_at_waking: the memory isn't played there, so it
+	# isn't made. "New Game from the snow" makes it when it's pressed,
+	# _on_new_game.)
 	if is_instance_valid(w) and w.is_inside_tree():
 		LaunchLog.mark("ashford ready")
-		await AshfordP1.prepare_memory(w)
+		if not Game.new_game_at_waking():
+			await AshfordP1.prepare_memory(w)
 	_making = false
 	LaunchLog.mark("ready, slowest frame %d ms" % watch.report())
 	if holding != null:
@@ -184,7 +190,9 @@ func _on_continue() -> void:
 		_on_new_game()
 
 
-func _on_new_game() -> void:
+## `snow`: the title's "New Game from the snow", the whole of it whatever
+## this device's New Game opens on.
+func _on_new_game(snow := false) -> void:
 	# The story starts in the snow (the Night of the White Sky, then the attic
 	# and Ashford: the festival and the Sigilfall are played in the village).
 	# The opening movie isn't played here any more (12 November): it plays
@@ -192,9 +200,18 @@ func _on_new_game() -> void:
 	# Watch the Opening. The player's real name is asked later, at the
 	# mirror. No cards yet: Bram hands over the first deck in Ashford, before
 	# the Lantern Duel.
+	# (26 December, Gary: "can you give me a mac version that starts from
+	# waking in bed as im happy with the shard lands bit so dont need to check
+	# that anymore for errors or improvments". Where the snow's been seen
+	# through, Game.new_game_at_waking, New Game opens on the hero waking in
+	# the attic, the memory left out: the game is told so in its save,
+	# AshfordP1.FROM_WAKING, and _attic puts up what the memory leaves.)
+	var waking := Game.new_game_at_waking() and not snow
 	if _prepared == null:
 		_starting = true
 		Game.new_game("Sprout", "")
+		if waking:
+			Game.set_flag(AshfordP1.FROM_WAKING)
 		go_world("ashford", "green")
 		return
 	# Ashford was built under the title screen, or is still being built: if
@@ -205,10 +222,22 @@ func _on_new_game() -> void:
 	# (and, since 9 December, until the snow it opens on is made too)
 	while _prepared == null or not _prepared.prepared or _making:
 		if holding == null:
-			holding = Packs.hold("Into the Shardlands")
+			holding = Packs.hold("Lighting the lanterns in Ashford" if waking else "Into the Shardlands")
 		await get_tree().process_frame
+	# (26 December) the snow asked for where it wasn't made under the title
+	# (this device's New Game opens on the waking): made now, behind the same
+	# words New Game pressed too soon has always had, and all of it drawn
+	# once there as it is under the title
+	if not waking and not _prepared.has_meta("white_sky"):
+		if holding == null:
+			holding = Packs.hold("Into the Shardlands")
+		_making = true
+		await AshfordP1.prepare_memory(_prepared)
+		_making = false
 	if holding != null:
 		holding.queue_free()
+	if waking:
+		Game.set_flag(AshfordP1.FROM_WAKING)
 	Packs.want("looks")   # (Ironvault's hunters in Ashford: Player D)
 	var w := _prepared
 	_prepared = null

@@ -16,6 +16,10 @@ extends CanvasLayer
 ## and the buttons come in after it, one by one.
 
 signal new_game
+## "New Game from the snow" (26 December): the whole of it, the Night of the
+## White Sky first, on a device whose New Game opens on the waking
+## (Game.new_game_at_waking, the tester's start).
+signal new_game_snow
 signal continue_game
 signal watch_opening
 signal open_lab
@@ -25,6 +29,9 @@ const KEY_ART := "res://assets/art/title/title_key_art"
 const CLOUDS := "res://assets/art/title/title_clouds"
 ## Where the Throne sits in the painting (0-1 across and down).
 const THRONE_UV := Vector2(0.625, 0.555)
+## The corner's button for the whole start, and its width (see _ready).
+const SNOW_TEXT := "New Game from the snow"
+const SNOW_W := 500
 
 var _root: Control
 var _logo: Control
@@ -151,6 +158,27 @@ void fragment() {
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_ui.add_child(ver)
 
+	# (26 December, Gary: "can you give me a mac version that starts from
+	# waking in bed as im happy with the shard lands bit so dont need to check
+	# that anymore". Where the snow's been seen through, New Game opens on the
+	# waking: Game.new_game_at_waking.) The whole of it is still a press away,
+	# down in the corner over the build's line, out of the column so the
+	# title and its buttons sit exactly as they do for a player.
+	var snow: Button = null
+	if Game.new_game_at_waking():
+		snow = UITheme.button(SNOW_TEXT, false, SNOW_W)
+		snow.name = "FromTheSnow"
+		snow.anchor_left = 1.0
+		snow.anchor_right = 1.0
+		snow.anchor_top = 1.0
+		snow.anchor_bottom = 1.0
+		snow.offset_left = -40 - SNOW_W
+		snow.offset_right = -40
+		snow.offset_top = -86 - UITheme.TOUCH
+		snow.offset_bottom = -86
+		snow.pressed.connect(func() -> void: _leave(new_game_snow))
+		_ui.add_child(snow)
+
 	_flash = ColorRect.new()
 	_flash.color = Color(1, 1, 1, 0)
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -177,6 +205,11 @@ void fragment() {
 	var vt := create_tween()
 	vt.tween_interval(1.8)
 	vt.tween_property(ver, "modulate:a", 1.0, 0.8)
+	if snow != null:
+		snow.modulate.a = 0.0
+		var st := create_tween()
+		st.tween_interval(1.8)
+		st.tween_property(snow, "modulate:a", 1.0, 0.8)
 
 
 ## New Game and Continue push the camera into the Throne and flood the screen
@@ -189,7 +222,11 @@ func _leave(sig: Signal) -> void:
 		sig.emit()
 		return
 	_flash.mouse_filter = Control.MOUSE_FILTER_STOP
-	Music.stop(1.4)
+	# (26 December: New Game from the waking opens on what the memory leaves,
+	# the child's mark on the black with this theme under it, which goes out
+	# as he wakes, AshfordP1._attic: it's left playing for that start)
+	if not (sig == new_game and Game.new_game_at_waking()):
+		Music.stop(1.4)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(_backdrop, "push", 1.0, 1.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	tw.tween_property(_flash, "color", Color(1, 1, 1, 1), 1.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
