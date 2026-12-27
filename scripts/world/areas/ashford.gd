@@ -4343,6 +4343,8 @@ static func _the_run(w: World) -> void:
 	if pf is Figure3D:
 		(pf as Figure3D).act("fall", 1.0, 0.4)
 	await Cine.wait(w, 0.9)
+	if pf is Figure3D:
+		(pf as Figure3D).pose("fall", CORIN_DOWN, 0.5)   # (and stays down: up again in _the_cart_falls)
 
 
 static func _strike_later(w: World, at: Vector3, col: Color, after: float) -> void:
@@ -4393,10 +4395,9 @@ static func _up_the_lane(w: World, lane_a: Vector3, lane_b: Vector3, to_lane := 
 	await Cine.path(w, "corin", his if to_lane else his.slice(1), 3.6, "run")
 
 
-## In the fall clip (5.5 s: down on his back by 1.4 s, getting up from 2.8 s):
-## where Corin is held while he's pinned, and where his getting up starts.
+## In the fall clip (5.5 s: down on his back by 1.4 s): where Corin is held
+## while he's pinned (he gets up by Figure3D.up_off_back).
 const CORIN_DOWN := 0.26
-const CORIN_UP := 0.51
 ## How far from the hay cart's middle Corin lies pinned (his hips), out on
 ## the side it falls to: his legs under the bed's side, his body out under
 ## the hay's edge (at AshfordVillage.HAY_CART_SCALE: 2.7 at the model's own
@@ -4536,8 +4537,8 @@ static func _the_cart_falls(w: World) -> void:
 	# the player, getting up in the west, turns, and runs back
 	var pf = Cine.fig(w, "player")
 	if pf is Figure3D and (pf as Figure3D)._held and (pf as Figure3D)._action == "fall":
-		# (27 December: after the film, whose blast threw him down, he's still
-		# flat on his back: from beside him, and up the way the fall gets up)
+		# (27 December: still flat on his back where the blast threw him, on
+		# film or in the 3D: from beside him, and up)
 		var at := w.player.global_position
 		var ahead := (pf as Figure3D).facing()
 		ahead.y = 0.0
@@ -4546,8 +4547,8 @@ static func _the_cart_falls(w: World) -> void:
 		var cam := lies + ahead.cross(Vector3.UP) * 2.7 - ahead * 0.9 + Vector3(0, 0.75, 0)
 		Cine.shot(w, cam, lies + Vector3(0, 0.45, 0), 42.0)
 		await Cine.wait(w, 0.5)
-		Cine.drift(w, cam, cam + ahead.cross(Vector3.UP) * 1.5 + Vector3(0, 0.6, 0), lies + Vector3(0, 0.45, 0), at + Vector3(0, 1.05, 0), 1.0, 42.0)
-		await (pf as Figure3D).resume(CORIN_UP, 1.7)
+		Cine.drift(w, cam, cam + ahead.cross(Vector3.UP) * 1.5 + Vector3(0, 0.6, 0), lies + Vector3(0, 0.45, 0), at + Vector3(0, 1.05, 0), 1.6, 42.0)
+		await (pf as Figure3D).up_off_back(1.6)
 		return
 	Cine.shot(w, w.player.global_position + Vector3(-3.0, 1.4, 3.0), w.player.global_position + Vector3(0, 1.0, 0), 40.0)
 	await Cine.wait(w, 1.0)
@@ -4715,7 +4716,7 @@ static func _the_heave(w: World) -> void:
 	# (from the tail board, the way to him straight on lay through the cart)
 	Cine.path(w, "player", [cc + fd * HEAVE_TO.x + al * HEAVE_TO.y], 1.2)
 	if cf is Figure3D:
-		await (cf as Figure3D).resume(CORIN_UP, 1.5)   # the fall's own getting up
+		await (cf as Figure3D).up_off_back(1.3)
 	Cine.look(w, "corin", w.player.global_position)
 	# Tilly by him, on the open side: her old place, a step along the cart
 	# from him, was in its spilt hay once it had come down (12 November, the
