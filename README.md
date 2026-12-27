@@ -18,6 +18,27 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## The new Blazehound (27 December, 15:39, Gary: "put blazehound into the game")
+
+Built in Tripo from Kit's four views (standing square; the old one was made
+from pictures of it mid-lunge, so it was rigged leaping), 4K, with Kit's 32
+clips. How the file was put right on the way in (his hips off the root bone,
+turned to face his opponent): `docs/handover/2026-12-27.md`, "Midday".
+
+- **He leaps across the Circle** (`DuelField3D.LEAP_CLIPS`, `_leap_clip`). A
+  strike's own clip is over by the time a Totem springs (`lunge`), and he
+  stands square, so he crossed stiff-legged. His `pounce` plays for the
+  crossing now, from the moment his feet leave the ground, timed to the flight
+  so he's about to land as the blow does; less of the game's own hop under it
+  (`LEAP_HOP`), or his head goes out of the picture. Any other model with a
+  leap of its own can have a line in the table; the rest cross as they did.
+- **The Night of the White Sky's third flash** (`WhiteSky.LEAP_*`): the hound
+  in the air at Bram was the old model's fixed leap; the new one hung there
+  standing. The same pounce, slowed to fill the flash, nose up and then
+  dropping onto him. Nothing else in that sequence changed.
+- **Looked at**: on the field, the strike, the three-shot attack, the three
+  flashes (Compatibility stills here, not on a Mac or a phone).
+
 ## Dask stakes Krell's paper, not his deck (26 December, 23:34, Gary's "yes to all")
 
 ChatGPT, reading the scripts for Gary on Jetpost, spotted that Dask's wager broke

@@ -5306,8 +5306,30 @@ const LUNGE_HOP := 0.55
 const LUNGE_STAY := 0.16
 ## How long it's in the air to the blow, of `out_secs` (the rest is the gather).
 const LUNGE_FLIGHT := 0.55
+## A Totem with a leap of its own for the crossing: the clip, and the part of
+## it (seconds) that's in the air (27 December, the new Blazehound: its strike
+## is over by the time it springs, and it stands square, so it crossed the
+## Circle stiff-legged like a toy being moved. Kit's pounce: the paws come up
+## as it leaves the ground and reach for the landing as the blow lands, and
+## the rest of the clip is its landing). The others cross as they did.
+const LEAP_CLIPS := {"blazehound": ["pounce", 0.36, 0.86]}
+## How much of the game's own hop is left under a leap of its own.
+const LEAP_HOP := 0.3
 ## True while any Totem is away from its place on a lunge (the tests').
 var lunging := 0
+
+## The leap's own clip, from where its feet leave the ground, timed so they're
+## about to land as the crossing ends.
+func _leap_clip(s: Slot, flight: float) -> void:
+	if not is_instance_valid(s) or s.anim == null or not LEAP_CLIPS.has(s.card_id):
+		return
+	var c: Array = LEAP_CLIPS[s.card_id]
+	if not s.anim.has_animation(String(c[0])):
+		return
+	var pace := (float(c[2]) - float(c[1])) / maxf(0.05, flight) / maxf(0.01, s.anim.speed_scale)
+	s.anim.play(String(c[0]), 0.08, pace)
+	s.anim.seek(float(c[1]))
+
 
 func lunge(side: int, slot: int, to: Vector3, out_secs: float, back_secs: float, reach := 1.0) -> void:
 	var s: Slot = slots[side][slot]
@@ -5319,6 +5341,8 @@ func lunge(side: int, slot: int, to: Vector3, out_secs: float, back_secs: float,
 	var dir := way / dist
 	var go := maxf(0.3, dist - LUNGE_SHORT - s.creature_h * 0.28) * clampf(reach, 0.05, 1.0)
 	var hop := LUNGE_HOP * clampf(go / 3.0, 0.25, 1.0) * (0.4 if s.fly else 1.0)
+	if s.anim != null and LEAP_CLIPS.has(s.card_id) and s.anim.has_animation(String(LEAP_CLIPS[s.card_id][0])):
+		hop *= LEAP_HOP   # (its own leap lifts it: both together put its head out of the picture)
 	var pull := LUNGE_PULL * clampf(reach * 1.4, 0.4, 1.0)
 	if s.lunge_tw != null and s.lunge_tw.is_valid():
 		s.lunge_tw.kill()
@@ -5337,6 +5361,8 @@ func lunge(side: int, slot: int, to: Vector3, out_secs: float, back_secs: float,
 	tw.tween_method(func(k: float) -> void:
 		s.lunge = was.lerp(-dir * pull, k)
 		s.lunge_pose = Vector2(1.0 + 0.1 * k, 1.0 - 0.16 * k), 0.0, 1.0, gather).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# (in its own leap, if it has one: LEAP_CLIPS)
+	tw.tween_callback(_leap_clip.bind(s, flight))
 	# and across, quickening, stretched along its leap
 	tw.tween_method(func(k: float) -> void:
 		s.lunge = (-dir * pull).lerp(dir * go, k) + Vector3(0.0, sin(k * PI) * hop, 0.0)
