@@ -243,8 +243,9 @@ of yet.
     from talking to resting sat down (`Figure3D._keep_clear_still`); a talking hand's
     wrist and forearm turned past what they do (`_limit_wrist`, `_limit_roll`: Bram,
     Corin's mam); Tilly's arm under her card (`steady`, `while_reaching`).
-- **Lantern Night had 60**, never having been watched before, and has about a dozen
-  left, each under a second or two centimetres. Gone: his hands 9 cm in his own legs
+- **Lantern Night had 60**, never having been watched before, and has about fifteen
+  left, nearly all under a second (counted part by part; the whole night hasn't been
+  run end to end since the last of the mending, and the bot still fails it). Gone: his hands 9 cm in his own legs
   for the whole of the talk on the bed's edge, and all the while anyone knelt; Bram's
   in his long coat (the maps that keep a hand off its owner's clothes were of the
   model's corners, and a coat's flat panels hardly have any: `tools/body_clear.gd`
@@ -258,7 +259,8 @@ of yet.
 - **Still open:** Lantern Night's last dozen and the camp's ten, all short: Bram's
   hands on their way to his buckle and as his coat goes on, the hero turning to him
   with it, the two of them going down before the Herald, Bram's left hand as the two
-  of them stop at the camp and as the boxes are chosen; a wall or a stall's pole
+  of them stop at the camp and as the boxes are chosen, the hero's right hand as he
+  comes round in bed (4 cm, two seconds); a wall or a stall's pole
   brushed on the green (the body check's notes).
 
 ### "When player goes down stairs it took ages then he walks out from between the counter and he's tiny"
