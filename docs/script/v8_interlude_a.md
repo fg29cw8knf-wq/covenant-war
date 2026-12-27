@@ -407,8 +407,10 @@ them take him. If you win... _(He looks at Krell.)_ You can try her.
 is Dask's winning line, then Morrowen takes the story back._
 
 - _His deck: his own, all but the Brassback, which is the House's, lent on his
-  account: Brassback, Shieldhound, Ironhide Warbeetle, Blightrat, Burrowmole,
-  Pebblit, Hunter's Mark, Poison Trap, Jagged Shards. Metal, Earth and Venom._
+  account: Brassback, Boulderox, Ironhide Warbeetle, Blightrat, Burrowmole,
+  Pebblit, Hunter's Mark, Poison Trap, Jagged Shards. Metal, Earth and Venom.
+  (27 December, Gary's yes on Jetpost: the Shieldhound went back to the House
+  with Krell's people, so Boulderox takes its place.)_
 - _Ground and Law: the shallows at the ford's edge, nobody's ground. The Wend
   is the edge of the Sun's Dominion and its Law stops at the water: no Law._
 - _Duel rule: **Nothing Left.** Dask starts at half Life, never Guards, and his

@@ -640,6 +640,10 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   settled. **New wording he hasn't seen:** the three extra bills on Ma
   Corbie's board (the horse thief, the ferryman, the lost deck), and Wren
   sitting under the trees until the wagon leaves Ashford.
+- **Dask's deck at the river** (his yes on Jetpost, 27 December): Boulderox in
+  place of the Shieldhound, which went back to the House. (Another session
+  wrote the same 19 items as a patch file for Gary; this version stands, and
+  the patch isn't to be applied on top of it.)
 - **The midnight film ends before the cart** (Gary, 27 December: "we need it
   upto the cart falling on coring which will be played out in the game"). The
   game plays the cart falling whether the film's there or not.
