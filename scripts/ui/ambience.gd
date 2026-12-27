@@ -28,6 +28,12 @@ static var _me: Ambience
 ## Things with a soundtrack of their own count themselves in here while
 ## they play (StoryFilm): no bed while it's above 0.
 static var hush := 0
+## How much of itself the bed's let have, 0 to 1, eased to over LOW_SECS: for
+## a moment in a scene when the place falls away from round two people
+## (AshfordDay.corin_hold). Whoever takes it down gives it back.
+static var low_to := 1.0
+const LOW_SECS := 1.6
+var _low := 1.0
 
 var _slots: Array = []   # [{p: AudioStreamPlayer, name, gain, want}]
 var _bed := ""
@@ -72,7 +78,8 @@ func _process(delta: float) -> void:
 		var want := wanted()
 		if want != _bed:
 			_switch(want)
-	var level := DB + linear_to_db(maxf(0.001, float(Game.settings.get(SETTING, SETTING_DEFAULT)) / SETTING_DEFAULT))
+	_low = move_toward(_low, clampf(low_to, 0.0, 1.0), delta / LOW_SECS)
+	var level := DB + linear_to_db(maxf(0.001, float(Game.settings.get(SETTING, SETTING_DEFAULT)) / SETTING_DEFAULT)) + linear_to_db(maxf(0.001, _low))
 	for s: Dictionary in _slots:
 		var p: AudioStreamPlayer = s.p
 		s.gain = move_toward(float(s.gain), float(s.want), delta / FADE)

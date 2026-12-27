@@ -51,6 +51,13 @@ var _active := 0
 var _sting: AudioStreamPlayer
 ## A piece laid very quietly over the music (faint): its own player.
 var _faint: AudioStreamPlayer
+## A chord held in the music's place, the music stopped where it was
+## (hold_on, hold_off): its own player.
+var _held: AudioStreamPlayer
+var _held_tw: Tween
+var _holding := false
+## How many times it's been held (the tests').
+var held_times := 0
 var _duel_i := 0
 ## One fade a player (11 November, Gary: "After first battle with Corin we
 ## have 2 different music playing at same time"): every fade, dip and stop of
@@ -181,6 +188,7 @@ func _switch(track: String, fade: float) -> void:
 		return
 	if track == current and _players[_active].playing:
 		return
+	_let_held_go(minf(fade, SOLO_OUT))
 	current = track
 	var s: AudioStream = load(path_for(track))
 	_set_loop(s, true)
@@ -269,6 +277,7 @@ func stop(fade: float = 0.8) -> void:
 				_remember(i)
 				_web.fadeOut(i, fade)
 		return
+	_let_held_go(fade)
 	for i in _players.size():
 		var p := _players[i]
 		if p.playing:
@@ -389,6 +398,78 @@ func ease_under(by: float, down: float, hold: float, up: float) -> void:
 	tw.tween_interval(maxf(0.0, hold))
 	tw.tween_property(p, "volume_db", level_db(), maxf(0.05, up)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_fades[_active] = tw
+
+
+## The music holds its breath (27 December, Gary: "we can add the tension
+## through the music with his hand on the collar for the extra moment"): what's
+## playing sinks away over `secs` and stops where it is, and `track`, a chord
+## made to go round for as long as it's wanted, comes up in its place,
+## `under_db` under the music's level, and goes on swelling by `swell_db` over
+## `swell_secs`. hold_off() lets it go. False with no such file, or with no
+## music to hold, and on the web (the music's dipped there instead).
+func hold_on(track: String, secs := 1.6, under_db := 4.0, swell_db := 8.0, swell_secs := 6.0) -> bool:
+	if _web != null:
+		duck(6.0, 10.0)
+		return false
+	if not has(track) or not _players[_active].playing:
+		return false
+	var s: AudioStream = load(path_for(track))
+	_set_loop(s, true)
+	if _held == null:
+		_held = AudioStreamPlayer.new()
+		add_child(_held)
+	if _held_tw != null and _held_tw.is_valid():
+		_held_tw.kill()
+	_held.stream = s
+	_held.volume_db = -50.0
+	_held.play()
+	_holding = true
+	held_times += 1
+	_held_tw = create_tween()
+	_held_tw.tween_property(_held, "volume_db", level_db() - under_db, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_held_tw.tween_property(_held, "volume_db", level_db() - under_db + swell_db, swell_secs).set_trans(Tween.TRANS_SINE)
+	var p := _players[_active]
+	_fade(_active, -50.0, secs, false)
+	(_fades[_active] as Tween).tween_callback(func() -> void: p.stream_paused = _holding)
+	return true
+
+
+## The held chord let go of, all at once but for `out` seconds; nothing for
+## `breath` seconds; and the music on again from `from` (s into it; below 0,
+## from where it stopped), up over `secs`.
+func hold_off(from := -1.0, out := 0.35, breath := 0.6, secs := 2.6) -> void:
+	if not _holding:
+		return
+	_let_held_go(out, from)
+	var i := _active
+	var was = _fades[i]
+	if was is Tween and (was as Tween).is_valid():
+		(was as Tween).kill()
+	var p := _players[i]
+	p.stream_paused = true
+	p.volume_db = -30.0
+	var tw := create_tween()
+	tw.tween_interval(out + breath)
+	tw.tween_callback(func() -> void: p.stream_paused = false)
+	tw.tween_property(p, "volume_db", level_db(), secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_fades[i] = tw
+
+
+## The held chord faded out and stopped, and the music under it free to play
+## on (from `from`, if it's told): whatever comes next, nothing's left held.
+func _let_held_go(secs: float, from := -1.0) -> void:
+	if not _holding:
+		return
+	_holding = false
+	if _held_tw != null and _held_tw.is_valid():
+		_held_tw.kill()
+	_held_tw = create_tween()
+	_held_tw.tween_property(_held, "volume_db", -60.0, maxf(0.05, secs))
+	_held_tw.tween_callback(_held.stop)
+	var p := _players[_active]
+	p.stream_paused = false
+	if from >= 0.0 and p.playing:
+		p.seek(from)
 
 
 static func _set_loop(s: AudioStream, on: bool) -> void:

@@ -3,16 +3,16 @@ extends Node
 ## (27 December, Gary's yes: AshfordDay.corin_collar, corin_collar_off): the
 ## evening's own film on the mill-race wall, his collar done up, drawn from
 ## the hand coming over to the two of them sat apart again, one picture every
-## `every` s; how near Corin's fingers and their two heads come, and that his
-## hand's back on the wall after. `him`: the hero stays, and Corin leans;
-## `button`: the button given instead, up to it.
+## `every` s; how near Corin's fingers come to the collar, and that his hand's
+## back on the wall after. `button`: the button given instead, up to it.
+## `film`, with --write-movie <file.avi>: the moment moving, with its music.
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolution 960x540 --fixed-fps 20 \
-##       res://tests/corin_collar_peek.tscn -- <out_dir> [every=0.3] [him|button]
+##       res://tests/corin_collar_peek.tscn -- <out_dir> [every=0.3] [button|film]
 
 var out := "/tmp/corin_collar"
 var every := 0.3
-var him := false
 var button := false
+var film := false
 var world: World
 
 
@@ -23,8 +23,8 @@ func _ready() -> void:
 	for a in args.slice(1):
 		if String(a).begins_with("every="):
 			every = float(String(a).substr(6))
-		him = him or String(a) == "him"
 		button = button or String(a) == "button"
+		film = film or String(a) == "film"
 	DirAccess.make_dir_recursive_absolute(out)
 	Game.new_game("Sprout", "")
 	Game.settings["first_steps"] = 2   # (long past being told how to walk)
@@ -56,6 +56,17 @@ func _ready() -> void:
 			if on:
 				break
 			on = before or world.hud.dialogue._text.text.begins_with("Wait")
+		if film:
+			# (drawn from "Hold still", to the end of what he says after)
+			if not before and world.hud.dialogue._text.text.begins_with("Hold still"):
+				before = true
+				RenderingServer.render_loop_enabled = true
+				print("CORIN COLLAR PEEK: the film from frame %d" % Engine.get_process_frames())
+			if before and AshfordDay.collar_set > 0 and not on:
+				_after += dt
+				if _after > 11.0:
+					break
+			continue
 		if on or (before and _after < 4.0):
 			before = true
 			if not on:
@@ -75,7 +86,6 @@ func _ready() -> void:
 	for h in Sfx.heard:
 		if String(h[1]).begins_with("cloth"):
 			heard.append(h[1])
-	print("CORIN COLLAR PEEK: the two heads %.1f cm apart at nearest" % (AshfordDay.faces_nearest * 100.0))
 	print("CORIN COLLAR PEEK: %d stills in %s; set straight %d, his fingers %.1f cm from the collar's point; the hero's collar %.2f across; heard %s; his left palm back %.2f m up" % [
 		n, out, AshfordDay.collar_set, AshfordDay.collar_gap * 100.0, CollarUp.amount(world.player_doll as Figure3D), heard, corin.palm_frame("left").origin.y - cb.global_position.y])
 	get_tree().quit()
@@ -86,24 +96,21 @@ var _after := 0.0
 var _held := 0.0
 
 
-## The words moved on: a line HOLD s after it's up, the wall's questions left
-## alone ("I should find Bram."), and the one that matters answered ("him":
-## he stays where he is).
+## The words moved on: a line HOLD s after it's up, and the wall's questions left
+## alone ("I should find Bram.").
 const HOLD := 1.6
 func _answer(dt: float) -> void:
 	var dlg := world.hud.dialogue
 	if dlg._choices.visible:
 		_held += dt
-		if _held > HOLD:
+		if _held > (HOLD if not film or _after == 0.0 else 60.0):
 			_held = 0.0
-			var first := String((dlg._choices.get_child(0) as Button).text)
-			var last := dlg._choices.get_child_count() - 1
-			dlg._chosen.emit((1 if him else 0) if first == "(Lean in.)" else last)
+			dlg._chosen.emit(dlg._choices.get_child_count() - 1)
 	elif dlg._waiting:
 		if dlg._typing:
 			dlg._tap()
 		_held += dt
-		if _held > (HOLD if world.has_meta("corin_collar_hand") else 0.1):
+		if _held > ((HOLD + 1.2 if film else HOLD) if world.has_meta("corin_collar_hand") or (film and _since + _after > 0.0) or (film and dlg._text.text.begins_with("It's got five")) or (film and dlg._text.text.begins_with("Hold still")) else 0.1):
 			_held = 0.0
 			print("  %s: %s" % [dlg._name.text, dlg._text.text.left(90)])
 			dlg._advance.emit()

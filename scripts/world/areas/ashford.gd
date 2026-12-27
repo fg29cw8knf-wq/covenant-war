@@ -1165,8 +1165,8 @@ static func _corin_evening() -> Array:
 					"leave": "I should find Bram.", "say_leave": true, "then": _corin_wall()},
 			]},
 			{"who": "corin", "say": "Wait—"},
-			# (27 December, the critic: gone straight to, what comes after the
-			# button came from a sulk. So if he wasn't asked about the
+			# (27 December, the critic: gone straight to, his hand on the
+			# collar came from a sulk. So if he wasn't asked about the
 			# millpond he says it here, and the button's the thank-you)
 			{"if": "!corin_ice", "then": [{"who": "corin", "say": "When we were eight I went through the ice, and you came in after me, boots and all. All I remember is your hand, not letting go. I never said thank you."}]},
 			{"scene": "corin_button"},
@@ -1182,18 +1182,15 @@ static func _corin_evening() -> Array:
 			# (27 December. Gary's yes to Corin noticing the collar, and then:
 			# "I want the underlying romance and love between them to be real
 			# clear how its very much there and they want to act on it but
-			# dont". So the collar is the way in: he shuffles up to put it
-			# right, it's right, and his hand doesn't go. The two of them lean
-			# in; the player says whether the hero goes the last of it or lets
-			# Corin (both a yes: the critic, that night, of "(Stay where you
-			# are.)": it read as a no); and Corin stops it, and says what stops
-			# him: if it happens he won't go, and he has to: his mam's note, if
-			# the hero got the truth out of him, and if not, that he's not to
-			# ask, which is what he's just said he never does.
-			# What the hero wanted is his own thought, straight after. Then
-			# the cart: the one way he can see to have both.
-			# Corin doesn't know about the mark his hand is resting on: he has
-			# only noticed, all their lives, that there's something.)
+			# dont". It was first made with the two of them leaning in and
+			# Corin stopping it, and he said no the same night: "dont do the
+			# lean in its clear they love each other but neither is going to
+			# act on it the leaning in is to obvious". So nobody moves. He puts
+			# the collar right, it's right, and his hand doesn't go; they look
+			# at each other; he takes it back. "It" is as near as the hero
+			# gets to the word, and the cart is what Corin says instead of it.
+			# He doesn't know about the mark his hand is on: he has only
+			# noticed, all their lives, that there's something.)
 			{"who": "corin", "say": "Hold still. You're crooked."},
 			{"scene": "corin_collar"},
 			{"if": "collar_up", "then": [
@@ -1201,29 +1198,10 @@ static func _corin_evening() -> Array:
 			], "else": [
 				{"who": "corin", "say": "Twenty years old, and you still can't keep a collar flat."},
 			]},
-			{"scene": "corin_close"},
+			{"scene": "corin_hold"},
 			{"who": "player", "say": "[i](The collar was straight. His hand wasn't letting go.)[/i]"},
-			{"choice": ["(Lean in.)", "(Let him.)"], "then": [
-				[
-					{"scene": "corin_nearer_me"},
-					{"who": "corin", "say": "Don't."},
-					{"scene": "corin_breath"},
-					{"who": "corin", "say": "If you do that, I'll never get on the cart."},
-					{"if": "corin_truth", "then": [{"who": "corin", "say": "And then who pays Mam's note?"}],
-						"else": [{"who": "corin", "say": "And I've got to. Don't ask me why."}]},
-					{"who": "player", "say": "[i](I nearly did it anyway.)[/i]"},
-				],
-				[
-					{"scene": "corin_nearer_him"},
-					{"who": "corin", "say": "...No."},
-					{"scene": "corin_breath"},
-					{"who": "corin", "say": "If I do that, I'll never get on the cart."},
-					{"if": "corin_truth", "then": [{"who": "corin", "say": "And then who pays Mam's note?"}],
-						"else": [{"who": "corin", "say": "And I've got to. Don't ask me why."}]},
-					{"who": "player", "say": "[i](I'd already shut my eyes.)[/i]"},
-				],
-			]},
 			{"scene": "corin_collar_off"},
+			{"who": "player", "say": "[i](I could have said it then. So could he.)[/i]"},
 			{"who": "corin", "say": "There's room on the cart when I go. I'm only saying it so I've said it."},
 			# (17 December, yesterday evening's 11f: "Corin will remember that."
 			# after either answer: the README said there was a note, and there
@@ -1231,16 +1209,13 @@ static func _corin_evening() -> Array:
 			{"choice": ["I'll miss you, you know.", "You'll hate the city."], "then": [
 				[{"scene": "corin_grin"}, {"who": "corin", "say": "Course you will. I'm wonderful."}, {"scene": "beat"}, {"who": "corin", "say": "...Me too. Shut up."},
 					{"standing": {"corin": 1}, "why": "You told Corin you'd miss him."}],
-				# ("Go on. Before I..." is this answer's only: after "...Me too.
-				# Shut up." he has said it, and that's the ending. 27 December:
-				# it was "Before I say something we'd both have to pretend I
-				# didn't.", the nearest he came till the two of them nearly
-				# kissed; after that it was coy)
+				# ("Go on. Before I say something" is this answer's only: after
+				# "...Me too. Shut up." he has said it, and that's the ending)
 				[
 					{"scene": "corin_grin"},
 					{"who": "corin", "say": "I'll hate it in a warm room, with dinner. You'll hate it here, in the cold, with Bram."},
 					{"scene": "beat"},
-					{"who": "corin", "say": "Go on. Before I change my mind about the cart."},
+					{"who": "corin", "say": "Go on. Before I say something we'd both have to pretend I didn't."},
 					{"standing": {"corin": 1}, "why": "You told Corin he'd hate the city."},
 				],
 			]},

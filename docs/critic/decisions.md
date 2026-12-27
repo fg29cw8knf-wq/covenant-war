@@ -631,12 +631,20 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   does **not** know there's a mark: he has noticed the collar for years and
   never asked, and lets the hero see that. Nobody in Ashford but Bram is said
   to know before midnight. Any later line that has Corin knowing goes to Gary.
-- **The romance is to be plain** (27 December): "I want the underlying romance and
-  love between them to be real clear how its very much there and they want to act
-  on it but dont". Further than 16 December's brief (felt, and never
-  said). As built, on the wall they nearly kiss, whichever way the
-  player chooses, and Corin stops it: if it happens he'll never go, and he has to.
-  "I love you" still isn't said by either of them. They're both twenty.
-  The critic read it that night (`reviews/2026-12-27-corin-wall.md`) and its five
-  notes are in. Protected with the scene's others: "And then who pays Mam's
-  note?", "(I nearly did it anyway.)". **Not yet pushed: waiting for his yes.**
+- **The romance is to be plain, and neither of them acts on it** (27 December): "I
+  want the underlying romance and love between them to be real clear how its very
+  much there and they want to act on it but dont". It was first built with the two
+  of them leaning in and Corin stopping it, and he said no the same night: "dont do
+  the lean in its clear they love each other but neither is going to act on it the
+  leaning in is to obvious". **No lean and no near-kiss here.** As built, his hand stays on the collar once it's straight; they
+  look; he takes it back. "I love you" isn't said by either of them: "I could have
+  said it then. So could he." is as near as it comes, and the cart is what Corin
+  says instead. They're both twenty.
+- **The music carries it** (Gary, the same night: "we can add the tension through
+  the music with his hand on the collar for the extra moment").
+- The critic read the leaning-in version that night
+  (`reviews/2026-12-27-corin-wall.md`). What still holds of its notes is in: the
+  grin off his face until "Course you will. I'm wonderful.", the ice said before
+  the button if he wasn't asked about it, the thought about his hand. Its new last
+  line for him isn't: with no near-kiss, "Go on. Before I say something we'd both
+  have to pretend I didn't." is right as it was.

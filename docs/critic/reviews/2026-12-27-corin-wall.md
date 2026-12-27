@@ -1,5 +1,7 @@
 # Corin on the wall: the near-kiss (27 December 2026)
 
+_(Of a version that's gone: Gary took the leaning-in out an hour later. What still holds is in `decisions.md`, 26 and 27 December.)_
+
 **Judged from** the `hands1` run, the scene's source, and fresh stills of both branches. No sound, no Mac.
 
 **Verdict.** The words do what Gary asked. The romance is unmistakable, both men want it, and Corin stops it for a reason that costs him. The turn into the cart holds, better than before: he can't stay for you, so he asks you to come. Nothing is untrue to two village lads. Corin's face and one button work against it.

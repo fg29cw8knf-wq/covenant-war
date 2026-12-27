@@ -1338,35 +1338,31 @@ city, you can sell it and buy a cow."
 **[CORIN]:** "It's got five. It only needs four." _(beat)_
 
 _(27 December, Gary: "I want the underlying romance and love between them to be
-real clear how its very much there and they want to act on it but dont".)_
+real clear how its very much there and they want to act on it but dont"; "its clear
+they love each other but neither is going to act on it".)_
 **[CORIN]:** "Hold still. You're crooked." _(He shuffles up along the wall. His near
 hand takes hold of the hero's collar, two small tugs, and is laid flat on it: over
-the mark, which he doesn't know about.)_
+the mark, which he doesn't know about. The evening's tune sinks.)_
 **[CORIN] (if the collar's done up):** "Done up to the chin, every day I've known
 you. You'll have noticed I never ask."
 **[CORIN] (if it isn't):** "Twenty years old, and you still can't keep a collar
 flat."
-_(The grin goes off his face. They've both leaned in before either thinks about
-it.)_ **[PROTAGONIST]:** _(thought)_ "(The collar was straight. His hand wasn't
-letting go.)"
-**Choice:** "(Lean in.)" / "(Let him.)"
-_(Lean in: the hero goes the last of it, his eyes all but shut, and stops a hand's
-breadth off.)_ **[CORIN]:** "Don't." _(Nobody moves.)_ "If you do that, I'll never
-get on the cart."
-_(Let him: it's Corin who comes. The hero's eyes are shut.)_ **[CORIN]:** "...No."
-_(Nobody moves.)_ "If I do that, I'll never get on the cart."
-**[CORIN] (either, if corin_truth):** "And then who pays Mam's note?"
-**[CORIN] (either, if not):** "And I've got to. Don't ask me why."
-**[PROTAGONIST]:** _(thought: leaned in)_ "(I nearly did it anyway.)" _(let him)_
-"(I'd already shut my eyes.)"
-_(He lets go and sits back, and looks at the water.)_
+_(Neither of them moves. They look at each other, and the grin goes off his face.
+The river falls away, the tune stops on the chord it was resting on, and that one
+chord swells for as long as his hand's there: "we can add the tension through the
+music with his hand on the collar for the extra moment".)_
+**[PROTAGONIST]:** _(thought)_ "(The collar was straight. His hand wasn't letting
+go.)"
+_(He sees where his hand is, and takes it back, and looks at the water. The chord's
+gone with it. A breath of nothing; then the tune again.)_
+**[PROTAGONIST]:** _(thought)_ "(I could have said it then. So could he.)"
 **[CORIN]:** "There's room on the cart when I go. I'm only saying it so I've said it."
 **Choice:** "I'll miss you, you know." / "You'll hate the city." _(The grin goes back
 on for either answer.)_
 **[CORIN] (miss you):** "Course you will. I'm wonderful." _(beat)_ "...Me too. Shut up."
 **[CORIN] (hate it):** "I'll hate it in a warm room, with dinner. You'll hate it
-here, in the cold, with Bram." _(beat)_ "Go on. Before I change my mind about the
-cart."
+here, in the cold, with Bram." _(beat)_ "Go on. Before I say something we'd both
+have to pretend I didn't."
 [GAME] Corin will remember that.
 _(The two of them sit. Three seconds on, a button: "(Get up.)". The player gets
 up when he chooses.)_

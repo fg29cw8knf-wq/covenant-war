@@ -119,33 +119,39 @@ With it, from looking at the same pictures:
 - **The hero's waistcoat stays on him as he pockets the button.** `close_hand`
   had it out in strings after his hand; `curl` closes his fingers now.
 
-### "I want the underlying romance and love between them to be real clear": the almost-kiss
+### "its clear they love each other but neither is going to act on it": his hand on the collar
 
-"...how its very much there and they want to act on it but dont." The collar is
-the way in (`Ashford._corin_evening`, `AshfordDay.corin_collar` to
-`corin_collar_off`). He shuffles up along the wall, puts it right, and his hand
-doesn't go. They've both leaned in before either thinks about it. The player
-says who goes the last of it, "(Lean in.)" or "(Let him.)". Either way Corin
-stops it, a hand's breadth off, and says why: if it happens he'll never get on
-the cart, and he has to (his mam's note, if the hero got that out of him; "Don't
-ask me why." if not). What the hero wanted is his own thought. Then the cart:
-"There's room on the cart when I go."
+Gary, the same night: "I want the underlying romance and love between them to be
+real clear how its very much there and they want to act on it but dont". First
+built as an almost-kiss; "dont do the lean in ... the leaning in is to obvious",
+so there's none (`docs/critic/decisions.md`). In `Ashford._corin_evening`,
+`AshfordDay.corin_collar`, `corin_hold` and `corin_collar_off`: he shuffles up
+along the wall, puts the collar straight, and his hand doesn't go. They look at
+each other and the grin goes off his face. "(The collar was straight. His hand
+wasn't letting go.)" Then he sees where his hand is, takes it back and looks at the
+water. "(I could have said it then. So could he.)" And: "There's room on the cart
+when I go. I'm only saying it so I've said it."
 
+- **The music holds its breath** ("we can add the tension through the music with
+  his hand on the collar for the extra moment"). As he takes hold the evening's
+  tune sinks; as his hand stays the river falls away, the tune stops, and the one
+  chord it was resting on is held and swells for as long as the player leaves the
+  words up; he lets go, it's gone, there's a breath of nothing, and the tune comes
+  back where that chord goes home. `Music.hold_on` and `hold_off`,
+  `Ambience.low_to`; the chord is `corin_held.ogg`, drawn out of Gary's own piece
+  by `tools/make_corin_held.py`. **A piece of his called `corin_collar.ogg` plays
+  instead once there is one.**
 - **One picture** holds the two of them from "Hold still" till he lets go
-  (`_pond_shot` leaves it alone): cut from face to face there'd be no nearly.
-- **How near** is read off the two of them as they're drawn, leaning
-  (`_watch_drawn`): 34 to 36 cm between the heads' joints. `Figure3D.lean_in`
-  is new, and `smile` goes below 0: the grin Corin was made with comes off his
-  face for it, and goes back on for "Course you will. I'm wonderful."
-- **If he wasn't asked about the millpond**, he says it before the button (the
-  flag `corin_ice`), so the hand on the collar has the hand under the ice behind
-  it whichever way it's played.
-- **The critic's five notes on it are in** (`docs/critic/reviews/2026-12-27-corin-wall.md`).
-  The lines to record: `docs/script/vo_new_2026-12-27.md`.
-- **With the collar undone** he says "Twenty years old, and you still can't
-  keep a collar flat." instead.
-- **Tests:** `p1_v7_test`; stills from the evening's own film:
-  `tests/corin_collar_peek.tscn` (`him`: Corin leans; `button`: the button).
+  (`_pond_shot` leaves it alone).
+- **`Figure3D.smile` goes below 0**: the grin Corin was made with comes off his face
+  for it, and goes back on for "Course you will. I'm wonderful."
+- **With the collar undone** he says "Twenty years old, and you still can't keep a
+  collar flat." instead. **If he wasn't asked about the millpond**, he says it
+  before the button (the flag `corin_ice`), so the hand on the collar has the hand
+  under the ice behind it whichever way it's played.
+- **The lines to record:** `docs/script/vo_new_2026-12-27.md`. **Tests:**
+  `p1_v7_test`; `tests/corin_collar_peek.tscn` (stills; `button`: the button;
+  `film`: the moment moving, with its sound).
 
 ### "When player goes down stairs it took ages then he walks out from between the counter and he's tiny"
 

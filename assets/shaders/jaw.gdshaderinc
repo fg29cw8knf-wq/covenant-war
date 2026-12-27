@@ -26,7 +26,7 @@ uniform vec3 jaw_way = vec3(0.0, -1.0, 0.0);
 // mouth_size the face's size against the hero's (a child's is smaller): the
 // distances here are his, in metres, and jaw_frame brings a smaller face up
 // to them (Figure3D._set_jaw), so what's moved is moved mouth_size as far.
-// Below 0 it's the same the other way (27 December, Corin nearly kissed): the
+// Below 0 it's the same the other way (27 December, Corin on the wall): the
 // smile that's painted on a face taken off it.
 uniform float smile = 0.0;
 uniform float mouth_half = 0.024;
