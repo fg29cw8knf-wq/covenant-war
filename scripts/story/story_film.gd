@@ -149,7 +149,7 @@ const FILMS := {
 				{"id": "mid_24", "len": 2.0, "see": "Tilly is still up on the cart, reaching. She won't leave her lantern."},
 				{"id": "mid_25", "len": 4.0, "player": true, "see": "Corin has him by the sleeve. He sees her. His hand slides down to the other's, holds it a breath longer than he can afford, and lets go; and he shoves him at the inn.",
 					"lines": [{"at": 2.6, "who": "corin", "say": "Go.", "hold": 1.1}]},
-				{"id": "mid_26", "len": 5.0, "see": "Corin gets down to her height by the wheel. Her hand goes into his, and it closes.",
+				{"id": "mid_26", "len": 5.0, "see": "She's still up on the cart. Corin reaches up to her. Her hand goes into his, and it closes; he lifts her down, and they're on the grass beside it.",
 					"lines": [{"at": 1.2, "who": "corin", "say": "Tilly. Give us your hand.", "hold": 2.2}]},
 				{"id": "mid_27", "len": 4.0, "player": true, "see": "By the well, a few steps from the inn's door, and safe. He looks round. Corin isn't behind him. He turns back."},
 				{"id": "mid_28", "len": 3.0, "player": true, "see": "He reaches for them: his empty hand. A Sigil comes down at his feet, throws him, and takes the whole picture to white. (The game takes over: Corin and Tilly by the hay cart.)"},

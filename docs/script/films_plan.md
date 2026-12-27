@@ -104,7 +104,7 @@ Archie, Arthur and Frank worked out together)
 | mid_23 | 0:52 | 3 s | yes | The two of them run for the inn. |  | kept |
 | mid_24 | 0:55 | 2 s |  | Tilly is still up on the cart, reaching. She won't leave her lantern. |  | new |
 | mid_25 | 0:57 | 4 s | yes | Corin has him by the sleeve. He sees her. His hand slides down to the other's, holds it a breath longer than he can afford, and lets go; and he shoves him at the inn. | Corin: "Go." | new |
-| mid_26 | 1:01 | 5 s |  | Corin gets down to her height by the wheel. Her hand goes into his, and it closes. | Corin: "Tilly. Give us your hand." | new |
+| mid_26 | 1:01 | 5 s |  | She's still up on the cart. Corin reaches up to her. Her hand goes into his, and it closes; he lifts her down, and they're on the grass beside it. | Corin: "Tilly. Give us your hand." | new |
 | mid_27 | 1:06 | 4 s | yes | By the well, a few steps from the inn's door, and safe. He looks round. Corin isn't behind him. He turns back. |  | new |
 | mid_28 | 1:10 | 3 s | yes | He reaches for them: his empty hand. A Sigil comes down at his feet, throws him, and takes the whole picture to white. (The game takes over: Corin and Tilly by the hay cart.) |  | kept, with a new close-up of his hand |
 
