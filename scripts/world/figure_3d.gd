@@ -2759,6 +2759,38 @@ func palm(side: String, dir: Vector3, secs := 0.3, flat := 0.0, own_frame := fal
 		tw.tween_callback(func() -> void: _palms.erase(side))
 
 
+## The same, for a hand that's turned already: it's turned round from how it is
+## to the new way over `secs`, by the shorter way. palm() eases a hand from the
+## clip's turn to the one asked for, but from one asked for to the next it goes
+## in a single frame (27 December: Corin's hand lay in his lap already turned
+## for the collar it was about to reach for). `fingers` is wanted.
+func palm_round(side: String, dir: Vector3, secs: float, flat: float, own_frame: bool, fingers: Vector3) -> void:
+	var was: Array = _palms.get(side, [])
+	var from = _palm_drawn.get(side)
+	var turned := was.size() > 1 and float(was[1]) > 0.5 and from is Quaternion
+	var flat_was := float(was[2]) if was.size() > 2 else flat
+	palm(side, dir, secs, flat, own_frame, fingers)
+	_palm_from.erase(side)
+	if not turned or secs <= 0.05:
+		return
+	var it := {"from": from, "k": 0.0, "flat": flat_was}
+	_palm_from[side] = it
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void: it["k"] = k, 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		if _palm_from.get(side) == it:
+			_palm_from.erase(side))
+
+var _palm_drawn := {}   # "left"/"right": the palm's frame as last asked for (world)
+var _palm_from := {}    # ... and the one it's being turned round from
+
+
+## A palm's way and its fingers' as one turn (x the fingers, y the palm).
+static func _palm_turn(pd: Vector3, fd: Vector3) -> Quaternion:
+	var f := (fd - pd * fd.dot(pd)).normalized()
+	return Basis(f, pd, f.cross(pd)).orthonormalized().get_rotation_quaternion()
+
+
 ## A turned hand's fingers let fall into the loose curl of a hand at rest (2
 ## December, Gary, of Bram looking at the mark on his hand: "it's deformed":
 ## his fingers stood out stiff and spread like a glove on a stick, as his
@@ -2807,6 +2839,18 @@ func _turn_hands() -> void:
 				fd = (global_transform.basis * (Basis(Vector3.UP, _yaw) * fd)).normalized()
 		if k <= 0.001:
 			continue
+		var laid := float(_palms[side][2]) if (_palms[side] as Array).size() > 2 else 0.0
+		if fd != Vector3.ZERO and absf(fd.dot(pd)) < 0.97:
+			var asked := _palm_turn(pd, fd)
+			if _palm_from.has(side):
+				var it: Dictionary = _palm_from[side]
+				asked = (it["from"] as Quaternion).slerp(asked, float(it["k"]))
+				laid = lerpf(float(it["flat"]), laid, float(it["k"]))
+				fd = asked * Vector3.RIGHT
+				pd = asked * Vector3.UP
+			_palm_drawn[side] = asked
+		else:
+			_palm_drawn.erase(side)
 		var pre := "Left" if side == "left" else "Right"
 		var h := _skel.find_bone(pre + "Hand")
 		var i := _skel.find_bone(pre + "HandIndex1")
@@ -2849,7 +2893,7 @@ func _turn_hands() -> void:
 		_skel.set_bone_pose_rotation(h, (pb.inverse() * Basis(q)).get_rotation_quaternion())
 		# a flat hand: the fingers back to their rest, straight (the thumb too,
 		# a little, so it lies along the side of the hand)
-		var flat: float = float(_palms[side][2]) if (_palms[side] as Array).size() > 2 else 0.0
+		var flat := laid
 		if flat > 0.0:
 			for fn in ["Index", "Middle", "Ring", "Pinky", "Thumb"]:
 				for j in [1, 2, 3]:

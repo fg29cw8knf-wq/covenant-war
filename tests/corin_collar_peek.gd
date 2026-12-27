@@ -6,16 +6,22 @@ extends Node
 ## `every` s; how near Corin's fingers come to the collar, and that his hand's
 ## back on the wall after. `button`: the button given instead, up to it.
 ## `going`: only his arm on its way there and on its way back, for every=0.1;
-## `film`, with --write-movie <file.avi>: the moment moving, with its music.
+## `joints`: nothing drawn (so --headless), but both arms of both of them read
+## every `every` s from his first line to his hand back on the wall, and how far each is
+## past what a person's arm does (tests/arm_limits.gd);
+## `film`, with --write-movie <file.avi>: the button and the moment moving, with
+## the music (the frames each is at are printed).
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolution 960x540 --fixed-fps 20 \
-##       res://tests/corin_collar_peek.tscn -- <out_dir> [every=0.3] [button|going|film]
+##       res://tests/corin_collar_peek.tscn -- <out_dir> [every=0.3] [button|going|joints|film]
 
 var out := "/tmp/corin_collar"
 var every := 0.3
 var button := false
 var film := false
 var going := false
+var joints := false
 var world: World
+const LIMITS := preload("res://tests/arm_limits.gd")
 
 
 func _ready() -> void:
@@ -28,6 +34,7 @@ func _ready() -> void:
 		button = button or String(a) == "button"
 		film = film or String(a) == "film"
 		going = going or String(a) == "going"
+		joints = joints or String(a) == "joints"
 	DirAccess.make_dir_recursive_absolute(out)
 	Game.new_game("Sprout", "")
 	Game.settings["first_steps"] = 2   # (long past being told how to walk)
@@ -45,6 +52,10 @@ func _ready() -> void:
 	for i in 10:
 		await get_tree().process_frame
 	AshfordDay.to_mill(world)
+	if joints:
+		await _joints()
+		get_tree().quit()
+		return
 	var n := 0
 	var t := 0.0
 	var before := false
@@ -60,7 +71,14 @@ func _ready() -> void:
 				break
 			on = before or world.hud.dialogue._text.text.begins_with("Wait")
 		if film:
-			# (drawn from "Hold still", to the end of what he says after)
+			# (the button given, and then from "Hold still" to the end of what he
+			# says after; what's between isn't drawn, and is cut out)
+			if not before:
+				var giving := world.has_node("ButtonGive")
+				if giving != _giving:
+					_giving = giving
+					RenderingServer.render_loop_enabled = giving
+					print("CORIN COLLAR PEEK: the button %s frame %d" % ["from" if giving else "to", Engine.get_process_frames()])
 			if not before and world.hud.dialogue._text.text.begins_with("Hold still"):
 				before = true
 				RenderingServer.render_loop_enabled = true
@@ -99,6 +117,68 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+## Both arms of both of them, as drawn, through the button and the collar.
+func _joints() -> void:
+	var who := {"corin": Cine.fig(world, "corin") as Figure3D, "player": world.player_doll as Figure3D}
+	var now := {}
+	var was := {}      # (where each wrist was drawn last, in the world)
+	var fast := {}     # (the furthest each has gone in a frame, and when)
+	var clock := [0.0]
+	for nm: String in who:
+		var fig: Figure3D = who[nm]
+		fig._skel.skeleton_updated.connect(func() -> void:
+			for side in ["left", "right"]:
+				var k: String = nm + " " + String(side)
+				now[k] = LIMITS.measure(fig, side)
+				var at: Vector3 = fig._skel.global_transform * fig._skel.get_bone_global_pose(fig._skel.find_bone(String(side).capitalize() + "Hand")).origin
+				var by := at.distance_to(was.get(k, at))
+				was[k] = at
+				if float(clock[0]) > 0.0 and by > float(fast.get(k, [0.0])[0]):
+					fast[k] = [by, float(clock[0])])
+	var worst := {}
+	var t := 0.0
+	var on := false
+	var since := 0.0
+	var line := ""
+	while t < 240.0:
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		_answer(dt)
+		var words: String = world.hud.dialogue._text.text
+		if not on:
+			t += dt
+			if t > 0.5 and words != "" and AshfordDay._corin_on_wall(world):
+				on = true
+				t = 0.0
+			continue
+		t += dt
+		clock[0] = t
+		since += dt
+		var holding := world.has_meta("corin_collar_hand")
+		if AshfordDay.collar_set > 0 and not holding:
+			_after += dt
+			if _after > 4.0:
+				break
+		for k: String in now:
+			var o: Array = LIMITS.over(now[k])
+			if float(o[0]) > float(worst.get(k, [0.0, "", 0.0])[0]):
+				worst[k] = [o[0], o[1], t, now[k]]
+		if since >= every:
+			since = 0.0
+			var said := words.left(28)
+			print("%5.1f %s%s" % [t, "hand on collar " if holding else "", said if said != line else ""])
+			line = said
+			for k: String in now:
+				print("      %-13s %s" % [k, LIMITS.text(now[k])])
+	for k: String in fast:
+		print("  %-13s its quickest: %.1f cm in a frame (%.1f m/s) at %.1f s" % [k, fast[k][0] * 100.0, fast[k][0] / get_process_delta_time(), fast[k][1]])
+	print("ARM LIMITS: worst")
+	for k: String in now:
+		var o: Array = worst.get(k, [0.0, "", 0.0, now[k]])
+		print("  %-13s %s at %.1f s   %s" % [k, "within a person's" if float(o[0]) < 0.5 else "%d degrees past (%s)" % [roundi(o[0]), o[1]], o[2], LIMITS.text(o[3])])
+
+
+var _giving := false
 var _since := 0.0
 var _after := 0.0
 var _held := 0.0

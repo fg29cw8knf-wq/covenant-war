@@ -7078,7 +7078,10 @@ const PAT_LIFT := 0.04
 ## where her pat leaves it; her skirt stands well off her thighs, so a hand
 ## "on the thigh" was inside the cloth and down on the seat, and her stick's
 ## out by her other knee, past her reach).
-static func lap_hands(w: World, who: String, sides: Array, secs := 0.5, on := "thigh", at := Vector3.INF) -> void:
+## `fingers`: the way they point, in their own frame (ahead, unless it's said:
+## with the elbow out to the side, ahead bends the wrist); given, the hand goes
+## there and turns there over `secs` from wherever it's reaching now.
+static func lap_hands(w: World, who: String, sides: Array, secs := 0.5, on := "thigh", at := Vector3.INF, fingers := Vector3.ZERO) -> void:
 	var f = Cine.fig(w, who)
 	if not lap_rest or not (f is Figure3D):
 		return
@@ -7096,6 +7099,10 @@ static func lap_hands(w: World, who: String, sides: Array, secs := 0.5, on := "t
 	for side in sides:
 		lm.on[side] = on
 		var mk: Node3D = lm.marks.get(side, null)
+		lm.come.erase(side)
+		var was := fig._reach_target(String(side))
+		if fingers != Vector3.ZERO and secs > 0.05 and was != null and was != mk:
+			lm.come[side] = [was.global_position, secs, 0.0]
 		if mk == null or not is_instance_valid(mk):
 			mk = Node3D.new()
 			mk.name = "Lap_" + String(side)
@@ -7108,6 +7115,8 @@ static func lap_hands(w: World, who: String, sides: Array, secs := 0.5, on := "t
 		if on == "at":
 			# (flat, the fingers on along the forearm, as her pat lays it)
 			fig.palm(String(side), Vector3.DOWN, secs, 0.5)
+		elif fingers != Vector3.ZERO:
+			fig.palm_round(String(side), Vector3.DOWN, secs, 0.0, true, fingers)
 		else:
 			fig.palm(String(side), Vector3.DOWN, secs, 0.0, true, Vector3(0, 0, 1))
 	# (before the reaches, which read the marks; after Posture, which the
@@ -7123,6 +7132,7 @@ class LapMarks:
 	var marks := {}        # side -> Node3D (the reach's target)
 	var on := {}           # side -> "thigh", "stick" or "at"
 	var fixed := {}        # side -> the world point an "at" hand rests on
+	var come := {}         # side -> [where the hand's coming from, over how long, how long it's been]
 	var up_for := 0.0      # how long they've been stood up (s)
 	## Where each hand's middle was as last drawn, every modifier done (the
 	## stick hand is put on its stick last of all, after these marks are read).
@@ -7188,7 +7198,15 @@ class LapMarks:
 			var v := Vector3.UP + fwd * 0.25
 			var n := (v - t * v.dot(t)).normalized()
 			var out := left if side == "left" else -left
-			(mk as Node3D).global_position = a.lerp(b, AshfordP1.LAP_ALONG) + n * AshfordP1.LAP_UP * s + out * AshfordP1.LAP_OUT * s
+			var rest := a.lerp(b, AshfordP1.LAP_ALONG) + n * AshfordP1.LAP_UP * s + out * AshfordP1.LAP_OUT * s
+			if come.has(side):
+				var c: Array = come[side]
+				c[2] = float(c[2]) + delta
+				var k := clampf(float(c[2]) / float(c[1]), 0.0, 1.0)
+				rest = (c[0] as Vector3).lerp(rest, k * k * (3.0 - 2.0 * k))
+				if k >= 1.0:
+					come.erase(side)
+			(mk as Node3D).global_position = rest
 
 	## The hands back to the clip (only those still on their marks: a scene
 	## may have reached them for something else since).

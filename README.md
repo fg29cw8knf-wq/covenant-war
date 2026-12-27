@@ -126,7 +126,7 @@ real clear how its very much there and they want to act on it but dont". First
 built as an almost-kiss; "dont do the lean in ... the leaning in is to obvious",
 so there's none (`docs/critic/decisions.md`). In `Ashford._corin_evening`,
 `AshfordDay.corin_collar`, `corin_hold` and `corin_collar_off`: he shuffles up
-along the wall, puts the collar straight, and his hand doesn't go. They look at
+along the wall, puts the collar straight, and doesn't let go of it. They look at
 each other and the grin goes off his face. "(The collar was straight. His hand
 wasn't letting go.)" Then he sees where his hand is, takes it back and looks at the
 water. "(I could have said it then. So could he.)" And: "There's room on the cart
@@ -153,25 +153,35 @@ when I go. I'm only saying it so I've said it."
   `p1_v7_test`; `tests/corin_collar_peek.tscn` (stills; `button`: the button;
   `film`: the moment moving, with its sound).
 
-### "Arm is still distorted": they turn to each other
+### "Arm is still distorted" / "Arm is still twisted in a weird way": his far hand
 
-The new hand was on the old way of sitting: the two of them square to the water,
-shoulder to shoulder, so his elbow had to come round onto his own breastbone to
-reach. Now each turns to the other at the waist (`Figure3D.turn_in`, new: the
-spine a share at each joint, the hips and legs left on the wall), he by 45
-degrees and the hero by 35, and his arm goes out in front of him, the elbow down.
+Four times of asking, and it took measuring it to see. He'd been reaching with the
+hand nearest the hero, and laid on the chest of the person beside you that hand has
+its back to the front: his forearm was rolled 90 degrees further than one goes. No
+new hand, no turn at the waist and no mended sleeve was going to put that right.
 
-- **The button's the same way**: he turns 32 degrees to give it, so his hand lies
-  along the hero's without the wrist breaking.
+- **He reaches across with his far hand**, the thumb up, and takes hold of the
+  collar (`AshfordDay.corin_collar`), as anyone would; and he keeps hold of it
+  ("His hand wasn't letting go"). His near hand props him on the wall behind them.
+  He turns 62 degrees at the waist and the hero 33 (`Figure3D.turn_in`, new).
+- **`tests/arm_limits.gd`: could a person hold that arm?** The elbow's bend, how far
+  the forearm's rolled, the wrist back and sideways, the upper arm in its socket,
+  as drawn, and how far each is past what's easy. `corin_collar_peek ... joints`
+  (headless, half a minute) reads all four of their arms every frame.
+  **`p1_v7_test` fails** if either's arm goes past it on the wall, or a hand jumps.
+- **The poses were searched for by it**, not placed by eye: the collar, the button
+  given (his palm open to the picture, so it's seen), taken and closed on, the card
+  in his lap, his hand on the wall and on his thigh (`WALL_REST`, `CARD_REST`,
+  `BUTTON_GIVE`, `BUTTON_TAKE`, `BUTTON_OVER`, `COLLAR_*`). At worst before, 96
+  degrees past; now 14, for a moment, mid-move, and 0 with his hand on the collar.
+- **Hands travel and turn over.** A reach given a new target, and a palm given a new
+  way, were there in one frame (his hand went 32 cm in one, to the button).
+  `Figure3D.palm_round`, `AshfordDay._hand_to`, and `lap_hands`' `fingers`.
 - **The card he turns over goes down on the wall first.** He holds one thing at a
   time (`Figure3D.attach`); the button in his other hand left the card hanging in
-  the air beside him. That hand's on his thigh after, the elbow out
-  (`_corin_spare_hand`): elbow back, his sleeve swelled at the shoulder.
-- **The torn edge at his cuffs is gone**: his arm and his sleeve are one skin, with
-  a ragged pale line between them that stretched when his elbow bent.
-  `tools/mend_corin_cuffs.py` (`corin_atlas.png`), both arms.
-- **Look:** `tests/corin_collar_peek.tscn` (`going every=0.1`: only his arm's way
-  there and back; `button every=0.5`).
+  the air beside him.
+- **The torn edge at his cuffs is gone**: `tools/mend_corin_cuffs.py`
+  (`corin_atlas.png`), both arms.
 
 ### "When player goes down stairs it took ages then he walks out from between the counter and he's tiny"
 

@@ -272,8 +272,10 @@ func _run() -> void:
 	# ---- Corin on the mill-race wall
 	await _to_mill()
 	await _go(func() -> Vector3: return Cine.body(world, "corin").global_position, "the mill at night")
+	_watch_arms()
 	await _until(func() -> bool: return Game.flag("corin_pond") and not world.busy and not AshfordDay.at_mill(world.player.global_position), 600.0, "Corin at the mill")
 	_goal = Callable()
+	_arms_ok()
 	_expect(Game.flag("corin_button"), "no button from Corin")
 	_expect(Items.story_items().has("corin_button"), "Corin's button isn't in Items")
 	# (17 December, the critic's Prologue 8: Nell, sat out on her bench)
@@ -284,6 +286,49 @@ func _run() -> void:
 	await _until(func() -> bool: return Game.flag("ash_lantern_duel"), 300.0, "Bram's \"It's nearly midnight.\"")
 	await _secs(3.0)
 	await _shot("midnight_begins")
+
+
+## The two of them on the mill-race wall: could a person hold their arms so?
+## (27 December, Gary, four times of Corin's: tests/arm_limits.gd. Read every
+## frame as they're drawn, from the button to his hand back off the collar.)
+const ARMS := preload("res://tests/arm_limits.gd")
+const ARM_PAST := 25.0      # degrees past what's easy, for a moment, as a hand moves
+const ARM_HELD := 6.0       # ... and while his hand's kept on the collar
+const HAND_QUICK := 3.0     # m/s: past it, a hand's jumped from one place to another
+var _arms := {}
+
+func _watch_arms() -> void:
+	_arms = {"past": [0.0, "", ""], "held": [0.0, "", ""], "quick": 0.0, "read": 0}
+	var who := {"Corin": Cine.fig(world, "corin"), "the hero": world.player_doll}
+	for nm: String in who:
+		var fig := who[nm] as Figure3D
+		if fig == null or fig._skel == null:
+			continue
+		var was := {}
+		fig._skel.skeleton_updated.connect(func() -> void:
+			if fig.seat < 0.0 or not (AshfordDay.button_clasped or world.has_node("ButtonGive") or world.has_meta("corin_collar_hand")):
+				was.clear()
+				return
+			_arms["read"] += 1
+			for side: String in ["left", "right"]:
+				var o: Array = ARMS.over(ARMS.measure(fig, side))
+				for k: String in ["past", "held"]:
+					if float(o[0]) > float(_arms[k][0]) and (k == "past" or (world.has_meta("corin_collar_hand") and AshfordDay.collar_set > 0)):
+						_arms[k] = [o[0], "%s's %s" % [nm, side], o[1]]
+				# (in his own frame: he's moved whole behind the black)
+				var at: Vector3 = fig.to_own(fig._skel.global_transform * fig._skel.get_bone_global_pose(fig._skel.find_bone(side.capitalize() + "Hand")).origin)
+				if was.has(side):
+					_arms["quick"] = maxf(_arms["quick"], at.distance_to(was[side]) / maxf(get_process_delta_time(), 0.001))
+				was[side] = at)
+
+
+func _arms_ok() -> void:
+	print("  [27 December] the two of them on the wall, their arms: at worst %.0f degrees past a person's easy reach (%s, %s), %.0f with his hand on the collar (%s %s); a hand at its quickest %.1f m/s (%d readings)" % [
+		_arms["past"][0], _arms["past"][1], _arms["past"][2], _arms["held"][0], _arms["held"][1], _arms["held"][2], _arms["quick"], _arms["read"]])
+	_expect(int(_arms["read"]) > 50, "nobody's arms were read on the mill-race wall")
+	_expect(float(_arms["past"][0]) < ARM_PAST, "%s arm goes %.0f degrees past what a person's does (%s)" % [_arms["past"][1], _arms["past"][0], _arms["past"][2]])
+	_expect(float(_arms["held"][0]) < ARM_HELD, "%s arm is held %.0f degrees past what a person's does, on the collar (%s)" % [_arms["held"][1], _arms["held"][0], _arms["held"][2]])
+	_expect(float(_arms["quick"]) < HAND_QUICK, "a hand jumps on the mill-race wall (%.1f m/s)" % _arms["quick"])
 
 
 ## Sets where the player walks to next; with "mischief", plays the round of
