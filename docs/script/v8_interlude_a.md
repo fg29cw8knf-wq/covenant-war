@@ -1,4 +1,4 @@
-# The Covenant War · Interlude A · The Hunters (draft v1, for Gary's yes)
+# The Covenant War · Interlude A · The Hunters (v2, with Gary's yes of 27 December)
 
 _5 November 2026. Written by Claude for Gary to read before anything is built.
 Nothing here is in the game yet, and nothing in the Prologue (v7) or Chapter 1
@@ -64,9 +64,17 @@ door: THE TWO ROADS. At the crossing itself, a signpost of black oak carved at
 the top into a head with two faces, one looking down each road.)_
 
 _(The wagon comes into the yard: Turnip in front, Bram at the reins, the player
-beside him, Wren on the roof with her hood up. (If Wren was told no in
-Solhaven, she's on the roof anyway: she has been since the first night, and
-nobody has said anything about it.))_
+beside him, Wren on the roof with her hood up.)_
+
+_(If Wren was told no in Solhaven, she's up there all the same. She came
+anyway, and Bram has been not mentioning it for two days, which for Bram is a
+speech.)_
+
+**Bram (told no):** _(Without looking up.)_ Roof's leaking again.
+
+**Wren (told no):** Roof's fine.
+
+_(27 December, Gary's yes to number 5.)_
 
 **Wren:** _(Looking at the signpost.)_ Weylin's. Leave him a copper and he won't
 warn you about a thing.
@@ -123,27 +131,49 @@ it: WREN. Under it, in chalk: 40. COLLECT.)_
   went back to their beer. _(beat)_ They're watching the yard.
 - "We should go."
 
+[GAME] (Optional: three more bills can be read, one tap each.)
+
+- HORSE THIEF. HRIMMARK. TWO HUNDRED CROWNS. TOOK SIX IN THE SNOW AND LEFT NO
+  TRACKS.
+- FERRYMAN WANTED, GARROW'S. APPLY AT THE MILL. _(Under it, in another hand:)_
+  WHAT MILL?
+- LOST ON THE SOLHAVEN ROAD: ONE DECK, BLUE CASE, WAS MY MOTHER'S. SIX CROWNS.
+  NO QUESTIONS.
+
+_(27 December, Gary's yes to number 10: the horse thief is the bill Dask goes
+after at the end. The wording of the three is new.)_
+
 **Ma Corbie:** Anyone can take a tag down. Forty, and it's off the board.
 
-**The player's choice:** Pay it. (40 crowns) / It's Wren's.
+**The player's choice:** Pay it. (40 crowns) / Say nothing.
+
+[GAME] (With less than forty the button gives what's in the purse. With an
+empty purse, only "Say nothing." shows.)
 
 _(Pay it.) Ma Corbie counts the crowns twice, unhooks the tag and holds it out.
 Wren doesn't take it straight away._
 
-**Wren (paid):** Now I owe you forty crowns.
+_(If it was less than forty:)_ **Ma Corbie:** _(Counting.)_ That's not forty,
+love.
+
+**Wren (short):** _(She puts the rest down without looking at it.)_ Now it's
+forty. _(To the player.)_ That goes in the book too.
+
+**Wren (paid):** Now I owe you {ia_wren_owes} crowns.
 
 **Wren (paid):** _(She takes the tag.)_ I've never owed anybody anything I
 couldn't steal back.
 
-[GAME] Sets `ia_wren_tag_paid`. (Wren will remember. What people think of you
-is kept in the menu, under Standing.)
+[GAME] Sets `ia_wren_tag_paid`, and `ia_wren_owes`: what the player paid, forty
+or less, which her later lines use. (Wren will remember. What people think of
+you is kept in the menu, under Standing.) _(27 December, Gary's yes to number 7.)_
 
-_(It's Wren's.) Wren reaches past Ma Corbie, unhooks her own tag and drops it
+_(Say nothing.) Wren reaches past Ma Corbie, unhooks her own tag and drops it
 into her jacket._
 
-**Ma Corbie (Wren's):** That's not how it works, love.
+**Ma Corbie (say nothing):** That's not how it works, love.
 
-**Wren (Wren's):** _(She puts a copper on the bar.)_ For the nail.
+**Wren (say nothing):** _(She puts a copper on the bar.)_ For the nail.
 
 [GAME] Sets `ia_wren_tag_hers`.
 
@@ -302,6 +332,10 @@ _(Behind the player, Bram has a card in each hand. The air round the wagon
 tightens, the way it does before a storm: Wards, a dozen of them, laid while
 nobody was looking.)_
 
+_(Wren has stopped in the willows above the camp. Krell's people have the
+banks. She stays where she can see Bram, and does nothing, and hates it.)_
+_(27 December, Gary's yes to number 5.)_
+
 **Krell:** _(She looks up at last, at the player, whose hand is on their deck
 box.)_ And good morning to you. You can put your hand down. Nobody here will
 touch you, or your card.
@@ -330,7 +364,7 @@ that I mind.
   _(beat)_ And something to you.
 - "Tam Hayes." → **Krell:** He lied to me, to my face, for you. _(beat)_ I've
   thought about him more often than I'd like.
-- _(L)_ "Dask." → **Krell:** Mr Dask tracked you from Solhaven on a deck the
+- _(L)_ "Dask." → **Krell:** Mr Dask tracked you from Solhaven with a hound the
   House lent him. If Mr Holloway's in my wagon tonight, his mother's note is
   cleared. → **Dask:** _(Not looking at you.)_ You sent me home. I went. The
   note was still on the door.
@@ -339,6 +373,17 @@ that I mind.
   month. _(beat)_ I'm sorry. It was due.
 - _(L)_ "Let him out of that net." (moves on)
 - _(W)_ "Go home, Huntmaster." (moves on)
+
+_(If "Ashford." was never asked, before the talk ends:)_
+
+**Krell:** Ashford is quiet. The House has the farms and the houses.
+
+**Krell:** Your inn, Mr Holloway, I burned. It was never the House's, so it was
+worth nothing to us standing.
+
+**Krell:** And something to you.
+
+_(27 December, Gary's yes to number 6: nobody misses who burned the inn.)_
 
 #### (L) The shallows
 
@@ -358,12 +403,12 @@ _(The player draws. Dask's hand is steadier than it was in the Thornwood.)_
 **Dask:** I set the stakes, then. If I win, you stand in this water and watch
 them take him. If you win... _(He looks at Krell.)_ You can try her.
 
-**DUEL · The Shallows** · Dask · Borrowed Hounds. _A main-story duel: lost, it
+**DUEL · The Shallows** · Dask · The Borrowed Hound. _A main-story duel: lost, it
 is Dask's winning line, then Morrowen takes the story back._
 
-- _His deck: the House's, lent on his account: Brassback, Shieldhound, Ironhide
-  Warbeetle, Blightrat, Burrowmole, Pebblit, Hunter's Mark, Poison Trap,
-  Jagged Shards. Metal, Earth and Venom. None of it his._
+- _His deck: his own, all but the Brassback, which is the House's, lent on his
+  account: Brassback, Shieldhound, Ironhide Warbeetle, Blightrat, Burrowmole,
+  Pebblit, Hunter's Mark, Poison Trap, Jagged Shards. Metal, Earth and Venom._
 - _Ground and Law: the shallows at the ford's edge, nobody's ground. The Wend
   is the edge of the Sun's Dominion and its Law stops at the water: no Law._
 - _Duel rule: **Nothing Left.** Dask starts at half Life, never Guards, and his
@@ -375,8 +420,9 @@ is Dask's winning line, then Morrowen takes the story back._
 
 **Dask (his first Ward springs):** Didn't see the trap? Nobody does.
 
-**Dask (one of his Totems is knocked out):** That one's the House's. Put it on
-my account.
+**Dask (the Brassback is knocked out, and only then):** That one's the House's.
+Put it on my account. _(27 December, Gary's yes to number 9: he never lost his own
+deck, so only the hound is borrowed.)_
 
 **Dask (you have enough on the board to finish him):** Go on. You're good at it.
 
@@ -386,6 +432,9 @@ my account.
 
 _(He steps out of the Circle into the shallows. The net's light is still in his
 hand.)_
+
+[GAME] (Between the shallows and the stone: your Life is full again. Look at
+your deck. / Go on.) _(27 December, Gary's yes to number 4.)_
 
 #### (L) The stone
 
@@ -419,6 +468,14 @@ challenge you, Unsworn. You set the stakes.
 **Krell:** The Covenant weighs stakes one for one. If I win, I'll have Mr
 Holloway. If you win, name the one thing I give up.
 
+**Krell:** If you name Mr Holloway, Mr Dask comes home with me, and his mother's
+note is called on the first of the month.
+
+**Krell:** If you name Mr Dask, I keep the hunt.
+
+_(27 December, Gary's yes to number 2: the price is said before the choice, not
+after it.)_
+
 **The player's choice:**
 - You give up the hunt. You never come for him again.
 - You let Dask go, and his mother's note stands as it was.
@@ -450,8 +507,9 @@ story back._
   no Law (the Sun's stops at the water)._
 - _Duel rule: **Five Minutes.** ("I will wait five minutes," she said on
   Ashford's green.) For her first five turns Krell's Totems strike only your
-  Totems, never your Life. From her sixth turn the note is due: every card you
-  play costs 1 more Essence for the rest of the duel._
+  Totems, never your Life. From her sixth turn the note is due: the first card
+  you play each turn costs 1 more Essence._ _(27 December, Gary's yes to number 4; it was
+  every card.)_
 - _A MEMORY OF BRAM (the first time a rival's own rule turns in the middle of
   a duel, if not yet learned):_ "Some duellists give you time. Don't ever take
   it for a kindness." / "They're counting. Spend it as if you'll be asked for
@@ -491,19 +549,23 @@ report.
 Mr Sterne needn't. Do beat them.
 
 _(She rides up the east bank into the willows, Dun at her stirrup. Her people
-come out of the reeds wet to the waist and go after her without a word. Dask
-stays where he is, up to his shins in the river, the House's Brassback
-shivering beside him.)_
+come out of the reeds wet to the waist and go after her without a word. One of
+them whistles from the bank, and the House's Brassback goes to her without
+looking back. Dask stays where he is, up to his shins in the river, on his
+own.)_ _(27 December, Gary's yes to number 1: the hound was lent, and goes back
+whatever the player does next.)_
 
 **Dask:** _(To the water.)_ Eleven years. I was a day off it.
 
-_(Krell's paper, the one he staked in the Thornwood, is still in the player's
-coat.)_
+_(The player takes Krell's paper out of their coat: the one he staked in the
+Thornwood, her name still at the foot of it.)_
+
+**Wren:** _(Reading it over your shoulder.)_ That still pays for Bram.
+_(27 December, Gary's yes to number 2.)_
 
 **The player's choice:** (Give him Krell's paper.) / (Leave him.)
 
-_(Give him Krell's paper.) The player takes it out of their coat and holds it out
-to him, her name still at the foot of it._ _(26 December: it was his thirty
+_(Give him Krell's paper.) The player holds it out to him._ _(26 December: it was his thirty
 cards, which the player no longer has. Gary said yes to this, 27 December.)_
 
 [GAME] (Krell's paper leaves your Items.)
@@ -520,8 +582,7 @@ Two hundred crowns. _(beat)_ That's a start.
 [GAME] Sets `ia_dask_paper_back`. (Dask will remember.)
 
 _(Leave him.) Dask stands in the river a while longer. Then he wades out on the
-near bank and walks back up the road towards Solhaven, the House's Brassback
-at his heel._
+near bank and walks back up the road towards Solhaven, alone._
 
 **Dask (left):** _(Not turning round.)_ Home.
 
@@ -599,10 +660,16 @@ the road behind them.)_
 _(When the player sits beside him, before anything's asked:)_
 
 **Bram (if temper_angry):** You've been angry with me since the attic. You
-walked into a river for me anyway.
+stood on that stone for me anyway.
+
+**Bram (if temper_angry, and ia_stake_dask):** You've been angry with me since
+the attic. You didn't let it choose for you.
 
 **Bram (if temper_afraid):** You were frightened in the attic. You weren't
-frightened in that river.
+frightened on that stone.
+
+_(27 December, Gary's yes to number 3: Bram was only in the river if Dask led
+them, so these are true both ways.)_
 
 **Bram (if temper_resolved):** You told me in the attic to stop protecting you.
 I didn't know you meant you'd start on me.
@@ -622,8 +689,8 @@ I didn't know you meant you'd start on me.
 - "You know the Shards." → **Wren:** Long enough to leave them. _(beat)_ The
   crews comb the craters after a fall, for cards. I was small enough to get
   into the cracks.
-- _(if ia_wren_tag_paid)_ "Forty crowns." → **Wren:** _(A stub of pencil and a
-  scrap of paper: FORTY, and your name.)_ I've written it down. Don't get
+- _(if ia_wren_tag_paid)_ "The tag." → **Wren:** _(A stub of pencil and a scrap
+  of paper: what you paid, {ia_wren_owes}, and your name.)_ I've written it down. Don't get
   excited. I'm keeping the accounts, remember.
 - _(if ia_wren_tag_hers)_ "Your tag." → **Wren:** _(Turning it over in her
   fingers.)_ There'll be another on the next board. He's got a drawer full of
@@ -696,7 +763,7 @@ Each account is a sentence or two in Morrowen's voice, in the past tense.
   took Bram out of the wagon. You beat them both, and Bram walked. You left
   Dask standing in the river.
 - **Forty Crowns** (paid): Wren's fence posted her at the Two Roads for forty
-  crowns, for telling you the truth. You paid it, and she wrote it down.
+  crowns, for telling you the truth. You paid what you had, and she wrote it down.
 - **Forty Crowns** (hers): Wren's fence posted her at the Two Roads for forty
   crowns, for telling you the truth. She took her own tag off the nail and left
   a copper for it.
@@ -709,8 +776,8 @@ Each account is a sentence or two in Morrowen's voice, in the past tense.
   mother's note is called.
 - Dask (W, Dask). Warned you, and you staked a duel on him. Says he owes you
   again.
-- Dask (L, the paper). Led the hunters to you. You gave him back Krell's paper
-  in the river.
+- Dask (L, the paper). Led the hunters to you. You trusted him with Krell's
+  paper in the river.
 - Dask (L, left). Led the hunters to you, and went home with nothing, again.
 - Ma Corbie. Keeps the board at the Two Roads. A copper to read, a crown to
   post.
@@ -764,7 +831,8 @@ W for warning you, in L because your winning means Krell owes him nothing.
   the one paper that says they can be brought in, put back in a hunter's hand) or `ia_dask_left` (his mother's roof goes to the House;
   he's working a Shardlands crew when you next see him).
 - Wren: `ia_wren_tag_paid` (she pays it back at a moment that matters, in
-  Stormreach or Part 2: "That's forty. We're square.") or `ia_wren_tag_hers`
+  Stormreach or Part 2: "That's forty. We're square.", with the sum she really
+  owes) or `ia_wren_tag_hers`
   (her fence turns up in person later, which is Wren's own story).
 - `ia_asked_bram` or `ia_let_bram_be`: kept for Part 3, when Bram finally
   talks about Kaethis. If the player never pushed, he tells them himself; if
@@ -849,7 +917,9 @@ Nothing else in either duel is new.
 - Wren's tin tag on a nail, "40. COLLECT." chalked under it.
 - The hunters' net: lines of white light rising out of water and closing like
   fingers (an effect, the restraint magic from the Reckoning).
-- Wren's scrap of paper: FORTY, and the player's name.
+- Wren's scrap of paper: the sum the player paid, and their name.
+- Three more bills on Ma Corbie's board (the horse thief, the ferryman, the lost
+  deck).
 
 **Cards**
 
@@ -900,20 +970,13 @@ one challenged in a main-story duel).
 
 ---
 
-## Questions for Gary
+## Gary's questions: all settled (27 December, his yes to number 8)
 
-1. **Where it sits.** Here, between Solhaven and the first kingdom, so Dask's
-   choice pays off on the next road? Or after the second kingdom, as v1
-   Pyreholt's note had it? (Here means PY6's "Your price is gone" changes to
-   the lines above.)
-2. **The price on Bram, and the inn.** Krell says it out loud: the price is on
-   Bram, alive, and the Unsworn is to be let win. And she says she burned the
-   inn after the search, because it wasn't the House's. That squares C7 ("The
-   inn we burned") with v7 (every house kept standing). Happy with both?
-3. **Kaethis.** Keep Wren's line with the name, or keep the name back for Part
-   3 and use the other wording in the notes?
-4. **The stakes in W.** Krell off Bram's hunt for good, or Dask freed with his
-   mother's roof saved: is that the right weight on each side?
-5. **Krell's paper in L: settled** (27 December, Gary's yes). The player can give
-   him back the paper that lets him hunt, trusting him not to use it on them.
-6. **Dun.** The name for Krell's hound: keep it?
+1. **Where it sits:** here, between Solhaven and the first kingdom. PY6's "Your
+   price is gone" changes to the lines above.
+2. **The price on Bram, and the inn:** Krell says both out loud.
+3. **Kaethis:** Wren's line keeps the name.
+4. **The stakes in W:** both stay as written, with their price said first.
+5. **Krell's paper in L:** the player can give him back the paper that lets him
+   hunt, trusting him not to use it on them.
+6. **Dun:** her hound keeps the name.

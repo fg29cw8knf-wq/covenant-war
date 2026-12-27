@@ -249,7 +249,7 @@ Notary's desk under a lamp. In the floor, a duelling Circle cut into the
 flagstones, a coin crossed with a key cut round its rim.)_
 
 _(On the rack nearest the Circle, a tag in Corin's new, perfect hand: ASHFORD ·
-20.)_
+19.)_
 
 _(Bram and Wren stay at the foot of the stairs.)_
 
@@ -586,7 +586,7 @@ The grey Cinderpup is the old Corin's rule surfacing once and being put down.
 
 **Tied to the return to Ashford, only where it helps.** It's why the player
 goes home: to take Corin to his mam, or to see her before a letter does. The
-ASHFORD · 20 tag in the strongroom is what the player carries into the valley.
+ASHFORD · 19 tag in the strongroom is what the player carries into the valley.
 
 ### New things it needs
 
@@ -615,7 +615,7 @@ ASHFORD · 20 tag in the strongroom is what the player carries into the valley.
   copperplate.
 - The House's page, with its blank line for a name (and the signed copy in
   Items).
-- The tag on the rack: ASHFORD · 20, in the same perfect hand.
+- The tag on the rack: ASHFORD · 19, in the same perfect hand.
 - Corin's grey coat, folded on the desk (if signed).
 - Corin's button (exists: Gary's corin_button.glb).
 

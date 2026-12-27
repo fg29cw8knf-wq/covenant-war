@@ -119,23 +119,26 @@ const FILMS := {
 					"lines": [{"at": 0.6, "who": "bram", "say": "It shouldn't. It always seems to.", "if": ["mid_choice", 0], "hold": 2.7},
 						{"at": 0.9, "who": "bram", "say": "Write and tell them. See who writes back.", "if": ["mid_choice", 1], "hold": 2.4}]},
 			]},
-			{"file": "midnight_3", "optional": true, "steps": [
-				{"music": "stop"},
-				{"id": "mid_08", "len": 10.0, "player": true, "see": "Hundreds of paper lanterns rise over Ashford. Then the wind simply stops. Every lantern freezes mid-air; the fiddle trails off; the village goes dead silent, every face turned up, his among them."},
-				{"id": "mid_09", "len": 5.0, "see": "Corin, looking up, then at Bram.",
-					"lines": [{"at": 0.4, "who": "corin", "say": "Bram. Is it meant to do that?"}]},
-				{"music": ["sigilfall"]},
-				{"id": "mid_10", "len": 8.0, "see": "With a deafening, glass-shattering crack the sky tears open. A blinding white light bleeds down from the Empyrean, and the midnight green goes as stark and pale as bone. For a breath the children cheer."},
-				{"id": "mid_11", "len": 6.0, "see": "The first strike lands in the top field. The earth bucks; the shockwave shatters the merchant carts lining the green.",
-					"lines": [{"at": 3.4, "who": "", "say": "[i]Screams finally break the silence.[/i]", "hold": 2.2}]},
-				{"id": "mid_12", "len": 4.0, "see": "Bram, shouting over the noise, pointing him at the inn.",
-					"lines": [{"at": 0.3, "who": "bram", "say": "Inside! Everyone inside! Sprout, the inn. Now!", "hold": 2.6}]},
-				{"id": "mid_13", "len": 8.0, "player": true, "see": "Everyone runs for their doors. Corin grabs Tilly's hand and runs her up the lane past Tam's cart. He runs for the inn (from behind); strikes land all round him, and one knocks him flat."},
-				{"id": "mid_14", "len": 6.0, "see": "A blast on the far side of the cart throws it over onto Corin; an iron-banded wheel pins him in the mud. Tilly screams.",
-					"lines": [{"at": 2.4, "who": "tilly", "say": "Corin! CORIN!", "hold": 1.8}]},
-				{"id": "mid_15", "len": 4.0, "player": true, "see": "He gets up in the dust and falling debris, sees Corin under the wheel, and turns back. (The game takes over: Find Corin, and the cart.)"},
+			# (27 December, Gary: "we need it upto the cart falling on coring
+			# which will be played out in the game": it ends on the blast that
+			# throws him down, gone to white; Ashford._midnight_film plays the
+			# cart from there. Its shots and words are the new cut's.)
+			{"file": "midnight_3", "optional": true, "voiced": true, "steps": [
+				{"id": "mid_08", "len": 11.833, "player": true, "see": "Hundreds of paper lanterns rise over Ashford, his face among those turned up to them. Then the wind simply stops. Every lantern stops dead mid-air; the fiddle trails off; not a sound. A hairline of light runs across the stars."},
+				{"id": "mid_09", "len": 3.958, "see": "Corin, looking up.",
+					"lines": [{"at": 1.4, "who": "corin", "say": "Is that meant to happen?", "hold": 2.2}]},
+				{"id": "mid_10", "len": 9.75, "see": "With a deafening, glass-shattering crack the sky tears open, and for a breath the green goes as stark and pale as bone. Tam, Bram and Nell stare up. A golden Sigil turns in the tear, and falls.",
+					"lines": [{"at": 2.9, "who": "bram", "say": "No... no, it's not.", "hold": 1.6}, {"at": 4.65, "who": "nell", "say": "What is that?", "hold": 1.3}]},
+				{"id": "mid_11", "len": 2.917, "see": "The first strike: a blast of light behind the crowd, the earth bucks, thatch flies. Cottage roofs catch. The inn stands."},
+				{"id": "mid_12", "len": 3.75, "see": "Bram, shouting over the noise, pointing them in.",
+					"lines": [{"at": 0.1, "who": "bram", "say": "Everyone inside! Sprout, get inside!", "hold": 3.5}]},
+				{"id": "mid_13", "len": 9.125, "player": true, "see": "He and Corin run for the inn. Corin looks round: Tilly, alone by Tam's hay cart. He turns back for her, through the smoke, and gets to her.",
+					"lines": [{"at": 7.25, "who": "corin", "say": "Tilly, come on.", "hold": 1.6}]},
+				{"id": "mid_14", "len": 2.792, "player": true, "see": "By the well, a Sigil comes down at his feet. Its light goes out across the grass, throws him down, and takes the whole picture to white. (The game takes over: Corin running Tilly up the lane, and the cart.)"},
 			]},
 		],
+		# where the Sigilfall music has got to as it ends, for the game's to go on from
+		"music_at_end": 28.3,
 	},
 	"white_light": {
 		"title": "The White Light",

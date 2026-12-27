@@ -631,3 +631,19 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   does **not** know there's a mark: he has noticed the collar for years and
   never asked, and lets the hero see that. Nobody in Ashford but Bram is said
   to know before midnight. Any later line that has Corin knowing goes to Gary.
+- **All nineteen of the script list** (Gary's "yes for all 19", 27 December,
+  00:34): Archie's (Muse's) notes on The Hunters (1 to 10) and The return to
+  Ashford (11 to 19), as Claude had trimmed them. Written into
+  `v8_interlude_a.md`, `v8_return_to_ashford.md`, `v8_corins_return.md` (the
+  tag is ASHFORD · 19) and `v1_pyreholt.md` (PY6: "Bram's bill's on every
+  board in it."). Both sets of questions at the foot of the scripts are
+  settled. **New wording he hasn't seen:** the three extra bills on Ma
+  Corbie's board (the horse thief, the ferryman, the lost deck), and Wren
+  sitting under the trees until the wagon leaves Ashford.
+- **The midnight film ends before the cart** (Gary, 27 December: "we need it
+  upto the cart falling on coring which will be played out in the game"). The
+  game plays the cart falling whether the film's there or not.
+- **The inn never burns at midnight, on film or in the game.** Three cottages
+  do (their roofs are charred from dawn, since 3 December).
+- **The AIs go by the names of their personalities** (Gary, 27 December):
+  ChatGPT is Kit, Muse is Archie, Claude is Frank. Gemini hasn't one yet.
