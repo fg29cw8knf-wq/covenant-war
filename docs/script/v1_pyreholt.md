@@ -4,7 +4,7 @@ _Written 2 November 2026 by Claude for Gary to read before anything is built. No
 
 **The kingdom's question:** Is bread worth a war?
 
-**Where it sits.** After Chapter 1. Chapter 1 ends on the map of Veyl, six banners and Bram's "Pyreholt's nearest.", with "Choose a kingdom." Pyreholt is one of the six the player can choose; this script assumes it's the first, and the few lines that would change if it isn't are marked _(if Pyreholt isn't the first kingdom)_. Umbravel is always last. If Pyreholt is the **second** kingdom, Interlude A (The Hunters) begins on the road out, after PY18.
+**Where it sits.** After Chapter 1. Chapter 1 ends on the map of Veyl, six banners and Bram's "Pyreholt's nearest.", with "Choose a kingdom." Pyreholt is one of the six the player can choose; this script assumes it's the first, and the few lines that would change if it isn't are marked _(if Pyreholt isn't the first kingdom)_. Umbravel is always last. Interlude A (The Hunters) comes before the first kingdom, on the road out of Solhaven (Gary's yes, 27 December).
 
 **How long it plays.** About 3 hours on the main path; 4 to 5 hours with the four side stories. Four days in the city. Seven main duels (the first Tag Duel, the first boss duel, and a climax with two different last duels), four side-story wagers, and one duel the player watches.
 
@@ -12,7 +12,7 @@ _Written 2 November 2026 by Claude for Gary to read before anything is built. No
 
 **Duels.** Every story duel has one rule of its own that says something about the person across the Circle, and every bark is tied to something on the board, once a duel. Anything the player hasn't met before is taught the first time it comes up as **A MEMORY OF BRAM** (his face, his words, what he taught over the years, never a comment on the board), and only if it hasn't been learned already. Losing a main story duel is a retry: the rival's winning line, then Morrowen's line ("No. That isn't how it went." and the others), then Again / Change deck first. Side-story wagers are sworn and played once: "Win or lose, it stands." Winning shakes Resonance loose and it crystallises into a card by its energy; nobody ever takes the loser's card. Damage runs in tens; Life starts at 250 plus 5 for every attribute point.
 
-**What it leans on from before.** The Sun Court's writ (C6: every Seat must take the player's challenge, but the one challenged sets the stakes); the price posted on the player (C3) and Sterne moving it (C7), which Pyreholt only hints at so Interlude A can tell it; Corin's button; Bram's four deck boxes (the player chose one; Bram still has the other three, Emberstorm among them unless the player chose it); Old Maren's nine days, if the player heard them; Pyreholt's Law, Forge Heat, and Vexa's, Plague Air, both already in `duel_laws.gd`.
+**What it leans on from before.** The Sun Court's writ (C6: every Seat must take the player's challenge, but the one challenged sets the stakes); the price posted on the player (C3) and Sterne moving it (C7), which Interlude A has already told; Corin's button; Bram's four deck boxes (the player chose one; Bram still has the other three, Emberstorm among them unless the player chose it); Old Maren's nine days, if the player heard them; Pyreholt's Law, Forge Heat, and Vexa's, Plague Air, both already in `duel_laws.gd`.
 
 ---
 
@@ -29,7 +29,7 @@ Pyreholt is a forge-fortress in a dead volcano that grows nothing and eats very 
 | | PY3 · The Cinder Gate | The city opens: the forges, the Bread Stair, the Slag, Bess |
 | | PY4 · The Moot Roll | Sarn the Tallyman; why the Moot and not the writ |
 | | PY5 · The Warlord's Table | Vorn feeds the city and the player; the war-buyers; his collar and his terms |
-| | PY6 · The wagon, night one | Bram on bread; Wren: "Your price is gone." |
+| | PY6 · The wagon, night one | Bram on bread; Wren: "Bram's bill's on every board in it." |
 | **Day two** | PY7 · The Ember Draw | The black sand. **Duel 2: Dagny Flint** (The Long Purse) |
 | | PY8 · Noon | The city between rounds; the side stories open |
 | | PY9 · The Semi-Finals | **Duel 3: Ulfar Brenn** (Paid in Full). Kaela loses to Garr on turned ground (watched) |
@@ -416,25 +416,15 @@ _(If Pyreholt is the first kingdom.) Wren drops off the wagon roof with a paper 
 
 **Wren:** Went to the Slag.
 
-**Wren:** Your price is gone.
-
-**The player's choice:** Gone? / Good.
-
-**Wren (gone):** Off the board. Ten thousand crowns, on every board from here to the Shards the day we left Solhaven. Tonight, nothing.
-
-**Wren (good):** Not good. Nobody drops ten thousand crowns.
-
-**Wren:** They move it. Somebody at Ironvault's moved it.
+**Wren:** Bram's bill's on every board in it.
 
 _Bram has stopped turning the lamp._
-
-**Wren:** Moved it where, nobody in the Slag knew. Or nobody would say.
 
 **Bram:** Get some sleep. Both of you.
 
 **Wren:** _(Watching him.)_ Yes, Bram.
 
-_(If Pyreholt isn't the first kingdom, Wren only says: "Still nothing on the boards. Whatever they moved it onto, it isn't you.")_
+_(If Pyreholt isn't the first kingdom, this is left out: the price moving is told in Interlude A, before any of them.)_
 
 ---
 
@@ -1465,7 +1455,6 @@ _The map of Veyl. Pyreholt's banner is changed: (A) the crown of flame over an o
 
 **Objective:** Choose a kingdom. (Tap a banner on the map.)
 
-_(If Pyreholt was the second kingdom, the map waits: Interlude A, The Hunters, begins on the road.)_
 
 ---
 

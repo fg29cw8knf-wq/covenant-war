@@ -3801,6 +3801,7 @@ static func _crowd(w: World, at := [], face_to := Vector3.ZERO) -> void:
 		if Cine.body(w, id) == null:
 			Cine.spawn(w, id, c[1], pos)
 		Cine.place(w, id, pos, face_to)
+		Cine.body(w, id).visible = true   # (indoors since _the_cart_falls, if it has played)
 
 
 static func _clear_crowd(w: World) -> void:
@@ -3845,12 +3846,13 @@ static func _prologue_film(w: World, part: String) -> void:
 
 # ------------------------------------------------------- P2 · midnight ---
 
-## Midnight as Gary's own film (StoryFilm "midnight": lighting the Lantern
-## to Find Corin), when it's there. It plays over the green staged as the 3D
-## version stages it, and leaves the world as the 3D version leaves it for
-## the cart: the Lantern lit, the sky lanterns hanging, the sky torn and the
-## Sigils falling, everyone gone for their doors but Corin, pinned under the
-## cart with Tilly by him, and the player back on his feet in the west.
+## Midnight as Gary's own film (StoryFilm "midnight": lighting the Lantern to
+## the blast that throws the player down), when it's there. It plays over the
+## green staged as the 3D version stages it, and leaves the world as the film
+## ends: the Lantern lit, the sky lanterns hanging, the sky torn and the
+## Sigils falling, the merchant carts over, three cottages' roofs alight,
+## everyone gone for their doors. Then the cart comes down on Corin in the
+## game's own 3D (_the_cart_falls), as it does without the film.
 ## False if the film couldn't play (the 3D version plays instead).
 ## (5 November: Gary's film so far runs to Bram's answer to the player's
 ## choice, its third part still to make: until it's there the film stops
@@ -3864,30 +3866,67 @@ static func _midnight_film(w: World) -> bool:
 	if String(r.get("stopped_at", "")) != "":
 		await _midnight_3d(w, "lanterns", r)
 		return true
-	v.light_great_lantern()
+	# (27 December, Gary: the film goes "upto the cart falling on corin which
+	# will be played out in the game". It ends on the blast that throws the
+	# player down, gone to white; the green is staged under that white as the
+	# film left it, and it clears on Corin and Tilly by the hay cart, her hand
+	# in his, where its last shot of them left them)
+	var white := _white_over(w)
+	Cine.overlay(w).black(false)
+	_lantern_burning(v)
 	v.release_lanterns()
 	v.lantern_t = 1000.0   # (they're up, and hanging)
 	v.start_sigilfall()
 	v.tear = 0.999
 	v.first_impact()
+	v.carts_down()
+	v.burn_roofs(false)
 	for who in RUN_DOORS:
 		var way = RUN_DOORS[who]
 		Cine.place(w, String(who), way[way.size() - 1] if way is Array else way)
 	var cc := v.cart_centre()
 	var fd := v.cart_fall_dir()
 	var al := v.cart_along()
-	v.set_cart_tip(1.0)
-	var corin_at := cc + fd * CART_PIN
-	Cine.place(w, "corin", corin_at, cc)
-	var cf = Cine.fig(w, "corin")
-	if cf is Figure3D:
-		(cf as Figure3D).pose("fall", CORIN_DOWN, 0.0)
-	Cine.place(w, "tilly", cc + fd * (CART_PIN + 0.1) + al * 1.7 + Vector3(0.5, 0, 0.6), corin_at)
+	var lane_b := cc + fd * (CART_PIN - 0.1) + al * 0.1
+	var lane_a := lane_b - al * 2.4
+	w.set_meta("corin_pinned_at", lane_b)
+	Cine.place(w, "corin", lane_a, lane_b)
+	Cine.place(w, "tilly", lane_a + _his_right(lane_a, lane_b), lane_b + _his_right(lane_a, lane_b))
 	Cine.place(w, "player", RUN_END, cc)
-	Music.play(["sigilfall"], 0.5, true)
-	Cine.shot(w, RUN_END + Vector3(-3.0, 1.4, 3.0), RUN_END + Vector3(0, 1.0, 0), 40.0)
-	await Cine.fade(w, 0.0, 0.6)
+	var pf = Cine.fig(w, "player")
+	if pf is Figure3D:
+		(pf as Figure3D).pose("fall", CORIN_DOWN, 0.0)
+	# the shot _the_cart_falls opens on, drawn a few times under the white
+	Cine.shot(w, cc + fd * 7.5 - al * 4.0 + Vector3(0, 2.2, 0), cc + fd * 1.5 + Vector3(0, 1.0, 0), 44.0)
+	for i in 6:
+		await w.get_tree().process_frame
+	# (the film has the Sigilfall music in it: the game's goes on from there)
+	Music.resume_at("sigilfall", float(StoryFilm.FILMS["midnight"].get("music_at_end", 0.0)))
+	Music.play(["sigilfall"], 0.3, true)
+	_up_the_lane(w, lane_a, lane_b, false, 0.6)
+	_white_clears(white, 0.9)
+	await _the_cart_falls(w)
 	return true
+
+
+## White over everything (the end of a film that goes to white), to stage
+## the green behind; _white_clears takes it away.
+static func _white_over(w: World) -> CanvasLayer:
+	var layer := CanvasLayer.new()
+	layer.layer = 15
+	var r := ColorRect.new()
+	r.color = Color(1.0, 0.992, 0.973)
+	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(r)
+	w.add_child(layer)
+	return layer
+
+
+static func _white_clears(layer: CanvasLayer, secs: float) -> void:
+	var tw := layer.create_tween()
+	tw.tween_property(layer.get_child(0), "color:a", 0.0, secs).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(layer.queue_free)
 
 
 ## The white light as Gary's own film (StoryFilm "white_light": after the
@@ -3988,17 +4027,7 @@ static func _midnight_3d(w: World, from := "start", film := {}) -> void:
 ## and Bram, Bram's eyes on the player. The taper was dropped long since.
 static func _at_the_lanterns(w: World) -> void:
 	var v := village(w)
-	# lit half a minute ago, settled (light_great_lantern's flare and sparks
-	# would go off in the hand-off)
-	if v.great_lantern_light != null:
-		v.great_lantern_light.visible = true
-		v.great_lantern_light.light_energy = 6.0
-		v.great_lantern_glow.visible = true
-		v.great_lantern_glow.scale = Vector3.ONE * 1.6
-		if v.festival_light != null:
-			v.festival_light.light_energy = 1.2
-		v.flicker_lights.append([v.great_lantern_light, 7.0])
-		v.great_lantern_lit()
+	_lantern_burning(v)
 	Cine.place(w, "player", MID["player"], Cine.body(w, "corin").global_position)
 	var dance := _dance_spot()
 	Cine.place(w, "tam", dance[0], dance[1])
@@ -4011,6 +4040,21 @@ static func _at_the_lanterns(w: World) -> void:
 	Cine.place(w, "hob", Vector3(8.6, 0, 4.6), dmid)
 	Cine.look(w, "corin", dmid)
 	Cine.look(w, "bram", Cine.body(w, "player").global_position)
+
+
+## The Great Lantern as it burns a while after it was lit, at once.
+static func _lantern_burning(v: AshfordVillage) -> void:
+	# lit half a minute ago, settled (light_great_lantern's flare and sparks
+	# would go off in the hand-off)
+	if v.great_lantern_light != null:
+		v.great_lantern_light.visible = true
+		v.great_lantern_light.light_energy = 6.0
+		v.great_lantern_glow.visible = true
+		v.great_lantern_glow.scale = Vector3.ONE * 1.6
+		if v.festival_light != null:
+			v.festival_light.light_energy = 1.2
+		v.flicker_lights.append([v.great_lantern_light, 7.0])
+		v.great_lantern_lit()
 
 
 ## Midnight in the 3D from the bell to Bram's answer to the player's choice.
@@ -4188,6 +4232,7 @@ static func _midnight_lanterns_on(w: World, v: AshfordVillage, top: Vector3, fil
 	w.shake(0.7)
 	_sfx(w, "sigil_strike", 0.7)
 	v.shatter_carts()
+	v.burn_roofs()   # (27 December: the roofs dawn shows charred catch now)
 	await w.flash(Color(0.95, 0.96, 1.0), 0.1, 0.9)
 	Cine.shot(w, Vector3(-4.0, 1.8, 11.0), Vector3(2.0, 0.8, 2.0), 46.0)
 	await Cine.say(w, "", "[i]Screams finally break the silence.[/i]", 2.0)
@@ -4314,6 +4359,8 @@ static func _the_run(w: World) -> void:
 	if pf is Figure3D:
 		(pf as Figure3D).act("fall", 1.0, 0.4)
 	await Cine.wait(w, 0.9)
+	if pf is Figure3D:
+		(pf as Figure3D).pose("fall", CORIN_DOWN, 0.5)   # (and stays down: up again in _the_cart_falls)
 
 
 static func _strike_later(w: World, at: Vector3, col: Color, after: float) -> void:
@@ -4328,27 +4375,48 @@ static func _corin_and_tilly(w: World, lane_a: Vector3, lane_b: Vector3) -> void
 	var corin := Cine.body(w, "corin")
 	# he comes up on her far side from the lane, takes her hand, and they run
 	# side by side (she on his right as they go, in step with him)
-	var run_dir := lane_b - lane_a
-	run_dir.y = 0.0
-	run_dir = run_dir.normalized()
-	var beside := run_dir.cross(Vector3.UP).normalized() * 0.62   # his right, as he runs
+	var beside := _his_right(lane_a, lane_b)
 	await Cine.path(w, "corin", [tilly.global_position - beside], 4.6, "run")
 	if Cine.fig(w, "tilly") is Figure3D and Cine.fig(w, "corin") is Figure3D:
 		Cine.look(w, "corin", lane_a)
 		Cine.look(w, "tilly", lane_a + beside)
 		Cine.hold_hands(w, "corin", "tilly", 0.15)
+	_up_the_lane(w, lane_a, lane_b, true)
+
+
+## Where Tilly runs beside him, on his right as he goes from `a` to `b`.
+static func _his_right(a: Vector3, b: Vector3) -> Vector3:
+	var dir := b - a
+	dir.y = 0.0
+	return dir.normalized().cross(Vector3.UP).normalized() * 0.62
+
+
+## Corin and Tilly, hand in hand, up the lane past Tam's cart (from where they
+## stand to `lane_a` first, with `to_lane`), to where it comes down on him;
+## they stand `after` seconds first.
+static func _up_the_lane(w: World, lane_a: Vector3, lane_b: Vector3, to_lane := false, after := 0.0) -> void:
+	var tilly := Cine.body(w, "tilly")
+	var corin := Cine.body(w, "corin")
+	var run_dir := lane_b - lane_a
+	run_dir.y = 0.0
+	run_dir = run_dir.normalized()
+	if not to_lane and Cine.fig(w, "tilly") is Figure3D and Cine.fig(w, "corin") is Figure3D:
+		Cine.hold_hands(w, "corin", "tilly", 0.0)
 	var gap := tilly.global_position - corin.global_position
 	gap.y = 0.0
+	if after > 0.0:
+		await Cine.wait(w, after)
 	# in step with him to the cart; when it goes over she runs on (the cart
 	# lets go of their hands, _the_cart)
-	Cine.path(w, "tilly", [lane_a + gap, lane_b + gap, lane_b + run_dir * 1.6 + gap], 3.6, "run")
-	await Cine.path(w, "corin", [lane_a, lane_b], 3.6, "run")
+	var hers := [lane_a + gap, lane_b + gap, lane_b + run_dir * 1.6 + gap]
+	var his := [lane_a, lane_b]
+	Cine.path(w, "tilly", hers if to_lane else hers.slice(1), 3.6, "run")
+	await Cine.path(w, "corin", his if to_lane else his.slice(1), 3.6, "run")
 
 
-## In the fall clip (5.5 s: down on his back by 1.4 s, getting up from 2.8 s):
-## where Corin is held while he's pinned, and where his getting up starts.
+## In the fall clip (5.5 s: down on his back by 1.4 s): where Corin is held
+## while he's pinned (he gets up by Figure3D.up_off_back).
 const CORIN_DOWN := 0.26
-const CORIN_UP := 0.51
 ## How far from the hay cart's middle Corin lies pinned (his hips), out on
 ## the side it falls to: his legs under the bed's side, his body out under
 ## the hay's edge (at AshfordVillage.HAY_CART_SCALE: 2.7 at the model's own
@@ -4440,6 +4508,12 @@ static func _the_cart_falls(w: World) -> void:
 	# wait for Corin to come level with the cart
 	var corin := Cine.body(w, "corin")
 	var pin: Vector3 = w.get_meta("corin_pinned_at", cc + fd * (CART_PIN - 0.1))
+	# (27 December: the green's people are indoors by now; they stood about at
+	# their doors, idle, under a burning roof)
+	for c in CROWD:
+		var cb := Cine.body(w, String(c[0]))
+		if cb != null:
+			cb.visible = false
 	Cine.shot(w, cc + fd * 7.5 - al * 4.0 + Vector3(0, 2.2, 0), cc + fd * 1.5 + Vector3(0, 1.0, 0), 44.0)
 	var guard := 0.0
 	while corin.global_position.distance_to(pin) > 0.4 and guard < 4.0:
@@ -4481,6 +4555,20 @@ static func _the_cart_falls(w: World) -> void:
 	await Cine.say(w, "tilly", "Corin! CORIN!", 1.6)
 	# the player, getting up in the west, turns, and runs back
 	var pf = Cine.fig(w, "player")
+	if pf is Figure3D and (pf as Figure3D)._held and (pf as Figure3D)._action == "fall":
+		# (27 December: still flat on his back where the blast threw him, on
+		# film or in the 3D: from beside him, and up)
+		var at := w.player.global_position
+		var ahead := (pf as Figure3D).facing()
+		ahead.y = 0.0
+		ahead = ahead.normalized()
+		var lies := at - ahead * 0.7
+		var cam := lies + ahead.cross(Vector3.UP) * 2.7 - ahead * 0.9 + Vector3(0, 0.75, 0)
+		Cine.shot(w, cam, lies + Vector3(0, 0.45, 0), 42.0)
+		await Cine.wait(w, 0.5)
+		Cine.drift(w, cam, cam + ahead.cross(Vector3.UP) * 1.5 + Vector3(0, 0.6, 0), lies + Vector3(0, 0.45, 0), at + Vector3(0, 1.05, 0), 1.6, 42.0)
+		await (pf as Figure3D).up_off_back(1.6)
+		return
 	Cine.shot(w, w.player.global_position + Vector3(-3.0, 1.4, 3.0), w.player.global_position + Vector3(0, 1.0, 0), 40.0)
 	await Cine.wait(w, 1.0)
 	if pf is Figure3D:
@@ -4647,7 +4735,7 @@ static func _the_heave(w: World) -> void:
 	# (from the tail board, the way to him straight on lay through the cart)
 	Cine.path(w, "player", [cc + fd * HEAVE_TO.x + al * HEAVE_TO.y], 1.2)
 	if cf is Figure3D:
-		await (cf as Figure3D).resume(CORIN_UP, 1.5)   # the fall's own getting up
+		await (cf as Figure3D).up_off_back(1.3)
 	Cine.look(w, "corin", w.player.global_position)
 	# Tilly by him, on the open side: her old place, a step along the cart
 	# from him, was in its spilt hay once it had come down (12 November, the

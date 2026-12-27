@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 727 lines, 59 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-27 (a2fb53d); run it again after the words change.
+Every line the game speaks, in the order it's played: 732 lines, 59 of them recorded already. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-27 (5c5d619); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves: say "you", or leave that line out. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -413,15 +413,15 @@ Every line the game speaks, in the order it's played: 727 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0264 | Corin | Bram. Is it meant to do that? *(said in 2 places: one recording)* | `2ad141ae` |
-| 0265 | Narrator | Screams finally break the silence. *(said in 2 places: one recording)* | `e0f0b9dd` |
+| 0264 | Corin | Bram. Is it meant to do that? | `2ad141ae` |
+| 0265 | Narrator | Screams finally break the silence. | `e0f0b9dd` |
 | 0266 | Bram | Inside! Everyone inside! Sprout, the inn. Now! *(said in 2 places: one recording)* | `addc9d9d` |
 
 ### The cart falls
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0267 | Tilly | Corin! CORIN! *(said in 2 places: one recording)* | `8770f0ae` |
+| 0267 | Tilly | Corin! CORIN! | `8770f0ae` |
 
 ### The heave
 
@@ -481,23 +481,28 @@ Every line the game speaks, in the order it's played: 727 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0295 | Krell | Good evening. I hold the foreclosure notes for twenty-one properties in this valley. *(said in 2 places: one recording)* | `4547bec0` |
-| 0296 | Krell | By the authority of Caldus Sterne and the House of Ironvault, the terms are as follows. Every roof but the inn's is forfeit tonight. *(said in 2 places: one recording)* | `3859602f` |
-| 0297 | Krell | Alternatively, you may surrender one card, the white one, and the notes are burned. I will wait five minutes. *(said in 2 places: one recording)* | `297bbf7f` |
-| 0298 | Sterne's clerk | Four thousand crowns. Paid in full, and sealed. *(said in 2 places: one recording)* | `814c7e8d` |
-| 0299 | Tam | It fell due at midnight. Take the mill, Huntmaster. It's yours. But you leave the people out of this. *(said in 2 places: one recording)* | `6be23f6b` |
-| 0300 | Tam | The one you're looking for, the Unsworn, they fled over the northern ridge hours ago. *(said in 2 places: one recording)* | `ea1e04d2` |
-| 0301 | Krell | A brave lie, Miller. But you're a terrible card player. *(said in 2 places: one recording)* | `1dff3e7e` |
-| 0302 | Krell | You put your body between my hounds and the inn before you even opened your mouth. *(said in 2 places: one recording)* | `b237f879` |
-| 0303 | Krell | Guards, search every building. Collect every note. If they don't have the coin, take the property. *(said in 2 places: one recording)* | `2fd7ff64` |
-| 0304 | Tam | I challenge the debt, Huntmaster! Under the Covenant, you cannot refuse a drawn hand. *(said in 2 places: one recording)* | `d7ac63d9` |
-| 0305 | Krell | Fair enough, Miller. I can't refuse you. But the stakes are mine to set. *(said in 2 places: one recording)* | `a3d7f9a9` |
-| 0306 | Krell | And I'd rather nobody else in this valley tried it. So: your life. Draw your Essence. *(said in 2 places: one recording)* | `0501a6b6` |
-| 0307 | Nell Hayes | Tam! *(recorded already)* *(said in 2 places: one recording)* | `fad059d8` |
-| 0308 | Krell | The debt is settled. Search every building. Start with the Crooked Lantern. Whatever's still standing stays standing; it's worth more that way. *(said in 2 places: one recording)* | `ff59788c` |
-| 0309 | Krell | If anyone interferes, subdue them. I want the white card, not a heap of ashes. *(said in 2 places: one recording)* | `23e6dd63` |
-| 0310 | Bram | Go through your cards when we stop. Cut what didn't earn its keep. That's most of duelling. *(said in 2 places: one recording)* | `64ebd85f` |
-| 0311 | Bram | There she is. Solhaven. *(said in 2 places: one recording)* | `ddc69d86` |
+| 0295 | Tilly | Every day. | `acae2b1b` |
+| 0296 | Corin | Is it meant to do that? | `ea2e7b3d` |
+| 0297 | Bram | Not yet. | `c524cdf0` |
+| 0298 | Corin | Go. | `0e2e83a3` |
+| 0299 | Corin | Tilly. Give us your hand. | `c22943de` |
+| 0300 | Krell | Good evening. I hold the foreclosure notes for twenty-one properties in this valley. *(said in 2 places: one recording)* | `4547bec0` |
+| 0301 | Krell | By the authority of Caldus Sterne and the House of Ironvault, the terms are as follows. Every roof but the inn's is forfeit tonight. *(said in 2 places: one recording)* | `3859602f` |
+| 0302 | Krell | Alternatively, you may surrender one card, the white one, and the notes are burned. I will wait five minutes. *(said in 2 places: one recording)* | `297bbf7f` |
+| 0303 | Sterne's clerk | Four thousand crowns. Paid in full, and sealed. *(said in 2 places: one recording)* | `814c7e8d` |
+| 0304 | Tam | It fell due at midnight. Take the mill, Huntmaster. It's yours. But you leave the people out of this. *(said in 2 places: one recording)* | `6be23f6b` |
+| 0305 | Tam | The one you're looking for, the Unsworn, they fled over the northern ridge hours ago. *(said in 2 places: one recording)* | `ea1e04d2` |
+| 0306 | Krell | A brave lie, Miller. But you're a terrible card player. *(said in 2 places: one recording)* | `1dff3e7e` |
+| 0307 | Krell | You put your body between my hounds and the inn before you even opened your mouth. *(said in 2 places: one recording)* | `b237f879` |
+| 0308 | Krell | Guards, search every building. Collect every note. If they don't have the coin, take the property. *(said in 2 places: one recording)* | `2fd7ff64` |
+| 0309 | Tam | I challenge the debt, Huntmaster! Under the Covenant, you cannot refuse a drawn hand. *(said in 2 places: one recording)* | `d7ac63d9` |
+| 0310 | Krell | Fair enough, Miller. I can't refuse you. But the stakes are mine to set. *(said in 2 places: one recording)* | `a3d7f9a9` |
+| 0311 | Krell | And I'd rather nobody else in this valley tried it. So: your life. Draw your Essence. *(said in 2 places: one recording)* | `0501a6b6` |
+| 0312 | Nell Hayes | Tam! *(recorded already)* *(said in 2 places: one recording)* | `fad059d8` |
+| 0313 | Krell | The debt is settled. Search every building. Start with the Crooked Lantern. Whatever's still standing stays standing; it's worth more that way. *(said in 2 places: one recording)* | `ff59788c` |
+| 0314 | Krell | If anyone interferes, subdue them. I want the white card, not a heap of ashes. *(said in 2 places: one recording)* | `23e6dd63` |
+| 0315 | Bram | Go through your cards when we stop. Cut what didn't earn its keep. That's most of duelling. *(said in 2 places: one recording)* | `64ebd85f` |
+| 0316 | Bram | There she is. Solhaven. *(said in 2 places: one recording)* | `ddc69d86` |
 
 ## Ashford: the waking, the dawn, that day, the Reckoning, the tunnel, the look back
 
@@ -505,62 +510,62 @@ Every line the game speaks, in the order it's played: 727 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0312 | Bram | Thank the Courts. I've sat here counting your breaths since midnight. | `9b8503be` |
-| 0313 | Bram | Listen to me. I meant to tell you this a bit at a time, a winter at a time. Last night spent all the winters at once. | `3ff13c82` |
-| 0314 | Bram | Twenty years I've told you I found you in the snow. That's true. It just isn't all of it. | `cb6a8d57` |
-| 0315 | Bram | The collar. The cellar. Keep your head down. None of that was manners, Sprout. It was so nobody would ever come looking for you. | `b6fae424` |
-| 0316 | Bram | Every day of them. Be as angry as you like. Just be angry and listening. | `e7ee91fd` |
-| 0317 | Bram | Nothing I'll let finish you. Breathe. | `7d4dd544` |
-| 0318 | Bram | Twenty years I've waited to hear you say something like that. I'd hoped it'd be about the inn. | `332d552c` |
-| 0319 | Narrator | Looking for me. Who'd come looking for me? | `27ea38d3` |
-| 0320 | Bram | Innkeeping was a coat I put on. So's the name. But keeping you safe... that was the truest thing I've ever done. | `6de4e8af` |
-| 0321 | Bram | I can't tell you all of it yet. The powers I served burned kingdoms. I wanted to stop. And I wanted you to just be a boy. | `adecfd32` |
-| 0322 | Bram | I kept you away from magic because magic wants you. A deck in the cellar, Sparks so spent they'd barely answer, and my hand over yours. Never the deep draw. | `1c8bd1b1` |
-| 0323 | Bram | Channelling Essence properly would wake you up and light a beacon for every god in Veyl. | `0d4f2cc5` |
-| 0324 | Bram | Then the dreams came back. A master I'd not heard from since the night I found you. I meant to teach you slowly. That card didn't wait. | `37347187` |
-| 0325 | Narrator | What exactly did I catch out there? What is that card? | `27f6b4e6` |
-| 0326 | Bram | The most dangerous thing in Veyl. A blank space at the bottom of the Covenant. The Last Seal. | `b1347e5c` |
-| 0327 | Bram | The gods didn't make this world. They borrowed it. The Covenant's the loan. | `4212b1ef` |
-| 0328 | Bram | Enough that every god in Veyl will want it, and every bank that lends to them. That's all you need tonight. | `fec5548e` |
-| 0329 | Narrator | But the mark burned like fire. I thought it was going to kill me. *(said in 2 places: one recording)* | `6593ef9c` |
-| 0330 | Bram | I thought so too. That card should have stopped your heart, but it didn't. Tell me, how do you feel now? Is the mark burning? | `80cf7a48` |
-| 0331 | Narrator | No... I feel fine. Actually... I feel better than I ever have. | `f4918c63` |
-| 0332 | Bram | I was afraid of that. The seal isn't just a piece of paper, Sprout. It's a lock. And last night something turned the key. | `2b930894` |
-| 0333 | Hob | Bram! Bram, get out here. There's something stood in the mist. | `f4573c31` |
-| 0334 | Bram | We're out of time. Keep your head down, and whatever happens out there, do not draw your deck. | `b1f7b68f` |
+| 0317 | Bram | Thank the Courts. I've sat here counting your breaths since midnight. | `9b8503be` |
+| 0318 | Bram | Listen to me. I meant to tell you this a bit at a time, a winter at a time. Last night spent all the winters at once. | `3ff13c82` |
+| 0319 | Bram | Twenty years I've told you I found you in the snow. That's true. It just isn't all of it. | `cb6a8d57` |
+| 0320 | Bram | The collar. The cellar. Keep your head down. None of that was manners, Sprout. It was so nobody would ever come looking for you. | `b6fae424` |
+| 0321 | Bram | Every day of them. Be as angry as you like. Just be angry and listening. | `e7ee91fd` |
+| 0322 | Bram | Nothing I'll let finish you. Breathe. | `7d4dd544` |
+| 0323 | Bram | Twenty years I've waited to hear you say something like that. I'd hoped it'd be about the inn. | `332d552c` |
+| 0324 | Narrator | Looking for me. Who'd come looking for me? | `27ea38d3` |
+| 0325 | Bram | Innkeeping was a coat I put on. So's the name. But keeping you safe... that was the truest thing I've ever done. | `6de4e8af` |
+| 0326 | Bram | I can't tell you all of it yet. The powers I served burned kingdoms. I wanted to stop. And I wanted you to just be a boy. | `adecfd32` |
+| 0327 | Bram | I kept you away from magic because magic wants you. A deck in the cellar, Sparks so spent they'd barely answer, and my hand over yours. Never the deep draw. | `1c8bd1b1` |
+| 0328 | Bram | Channelling Essence properly would wake you up and light a beacon for every god in Veyl. | `0d4f2cc5` |
+| 0329 | Bram | Then the dreams came back. A master I'd not heard from since the night I found you. I meant to teach you slowly. That card didn't wait. | `37347187` |
+| 0330 | Narrator | What exactly did I catch out there? What is that card? | `27f6b4e6` |
+| 0331 | Bram | The most dangerous thing in Veyl. A blank space at the bottom of the Covenant. The Last Seal. | `b1347e5c` |
+| 0332 | Bram | The gods didn't make this world. They borrowed it. The Covenant's the loan. | `4212b1ef` |
+| 0333 | Bram | Enough that every god in Veyl will want it, and every bank that lends to them. That's all you need tonight. | `fec5548e` |
+| 0334 | Narrator | But the mark burned like fire. I thought it was going to kill me. *(said in 2 places: one recording)* | `6593ef9c` |
+| 0335 | Bram | I thought so too. That card should have stopped your heart, but it didn't. Tell me, how do you feel now? Is the mark burning? | `80cf7a48` |
+| 0336 | Narrator | No... I feel fine. Actually... I feel better than I ever have. | `f4918c63` |
+| 0337 | Bram | I was afraid of that. The seal isn't just a piece of paper, Sprout. It's a lock. And last night something turned the key. | `2b930894` |
+| 0338 | Hob | Bram! Bram, get out here. There's something stood in the mist. | `f4573c31` |
+| 0339 | Bram | We're out of time. Keep your head down, and whatever happens out there, do not draw your deck. | `b1f7b68f` |
 
 ### That day
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0335 | Narrator | The white card last, wrapped in a handkerchief, buttoned into the inside pocket. | `fc266666` |
-| 0336 | Bram | Twenty-two marks. One for every roof in Ashford. I cut them the year we came, and I've never once had to use them. | `5e980860` |
-| 0337 | Bram | Sundown. We go at sundown. | `fdbec03b` |
-| 0338 | Bram | The far side of the hill, under the thorn trees. Nobody's walked that bank in a generation. | `a1246ccc` |
-| 0339 | Bram | Ironvault wants roofs and a card. It doesn't want a village full of corpses: corpses don't pay interest. | `992516e2` |
-| 0340 | Bram | They'll be frightened. They'll be all right. | `3eacce9b` |
+| 0340 | Narrator | The white card last, wrapped in a handkerchief, buttoned into the inside pocket. | `fc266666` |
+| 0341 | Bram | Twenty-two marks. One for every roof in Ashford. I cut them the year we came, and I've never once had to use them. | `5e980860` |
+| 0342 | Bram | Sundown. We go at sundown. | `fdbec03b` |
+| 0343 | Bram | The far side of the hill, under the thorn trees. Nobody's walked that bank in a generation. | `a1246ccc` |
+| 0344 | Bram | Ironvault wants roofs and a card. It doesn't want a village full of corpses: corpses don't pay interest. | `992516e2` |
+| 0345 | Bram | They'll be frightened. They'll be all right. | `3eacce9b` |
 
 ### Reckoning
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0341 | Bram | She's early. | `4c812a1a` |
-| 0342 | Bram | She's hours early. | `990dfab9` |
-| 0343 | Narrator | Bram, he can't win that. He knows he can't win that. Let me go. | `93779877` |
-| 0344 | Bram | I know, Sprout. And Tam knows what he's sacrificing, and why. | `045dd4ef` |
-| 0345 | Bram | If you go out there, you won't save him. You'll give Krell exactly what she came for, and his sacrifice will mean nothing. | `7aa0a391` |
-| 0346 | Bram | He's buying us time. We honour that by using it. | `c393dcde` |
-| 0347 | Bram | Through the tunnel, now. I dug it the year we came to Ashford. Don't let Tam's hand go to waste. | `859baa2c` |
+| 0346 | Bram | She's early. | `4c812a1a` |
+| 0347 | Bram | She's hours early. | `990dfab9` |
+| 0348 | Narrator | Bram, he can't win that. He knows he can't win that. Let me go. | `93779877` |
+| 0349 | Bram | I know, Sprout. And Tam knows what he's sacrificing, and why. | `045dd4ef` |
+| 0350 | Bram | If you go out there, you won't save him. You'll give Krell exactly what she came for, and his sacrifice will mean nothing. | `7aa0a391` |
+| 0351 | Bram | He's buying us time. We honour that by using it. | `c393dcde` |
+| 0352 | Bram | Through the tunnel, now. I dug it the year we came to Ashford. Don't let Tam's hand go to waste. | `859baa2c` |
 
 ### Look back
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0348 | Corin | Found your rabbit-hole when we were ten. Never told him I knew. | `2b1d1ef0` |
-| 0349 | Corin | I'm staying, Sprout. My mam's still down there. Nell and Tilly need someone too. We all swore to keep you hidden, and I'm not walking away now. | `d5cb6a3f` |
-| 0350 | Corin | And I'd only slow you down on that. Mam's patched it. It'll mend. Just not by tonight. | `dca14b47` |
-| 0351 | Corin | That clerkship Ironvault offered me... maybe I can use it to find out how to make the House answer for this. You get clear. I'll see you in the city. | `c6c4773a` |
-| 0352 | Corin | ...Keep that. Sell it, I said. Don't you dare sell it. | `5ecd8960` |
+| 0353 | Corin | Found your rabbit-hole when we were ten. Never told him I knew. | `2b1d1ef0` |
+| 0354 | Corin | I'm staying, Sprout. My mam's still down there. Nell and Tilly need someone too. We all swore to keep you hidden, and I'm not walking away now. | `d5cb6a3f` |
+| 0355 | Corin | And I'd only slow you down on that. Mam's patched it. It'll mend. Just not by tonight. | `dca14b47` |
+| 0356 | Corin | That clerkship Ironvault offered me... maybe I can use it to find out how to make the House answer for this. You get clear. I'll see you in the city. | `c6c4773a` |
+| 0357 | Corin | ...Keep that. Sell it, I said. Don't you dare sell it. | `5ecd8960` |
 
 ## Thornwood: Bram's shelter, his lesson, the morning
 
@@ -568,76 +573,76 @@ Every line the game speaks, in the order it's played: 727 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0353 | Narrator | What is this place? I thought we were going to keep moving. | `64d09fa5` |
-| 0354 | Bram | An old shelter. Built into the hillside; you'd never find it from the path. I made sure of that. | `baaf9de0` |
-| 0355 | Bram | We should be safe here for tonight. We won't stay long, just enough time to eat, sleep and get our strength back. Then we're on our way again. There are provisions inside. | `909c6154` |
-| 0356 | Narrator | Bram shuts the door behind them and tests the latch. There is no fire, no lantern, and no window for an enemy to watch. | `1ee2468d` |
-| 0357 | Narrator | You can do that? You never used magic at the inn. | `7771ae8d` |
-| 0358 | Bram | A little heat, kept where it belongs. No flame, no smoke, no glow for a tracker to follow. | `b2be0a38` |
-| 0359 | Bram | And at the inn I had good reason not to draw attention. Eat before it goes cold. | `a2e5c2b0` |
-| 0360 | Narrator | Bram... what happened to Tam? | `46044df8` |
-| 0361 | Bram | I don't know what happened to Tam after we went below. I won't pretend otherwise. | `16821a07` |
-| 0362 | Bram | Tam ground my flour from the day I opened the inn. Never once weighed it in his own favour. | `b78bec74` |
-| 0363 | Narrator | And a tunnel. And this place, stocked and waiting. What else haven't you told me? | `91eb1131` |
-| 0364 | Bram | Aye. I prepared a way out. I hoped it would never be needed. | `9153ad9b` |
-| 0365 | Bram | As for the rest... you deserve answers, Sprout. You do. But answers won't stop Krell's hounds when they find our trail. | `abc7537a` |
-| 0366 | Bram | Maybe. And then she'd have known exactly what I am, and you'd be in a cage tonight instead of in here. | `0317a761` |
-| 0367 | Bram | I chose. Hate me for it if you need to. Just eat while you do. | `4a0b2bc4` |
-| 0368 | Bram | I heard it too. | `9df60db4` |
-| 0369 | Bram | You'll hear it for a long while. | `bc16e0bf` |
-| 0370 | Bram | It gets quieter. It never goes. | `33a5f0ec` |
-| 0371 | Bram | That I can do. That's the one thing I'm sure I can do. | `ebf9da70` |
-| 0372 | Narrator | Then tell me what I need to know. Just that much. | `25333cd9` |
-| 0373 | Bram | That card's no duelling card. Keep it hidden. Don't play it, don't show it, and don't let anyone take it. | `0500755d` |
-| 0374 | Bram | The rest of what I know has waited twenty years. It can wait one more night. | `18c21f16` |
-| 0375 | Bram | I lived by a deck once, up and down the kingdoms. I'm not proud of all of it. | `ca54f44b` |
-| 0376 | Bram | The one I gave you on the green was only a start. Now you need a hand you can trust when I'm not there to tell you what to do. | `89cba161` |
-| 0377 | Bram | Choose one. I'll teach you what matters. | `de1309dc` |
-| 0378 | Bram | Not that one. These walls will hide a practice hand. They'll not hide that. | `9b5424db` |
-| 0379 | Bram | Ordinary cards. | `6dbc9757` |
-| 0380 | Bram | Corin taught you to swing. Tonight you learn to wait. Essence you keep back on your turn is still there on theirs, to answer with. | `5c65ad8e` |
+| 0358 | Narrator | What is this place? I thought we were going to keep moving. | `64d09fa5` |
+| 0359 | Bram | An old shelter. Built into the hillside; you'd never find it from the path. I made sure of that. | `baaf9de0` |
+| 0360 | Bram | We should be safe here for tonight. We won't stay long, just enough time to eat, sleep and get our strength back. Then we're on our way again. There are provisions inside. | `909c6154` |
+| 0361 | Narrator | Bram shuts the door behind them and tests the latch. There is no fire, no lantern, and no window for an enemy to watch. | `1ee2468d` |
+| 0362 | Narrator | You can do that? You never used magic at the inn. | `7771ae8d` |
+| 0363 | Bram | A little heat, kept where it belongs. No flame, no smoke, no glow for a tracker to follow. | `b2be0a38` |
+| 0364 | Bram | And at the inn I had good reason not to draw attention. Eat before it goes cold. | `a2e5c2b0` |
+| 0365 | Narrator | Bram... what happened to Tam? | `46044df8` |
+| 0366 | Bram | I don't know what happened to Tam after we went below. I won't pretend otherwise. | `16821a07` |
+| 0367 | Bram | Tam ground my flour from the day I opened the inn. Never once weighed it in his own favour. | `b78bec74` |
+| 0368 | Narrator | And a tunnel. And this place, stocked and waiting. What else haven't you told me? | `91eb1131` |
+| 0369 | Bram | Aye. I prepared a way out. I hoped it would never be needed. | `9153ad9b` |
+| 0370 | Bram | As for the rest... you deserve answers, Sprout. You do. But answers won't stop Krell's hounds when they find our trail. | `abc7537a` |
+| 0371 | Bram | Maybe. And then she'd have known exactly what I am, and you'd be in a cage tonight instead of in here. | `0317a761` |
+| 0372 | Bram | I chose. Hate me for it if you need to. Just eat while you do. | `4a0b2bc4` |
+| 0373 | Bram | I heard it too. | `9df60db4` |
+| 0374 | Bram | You'll hear it for a long while. | `bc16e0bf` |
+| 0375 | Bram | It gets quieter. It never goes. | `33a5f0ec` |
+| 0376 | Bram | That I can do. That's the one thing I'm sure I can do. | `ebf9da70` |
+| 0377 | Narrator | Then tell me what I need to know. Just that much. | `25333cd9` |
+| 0378 | Bram | That card's no duelling card. Keep it hidden. Don't play it, don't show it, and don't let anyone take it. | `0500755d` |
+| 0379 | Bram | The rest of what I know has waited twenty years. It can wait one more night. | `18c21f16` |
+| 0380 | Bram | I lived by a deck once, up and down the kingdoms. I'm not proud of all of it. | `ca54f44b` |
+| 0381 | Bram | The one I gave you on the green was only a start. Now you need a hand you can trust when I'm not there to tell you what to do. | `89cba161` |
+| 0382 | Bram | Choose one. I'll teach you what matters. | `de1309dc` |
+| 0383 | Bram | Not that one. These walls will hide a practice hand. They'll not hide that. | `9b5424db` |
+| 0384 | Bram | Ordinary cards. | `6dbc9757` |
+| 0385 | Bram | Corin taught you to swing. Tonight you learn to wait. Essence you keep back on your turn is still there on theirs, to answer with. | `5c65ad8e` |
 
 ### Choose
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0381 | Bram | And yes. I know what that thing on the green called you. I heard that word long before it did. | `3926c820` |
-| 0382 | Bram | That one. | `6f90dc6b` |
-| 0383 | Bram | Yes. That suits you. | `f337bcce` |
+| 0386 | Bram | And yes. I know what that thing on the green called you. I heard that word long before it did. | `3926c820` |
+| 0387 | Bram | That one. | `6f90dc6b` |
+| 0388 | Bram | Yes. That suits you. | `f337bcce` |
 
 ### Lesson
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0384 | Bram | Hm. | `888f0f7d` |
-| 0385 | Bram | Not bad. | `cea452e2` |
-| 0386 | Bram | I said I'd teach you. I never said I'd be soft about it. | `6a7302e4` |
-| 0387 | Bram | Essence keeps you moving. Totems hold the field. Rites change a moment. Wards punish an opening. Remember what each is for. | `89dfb08d` |
-| 0388 | Bram | And power means very little if you don't know when to hold it back. | `3cc39afd` |
+| 0389 | Bram | Hm. | `888f0f7d` |
+| 0390 | Bram | Not bad. | `cea452e2` |
+| 0391 | Bram | I said I'd teach you. I never said I'd be soft about it. | `6a7302e4` |
+| 0392 | Bram | Essence keeps you moving. Totems hold the field. Rites change a moment. Wards punish an opening. Remember what each is for. | `89dfb08d` |
+| 0393 | Bram | And power means very little if you don't know when to hold it back. | `3cc39afd` |
 
 ### After lesson
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0389 | Narrator | And the other things? Who you really are, and where I... | `375d5a9d` |
-| 0390 | Narrator | Bram's hands aren't steady. He hasn't slept since the festival. | `f4c462a8` |
-| 0391 | Narrator | ...Not tonight, then. | `551fd19b` |
-| 0392 | Bram | Not tonight. | `8ad1c785` |
-| 0393 | Bram | Thank you, Sprout. | `768385f9` |
-| 0394 | Bram | You've learned enough to make it through a fight without me. Get some sleep. At first light, we move. | `2f4e60b4` |
+| 0394 | Narrator | And the other things? Who you really are, and where I... | `375d5a9d` |
+| 0395 | Narrator | Bram's hands aren't steady. He hasn't slept since the festival. | `f4c462a8` |
+| 0396 | Narrator | ...Not tonight, then. | `551fd19b` |
+| 0397 | Bram | Not tonight. | `8ad1c785` |
+| 0398 | Bram | Thank you, Sprout. | `768385f9` |
+| 0399 | Bram | You've learned enough to make it through a fight without me. Get some sleep. At first light, we move. | `2f4e60b4` |
 
 ### Morning
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0395 | Bram | Stay close. The city is our best chance of finding someone who understands the old Covenant, and of getting lost in a crowd before Ironvault catches up. | `a78b8c35` |
+| 0400 | Bram | Stay close. The city is our best chance of finding someone who understands the old Covenant, and of getting lost in a crowd before Ironvault catches up. | `a78b8c35` |
 
 ### Cot blanket
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0396 | Narrator | (A cot blanket, folded small, and a tin cup no bigger than my fist. Older than anything else on these shelves.) | `c6ea6047` |
-| 0397 | Bram | First thing I put on that shelf. You were smaller then. | `cb5008e1` |
+| 0401 | Narrator | (A cot blanket, folded small, and a tin cup no bigger than my fist. Older than anything else on these shelves.) | `c6ea6047` |
+| 0402 | Bram | First thing I put on that shelf. You were smaller then. | `cb5008e1` |
 
 ## Thornwood: the road, the ridge
 
@@ -645,43 +650,43 @@ Every line the game speaks, in the order it's played: 727 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0398 | Dask | No. | `b8b9f136` |
-| 0399 | Dask | No, that was it. That was all of it. | `2f03f4f4` |
-| 0400 | Dask | My mam's note is with Ironvault. Eleven years. You were the whole note. | `e94166ab` |
-| 0401 | Dask | Caldus Sterne wants that card. Do you understand? Everyone on this road's going to know your face. | `6f609fed` |
-| 0402 | Dask | ...Why? | `6eaf9ca0` |
-| 0403 | Dask | Home. | `d861c1a4` |
-| 0404 | Dask | Right. | `fbc63d40` |
-| 0405 | Bram | Ironvault holds a note on half the mothers in Veyl, Sprout. You can't let them all off. | `6264a657` |
-| 0406 | Bram | ...Doesn't make you wrong. | `08f39741` |
-| 0407 | Bram | He would. | `fe9fa518` |
-| 0408 | Bram | He'd have sent him off with a loaf as well. | `d8be38eb` |
-| 0409 | Bram | Sterne. | `742ee239` |
+| 0403 | Dask | No. | `b8b9f136` |
+| 0404 | Dask | No, that was it. That was all of it. | `2f03f4f4` |
+| 0405 | Dask | My mam's note is with Ironvault. Eleven years. You were the whole note. | `e94166ab` |
+| 0406 | Dask | Caldus Sterne wants that card. Do you understand? Everyone on this road's going to know your face. | `6f609fed` |
+| 0407 | Dask | ...Why? | `6eaf9ca0` |
+| 0408 | Dask | Home. | `d861c1a4` |
+| 0409 | Dask | Right. | `fbc63d40` |
+| 0410 | Bram | Ironvault holds a note on half the mothers in Veyl, Sprout. You can't let them all off. | `6264a657` |
+| 0411 | Bram | ...Doesn't make you wrong. | `08f39741` |
+| 0412 | Bram | He would. | `fe9fa518` |
+| 0413 | Bram | He'd have sent him off with a loaf as well. | `d8be38eb` |
+| 0414 | Bram | Sterne. | `742ee239` |
 
 ### Hound sign
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0410 | Narrator | Bram. | `b9ddc4bc` |
-| 0411 | Bram | One hound. Young, by the size of it. | `b3b2eab0` |
-| 0412 | Bram | It's been up and down this road since first light. Someone's let it off the lead to find us. | `0236c5af` |
-| 0413 | Bram | Keep walking. Don't run. A hound that's chasing gets braver with every step. | `ae79d424` |
+| 0415 | Narrator | Bram. | `b9ddc4bc` |
+| 0416 | Bram | One hound. Young, by the size of it. | `b3b2eab0` |
+| 0417 | Bram | It's been up and down this road since first light. Someone's let it off the lead to find us. | `0236c5af` |
+| 0418 | Bram | Keep walking. Don't run. A hound that's chasing gets braver with every step. | `ae79d424` |
 
 ### Ridge vow
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0414 | Narrator | Krell's going to answer for Tam. Her, and whoever sent her. | `d9f3165f` |
-| 0415 | Narrator | I just want to be somewhere she can't follow. And then I want to go home. | `e58807f1` |
-| 0416 | Narrator | I want to know what this mark is. All of it. Then I'm going back for them. | `f2718222` |
-| 0417 | Bram | We'll come back, Sprout. I swear it on the Lantern. | `a93fc45d` |
+| 0419 | Narrator | Krell's going to answer for Tam. Her, and whoever sent her. | `d9f3165f` |
+| 0420 | Narrator | I just want to be somewhere she can't follow. And then I want to go home. | `e58807f1` |
+| 0421 | Narrator | I want to know what this mark is. All of it. Then I'm going back for them. | `f2718222` |
+| 0422 | Bram | We'll come back, Sprout. I swear it on the Lantern. | `a93fc45d` |
 
 ### Meeting Dask
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0418 | Dask | Stay there! Krell's put a price on the pair of you. I stake her paper on this. | `a6073df8` |
-| 0419 | Dask | Bring you in and she clears my mam's note. And I'm not going home to Mam without trying. | `c6033890` |
+| 0423 | Dask | Stay there! Krell's put a price on the pair of you. I stake her paper on this. | `a6073df8` |
+| 0424 | Dask | Bring you in and she clears my mam's note. And I'm not going home to Mam without trying. | `c6033890` |
 
 ## Solhaven: the films
 
@@ -689,240 +694,240 @@ Every line the game speaks, in the order it's played: 727 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0420 | Narrator | Three days after the fire, you reach Solhaven with the smoke still in your clothes. So does everyone else on the road. | `d4d6c56d` |
-| 0421 | Ysa | Two days we've waited at this gate. They let the pilgrims through. Not us. | `59b6ddea` |
-| 0422 | Another refugee | We pray to the Rootmother where we're from. Seems that's the wrong god this year. | `83c9a0b6` |
-| 0423 | Warden Hale | Gate's closed. During the Turning, by the Hierarch's order, Solhaven admits sun-marked pilgrims and nobody else. | `d18fcd14` |
-| 0424 | Bram | We're not pilgrims. | `7875a3f0` |
-| 0425 | Bram | Collar, Sprout. I know what I've always said. Show him. | `38b3d18e` |
-| 0426 | Narrator | You pull your collar aside. The mark on your neck glows white. | `224da3e3` |
-| 0427 | Warden Hale | They sell those in the Shardlands. Paint and a pinch of Spark-dust. Crown a dozen. | `f4fa0b76` |
-| 0428 | Bram | A Pale Herald called this one by name. In front of a whole village. | `5c587b61` |
-| 0429 | Warden Hale | Then it won't mind being tested. | `197b479b` |
-| 0430 | Warden Hale | Circle's there. | `738d20da` |
-| 0431 | Warden Hale | Because a god's as strong as the people praying to her, and this is the year she needs every one. | `3d4769db` |
-| 0432 | Warden Hale | That's the Hierarch's arithmetic. Not mine. Circle's there. | `fb834773` |
+| 0425 | Narrator | Three days after the fire, you reach Solhaven with the smoke still in your clothes. So does everyone else on the road. | `d4d6c56d` |
+| 0426 | Ysa | Two days we've waited at this gate. They let the pilgrims through. Not us. | `59b6ddea` |
+| 0427 | Another refugee | We pray to the Rootmother where we're from. Seems that's the wrong god this year. | `83c9a0b6` |
+| 0428 | Warden Hale | Gate's closed. During the Turning, by the Hierarch's order, Solhaven admits sun-marked pilgrims and nobody else. | `d18fcd14` |
+| 0429 | Bram | We're not pilgrims. | `7875a3f0` |
+| 0430 | Bram | Collar, Sprout. I know what I've always said. Show him. | `38b3d18e` |
+| 0431 | Narrator | You pull your collar aside. The mark on your neck glows white. | `224da3e3` |
+| 0432 | Warden Hale | They sell those in the Shardlands. Paint and a pinch of Spark-dust. Crown a dozen. | `f4fa0b76` |
+| 0433 | Bram | A Pale Herald called this one by name. In front of a whole village. | `5c587b61` |
+| 0434 | Warden Hale | Then it won't mind being tested. | `197b479b` |
+| 0435 | Warden Hale | Circle's there. | `738d20da` |
+| 0436 | Warden Hale | Because a god's as strong as the people praying to her, and this is the year she needs every one. | `3d4769db` |
+| 0437 | Warden Hale | That's the Hierarch's arithmetic. Not mine. Circle's there. | `fb834773` |
 
 ### Through the gate
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0433 | Warden Hale | Not paint. | `8316161e` |
-| 0434 | Warden Hale | The gate's open to you, and whoever's with you. | `99c2e1d9` |
-| 0435 | Warden Hale | The Hierarch's orders are — | `95120507` |
-| 0436 | Narrator | You hold his eye. He's just opened his gate for a mark on your neck. | `1078b674` |
-| 0437 | Narrator | Behind you are people whose homes burned the same night yours did. | `2f90e30e` |
-| 0438 | Warden Hale | Open it. All the way. | `90a98852` |
-| 0439 | Warden Hale | Get them off the road before His Grace is up. | `cd93875a` |
-| 0440 | Ysa | What's your name? | `c88dda5d` |
-| 0441 | Ysa | I'll teach it to the boy. | `e614b352` |
-| 0442 | Warden Hale | Children, and one grown-up with each. That's my limit, and it's past the Hierarch's. | `e03f2d08` |
-| 0443 | A refugee | That's my sister's girl. Go on, love. Go on. | `9f797736` |
-| 0444 | Warden Hale | Don't thank me. Thank whatever chose you. | `849af090` |
-| 0445 | Warden Hale | I've my orders. | `bca4cf5b` |
+| 0438 | Warden Hale | Not paint. | `8316161e` |
+| 0439 | Warden Hale | The gate's open to you, and whoever's with you. | `99c2e1d9` |
+| 0440 | Warden Hale | The Hierarch's orders are — | `95120507` |
+| 0441 | Narrator | You hold his eye. He's just opened his gate for a mark on your neck. | `1078b674` |
+| 0442 | Narrator | Behind you are people whose homes burned the same night yours did. | `2f90e30e` |
+| 0443 | Warden Hale | Open it. All the way. | `90a98852` |
+| 0444 | Warden Hale | Get them off the road before His Grace is up. | `cd93875a` |
+| 0445 | Ysa | What's your name? | `c88dda5d` |
+| 0446 | Ysa | I'll teach it to the boy. | `e614b352` |
+| 0447 | Warden Hale | Children, and one grown-up with each. That's my limit, and it's past the Hierarch's. | `e03f2d08` |
+| 0448 | A refugee | That's my sister's girl. Go on, love. Go on. | `9f797736` |
+| 0449 | Warden Hale | Don't thank me. Thank whatever chose you. | `849af090` |
+| 0450 | Warden Hale | I've my orders. | `bca4cf5b` |
 
 ### The wagon
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0446 | The horse-trader | Wagon, lamp hook, one mule. Mule's called Turnip. He bites. | `af3c0fe3` |
-| 0447 | Bram | Hard? | `a419541a` |
-| 0448 | The horse-trader | Not hard. | `f80f80a3` |
-| 0449 | Bram | The Crooked Lantern. | `7ad2c463` |
-| 0450 | Bram | That's the last of my money. We sleep here, we eat here, and you sort your cards on the tailboard. | `660934e6` |
-| 0451 | Narrator | Turnip bites your sleeve. Not hard. | `84f502e1` |
-| 0452 | Bram | In the morning, the Sun Court. | `680e60de` |
-| 0453 | Bram | Hiding's done, Sprout. I saw to that at the gate. From here you're either hunted, or you're entered. | `8968c043` |
-| 0454 | Bram | Entered, nobody can touch you but in a Circle, with a Herald watching. Hunted, anybody can, anywhere. | `f7002bc5` |
-| 0455 | Bram | So we go up the hill, you show them your collar, and you let the Hierarch talk. | `4cb7e7b9` |
+| 0451 | The horse-trader | Wagon, lamp hook, one mule. Mule's called Turnip. He bites. | `af3c0fe3` |
+| 0452 | Bram | Hard? | `a419541a` |
+| 0453 | The horse-trader | Not hard. | `f80f80a3` |
+| 0454 | Bram | The Crooked Lantern. | `7ad2c463` |
+| 0455 | Bram | That's the last of my money. We sleep here, we eat here, and you sort your cards on the tailboard. | `660934e6` |
+| 0456 | Narrator | Turnip bites your sleeve. Not hard. | `84f502e1` |
+| 0457 | Bram | In the morning, the Sun Court. | `680e60de` |
+| 0458 | Bram | Hiding's done, Sprout. I saw to that at the gate. From here you're either hunted, or you're entered. | `8968c043` |
+| 0459 | Bram | Entered, nobody can touch you but in a Circle, with a Herald watching. Hunted, anybody can, anywhere. | `f7002bc5` |
+| 0460 | Bram | So we go up the hill, you show them your collar, and you let the Hierarch talk. | `4cb7e7b9` |
 
 ### The thief
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0456 | Wren | Sorry. Busy day. | `e5f979a3` |
-| 0457 | Narrator | She's gone. A beat. Your pocket is empty. | `753f29b4` |
-| 0458 | Bram | Your pocket! Go! I'll come round! | `87dbb2c1` |
+| 0461 | Wren | Sorry. Busy day. | `e5f979a3` |
+| 0462 | Narrator | She's gone. A beat. Your pocket is empty. | `753f29b4` |
+| 0463 | Bram | Your pocket! Go! I'll come round! | `87dbb2c1` |
 
 ### The alley
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0459 | Wren | Right. Let's see what all the fuss is — | `eb58ab68` |
-| 0460 | Narrator | The card flares white. Wren yelps and drops it, and it flies back through the air into your hand. | `51bd439a` |
-| 0461 | Wren | Nobody said it bites. | `0eeed288` |
-| 0462 | Wren | So I see. | `bf42975f` |
-| 0463 | Wren | Nobody sends me. I go where the money is, and you're carrying more of it than I've ever seen. | `fd08c652` |
-| 0464 | Wren | Here's a deal. Beat me, and I'll tell you what you're worth, and how many people know it. | `8a553e37` |
-| 0465 | Wren | Lose, and you buy me dinner. | `19c84de7` |
+| 0464 | Wren | Right. Let's see what all the fuss is — | `eb58ab68` |
+| 0465 | Narrator | The card flares white. Wren yelps and drops it, and it flies back through the air into your hand. | `51bd439a` |
+| 0466 | Wren | Nobody said it bites. | `0eeed288` |
+| 0467 | Wren | So I see. | `bf42975f` |
+| 0468 | Wren | Nobody sends me. I go where the money is, and you're carrying more of it than I've ever seen. | `fd08c652` |
+| 0469 | Wren | Here's a deal. Beat me, and I'll tell you what you're worth, and how many people know it. | `8a553e37` |
+| 0470 | Wren | Lose, and you buy me dinner. | `19c84de7` |
 
 ### After the alley
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0466 | Wren | All right. All right. A deal's a deal. | `09890724` |
-| 0467 | Wren | Ten thousand crowns. Posted this morning in every black market from here to the Shards, for a blank Sigil and the hand that holds it. | `0a5ff485` |
-| 0468 | Wren | Sealed with this. | `de04f08f` |
-| 0469 | Narrator | She flicks you a wax seal: a coin crossed with a key. The same seal as on Tam's letter. | `6cba0ce8` |
-| 0470 | Bram | Ironvault. | `290a795c` |
-| 0471 | Wren | Ironvault. And now everyone who can count to ten thousand is a hunter. | `8a23bfb5` |
-| 0472 | Wren | I've just told you, which my fence won't love. | `86fe4c92` |
-| 0473 | Wren | He doesn't pay for failures. He collects on them. | `3f990f0f` |
-| 0474 | Wren | So. You need someone who knows where hunters drink. | `116baa85` |
-| 0475 | Wren | I need someone they're more interested in than me. | `15f8b28f` |
-| 0476 | Narrator | She tosses you a tin tag on a cord: her name, stamped, under a Shardlands fence's mark. | `dd477ab3` |
-| 0477 | Wren | Keep it if you like. I've another. | `34acc66d` |
-| 0478 | Wren | You shouldn't. That's what makes me useful. | `ea516a45` |
-| 0479 | Wren | I know exactly how people like me think. | `9e02941c` |
-| 0480 | Wren | I'm Wren. | `32e95706` |
-| 0481 | Bram | I don't like it. | `b0ef678d` |
-| 0482 | Bram | Your call, Sprout. | `400b1b51` |
-| 0483 | Wren | Good. Board, and a tenth of whatever you win. | `f83c9ea5` |
-| 0484 | Wren | I'll keep the accounts. | `d2011c79` |
-| 0485 | Wren | Fair. | `0be4ef51` |
+| 0471 | Wren | All right. All right. A deal's a deal. | `09890724` |
+| 0472 | Wren | Ten thousand crowns. Posted this morning in every black market from here to the Shards, for a blank Sigil and the hand that holds it. | `0a5ff485` |
+| 0473 | Wren | Sealed with this. | `de04f08f` |
+| 0474 | Narrator | She flicks you a wax seal: a coin crossed with a key. The same seal as on Tam's letter. | `6cba0ce8` |
+| 0475 | Bram | Ironvault. | `290a795c` |
+| 0476 | Wren | Ironvault. And now everyone who can count to ten thousand is a hunter. | `8a23bfb5` |
+| 0477 | Wren | I've just told you, which my fence won't love. | `86fe4c92` |
+| 0478 | Wren | He doesn't pay for failures. He collects on them. | `3f990f0f` |
+| 0479 | Wren | So. You need someone who knows where hunters drink. | `116baa85` |
+| 0480 | Wren | I need someone they're more interested in than me. | `15f8b28f` |
+| 0481 | Narrator | She tosses you a tin tag on a cord: her name, stamped, under a Shardlands fence's mark. | `dd477ab3` |
+| 0482 | Wren | Keep it if you like. I've another. | `34acc66d` |
+| 0483 | Wren | You shouldn't. That's what makes me useful. | `ea516a45` |
+| 0484 | Wren | I know exactly how people like me think. | `9e02941c` |
+| 0485 | Wren | I'm Wren. | `32e95706` |
+| 0486 | Bram | I don't like it. | `b0ef678d` |
+| 0487 | Bram | Your call, Sprout. | `400b1b51` |
+| 0488 | Wren | Good. Board, and a tenth of whatever you win. | `f83c9ea5` |
+| 0489 | Wren | I'll keep the accounts. | `d2011c79` |
+| 0490 | Wren | Fair. | `0be4ef51` |
 
 ### The Sun Court
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0486 | A courtier | That's the Unsworn? From one of the Shardland villages, I heard. | `fb658978` |
-| 0487 | Another courtier | They pray to whatever falls on them, out there. | `56752371` |
-| 0488 | The Hierarch | The Goddess welcomes every pilgrim, child. Even the ones she didn't send for. | `34b20506` |
-| 0489 | The Hierarch | You'll present your mark, as the law requires. | `fe8bf25b` |
-| 0490 | Narrator | You pull your collar aside; the mark glows white. | `6fa0141b` |
-| 0491 | The Hierarch | Thank you. And you'll give that card into the Goddess's keeping, as any loyal subject of the Throne would. | `742b8aa8` |
-| 0492 | The Hierarch | A blank Sigil in a farmhand's pocket is a danger to us all. | `2acbd7f3` |
-| 0493 | The Pale Herald | The Covenant forbids it. *(to record, as herald_14.wav)* | `herald_14` |
-| 0494 | Narrator | The hall goes silent. | `24a5be14` |
-| 0495 | The Hierarch | Of course. I only meant to offer. | `0d306c5b` |
-| 0496 | Ser Aldric Vane | Then let the Unsworn be tested, honestly. No challenger enters the Turning without the Sun Court's Trial. | `5ea88576` |
-| 0497 | Ser Aldric Vane | I'll give it myself, before the whole city. Your Grace? | `f0863327` |
-| 0498 | The Hierarch | As you wish, Ser Aldric. After the Trial of Light, as every pilgrim must. | `3b302efd` |
-| 0499 | The Hierarch | If they pass it, the Court will enter their name. | `82c74743` |
-| 0500 | Ser Aldric Vane | The Goddess spoke to you. I saw your eyes change. | `3843988e` |
-| 0501 | Ser Aldric Vane | She hasn't spoken to me in a month. | `25324e1a` |
-| 0502 | Narrator | He walks away before you can answer. | `2d75a24e` |
+| 0491 | A courtier | That's the Unsworn? From one of the Shardland villages, I heard. | `fb658978` |
+| 0492 | Another courtier | They pray to whatever falls on them, out there. | `56752371` |
+| 0493 | The Hierarch | The Goddess welcomes every pilgrim, child. Even the ones she didn't send for. | `34b20506` |
+| 0494 | The Hierarch | You'll present your mark, as the law requires. | `fe8bf25b` |
+| 0495 | Narrator | You pull your collar aside; the mark glows white. | `6fa0141b` |
+| 0496 | The Hierarch | Thank you. And you'll give that card into the Goddess's keeping, as any loyal subject of the Throne would. | `742b8aa8` |
+| 0497 | The Hierarch | A blank Sigil in a farmhand's pocket is a danger to us all. | `2acbd7f3` |
+| 0498 | The Pale Herald | The Covenant forbids it. *(to record, as herald_14.wav)* | `herald_14` |
+| 0499 | Narrator | The hall goes silent. | `24a5be14` |
+| 0500 | The Hierarch | Of course. I only meant to offer. | `0d306c5b` |
+| 0501 | Ser Aldric Vane | Then let the Unsworn be tested, honestly. No challenger enters the Turning without the Sun Court's Trial. | `5ea88576` |
+| 0502 | Ser Aldric Vane | I'll give it myself, before the whole city. Your Grace? | `f0863327` |
+| 0503 | The Hierarch | As you wish, Ser Aldric. After the Trial of Light, as every pilgrim must. | `3b302efd` |
+| 0504 | The Hierarch | If they pass it, the Court will enter their name. | `82c74743` |
+| 0505 | Ser Aldric Vane | The Goddess spoke to you. I saw your eyes change. | `3843988e` |
+| 0506 | Ser Aldric Vane | She hasn't spoken to me in a month. | `25324e1a` |
+| 0507 | Narrator | He walks away before you can answer. | `2d75a24e` |
 
 ### Solmaris
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0503 | Solmaris | Don't be frightened. Nobody else can hear us. *(to record, as solmaris_01.wav)* | `solmaris_01` |
-| 0504 | Solmaris | I watched your village burn. Nobody there was praying to me, and I can't answer a prayer nobody says. *(recorded already: solmaris_02)* | `solmaris_02` |
-| 0505 | Solmaris | And what I want from you, I can't take. The Covenant lets me ask. Nothing more. *(recorded already: solmaris_03)* | `solmaris_03` |
-| 0506 | Solmaris | So I will offer. Give me that card, freely, and Ashford will stand again by the next new moon. Every roof. Every note paid. The mill turning. *(recorded already: solmaris_04)* | `solmaris_04` |
-| 0507 | Solmaris | I can't give you back the miller. Morrowen keeps what she keeps. Everything else, I can. *(recorded already: solmaris_05)* | `solmaris_05` |
-| 0508 | Solmaris | Nobody says yes the first time. *(recorded already: solmaris_06)* | `solmaris_06` |
-| 0509 | Solmaris | Then keep my offer. It doesn't spoil. *(recorded already: solmaris_07)* | `solmaris_07` |
-| 0510 | Solmaris | Something I have spent two thousand years making sure nobody found. And then it found you. *(recorded already: solmaris_08)* | `solmaris_08` |
-| 0511 | Solmaris | I'll ask again, when you've seen what that card costs the people around you. *(recorded already: solmaris_09)* | `solmaris_09` |
-| 0512 | Narrator | The light folds away and time comes back. Nobody else seems to have seen a thing. | `d301ad2d` |
+| 0508 | Solmaris | Don't be frightened. Nobody else can hear us. *(to record, as solmaris_01.wav)* | `solmaris_01` |
+| 0509 | Solmaris | I watched your village burn. Nobody there was praying to me, and I can't answer a prayer nobody says. *(recorded already: solmaris_02)* | `solmaris_02` |
+| 0510 | Solmaris | And what I want from you, I can't take. The Covenant lets me ask. Nothing more. *(recorded already: solmaris_03)* | `solmaris_03` |
+| 0511 | Solmaris | So I will offer. Give me that card, freely, and Ashford will stand again by the next new moon. Every roof. Every note paid. The mill turning. *(recorded already: solmaris_04)* | `solmaris_04` |
+| 0512 | Solmaris | I can't give you back the miller. Morrowen keeps what she keeps. Everything else, I can. *(recorded already: solmaris_05)* | `solmaris_05` |
+| 0513 | Solmaris | Nobody says yes the first time. *(recorded already: solmaris_06)* | `solmaris_06` |
+| 0514 | Solmaris | Then keep my offer. It doesn't spoil. *(recorded already: solmaris_07)* | `solmaris_07` |
+| 0515 | Solmaris | Something I have spent two thousand years making sure nobody found. And then it found you. *(recorded already: solmaris_08)* | `solmaris_08` |
+| 0516 | Solmaris | I'll ask again, when you've seen what that card costs the people around you. *(recorded already: solmaris_09)* | `solmaris_09` |
+| 0517 | Narrator | The light folds away and time comes back. Nobody else seems to have seen a thing. | `d301ad2d` |
 
 ### The trial
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0513 | Liora | You're the Unsworn. I'm Liora. | `fcc20398` |
-| 0514 | Liora | I keep the Trial. | `373dc9ec` |
-| 0515 | Liora | I've kept it two years and never been nervous. I don't know why I am now. | `43131d9f` |
-| 0516 | Liora | The mirrors set the board, and you must win within three turns. | `ca5d8361` |
-| 0517 | Liora | If you get it wrong, they begin again. They're patient. | `59f4b07e` |
-| 0518 | Liora | Your deck carries a Summon: a Demigod asleep in one card. | `87e64999` |
-| 0519 | Liora | The mirrors have put it in your hand. It costs everything you have. | `95721366` |
-| 0520 | Liora | You've passed. You may challenge the Sun's Champion. | `5d39e408` |
-| 0521 | Liora | Every pilgrim who passes is given one. It has carried more than one Totem back from the dark. | `f9ae39d2` |
-| 0522 | Liora | Can I tell you something? I'm not meant to. | `65aded28` |
-| 0523 | Liora | The mirrors showed you twice. | `97822cb5` |
-| 0524 | Liora | They've never done that. Not in any book I've read, and I've read all of them. | `64f45ccd` |
-| 0525 | Liora | I don't know. | `acedd23e` |
-| 0526 | Liora | I don't want to. | `2e665956` |
-| 0527 | Liora | Nobody listens to acolytes. Tonight I'm glad of it. | `73b21303` |
+| 0518 | Liora | You're the Unsworn. I'm Liora. | `fcc20398` |
+| 0519 | Liora | I keep the Trial. | `373dc9ec` |
+| 0520 | Liora | I've kept it two years and never been nervous. I don't know why I am now. | `43131d9f` |
+| 0521 | Liora | The mirrors set the board, and you must win within three turns. | `ca5d8361` |
+| 0522 | Liora | If you get it wrong, they begin again. They're patient. | `59f4b07e` |
+| 0523 | Liora | Your deck carries a Summon: a Demigod asleep in one card. | `87e64999` |
+| 0524 | Liora | The mirrors have put it in your hand. It costs everything you have. | `95721366` |
+| 0525 | Liora | You've passed. You may challenge the Sun's Champion. | `5d39e408` |
+| 0526 | Liora | Every pilgrim who passes is given one. It has carried more than one Totem back from the dark. | `f9ae39d2` |
+| 0527 | Liora | Can I tell you something? I'm not meant to. | `65aded28` |
+| 0528 | Liora | The mirrors showed you twice. | `97822cb5` |
+| 0529 | Liora | They've never done that. Not in any book I've read, and I've read all of them. | `64f45ccd` |
+| 0530 | Liora | I don't know. | `acedd23e` |
+| 0531 | Liora | I don't want to. | `2e665956` |
+| 0532 | Liora | Nobody listens to acolytes. Tonight I'm glad of it. | `73b21303` |
 
 ### Twice
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0528 | Liora | Once as you are. And once all in white. *(said in 2 places: one recording)* | `e04a76ea` |
+| 0533 | Liora | Once as you are. And once all in white. *(said in 2 places: one recording)* | `e04a76ea` |
 
 ### The spire
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0529 | The crowd | ALDRIC! ALDRIC! ALDRIC! | `715199f4` |
-| 0530 | Ser Aldric Vane | They say the sky fell on your village, and men with torches came after it. | `aec78a11` |
-| 0531 | Ser Aldric Vane | I'm sorry. Nobody in this city will say so to you, so I will. | `2d1f5d46` |
-| 0532 | Ser Aldric Vane | Whatever you are, I'll fight you fairly. It's the only promise anyone can make in this circle. | `a727676b` |
-| 0533 | Ser Aldric Vane | Then she'll judge us both. | `376fecba` |
-| 0534 | Ser Aldric Vane | Then she's speaking to someone. | `3eb6dfee` |
-| 0535 | Ser Aldric Vane | I'm glad. | `764837fa` |
-| 0536 | The Pale Herald | The Sun Court's Trial, by the Covenant. If the Unsworn wins, they may challenge for any Seat in Veyl until the Turning closes. Begin. *(to record, as herald_15.wav)* | `herald_15` |
+| 0534 | The crowd | ALDRIC! ALDRIC! ALDRIC! | `715199f4` |
+| 0535 | Ser Aldric Vane | They say the sky fell on your village, and men with torches came after it. | `aec78a11` |
+| 0536 | Ser Aldric Vane | I'm sorry. Nobody in this city will say so to you, so I will. | `2d1f5d46` |
+| 0537 | Ser Aldric Vane | Whatever you are, I'll fight you fairly. It's the only promise anyone can make in this circle. | `a727676b` |
+| 0538 | Ser Aldric Vane | Then she'll judge us both. | `376fecba` |
+| 0539 | Ser Aldric Vane | Then she's speaking to someone. | `3eb6dfee` |
+| 0540 | Ser Aldric Vane | I'm glad. | `764837fa` |
+| 0541 | The Pale Herald | The Sun Court's Trial, by the Covenant. If the Unsworn wins, they may challenge for any Seat in Veyl until the Turning closes. Begin. *(to record, as herald_15.wav)* | `herald_15` |
 
 ### After the spire
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0537 | The Pale Herald | The Unsworn is tested and found worthy. Challenge whom you will. *(to record, as herald_16.wav)* | `herald_16` |
-| 0538 | Narrator | The light his fallen Totems shed gathers in your open hand and cools into a card: a lion of your own. | `7b591fe6` |
-| 0539 | Ser Aldric Vane | My Lion's light, made yours. Treat it well. | `3b69bebc` |
-| 0540 | The refugees | {name}! *({name} is the player's name)* | `b39d5bd6` |
-| 0541 | The refugees | {name}! {name}! *({name} is the player's name)* | `cd9a39a5` |
-| 0542 | The children | {name}! {name}! *({name} is the player's name)* | `cd9a39a5` |
-| 0543 | Ser Aldric Vane | Who taught you? | `f6b2d777` |
-| 0544 | Ser Aldric Vane | Then I'd like to meet him. | `c7320fbd` |
-| 0545 | Ser Aldric Vane | Twenty years, I've trained. | `f72b9fa5` |
-| 0546 | Ser Aldric Vane | She'll know of this before the sun sets. | `f838a18f` |
-| 0547 | Ser Aldric Vane | Not from me. She'd have to ask. | `553a480b` |
+| 0542 | The Pale Herald | The Unsworn is tested and found worthy. Challenge whom you will. *(to record, as herald_16.wav)* | `herald_16` |
+| 0543 | Narrator | The light his fallen Totems shed gathers in your open hand and cools into a card: a lion of your own. | `7b591fe6` |
+| 0544 | Ser Aldric Vane | My Lion's light, made yours. Treat it well. | `3b69bebc` |
+| 0545 | The refugees | {name}! *({name} is the player's name)* | `b39d5bd6` |
+| 0546 | The refugees | {name}! {name}! *({name} is the player's name)* | `cd9a39a5` |
+| 0547 | The children | {name}! {name}! *({name} is the player's name)* | `cd9a39a5` |
+| 0548 | Ser Aldric Vane | Who taught you? | `f6b2d777` |
+| 0549 | Ser Aldric Vane | Then I'd like to meet him. | `c7320fbd` |
+| 0550 | Ser Aldric Vane | Twenty years, I've trained. | `f72b9fa5` |
+| 0551 | Ser Aldric Vane | She'll know of this before the sun sets. | `f838a18f` |
+| 0552 | Ser Aldric Vane | Not from me. She'd have to ask. | `553a480b` |
 
 ### The writ
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0548 | Ser Aldric Vane | He's gone without entering you. Unentered, you can be taken anywhere. He knows that. | `3fa281f9` |
-| 0549 | Ser Aldric Vane | A Champion of the Court can enter a name as well as a Hierarch can. | `a11bd6b4` |
-| 0550 | Narrator | He unpins a gold seal on a strip of white silk from his belt, turns it over once, and presses it into your hand. | `00d47193` |
-| 0551 | Ser Aldric Vane | The Court's writ. Your name's in the book now, beside your mark, whatever His Grace thinks of it. Keep it close. They'll ask for it at the Throne. | `bc7480d2` |
+| 0553 | Ser Aldric Vane | He's gone without entering you. Unentered, you can be taken anywhere. He knows that. | `3fa281f9` |
+| 0554 | Ser Aldric Vane | A Champion of the Court can enter a name as well as a Hierarch can. | `a11bd6b4` |
+| 0555 | Narrator | He unpins a gold seal on a strip of white silk from his belt, turns it over once, and presses it into your hand. | `00d47193` |
+| 0556 | Ser Aldric Vane | The Court's writ. Your name's in the book now, beside your mark, whatever His Grace thinks of it. Keep it close. They'll ask for it at the Throne. | `bc7480d2` |
 
 ### The vault
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0552 | Narrator | That night, she's asleep under the wagon. Turnip hasn't bitten her. | `389ac2f6` |
-| 0553 | Narrator | By the lamp, Bram has your white card out of your coat. On its blank face, faint, an eye in a ring of runes. | `5fe54376` |
-| 0554 | Bram | I burned every word about you. Every word. | `1f72f21f` |
-| 0555 | Narrator | He tucks the card back into your coat and stares into the dark for a long time. | `87a01251` |
-| 0556 | Narrator | In the shadow of the wagon wheel, Wren is awake. | `3bf11743` |
-| 0557 | Narrator | She heard. She says nothing. | `f7040f29` |
+| 0557 | Narrator | That night, she's asleep under the wagon. Turnip hasn't bitten her. | `389ac2f6` |
+| 0558 | Narrator | By the lamp, Bram has your white card out of your coat. On its blank face, faint, an eye in a ring of runes. | `5fe54376` |
+| 0559 | Bram | I burned every word about you. Every word. | `1f72f21f` |
+| 0560 | Narrator | He tucks the card back into your coat and stares into the dark for a long time. | `87a01251` |
+| 0561 | Narrator | In the shadow of the wagon wheel, Wren is awake. | `3bf11743` |
+| 0562 | Narrator | She heard. She says nothing. | `f7040f29` |
 
 ### Sterne
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0558 | Krell | The Unsworn beat the Sun's knight. On the Sunspire, in front of the whole city. | `2915ecd5` |
-| 0559 | Krell | And Ser Aldric entered them himself, with his own writ. | `d51f0b8b` |
-| 0560 | Sterne | Good. *(to record, as morne_01.wav)* | `morne_01` |
-| 0561 | Krell | Sir? | `d979b707` |
-| 0562 | Sterne | Every Champion they beat is one we needn't. Let them do the work. What else? *(to record, as morne_02.wav)* | `morne_02` |
-| 0563 | Krell | Ashford's closed. Nobody pointed. | `c92e65b5` |
-| 0564 | Krell | We took the mill and the farms under the terms. The inn we burned. | `ac5bb9a2` |
-| 0565 | Sterne | And the miller? *(to record, as morne_03.wav)* | `morne_03` |
-| 0566 | Krell | He lied to me. | `cadae231` |
-| 0567 | Sterne | Give his widow back the mill, with the note marked paid. Profit from a death looks like exactly what it is. *(to record, as morne_04.wav)* | `morne_04` |
-| 0568 | Krell | There's an old man travelling with the Unsworn. Sixty or more. | `17d22745` |
-| 0569 | Krell | Calls himself Bram. | `76931687` |
-| 0570 | Krell | His was the only roof in Ashford we never held paper on. He paid for it in gold, twenty years back. | `82d92d77` |
-| 0571 | Sterne | Holloway. *(to record, as morne_05.wav)* | `morne_05` |
-| 0572 | Krell | You know him, sir? | `3437f945` |
-| 0573 | Sterne | He has an account with us. *(to record, as morne_06.wav)* | `morne_06` |
-| 0574 | Sterne | Holloway, B. Four thousand. Outstanding. *(to record, as morne_09.wav)* | `morne_09` |
-| 0575 | Sterne | Take the price off the Unsworn. Let them win. *(to record, as morne_07.wav)* | `morne_07` |
-| 0576 | Sterne | Put it on Holloway. Alive. *(to record, as morne_08.wav)* | `morne_08` |
+| 0563 | Krell | The Unsworn beat the Sun's knight. On the Sunspire, in front of the whole city. | `2915ecd5` |
+| 0564 | Krell | And Ser Aldric entered them himself, with his own writ. | `d51f0b8b` |
+| 0565 | Sterne | Good. *(to record, as morne_01.wav)* | `morne_01` |
+| 0566 | Krell | Sir? | `d979b707` |
+| 0567 | Sterne | Every Champion they beat is one we needn't. Let them do the work. What else? *(to record, as morne_02.wav)* | `morne_02` |
+| 0568 | Krell | Ashford's closed. Nobody pointed. | `c92e65b5` |
+| 0569 | Krell | We took the mill and the farms under the terms. The inn we burned. | `ac5bb9a2` |
+| 0570 | Sterne | And the miller? *(to record, as morne_03.wav)* | `morne_03` |
+| 0571 | Krell | He lied to me. | `cadae231` |
+| 0572 | Sterne | Give his widow back the mill, with the note marked paid. Profit from a death looks like exactly what it is. *(to record, as morne_04.wav)* | `morne_04` |
+| 0573 | Krell | There's an old man travelling with the Unsworn. Sixty or more. | `17d22745` |
+| 0574 | Krell | Calls himself Bram. | `76931687` |
+| 0575 | Krell | His was the only roof in Ashford we never held paper on. He paid for it in gold, twenty years back. | `82d92d77` |
+| 0576 | Sterne | Holloway. *(to record, as morne_05.wav)* | `morne_05` |
+| 0577 | Krell | You know him, sir? | `3437f945` |
+| 0578 | Sterne | He has an account with us. *(to record, as morne_06.wav)* | `morne_06` |
+| 0579 | Sterne | Holloway, B. Four thousand. Outstanding. *(to record, as morne_09.wav)* | `morne_09` |
+| 0580 | Sterne | Take the price off the Unsworn. Let them win. *(to record, as morne_07.wav)* | `morne_07` |
+| 0581 | Sterne | Put it on Holloway. Alive. *(to record, as morne_08.wav)* | `morne_08` |
 
 ### Dawn
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0577 | Wren | So. Six kingdoms, six Champions, one mule. Which are we losing to first? | `e7407a97` |
-| 0578 | Bram | Pyreholt's nearest. | `bfe60403` |
+| 0582 | Wren | So. Six kingdoms, six Champions, one mule. Which are we losing to first? | `e7407a97` |
+| 0583 | Bram | Pyreholt's nearest. | `bfe60403` |
 
 ## Solhaven: the Sun Square
 
@@ -930,111 +935,111 @@ Every line the game speaks, in the order it's played: 727 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0579 | Bram | You beat their champion in front of the whole city. By nightfall half of Veyl will know your name. | `9e26827c` |
-| 0580 | Bram | I liked it better when nobody did. | `3b2cceac` |
-| 0581 | Bram | Sun Court's up the hill. It's the gold one. *(said in 2 places: one recording)* | `6ba1f7d6` |
+| 0584 | Bram | You beat their champion in front of the whole city. By nightfall half of Veyl will know your name. | `9e26827c` |
+| 0585 | Bram | I liked it better when nobody did. | `3b2cceac` |
+| 0586 | Bram | Sun Court's up the hill. It's the gold one. *(said in 2 places: one recording)* | `6ba1f7d6` |
 
 ### Bram menu
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0582 | Bram | What do you need? | `2ef875b9` |
-| 0583 | Bram | Read the sign on a Totem's card before anything else. That's its element, and what it fears. | `e409e23e` |
-| 0584 | Bram | Then read yourself. Some cards want a strong arm, some a cool head. Give a card what it wants and it'll wake for you properly. | `eabdfd80` |
-| 0585 | Bram | Get some sleep. I'll keep the lamp lit. (Game saved.) | `5f9827c8` |
-| 0586 | Bram | Tailboard's yours. Turnip's been told. | `859e0561` |
-| 0587 | Bram | Hundreds of them up there, and seven with a real claim on the Throne. Every one of them will want you in their colours before the year's out. | `ff101411` |
-| 0588 | Bram | Swear to one and you get a blessing for it, and a leash. Stay Unsworn and you get a bit of everything and nobody's hand on your collar. | `9f1d5cb2` |
-| 0589 | Bram | Your choice, when it comes. Don't let anyone hurry it. Least of all a god. | `4c272b4d` |
-| 0590 | Bram | Caldus Sterne. Owns Ironvault, and the note on half of everything that isn't Ironvault. | `ed820d41` |
-| 0591 | Bram | Men like that don't want a thing. They want it owed to them. | `0b7f6fbf` |
-| 0592 | Bram | I don't. I knew his father. Get some sleep. | `127cd75d` |
+| 0587 | Bram | What do you need? | `2ef875b9` |
+| 0588 | Bram | Read the sign on a Totem's card before anything else. That's its element, and what it fears. | `e409e23e` |
+| 0589 | Bram | Then read yourself. Some cards want a strong arm, some a cool head. Give a card what it wants and it'll wake for you properly. | `eabdfd80` |
+| 0590 | Bram | Get some sleep. I'll keep the lamp lit. (Game saved.) | `5f9827c8` |
+| 0591 | Bram | Tailboard's yours. Turnip's been told. | `859e0561` |
+| 0592 | Bram | Hundreds of them up there, and seven with a real claim on the Throne. Every one of them will want you in their colours before the year's out. | `ff101411` |
+| 0593 | Bram | Swear to one and you get a blessing for it, and a leash. Stay Unsworn and you get a bit of everything and nobody's hand on your collar. | `9f1d5cb2` |
+| 0594 | Bram | Your choice, when it comes. Don't let anyone hurry it. Least of all a god. | `4c272b4d` |
+| 0595 | Bram | Caldus Sterne. Owns Ironvault, and the note on half of everything that isn't Ironvault. | `ed820d41` |
+| 0596 | Bram | Men like that don't want a thing. They want it owed to them. | `0b7f6fbf` |
+| 0597 | Bram | I don't. I knew his father. Get some sleep. | `127cd75d` |
 
 ### Tamsin
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0593 | Bess | The Unsworn, at my stall. Everything's dearer today, love. Fame has a price, and I've just set it. | `917672b3` |
-| 0594 | Bess | Sigil caches! Fresh out of the Shardlands, sealed and certified! Sealed, anyway. | `a98da889` |
-| 0595 | Bess | Crowns for caches. Win, and you'll be back. Lose, and you'll be back sooner. | `d1fc97b1` |
-| 0596 | Bess | Hrimmark caravan's a week late. Snow, at harvest. They say the boy-king's goddess has stopped minding the calendar. | `b3ee61ab` |
-| 0597 | Narrator | (Bess's stall sells sealed caches for crowns.) | `97a2c82b` |
-| 0598 | Bess | There's a crier pays me to let him talk at my customers. Stand and hear him out, and there's a cache in it for you. | `bfbf0792` |
+| 0598 | Bess | The Unsworn, at my stall. Everything's dearer today, love. Fame has a price, and I've just set it. | `917672b3` |
+| 0599 | Bess | Sigil caches! Fresh out of the Shardlands, sealed and certified! Sealed, anyway. | `a98da889` |
+| 0600 | Bess | Crowns for caches. Win, and you'll be back. Lose, and you'll be back sooner. | `d1fc97b1` |
+| 0601 | Bess | Hrimmark caravan's a week late. Snow, at harvest. They say the boy-king's goddess has stopped minding the calendar. | `b3ee61ab` |
+| 0602 | Narrator | (Bess's stall sells sealed caches for crowns.) | `97a2c82b` |
+| 0603 | Bess | There's a crier pays me to let him talk at my customers. Stand and hear him out, and there's a cache in it for you. | `bfbf0792` |
 
 ### Pip
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0599 | Pip | You beat him. | `e95628ab` |
-| 0600 | Pip | He's still the best. You just beat him, that's all. | `56921c6e` |
-| 0601 | Pip | Can't stop. Work. | `d7d61aa6` |
-| 0602 | Pip | You're the Unsworn. Everyone says. | `26132c3a` |
-| 0603 | Pip | Doesn't look like much. | `af7f5477` |
-| 0604 | Pip | Ser Aldric's never lost a Trial. His Sentinel won't let anything past. You'd have to go round it. | `49fd3434` |
-| 0605 | Pip | You can't go round it. | `ac491aa8` |
-| 0606 | Pip | I'm going to carry his shield one day. He doesn't know yet. | `78e9b5cb` |
-| 0607 | Pip | Got to go. Work. | `6f3a2cd8` |
+| 0604 | Pip | You beat him. | `e95628ab` |
+| 0605 | Pip | He's still the best. You just beat him, that's all. | `56921c6e` |
+| 0606 | Pip | Can't stop. Work. | `d7d61aa6` |
+| 0607 | Pip | You're the Unsworn. Everyone says. | `26132c3a` |
+| 0608 | Pip | Doesn't look like much. | `af7f5477` |
+| 0609 | Pip | Ser Aldric's never lost a Trial. His Sentinel won't let anything past. You'd have to go round it. | `49fd3434` |
+| 0610 | Pip | You can't go round it. | `ac491aa8` |
+| 0611 | Pip | I'm going to carry his shield one day. He doesn't know yet. | `78e9b5cb` |
+| 0612 | Pip | Got to go. Work. | `6f3a2cd8` |
 
 ### Maren
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0608 | Old Maren | The Sun's own knight, beaten in the Sun's own city. The priests will be smiling at you now. Count their teeth. | `8365b2cd` |
-| 0609 | Old Maren | Sit, sit. You've the look of someone who's walked a long way to be lied to. | `7af9d394` |
-| 0610 | Old Maren | Two thousand years of sun on these stones. Not one bad harvest in Solhaven. Lovely weather. | `39a1c69f` |
-| 0611 | Old Maren | I was a scribe in that Temple thirty years. I copied the Great Sundial's reading every noon. | `3846b0a2` |
-| 0612 | Old Maren | Every single noon. | `5df23c5c` |
-| 0613 | Old Maren | Then I found the old books. The readings from the last Turning. | `52106a84` |
-| 0614 | Old Maren | The shadows are nine days wrong. | `db83d6d3` |
-| 0615 | Old Maren | Somebody slowed the sun, child. Nine days of it. Long enough for the right Champion to catch up. | `b68aa0b5` |
-| 0616 | Old Maren | They threw me out for asking which one. | `f476280f` |
-| 0617 | Old Maren | Because you're the first person in two thousand years the priests can't tell to hush. They'll try, mind. | `5944882d` |
-| 0618 | Old Maren | Go and look at the Sundial at dawn. The oldest stone, under the steps. Then come and tell me I'm mad. | `73e5094e` |
+| 0613 | Old Maren | The Sun's own knight, beaten in the Sun's own city. The priests will be smiling at you now. Count their teeth. | `8365b2cd` |
+| 0614 | Old Maren | Sit, sit. You've the look of someone who's walked a long way to be lied to. | `7af9d394` |
+| 0615 | Old Maren | Two thousand years of sun on these stones. Not one bad harvest in Solhaven. Lovely weather. | `39a1c69f` |
+| 0616 | Old Maren | I was a scribe in that Temple thirty years. I copied the Great Sundial's reading every noon. | `3846b0a2` |
+| 0617 | Old Maren | Every single noon. | `5df23c5c` |
+| 0618 | Old Maren | Then I found the old books. The readings from the last Turning. | `52106a84` |
+| 0619 | Old Maren | The shadows are nine days wrong. | `db83d6d3` |
+| 0620 | Old Maren | Somebody slowed the sun, child. Nine days of it. Long enough for the right Champion to catch up. | `b68aa0b5` |
+| 0621 | Old Maren | They threw me out for asking which one. | `f476280f` |
+| 0622 | Old Maren | Because you're the first person in two thousand years the priests can't tell to hush. They'll try, mind. | `5944882d` |
+| 0623 | Old Maren | Go and look at the Sundial at dawn. The oldest stone, under the steps. Then come and tell me I'm mad. | `73e5094e` |
 
 ### The notice board
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0619 | Narrator | The Seat roll, in gold leaf: seven kingdoms, and the Champion who holds each. | `d2321325` |
-| 0620 | Narrator | Underneath, in fresh black ink: {name}, the Unsworn, challenger. Someone has scratched a small coin beside it, crossed with a key. *({name} is the player's name)* | `79ac041e` |
+| 0624 | Narrator | The Seat roll, in gold leaf: seven kingdoms, and the Champion who holds each. | `d2321325` |
+| 0625 | Narrator | Underneath, in fresh black ink: {name}, the Unsworn, challenger. Someone has scratched a small coin beside it, crossed with a key. *({name} is the player's name)* | `79ac041e` |
 
 ### Wren
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0621 | Wren | Half the city's seen your face now. Mind your pocket. *(said in 2 places: one recording)* | `1c1ef1cd` |
-| 0622 | Wren | You check that pocket every time someone passes. Stop it. It tells people where to look. | `d794760b` |
-| 0623 | Wren | One for free, and I don't do free. Aldric's deck has a Legend in it: Sunlance Seraph. | `3caed72a` |
-| 0624 | Wren | And he keeps something bigger back for when he's losing. Everyone in Solhaven knows its name. | `f97d1e14` |
-| 0625 | Wren | Nobody's seen it, because nobody's ever had him losing. | `6559e0bb` |
+| 0626 | Wren | Half the city's seen your face now. Mind your pocket. *(said in 2 places: one recording)* | `1c1ef1cd` |
+| 0627 | Wren | You check that pocket every time someone passes. Stop it. It tells people where to look. | `d794760b` |
+| 0628 | Wren | One for free, and I don't do free. Aldric's deck has a Legend in it: Sunlance Seraph. | `3caed72a` |
+| 0629 | Wren | And he keeps something bigger back for when he's losing. Everyone in Solhaven knows its name. | `f97d1e14` |
+| 0630 | Wren | Nobody's seen it, because nobody's ever had him losing. | `6559e0bb` |
 
 ### Liora
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0626 | Liora | I haven't told anyone about the mirrors. I've been praying about it. | `5bd3c165` |
-| 0627 | Liora | She doesn't answer me either. | `c45e5935` |
+| 0631 | Liora | I haven't told anyone about the mirrors. I've been praying about it. | `5bd3c165` |
+| 0632 | Liora | She doesn't answer me either. | `c45e5935` |
 
 ### Aldric
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0628 | Ser Aldric Vane | Go carefully. The Hierarch won't forgive this as easily as I do. | `bd528ed2` |
+| 0633 | Ser Aldric Vane | Go carefully. The Hierarch won't forgive this as easily as I do. | `bd528ed2` |
 
 ### Hale
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0629 | Warden Hale | Half a day's pay docked for every child. Cheapest thing I've bought in years. | `547c5270` |
-| 0630 | Warden Hale | {name}. The people outside the walls. *({name} is the player's name)* | `965afb02` |
-| 0631 | Warden Hale | If you ever have the ear of somebody who matters, remember them. I can't. | `5ac9c20b` |
+| 0634 | Warden Hale | Half a day's pay docked for every child. Cheapest thing I've bought in years. | `547c5270` |
+| 0635 | Warden Hale | {name}. The people outside the walls. *({name} is the player's name)* | `965afb02` |
+| 0636 | Warden Hale | If you ever have the ear of somebody who matters, remember them. I can't. | `5ac9c20b` |
 
 ### Gate warden
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0632 | The gate warden | Hale? Stripped of his command this morning, Hierarch's orders. | `c98a10c2` |
-| 0633 | The gate warden | He's in the barracks yard, if you want him. | `225af250` |
+| 0637 | The gate warden | Hale? Stripped of his command this morning, Hierarch's orders. | `c98a10c2` |
+| 0638 | The gate warden | He's in the barracks yard, if you want him. | `225af250` |
 
 ## Solhaven: the side stories
 
@@ -1042,169 +1047,169 @@ Every line the game speaks, in the order it's played: 727 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0634 | The healer | Forty crowns, or swear to the Goddess and it's a copper. I don't set the price. | `c34d4741` |
-| 0635 | Ysa | You're the Unsworn. You don't kneel to anyone. So tell me. Should I? | `00f7d395` |
-| 0636 | Ysa | Yes. Course. | `8cba3a0b` |
-| 0637 | Ysa | That's what I thought you'd say. | `08c4654f` |
-| 0638 | Ysa | Then I've decided. | `5a82e175` |
-| 0639 | Ysa | I can't pay you back. | `2818dad4` |
-| 0640 | Ysa | I'll not forget it. | `64d1e3fe` |
-| 0641 | Ysa | There isn't one. | `5e89eeea` |
-| 0642 | Ysa | Is there? | `874fec2c` |
+| 0639 | The healer | Forty crowns, or swear to the Goddess and it's a copper. I don't set the price. | `c34d4741` |
+| 0640 | Ysa | You're the Unsworn. You don't kneel to anyone. So tell me. Should I? | `00f7d395` |
+| 0641 | Ysa | Yes. Course. | `8cba3a0b` |
+| 0642 | Ysa | That's what I thought you'd say. | `08c4654f` |
+| 0643 | Ysa | Then I've decided. | `5a82e175` |
+| 0644 | Ysa | I can't pay you back. | `2818dad4` |
+| 0645 | Ysa | I'll not forget it. | `64d1e3fe` |
+| 0646 | Ysa | There isn't one. | `5e89eeea` |
+| 0647 | Ysa | Is there? | `874fec2c` |
 
 ### Anselm
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0643 | Anselm | If you're the Guard, I'm nearly done. If you're not, sit down, you're in my light. | `f04c4147` |
-| 0644 | Anselm | I keep Ilvane. You won't have heard of her. She was the god of people on the road at night. Carters, travellers, the lost. Four hundred years ago she had a shrine in every town. | `727b9e61` |
-| 0645 | Anselm | Your Lantern Night was hers, once. Ellowen has it now. | `0402dceb` |
-| 0646 | Anselm | Now she has me, and about three hundred people who still say her name. When nobody says it, she's gone. | `e6653022` |
-| 0647 | Anselm | So I heal for free, and all I ask is that they say her name once. It keeps her alive another day. | `17d299d9` |
-| 0648 | Anselm | Everyone in this city is buying faith. The Temple charges forty crowns for it. I charge one word. | `106fea18` |
-| 0649 | Anselm | Bring him. Quickly; the Guard come at dusk. | `89adbc26` |
-| 0650 | Ysa | One name. | `09b4f0b7` |
-| 0651 | Ysa | The Rootmother won't mind. She's not here. | `972efd11` |
-| 0652 | Ysa | So she knows who's asking. | `088f29e3` |
+| 0648 | Anselm | If you're the Guard, I'm nearly done. If you're not, sit down, you're in my light. | `f04c4147` |
+| 0649 | Anselm | I keep Ilvane. You won't have heard of her. She was the god of people on the road at night. Carters, travellers, the lost. Four hundred years ago she had a shrine in every town. | `727b9e61` |
+| 0650 | Anselm | Your Lantern Night was hers, once. Ellowen has it now. | `0402dceb` |
+| 0651 | Anselm | Now she has me, and about three hundred people who still say her name. When nobody says it, she's gone. | `e6653022` |
+| 0652 | Anselm | So I heal for free, and all I ask is that they say her name once. It keeps her alive another day. | `17d299d9` |
+| 0653 | Anselm | Everyone in this city is buying faith. The Temple charges forty crowns for it. I charge one word. | `106fea18` |
+| 0654 | Anselm | Bring him. Quickly; the Guard come at dusk. | `89adbc26` |
+| 0655 | Ysa | One name. | `09b4f0b7` |
+| 0656 | Ysa | The Rootmother won't mind. She's not here. | `972efd11` |
+| 0657 | Ysa | So she knows who's asking. | `088f29e3` |
 
 ### Sergeant arrives
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0653 | The sergeant | Unlicensed healing during the Turning. In the Goddess's own city. You know what that is, Brother. | `df2a1ebb` |
-| 0654 | Anselm | A boy who'll live. | `9e5828a0` |
-| 0655 | The sergeant | It's heresy. | `af696885` |
-| 0656 | The sergeant | And you'll be the Unsworn. Step aside. *(said in 2 places: one recording)* | `a103ce69` |
+| 0658 | The sergeant | Unlicensed healing during the Turning. In the Goddess's own city. You know what that is, Brother. | `df2a1ebb` |
+| 0659 | Anselm | A boy who'll live. | `9e5828a0` |
+| 0660 | The sergeant | It's heresy. | `af696885` |
+| 0661 | The sergeant | And you'll be the Unsworn. Step aside. *(said in 2 places: one recording)* | `a103ce69` |
 
 ### Sergeant choice
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0657 | The sergeant | Forty crowns. | `f7c4ebd1` |
-| 0658 | The sergeant | That's what it costs, then. | `d0e9af1b` |
+| 0662 | The sergeant | Forty crowns. | `f7c4ebd1` |
+| 0663 | The sergeant | That's what it costs, then. | `d0e9af1b` |
 
 ### Mercy after
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0659 | The sergeant | I didn't see a shrine. I didn't see a boy. | `100a17ba` |
-| 0660 | The sergeant | That's the Covenant, Unsworn. | `85b49710` |
-| 0661 | The sergeant | The boy can stay. | `e7d5ed26` |
+| 0664 | The sergeant | I didn't see a shrine. I didn't see a boy. | `100a17ba` |
+| 0665 | The sergeant | That's the Covenant, Unsworn. | `85b49710` |
+| 0666 | The sergeant | The boy can stay. | `e7d5ed26` |
 
 ### Anselm last
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0662 | Anselm | She's a little brighter. Can you see? | `d947329e` |
-| 0663 | Anselm | You don't owe her anything for it. That's rather the point of her. | `1dadcc49` |
+| 0667 | Anselm | She's a little brighter. Can you see? | `d947329e` |
+| 0668 | Anselm | You don't owe her anything for it. That's rather the point of her. | `1dadcc49` |
 
 ### Talk fen
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0664 | Fen | In the Circle, then. If you win, the paint comes off. If I win, I keep the name. *(said in 2 places: one recording)* | `b9578d14` |
-| 0665 | Fen | Owe nothing! Kneel to nobody! The Unsworn's blessing, a copper a time, and nobody's hand on your collar after! | `d8c67725` |
-| 0666 | Fen | Ah. | `cab61f9a` |
-| 0667 | Fen | My apprentice! | `6699b133` |
-| 0668 | Fen | All right, all right. | `869b9ce4` |
-| 0669 | Fen | Before you finish me off, come and see where the coppers go. | `265babb4` |
-| 0670 | Fen | Thank you. Come and see where the coppers go. | `15890bc5` |
-| 0671 | Fen | Soup's dear. | `b5ea1fdd` |
-| 0672 | The debtor | When he touched my forehead, I felt like nobody owned me. Just for a minute. | `483f53e8` |
-| 0673 | The debtor | I'd pay a copper for that again. | `d28e2e55` |
-| 0674 | Fen | Owe nobody. | `d2158ec6` |
-| 0675 | Fen | Owe nobody. No copper. | `370034bf` |
-| 0676 | Fen | It's a worse business. It's a better sermon. | `19bfab52` |
-| 0677 | Fen | Bless you. | `12ceeaff` |
-| 0678 | Fen | See? It comes naturally. | `87f040e6` |
+| 0669 | Fen | In the Circle, then. If you win, the paint comes off. If I win, I keep the name. *(said in 2 places: one recording)* | `b9578d14` |
+| 0670 | Fen | Owe nothing! Kneel to nobody! The Unsworn's blessing, a copper a time, and nobody's hand on your collar after! | `d8c67725` |
+| 0671 | Fen | Ah. | `cab61f9a` |
+| 0672 | Fen | My apprentice! | `6699b133` |
+| 0673 | Fen | All right, all right. | `869b9ce4` |
+| 0674 | Fen | Before you finish me off, come and see where the coppers go. | `265babb4` |
+| 0675 | Fen | Thank you. Come and see where the coppers go. | `15890bc5` |
+| 0676 | Fen | Soup's dear. | `b5ea1fdd` |
+| 0677 | The debtor | When he touched my forehead, I felt like nobody owned me. Just for a minute. | `483f53e8` |
+| 0678 | The debtor | I'd pay a copper for that again. | `d28e2e55` |
+| 0679 | Fen | Owe nobody. | `d2158ec6` |
+| 0680 | Fen | Owe nobody. No copper. | `370034bf` |
+| 0681 | Fen | It's a worse business. It's a better sermon. | `19bfab52` |
+| 0682 | Fen | Bless you. | `12ceeaff` |
+| 0683 | Fen | See? It comes naturally. | `87f040e6` |
 
 ### Fen after
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0679 | Fen | There. Just Fen. | `2dbd99f2` |
-| 0680 | Fen | You'll find there are others. There's always others. | `0b62f056` |
-| 0681 | Fen | The Unsworn's own blessing! Witnessed! | `1b605473` |
+| 0684 | Fen | There. Just Fen. | `2dbd99f2` |
+| 0685 | Fen | You'll find there are others. There's always others. | `0b62f056` |
+| 0686 | Fen | The Unsworn's own blessing! Witnessed! | `1b605473` |
 
 ### Pip errand
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0682 | Pip | You following me? | `0052981f` |
-| 0683 | Pip | Two crowns a run. Most I've ever earned. You're not spoiling it. | `ba588503` |
-| 0684 | Pip | And I don't open them. Open one and you don't get paid. Everyone knows that. | `612d8c2b` |
-| 0685 | Pip | Mr Pell. From the counting house. He's all right. Pays on time. | `045aaedb` |
-| 0686 | Pip | You're on. | `af542eb1` |
-| 0687 | Pip | Bet you didn't think I had one. | `2905e5d3` |
+| 0687 | Pip | You following me? | `0052981f` |
+| 0688 | Pip | Two crowns a run. Most I've ever earned. You're not spoiling it. | `ba588503` |
+| 0689 | Pip | And I don't open them. Open one and you don't get paid. Everyone knows that. | `612d8c2b` |
+| 0690 | Pip | Mr Pell. From the counting house. He's all right. Pays on time. | `045aaedb` |
+| 0691 | Pip | You're on. | `af542eb1` |
+| 0692 | Pip | Bet you didn't think I had one. | `2905e5d3` |
 
 ### Pip after
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0688 | Pip | Two crowns. | `f4ed65ab` |
-| 0689 | Pip | Told you. | `2551f0f9` |
+| 0693 | Pip | Two crowns. | `f4ed65ab` |
+| 0694 | Pip | Told you. | `2551f0f9` |
 
 ### Pip note
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0690 | Wren | The Bread of Dawn. That's the loaf they give out at dawn prayers. | `6bdbab1a` |
-| 0691 | Pip | What's that mean? | `a9dc2496` |
-| 0692 | Pip | Thanks. Don't follow me again. | `1ab45b25` |
-| 0693 | Pip | That's two crowns! And Mr Pell'll know! | `0934e2bc` |
-| 0694 | Ser Aldric Vane | The Bread of Dawn feeds three thousand people a morning. His Grace would never put the Temple in that man's debt. | `4b74e2c5` |
-| 0695 | Ser Aldric Vane | I'll ask him. | `830a1a1d` |
+| 0695 | Wren | The Bread of Dawn. That's the loaf they give out at dawn prayers. | `6bdbab1a` |
+| 0696 | Pip | What's that mean? | `a9dc2496` |
+| 0697 | Pip | Thanks. Don't follow me again. | `1ab45b25` |
+| 0698 | Pip | That's two crowns! And Mr Pell'll know! | `0934e2bc` |
+| 0699 | Ser Aldric Vane | The Bread of Dawn feeds three thousand people a morning. His Grace would never put the Temple in that man's debt. | `4b74e2c5` |
+| 0700 | Ser Aldric Vane | I'll ask him. | `830a1a1d` |
 
 ### Pip place
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0696 | Pip | What's the pay? | `697bfd36` |
-| 0697 | Pip | ...Does Ser Aldric go past the stables? | `4a0b300d` |
+| 0701 | Pip | What's the pay? | `697bfd36` |
+| 0702 | Pip | ...Does Ser Aldric go past the stables? | `4a0b300d` |
 
 ### Talk sundial
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0698 | Aubrey | Up early for a pilgrim. The Sundial's beautiful at dawn, isn't it? People come from all over. | `4afb2427` |
-| 0699 | Aubrey | Old Maren sent you, I expect. She's had a hard life. It would be such a shame to make it harder. | `8a4b4206` |
-| 0700 | Aubrey | Good. | `bdc919c5` |
-| 0701 | Aubrey | Two thousand years of pilgrims' feet. Stone wears. | `20c264a3` |
-| 0702 | Aubrey | Go and tell Maren that. | `222af945` |
-| 0703 | Old Maren | He came, didn't he. Smiling. | `3e88f288` |
-| 0704 | Old Maren | Well. You've got sense. More than I had. | `cd356ae9` |
-| 0705 | Old Maren | He came, didn't he. And you said it to his face. | `07f3e155` |
-| 0706 | Old Maren | Wait there. | `4633aa2a` |
-| 0707 | Old Maren | The old readings. I copied them the week before they threw me out. Twenty years they've been in my bread tin. | `d370d1f1` |
-| 0708 | Old Maren | I'm too old to be brave on my own. Take them, and send for me when it's time. | `1a32db33` |
+| 0703 | Aubrey | Up early for a pilgrim. The Sundial's beautiful at dawn, isn't it? People come from all over. | `4afb2427` |
+| 0704 | Aubrey | Old Maren sent you, I expect. She's had a hard life. It would be such a shame to make it harder. | `8a4b4206` |
+| 0705 | Aubrey | Good. | `bdc919c5` |
+| 0706 | Aubrey | Two thousand years of pilgrims' feet. Stone wears. | `20c264a3` |
+| 0707 | Aubrey | Go and tell Maren that. | `222af945` |
+| 0708 | Old Maren | He came, didn't he. Smiling. | `3e88f288` |
+| 0709 | Old Maren | Well. You've got sense. More than I had. | `cd356ae9` |
+| 0710 | Old Maren | He came, didn't he. And you said it to his face. | `07f3e155` |
+| 0711 | Old Maren | Wait there. | `4633aa2a` |
+| 0712 | Old Maren | The old readings. I copied them the week before they threw me out. Twenty years they've been in my bread tin. | `d370d1f1` |
+| 0713 | Old Maren | I'm too old to be brave on my own. Take them, and send for me when it's time. | `1a32db33` |
 
 ### Talk barracks
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0709 | The captain | Ten lashes, for opening the Goddess's gate against the Hierarch's order. At noon. | `31f58d80` |
-| 0710 | Warden Hale | Don't. | `46f9d37c` |
-| 0711 | Warden Hale | I opened it. Nobody made me. It's mine to pay. | `90c43a65` |
-| 0712 | The captain | A sworn duel over a Sun Guard sentence? | `0af772e0` |
-| 0713 | The captain | If you win, it's his rank and no lash. If you lose, he takes twenty. Still want it? | `c30995e2` |
-| 0714 | The captain | Still want it? | `7794de3c` |
+| 0714 | The captain | Ten lashes, for opening the Goddess's gate against the Hierarch's order. At noon. | `31f58d80` |
+| 0715 | Warden Hale | Don't. | `46f9d37c` |
+| 0716 | Warden Hale | I opened it. Nobody made me. It's mine to pay. | `90c43a65` |
+| 0717 | The captain | A sworn duel over a Sun Guard sentence? | `0af772e0` |
+| 0718 | The captain | If you win, it's his rank and no lash. If you lose, he takes twenty. Still want it? | `c30995e2` |
+| 0719 | The captain | Still want it? | `7794de3c` |
 
 ### Hale stand
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0715 | Warden Hale | Suit yourself. | `cc094582` |
-| 0716 | Warden Hale | You stood there. | `a5c371c8` |
-| 0717 | Warden Hale | Most don't. | `429a68dd` |
+| 0720 | Warden Hale | Suit yourself. | `cc094582` |
+| 0721 | Warden Hale | You stood there. | `a5c371c8` |
+| 0722 | Warden Hale | Most don't. | `429a68dd` |
 
 ### Hale after
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0718 | Warden Hale | You don't let a man pay his own way, do you. | `48d110bd` |
-| 0719 | Warden Hale | Thank you. | `174534c6` |
-| 0720 | Warden Hale | Twenty, then. | `80216cf0` |
-| 0721 | Warden Hale | Stand where I can see you. | `508fd66a` |
+| 0723 | Warden Hale | You don't let a man pay his own way, do you. | `48d110bd` |
+| 0724 | Warden Hale | Thank you. | `174534c6` |
+| 0725 | Warden Hale | Twenty, then. | `80216cf0` |
+| 0726 | Warden Hale | Stand where I can see you. | `508fd66a` |
 
 ## Added later (kept at the end, so no earlier number moves)
 
@@ -1212,34 +1217,34 @@ Every line the game speaks, in the order it's played: 727 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0722 | The hooded figure | The child is owed. *(recorded already)* | `6f23cd4a` |
+| 0727 | The hooded figure | The child is owed. *(recorded already)* | `6f23cd4a` |
 
 ### The Night of the White Sky: over the walk in, as the hooded figure is first glimpsed in the snow (30 November, night)
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0723 | Morrowen | He had been sent for what fell that night. He was not the only one sent. *(recorded already)* | `ced0a123` |
+| 0728 | Morrowen | He had been sent for what fell that night. He was not the only one sent. *(recorded already)* | `ced0a123` |
 
 ### The Night of the White Sky: over the first sight of the child in the bowl and the walk down to it (2 December)
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0724 | Morrowen | It was the last thing asked of him. Bring the child out of the Shardlands, and his own name would come out of my book. *(recorded already)* | `35845bfc` |
+| 0729 | Morrowen | It was the last thing asked of him. Bring the child out of the Shardlands, and his own name would come out of my book. *(recorded already)* | `35845bfc` |
 
 ### The Night of the White Sky, Bram's duel: as he calls the Unspent Hour, if it's the one chosen (low and hard; the name thrown, a beat, then the order) (22 December: was "Hour. Stand.", then "Buy me some time.")
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0725 | Bram | Hour. Buy me some time. *(recorded already)* | `ec1e37a5` |
+| 0730 | Bram | Hour. Buy me some time. *(recorded already)* | `ec1e37a5` |
 
 ### The Night of the White Sky, Bram's duel: as he calls the Weft Serpent, if it's the one chosen (low and hard; the name thrown, the order under his breath) (22 December: was "Serpent. Stand.", then "Hold them off.")
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0726 | Bram | Serpent. Hold them off. *(recorded already)* | `9cac41fc` |
+| 0731 | Bram | Serpent. Hold them off. *(recorded already)* | `9cac41fc` |
 
 ### The Night of the White Sky, Bram's duel: as his Totem goes for the hound (low and hard, through his teeth) (2 December)
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0727 | Bram | Break it. *(recorded already)* | `d3553f27` |
+| 0732 | Bram | Break it. *(recorded already)* | `d3553f27` |

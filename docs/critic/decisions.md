@@ -648,3 +648,31 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   the button if he wasn't asked about it, the thought about his hand. Its new last
   line for him isn't: with no near-kiss, "Go on. Before I say something we'd both
   have to pretend I didn't." is right as it was.
+
+- **All nineteen of the script list** (Gary's "yes for all 19", 27 December,
+  00:34): Archie's (Muse's) notes on The Hunters (1 to 10) and The return to
+  Ashford (11 to 19), as Claude had trimmed them. Written into
+  `v8_interlude_a.md`, `v8_return_to_ashford.md`, `v8_corins_return.md` (the
+  tag is ASHFORD · 19) and `v1_pyreholt.md` (PY6: "Bram's bill's on every
+  board in it."). Both sets of questions at the foot of the scripts are
+  settled. **New wording he hasn't seen:** the three extra bills on Ma
+  Corbie's board (the horse thief, the ferryman, the lost deck), and Wren
+  sitting under the trees until the wagon leaves Ashford.
+- **Dask's deck at the river** (his yes on Jetpost, 27 December): Boulderox in
+  place of the Shieldhound, which went back to the House. (Another session
+  wrote the same 19 items as a patch file for Gary; this version stands, and
+  the patch isn't to be applied on top of it.)
+- **The midnight film ends before the cart** (Gary, 27 December: "we need it
+  upto the cart falling on coring which will be played out in the game"). The
+  game plays the cart falling whether the film's there or not.
+- **The inn never burns at midnight, on film or in the game.** Three cottages
+  do (their roofs are charred from dawn, since 3 December).
+- **The AIs go by the names of their personalities** (Gary, 27 December):
+  ChatGPT is Kit, Muse is Archie, Gemini is Arthur, Claude is Frank.
+- **The midnight film, part 3, as 21 shots** (Gary's "yes for all 4", 27
+  December, 02:20): `docs/script/films_plan.md`, section 1. Tilly has her own
+  lantern and won't leave it; Bram looks for the boy, not at the sky, and says
+  "Not yet."; the children cheer; Corin sends him to the inn and goes for
+  Tilly; he turns back when he could have been safe. The golden Sigil wheel is
+  out: Sigils fall as streaks. Corin and Tilly get voices of their own, his
+  choice of three each.

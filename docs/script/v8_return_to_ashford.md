@@ -1,4 +1,4 @@
-# The Covenant War · The return to Ashford (draft v1, for Gary's yes)
+# The Covenant War · The return to Ashford (v2, with Gary's yes of 27 December)
 
 _5 November 2026. Written by Claude for Gary to read before anything is built.
 Nothing here is in the game yet. It follows Corin's return
@@ -51,12 +51,22 @@ all of Ashford at once: the place on the other side of it, where Bram and the
 player stood in the thorns on the night of the Reckoning. The wagon stops.
 Nobody asked it to.)_
 
-_(Twenty-two roofs, all standing. Every door on the green painted the same flat
-grey, and on each a small white coin crossed with a key. Two doors that aren't
-grey: the bakery's, blue, and down the lane, the mill's. The barley's green and
-good and high. The millwheel's turning. The Great Lantern's pole stands bare in
-the middle of the green: no lanterns, no rope, nothing. And at the top of the
-path, where the Crooked Lantern stood, a black shape with no roof.)_
+_(Twenty-one roofs, all standing, new straw on the few that burned at midnight.
+Every door painted the same flat grey, and on each a small white coin crossed
+with a key: nineteen of them. Two doors that aren't grey: the bakery's, blue,
+and down the lane, the mill's. The barley's green and good and high. The
+millwheel's turning. The Great Lantern's pole stands bare in the middle of the
+green: no lanterns, no rope, nothing. And at the top of the path, where the
+Crooked Lantern stood, the twenty-second roof is the one that's missing: a black
+shape open to the sky.)_ _(27 December, Gary's yes to number 14.)_
+
+_(Wren is on the roof, hood down. She looks at the grey doors for a while.)_
+
+**Wren:** They paint them all the same, so nobody remembers whose was whose.
+
+**Wren:** I'll wait up here. Villages make me itch.
+
+_(She drops off the roof and sits down under the first of the trees.)_ _(27 December, Gary's yes to number 11.)_
 
 _(Bram looks at it for as long as it takes Turnip to start eating the verge.
 Then he clicks his tongue, and they go down.)_
@@ -65,6 +75,12 @@ _(If corin_bond_taken: Corin is up on the seat beside the player, in his
 shirtsleeves, with his eyes shut. He opens them when the wheels go onto the
 green's cobbles, and not before.)_ _(26 December, Gary's yes: he asked for the
 seat at Gildersgate; he was on the tailboard.)_
+
+**Corin (if corin_bond_taken):** _(Looking at the doors, not at you.)_ Nineteen
+doors. I filed every one.
+
+**Corin (if corin_bond_taken):** I never saw them painted. _(27 December, Gary's yes to
+number 11.)_
 
 ### AR2 · The green
 
@@ -101,13 +117,27 @@ _(If not:)_ **Mr Hendry:** Unsworn. _(beat)_ I've had no instructions about you.
 
 **Bram:** Then sit down, lad. You'll get some.
 
-_(Mr Hendry sits. Then, quieter, with a glance at the grey door behind him:)_
+_(Mr Hendry sits. He looks at Bram, and then at his ledger, and shuts it.)_
+
+**Mr Hendry:** My instructions are about doors, Mr Holloway. Rent, and barley,
+and names.
+
+**Mr Hendry:** Nobody wrote to me about you.
+
+**Bram:** Keep it that way, lad, and you'll do. _(27 December, Gary's yes to number 17.)_
+
+_(Then, quieter, with a glance at the grey door behind him:)_
 **Mr Hendry:** It's still her house. The House owns it, that's all. _(He hears
 what he's said. Flat, a clerk's distinction.)_ _(18 December, the evening
 review's 9, Gary's yes: recorded with this chapter, not now.)_
 
 [GAME] Maudie at the bakery, Tilly by the well, and Nell at the mill are
-marked, in any order. (When you're ready, go to Bram at the top of the path.)
+marked, in any order; if Corin came home, so is he, on the mill-race wall.
+Tam's stone isn't marked. (Bram is waiting at the top of the path when you've
+seen everyone.)
+
+_(Up the path before then:)_ **Bram:** _(Not turning round.)_ Green first,
+Sprout. They're owed a look at you. _(27 December, Gary's yes to number 12.)_
 
 #### Maudie, at the bakery
 
@@ -246,14 +276,15 @@ turning his grey Cinderpup over and over in the light off the water.)_
 
 **Corin:** Don't. I'm not sulking. _(beat)_ I don't know what this is.
 
-**Corin (if corin_sprout_bram):** You were right. Bram. I used to copy everything
-he said, to annoy him.
+**Corin (if corin_sprout_bram):** You were right. Bram. _(beat)_ Don't tell him.
+He'd only get worse.
 
-**Corin (if corin_sprout_ask):** You asked if I remembered. I do now. Bram, the
-first summer. I copied him to annoy him.
+**Corin (if corin_sprout_ask):** You asked if I remembered. _(beat)_ I do now.
 
-**Corin (if corin_sprout_none):** You never told me who taught me. I worked it
-out. Bram. I copied him to annoy him.
+**Corin (if corin_sprout_none):** You never told me who taught me that word.
+_(beat)_ I've worked it out. It took a wall I used to sit on.
+
+_(27 December, Gary's yes to number 16.)_
 
 **The player's choice (a menu; "Bram'll be looking for me." moves on):**
 
@@ -270,7 +301,8 @@ out. Bram. I copied him to annoy him.
 
 _(As the player gets up, the card in Corin's hand warms. A thread of orange
 runs along its edge: the Cinderpup, waking, for a heartbeat. He looks down at
-it, and doesn't say anything at all.)_
+it, and doesn't say anything at all. Then, very carefully, he puts it back in
+the deck box, the way you'd put down something sleeping.)_
 
 [GAME] Sets `corin_pup_woke`.
 
@@ -311,6 +343,20 @@ years. It never needed it.
     Something with a seal on it.
 - "Let's go and see Tam." (moves on)
 
+_(If "The cellar." was never asked, he goes down without being asked, the same
+scrape and the same long quiet, and comes back up with nothing in his hands and
+ash on his knees.)_
+
+**Bram:** They were thorough.
+
+**The player:** What were you looking for?
+
+**Bram:** _(He brushes off his knees.)_ Something with a seal on it.
+
+_(27 December, Gary's yes to number 15: the missing page is never missed, however
+the player goes through it. Asked for, the question after it is the player's
+own to press.)_
+
 _(In the ash by the hearth, face up, the oval mirror from the attic washbasin.
 It came down when the floor went. The glass is cracked across and black with
 soot.)_
@@ -348,20 +394,26 @@ _(Across the green, Mr Hendry has stood up from his chair.)_
 
 **Nell:** The House isn't asked.
 
-**Mr Hendry:** _(He opens his ledger, not unkindly.)_ Then I'm to write down
-everyone who's on the green when it's lit. Those are my instructions. _(beat)_
-I'm sorry.
+_(Across the green, doors are opening. Hob comes out with his cap in his hands.
+Ellen stands in the rose cottage doorway. Nobody has asked them to.)_
 
-**Nell:** Write, then.
+**Mr Hendry:** _(Opening his ledger, not unkindly.)_ Then I'm to write down
+everyone who's on the green when it's lit. It's a penny a week on the rent.
+
+**Mr Hendry:** Those are my instructions. I'm sorry.
+
+**Nell:** _(Looking at the doors, not at him.)_ They heard you, Mr Hendry.
+Write, then. _(27 December, Gary's yes to number 13: the village comes out
+first, and the price is said before the choice.)_
 
 **The player's choice:** (Light it.) / Not with him writing names, Nell.
 
 #### Light it
 
-_(The player takes the taper. Behind them the green is filling: Hob from the
-field, Ned with his fiddle on his back, Maudie from the bakery (and Corin with
-her, if he came home), Tilly on her father's shoulders, every grey door on the
-green standing open. Mr Hendry writes. Nobody looks at him.)_
+_(The player takes the taper. Behind them they come in closer: Hob, Ned with his
+fiddle on his back, Maudie from the bakery (and Corin with her, if he came
+home), Tilly on her father's shoulders, every grey door on the green standing
+open. Mr Hendry writes. Nobody looks at him.)_
 
 _(The taper to the wick. One lantern, at the top of a bare pole: the only light
 in Ashford.)_
@@ -394,6 +446,12 @@ light on it anyway, and I keep that.
 
 [GAME] Sets `ar_lantern_stone`.
 
+#### After the Lantern (both ways)
+
+[GAME] The player can walk the green for as long as they like, with nothing to
+press and nothing on screen: the one light, on the pole or on the stone, and
+people talking low at their doors. Going to the wagon ends the night. _(27 December, Gary's yes to number 19.)_
+
 ### AR5 · The road up
 
 _(Morning. The wagon's been on the green all night where the merchant carts
@@ -403,6 +461,10 @@ Turnip.)_
 _(If corin_bond_taken: Corin, at the bakery door in a shirt of his own, with a
 loaf under his arm he puts into the player's hands.)_
 
+[GAME] (If corin_bond_taken: Maudie's Loaf is in your Items, to eat on the road
+later.) _(27 December, Gary's yes to number 19; Bram's line about it waits for
+that script.)_
+
 **Corin (if corin_bond_taken):** Give me a month. Then I'll come and find you,
 and we'll see about that page.
 
@@ -410,11 +472,13 @@ _(If ar_lantern_lit: the lantern on the pole has burned out in the night. A
 thread of smoke still goes up from it. If ar_lantern_stone: down the lane, the
 jar on Tam's stone is dark.)_
 
-_(The wagon goes up out of the valley. Bram doesn't look back.)_
+_(The wagon goes up out of the valley. Bram doesn't look back. At the first of
+the trees Wren gets up out of the grass, and she's on the roof again before it
+has stopped.)_
 
 [GAME] At the top of the road, where it goes into the trees, the player has
 control and nothing on screen tells them what to do. If they turn round,
-Ashford: all twenty-two roofs, the green, the bare pole, the black shape at the
+Ashford: twenty-one roofs, the green, the bare pole, the black shape at the
 top of the path. If they wait long enough, Bram, from the box, without turning:
 
 **Bram:** Come on, Sprout.
@@ -458,7 +522,7 @@ top of the path. If they wait long enough, Bram, from the box, without turning:
 **Why here, and not as its own interlude anywhere.** Corin's return gives the
 visit its reason, whichever way the player chose: you take him home, or you go
 to his mam yourself. It also puts the House's paper side by side: the player
-has just seen ASHFORD · 20 on a rack in a strongroom, and now sees the twenty
+has just seen ASHFORD · 19 on a rack in a strongroom, and now sees the nineteen
 doors. It's half a year on, long enough for Tilly's "every day" to have been
 broken and for the place to have settled into what it is now. And it comes
 before Interlude B, so when the player stands at Sterne's desk they've seen
@@ -466,8 +530,8 @@ what the desk did. (The other way: its own interlude after any kingdom from
 the second on, without Corin. It would need its own reason to come home, and
 loses the bakery: Question 1.)
 
-**What Ashford is now.** Twenty-two roofs, all standing, all the House's but
-two: the mill (Tam's note, sent back marked paid on Sterne's word in C7, "Profit
+**What Ashford is now.** Twenty-one roofs standing of its twenty-two, and
+nineteen of them the House's. The two that aren't: the mill (Tam's note, sent back marked paid on Sterne's word in C7, "Profit
 from a death looks like exactly what it is") and the bakery (deeded back to
 Maudie for Corin's twenty-year bond). The only two free roofs in Ashford were
 paid for with a life and with twenty years of one. The inn burned after the
@@ -487,8 +551,9 @@ point is the one from Hale's Orders: people paying for standing with you, and
 whether you let them.
 - **Lit:** Ashford's Standing rises; Ellowen's (the Lantern Keeper, whose
   festival it is) too, which Graces her cards. Mr Hendry's list comes back in
-  Part 2: the House puts a penny a week on the rent of every name on it, and
-  nobody on it complains. In Part 2, when the player crosses Tollin's bridge
+  Part 2: the House puts a penny a week on the rent of every name on it, as he
+  said it would, and nobody on it complains. One grey door has been painted its
+  old colour again (Gary's yes to number 19). In Part 2, when the player crosses Tollin's bridge
   and Tam is on the far side, he says, "Somebody lit me a lantern. I found the
   road."
 - **On the stone:** nobody's rent goes up. Tam, at the bridge: "Nell left me a
@@ -499,7 +564,7 @@ whether you let them.
 page sealed at Ashford's gate twenty years ago, proof that Bram paid. Here he
 goes down for "something with a seal on it", and it's gone: Krell's search
 took it. Interlude B can pick it up (Sterne has it), or cut the beat and Bram
-simply stands in his cellar. Only said if the player asks.
+simply stands in his cellar. Every player hears it (Gary's yes to number 15).
 
 **Tilly.** The promise was "every day", and the player couldn't keep it. The
 moth isn't grey because it's been with the one it likes; Tilly lets them off.
@@ -582,19 +647,11 @@ the mill (Nell's sack) like the heave at midnight, which can't be failed.
 
 ---
 
-## Questions for Gary
+## Gary's questions: all settled (27 December, his yes to number 18)
 
-1. **Where it sits.** Straight after Corin's return (here), or its own
-   interlude any time after the second kingdom, without Corin?
-2. **The inn.** Burned after the look back, by Krell, because it wasn't the
-   House's: that squares C7's "The inn we burned" with v7's houses all
-   standing. Keep it, or keep the inn standing and cut C7's line?
-3. **Nell and the mill.** She took it back, marked paid, and grinds the
-   House's barley. Or would she have refused it?
-4. **Corin's mam's name.** Maudie: Tam's "Don't tell Maudie, she thinks it's
-   hers" fits a baker. Keep?
-5. **The Lantern.** Light it under the House's ledger (the village pays a
-   penny a week for standing with you), or on Tam's stone. Is that the choice
-   you want here?
-6. **Bram's cellar.** He goes down for the page from the gate, and it's gone.
-   Keep it for Interlude B, or cut the beat?
+1. **Where it sits:** straight after Corin's return.
+2. **The inn:** stays burned, by Krell, because it wasn't the House's.
+3. **Nell and the mill:** she took it back, marked paid.
+4. **Corin's mam's name:** Maudie.
+5. **The Lantern:** the choice stays, with the price said first (number 13).
+6. **Bram's cellar:** kept for Interlude B, and never missed (number 15).

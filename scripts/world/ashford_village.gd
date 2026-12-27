@@ -2935,6 +2935,24 @@ func shatter_carts() -> void:
 		tw.chain().tween_property(c, "transform", down, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 
 
+## The carts as shatter_carts leaves them, at once (behind a film that has
+## shown it).
+func carts_down() -> void:
+	for mc in merchant_carts:
+		if not is_instance_valid(mc):
+			continue
+		var c := mc as Node3D
+		var rest: Transform3D = c.get_meta("rest", c.transform)
+		var away := Vector3(rest.origin.x, 0, rest.origin.z).normalized()
+		var side := signf(away.dot(rest.basis.x))
+		if side == 0.0:
+			side = 1.0
+		var end := rest.rotated_local(Vector3(0, 0, 1), -side * 1.45)
+		end.origin = rest.origin + away * 1.3
+		end.origin.y = rest.origin.y + 0.05
+		c.transform = end
+
+
 ## The carts back on their wheels (a new game, the morning).
 func carts_upright() -> void:
 	for mc in merchant_carts:
@@ -3092,6 +3110,23 @@ void fragment() {
 }
 """
 var charred := false
+
+
+## (27 December, Gary: "when it comes back to the game later does the village
+## look like how it ended in the video": the film's roofs burn, dawn's are
+## charred, and between the two nothing on the green was alight) Those same
+## roofs burning, from the first strike until dawn puts them out. Never the
+## inn: the player wakes under its roof in the morning. `grow`: catching as
+## we watch; false: well alight already (behind a film).
+func burn_roofs(grow := true) -> void:
+	for i in CHARRED:
+		if i < 0 or i >= houses.size() or houses[i].get("inn", false):
+			continue
+		var n := fires.size()
+		burn_house(i, grow)
+		if fires.size() > n:
+			for l in fires[-1].lights:
+				(l as OmniLight3D).shadow_enabled = false   # (three at once: their glow, not their shadows)
 
 
 ## The roofs that burned at midnight, charred, from dawn on.

@@ -174,6 +174,12 @@ func play(tracks: Array, fade: float = 1.2, keep_if_none: bool = false) -> void:
 		stop(fade)
 
 
+## `track` starts from `secs` in, the next time it plays (a film had it up to
+## there).
+func resume_at(track: String, secs: float) -> void:
+	_resume[track] = maxf(0.0, secs)
+
+
 ## The next duel's theme, then the other one as its fallback: duels alternate
 ## between duel_main and duel_alt.
 func duel_theme() -> Array:

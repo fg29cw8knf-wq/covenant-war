@@ -1406,6 +1406,29 @@ func release(blend := 0.3) -> void:
 	_play(_base(), blend)
 
 
+## Up off their back (held down in the fall clip): sat up on the ground, then
+## up through a crouch, onto their feet. (27 December: the fall clip's own
+## getting up is its fall run backwards: they rose stiff as a plank, hips in
+## the air. This is the sit clip, whose first half is the way down, played
+## back up.)
+func up_off_back(speed := 1.5) -> void:
+	if anim == null or not _ensure("sit"):
+		release(0.4)
+		return
+	await pose("sit", 0.52, 0.55)
+	var clip := _action
+	if not is_inside_tree() or clip != "sit":
+		return
+	_pose_n += 1
+	var a := anim.get_animation(clip)
+	anim.speed_scale = 1.0
+	anim.play(clip, 0.0, -speed)
+	anim.seek(a.length * 0.52, true)
+	await get_tree().create_timer(a.length * 0.42 / maxf(speed, 0.01), false).timeout
+	if _action == clip:
+		release(0.3)
+
+
 ## Lies flat (face down by default) over `secs`: struck down, pinned.
 func lie_down(secs := 0.4, face_up := false) -> void:
 	_lie_target = 1.0

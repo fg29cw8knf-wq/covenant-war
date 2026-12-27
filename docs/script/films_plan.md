@@ -53,11 +53,13 @@ game plays them in turn:
   looping for as long as the player takes to choose.
 - **2A or 2B** (`midnight_2a_4k.mp4`, `midnight_2b_4k.mp4`, 3.4 s each,
   made): Bram's answer to the pick, the music still playing under it.
-- **Part 3** (`midnight_3_4k.mp4`, still to make): from the lanterns going
-  up to Corin under the wheel. Until it's there, the game's 3D takes over
-  at the lanterns going up, and its own music stops as the lanterns stop.
-  When you make it, start its music where the loop would be by then, or
-  bring it in gently: the game fades the loop out over its first second.
+- **Part 3** (`midnight_3_4k.mp4`, about 73 s, being made): from the lanterns
+  going up to the blast that throws the hero down, gone to white. **It stops
+  before the cart** (Gary, 27 December): the white clears on Corin and Tilly
+  by the hay cart, and the game drops it on him. It has the Sigilfall music in
+  it from the sky tearing, and the game's goes on from there (`music_at_end`
+  in `FILMS`). Until it's in, the game's 3D takes over at the lanterns going
+  up. (A 44 s cut from the first clips was turned down on 27 December.)
 
 The times below are where each shot and line falls in its own part.
 
@@ -79,18 +81,43 @@ The times below are where each shot and line falls in its own part.
 |---|---|---|---|---|---|
 | mid_07 | 0:00.0 | 3.4 s |  | Bram, close, the ghost of a laugh. | 2A, 0:00.6 Bram: "It shouldn't. It always seems to." (after "Does it matter to us?")<br>2B, 0:00.9 Bram: "Write and tell them. See who writes back." (after "Whoever it is owes us a better year.") |
 
-**Part 3** (still to make; about 51 s)
+**Part 3** (21 shots, about 73 s; Gary's yes, 27 December, to the version Kit,
+Archie, Arthur and Frank worked out together)
 
-| Shot | Starts | Length | Player A | What's in it | Said over it |
-|---|---|---|---|---|---|
-| mid_08 | 0:00.0 | 10 s | yes | Hundreds of paper lanterns rise over Ashford. Then the wind simply stops. Every lantern freezes mid-air; the fiddle trails off; the village goes dead silent, every face turned up, his among them. |  |
-| mid_09 | 0:10.0 | 5 s |  | Corin, looking up, then at Bram. | 0:10.4 Corin: "Bram. Is it meant to do that?" |
-| mid_10 | 0:15.0 | 8 s |  | With a deafening, glass-shattering crack the sky tears open. A blinding white light bleeds down from the Empyrean, and the midnight green goes as stark and pale as bone. For a breath the children cheer. |  |
-| mid_11 | 0:23.0 | 6 s |  | The first strike lands in the top field. The earth bucks; the shockwave shatters the merchant carts lining the green. | 0:26.4 "Screams finally break the silence." |
-| mid_12 | 0:29.0 | 4 s |  | Bram, shouting over the noise, pointing him at the inn. | 0:29.3 Bram: "Inside! Everyone inside! Sprout, the inn. Now!" |
-| mid_13 | 0:33.0 | 8 s | yes | Everyone runs for their doors. Corin grabs Tilly's hand and runs her up the lane past Tam's cart. He runs for the inn (from behind); strikes land all round him, and one knocks him flat. |  |
-| mid_14 | 0:41.0 | 6 s |  | A blast on the far side of the cart throws it over onto Corin; an iron-banded wheel pins him in the mud. Tilly screams. | 0:43.4 Tilly: "Corin! CORIN!" |
-| mid_15 | 0:47.0 | 4 s | yes | He gets up in the dust and falling debris, sees Corin under the wheel, and turns back. (The game takes over: Find Corin, and the cart.) |  |
+| Shot | Starts | Length | Player A | What's in it | Said over it | Clip |
+|---|---|---|---|---|---|---|
+| mid_08 | 0:00 | 3 s |  | The lanterns go up over the packed green, every face turned up. |  | kept |
+| mid_09 | 0:03 | 5 s | yes | Tilly runs up to him through the crowd with her own paper lantern, lit. He puts his hand flat over her moth card, inside his waistcoat, and nods. She's satisfied, and gone. | Tilly: "Every day." | new |
+| mid_10 | 0:08 | 5 s | yes | Corin and him, shoulder to shoulder, looking up. He's turning the coat button over in his fingers. The backs of their hands touch, and neither of them moves away. Corin looks down at it, then at him, a moment too long, and looks back at the sky. |  | new |
+| mid_11 | 0:13 | 3 s |  | Tilly climbs up on the wheel of Tam's hay cart, by the cottages, and lets hers go from higher than anyone. |  | new |
+| mid_12 | 0:16 | 5 s |  | The whole sky of lanterns rising, in one unbroken shot. The wind simply stops, and every one of them stops dead. The music goes. Not a sound. |  | kept |
+| mid_13 | 0:21 | 3 s |  | Tilly's own lantern hangs just above her fingers. Even the flame inside it is still. She reaches for it. |  | new |
+| mid_14 | 0:24 | 2 s |  | A hairline of light runs across the stars. |  | kept |
+| mid_15 | 0:26 | 3 s |  | Corin, not taking his eyes off it, asks the one beside him, who lit the Great Lantern. | Corin: "Is it meant to do that?" | new |
+| mid_16 | 0:29 | 4 s |  | Every face on the green is turned up but one. Bram is pushing through them, looking for the boy. Under his breath, to nobody. | Bram: "Not yet." | new |
+| mid_17 | 0:33 | 3 s |  | The sky tears open with a sound like breaking glass, and the green goes as stark and pale as bone. |  | kept |
+| mid_18 | 0:36 | 4 s |  | For one breath the children cheer, as if the lad with the taper had done it. Tam holds his hand out to Nell, as he did for the dance. |  | new |
+| mid_19 | 0:40 | 2 s |  | A flash in the top field, beyond the mill. For a moment there's no sound at all. |  | new |
+| mid_20 | 0:42 | 4 s |  | The shock arrives. The merchant carts burst along the green, the cheer breaks off, and Tam pulls Nell down by that same hand. |  | new |
+| mid_21 | 0:46 | 2 s |  | The blast over the green, from beyond the well. Cottage roofs catch. The inn doesn't. |  | kept |
+| mid_22 | 0:48 | 4 s |  | Bram finds him. | Bram: "Inside! Everyone inside! Sprout, the inn. Now!" | new |
+| mid_23 | 0:52 | 3 s | yes | The two of them run for the inn. |  | kept |
+| mid_24 | 0:55 | 2 s |  | Tilly is still up on the cart, reaching. She won't leave her lantern. |  | new |
+| mid_25 | 0:57 | 4 s | yes | Corin has him by the sleeve. He sees her. His hand slides down to the other's, holds it a breath longer than he can afford, and lets go; and he shoves him at the inn. | Corin: "Go." | new |
+| mid_26 | 1:01 | 5 s |  | Corin gets down to her height by the wheel. Her hand goes into his, and it closes. | Corin: "Tilly. Give us your hand." | new |
+| mid_27 | 1:06 | 4 s | yes | By the well, a few steps from the inn's door, and safe. He looks round. Corin isn't behind him. He turns back. |  | new |
+| mid_28 | 1:10 | 3 s | yes | He reaches for them: his empty hand. A Sigil comes down at his feet, throws him, and takes the whole picture to white. (The game takes over: Corin and Tilly by the hay cart.) |  | kept, with a new close-up of his hand |
+
+**Corin and the hero** (Gary, 27 December: the love between them really clear,
+something they want to act on and don't): it's in their hands (mid_10, mid_25)
+and never in a line.
+
+**What must hold in any new clip for it:** the green is grass, the cottages
+thatched; no cobbles, no tall town houses. The inn is the long timbered house
+by the well and never burns (he wakes in its attic next morning); the roofs
+that do are cottages, charred by dawn (`AshfordVillage.CHARRED`). Tam's hay
+cart has two wheels and a round load of loose hay, and stands by the
+cottages, off the lane. The tear is blue-violet.
 
 ## 2. The White Light (`white_light`), about 38 s
 
