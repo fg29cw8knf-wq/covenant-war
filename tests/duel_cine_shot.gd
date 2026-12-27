@@ -9,6 +9,7 @@ extends Node
 ##   call     a tier-3 call's low hero shot, and an Ascension's
 ##   summon   a Summon with the black bars up
 ##   finish   the finishing blow: bars, slow motion, the colour drained
+##   howl     (27 December) a duel won with the Blazehound standing
 ##   pace     how long a banner, a hit and a call take at Normal, printed
 ##   flat     the same on the flat (2D) field, where only the freeze, the slow
 ##            motion and the bars apply (stills named flat_...)
@@ -113,6 +114,8 @@ func _ready() -> void:
 		await _summon()
 	if "finish" in parts:
 		await _finish()
+	if "howl" in parts:
+		await _howl()
 	if absf(Engine.time_scale - 1.0) > 0.001:
 		problems.append("the clock was left at %.2f" % Engine.time_scale)
 	RenderingServer.render_loop_enabled = true
@@ -395,6 +398,10 @@ func _staged_all() -> void:
 	await _staged("mine_life", [null, "cinderpup", null], ["mossling", null, null], 0, 1, -1, 30, true, 0)
 	# and the rival's on yours, past your row
 	await _staged("rival_life", ["brookfin", null, "pebblit"], [null, "cinderpup", null], 1, 1, -1, 30, true, 0)
+	# (27 December) the Blazehound's two ways over: Flame Fang's leap, and
+	# Inferno Rush flat out along the ground with fire left behind him
+	await _staged("hound_fang", ["brookfin", "blazehound", "pebblit"], ["ironhide", "mossling", "elderbark"], 0, 1, 1, 60, true, -1, 0)
+	await _staged("hound_rush", ["brookfin", "blazehound", "pebblit"], ["ironhide", "mossling", "elderbark"], 0, 1, 1, 60, true, -1, 1)
 	await _staged_ko()
 	await _staged_flurry()
 	await _staged_noshots()
@@ -569,7 +576,7 @@ func _staged_flurry() -> void:
 ## One attack: `side`'s Totem in `slot` on the other side's in `at` (-1:
 ## their Life) for `amount`, stills through all three shots. `melee` false
 ## looks for a move of its that isn't a melee blow.
-func _staged(tag: String, mine: Array, theirs: Array, side: int, slot: int, at: int, amount: int, melee := true, want_close := -1) -> void:
+func _staged(tag: String, mine: Array, theirs: Array, side: int, slot: int, at: int, amount: int, melee := true, want_close := -1, want_move := -1) -> void:
 	if not _only(tag):
 		return
 	var made: Array = await _board(mine, theirs)
@@ -583,6 +590,8 @@ func _staged(tag: String, mine: Array, theirs: Array, side: int, slot: int, at: 
 		if (String(st.kind) == "melee") == melee and String(att.move(i).get("target", "")) != "all_foes":
 			mi = i
 			break
+	if want_move >= 0:
+		mi = want_move
 	ds.mode = "busy"
 	ds._set_hint("")
 	var f := ds.field
@@ -790,6 +799,45 @@ func _summon() -> void:
 	await _shot("summon_3_after")
 	if ds._letterbox != null and ds._letterbox.amount > 0.05:
 		problems.append("summon: the bars stayed up")
+
+
+## (27 December) A duel won with the Blazehound standing: his howl, yours and
+## theirs, a still every 0.4 s; and none of it without him.
+func _howl() -> void:
+	for who in [["mine", 0], ["theirs", 1]]:
+		if not _only("howl_" + String(who[0])):
+			continue
+		var side := int(who[1])
+		await _board(["brookfin", "blazehound", null] if side == 0 else ["brookfin", null, null],
+			["mossling", null, null] if side == 0 else ["blazehound", "mossling", null])
+		var home := ds.field.cam_pos
+		var was := ds.howls
+		var heard0 := Sfx.shared().heard.size()
+		Sfx.shared().listen = true
+		ds._strike = {}
+		ds.mode = "busy"
+		ds._set_hint("")
+		ds.fx_game_over(side, "")
+		for k in 7:
+			await _wait(0.4)
+			await _shot("howl_%s_%d" % [who[0], k])
+		await _wait(1.6)
+		await _shot("howl_%s_home" % who[0])
+		var sounds: Array = Sfx.shared().heard.slice(heard0).map(func(h): return h[1])
+		print("CINE SHOT: howl %s: %d, sounds %s" % [who[0], ds.howls - was, sounds])
+		if ds.howls != was + 1:
+			problems.append("howl %s: he didn't howl" % who[0])
+		if not "hunter_howl" in sounds and not "cry_blazehound_win" in sounds:
+			problems.append("howl %s: nothing heard" % who[0])
+		if not _came_home(home):
+			problems.append("howl %s: the camera didn't come home" % who[0])
+	if _only("howl_none"):
+		await _board(["brookfin", null, null], ["blazehound", null, null])
+		var was2 := ds.howls
+		ds.fx_game_over(0, "")
+		await _wait(1.0)
+		if ds.howls != was2:
+			problems.append("howl: the loser's howled")
 
 
 func _finish() -> void:

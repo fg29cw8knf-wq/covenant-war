@@ -38,6 +38,23 @@ turned to face his opponent): `docs/handover/2026-12-27.md`, "Midday".
   dropping onto him. Nothing else in that sequence changed.
 - **Looked at**: on the field, the strike, the three-shot attack, the three
   flashes (Compatibility stills here, not on a Mac or a phone).
+- **He howls when he wins** (Gary's yes, 27 December; `DuelScreen.
+  _winner_howls`, `DuelField3D.WIN_CLIPS` / `WIN_SOUND`). When the duel's last
+  blow is done and he's back on his card, the hand and the bars fade, the camera
+  goes round to his side and he throws his head back, flames up. Whichever side
+  won: a rival's hound howls over you too. `_howl_shot` picks the angle: never
+  with a lantern post or cart in front (`piece_between`), and without another
+  Totem large at the edge if there's a way round it (`_looms`). With the attack
+  shots off the camera stays put and he howls where he stands; at the quickest
+  speeds it's skipped. The sound is the White Sky's `hunter_howl`; a recording
+  saved as `cry_blazehound_win` plays instead. Any Totem with a line in
+  `WIN_CLIPS` does the same.
+- **Inferno Rush is a flat-out run** (`LEAP_CLIPS`, by move): he paws the ground,
+  then gallops low across the Circle with fire along the ground behind him
+  (`_rush_fire`) and bites at the end of it. Flame Fang keeps the pounce. Kit's
+  `dash` clip is a shorter pounce, so the gallop is his `run`.
+- **To see them**: `duel_cine_shot` with `howl`, or `staged only=hound_rush` /
+  `only=hound_fang`.
 
 ## Dask stakes Krell's paper, not his deck (26 December, 23:34, Gary's "yes to all")
 

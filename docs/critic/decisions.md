@@ -663,3 +663,5 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   bed. Both stay as they are in the game.
 - **The new Blazehound is in** (Gary, 27 December: "put blazehound into the
   game").
+- **He howls when he wins, and Inferno Rush is a flat-out run** (Gary, 27
+  December: "1 and 2 yes"). A rival's Blazehound howls over you as well.

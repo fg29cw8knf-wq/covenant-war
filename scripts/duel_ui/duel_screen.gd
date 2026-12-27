@@ -1503,7 +1503,7 @@ func _deliver_staged(att: DuelTotem) -> void:
 			sfx.play("melee_whoosh")
 			if matters and first and free:
 				_cross_slow())
-		await field.lunge(att.owner, att.slot, to3, out_s, STAGE_LUNGE_BACK / speed)
+		await field.lunge(att.owner, att.slot, to3, out_s, STAGE_LUNGE_BACK / speed, 1.0, String(_strike.get("move", "")))
 	else:
 		field.lunge(att.owner, att.slot, b3, 0.3 / speed, 0.45 / speed, 0.14)
 		var el := att.element()
@@ -4535,7 +4535,7 @@ func fx_attack(t: DuelTotem, i: int, target) -> void:
 	# how this blow looks: its element, and the kind of move its name says
 	# it is (a bite, a breath, a beam, something falling from above...)
 	var st := DuelFXStyle.attack_style(t.id(), t.element(), mv, i)
-	_strike = {"attacker": t, "melee": String(st.kind) == "melee", "style": st, "target": target, "hit": {},
+	_strike = {"attacker": t, "move": String(mv.get("name", "")), "melee": String(st.kind) == "melee", "style": st, "target": target, "hit": {},
 		"all": t.move_target(i) == "all_foes"}
 	sfx.play("attack_charge")
 	_cry(t, "attack", CRY_AFTER_CHARGE)
@@ -6066,7 +6066,115 @@ func fx_game_over(winner: int, _reason: String) -> void:
 	var won := winner == me or (_watching() and winner in [0, 1])
 	if not Music.stinger("victory" if won else "defeat", false):
 		sfx.play("win" if won else "lose")
+	await _winner_howls(winner)
 	await pause(0.6)
+
+
+## A duel won with a Totem standing that has a cry of its own for it
+## (DuelField3D.WIN_CLIPS; 27 December, Gary's yes: "have him throw his head
+## back and howl when he wins a duel"): the camera comes round to it, low and
+## from the front, it plays its clip, its fire flares and its voice goes up,
+## then the camera goes home for the result. The one that struck the last
+## blow if it's one of them, or else the middle place first. Theirs does it
+## too when they win. Not in a film, nor in a duel run faster than anyone
+## watches; with "Attack shots" off the camera stays where it is. The hand, the
+## Life and the buttons go for it (there's nothing left to press), and the
+## result comes up over the Circle after. Seen from the side, where a howl
+## reads: nose to the sky, tail down behind him; from the other side, or
+## further round to the front, if a Totem or a lantern post is in the way.
+const HOWL_HOLD := 2.6       # in the duel's seconds, before the camera goes home
+const HOWL_OUT := 5.6        # metres away, for a Totem GATHER_H tall
+const HOWL_ROUND := [64.0, 52.0, 40.0, 28.0]   # degrees round from straight in front, in turn
+const HOWL_LENS := 38.0
+var howls := 0               # (the tests')
+
+func _winner_howls(winner: int) -> void:
+	if field == null or _filmed() or speed > 4.0 or not winner in [0, 1] or not is_inside_tree():
+		return
+	var t: DuelTotem = null
+	var last = _strike.get("attacker")
+	for i in [1, 0, 2]:
+		var o: DuelTotem = game.players[winner].slots[i]
+		if o == null or not DuelField3D.WIN_CLIPS.has(o.id()):
+			continue
+		var sl0 = field.slots[winner][i]
+		if sl0 == null or sl0.anim == null or not sl0.anim.has_animation(String(DuelField3D.WIN_CLIPS[o.id()])):
+			continue
+		if t == null or o == last:
+			t = o
+	if t == null:
+		return
+	howls += 1
+	# (home from its last blow first)
+	var waited := 0.0
+	while field.lunge_of(t.owner, t.slot).length() > 0.05 and waited < 1.0:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	if not is_inside_tree():
+		return
+	var shot := _cine() and attack_shots()
+	if shot:
+		var a := _howl_shot(t)
+		field.cam_moves += 1
+		field.cam_shot(a[0], a[1], 0.0, HOWL_LENS, true)
+		field.cam_shot((a[0] as Vector3).lerp(a[1] as Vector3, STAGE_PUSH), a[1], HOWL_HOLD / speed, HOWL_LENS)
+		field.snap_camera()
+		create_tween().tween_property(stage, "modulate:a", 0.0, 0.2 / speed)
+	var secs := _clip(t, "victory", speed, String(DuelField3D.WIN_CLIPS[t.id()]))
+	field.blaze(t.owner, t.slot, secs)
+	var snd: Array = DuelField3D.WIN_SOUND.get(t.id(), [])
+	if not snd.is_empty():
+		get_tree().create_timer(maxf(0.01, float(snd[3]) / speed)).timeout.connect(func() -> void:
+			var own := "cry_%s_win" % t.id()
+			if Sfx.has_file(own):
+				sfx.play(own, 1.0, float(snd[2]))
+			else:
+				sfx.play(String(snd[0]), float(snd[1]), float(snd[2])))
+	await pause(HOWL_HOLD)
+	if shot and field != null and is_inside_tree():
+		field.cam_home(0.6 / speed)
+		create_tween().tween_property(stage, "modulate:a", 1.0, 0.4 / speed)
+
+
+## Would another Totem stand large in a picture taken from `pos` towards `at`?
+## (near the camera, and inside what the lens sees rather than behind or beside it)
+const LOOM_NEAR := 4.8
+const LOOM_WIDE := 36.0       # degrees either side of the middle of the picture
+func _looms(pos: Vector3, at: Vector3, but) -> bool:
+	var aim := Vector2(at.x - pos.x, at.z - pos.z)
+	for side in field.slots:
+		for i in field.slots[side]:
+			var sl = field.slots[side][i]
+			if sl == null or sl == but or String(sl.card_id) == "":
+				continue
+			var c := field.foot_world(int(side), int(i))
+			var to := Vector2(c.x - pos.x, c.z - pos.z)
+			if to.length() < LOOM_NEAR and absf(rad_to_deg(aim.angle_to(to))) < LOOM_WIDE:
+				return true
+	return false
+
+
+func _howl_shot(t: DuelTotem) -> Array:
+	var sl = field.slots[t.owner][t.slot]
+	var foot := field.foot_world(t.owner, t.slot)
+	var h := float(sl.creature_h)
+	var d := field.ahead_of(t.owner)
+	var right := d.cross(Vector3.UP).normalized()
+	var look := foot + Vector3(0, h * 0.62, 0)
+	var out := HOWL_OUT * clampf(h / GATHER_H, 0.9, 1.45)
+	var first := -signf(foot.x) if absf(foot.x) > 0.5 else 1.0
+	# with another Totem large at the picture's edge, rather than no side view at all
+	for crowd in [false, true]:
+		for deg in HOWL_ROUND:
+			for side in [first, -first]:
+				var a := deg_to_rad(float(deg))
+				var pos: Vector3 = foot + (d * cos(a) + right * sin(a) * float(side)) * out + Vector3(0, h * 0.3, 0)
+				if field.blocked(pos, look, [sl]) or _lens_in_a_totem(pos, sl) or field.piece_between(pos, look):
+					continue
+				if crowd or not _looms(pos, look, sl):
+					return [pos, look]
+	var front: Array = field.shot_hero(t.owner, t.slot, 0.3, 1.2)
+	return [front[0], look]
 
 
 # --------------------------------------------------------- effect helpers ---
