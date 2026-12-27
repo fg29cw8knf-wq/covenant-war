@@ -5,14 +5,16 @@ extends Node
 ## the hand coming over to the two of them sat apart again, one picture every
 ## `every` s; how near Corin's fingers come to the collar, and that his hand's
 ## back on the wall after. `button`: the button given instead, up to it.
+## `going`: only his arm on its way there and on its way back, for every=0.1;
 ## `film`, with --write-movie <file.avi>: the moment moving, with its music.
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolution 960x540 --fixed-fps 20 \
-##       res://tests/corin_collar_peek.tscn -- <out_dir> [every=0.3] [button|film]
+##       res://tests/corin_collar_peek.tscn -- <out_dir> [every=0.3] [button|going|film]
 
 var out := "/tmp/corin_collar"
 var every := 0.3
 var button := false
 var film := false
+var going := false
 var world: World
 
 
@@ -25,6 +27,7 @@ func _ready() -> void:
 			every = float(String(a).substr(6))
 		button = button or String(a) == "button"
 		film = film or String(a) == "film"
+		going = going or String(a) == "going"
 	DirAccess.make_dir_recursive_absolute(out)
 	Game.new_game("Sprout", "")
 	Game.settings["first_steps"] = 2   # (long past being told how to walk)
@@ -71,6 +74,11 @@ func _ready() -> void:
 			before = true
 			if not on:
 				_after += dt
+			# (`going`: only his arm on its way there, and on its way back)
+			if going and on and AshfordDay.collar_set > 0:
+				continue
+			if going and _after > 1.6:
+				break
 			_since += dt
 			if _since >= every:
 				_since = 0.0

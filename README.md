@@ -153,6 +153,26 @@ when I go. I'm only saying it so I've said it."
   `p1_v7_test`; `tests/corin_collar_peek.tscn` (stills; `button`: the button;
   `film`: the moment moving, with its sound).
 
+### "Arm is still distorted": they turn to each other
+
+The new hand was on the old way of sitting: the two of them square to the water,
+shoulder to shoulder, so his elbow had to come round onto his own breastbone to
+reach. Now each turns to the other at the waist (`Figure3D.turn_in`, new: the
+spine a share at each joint, the hips and legs left on the wall), he by 45
+degrees and the hero by 35, and his arm goes out in front of him, the elbow down.
+
+- **The button's the same way**: he turns 32 degrees to give it, so his hand lies
+  along the hero's without the wrist breaking.
+- **The card he turns over goes down on the wall first.** He holds one thing at a
+  time (`Figure3D.attach`); the button in his other hand left the card hanging in
+  the air beside him. That hand's on his thigh after, the elbow out
+  (`_corin_spare_hand`): elbow back, his sleeve swelled at the shoulder.
+- **The torn edge at his cuffs is gone**: his arm and his sleeve are one skin, with
+  a ragged pale line between them that stretched when his elbow bent.
+  `tools/mend_corin_cuffs.py` (`corin_atlas.png`), both arms.
+- **Look:** `tests/corin_collar_peek.tscn` (`going every=0.1`: only his arm's way
+  there and back; `button every=0.5`).
+
 ### "When player goes down stairs it took ages then he walks out from between the counter and he's tiny"
 
 One fault, there since the walk down the attic's stairs was made on 22

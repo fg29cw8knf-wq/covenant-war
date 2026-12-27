@@ -1331,7 +1331,8 @@ _(leave, said aloud)_ "I should find Bram."
 _(27 December: only if he wasn't asked about the millpond.)_ **[CORIN]:** "When we
 were eight I went through the ice, and you came in after me, boots and all. All I
 remember is your hand, not letting go. I never said thank you."
-_(He twists one of the iron-plated buttons off his new coat and holds it out.)_
+_(He puts the card down on the wall, twists one of the iron-plated buttons off his
+new coat, turns to him and holds it out.)_
 **[CORIN]:** "Here. Best button in Ashford. When I'm rich and horrible in the
 city, you can sell it and buy a cow."
 **[PROTAGONIST]:** "That's off your new coat."
@@ -1340,9 +1341,10 @@ city, you can sell it and buy a cow."
 _(27 December, Gary: "I want the underlying romance and love between them to be
 real clear how its very much there and they want to act on it but dont"; "its clear
 they love each other but neither is going to act on it".)_
-**[CORIN]:** "Hold still. You're crooked." _(He shuffles up along the wall. His near
-hand takes hold of the hero's collar, two small tugs, and is laid flat on it: over
-the mark, which he doesn't know about. The evening's tune sinks.)_
+**[CORIN]:** "Hold still. You're crooked." _(He shuffles up along the wall, and
+they turn to each other. His near hand takes hold of the hero's collar, two small
+tugs, and is laid flat on it: over the mark, which he doesn't know about. The
+evening's tune sinks.)_
 **[CORIN] (if the collar's done up):** "Done up to the chin, every day I've known
 you. You'll have noticed I never ask."
 **[CORIN] (if it isn't):** "Twenty years old, and you still can't keep a collar

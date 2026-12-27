@@ -1106,6 +1106,71 @@ func bend_over(amount: float, secs := 0.4) -> void:
 	bm.set_meta("tween", tw)
 
 
+## Turned at the waist towards someone sat or stood beside them (27 December,
+## Gary, of Corin's arm on the wall: "Arm is still distorted": sat square, with
+## the hero at his shoulder, his elbow had to come round onto his own breastbone
+## to reach him): the back turned `deg` degrees in all towards a point in the
+## world, a share of it at each joint of the spine, the hips and legs left where
+## they are (on a wall, they're against it). Eased over `secs`; 0 gives it back.
+## Under the arms' reaching and the head's turning, which go on from it: a head
+## turns as far again as its body has, so look_turn wants taking down with it.
+const TURN_IN := {"Spine": 0.36, "Spine1": 0.34, "Spine2": 0.30}
+var _turn_in_to := Vector3.ZERO
+var _turn_in_now := 0.0
+
+
+class TurnIn:
+	extends SkeletonModifier3D
+	var fig: Figure3D
+
+	func _process_modification_with_delta(_delta: float) -> void:
+		if is_instance_valid(fig):
+			fig._lay_turn_in()
+
+
+func turn_in(to: Vector3, deg: float, secs := 0.6) -> void:
+	if _skel == null:
+		return
+	if to != Vector3.INF:
+		_turn_in_to = to
+	if not _skel.has_node("TurnIn"):
+		if deg == 0.0:
+			return
+		var tm := TurnIn.new()
+		tm.name = "TurnIn"
+		tm.fig = self
+		_skel.add_child(tm)
+		var at := tm.get_index()
+		for c in _skel.get_children():
+			if c is TwoBoneIK3D or c.name in ["HandTurn", "HandsOff", "Carry", "KeepTargets", "HeadTurn", "HandEase"]:
+				at = mini(at, c.get_index())
+		_skel.move_child(tm, at)
+		if _skel.has_node("Posture"):
+			_skel.move_child(_skel.get_node("Posture"), 0)
+	if has_meta("turn_in_tween"):
+		var old = get_meta("turn_in_tween")
+		if old is Tween and (old as Tween).is_valid():
+			(old as Tween).kill()
+	var tw := create_tween()
+	tw.tween_property(self, "_turn_in_now", deg, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	set_meta("turn_in_tween", tw)
+
+
+func _lay_turn_in() -> void:
+	if absf(_turn_in_now) < 0.02:
+		return
+	var dir := _turn_in_to - global_position
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		return
+	var up := (_skel.global_transform.basis.orthonormalized().inverse() * Vector3.UP).normalized()
+	var round_to := signf(facing().signed_angle_to(dir.normalized(), Vector3.UP))
+	for bone: String in TURN_IN:
+		var b := _skel.find_bone(bone)
+		if b >= 0:
+			_turn_bone_about(b, up, deg_to_rad(_turn_in_now) * float(TURN_IN[bone]) * round_to)
+
+
 ## Beaten: the head drops, the back rounds and the shoulders fall forward,
 ## eased into over `blend` seconds and held (over their idle, so they still
 ## breathe) until release(). `amount` 1 is a hard loss. For Corin after the
