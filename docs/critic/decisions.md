@@ -454,7 +454,7 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 
 - **26 December, Interlude A (L), new:** with no deck to give back, the player can
   give Dask Krell's paper instead ("No board pays a hunter with no paper.").
-  Written into the draft for his yes with the rest of it (its question 5).
+  Gary's yes, 27 December. The rest of Interlude A is still a draft.
 - **26 December: the Night of the White Sky is signed off** ("im happy with
   the shard lands bit so dont need to check that anymore for errors or
   improvments"). Everything in this list that's about it is closed unless he

@@ -504,7 +504,7 @@ coat.)_
 
 _(Give him Krell's paper.) The player takes it out of their coat and holds it out
 to him, her name still at the foot of it._ _(26 December: it was his thirty
-cards, which the player no longer has. **This beat is new, for Gary's yes.**)_
+cards, which the player no longer has. Gary said yes to this, 27 December.)_
 
 [GAME] (Krell's paper leaves your Items.)
 
@@ -915,7 +915,6 @@ one challenged in a main-story duel).
    3 and use the other wording in the notes?
 4. **The stakes in W.** Krell off Bram's hunt for good, or Dask freed with his
    mother's roof saved: is that the right weight on each side?
-5. **Krell's paper in L** (26 December, now that Dask stakes it and not his
-   deck). The player can give him back the paper that lets him hunt, trusting him
-   not to use it on them. Right, or something else?
+5. **Krell's paper in L: settled** (27 December, Gary's yes). The player can give
+   him back the paper that lets him hunt, trusting him not to use it on them.
 6. **Dun.** The name for Krell's hound: keep it?
