@@ -5,6 +5,11 @@
 # Privacy & Security > Open Anyway (docs/mac.md). Full quality, everything in one pack.
 # Works on Linux or a Mac; needs Godot 4.7.2 with the macOS export template.
 #
+# (27 December) What comes out is a small app and the chapters it fetches, in
+# build/game-files/ (tools/game_files.py): Godot exports the whole game in one
+# pack as before, everything below is checked on that, and then it's split and
+# the app signed again (tools/split_mac.sh). WHOLE_GAME=1 leaves it whole.
+#
 # The Mac's shaders baked in (16 December, Gary's Mac: "the game still keeps
 # freezing and glitching"; his speed log had 781 shaders built on the first
 # launch of a build, under the "Getting the game ready" bar and the title,
@@ -25,10 +30,11 @@ FLAGS=${GODOT_EXPORT_FLAGS:---headless}
 python3 tools/web_packs.py presets
 rm -rf build/mac build/CovenantWar-Mac.zip && mkdir -p build/mac
 cp export_presets.cfg build/export_presets.cfg.kept
-trap 'rm -f build_info.cfg; test -f build/export_presets.cfg.kept && mv build/export_presets.cfg.kept export_presets.cfg' EXIT
+trap 'python3 tools/game_files.py films-back; rm -f build_info.cfg; test -f build/export_presets.cfg.kept && mv build/export_presets.cfg.kept export_presets.cfg' EXIT
 # (21 December) the Theora copies of the films this app carries whole stay
 # out of its pack: they were never played, and kept the download over 2 GB
 python3 tools/skip_theora.py macOS
+test -n "$WHOLE_GAME" || python3 tools/game_files.py films-out
 bake() {
 	python3 tools/preset_option.py macOS shader_baker/enabled "$1"
 }
@@ -146,6 +152,7 @@ fi
 # the set is missing
 python3 tools/pack_formats.py build/mac/CovenantWar.zip bptc macOS \
 	|| echo "::warning::Pictures missing from the Mac app's pack (above)"
+test -n "$WHOLE_GAME" || tools/split_mac.sh build/mac/CovenantWar.zip
 mv build/mac/CovenantWar.zip build/CovenantWar-Mac.zip
 echo "$BUILD_PUBLISHED" > build/CovenantWar-Mac.txt
 ls -l build/CovenantWar-Mac.zip

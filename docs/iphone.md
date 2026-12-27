@@ -76,6 +76,18 @@ Turn the phone sideways and play.
 and open the game from the home screen. Running from Xcode attaches a
 debugger that slows things down.
 
+## The first time it's opened: the chapters
+
+Since 27 December the app comes without its chapters, so it stays under
+GitHub's limit (and Apple's, 4 GB) however big the game gets. The first time
+you open it, it fetches them by itself (about 1.6 GB, once): **be on Wi-Fi**,
+and keep the game open until it's done, as an iPhone stops the download when
+you leave the app. It carries on from where it was when you come back. After
+that it needs no connection, and a new build fetches only what's changed.
+
+If the phone runs very short of room, iOS may clear them out by itself; the
+game then fetches them again the next time it's opened.
+
 ## Getting a fresh build when the game updates
 
 1. Download the same link again (step 1). Delete the old **CovenantWar** folder first.

@@ -3,7 +3,10 @@
 # build/CovenantWar-iOS.zip: unzip it on a Mac, open CovenantWar.xcodeproj,
 # pick your Apple ID as the team and press Run (the steps are in docs/iphone.md).
 # Works on Linux or a Mac; needs Godot 4.7.2 with the iOS export templates.
-# Everything is in one pack at full quality.
+# Everything is at full quality. (27 December) What comes out is a small app
+# and the chapters it fetches, in build/game-files/ (tools/game_files.py):
+# Godot exports the whole game in one pack as before, that's what's checked,
+# and then it's split. WHOLE_GAME=1 leaves it whole.
 #
 # The phone's shaders baked in (11 December, Gary's yes): the iOS preset has
 # Godot's shader baker on (shader_baker/enabled), which compiles the shaders
@@ -28,10 +31,11 @@ bake() {
 	python3 tools/preset_option.py iOS shader_baker/enabled "$1"
 }
 cp export_presets.cfg build/export_presets.cfg.kept
-trap 'rm -f build_info.cfg; test -f build/export_presets.cfg.kept && mv build/export_presets.cfg.kept export_presets.cfg' EXIT
+trap 'python3 tools/game_files.py films-back; rm -f build_info.cfg; test -f build/export_presets.cfg.kept && mv build/export_presets.cfg.kept export_presets.cfg' EXIT
 # (21 December) the Theora copies of the films this app carries whole stay
 # out of its pack: they were never played, and kept the download over 2 GB
 python3 tools/skip_theora.py iOS
+test -n "$WHOLE_GAME" || python3 tools/game_files.py films-out
 if [ "$FLAGS" = "--headless" ]; then bake false; else bake true; fi
 # export: the export, with (not headless) a line every two minutes on how far
 # it has got, and Godot's own output at the end. Not headless it's watched:
@@ -122,6 +126,11 @@ fi
 # Godot needs a team ID (CHOOSETEAM in export_presets.cfg); it is blanked here so
 # Xcode asks for one: your Apple ID's Personal Team.
 python3 tools/ios_tidy.py build/ios
+if [ -z "$WHOLE_GAME" ]; then
+	pck=$(find build/ios -name '*.pck' | head -1)
+	python3 tools/game_files.py split "$pck" ios
+	python3 tools/game_files.py check build/ios-contents.txt "$pck" build/game-files
+fi
 (cd build && mv ios CovenantWar && zip -qr -y CovenantWar-iOS.zip CovenantWar && mv CovenantWar ios)
 echo "$BUILD_PUBLISHED" > build/CovenantWar-iOS.txt
 ls -l build/CovenantWar-iOS.zip

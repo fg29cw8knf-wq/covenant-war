@@ -9,8 +9,8 @@
 # needs Apple's Metal compiler and Godot running with the phone's (Mobile)
 # renderer, not headless (tools/build_ios.sh). When it's done it replaces the
 # Linux build on the release; the repo is public, so the Mac costs nothing.
-# Runs from other branches (Run workflow, choosing the branch) build and
-# report but don't touch the release.
+# Runs from other branches (Run workflow, choosing the branch) are trials, on
+# a release of their own, iphone-test: they don't touch the real one.
 name: iPhone app
 
 on:
@@ -27,6 +27,11 @@ concurrency:
 
 env:
   GODOT_VERSION: 4.7.2
+  # (27 December) a run from any other branch (Run workflow, choosing it) is a
+  # trial: it goes on a release of its own and never touches the real one
+  RELEASE: ${{ github.ref == 'refs/heads/main' && 'iphone' || 'iphone-test' }}
+  TRIAL: ${{ github.ref != 'refs/heads/main' && ' - a trial, not the live game' || '' }}
+  FILES: ${{ github.ref == 'refs/heads/main' && 'ios' || 'ios-test' }}
 
 jobs:
   build:
@@ -84,8 +89,14 @@ jobs:
       - name: Build the Xcode project
         run: tools/build_ios.sh
 
+      # the chapters the app fetches (tools/game_files.py), up before the app
+      # that asks for them; if they won't all go up, the app isn't published
+      - name: Put the chapters on the game-files release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/publish_game_files.py ios "$FILES"
+
       - name: Publish to the iphone release
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -97,10 +108,10 @@ jobs:
             echo "::error::build/CovenantWar-iOS.zip is $size bytes, over GitHub's 2 GB limit for a release file: the one on the release stays"
             exit 1
           fi
-          gh release delete iphone --yes --cleanup-tag || true
-          gh release create iphone build/CovenantWar-iOS.zip --target "$GITHUB_SHA" --latest \
-            --title "iPhone app (built $built)" \
-            --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7}. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+          gh release delete "$RELEASE" --yes --cleanup-tag || true
+          gh release create "$RELEASE" build/CovenantWar-iOS.zip --target "$GITHUB_SHA" --latest=${{ github.ref == 'refs/heads/main' }} \
+            --title "iPhone app (built $built)$TRIAL" \
+            --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7}. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. The first time it's opened it fetches the game's chapters (about 1.6 GB, so be on Wi-Fi) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
 
   # The same app built again on a Mac, its shaders baked in (tools/build_ios.sh),
   # put on the release in place of the Linux one when it's done. GitHub's Macs
@@ -205,22 +216,28 @@ jobs:
           GODOT_EXPORT_FLAGS: --rendering-method mobile
         run: tools/build_ios.sh
 
+      # the chapters the app fetches (tools/game_files.py), up before the app
+      # that asks for them; if they won't all go up, the app isn't published
+      - name: Put the chapters on the game-files release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/publish_game_files.py ios "$FILES"
+
       - name: Put the baked app on the iphone release
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           baked=$(cat build/CovenantWar-iOS-baked.txt 2>/dev/null || echo 0)
-          latest=$(git ls-remote origin refs/heads/main | cut -f1)
+          latest=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
           if [ "$latest" != "$GITHUB_SHA" ]; then
-            echo "main has moved on since this bake began: the newer build stays on the release."
+            echo "the branch has moved on since this bake began: the newer build stays on the release."
           elif [ "$baked" -gt 0 ]; then
             built=$(cat build/CovenantWar-iOS.txt)
             # (21 December: never --clobber, which took the Linux build off before
             # a too-big upload was refused: tools/release_swap.sh)
-            if tools/release_swap.sh iphone build/CovenantWar-iOS.zip; then
-              gh release edit iphone --title "iPhone app (built $built, shaders baked in)" \
-                --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+            if tools/release_swap.sh "$RELEASE" build/CovenantWar-iOS.zip; then
+              gh release edit "$RELEASE" --title "iPhone app (built $built, shaders baked in)$TRIAL" \
+                --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. The first time it's opened it fetches the game's chapters (about 1.6 GB, so be on Wi-Fi) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
             else
               echo "The baked app isn't on the release (above): the Linux build stays."
             fi

@@ -87,7 +87,7 @@ static func has_clip(card_id: String, kind: String) -> bool:
 	var p = _native()
 	if p == null:
 		return false
-	var found: bool = p.find_file(name + ".mp4") != ""
+	var found := GameFiles.film(p, name + ".mp4") != ""
 	if p is Node:
 		(p as Node).queue_free()
 	return found
@@ -203,7 +203,7 @@ func _run_film(name: String) -> void:
 		_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_backdrop)
 	var p = _native()
-	var path: String = p.find_file(name + ".mp4") if p != null else ""
+	var path := GameFiles.film(p, name + ".mp4")
 	PerfLog.busy("Summon film %s: opening" % name)
 	if path != "" and p.open(path):
 		PerfLog.busy("Summon film %s" % name)

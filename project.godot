@@ -17,10 +17,10 @@ boot_splash/fullsize=false
 
 [autoload]
 
+Packs="*res://scripts/game/packs.gd"
 Game="*res://scripts/game/game_state.gd"
 Music="*res://scripts/ui/music.gd"
 Ads="*res://scripts/game/ads.gd"
-Packs="*res://scripts/game/packs.gd"
 
 [editor_plugins]
 
