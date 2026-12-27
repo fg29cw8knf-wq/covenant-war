@@ -220,8 +220,9 @@ static func _deck_tour(w: World) -> void:
 
 ## The second night (v3, P5). The road narrows between thorn trees and the
 ## fireflies go out, all at once. Dask, young, a bronze mask over his mouth, a
-## Shieldhound at his heel, his hands not steady: a sworn wager, his whole
-## deck against the blank card. His duel rule is Run to Ground; losing it is
+## Shieldhound at his heel, his hands not steady: a sworn wager, Krell's paper
+## for the pair of them against the blank card (26 December, Gary's yes: it was
+## his whole deck, and the loser's cards are never taken). His duel rule is Run to Ground; losing it is
 ## taken back by Morrowen and played again (spec.retry). After it, his mam's
 ## note, Morne, and Keep your hound / Go home.
 static func _road(w: World) -> void:
@@ -267,7 +268,6 @@ static func _road(w: World) -> void:
 		won = await w._duel(Prologue.road_duel_spec())
 	Game.set_flag("road_duel_on", false)
 	Game.set_flag("beat_hunter")
-	CardFace.warm_art(DuelCards.card_list("dask_hounds"))   # (his deck fans out on screen soon)
 	# beaten: he stares at the ring of light as it fades
 	Cine.overlay(w).black(true)
 	var ring := _ring(w, mid, 1.0)
@@ -285,13 +285,14 @@ static func _road(w: World) -> void:
 	Cine.look(w, "dask", w.player.global_position)
 	Cine.shot(w, dask_cam, dask_at + Vector3(0.3, 1.25, 0), 30.0)
 	await Cine.say(w, "dask", "My mam's note is with Ironvault. Eleven years. You were the whole note.")
-	# he unbuckles his deck box and sets it at your feet; the Shieldhound whines
+	# he takes Krell's paper out of his coat and sets it at your feet, the card
+	# of the hound that came with it on top; the Shieldhound whines
 	var feet := w.player.global_position + (dask_at - w.player.global_position).normalized() * 0.7
 	var across := (dask_at - w.player.global_position).normalized().cross(Vector3.UP)
 	Cine.shot(w, (feet + dask_at) * 0.5 + across * 3.4 + Vector3(0, 1.4, 0), (feet + dask_at) * 0.5 + Vector3(0, 1.0, 0), 40.0)
 	await Cine.walk(w, "dask", feet + (dask_at - feet).normalized() * 0.45, 1.0)
 	_kneel_cutout(w, "dask", true)
-	var box := _deck_box(w, feet)
+	var staked := _paper_down(w, feet)
 	Cine.shot(w, feet + Vector3(-1.2, 0.9, -1.0), feet + Vector3(0, 0.2, 0), 36.0)
 	await Cine.wait(w, 0.8)
 	if Sfx.has_file("hound_whine"):
@@ -300,22 +301,20 @@ static func _road(w: World) -> void:
 	_kneel_cutout(w, "dask", false)
 	_front_shot(w, "dask", w.player.global_position, 36.0)
 	await Cine.say(w, "dask", "Caldus Sterne wants that card. Do you understand? Everyone on this road's going to know your face.")
-	# the wager: his whole deck
-	for id in DuelCards.card_list("dask_hounds"):
-		Game.v2.collection[id] = int(Game.v2.collection.get(id, 0)) + 1
-		if not Game.v2.codex.has(id):
-			Game.v2.codex[id] = "seen"
-	await Cine.reveal(w, DuelCards.card_list("dask_hounds").slice(0, 12), "DASK'S DECK", "thirty cards of hounds, traps and poison, yours by the Covenant")
+	# the wager: the paper, read on screen. None of his cards change hands
+	# (26 December, Gary: winning makes a card, the loser's is never taken)
+	await Cine.read(w, LetterView.KRELL)
 	Cine.shot(w, w.player.global_position + Vector3(-1.4, 1.6, -1.8), Cine.head(w, "dask"), 34.0)
 	# v7: his fate (remembered: he warns you off Krell's ambush, or leads it)
-	var k := await Cine.choose(w, ["Let him keep his hound.", "Take everything and send him home."])
+	var k := await Cine.choose(w, ["Let him keep his hound.", "Take the paper and send him home."])
 	var why := -1   # (what the hero said to his "...Why?", if he let him keep it)
 	var dpos := Cine.body(w, "dask").global_position
-	Game.shift_standing("dask", 1 if k == 0 else -1, "You let him keep his hound." if k == 0 else "You took everything and sent him home.")
+	Game.shift_standing("dask", 1 if k == 0 else -1, "You let him keep his hound." if k == 0 else "You took Krell's paper and sent him home.")
 	if k == 0:
-		# you take his Shieldhound's card out of the deck and hold it out
+		# you take the Shieldhound's card off the paper and hold it out
 		Game.set_flag("dask_kept_hound")
-		Game.v2.collection["shieldhound"] = maxi(0, int(Game.v2.collection.get("shieldhound", 0)) - 1)
+		if is_instance_valid(staked):
+			(staked.get_node("HoundCard") as Node3D).visible = false
 		var card := InnRooms.blank_card(null)
 		(card.material_override as StandardMaterial3D).albedo_color = Color(0.62, 0.5, 0.3)
 		(card.material_override as StandardMaterial3D).emission_energy_multiplier = 0.0
@@ -340,7 +339,7 @@ static func _road(w: World) -> void:
 		await Cine.wait(w, 1.3)   # he looks at you a long moment; then down at the card
 		# he takes it (between the shots: it's in his hand as the wide one
 		# opens), and backs into the trees without another word
-		Cine.shot(w, r + Vector3(-1.2, 1.6, -4.0), dask_at + Vector3(2.0, 1.2, 2.0), 38.0)
+		Cine.shot(w, r + DASK_GOES_CAM, r + DASK_GOES_LOOK, 40.0)
 		if pf is Figure3D:
 			(pf as Figure3D).hand_light(null)
 			(pf as Figure3D).release(0.4)
@@ -368,9 +367,10 @@ static func _road(w: World) -> void:
 		await Cine.wait(w, 0.9)   # it isn't a laugh
 		await Cine.say(w, "dask", "Right.", 1.4)
 		Game.set_flag("dask_sent_home")
-		# he goes into the trees
-		Cine.shot(w, r + Vector3(-1.2, 1.6, -4.0), dask_at + Vector3(2.0, 1.2, 2.0), 38.0)
-		Cine.path(w, "dhound", [r + Vector3(6.0, 0, 7.0), r + Vector3(14.0, 0, 9.0)], 3.0)
+		# he goes into the trees, on his own. The hound was lent with the paper,
+		# so it goes the other way, back down the road to the House
+		Cine.shot(w, r + DASK_GOES_CAM, r + DASK_GOES_LOOK, 40.0)
+		_hound_goes_back(w, r)
 		await Cine.path(w, "dask", [r + Vector3(5.0, 0, 6.0), r + Vector3(12.0, 0, 8.0)], 1.6)
 	# Bram, to himself, looking after him: seen from the way Dask went, so
 	# Dask and his hound are gone behind the camera as it cuts, not vanishing
@@ -379,8 +379,8 @@ static func _road(w: World) -> void:
 	_front_shot(w, "bram", r + Vector3(12, 0, 8), 30.0)
 	Cine.despawn(w, "dask")
 	Cine.despawn(w, "dhound")
-	if is_instance_valid(box):
-		box.queue_free()
+	if is_instance_valid(staked):
+		staked.queue_free()
 	match why:
 		0:
 			await Cine.say(w, "bram", "Ironvault holds a note on half the mothers in Veyl, Sprout. You can't let them all off.")
@@ -752,7 +752,7 @@ static func _road_meeting(w: World, r: Vector3, dask_at: Vector3, dask_cam: Vect
 	Cine.shot(w, dask_cam, dask_at + Vector3(0.3, 1.25, 0), 34.0)
 	_tremble(w, "dask", 2.4, 0.01)   # his hands aren't steady
 	_crossbow(w)
-	await Cine.say(w, "dask", "Stay there! Krell's put a price on the pair of you. I stake every card I own on this.")
+	await Cine.say(w, "dask", "Stay there! Krell's put a price on the pair of you. I stake her paper on this.")
 	await Cine.say(w, "dask", "Bring you in and she clears my mam's note. And I'm not going home to Mam without trying.")
 	# the oath: the air closes round the words like a lock, a ring of light
 	await _oath(w, mid)
@@ -838,24 +838,66 @@ static func _ring(w: World, at: Vector3, sc: float) -> MeshInstance3D:
 	return ring
 
 
-## Dask's deck box, set down at the player's feet.
-static func _deck_box(w: World, at: Vector3) -> Node3D:
+## Dask going, whichever way he was sent: from beside the road, in front of
+## Bram and the hero. (It was from behind the two of them, r + (-1.2, 1.6,
+## -4.0), and he walked away hidden by their backs: 26 December.)
+const DASK_GOES_CAM := Vector3(-1.5, 1.3, -0.9)
+const DASK_GOES_LOOK := Vector3(1.7, 0.95, 4.4)
+## Sent home, the hound lent with the paper doesn't go with him: it stands
+## while he passes it, HOUND_WAITS s, then goes back the way it was sent from,
+## past the camera and off the road where its prints came out of the trees.
+const HOUND_WAITS := 2.6
+const HOUND_BACK := [Vector3(-1.9, 0, 1.6), Vector3(-2.9, 0, -2.6), Vector3(-2.6, 0, -6.2), Vector3(-4.6, 0, -7.6)]
+
+
+static func _hound_goes_back(w: World, r: Vector3) -> void:
+	await Cine.wait(w, HOUND_WAITS)
+	if not is_instance_valid(w) or Cine.body(w, "dhound") == null:
+		return
+	var way := []
+	for p: Vector3 in HOUND_BACK:
+		way.append(r + p)
+	await Cine.path(w, "dhound", way, 2.4)
+
+
+## Krell's paper, folded and sealed, set down flat on the road at the player's
+## feet, with the card of the hound she lent with it ("HoundCard") on top.
+static func _paper_down(w: World, at: Vector3) -> Node3D:
 	var v := village(w)
 	var n := Node3D.new()
+	n.name = "KrellsPaper"
 	w.add_child(n)
 	at.y = v.height(at.x, at.z)
 	n.global_position = at
-	var leather := StandardMaterial3D.new()
-	leather.albedo_color = Color(0.16, 0.12, 0.1)
-	leather.roughness = 0.6
-	var brass := StandardMaterial3D.new()
-	brass.albedo_color = Color(0.7, 0.55, 0.25)
-	brass.metallic = 0.8
-	brass.roughness = 0.35
-	v.box(n, Vector3(0.12, 0.08, 0.16), Vector3(0, 0.04, 0), leather)
-	v.box(n, Vector3(0.125, 0.012, 0.03), Vector3(0, 0.07, 0.03), brass)
+	var paper := AshfordP1.letter(v)
+	paper.rotation.x = -PI * 0.5
+	paper.position.y = 0.012
+	n.add_child(paper)
+	var card := InnRooms.blank_card(null)
+	card.name = "HoundCard"
+	(card.material_override as StandardMaterial3D).albedo_color = Color(0.62, 0.5, 0.3)
+	(card.material_override as StandardMaterial3D).emission_energy_multiplier = 0.0
+	card.rotation = Vector3(-PI * 0.5, 0.0, 0.35)
+	card.position = Vector3(0.05, 0.02, 0.02)
+	n.add_child(card)
+	# its painting on the face, so it's plainly the hound's
+	var art := "res://assets/art/cards/shieldhound.jpg"
+	if ResourceLoader.exists(art):
+		var face := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(0.056, 0.081)
+		face.mesh = q
+		var fm := StandardMaterial3D.new()
+		fm.albedo_texture = load(art)
+		fm.uv1_scale = Vector3(0.69, 1.0, 1.0)
+		fm.uv1_offset = Vector3(0.155, 0.0, 0.0)
+		fm.roughness = 0.6
+		face.material_override = fm
+		face.position.z = 0.0019
+		face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		card.add_child(face)
 	n.scale = Vector3.ONE * 1.6
-	n.rotation.y = randf() * TAU
+	n.rotation.y = 0.4
 	return n
 
 
@@ -955,7 +997,7 @@ static func _ridge(w: World) -> void:
 	await Cine.drift(w, rg + Vector3(1.2, 2.0, -7.5), rg + Vector3(0.6, 2.3, -5.0), sol + Vector3(0, 12.0, 0), sol + Vector3(0, 16.0, 0), 4.5, 26.0)
 	Cine.look(w, "bram", w.player.global_position)
 	Cine.over_shoulder(w, "player", "bram", -1.0, 30.0)
-	await Cine.say(w, "bram", "Go through Dask's cards when we stop. Swap in what's nastier than what you've got. That's most of duelling.")
+	await Cine.say(w, "bram", "Go through your cards when we stop. Cut what didn't earn its keep. That's most of duelling.")
 	Cine.look(w, "bram", sol)
 	Cine.shot(w, rg + Vector3(-1.7, 1.85, -3.2), sol + Vector3(0, 16.0, 0), 24.0)
 	var pic := _ridge_painting(w)

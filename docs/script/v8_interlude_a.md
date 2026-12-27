@@ -497,24 +497,27 @@ shivering beside him.)_
 
 **Dask:** _(To the water.)_ Eleven years. I was a day off it.
 
-_(The thirty cards from his wager in the Thornwood are still in the player's
-collection.)_
+_(Krell's paper, the one he staked in the Thornwood, is still in the player's
+coat.)_
 
-**The player's choice:** (Give him back his deck.) / (Leave him.)
+**The player's choice:** (Give him Krell's paper.) / (Leave him.)
 
-_(Give him back his deck.) The player takes his cards out of the box, every one
-that came off his wager on the road, and holds them out._
+_(Give him Krell's paper.) The player takes it out of their coat and holds it out
+to him, her name still at the foot of it._ _(26 December: it was his thirty
+cards, which the player no longer has. **This beat is new, for Gary's yes.**)_
 
-[GAME] (Dask's thirty cards leave your collection.)
+[GAME] (Krell's paper leaves your Items.)
 
-**Dask (given):** _(He looks at them a long time.)_ ...Why?
+**Dask (given):** _(He looks at it a long time.)_ ...Why?
 
-_(He takes them.)_
+_(He takes it, and folds it small.)_
+
+**Dask (given):** No board pays a hunter with no paper.
 
 **Dask (given):** There's a bill on that board for a horse thief in Hrimmark.
 Two hundred crowns. _(beat)_ That's a start.
 
-[GAME] Sets `ia_dask_deck_back`. (Dask will remember.)
+[GAME] Sets `ia_dask_paper_back`. (Dask will remember.)
 
 _(Leave him.) Dask stands in the river a while longer. Then he wades out on the
 near bank and walks back up the road towards Solhaven, the House's Brassback
@@ -756,9 +759,9 @@ W for warning you, in L because your winning means Krell owes him nothing.
   `ia_stake_dask` (Krell is still on Bram's trail and is the one who comes for
   him before Interlude B; Dask owes you, and pays it in Part 2: his
   Shieldhound beside you in a Tag Duel, or a warning when it counts).
-- L: `ia_dask_deck_back` (in Part 2 Dask has paid his mother's note himself,
+- L: `ia_dask_paper_back` (in Part 2 Dask has paid his mother's note himself,
   bill by bill: "Paid it. Myself. Not Krell. Not you."; costs the player
-  thirty cards now) or `ia_dask_left` (his mother's roof goes to the House;
+  the one paper that says they can be brought in, put back in a hunter's hand) or `ia_dask_left` (his mother's roof goes to the House;
   he's working a Shardlands crew when you next see him).
 - Wren: `ia_wren_tag_paid` (she pays it back at a moment that matters, in
   Stormreach or Part 2: "That's forty. We're square.") or `ia_wren_tag_hers`
@@ -912,6 +915,7 @@ one challenged in a main-story duel).
    3 and use the other wording in the notes?
 4. **The stakes in W.** Krell off Bram's hunt for good, or Dask freed with his
    mother's roof saved: is that the right weight on each side?
-5. **Dask's deck in L.** Giving it back costs the player thirty cards. Too
-   steep, or right?
+5. **Krell's paper in L** (26 December, now that Dask stakes it and not his
+   deck). The player can give him back the paper that lets him hunt, trusting him
+   not to use it on them. Right, or something else?
 6. **Dun.** The name for Krell's hound: keep it?

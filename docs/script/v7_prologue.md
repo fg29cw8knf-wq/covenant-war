@@ -2046,7 +2046,7 @@ _(Further down the road, a young man steps out from the treeline. Dask, Krell's
 tracker, holds a heavy crossbow and is flanked by a snarling hound. He looks
 terrified but determined.)_
 
-**[DASK]:** "Stay there! Krell's put a price on the pair of you. I stake every card I own on this. Bring you in and she clears my mam's note. And I'm not going home to Mam without trying."
+**[DASK]:** "Stay there! Krell's put a price on the pair of you. I stake her paper on this. Bring you in and she clears my mam's note. And I'm not going home to Mam without trying."
 
 **Encounter: The Bounty Hunter** · Dask (19) · _Special rule:_ **Run to Ground.**
 Dask's hound Totem gains +2 Attack for every turn that passes.
@@ -2056,6 +2056,15 @@ explains, once each, whatever is new on the table (conditions, a Ward sprung fro
 the hand, an answer, a Loyal hound). **The first duel that gives experience**
 (Gary, 24 October: nothing before Dask gives any). Winning: the Resonance and any card it
 crystallises, and the reward screen explained once.
+
+_(Beaten, he takes Krell's paper out of his coat and sets it at the hero's feet,
+the card of the hound she lent him on top.)_
+
+[GAME] The paper, on screen, to read (tap it to put it down): _By the House of
+Ironvault, its Huntmaster. The bearer may bring in the innkeeper Holloway and the
+one who travels with him. On delivery, the House clears one note in full. Lent to
+the bearer until the work is done: one hound. S. Krell._ (It's in Items after
+that: "Krell's paper".)
 
 ### Post-duel choice: Dask's fate
 
@@ -2071,17 +2080,20 @@ Sprout. You can't let them all off." _(beat)_ "...Doesn't make you wrong."
 **[BRAM] (Tam):** "He would." _(beat)_ "He'd have sent him off with a loaf as
 well."
 _(Then, either way, looking after Dask: **[BRAM]:** "Sterne.")_
-**Option 2:** Take everything and send him home. _(Dask is humiliated. He will lead
-Krell's ambush against you in Interlude A.)_
-[GAME] Either way his deck is yours by the Covenant (with or without the hound),
-and Standing remembers it.
+**Option 2:** Take the paper and send him home. _(Dask is humiliated. He goes into
+the trees on his own; the hound was lent with the paper, and goes back down the
+road to the House. He will lead Krell's ambush against you in Interlude A.)_
+[GAME] Either way Krell's paper is yours by the Covenant, and Standing remembers
+it. **None of his cards change hands** (26 December, Gary's "yes to all": it was
+his whole deck, thirty cards, which broke the rule that winning makes a card and
+the loser's is never taken).
 
 _(The protagonist and Bram leave Dask behind and crest the final ridge of the
 Thornwood. Below them, bathed in the blinding light of Solmaris, lies Solhaven -
 the Sun's Court.)_
 
-**[BRAM]:** "Go through Dask's cards when we stop. Swap in what's nastier than
-what you've got. That's most of duelling." / _(to the city)_ "There she is.
+**[BRAM]:** "Go through your cards when we stop. Cut what didn't earn its keep.
+That's most of duelling." / _(to the city)_ "There she is.
 Solhaven." _(He doesn't sound pleased.)_
 
 ### The vow (new, 28 November, Gary's "5 do that": the Prologue ended with no goal for the hero)

@@ -78,10 +78,10 @@ const ACCOUNTS := [
 		"parts": [[
 			["", "You left Ashford by Bram's tunnel, with Ironvault's grey coats on the green behind you, and walked the Thornwood all night."],
 			["bram_deck", "In a shelter under the Thornwood, Bram set out four old card boxes and let you choose one. Then he taught you what the cellar never had."],
-			["beat_hunter", "On the road east, Hunter Dask staked every card he owned against yours, for his mother's note. He lost them."],
-			["beat_hunter & dask_kept_hound", "On the road east, Hunter Dask staked every card he owned against yours, for his mother's note, and lost them. You gave him back his hound."],
-			["beat_hunter & dask_sent_home", "On the road east, Hunter Dask staked every card he owned against yours, for his mother's note, and lost them. You sent him home."],
-			["thornwood_done | arrived_solhaven", "On the road east, Bram gave you one of his old decks, and Hunter Dask lost every card he owned to you. At dawn, Solhaven was white on the plain."],
+			["beat_hunter", "On the road east, Hunter Dask staked Krell's paper against you, the one that would have cleared his mother's note. He lost it."],
+			["beat_hunter & dask_kept_hound", "On the road east, Hunter Dask staked Krell's paper against you, the one that would have cleared his mother's note, and lost it. You let him keep his hound."],
+			["beat_hunter & dask_sent_home", "On the road east, Hunter Dask staked Krell's paper against you, the one that would have cleared his mother's note, and lost it. You sent him home without it."],
+			["thornwood_done | arrived_solhaven", "On the road east, Bram gave you one of his old decks, and Hunter Dask lost Krell's paper to you. At dawn, Solhaven was white on the plain."],
 		]]},
 	# ------------------------------------------------------------ Solhaven
 	{"id": "c1_sun_court", "title": "The Sun's Court", "place": "Solhaven", "kind": "story", "when": "arrived_solhaven", "open": "!beat_aldric",
@@ -213,9 +213,9 @@ const PEOPLE := [
 		["", "Sabine Krell. Ironvault's Huntmaster. Never raises her voice. Wanted the white card, not a heap of ashes."],
 	]},
 	{"id": "dask", "look": "hunter", "place": "The Thornwood", "met": "beat_hunter", "lines": [
-		["", "Dask. Staked every card he owned to pay off his mother's note, and lost them to you."],
-		["dask_kept_hound", "Dask. Staked every card he owned on his mother's note and lost them to you. You gave him back his hound."],
-		["dask_sent_home", "Dask. Staked every card he owned on his mother's note and lost them to you. You sent him home."],
+		["", "Dask. Staked the paper that would have cleared his mother's note, and lost it to you."],
+		["dask_kept_hound", "Dask. Staked the paper that would have cleared his mother's note, and lost it to you. You let him keep his hound."],
+		["dask_sent_home", "Dask. Staked the paper that would have cleared his mother's note, and lost it to you. You sent him home without it."],
 	]},
 	# ------------------------------------------------------------ Solhaven
 	{"id": "hale", "look": "guard", "place": "Solhaven", "met": "met_hale | beat_hale | c1_done", "lines": [

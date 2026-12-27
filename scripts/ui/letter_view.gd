@@ -14,13 +14,17 @@ signal closed
 ## red wax seal.
 const TAM := "To T. Hayes, miller, of Ashford.\n\nDemand of foreclosure: seventy crowns for seed-barley, with three winters' interest, now four hundred crowns, due at midnight tonight. If unpaid, the millwheel and water rights revert to Ironvault.\n\nIronvault thanks you for your custom."
 
+## Krell's paper, staked by Dask on the Thornwood road (26 December): what
+## bringing the two of them in is worth, and the hound she lent him to do it.
+const KRELL := "By the House of Ironvault, its Huntmaster.\n\nThe bearer may bring in the innkeeper Holloway and the one who travels with him. On delivery, the House clears one note in full.\n\nLent to the bearer until the work is done: one hound.\n\nS. Krell"
+
 var body := ""
 var _t := 0.0
 var _ready_at := 1.2
 var _done := false
 
 
-static func read(parent: Control, text: String) -> void:
+static func read(parent: Node, text: String) -> void:
 	PlayRecord.note("letter", "", text)
 	var lv := LetterView.new()
 	lv.body = text

@@ -1,8 +1,10 @@
-# The Covenant War · Corin's return, under Ironvault (draft v1, for Gary's yes)
+# The Covenant War · Corin's return, under Ironvault (v2, approved)
 
-_5 November 2026. Written by Claude for Gary to read before anything is built.
-Nothing here is in the game yet. The return to Ashford that follows it is its
-own file (`v8_return_to_ashford.md`)._
+_First written 5 November 2026. v2, 26 December: ChatGPT reviewed it on Jetpost,
+Claude checked each point against the game, and Gary said "yes to all" (seven
+changes and the six questions at the end). Approved to build when the story gets
+here; nothing in it is in the game yet. The return to Ashford that follows it is
+its own file (`v8_return_to_ashford.md`)._
 
 **How to read it.** As in v7, Pyreholt and Interlude A: **Name:** is a line;
 _(italics in brackets)_ are what we see and what the player does; **[GAME]** is
@@ -22,9 +24,8 @@ straight after.
 **Under Ironvault: both.** In their colours: a Notary of the House, sworn, in
 the grey coat with every iron button in its place. In their debt: a Notary's
 bond, twenty years' service or four thousand crowns, which bought his mam's
-bakery back clear and paid the Temple's forty crowns for his knee. (The other
-way, for Gary: in their debt only, a clerk with no oath and his mind his own.
-Question 1.)
+bakery back clear and paid the Temple's forty crowns for his knee. (Gary, 26
+December: both, not the debt alone.)
 
 **What it leans on.** v7: Corin's clerkship was for his mam's note
 (`corin_truth`); the button off his festival coat; the millpond; on the hill,
@@ -128,10 +129,6 @@ Corin?" moves on.)
   other. → **Corin:** I write on the first of the month. She writes back. I
   keep her letters filed. → **Corin (if corin_truth):** She knows why I went,
   now. I told her. It seemed more accurate.
-  - ↳ "How did you pay for it?" → **Corin:** A Notary's bond. Twenty years'
-    service, or four thousand crowns, whichever the House calls first. →
-    **Bram:** _(Very quietly.)_ Four thousand. → **Corin:** The House set the
-    sum. I didn't ask why.
 - "Remember the millpond?" → **Corin:** We were eight. I went through the ice
   and you came in after me in your boots, and Bram tanned you for the boots.
   _(beat)_ It's noted.
@@ -151,6 +148,27 @@ Corin?" moves on.)
   sums since. It's a very bad account.
 - "What's the business, Corin?" (moves on)
 
+_(How two years became twenty: always heard, before there's anything to sign.
+The hero asks; **{name}:** is the hero's own line.)_
+
+**{name} (if corin_truth):** You said two years.
+
+**{name} (if not):** How long have they got you for?
+
+**Corin:** Two years as a clerk, and they'd have cleared Mam's note at the end.
+
+**Corin:** I asked what it would take to have the deed in her hand that morning.
+
+**{name}:** What did they say?
+
+**Corin:** Twenty years as a Notary. Or four thousand crowns.
+
+**Bram:** _(Very quietly.)_ Four thousand.
+
+**Corin:** The House set the sum. I didn't ask why.
+
+**Corin:** She had it by dinner.
+
 **Corin:** The House would like to release me from my bond.
 
 _(He lays a page on the desk between the tea things, square to the edge, and
@@ -161,13 +179,27 @@ in their name, payable at the Closing.
 
 **Corin:** I'm the offer, {name}. They sent me because you'd come.
 
-[GAME] The page, on screen, to read (tap it to close): _The House of
-Ironvault, by its Notary at Gildersgate. The undersigned takes on the bond of
-Corin of Ashford, Notary, in full: four thousand crowns, payable at the Closing
-of the Turning. On signature the Notary is released. Secured against all that
-the undersigned holds. Signed: ______________._
+[GAME] The page, on screen, to read:
 
-**Bram:** Read the last line, Sprout.
+> _The House of Ironvault, by its Notary at Gildersgate._
+>
+> _The undersigned takes on the bond of Corin of Ashford, Notary, in full: four
+> thousand crowns, payable at the Closing of the Turning. On signature the
+> Notary is released._
+>
+> _Until the Closing the undersigned keeps all that they hold. Should the debt
+> stand unpaid then, the House may claim any part of it._
+>
+> _Secured against all that the undersigned holds._
+>
+> _Signed:_ ______________
+
+**Bram:** _(Quietly.)_ Bottom of the page.
+
+_(The player's own thumb is on it. They move it, the way Corin never did with his
+letter from the Guild.)_
+
+[GAME] (Tap the last line.)
 
 **Thought:** _(Secured against all that the undersigned holds.)_
 
@@ -175,7 +207,9 @@ _(The player's hand goes to the inside pocket before they can stop it.)_
 
 **Wren:** There it goes. The pocket.
 
-**Corin:** That's the card, yes. And everything else. It's a standard clause.
+**{name}:** Even the white card?
+
+**Corin:** Yes. I left nothing out.
 
 **Corin:** You've never owed anybody anything. The House finds that very hard to
 account for.
@@ -221,6 +255,12 @@ _(Bram and Wren stay at the foot of the stairs.)_
 
 **Corin:** Lantern rules. Nothing staked, nothing written.
 
+[GAME] The rules, in brackets, a tap each: (Lantern rules: forty Life each.) /
+(Metal is favoured here. Neither side can use a Divine Gift.) / (Corin starts
+with two Wards set. When one springs, the next is set from his deck for nothing,
+while he has any left.) / (A friendly: no stakes, no experience, no card. The
+story goes on whoever wins.)
+
 **DUEL · The Strongroom** · Corin, Notary of the House · The Notary's Hand. _A
 friendly: nothing staked, no experience, no card. It can be lost, and the
 scene goes on either way._
@@ -233,22 +273,29 @@ scene goes on either way._
   and Ironvault's Law, Ledger Law: no Divine Gift can be used (the Unsworn's
   Unbound Will among them)._
 - _Duel rule: **The Small Print.** Corin begins with two Wards already set, and
-  whenever one springs he sets the next Ward from his deck for nothing. At the
+  whenever one springs he sets the next Ward from his deck for nothing, while
+  he has any left (his Wards are Ambush Snare, Poison Trap, Iron Bastion and
+  Hushed Counter, so the deck carries enough of those). At the
   Lantern he showed the whole green everything he had. Now nothing he does is
   where you can see it._
-- _His Cinderpup: the first time he draws it, he calls it at once, by habit. It
-  comes in grey, its fire out. At its first chance it attacks whatever's in
-  front of it, the way it did at the Lantern, whatever the odds._
+- _His Cinderpup is always in his opening hand, and it's the first Totem he
+  calls, by habit: no game goes by without it. It comes in grey, its fire out,
+  and stays grey. If it lives to its first attack it goes for whatever's in front
+  of it, the way it did at the Lantern, whatever the odds. No extra Life, nothing
+  protecting it: a player can stop it first._
 
 **Corin (his first Ward springs):** Page four. Nobody reads page four.
 
-**Corin (he draws the grey Cinderpup and calls it):** _(He looks at the card in
+**Corin (he calls the grey Cinderpup):** _(He looks at the card in
 his hand as if it's turned up in the wrong ledger.)_
 
 **Corin (his Cinderpup attacks into a fight it can't win):** _(Very quietly.)_
 That's not how I play.
 
-**Corin (his Cinderpup is knocked out):** _(He doesn't look at it.)_
+**Corin (his Cinderpup is knocked out before it can attack):** _(His hand goes out
+to the empty place, and stops.)_
+
+**Corin (his Cinderpup is knocked out after that):** _(He doesn't look at it.)_
 
 **Corin (you have enough on the board to finish him):** Go on. It's settled either
 way.
@@ -268,21 +315,24 @@ almost the old voice.)_
 **Corin:** The card. You'd be rid of it: the hunters, the gods, all of it. Give
 it to me and I'll carry it. _(He holds out his hand.)_
 
-_(The player's hand goes into their coat. It comes out with what's always in
-it, the thing they turn over when they're thinking: the iron button off his
-festival coat. They put it in his palm.)_
+_(The player's hand goes to the inside pocket, where the white card's buttoned
+in, and stops there. Then it goes on past it, to the coat pocket and what's
+always in there, the thing they turn over when they're thinking: the iron button
+off his festival coat.)_
+
+[GAME] The player does this, not a cutscene: (Turn the button over.), as many
+times as they like, and (Put it in Corin's hand.), which moves on. There's no way
+to hand him the card, and nothing on screen pretends there is.
 
 _(He looks down at it. One of the House's buttons, the same as every one down
 his front.)_
 
 **Corin:** Sprout, that's not the—
 
-_(He stops.)_
+_(He stops. His fingers close round it.)_
 
-**Corin:** _(Frowning at it, the way he used to frown at Bram's sums.)_
-...Sprout.
-
-**Corin:** Who taught me that?
+**Corin:** _(Frowning, the way he used to frown at Bram's sums.)_ Who taught me
+that?
 
 **The player's choice:** Bram did. Then you did, every day since. / You don't
 remember? / (Say nothing.)
@@ -293,8 +343,8 @@ For a moment he's eight years old and wet through.)_ It was so cold.
 **Corin (don't remember):** I remember everything. It's all written down.
 _(beat)_ That isn't.
 
-**Corin (nothing):** _(His hand closes on the button.)_ It isn't in anything.
-I'd know.
+**Corin (nothing):** _(He looks at his closed hand.)_ It isn't in anything. I'd
+know.
 
 [GAME] The answer is kept: `corin_sprout_bram`, `corin_sprout_ask` or
 `corin_sprout_none`.
@@ -308,7 +358,9 @@ _(At the foot of the stairs, Bram doesn't say a word.)_
 
 ### The choice
 
-**The player's choice:** (Sign it.) / (Don't sign.)
+**The player's choice:** (Read it again.) / (Sign it.) / (Don't sign.)
+
+[GAME] (Read it again.) opens the page and comes back to the same choice.
 
 #### Sign it
 
@@ -335,8 +387,9 @@ shaking.)_
 
 [GAME] (Corin's button is back in your Items.)
 
-_(He stands up and unbuttons the grey coat, every iron button, slowly, and
-leaves it folded on the Notary's desk.)_
+_(He stands up, takes the deck box off his belt, and holds on to it. Then he
+unbuttons the grey coat, every iron button, slowly, and leaves it folded on the
+Notary's desk.)_
 
 [GAME] Sets `corin_bond_taken` and `unsworn_owes_house`.
 
@@ -373,17 +426,33 @@ be off the bridge before then.
 #### If you signed
 
 _(Night on the bridge. Corin walks between the player and Bram in his
-shirtsleeves, carrying nothing. Halfway across he stops at the parapet and
+shirtsleeves, carrying nothing but his deck box. Halfway across he stops at the parapet and
 looks down at the river for a long time.)_
 
 **Corin:** I wrote to Mam on the first of every month. Every one of those
 letters was correct.
 
-**Corin:** Take me home. I don't think I can do the road on my own.
+**Corin:** _(Looking down at the river.)_ Take me home.
 
 **Bram:** We'll take you home.
 
-**Wren:** _(Later, at the wagon.)_ Four thousand. _(beat)_ I'll start stealing.
+_(The wagon, at the end of the bridge. Bram goes round to see to Turnip. Corin
+stands by the wheel as if he's waiting to be told where he goes.)_
+
+**{name}:** There's room on the cart.
+
+**Corin:** _(An attempt at his old manner.)_ I was hoping for the seat.
+
+_(The player shifts their bag off it.)_
+
+**Corin:** _(Quieter.)_ Will you sit up there with me?
+
+**{name}:** Aye.
+
+_(It's his own line from the mill-race wall on Lantern Night, "There's room on the
+cart when I go.", given back to him. Neither of them says so.)_
+
+**Wren:** _(Later, on the wagon roof.)_ Four thousand. _(beat)_ I'll start stealing.
 
 **Bram:** _(Later still, not looking up from the lamp.)_ Four thousand crowns,
 against everything you hold.
@@ -399,8 +468,13 @@ desks, forty pens.)_
 
 **The player's choice:** Did I? / (Say nothing.)
 
-**Bram (did I):** No. _(beat)_ You did the one that keeps you alive. They're
-not always the same thing.
+**Bram (did I):** No.
+
+_(Say nothing.) Bram waits for an answer. Behind the glass the pens are still
+going._
+
+**Bram (either way):** You did the one that keeps you alive. They're not always
+the same thing.
 
 **Bram (if ia_stake_bram):** Krell said they'd send someone harder to say no
 to.
@@ -440,7 +514,16 @@ and to have heard nothing. Gildersgate is new and small (a bridge, a street, a
 counting-house), so it costs one set, and the counting-house and strongroom
 serve again for every kingdom's House and for Interlude B.
 
-**What the House did to him (proposed).** Every Notary swears an oath when
+**What changed in v2 (26 December, Gary's "yes to all").** ChatGPT's seven, with
+Claude's fixes: (1) how two years became twenty is always heard before the page,
+and "The House set the sum. I didn't ask why." is kept for Interlude B; (2) Bram
+no longer says "Sprout" where Corin can hear it; (3) the page itself says what
+happens if the debt isn't paid, and can be read again at the pen; (4) the grey
+Cinderpup is in every game, with no smile at it, so the first crack in him is
+still "Sprout"; (5) the player puts the button in his hand; (6) "There's room on
+the cart"; (7) if you don't sign, Bram's doubt is heard whether or not you ask.
+
+**What the House did to him.** Every Notary swears an oath when
 he's taken on, in the strongroom, before a clerk who keeps very good books:
 the god the Sternes never name, Sephira the Tally, in the pantheon doc. The
 oath is "clean books": every debt the clerk owes outside the House is written
@@ -553,30 +636,23 @@ painting greyed and its fire out (a look, not a card).
 
 **For the build:** a friendly story duel (no experience, no card, can be
 lost, the scene goes on); a rival who starts with Wards already set and resets
-them for free (The Small Print); a scripted call of one card when it's drawn,
-with its first attack forced (the grey Cinderpup); a greyed card look; a note
+them for free (The Small Print; Counterweight and Iron Tithe are Rites, so they
+can't be among them); one card fixed in his opening hand and called first, with
+its first attack forced (the grey Cinderpup): test a very fast win and an early
+knockout; a line of a page the player taps; a greyed card look; a note
 in the player's name, kept with its terms in Items.
 
 ---
 
-## Questions for Gary
+## Settled (Gary, 26 December: "yes to all")
 
-1. **Under Ironvault: both, or debt only?** As written he's sworn (in their
-   colours, the oath that alters him) and bonded (in their debt). The other
-   way: no oath, only the debt, his mind his own, and the trap is only the
-   page.
-2. **The god behind the oath.** It's proposed as Sephira, the Tally, never
-   named in the scene. Keep?
-3. **The four thousand.** Corin's bond is Bram's sum, set by Sterne on purpose.
-   Keep that rhyme, or a different sum?
-4. **Where.** Gildersgate (new, small, after the third kingdom), or the House's
-   counting-house in one of the kingdom cities (Pyreholt already has Notary
-   Strand's)?
-5. **The choice.** Sign (Corin comes back; the Unsworn owes the House, with
-   the Last Seal as security) or don't (the card stays safe; Corin stays the
-   House's). Is that the choice you want it to build to? It gives Part 3 a big
-   lever: the note at the Throne.
-6. **"Sprout".** v7 has Corin saying it all through the Prologue, so the slip
-   works here because he's called you `{name}` and "Unsworn" all scene, and
-   then has to ask who taught it to him. Happy with that? (The Still to Make
-   note said he'd never used it.)
+1. **Under Ironvault: both.** Sworn (in their colours, the oath that alters him)
+   and bonded (in their debt).
+2. **The god behind the oath** is Sephira, the Tally, never named in the scene.
+3. **Four thousand crowns.** Corin's bond is Bram's sum, set by Sterne on
+   purpose.
+4. **Gildersgate**, new and small, after the third kingdom.
+5. **The choice** is sign (Corin comes back; the Unsworn owes the House, with the
+   Last Seal as security) or don't (the card stays safe; Corin stays the
+   House's). It gives Part 3 its lever: the note at the Throne.
+6. **"Sprout"** stays as the slip. He says it once here.

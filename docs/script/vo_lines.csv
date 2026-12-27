@@ -305,7 +305,7 @@ no,area,speaker,id,words,file,scene,note
 0304,ashford,nell,fad059d8,Tam!,assets/audio/vo/ashford/nell/fad059d8.ogg,,recorded already
 0305,ashford,krell,ff59788c,The debt is settled. Search every building. Start with the Crooked Lantern. Whatever's still standing stays standing; it's worth more that way.,assets/audio/vo/ashford/krell/ff59788c.ogg,,
 0306,ashford,krell,23e6dd63,"If anyone interferes, subdue them. I want the white card, not a heap of ashes.",assets/audio/vo/ashford/krell/23e6dd63.ogg,,
-0307,ashford,bram,4f9f7465,Go through Dask's cards when we stop. Swap in what's nastier than what you've got. That's most of duelling.,assets/audio/vo/ashford/bram/4f9f7465.ogg,,
+0307,ashford,bram,64ebd85f,Go through your cards when we stop. Cut what didn't earn its keep. That's most of duelling.,assets/audio/vo/ashford/bram/64ebd85f.ogg,,
 0308,ashford,bram,ddc69d86,There she is. Solhaven.,assets/audio/vo/ashford/bram/ddc69d86.ogg,,
 0309,ashford,bram,9b8503be,Thank the Courts. I've sat here counting your breaths since midnight.,assets/audio/vo/ashford/bram/9b8503be.ogg,Awakening,
 0310,ashford,bram,3ff13c82,"Listen to me. I meant to tell you this a bit at a time, a winter at a time. Last night spent all the winters at once.",assets/audio/vo/ashford/bram/3ff13c82.ogg,Awakening,
@@ -413,7 +413,7 @@ no,area,speaker,id,words,file,scene,note
 0412,thornwood,narrator,e58807f1,I just want to be somewhere she can't follow. And then I want to go home.,assets/audio/vo/thornwood/narrator/e58807f1.ogg,Ridge vow,
 0413,thornwood,narrator,f2718222,I want to know what this mark is. All of it. Then I'm going back for them.,assets/audio/vo/thornwood/narrator/f2718222.ogg,Ridge vow,
 0414,thornwood,bram,a93fc45d,"We'll come back, Sprout. I swear it on the Lantern.",assets/audio/vo/thornwood/bram/a93fc45d.ogg,Ridge vow,
-0415,thornwood,dask,03e7fa59,Stay there! Krell's put a price on the pair of you. I stake every card I own on this.,assets/audio/vo/thornwood/dask/03e7fa59.ogg,Meeting Dask,
+0415,thornwood,dask,a6073df8,Stay there! Krell's put a price on the pair of you. I stake her paper on this.,assets/audio/vo/thornwood/dask/a6073df8.ogg,Meeting Dask,
 0416,thornwood,dask,c6033890,Bring you in and she clears my mam's note. And I'm not going home to Mam without trying.,assets/audio/vo/thornwood/dask/c6033890.ogg,Meeting Dask,
 0417,solhaven,narrator,d4d6c56d,"Three days after the fire, you reach Solhaven with the smoke still in your clothes. So does everyone else on the road.",assets/audio/vo/solhaven/narrator/d4d6c56d.ogg,At the gate,
 0418,solhaven,ysa,59b6ddea,Two days we've waited at this gate. They let the pilgrims through. Not us.,assets/audio/vo/solhaven/ysa/59b6ddea.ogg,At the gate,

@@ -146,7 +146,7 @@ static func practice_duel_spec(mine: String) -> Dictionary:
 	}
 
 
-## The Road (v3 P5): Dask's sworn wager, his whole deck against the blank card.
+## The Road (v3 P5): Dask's sworn wager, Krell's paper against the blank card.
 ## Duel rule Run to Ground (DuelGame._rule_run_to_ground); his barks are tied
 ## to what happens on the board; losing it is played again after his line for
 ## winning and Morrowen's (spec.retry, StoryLoss). Bram coaches from the
@@ -171,7 +171,7 @@ static func road_duel_spec() -> Dictionary:
 		# (3 December, the critic's 6 and 27: the stakes, moved here from the
 		# Lantern Duel: the first duel where they're real)
 		"tutorial": {"events": {"intro": [
-			{"say": "Every duel has its stakes. Some are played for pride. Some for cards. Some for a good deal worse.", "learn": "stakes"},
+			{"say": "Every duel has its stakes. Some are played for pride. Some for coin. Some for a good deal worse.", "learn": "stakes"},
 		]}},
 		"story_rules": {"run_to_ground": 1},
 		"rule": RUN_TO_GROUND,

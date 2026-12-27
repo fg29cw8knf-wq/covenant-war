@@ -300,6 +300,10 @@ func _process(_d: float) -> void:
 	for r in get_tree().root.find_children("*", "DeckReveal", true, false):
 		if (r as DeckReveal)._ready_to_close:
 			(r as DeckReveal)._close()
+	for lv in get_tree().root.find_children("*", "LetterView", true, false):
+		if not (lv as LetterView)._done and (lv as LetterView)._t > (lv as LetterView)._ready_at + 0.5:
+			print("FILM: a page read: ", (lv as LetterView).body.split("\n")[0])
+			(lv as LetterView)._close()
 	if _keys and world.has_meta("cine_overlay"):
 		var ov2: CineOverlay = world.get_meta("cine_overlay")
 		if ov2._waiting and _line_frames == 4 and not _board:
@@ -316,6 +320,15 @@ func _process(_d: float) -> void:
 			_ending = true
 			_say_heard()
 			print("FILM: part over after ", _frame, " frames (", now, ")")
+			# (26 December: Dask stakes Krell's paper, and none of his cards
+			# change hands, whichever answer he's given)
+			if _part == "road":
+				var extra := []
+				for id in DuelCards.card_list("dask_hounds"):
+					if int(Game.v2.collection.get(id, 0)) > DuelCards.card_list("tidegrove").count(id) and not id in extra:
+						extra.append(id)
+				print("FILM: Dask's cards in the player's collection that Bram's deck didn't bring: %s (%s); kept his hound: %s, sent home: %s" % [
+					str(extra), "OK" if extra.size() <= 1 else "FAILED", str(Game.flag("dask_kept_hound")), str(Game.flag("dask_sent_home"))])
 			# (2 December, Gary's "3 yes": Morrowen's answer to Krell over Tam,
 			# AshfordNight._tam_paid)
 			if _start_part.begins_with("reckoning"):

@@ -18,6 +18,42 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Dask stakes Krell's paper, not his deck (26 December, 23:34, Gary's "yes to all")
+
+ChatGPT, reading the scripts for Gary on Jetpost, spotted that Dask's wager broke
+a rule of his: winning makes a card, and the loser's cards are never taken. The
+game gave the player all thirty of Dask's. Now:
+
+- **What he stakes** is Krell's paper: "By the House of Ironvault, its Huntmaster.
+  The bearer may bring in the innkeeper Holloway and the one who travels with him.
+  On delivery, the House clears one note in full. Lent to the bearer until the
+  work is done: one hound. S. Krell" (`LetterView.KRELL`). His first line ends "I
+  stake her paper on this."
+- **When he's beaten** he sets it at your feet with the hound's card on top
+  (`Thornwood._paper_down`), and it comes up on screen to read (`Cine.read`, a
+  `LetterView` over a film, as `Cine.reveal` is for cards).
+- **The choice** is "Let him keep his hound." or "Take the paper and send him
+  home." Sent home, he goes into the trees alone and the hound goes back down the
+  road to the House. Both flags are as they were (`dask_kept_hound`,
+  `dask_sent_home`), so what hangs on them in Interlude A does too.
+- **Nothing goes into the collection**, either way. What he played in the duel
+  is still seen in the Codex, as after any win. Items has "Krell's paper" where
+  "Hunter Dask's deck" was, and the Ledger's lines say so. A save from before
+  keeps the cards it was given.
+- Bram at the ridge: "Go through your cards when we stop. Cut what didn't earn
+  its keep. That's most of duelling." His lesson before the duel says "Some for
+  coin." where it said "Some for cards." Neither line, nor Dask's, had a recording.
+- **Seen on the way and mended.** Dask walked off hidden behind Bram's and the
+  hero's backs, whichever way he was sent: the shot is from beside the road now
+  (`DASK_GOES_CAM`), and sent home, the hound stands while he passes it, then
+  turns back past the camera (`_hound_goes_back`). The glow in the Shieldhound's
+  eyes was two balls hanging in front of its face; it lies on its own eyes now and
+  moves with its head (`Cine._beast_eyes`, `BEAST_EYES`), so Krell's hound at the
+  Reckoning has it too.
+- `tests/film_test.gd` reads a page in a film and puts it down, and at the end of
+  the road says whether any of Dask's cards are in the player's collection. Run
+  it with `choice=0` and `choice=1`.
+
 ## Gary's two notes of 26 December, 21:03: the collar at the mirror, and the stairs
 
 ### "When player is looking in mirror and talking about collar he should Actually do up his collar"

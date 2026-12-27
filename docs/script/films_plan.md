@@ -155,7 +155,7 @@ The times below are where each shot and line falls in its own part.
 | Shot | Starts | Length | Player A | What's in it | Said over it |
 |---|---|---|---|---|---|
 | sol_01 | 0:00.0 | 7 s | yes | From behind him and Bram: they crest the Thornwood's last ridge at dawn; the plains below, and far off Solhaven's white towers, catching the first sun in Solmaris's light. |  |
-| sol_02 | 0:07.0 | 6 s |  | Bram, turning to him. | 0:07.3 Bram: "Go through Dask's cards when we stop. Swap in what's nastier than what you've got. That's most of duelling." |
+| sol_02 | 0:07.0 | 6 s |  | Bram, turning to him. | 0:07.3 Bram: "Go through your cards when we stop. Cut what didn't earn its keep. That's most of duelling." |
 | sol_03 | 0:13.0 | 5 s |  | Solhaven, as close as the eye can get it. | 0:13.4 Bram: "There she is. Solhaven." |
 | sol_04 | 0:18.0 | 4 s |  | Bram's face. He doesn't sound pleased. |  |
 

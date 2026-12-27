@@ -61,9 +61,10 @@ path, where the Crooked Lantern stood, a black shape with no roof.)_
 _(Bram looks at it for as long as it takes Turnip to start eating the verge.
 Then he clicks his tongue, and they go down.)_
 
-_(If corin_bond_taken: Corin is on the tailboard in his shirtsleeves with his
-eyes shut. He opens them when the wheels go onto the green's cobbles, and not
-before.)_
+_(If corin_bond_taken: Corin is up on the seat beside the player, in his
+shirtsleeves, with his eyes shut. He opens them when the wheels go onto the
+green's cobbles, and not before.)_ _(26 December, Gary's yes: he asked for the
+seat at Gildersgate; he was on the tailboard.)_
 
 ### AR2 · The green
 

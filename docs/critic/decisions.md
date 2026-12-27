@@ -27,6 +27,8 @@ game and the script, and the line here can go.
   card is never taken. Duplicates are re-absorbed into upgrades. Cards also
   come from Shards (wins, daily Sigilfalls, side quests, spare copies, an
   optional advert), spent by the player from the menu, never too quickly.
+  That includes sworn wagers (26 Dec 2026, Gary's "yes to all"): Dask stakes
+  Krell's paper, not his deck.
 - The opening is one short note in Gary's voice (3 Dec 2026, his yes to the
   critic's first review): "I made this game on my own, and I want it free
   for everyone, so there are a few adverts. Each one helps keep new chapters
@@ -95,6 +97,16 @@ game and the script, and the line here can go.
   card the baby catches stays in the baby's hand as Bram walks away; the
   hooded figure is seen as Bram walks away; the Last Page is signed by
   press and hold.
+- Dask on the Thornwood road (26 Dec 2026): he stakes Krell's paper, the
+  House's promise to clear one note for whoever brings the two of them in, and
+  the hound was lent with it. Spared, he keeps the hound; sent home, he goes
+  alone and it goes back to the House. Bram at the ridge: "Go through your cards
+  when we stop. Cut what didn't earn its keep. That's most of duelling."
+- **Corin's return is approved** (26 Dec 2026, `docs/script/v8_corins_return.md`
+  v2): sworn and in debt; Sephira behind the oath, never named; four thousand
+  crowns; Gildersgate, after the third kingdom; sign or don't; one "Sprout". Not
+  built until the story gets there. In the return to Ashford, if you signed, he
+  rides on the seat beside the hero.
 - Ashford burns at midnight when the sky breaks open (Gary's own film): the
   sky's fire takes the edges, the fields (Hob's "half the barley"), the carts
   and a few roofs. Ashford is scarred but standing (3 Dec 2026, the critic's
@@ -440,6 +452,9 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 
 ## Waiting on Gary
 
+- **26 December, Interlude A (L), new:** with no deck to give back, the player can
+  give Dask Krell's paper instead ("No board pays a hunter with no paper.").
+  Written into the draft for his yes with the rest of it (its question 5).
 - **26 December: the Night of the White Sky is signed off** ("im happy with
   the shard lands bit so dont need to check that anymore for errors or
   improvments"). Everything in this list that's about it is closed unless he

@@ -306,7 +306,7 @@ const FILMS := {
 			{"music": ["solhaven_dawn", "menu_theme"]},
 			{"id": "sol_01", "len": 7.0, "player": true, "see": "From behind him and Bram: they crest the Thornwood's last ridge at dawn; the plains below, and far off Solhaven's white towers, catching the first sun in Solmaris's light."},
 			{"id": "sol_02", "len": 6.0, "see": "Bram, turning to him.",
-				"lines": [{"at": 0.3, "who": "bram", "say": "Go through Dask's cards when we stop. Swap in what's nastier than what you've got. That's most of duelling."}]},
+				"lines": [{"at": 0.3, "who": "bram", "say": "Go through your cards when we stop. Cut what didn't earn its keep. That's most of duelling."}]},
 			{"id": "sol_03", "len": 5.0, "see": "Solhaven, as close as the eye can get it.",
 				"lines": [{"at": 0.4, "who": "bram", "say": "There she is. Solhaven."}]},
 			{"id": "sol_04", "len": 4.0, "see": "Bram's face. He doesn't sound pleased."},

@@ -965,6 +965,50 @@ static func light(w: World, at: Vector3, col: Color, energy: float, rng := 6.0) 
 
 # ---------------------------------------------------------------- beasts ---
 
+## Where a creature's own eyes are on its model, standing at the start of its
+## idle, facing +z: [how far out, up, forward (m)], and how big. (26 December:
+## the glow was two balls at a guess, 9 cm in front of the Shieldhound's face
+## and 6 cm over its eyes, and they stayed put when its head moved.)
+const BEAST_EYES := {"shieldhound": [Vector3(0.103, 0.84, 0.612), 0.05]}
+
+
+## The light in a creature's eyes: a glow laid over each one, on its head, so
+## it goes where the head goes. A model with no place given has none (its
+## light still falls in front of it).
+static func _beast_eyes(root: Node3D, model_id: String, eyes: Color) -> void:
+	var sk := root.find_child("Skeleton3D", true, false) as Skeleton3D
+	if sk == null or not BEAST_EYES.has(model_id) or sk.find_bone("Head") < 0:
+		return
+	var at: Vector3 = BEAST_EYES[model_id][0]
+	var big: float = BEAST_EYES[model_id][1]
+	var ap: AnimationPlayer = root.get_meta("anim") if root.has_meta("anim") else null
+	var was := 0.0
+	if ap != null and ap.has_animation("idle"):
+		was = ap.current_animation_position
+		ap.seek(0.0, true)
+	var head := BoneAttachment3D.new()
+	head.name = "Eyes"
+	head.bone_name = "Head"
+	sk.add_child(head)
+	var head_in_root := root.global_transform.affine_inverse() * sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head"))
+	for sx in [-1.0, 1.0]:
+		var g := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = big
+		sm.height = big * 2.0
+		g.mesh = sm
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(eyes.r, eyes.g, eyes.b, 0.45)
+		g.material_override = m
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		head.add_child(g)
+		g.transform = head_in_root.affine_inverse() * Transform3D(Basis.from_scale(Vector3(1.0, 1.0, 0.3)), Vector3(at.x * sx, at.y, at.z))
+	if ap != null and ap.has_animation("idle"):
+		ap.seek(was, true)
+
+
 ## Adds a creature to the scene (a Shieldhound at a hunter's heel), from
 ## assets/models/creatures/<model_id>.glb. `eyes` lights its eyes (a hound's
 ## lantern-light) when it isn't clear.
@@ -996,18 +1040,7 @@ static func beast(w: World, id: String, model_id: String, pos: Vector3, eyes := 
 		l.omni_range = 3.0
 		l.position = Vector3(0, 0.95, 0.75)
 		root.add_child(l)
-		for sx in [-1, 1]:
-			var g := MeshInstance3D.new()
-			var sm := SphereMesh.new()
-			sm.radius = 0.035
-			sm.height = 0.07
-			g.mesh = sm
-			var m := StandardMaterial3D.new()
-			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			m.albedo_color = Color(eyes.r, eyes.g, eyes.b) * 4.0
-			g.material_override = m
-			g.position = Vector3(0.09 * sx, 0.9, 0.7)
-			root.add_child(g)
+		_beast_eyes(root, model_id, eyes)
 	var ex: Dictionary = w.get_meta("extras", {}) if w.has_meta("extras") else {}
 	ex[id] = {"body": root, "doll": null}
 	w.set_meta("extras", ex)
@@ -1069,6 +1102,16 @@ static func _beast_path(w: World, b: Node3D, points: Array, speed: float) -> voi
 	if ap != null and ap.has_animation("idle"):
 		ap.speed_scale = 1.0
 		ap.play("idle", 0.25)
+
+
+## A page held up to the screen to read (LetterView), over everything, in a
+## film; waits for the tap that puts it down.
+static func read(w: World, text: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 16
+	w.add_child(layer)
+	await LetterView.read(layer, text)
+	layer.queue_free()
 
 
 ## A gift of cards shown big over everything (DeckReveal); waits for the tap.
