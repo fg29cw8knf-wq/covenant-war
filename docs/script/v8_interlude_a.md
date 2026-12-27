@@ -688,10 +688,10 @@ Each account is a sentence or two in Morrowen's voice, in the past tense.
 - **The Hunters** (W, Dask): Dask came out of the dark to tell you that Krell
   was waiting at the Wend. You came at her from behind, beat her on the stone,
   and asked for Dask. She let him go, and told Bram she'd see him on the road.
-- **The Hunters** (L, the deck): Dask led Krell's hunters to the Wend, and her
+- **The Hunters** (L, the paper): Dask led Krell's hunters to the Wend, and her
   net took Bram out of the wagon. You beat Dask in the shallows and Krell on
   the stone, and Bram walked. Krell owed Dask nothing after that. You gave him
-  back his deck.
+  back the paper that lets him hunt.
 - **The Hunters** (L, left): Dask led Krell's hunters to the Wend, and her net
   took Bram out of the wagon. You beat them both, and Bram walked. You left
   Dask standing in the river.
@@ -709,8 +709,8 @@ Each account is a sentence or two in Morrowen's voice, in the past tense.
   mother's note is called.
 - Dask (W, Dask). Warned you, and you staked a duel on him. Says he owes you
   again.
-- Dask (L, the deck). Led the hunters to you. You gave him back his deck in
-  the river.
+- Dask (L, the paper). Led the hunters to you. You gave him back Krell's paper
+  in the river.
 - Dask (L, left). Led the hunters to you, and went home with nothing, again.
 - Ma Corbie. Keeps the board at the Two Roads. A copper to read, a crown to
   post.
@@ -894,9 +894,8 @@ Nothing else in either duel is new.
 **For the build** (things the duel doesn't do yet): a story rule that changes
 on a set turn (Five Minutes); a rival who starts at half Life and never Guards
 (Nothing Left); stakes the player chooses from two (W), shown on the swear
-screen as the duel's stakes; a choice that removes thirty named cards from the
-collection (L, the deck back), and the deck screen coping if some were in the
-player's deck; Krell challenging the player (the first time the player is the
+screen as the duel's stakes; a choice that takes Krell's paper out of Items (L);
+Krell challenging the player (the first time the player is the
 one challenged in a main-story duel).
 
 ---
