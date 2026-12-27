@@ -10216,6 +10216,13 @@ static func duel_spec() -> Dictionary:
 ## field for them (_stage_duellists), where _duel wants them. His face is
 ## never seen: every shot is from behind him or without him.
 const FLASH_SECS := 0.72
+## The hound's leap in the third flash: the part of its pounce that's in the
+## air (seconds of the clip), how high it's carried, and its pitch.
+const LEAP_FROM := 0.42
+const LEAP_TO := 0.82
+const LEAP_UP := 0.7
+const LEAP_NOSE_UP := -0.42
+const LEAP_NOSE_DOWN := 0.12
 const FLASH_GAP := 0.26   # (19 November: was 0.16)
 ## (19 November, Gary: the prologue "feels rushed") the flashes are played in
 ## slow motion at this pace (Engine.time_scale): each 0.72 s of them is seen
@@ -10339,10 +10346,25 @@ func _flashes_run() -> void:
 	_flash_clear()
 	# (in from his right, clear of his back: straight at him it was hidden behind him)
 	var leap := _flash_model(f, "blazehound", BRAM_AT + Vector3(2.6, 0.3, -4.6), Vector3(-0.45, 0.0, 1.0), 1.5, true)
-	_flash_clip(leap, "attack", 1.5)
+	# (27 December: the new Blazehound stands square on its feet, where the old
+	# one was rigged mid-lunge and so was always leaping; with its attack it
+	# hung in the air here like a statue. Its pounce, from the moment its feet
+	# leave the ground to just before they'd land, slowed to fill the flash,
+	# nose up as it comes and dropping onto him. The clip lifts it itself, so
+	# it's carried a little less high. A model with no pounce: as before.)
+	var leap_up := 1.0
+	var la: AnimationPlayer = DuelField3D._find_anim(leap) if leap != null else null
+	if la != null and DuelField3D._clip_in(la, "pounce") != "":
+		leap_up = LEAP_UP
+		_flash_clip(leap, "pounce", (LEAP_TO - LEAP_FROM) / FLASH_SECS)
+		la.seek(LEAP_FROM, true)
+		leap.rotation.x = LEAP_NOSE_UP
+		create_tween().tween_property(leap, "rotation:x", LEAP_NOSE_DOWN, FLASH_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	else:
+		_flash_clip(leap, "attack", 1.5)
 	if leap != null:
 		var lt := create_tween()
-		lt.tween_property(leap, "position", BRAM_AT + Vector3(1.0, 1.0, -1.3), FLASH_SECS * 0.72).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		lt.tween_property(leap, "position", BRAM_AT + Vector3(1.0, leap_up, -1.3), FLASH_SECS * 0.72).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	var c3 := [BRAM_AT + Vector3(-0.55, 0.7, 2.6), BRAM_AT + Vector3(0.8, 1.3, -2.0), 44.0]
 	_flash_cut(f, c3, [c3[0] + Vector3(0.1, 0.0, -0.25), c3[1]])
 	_snd("cry_hound", 1.15, -1.0)

@@ -676,3 +676,8 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   Tilly; he turns back when he could have been safe. The golden Sigil wheel is
   out: Sigils fall as streaks. Corin and Tilly get voices of their own, his
   choice of three each.
+- **Not to be made** (Gary, 27 December: "both are fine and dont need doing"):
+  the hooded figure remade with its arms out, and a video of him getting out of
+  bed. Both stay as they are in the game.
+- **The new Blazehound is in** (Gary, 27 December: "put blazehound into the
+  game").
