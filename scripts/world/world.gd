@@ -67,6 +67,15 @@ var cine := false:         # a cutscene is driving the camera
 	set(v):
 		var was := cine
 		cine = v
+		# (27 December, found by the bot's new watch on hands: tapped while the
+		# player was still jogging up to him, Mr Hendry talked his whole scene to
+		# a man running on the spot. _move leaves his legs alone in a scene, and
+		# so left them going. Whatever takes him in hand finds him stood; a
+		# scene that walks him sets him walking itself.)
+		if v and not was and _jogging:
+			_jogging = false
+			if is_instance_valid(player_doll):
+				player_doll.walking = false
 		if was != v:
 			PlayRecord.note("cutscene" if v else "cutscene ends")
 		if was and not v and is_inside_tree():
@@ -671,6 +680,10 @@ func _blocks_camera(mi: MeshInstance3D) -> bool:
 
 # ============================================================ movement ===
 
+## Whether his legs are going because the player's driving him (`cine`).
+var _jogging := false
+
+
 ## Moves the player once a frame, in step with the camera. (It used to run at
 ## the physics rate, 60 a second, while the camera ran every frame: on a phone
 ## drawing 120 frames a second, or dropping frames, the player hopped while the
@@ -712,6 +725,15 @@ func _move(delta: float) -> void:
 	player.velocity.x = lerpf(player.velocity.x, target_vel.x, minf(1.0, delta * 14.0))
 	player.velocity.z = lerpf(player.velocity.z, target_vel.z, minf(1.0, delta * 14.0))
 	player.velocity.y = 0.0
+	# (27 December: on a slow frame he stepped right over the place he was sent
+	# to, turned round, stepped over it again, and spun there. The last step is
+	# only as long as what's left.)
+	if _move_target != null and dir.length() > 0.1 and _talk_target == null and not move_guide.is_valid():
+		var left := Vector2(_move_target.x - player.global_position.x, _move_target.z - player.global_position.z)
+		var step_v := Vector2(player.velocity.x, player.velocity.z)
+		if delta > 0.0 and step_v.length() * delta > left.length():
+			player.velocity.x = left.x / delta
+			player.velocity.z = left.y / delta
 	# the body moves itself only while the player is driving it: when the
 	# story has them (busy: a staged walk, or a room walk that sets the body's
 	# position straight, AshfordP1.walk_room), move_and_slide would only push
@@ -732,6 +754,7 @@ func _move(delta: float) -> void:
 	var moving := Vector2(player.velocity.x, player.velocity.z).length() > 0.4
 	if not cine:   # a cutscene walks the player itself
 		player_doll.walking = moving
+		_jogging = moving
 		if player_doll is Figure3D:
 			# the player covers ground at a jog: match the feet to it (at a
 			# walk where the place asks for one: `pace`)

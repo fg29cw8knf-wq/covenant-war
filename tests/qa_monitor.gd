@@ -16,6 +16,9 @@ extends Node
 ##   control  the player could walk during a film (busy off while cine is on)
 ##   stuck    nothing on (no film, no line, no menu) but the player can't move
 ##   music    the music changes track, stops, or starts a track from the top
+##   hands    a hand inside somebody else, or inside its own owner, by the skin
+##            (tests/hands_watch.gd); each also ends with a line starting
+##            "HANDS THROUGH", which fails the part for the playtest bot
 ##   hitch    a frame that took far longer than those around it (with what
 ##            was happening): a load, many nodes at once, a shader compiling
 ## Add it with preload("res://tests/qa_monitor.gd").watch(world); it reports as it goes and sums up when
@@ -38,6 +41,7 @@ var _stuck_frames := 0
 var _last_line := ""
 var quiet_kinds: Array = []
 var body = null   # the body check, when asked for
+var hands = null  # whose hand is in whom ("nohands" leaves it out)
 
 
 static func watch(world: World) -> Node:
@@ -54,6 +58,8 @@ func _ready() -> void:
 	# script and tween had moved things
 	get_tree().process_frame.connect(_sample)
 	_t_prev = Time.get_ticks_usec()
+	if not "nohands" in OS.get_cmdline_user_args():
+		hands = load("res://tests/hands_watch.gd").watch(w, self)
 	# "body" on the command line: the body check too (tests/body_check.gd:
 	# joints, skin, hands and bodies through things), its stills in
 	# <the run's folder>/body
@@ -416,4 +422,5 @@ func summary() -> String:
 	for k in counts:
 		parts.append("%s %d" % [k, counts[k]])
 	return "QA SUMMARY (%d frames): %s" % [frame, ", ".join(parts) if not parts.is_empty() else "nothing"] \
+		+ ("\n" + hands.summary() if hands != null and is_instance_valid(hands) else "") \
 		+ ("\n" + body.summary() if body != null and is_instance_valid(body) else "")

@@ -130,25 +130,23 @@ func _ready() -> void:
 		return
 	var mi := SealMark.mark_on(f)
 	await _frames(3)
-	var n := mi.global_transform.basis.z.normalized()
-	var up_skin := (Vector3.UP - n * Vector3.UP.dot(n)).normalized()
-	var across := up_skin.cross(n).normalized()
+	# (`was`: the reach alone, as it was before 27 December, his fingers in his neck)
+	AshfordP1.neck_posed = not args.has("was")
+	var k := AshfordP1._neck_at(f, mi)
 	var t := Node3D.new()
 	mi.get_parent().add_child(t)
 	var pt := (mi.get_parent() as Node3D).global_transform.affine_inverse()
-	t.global_position = mi.global_position + n * AshfordP1.NECK_HAND_OUT - up_skin * AshfordP1.RUB_DOWN_BY
+	t.global_position = k.at
 	var base := t.position
-	var al := pt.basis * across
-	var ul := pt.basis * up_skin
-	var fwd := f.facing()
-	fwd.y = 0.0
-	fwd = fwd.normalized()
-	var right := fwd.cross(Vector3.UP).normalized()
+	var al: Vector3 = pt.basis * (k.across as Vector3)
+	var ul: Vector3 = pt.basis * (k.up as Vector3)
+	var fwd: Vector3 = k.fwd
+	var right: Vector3 = k.right
 	var neck := f.bone_pos("Neck")
 	var head := f.bone_pos("Head")
-	f.elbow_to("right", f.bone_pos("RightArm") + Vector3.DOWN * 0.24 + right * 0.14 + fwd * 0.06)
+	AshfordP1._neck_hand(f, k, AshfordP1.RUB_UP)
 	var from_l := pt * (f.bone_pos("RightHand") + Vector3.UP * 0.04)
-	var by_l := pt * (f.bone_pos("RightArm") + right * 0.1 + fwd * 0.12 + Vector3.DOWN * 0.12)
+	var by_l := pt * (f.bone_pos("RightArm") + right * 0.1 + fwd * AshfordP1.NECK_WAY_OUT + Vector3.DOWN * AshfordP1.NECK_WAY_LOW)
 	t.position = from_l
 	f._reach("right", t, 0.08)
 	var views := [["front", neck + fwd * 1.3 + Vector3(0, 0.05, 0)], ["three_quarter", neck + (fwd + right).normalized() * 1.3],
@@ -170,6 +168,7 @@ func _ready() -> void:
 		if i == steps / 4:
 			await _views(views, neck, head, "2_rubbing")
 	f._reach("right", null, AshfordP1.RUB_DOWN)
+	AshfordP1._neck_hand(f, k, AshfordP1.RUB_DOWN, false)
 	await _frames(int(AshfordP1.RUB_DOWN * 30.0 * 0.5))
 	await _views(views.slice(0, 1), neck, head, "3_going_down")
 	print("rub_neck_peek: done in ", out)

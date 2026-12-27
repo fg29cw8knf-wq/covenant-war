@@ -38,6 +38,13 @@ func _ready() -> void:
 			Figure3D.arm_turn_exact = false
 			Figure3D.wrist_back_eased = false
 			Figure3D.clear_walk_eased = false
+		elif s.begins_with("down="):
+			Figure3D.clear_down_in = float(s.substr(5))
+		elif s == "slowdown":
+			# (27 December's before: the push off his clothes as slow to come in
+			# while an arm's still coming down as when it's at rest)
+			Figure3D.clear_down_quick = false
+			Figure3D.clear_way_kept = false
 		elif s == "nofade":
 			Figure3D.clear_fades = false   # (8 December's before)
 		elif s == "fore_only":

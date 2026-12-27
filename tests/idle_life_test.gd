@@ -152,6 +152,7 @@ func _ready() -> void:
 		cold_figs.append(c)
 	var hunch_frames := 0
 	var hug0 := Figure3D.cold_hugs_frames
+	Figure3D.cold_hug = true   # (off in the game until it's made again, 27 December; it's still built)
 	for i in 30 * 40:
 		for c in cold_figs:
 			(c as Figure3D).cold_left = 1.0
@@ -159,6 +160,7 @@ func _ready() -> void:
 				hunch_frames += 1
 		await get_tree().process_frame
 	var hug_frames := Figure3D.cold_hugs_frames - hug0
+	Figure3D.cold_hug = false
 	for c in cold_figs:
 		(c as Figure3D).queue_free()
 	await get_tree().process_frame

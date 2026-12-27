@@ -162,7 +162,7 @@ new hand, no turn at the waist and no mended sleeve was going to put that right.
 
 - **He reaches across with his far hand**, the thumb up, and takes hold of the
   collar (`AshfordDay.corin_collar`), as anyone would; and he keeps hold of it
-  ("His hand wasn't letting go"). His near hand props him on the wall behind them.
+  ("His hand wasn't letting go"). His near hand rests on his own leg.
   He turns 62 degrees at the waist and the hero 33 (`Figure3D.turn_in`, new).
 - **`tests/arm_limits.gd`: could a person hold that arm?** The elbow's bend, how far
   the forearm's rolled, the wrist back and sideways, the upper arm in its socket,
@@ -182,6 +182,63 @@ new hand, no turn at the waist and no mended sleeve was going to put that right.
   the air beside him.
 - **The torn edge at his cuffs is gone**: `tools/mend_corin_cuffs.py`
   (`corin_atlas.png`), both arms.
+
+### "with the button bit the hands go through each other - didnt we create a bot that is suppose to check and fix all things like this"
+
+There was one. The body check (`tests/body_check.gd`, 12 November) was made for
+exactly this, and **the bot had never been told to run it**; and what the bot's own
+glitch watch saw went in its report's margins and never failed a part. Both are put
+right, and the first day of it found the same faults in scenes nobody had complained
+of yet.
+
+- **The button** (`AshfordDay._button_sat`): the hero turns to him and holds his hand
+  out; Corin tips the button into it, turns his own hand over and lays it on the
+  hero's, palm to palm with the button between, both close on it for a second, and he
+  takes it away. Corin's hand had been 2.3 cm inside the hero's; it's 3 to 5 mm now,
+  which is two hands touching. The hero's hands were in his own leg and stomach as
+  well. Every pose looked for in the scene itself, by the skin.
+- **`tests/touch_check.gd`: whose hand is in whom.** The skin of one against the skin
+  of another, as drawn, and how deep.
+- **`tests/hands_watch.gd`: that, and `arm_limits`, for everyone on screen, all
+  through a play-through** (any run with `qa`; `nohands` leaves it out). Three lines,
+  and **each one fails the bot's part** (`tools/playtest_bot.py`):
+  `HANDS THROUGH` (a hand in somebody else, or in its owner), `ARM TWISTED` (an arm
+  held 30 degrees or more past a person's for half a second) and `ON THE SPOT` (legs
+  going on somebody who isn't). `handshots`, drawn, takes a picture of each.
+- **The bot runs the body check too** (`body`), and fails on its arms and its hands in
+  people; its knees and brushed posts are listed in the report.
+- **What the first day of it found, all mended:**
+  - his fingers 4.7 cm in his own neck as he rubs it on waking, at the glass, and
+    smoothing his collar (`AshfordP1._neck_hand`);
+  - Bram's hanging hand up to 7 cm in his own hip all through the talk over the
+    counter: kept out of the counter, it was pushed into him (`Figure3D._off_self`);
+  - **the hero ran on the spot through a whole conversation** if he was tapped into it
+    while still jogging: Mr Hendry's, Corin's mam's, any scene (`World.cine`);
+  - his palm 3 cm in Bram's as he takes the case, and his forearm rolled 79 degrees
+    past a forearm's end for the four seconds he holds it (`CASE_*`, `GIVE_*`);
+  - his wrist 42 degrees past a wrist's as he reads Tam's letter, which hung between
+    two hands that weren't holding it (`LETTER_HOLD`);
+  - everyone's hands into their thighs as they stop walking, let an arm down, or go
+    from talking to resting sat down (`Figure3D._keep_clear_still`); a talking hand's
+    wrist and forearm turned past what they do (`_limit_wrist`, `_limit_roll`: Bram,
+    Corin's mam); Tilly's arm under her card (`steady`, `while_reaching`).
+- **Lantern Night had 60**, never having been watched before, and has about a dozen
+  left, each under a second or two centimetres. Gone: his hands 9 cm in his own legs
+  for the whole of the talk on the bed's edge, and all the while anyone knelt; Bram's
+  in his long coat (the maps that keep a hand off its owner's clothes were of the
+  model's corners, and a coat's flat panels hardly have any: `tools/body_clear.gd`
+  measures the surfaces now, everyone's measured again); Bram's hands 10 cm in his
+  stomach at his apron's buckle; Krell's forearm rolled 58 degrees too far for the
+  twenty seconds she reads out the debt (`LEDGER_ELBOW`).
+- **The hug against the cold is off** (`Figure3D.cold_hug`), until it's made again:
+  its first frame turned both elbows round backwards, and the hands went through the
+  hips and ended inside the other arm. At random, every cold morning since 3
+  December. They still hunch.
+- **Still open:** Lantern Night's last dozen and the camp's ten, all short: Bram's
+  hands on their way to his buckle and as his coat goes on, the hero turning to him
+  with it, the two of them going down before the Herald, Bram's left hand as the two
+  of them stop at the camp and as the boxes are chosen; a wall or a stall's pole
+  brushed on the green (the body check's notes).
 
 ### "When player goes down stairs it took ages then he walks out from between the counter and he's tiny"
 

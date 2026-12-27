@@ -2888,6 +2888,59 @@ const RUB_DOWN_BY := 0.018
 const RUB_DOWN := 0.4
 static var rubbed := 0
 
+## His right hand on the side of his neck, over the mark (27 December, the bot's
+## new watch on hands: the reach had put his palm at the mark and left the rest
+## of the hand to his clip, so his fingers went 4 cm into his neck, on waking
+## and at the glass). Looked for, his own build, by the skin and by what an arm
+## does easily (tests/arm_limits.gd): his elbow in front of him, his palm in to
+## his neck, his fingers lying up over the side of it towards the nape, and the
+## tips of them on the mark. In the mark's own frame: out from the skin, up it,
+## and across it.
+const NECK_HAND := Vector3(0.051, -0.069, 0.0214)
+const NECK_PALM := Vector2(-0.311, -0.118)      # (up the skin, across it)
+const NECK_FINGERS := Vector2(0.831, 0.821)     # (radians: up, and in from straight back)
+const NECK_CURL := 0.5
+const NECK_WAY_OUT := 0.36      # on its way up and down: by this far in front of his shoulder,
+const NECK_WAY_LOW := 0.04      # and this far under it (m)
+const NECK_FLAT := 0.38
+const NECK_ELBOW := Vector3(0.0475, -0.2, 0.197)   # from the shoulder: right, up, forward
+## false: the reach alone, as it was (the tests' before)
+static var neck_posed := true
+
+
+## The mark's frame and where his hand goes over it: {n, up, across, fwd, right, at}.
+static func _neck_at(fig: Figure3D, mi: Node3D) -> Dictionary:
+	var n := mi.global_transform.basis.z.normalized()
+	var up_skin := (Vector3.UP - n * Vector3.UP.dot(n)).normalized()
+	var across := up_skin.cross(n).normalized()
+	var fwd := fig.facing()
+	fwd.y = 0.0
+	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
+	var right := fwd.cross(Vector3.UP).normalized()
+	var at := mi.global_position + n * NECK_HAND_OUT - up_skin * RUB_DOWN_BY
+	if neck_posed:
+		at = mi.global_position + n * NECK_HAND.x + up_skin * NECK_HAND.y + across * NECK_HAND.z
+	return {"n": n, "up": up_skin, "across": across, "fwd": fwd, "right": right, "at": at}
+
+
+## His hand turned to lie on his neck over `secs` as it comes up to it, and
+## (`on` false) let go of again as it goes down.
+static func _neck_hand(fig: Figure3D, k: Dictionary, secs: float, on := true) -> void:
+	if not neck_posed:
+		if on:
+			fig.elbow_to("right", fig.bone_pos("RightArm") + Vector3.DOWN * 0.24 + k.right * 0.14 + k.fwd * 0.06)
+		return
+	if not on:
+		fig.palm("right", Vector3.ZERO, secs)
+		fig.curl("right", 0.0, secs)
+		return
+	fig.elbow_to("right", fig.bone_pos("RightArm") + k.right * NECK_ELBOW.x + Vector3.UP * NECK_ELBOW.y + k.fwd * NECK_ELBOW.z)
+	var pd: Vector3 = (-k.n + k.up * NECK_PALM.x + k.across * NECK_PALM.y).normalized()
+	var fd: Vector3 = ((-k.fwd * cos(NECK_FINGERS.y) - k.right * sin(NECK_FINGERS.y)) * cos(NECK_FINGERS.x) + Vector3.UP * sin(NECK_FINGERS.x)).normalized()
+	fig.palm("right", pd, secs, NECK_FLAT, false, fd)
+	fig.curl("right", NECK_CURL, secs)
+
+
 static func _rub_neck(w: World, fig: Figure3D, window: Vector3) -> void:
 	var mi := SealMark.on_hero(w)
 	fig.eyes_on(window + Vector3(0, 0.2, 0))
@@ -2896,28 +2949,23 @@ static func _rub_neck(w: World, fig: Figure3D, window: Vector3) -> void:
 		fig.eyes_on(null)
 		return
 	rubbed += 1
-	var n := mi.global_transform.basis.z.normalized()
-	var up_skin := (Vector3.UP - n * Vector3.UP.dot(n)).normalized()
-	var across := up_skin.cross(n).normalized()
+	var k := _neck_at(fig, mi)
 	var t := Node3D.new()
 	t.name = "RubHand"
 	mi.get_parent().add_child(t)
 	var pb := (mi.get_parent() as Node3D).global_transform.affine_inverse()
-	t.global_position = mi.global_position + n * NECK_HAND_OUT - up_skin * RUB_DOWN_BY
+	t.global_position = k.at
 	var base_local := t.position
-	var across_local := pb.basis * across
-	var up_local := pb.basis * up_skin
-	# (his elbow down and out to his right, a little forward)
-	var fwd := fig.facing()
-	fwd.y = 0.0
-	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
-	var right := fwd.cross(Vector3.UP).normalized()
-	fig.elbow_to("right", fig.bone_pos("RightArm") + Vector3.DOWN * 0.24 + right * 0.14 + fwd * 0.06)
+	var across_local: Vector3 = pb.basis * (k.across as Vector3)
+	var up_local: Vector3 = pb.basis * (k.up as Vector3)
+	var fwd: Vector3 = k.fwd
+	var right: Vector3 = k.right
+	_neck_hand(fig, k, RUB_UP)
 	# the hand taken up by the way a hand goes, up his right side from where
 	# it hangs and in to his neck (the reach's own blend turns the arm's bones
 	# half way, and half way the hand went across in front of his mouth)
 	var from_local := pb * (fig.bone_pos("RightHand") + Vector3.UP * 0.04)
-	var by_local := pb * (fig.bone_pos("RightArm") + right * 0.1 + fwd * 0.12 + Vector3.DOWN * 0.12)
+	var by_local := pb * (fig.bone_pos("RightArm") + right * 0.1 + fwd * NECK_WAY_OUT + Vector3.DOWN * NECK_WAY_LOW)
 	t.position = from_local
 	fig._reach("right", t, 0.08)
 	var up_tw := w.create_tween()
@@ -2943,7 +2991,8 @@ static func _rub_neck(w: World, fig: Figure3D, window: Vector3) -> void:
 			t.position = base_local * q * q + by_local * 2.0 * q * u + from_local * u * u, 0.0, 1.0, RUB_DOWN).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	w.get_tree().create_timer(RUB_DOWN * 0.6, false).timeout.connect(func() -> void:
 		if is_instance_valid(fig):
-			fig._reach("right", null, RUB_DOWN * 0.5))
+			fig._reach("right", null, RUB_DOWN * 0.5)
+			_neck_hand(fig, k, RUB_DOWN * 0.5, false))
 	await Cine.wait(w, RUB_DOWN)
 	fig.elbow("right", Vector3.INF, 0.3)
 	fig.eyes_on(null)
@@ -2981,24 +3030,20 @@ static func _hand_on_mark(w: World, fig: Figure3D) -> Dictionary:
 	if not feel_mark or mi == null or not is_instance_valid(mi):
 		return {}
 	felt_mark += 1
-	var n := mi.global_transform.basis.z.normalized()
-	var up_skin := (Vector3.UP - n * Vector3.UP.dot(n)).normalized()
-	var across := up_skin.cross(n).normalized()
+	var k := _neck_at(fig, mi)
 	var t := Node3D.new()
 	t.name = "FeelHand"
 	mi.get_parent().add_child(t)
 	var pb := (mi.get_parent() as Node3D).global_transform.affine_inverse()
-	t.global_position = mi.global_position + n * NECK_HAND_OUT - up_skin * RUB_DOWN_BY
+	t.global_position = k.at
 	var base_local := t.position
-	var across_local := pb.basis * across
-	var up_local := pb.basis * up_skin
-	var fwd := fig.facing()
-	fwd.y = 0.0
-	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
-	var right := fwd.cross(Vector3.UP).normalized()
-	fig.elbow_to("right", fig.bone_pos("RightArm") + Vector3.DOWN * 0.24 + right * 0.14 + fwd * 0.06)
+	var across_local: Vector3 = pb.basis * (k.across as Vector3)
+	var up_local: Vector3 = pb.basis * (k.up as Vector3)
+	var fwd: Vector3 = k.fwd
+	var right: Vector3 = k.right
+	_neck_hand(fig, k, FEEL_UP)
 	var from_local := pb * (fig.bone_pos("RightHand") + Vector3.UP * 0.04)
-	var by_local := pb * (fig.bone_pos("RightArm") + right * 0.1 + fwd * 0.12 + Vector3.DOWN * 0.12)
+	var by_local := pb * (fig.bone_pos("RightArm") + right * 0.1 + fwd * NECK_WAY_OUT + Vector3.DOWN * NECK_WAY_LOW)
 	t.position = from_local
 	fig._reach("right", t, 0.08)
 	var up_tw := w.create_tween()
@@ -3022,7 +3067,7 @@ static func _hand_on_mark(w: World, fig: Figure3D) -> Dictionary:
 	await Cine.wait(w, FEEL_REST)
 	if is_instance_valid(fig) and is_instance_valid(mi):
 		felt_gap = fig.palm_frame("right").origin.distance_to(mi.global_position)
-	return {"t": t, "base": base_local, "by": by_local, "from": from_local}
+	return {"k": k, "t": t, "base": base_local, "by": by_local, "from": from_local}
 
 
 ## And down again the way it came, let go of as it nears his side.
@@ -3040,7 +3085,8 @@ static func _hand_off_mark(w: World, fig: Figure3D, st: Dictionary, wait := true
 			t.position = base_local * q * q + by_local * 2.0 * q * u + from_local * u * u, 0.0, 1.0, FEEL_DOWN).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	w.get_tree().create_timer(FEEL_DOWN * 0.6, false).timeout.connect(func() -> void:
 		if is_instance_valid(fig):
-			fig._reach("right", null, FEEL_DOWN * 0.5))
+			fig._reach("right", null, FEEL_DOWN * 0.5)
+			_neck_hand(fig, st.k, FEEL_DOWN * 0.5, false))
 	w.get_tree().create_timer(FEEL_DOWN + 0.05, false).timeout.connect(func() -> void:
 		if is_instance_valid(fig):
 			fig.elbow("right", Vector3.INF, 0.3)
@@ -3228,8 +3274,9 @@ static func collar_up(w: World, press := true) -> Dictionary:
 	# mark, smoothing it down on his neck (the hand's own turn given back as
 	# it goes: on his neck it lies as his hand on the mark lay)
 	done.call("left", 0.5)
-	fig.palm("right", Vector3.ZERO, 0.3)
-	fig.curl("right", 0.0, 0.3)
+	if not neck_posed:
+		fig.palm("right", Vector3.ZERO, 0.3)
+		fig.curl("right", 0.0, 0.3)
 	var held := await _hand_on_collar(w, fig, targets["right"])
 	w.get_tree().create_timer(0.1, false).timeout.connect(clear)
 	if not tipped.is_empty():
@@ -3245,25 +3292,22 @@ static func _hand_on_collar(w: World, fig: Figure3D, was: Node3D) -> Dictionary:
 		fig._reach("right", null, 0.4)
 		fig.elbow("right", Vector3.INF, 0.4)
 		return {}
-	var n := mi.global_transform.basis.z.normalized()
-	var up_skin := (Vector3.UP - n * Vector3.UP.dot(n)).normalized()
+	var k := _neck_at(fig, mi)
 	var t := Node3D.new()
 	t.name = "CollarPress"
 	mi.get_parent().add_child(t)
 	var pb := (mi.get_parent() as Node3D).global_transform.affine_inverse()
 	# (the cloth's thickness further off his neck than his hand on the mark
 	# was, and lower: his fingers on the collar, not behind his jaw)
-	t.global_position = mi.global_position + n * (NECK_HAND_OUT + 0.009) - up_skin * (RUB_DOWN_BY + 0.024)
+	t.global_position = k.at + k.n * 0.009 - k.up * 0.024
 	var base_local := t.position
-	var up_local := pb.basis * up_skin
-	var fwd := fig.facing()
-	fwd.y = 0.0
-	fwd = fwd.normalized() if fwd.length() > 0.01 else Vector3.FORWARD
-	var right := fwd.cross(Vector3.UP).normalized()
-	fig.elbow_to("right", fig.bone_pos("RightArm") + Vector3.DOWN * 0.24 + right * 0.14 + fwd * 0.06)
+	var up_local: Vector3 = pb.basis * (k.up as Vector3)
+	var fwd: Vector3 = k.fwd
+	var right: Vector3 = k.right
+	_neck_hand(fig, k, COLLAR_PRESS * 0.55)
 	var from_local := pb * (was.global_position if is_instance_valid(was) else fig.bone_pos("RightHand"))
 	# (out round the front of his shoulder, not across his chin)
-	var by_local := pb * (fig.bone_pos("RightArm") + right * 0.06 + fwd * 0.17 + Vector3.UP * 0.03)
+	var by_local := pb * (fig.bone_pos("RightArm") + right * 0.06 + fwd * (0.17 if not neck_posed else 0.3) + Vector3.UP * 0.03)
 	t.position = from_local
 	fig._reach("right", t, 0.05)
 	var go := w.create_tween()
@@ -3280,9 +3324,9 @@ static func _hand_on_collar(w: World, fig: Figure3D, was: Node3D) -> Dictionary:
 	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(t):
 		return {}
 	# (down again the way his hand on the mark comes down: out by his side)
-	var side_by := pb * (fig.bone_pos("RightArm") + right * 0.1 + fwd * 0.12 + Vector3.DOWN * 0.12)
+	var side_by := pb * (fig.bone_pos("RightArm") + right * 0.1 + fwd * NECK_WAY_OUT + Vector3.DOWN * NECK_WAY_LOW)
 	var side_from := pb * (fig.to_world(Vector3(-0.27, 0.93, 0.03) * fig.stature()))
-	return {"t": t, "base": base_local, "by": side_by, "from": side_from}
+	return {"k": k, "t": t, "base": base_local, "by": side_by, "from": side_from}
 
 
 ## His right hand down from his collar (before his second thought), and the
@@ -6918,6 +6962,15 @@ const LETTER_TURN := 0.75
 const LETTER_TILT := -0.35
 const LETTER_FLAT := 0.3
 const LETTER_CURL := 0.9
+## How each hand has the letter's side (27 December: the November body check, run
+## by the bot at last, found his left wrist bent 42 degrees further to its thumb
+## than a wrist goes for as long as he read, and his right forearm rolled past
+## its end: both had their fingers straight up the letter's back from forearms
+## that came in under it. Looked for, tests/arm_limits.gd): the hand further from
+## the camera, then the nearer: its fingers (radians up from straight ahead), its
+## palm's yaw and pitch, and its elbow (out, up from the shoulder, ahead; m).
+const LETTER_OUT := 0.1   # (held out to Tam: radians up from straight ahead)
+const LETTER_HOLD := [[0.62, -0.08, 0.11, Vector3(0.225, -0.336, 0.003)], [0.99, -0.15, -0.03, Vector3(0.181, -0.236, -0.1)]]
 
 
 ## "Read Tam's letter. (Tap it.)": the player takes it and it's held up to
@@ -6964,8 +7017,14 @@ static func tam_letter_read(w: World) -> void:
 			l.scale = Vector3.ONE
 			w.create_tween().tween_property(l, "scale", Vector3.ONE * LETTER_OPEN, 0.3).set_trans(Tween.TRANS_SINE)
 			letter_shows += 1
-			me.palm("left", turn * (Vector3.RIGHT * -1.0), 0.3, LETTER_FLAT, true, turn * Vector3(0.0, 0.85, -0.5))
-			me.palm("right", turn * Vector3.RIGHT, 0.3, LETTER_FLAT, true, turn * Vector3(0.0, 0.85, -0.5))
+			# (LETTER_HOLD, by which hand's nearer the camera)
+			for hand: String in ["left", "right"]:
+				var sx := 1.0 if hand == "left" else -1.0
+				var hold: Array = LETTER_HOLD[0 if (sx * side < 0.0) else 1]
+				var pd := Basis(Vector3.UP, float(hold[1]) * sx) * Vector3(-sx * cos(hold[2]), sin(hold[2]), 0.0)
+				me.palm(hand, turn * pd, 0.3, LETTER_FLAT, true, turn * Vector3(0.0, sin(hold[0]), cos(hold[0])))
+				var el: Vector3 = hold[3]
+				me.elbow(hand, Vector3(el.x * sx, me._shoulder + el.y * me.stature() / 1.09, el.z), 0.3)
 			me.curl("left", LETTER_CURL, 0.3)
 			me.curl("right", LETTER_CURL, 0.3)
 		else:
@@ -7007,6 +7066,10 @@ static func letter_back(w: World) -> void:
 			var fold := w.create_tween().set_parallel(true)
 			fold.tween_property(l, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_SINE)
 			fold.tween_property(l, "rotation", Vector3(-0.5, 0.0, 0.0), 0.4).set_trans(Tween.TRANS_SINE)
+			# (and his hands with it, their fingers along under it as the arms go
+			# out: kept as he read, his wrists were bent back off their ends)
+			me.palm("left", Vector3.LEFT, 0.35, LETTER_FLAT, true, Vector3(0.0, sin(LETTER_OUT), cos(LETTER_OUT)))
+			me.palm("right", Vector3.RIGHT, 0.35, LETTER_FLAT, true, Vector3(0.0, sin(LETTER_OUT), cos(LETTER_OUT)))
 		# his hands to its sides, his left to the side on their right
 		tam.palm("left", Vector3.RIGHT * -1.0, 0.35, 1.0, true, Vector3.UP)
 		tam.palm("right", Vector3.RIGHT, 0.35, 1.0, true, Vector3.UP)
@@ -7014,6 +7077,8 @@ static func letter_back(w: World) -> void:
 		await out.finished
 		await Cine.wait(w, 0.15)
 		me.let_go(0.35)
+		me.elbow("left", Vector3.INF, 0.35)
+		me.elbow("right", Vector3.INF, 0.35)
 		me.palm("left", Vector3.ZERO, 0.3)
 		me.palm("right", Vector3.ZERO, 0.3)
 		me.curl("left", 0.0, 0.3)
@@ -7064,6 +7129,21 @@ static var lap_rest := true
 const LAP_ALONG := 0.6       # of the way from the hip joint to the knee
 const LAP_UP := 0.095        # over the thigh's bone (a grown-up's m): its top, and the palm's depth
 const LAP_OUT := 0.012       # out from the thigh's middle line, to their side
+## How a hand lies on that leg, by whose it is (27 December, the hands going
+## through each other on the mill-race wall: tests/touch_check.gd, which reads
+## the skin itself, found the hero's hand 4 to 6 cm down in his own thigh, and
+## Corin's 2): [how far up over the bone, how far along, the way the palm faces
+## and the way the fingers point (their own frame, x out to that side), how flat
+## the fingers are]. Searched for by it, so the hand's skin lies on the leg's.
+## Whoever isn't here goes by LAP_UP and LAP_ALONG, the palm level.
+static var lap_fit := {
+	"player_a": {
+		"right": [0.096, 0.58, Vector3(-0.08, -0.99, -0.14), Vector3(-0.11, 0, 0.99), 0.8],
+		"left": [0.085, 0.58, Vector3(0.04, -1.0, -0.04), Vector3(-0.33, 0, 0.95), 0.41]},
+	"corin": {
+		"right": [0.134, 0.58, Vector3(-0.11, -0.98, 0.14), Vector3(-0.15, 0, 0.99), 0.56],
+		"left": [0.081, 0.58, Vector3(-0.19, -0.92, 0.34), Vector3(-0.14, 0, 0.99), 0.64]},
+}
 const LAP_LET_GO := Vector2(0.3, 0.35)   # stood up: how long the hands stay, and how long they take to go (s)
 const STICK_REST := 0.065    # a hand on the stick hand: over its middle (a grown-up's m)
 ## Nell's pat on the seat: where the hand's middle rests over the seat's top
@@ -7112,9 +7192,16 @@ static func lap_hands(w: World, who: String, sides: Array, secs := 0.5, on := "t
 			lm.fixed[side] = at
 			mk.global_position = at
 		fig._reach(String(side), mk, secs)
+		var fit: Array = (lap_fit.get(fig._model_name, {}) as Dictionary).get(String(side), [])
+		var sx := Vector3(1.0 if String(side) == "left" else -1.0, 1, 1)
 		if on == "at":
 			# (flat, the fingers on along the forearm, as her pat lays it)
 			fig.palm(String(side), Vector3.DOWN, secs, 0.5)
+		elif not fit.is_empty() and on == "thigh":
+			if lm.come.has(side):
+				fig.palm_round(String(side), (fit[2] as Vector3) * sx, secs, fit[4], true, (fit[3] as Vector3) * sx)
+			else:
+				fig.palm(String(side), (fit[2] as Vector3) * sx, secs, fit[4], true, (fit[3] as Vector3) * sx)
 		elif fingers != Vector3.ZERO:
 			fig.palm_round(String(side), Vector3.DOWN, secs, 0.0, true, fingers)
 		else:
@@ -7132,8 +7219,10 @@ class LapMarks:
 	var marks := {}        # side -> Node3D (the reach's target)
 	var on := {}           # side -> "thigh", "stick" or "at"
 	var fixed := {}        # side -> the world point an "at" hand rests on
+	const LAP_OVER := 0.075
 	var come := {}         # side -> [where the hand's coming from, over how long, how long it's been]
 	var up_for := 0.0      # how long they've been stood up (s)
+	var lift := 0.0        # (this much further off their legs: on the bed's edge they're spread by it)
 	## Where each hand's middle was as last drawn, every modifier done (the
 	## stick hand is put on its stick last of all, after these marks are read).
 	var seen := {}
@@ -7198,12 +7287,14 @@ class LapMarks:
 			var v := Vector3.UP + fwd * 0.25
 			var n := (v - t * v.dot(t)).normalized()
 			var out := left if side == "left" else -left
-			var rest := a.lerp(b, AshfordP1.LAP_ALONG) + n * AshfordP1.LAP_UP * s + out * AshfordP1.LAP_OUT * s
+			var fit: Array = (AshfordP1.lap_fit.get(fig._model_name, {}) as Dictionary).get(String(side), [AshfordP1.LAP_UP, AshfordP1.LAP_ALONG])
+			var rest := a.lerp(b, float(fit[1])) + n * (float(fit[0]) + lift) * s + out * AshfordP1.LAP_OUT * s
 			if come.has(side):
 				var c: Array = come[side]
 				c[2] = float(c[2]) + delta
 				var k := clampf(float(c[2]) / float(c[1]), 0.0, 1.0)
-				rest = (c[0] as Vector3).lerp(rest, k * k * (3.0 - 2.0 * k))
+				# (over, not straight across: the leg's between)
+				rest = (c[0] as Vector3).lerp(rest, k * k * (3.0 - 2.0 * k)) + Vector3.UP * LAP_OVER * sin(k * PI)
 				if k >= 1.0:
 					come.erase(side)
 			(mk as Node3D).global_position = rest
@@ -7335,6 +7426,10 @@ static func tilly_up(w: World) -> void:
 		if tf is Figure3D:
 			(tf as Figure3D).carry(card, TILLY_HOLD)
 			(tf as Figure3D).reach(card.get_node("L"), card.get_node("R"), 0.2)
+			# (27 December: talking, her clip's gestures rolled her forearm
+			# round under the card, 36 degrees further than one goes)
+			(tf as Figure3D).steady("left", true, true)
+			(tf as Figure3D).steady("right", true, true)
 		else:
 			tb.add_child(card)
 			card.position = Vector3(0.0, 0.85, 0.25)

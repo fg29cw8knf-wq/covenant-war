@@ -306,7 +306,8 @@ func _watch_arms() -> void:
 			continue
 		var was := {}
 		fig._skel.skeleton_updated.connect(func() -> void:
-			if fig.seat < 0.0 or not (AshfordDay.button_clasped or world.has_node("ButtonGive") or world.has_meta("corin_collar_hand")):
+			# (nor behind the black, where they're put in their places for what's next)
+			if fig.seat < 0.0 or _dark() or not (AshfordDay.button_clasped or world.has_node("ButtonGive") or world.has_meta("corin_collar_hand")):
 				was.clear()
 				return
 			_arms["read"] += 1
@@ -315,11 +316,23 @@ func _watch_arms() -> void:
 				for k: String in ["past", "held"]:
 					if float(o[0]) > float(_arms[k][0]) and (k == "past" or (world.has_meta("corin_collar_hand") and AshfordDay.collar_set > 0)):
 						_arms[k] = [o[0], "%s's %s" % [nm, side], o[1]]
-				# (in his own frame: he's moved whole behind the black)
-				var at: Vector3 = fig.to_own(fig._skel.global_transform * fig._skel.get_bone_global_pose(fig._skel.find_bone(side.capitalize() + "Hand")).origin)
+				# (in his skeleton's own frame: a turn of the whole of him is
+				# not a hand's jump)
+				var at: Vector3 = fig._skel.get_bone_global_pose(fig._skel.find_bone(side.capitalize() + "Hand")).origin * fig._skel.global_transform.basis.get_scale().x
 				if was.has(side):
-					_arms["quick"] = maxf(_arms["quick"], at.distance_to(was[side]) / maxf(get_process_delta_time(), 0.001))
+					var mps := at.distance_to(was[side]) / maxf(get_process_delta_time(), 0.001)
+					if mps > float(_arms["quick"]):
+						_arms["quick"] = mps
+						_arms["quick_at"] = "%s's %s, %s, at \"%s\"" % [nm, side, ("his hand on the collar" if world.has_meta("corin_collar_hand") else "the button") + ", frame %d" % _frame, _last_line.left(40)]
 				was[side] = at)
+
+
+func _dark() -> bool:
+	if world.has_meta("cine_overlay"):
+		var ov = world.get_meta("cine_overlay")
+		if is_instance_valid(ov) and ov._black.modulate.a > 0.9:
+			return true
+	return world.hud != null and world.hud._fade != null and world.hud._fade.modulate.a > 0.9
 
 
 func _arms_ok() -> void:
@@ -328,7 +341,7 @@ func _arms_ok() -> void:
 	_expect(int(_arms["read"]) > 50, "nobody's arms were read on the mill-race wall")
 	_expect(float(_arms["past"][0]) < ARM_PAST, "%s arm goes %.0f degrees past what a person's does (%s)" % [_arms["past"][1], _arms["past"][0], _arms["past"][2]])
 	_expect(float(_arms["held"][0]) < ARM_HELD, "%s arm is held %.0f degrees past what a person's does, on the collar (%s)" % [_arms["held"][1], _arms["held"][0], _arms["held"][2]])
-	_expect(float(_arms["quick"]) < HAND_QUICK, "a hand jumps on the mill-race wall (%.1f m/s)" % _arms["quick"])
+	_expect(float(_arms["quick"]) < HAND_QUICK, "a hand jumps on the mill-race wall (%.1f m/s: %s)" % [_arms["quick"], _arms.get("quick_at", "")])
 
 
 ## Sets where the player walks to next; with "mischief", plays the round of

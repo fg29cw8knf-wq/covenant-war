@@ -21,6 +21,13 @@ changed duel tested to its win-rate band.
    (the whole game, about an hour here; `--only <parts>` for the parts this
    update touched, `--list` for the names). It writes `report.md` (what broke)
    and `playthrough.md` (what the player was shown).
+   Since 27 December (Gary: "didnt we create a bot that is suppose to check and
+   fix all things like this") a part **fails** on `HANDS THROUGH`, `ARM TWISTED`
+   and `ON THE SPOT` (`tests/hands_watch.gd`) and on the body check's arms and
+   hands in people. These are the faults he sees first. None is waved through as
+   small, and none is made to pass by moving its limit: see it (`handshots`, or a
+   still), and mend the pose. If a part he plays doesn't run with `qa`, that's
+   the next thing to give it.
 3. **Fix what it found.** Go through `report.md`, worst first. Fix every real
    glitch in the game. Where the fault is in the play-through test rather than
    the game, mend the test and say so. Play the affected parts again until

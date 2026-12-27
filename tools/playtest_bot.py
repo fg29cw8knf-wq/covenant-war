@@ -101,7 +101,7 @@ PARTS = [
          scene="mark_wake_test", args=[], fps=10, timeout=1200,
          ok=r"mark_wake_test: PASS", bad=[r"mark_wake_test: FAIL"]),
     dict(name="prologue_day", title="Ashford, the Prologue's day: attic, mirror, taproom, the Lantern, Corin, Bram's deck, the Lantern Duel, the afternoon, the evening",
-         scene="p1_v7_test", args=["qa", "mischief"], fps=8, timeout=5400,
+         scene="p1_v7_test", args=["qa", "body", "mischief"], fps=8, timeout=5400,
          ok=r"P1 V7 TEST: ok", bad=[r"P1 V7 TEST: \d+ problems"]),
     dict(name="lantern_duel", title="The Lantern Duel on the real duel screen (Bram's lessons, gated)",
          scene="lantern_tutorial_test", args=[], fps=0, timeout=1200,
@@ -154,10 +154,10 @@ PARTS = [
          scene="film_test", args=["shelter", "12", "only", "notap"], fps=4, timeout=2400, drawn=True,
          ok=r"FILM: (done|story_next)", bad=[], record=False),
     dict(name="lantern_night", title="Lantern Night: midnight, the Reckoning, the tunnel, dawn, the burning, the cellar",
-         scene="film_test", args=["midnight", "0", "qa", "notap"], fps=10, timeout=5400,
+         scene="film_test", args=["midnight", "0", "qa", "body", "notap"], fps=10, timeout=5400,
          ok=r"FILM: (done|story_next thornwood)", bad=[]),
     dict(name="thornwood", title="The Thornwood: the river, the camp, the morning, the road (Dask) and the ridge",
-         scene="film_test", args=["river", "0", "qa", "notap"], fps=10, timeout=5400,
+         scene="film_test", args=["river", "0", "qa", "body", "notap"], fps=10, timeout=5400,
          ok=r"FILM: (done|story_next solhaven)", bad=[]),
     # (3 December, Gary's yes to the critic: once the Prologue's been finished
     # in any save, the White Sky and its cutscenes can be held to skip; these
@@ -355,6 +355,22 @@ def judge(part, text, secs, timed_out, code, rec):
         if (re.search(r"\bFAIL\b|FAILED|PROBLEM|STALLED|timed out waiting", ln) and ln.strip() not in problems
                 and not (part.get("ok") and re.search(part["ok"], ln)) and not re.search(r"PROBLEMS: none|\b0 FAILED|\b0 problems", ln)):
             problems.append(ln.strip())
+        # (27 December, Gary: "the hands go through each other - didnt we create
+        # a bot that is suppose to check and fix all things like this". It had
+        # a body check since 12 November and was never told to run it, and the
+        # glitch watch's own notes only ever went in the report's margins.
+        # What tests/hands_watch.gd finds (a hand inside somebody, an arm held
+        # as no arm goes, legs going on the spot) is a problem: it fails the
+        # part. So is what the body check finds of an arm, or of a hand in
+        # somebody else; the rest of what it finds, a knee a few degrees out as
+        # someone sits, an elbow brushing a post, is in the report's notes)
+        if re.match(r"\s*(HANDS THROUGH|ARM TWISTED|ON THE SPOT): ", ln) and ln.strip() not in problems:
+            problems.append(ln.strip())
+        if ln.startswith("BODY-END:"):
+            if re.match(r"BODY-END: (person|joint .*(shoulder|elbow|wrist))", ln):
+                problems.append(ln.strip())
+            else:
+                qa.setdefault("body", []).append(ln.strip())
         m = re.match(r"\s*QA:\s*(\w+)", ln)
         if m:
             qa.setdefault(m.group(1), []).append(ln.strip())

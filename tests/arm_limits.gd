@@ -50,7 +50,7 @@ static func measure(fig: Figure3D, side: String) -> Dictionary:
 	var sp := sk.find_bone("Spine2")
 	var chest := sk.get_bone_global_pose(sp).basis.orthonormalized() * sk.get_bone_global_rest(sp).basis.orthonormalized().inverse()
 	var inward := chest * Vector3(-1 if side == "left" else 1, 0, 0)
-	if m["elbow"] > 12.0:
+	if m["elbow"] > 20.0:   # (straighter than that, there's no hinge to say which way it's rolled)
 		var axis := u.cross(f).normalized()                      # (the hinge)
 		var up_arm := (-u - f * (-u).dot(f)).normalized()        # (palm this way: turned right up)
 		var medial := axis if side == "left" else -axis          # (thumb this way: turned right over)

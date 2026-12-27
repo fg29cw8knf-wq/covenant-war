@@ -9,6 +9,8 @@ extends Node
 ## `joints`: nothing drawn (so --headless), but both arms of both of them read
 ## every `every` s from his first line to his hand back on the wall, and how far each is
 ## past what a person's arm does (tests/arm_limits.gd);
+## `touch`: the same, but whose hands are inside whom, by the skin
+## (tests/touch_check.gd);
 ## `film`, with --write-movie <file.avi>: the button and the moment moving, with
 ## the music (the frames each is at are printed).
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolution 960x540 --fixed-fps 20 \
@@ -20,8 +22,10 @@ var button := false
 var film := false
 var going := false
 var joints := false
+var touch := false
 var world: World
 const LIMITS := preload("res://tests/arm_limits.gd")
+const TOUCH := preload("res://tests/touch_check.gd")
 
 
 func _ready() -> void:
@@ -34,7 +38,8 @@ func _ready() -> void:
 		button = button or String(a) == "button"
 		film = film or String(a) == "film"
 		going = going or String(a) == "going"
-		joints = joints or String(a) == "joints"
+		joints = joints or String(a) == "joints" or String(a) == "touch"
+		touch = touch or String(a) == "touch"
 	DirAccess.make_dir_recursive_absolute(out)
 	Game.new_game("Sprout", "")
 	Game.settings["first_steps"] = 2   # (long past being told how to walk)
@@ -117,6 +122,32 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+## Each hand against the other of them and against their own body, by the skin
+## (tests/touch_check.gd): the worst, when, and for how long.
+var _in := {}
+func _touches(who: Dictionary, t: float, when: String) -> void:
+	var c: Figure3D = who["corin"]
+	var p: Figure3D = who["player"]
+	for row: Array in [["corin left in the hero's hand/arm", c, "left", p, ["right", "right arm"]], ["corin right in the hero", c, "right", p, ["body", "head", "right", "right arm"]],
+			["corin right in himself", c, "right", c, ["body", "legs", "head", "left", "left arm"]], ["corin left in himself", c, "left", c, ["body", "legs"]],
+			["hero right in himself", p, "right", p, ["body", "legs"]], ["corin left in the hero's body", c, "left", p, ["body", "legs"]]]:
+		var h: Dictionary = TOUCH.read(row[1], row[2], row[3], row[4])
+		var k: String = row[0] + (" (%s)" % when if when != "" else "")
+		if not _in.has(k):
+			_in[k] = [0.0, 0, 0.0, "", "", 0, []]
+		var w: Array = _in[k]
+		if float(h.deep) > 0.003:
+			w[5] += 1
+			if (w[6] as Array).size() < 40:
+				w[6].append("%.1f:%d" % [t, roundi(float(h.deep) * 1000.0)])
+		if float(h.deep) > float(w[0]):
+			w[0] = h.deep
+			w[1] = h.n
+			w[2] = t
+			w[3] = h.part
+			w[4] = h["in"]
+
+
 ## Both arms of both of them, as drawn, through the button and the collar.
 func _joints() -> void:
 	var who := {"corin": Cine.fig(world, "corin") as Figure3D, "player": world.player_doll as Figure3D}
@@ -126,6 +157,8 @@ func _joints() -> void:
 	var clock := [0.0]
 	for nm: String in who:
 		var fig: Figure3D = who[nm]
+		if touch:
+			TOUCH.watch(fig)
 		fig._skel.skeleton_updated.connect(func() -> void:
 			for side in ["left", "right"]:
 				var k: String = nm + " " + String(side)
@@ -134,7 +167,7 @@ func _joints() -> void:
 				var by := at.distance_to(was.get(k, at))
 				was[k] = at
 				if float(clock[0]) > 0.0 and by > float(fast.get(k, [0.0])[0]):
-					fast[k] = [by, float(clock[0])])
+					fast[k] = [by, float(clock[0]), world.hud.dialogue._text.text.left(40), fig._clip, fig.seat, fig.reaching(side)])
 	var worst := {}
 	var t := 0.0
 	var on := false
@@ -157,21 +190,25 @@ func _joints() -> void:
 		var holding := world.has_meta("corin_collar_hand")
 		if AshfordDay.collar_set > 0 and not holding:
 			_after += dt
-			if _after > 4.0:
+			if _after > (15.0 if "miss" in OS.get_cmdline_user_args() else 4.0):
 				break
 		for k: String in now:
 			var o: Array = LIMITS.over(now[k])
 			if float(o[0]) > float(worst.get(k, [0.0, "", 0.0])[0]):
 				worst[k] = [o[0], o[1], t, now[k]]
-		if since >= every:
+		if touch:
+			_touches(who, t, "hand on collar" if holding else ("button" if world.has_node("ButtonGive") else ""))
+		if since >= every and not touch:
 			since = 0.0
 			var said := words.left(28)
 			print("%5.1f %s%s" % [t, "hand on collar " if holding else "", said if said != line else ""])
 			line = said
 			for k: String in now:
 				print("      %-13s %s" % [k, LIMITS.text(now[k])])
+	for k: String in _in:
+		print("TOUCH %-34s at worst %.1f cm (%d points) at %.1f s: %s in %s; more than 3 mm for %d frames %s" % [k, _in[k][0] * 100.0, _in[k][1], _in[k][2], _in[k][3], _in[k][4], _in[k][5], _in[k][6]])
 	for k: String in fast:
-		print("  %-13s its quickest: %.1f cm in a frame (%.1f m/s) at %.1f s" % [k, fast[k][0] * 100.0, fast[k][0] / get_process_delta_time(), fast[k][1]])
+		print("  %-13s its quickest: %.1f cm in a frame (%.1f m/s) at %.1f s, \"%s\" (%s, seat %.2f%s)" % [k, fast[k][0] * 100.0, fast[k][0] / get_process_delta_time(), fast[k][1], fast[k][2], fast[k][3], fast[k][4], ", reaching" if fast[k][5] else ""])
 	print("ARM LIMITS: worst")
 	for k: String in now:
 		var o: Array = worst.get(k, [0.0, "", 0.0, now[k]])
@@ -189,11 +226,15 @@ var _held := 0.0
 const HOLD := 1.6
 func _answer(dt: float) -> void:
 	var dlg := world.hud.dialogue
+	if "tap" in OS.get_cmdline_user_args() and dlg._waiting and not dlg._choices.visible:
+		dlg._advance.emit()   # (`tap`: every line tapped away as it comes, as a player in a hurry does)
+		return
 	if dlg._choices.visible:
 		_held += dt
 		if _held > (HOLD if not film or _after == 0.0 else 60.0):
 			_held = 0.0
-			dlg._chosen.emit(dlg._choices.get_child_count() - 1)
+			# (`miss`: "I'll miss you, you know.", and on to the end of the wall)
+			dlg._chosen.emit(0 if "miss" in OS.get_cmdline_user_args() and AshfordDay.collar_set > 0 else dlg._choices.get_child_count() - 1)
 	elif dlg._waiting:
 		if dlg._typing:
 			dlg._tap()

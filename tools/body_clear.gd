@@ -23,6 +23,7 @@ const Y_N := 30      # (to 0.2 m above)
 const X0 := -0.1     # (out to that side, from 0.1 m across the middle)
 const X_STEP := 0.02
 const X_N := 25      # (to 0.4 m out)
+const SAMPLE := 0.012   # (the surface looked at this close, m)
 const ARM_BONES := ["Arm", "ForeArm", "Hand"]
 
 
@@ -127,8 +128,15 @@ func _initialize() -> void:
 				if bo == null or we == null or vs.is_empty():
 					continue
 				var per := (bo.size() / vs.size()) as int
+				# where each vertex is, stood in the bind pose, and whose it is
+				# (-1: an arm's, or below a knee)
+				var at := PackedVector3Array()
+				var whose := PackedInt32Array()
+				at.resize(vs.size())
+				whose.resize(vs.size())
 				for vi in vs.size():
 					n_v += 1
+					whose[vi] = -1
 					var p := Vector3.ZERO
 					var gw := [0.0, 0.0, 0.0, 0.0, 0.0]
 					var tw := 0.0
@@ -154,16 +162,38 @@ func _initialize() -> void:
 							continue
 					elif gw[3] > gw[0]:
 						continue
-					p = p / tw - (origins[g] as Vector3)
+					at[vi] = p / tw
+					whose[vi] = g
 					n_kept += 1
-					var x := p.x * ls
-					if g == 0:
-						t0 = _put(t0, x, p.y, p.z)
-						t1 = _put(t1, -x, p.y, p.z)
-					elif g == 1:
-						t2 = _put(t2, x, p.y, p.z)
-					else:
-						t3 = _put(t3, -x, p.y, p.z)
+				# (27 December: the surface, not its corners alone. A coat's flat
+				# panels have hardly any: the map was full of holes, and Bram's
+				# hand hung 7 cm inside his coat in one of them, found clear)
+				var ix = arr[Mesh.ARRAY_INDEX]
+				var idx: PackedInt32Array = ix if ix != null else PackedInt32Array(range(vs.size()))
+				for t in range(0, idx.size() - 2, 3):
+					var ga := whose[idx[t]]
+					var gb := whose[idx[t + 1]]
+					var gc := whose[idx[t + 2]]
+					if ga < 0 or gb < 0 or gc < 0:
+						continue
+					var g := ga if ga == gb or ga == gc else gb
+					var a := at[idx[t]]
+					var b := at[idx[t + 1]]
+					var c := at[idx[t + 2]]
+					var n := maxi(1, ceili(maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a))) / SAMPLE))
+					if n > 60:
+						continue
+					for i in n + 1:
+						for j in n + 1 - i:
+							var p := a + (b - a) * (float(i) / n) + (c - a) * (float(j) / n) - (origins[g] as Vector3)
+							var x := p.x * ls
+							if g == 0:
+								t0 = _put(t0, x, p.y, p.z)
+								t1 = _put(t1, -x, p.y, p.z)
+							elif g == 1:
+								t2 = _put(t2, x, p.y, p.z)
+							else:
+								t3 = _put(t3, -x, p.y, p.z)
 		signs[m] = ls
 		tables[m] = [t0, t1, t2, t3]
 		print("body_clear: %s: %d vertices, %d kept, left is %s x" % [m, n_v, n_kept, "+" if ls > 0.0 else "-"])

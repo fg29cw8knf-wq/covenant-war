@@ -1606,16 +1606,22 @@ static func _coat_handed(w: World, r: Dictionary) -> void:
 ## old coat on the next peg for the whole of the unbuckling. Now the palms
 ## turn in to the buckle, the fingers to each other across it, as hands at a
 ## buckle are, a little nearer him.)
-const UNBUCKLE_IN := 0.02
+## (27 December, the bot's watch on hands: on his broader Smart Mesh body that
+## put both hands 10 cm into his stomach for the eight seconds it takes: out
+## in front of it now)
+const UNBUCKLE_IN := -0.085
 static func _unbuckle(f: Figure3D) -> Array:
 	var out: Array = []
 	for sx in [1.0, -1.0]:
 		var hn := Node3D.new()
-		f.carry(hn, UNBUCKLE + Vector3(sx * 0.07, 0, -UNBUCKLE_IN))
+		# (round in front of him to it, not straight there through his hips)
+		var to := UNBUCKLE + Vector3(sx * 0.07, 0, -UNBUCKLE_IN)
+		f.carry(hn, to + Vector3(sx * 0.2, -0.04, 0.14))
+		hn.create_tween().tween_property(hn, "position", to, 0.5).set_delay(0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		out.append(hn)
 	f.reach(out[0], out[1], 0.7)
-	f.palm("left", Vector3.FORWARD, 0.6, 0.0, true, Vector3.LEFT)
-	f.palm("right", Vector3.FORWARD, 0.6, 0.0, true, Vector3.RIGHT)
+	f.palm("left", Vector3.FORWARD, 0.6, 0.0, true, Vector3(-0.75, -0.66, 0.0))
+	f.palm("right", Vector3.FORWARD, 0.6, 0.0, true, Vector3(0.75, -0.66, 0.0))
 	return out
 
 
@@ -1674,12 +1680,13 @@ static func coat_hand_shots(r: Dictionary) -> Array:
 
 
 ## Both hands to the coat's front, at his chest, and down it: he does it up.
+const COAT_FRONT := 0.3   # (m ahead of him; 0.2 was inside his broader body, 27 December)
 static func _coat_done_up(w: World, f: Figure3D) -> void:
 	var l := Node3D.new()
 	var rr := Node3D.new()
 	var y := f.hold_point(0.0, 0.0).y - 0.22
-	f.carry(l, Vector3(0.06, y, 0.2))
-	f.carry(rr, Vector3(-0.06, y, 0.2))
+	f.carry(l, Vector3(0.06, y, COAT_FRONT))
+	f.carry(rr, Vector3(-0.06, y, COAT_FRONT))
 	f.reach(l, rr, 0.35)
 	await Cine.wait(w, 0.45)
 	var down := w.create_tween().set_parallel(true)
@@ -3440,6 +3447,7 @@ const LEDGER_RIDING := Vector3(0.0, 0.5, 0.34)
 ## held, from where the book was (her own frame), and the book on her palm
 ## (the palm's frame: y out of the palm, z to the fingers).
 const LEDGER_HAND := Vector3(0.06, -0.03, 0.0)
+const LEDGER_ELBOW := Vector3(0.171, 0.37, -0.149)   # (her own frame, in the saddle)
 const LEDGER_IN_PALM := Vector3(0.0, 0.014, 0.035)
 ## Where the bailiffs stand in a line before the green, torches up.
 const BAILIFF_LINE := [Vector3(9.5, 0, 3.4), Vector3(10.2, 0, 5.4), Vector3(10.4, 0, 7.6), Vector3(10.0, 0, 9.8), Vector3(9.2, 0, 11.8), Vector3(11.6, 0, 6.6)]
@@ -3492,7 +3500,13 @@ static func _krell_arrives(w: World, hunters: Array, KRELL_AT: Vector3, stand: V
 		ledger.get_parent().remove_child(ledger)
 		_in_hand(kfig, ledger, "left", Transform3D(Basis.IDENTITY, LEDGER_IN_PALM))
 		kfig.reach(hold, null, 0.01)
-		kfig.palm("left", Vector3.UP, 0.01, 0.6)
+		# (27 December: her palm turned up with the fingers left to the reach, her
+		# forearm was rolled 58 degrees past where one stops, for the twenty
+		# seconds she reads them the debt. Looked for, tests/arm_limits.gd: the
+		# fingers straight ahead, the elbow hanging under her shoulder)
+		kfig.palm("left", Vector3.UP, 0.01, 0.6, true, Vector3.BACK)
+		kfig.elbow("left", LEDGER_ELBOW, 0.01)
+		hold.position += Vector3(0.026, 0.0, -0.015)
 	Cine.shot(w, Vector3(3.0, 2.0, 12.5), Vector3(36.0, 1.5, 10.5), 32.0)
 	Cine.fade(w, 0.0, 1.0)
 	for i in hunters.size():
@@ -4342,6 +4356,14 @@ const HANDS_BACK := 0.0
 
 static func _hands_on_bed(w: World, fig: Figure3D, y: float, back := -0.08, flat := false) -> void:
 	_hands_up(w, fig, 0.0)
+	# (27 December, the bot's watch on hands: sat on the bed's edge, his hands went
+	# down to it through his own thighs, 9 cm in and there for the whole of the
+	# talk. They lie on his legs now, as they do on the mill-race wall)
+	if not flat and fig == w.player_doll and AshfordP1.lap_fit.has(fig._model_name):
+		AshfordP1.lap_hands(w, "player", ["left", "right"], 0.6)
+		(fig._skel.get_node("LapMarks") as AshfordP1.LapMarks).lift = 0.012
+		fig.set_meta("bed_hands", [])
+		return
 	var fwd := fig.facing()
 	var rt := fwd.cross(Vector3.UP).normalized()
 	var marks: Array = []
@@ -4349,7 +4371,8 @@ static func _hands_on_bed(w: World, fig: Figure3D, y: float, back := -0.08, flat
 		var m := Node3D.new()
 		m.set_meta("p1_prop", true)
 		w.add_child(m)
-		m.global_position = fig.global_position + rt * k * HANDS_APART * fig.stature() / 1.8 - fwd * back
+		# (sat up in it, 3.5 cm further out: they were in his thighs, 27 December)
+		m.global_position = fig.global_position + rt * k * (HANDS_APART + (0.035 if flat else 0.0)) * fig.stature() / 1.8 - fwd * back
 		m.global_position.y = y + 0.035
 		marks.append(m)
 	fig.reach(marks[0], marks[1], 0.6)

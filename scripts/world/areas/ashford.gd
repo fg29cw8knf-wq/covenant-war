@@ -2297,7 +2297,19 @@ const BOX_ASIDE := 0.042
 const BOX_GIVE_GAP := 0.64
 const BOX_LID := 0.024   # the lid's own height, of CARD_BOX_SIZE.y
 ## Where Bram's apron pocket is, in his own frame (the box comes out of it).
-const BOX_POCKET := Vector3(-0.15, 0.95, 0.16)
+const BOX_POCKET := Vector3(-0.17, 0.97, 0.25)   # (27 December: further out; at 0.16 ahead his fingers were in his thigh)
+## The box changing hands: how far under Bram's hand the player's comes in (m),
+## and the way Bram's draws out from between (his own frame: out to his right,
+## and back a little; straight back, it was in his stomach).
+const GIVE_UNDER := 0.065
+## The case on his one hand (looked for, tests/arm_limits.gd): his fingers' way in
+## from straight ahead as he takes it and as he has it (radians), his elbow (out
+## to that side, up from the shoulder, ahead; m), and where he brings it to, from
+## where the two hands would have it.
+const CASE_YAW := Vector2(0.435, 0.725)
+const CASE_ELBOW := Vector3(0.243, -0.349, -0.162)
+const CASE_HOLD := Vector3(0.079, -0.025, 0.0)
+const GIVE_AWAY := Vector3(-0.17, 0.004, -0.05)
 
 
 ## The box's own size (m): Gary's model's, as _card_box sized it (width
@@ -3006,10 +3018,18 @@ static func _box_out_scene(w: World) -> void:
 			# in his hand": the hand was turned palm up with the fingers left
 			# curled as his clip has them, up through the box; flat now, the
 			# box on the open hand, the fingers out under its far side)
-			fig.palm("right", Vector3.UP, 0.3, 1.0)
-			fig.reach(null, hand, 0.35)
+			# (27 December: up in front of him first, and turned palm up only once
+			# it's off his leg; turned as it left his side, his fingers swung
+			# through his thigh)
+			hand.position = BOX_POCKET + Vector3(-0.05, -0.02, 0.1)
+			fig.reach(null, hand, 0.3)
 			box.visible = false
-			await Cine.wait(w, 0.35)
+			await Cine.wait(w, 0.18)
+			fig.palm("right", Vector3.UP, 0.25, 1.0)
+			await Cine.wait(w, 0.12)
+			var to_pocket := w.create_tween()
+			to_pocket.tween_property(hand, "position", BOX_POCKET, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			await to_pocket.finished
 			# (the case's clasp to the player: CARD_CASE_GIVEN)
 			if is_case(box):
 				fig.attach(box, "palm", "right", box_size(box).y * 0.5 + CASE_HELD_BOTTOM, 0.0, 0.0, CASE_HELD_AHEAD)
@@ -3088,16 +3108,26 @@ static func _first_deck(w: World) -> void:
 			mk.position = (Vector3.ZERO if held_case else _box_carry_at(me, back)) if sd[0] == "L" else _box_other_at(me, back, size) * Vector3(1, 0, 1) + Vector3(0, -BOX_RIGHT_UNDER, 0)
 			grip.add_child(mk)
 		w.set_meta("box_grip_player", grip)
-		me.palm(cs, Vector3.UP, 0.4, 1.0, true, Vector3.BACK)
-		if not one:
-			me.palm(os, Vector3.UP, 0.4, 1.0, true, Vector3.BACK)
+		# (27 December, the bot measuring everybody's arms at last: on the one
+		# hand, its elbow still held out to his side as for the two, his forearm
+		# ran in across him and was rolled 79 degrees further than a forearm
+		# goes to have the palm up. His elbow by his ribs, his fingers ahead and
+		# in a little, the case kept square to him whichever way they point)
+		var easy := one and held_case
+		var ways := func(yaw: float) -> Vector3: return Vector3(-sx * sin(yaw), 0.0, cos(yaw))
+		# (27 December: palm up once it's off his leg, not as it leaves it)
+		w.get_tree().create_timer(0.12, false).timeout.connect(func() -> void:
+			if is_instance_valid(me) and is_instance_valid(grip):
+				me.palm(cs, Vector3.UP, 0.3, 1.0, true, ways.call(CASE_YAW.x) if easy else Vector3.BACK)
+				if not one:
+					me.palm(os, Vector3.UP, 0.3, 1.0, true, Vector3.BACK))
 		# the elbows out to the sides and a touch forward, at the ribs, for as
 		# long as the box is held (4 November, Gary: "when you take box from
 		# Bram arms go into body": with the hands side by side under the box
 		# in front of the belly, the elbows' usual hint, out and back, bent
 		# them back past the flanks and the forearms ran in through the sides
 		# of the body to the hands); _drop_box gives them back
-		me.elbow(cs, Vector3(0.46 * sx, me._shoulder - 0.38, 0.14), 0.4)
+		me.elbow(cs, Vector3(0.46 * sx, me._shoulder - 0.38, 0.14) if not easy else CASE_ELBOW * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.4)
 		if not one:
 			me.elbow(os, BOX_RIGHT_ELBOW * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.4)
 		# in from below and in front, so the hands don't come through his
@@ -3105,13 +3135,31 @@ static func _first_deck(w: World) -> void:
 		var way_r := Node3D.new()
 		for way in [way_l, way_r]:
 			grip.add_child(way)
-		way_l.position = (grip.get_node("L") as Node3D).position + Vector3(0.03 * sx, -0.1, -0.14)
-		way_r.position = (grip.get_node("R") as Node3D).position + Vector3(-0.03 * sx, -0.1, -0.14)
+		way_l.position = (grip.get_node("L") as Node3D).position + Vector3(0.03 * sx, -0.1 - GIVE_UNDER, -0.14)
+		way_r.position = (grip.get_node("R") as Node3D).position + Vector3(-0.03 * sx, -0.1 - GIVE_UNDER, -0.14)
 		both_reach.call(way_l, null if one else way_r, 0.3)
+		var below := Vector3(0, -GIVE_UNDER, 0)
 		var under := w.create_tween().set_parallel(true)
-		under.tween_property(way_l, "position", (grip.get_node("L") as Node3D).position, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		under.tween_property(way_r, "position", (grip.get_node("R") as Node3D).position, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		under.tween_property(way_l, "position", (grip.get_node("L") as Node3D).position + below, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		under.tween_property(way_r, "position", (grip.get_node("R") as Node3D).position + below, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await under.finished
+		# (27 December, Gary: "the hands go through each other", and the bot's
+		# new watch on hands found this one too: the box sat on Bram's palm and
+		# the player's palm came up under it into the same place, 3 cm into
+		# Bram's. The player's comes in under Bram's hand now, a hand's depth
+		# below it; Bram's draws out from between, to his right; and the
+		# player's comes up the last of the way to the box as it's clear.)
+		var bhand = AshfordP1.meta(w, "box_hand_bram")
+		if f is Figure3D and bhand is Node3D:
+			(f as Figure3D).detach(box)
+			var b0: Vector3 = (bhand as Node3D).position
+			var draw := w.create_tween()
+			draw.tween_property(bhand, "position", b0 + GIVE_AWAY, 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			await Cine.wait(w, 0.3)
+		var meet := w.create_tween().set_parallel(true)
+		meet.tween_property(way_l, "position", (grip.get_node("L") as Node3D).position, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		meet.tween_property(way_r, "position", (grip.get_node("R") as Node3D).position, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await meet.finished
 		both_reach.call(grip.get_node("L"), null if one else grip.get_node("R"), 0.1)
 		way_l.queue_free()
 		way_r.queue_free()
@@ -3127,7 +3175,7 @@ static func _first_deck(w: World) -> void:
 		w.remove_meta("box_bram")
 		w.set_meta("box_player", box)
 		if held_case:
-			me.attach(box, "palm", cs, size.y * 0.5 + CASE_HELD_BOTTOM, turn_mine, 0.0, CASE_HELD_AHEAD)
+			me.attach(box, "palm", cs, size.y * 0.5 + CASE_HELD_BOTTOM, turn_mine + (sx * CASE_YAW.x if easy else 0.0), 0.0, CASE_HELD_AHEAD)
 		else:
 			me.attach(box, "palm", cs, _box_lift(me, size, back, 0.0), turn_mine, 0.0, -back, -a_take * sx)
 		# (the right hand under the box's other half, wherever the left palm
@@ -3146,8 +3194,15 @@ static func _first_deck(w: World) -> void:
 		# the left hand
 		# (a box carried on one hand comes in a hand's width to that side)
 		var hold := me.hold_point(0.5, 0.62) + Vector3((0.0 if not one else 0.06 * sx), -size.y * 0.5 - (CASE_HELD_BOTTOM if held_case else _box_bottom(me)), 0.0)
+		if easy:
+			hold += CASE_HOLD * Vector3(sx, 1, 1)
 		var bring := w.create_tween()
 		bring.tween_property(grip, "position", hold, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if easy:
+			bring.parallel().tween_method(func(u: float) -> void:
+				var yaw := lerpf(CASE_YAW.x, CASE_YAW.y, u)
+				me.palm(cs, Vector3.UP, 0.02, 1.0, true, ways.call(yaw))
+				me.attach(box, "palm", cs, size.y * 0.5 + CASE_HELD_BOTTOM, turn_mine + sx * yaw, 0.0, CASE_HELD_AHEAD), 0.0, 1.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		# (and settling to its tip on the hand, BOX_FIT `tilt`, as it comes:
 		# Bram held it level)
 		if _box_tilt(me) != 0.0 and not held_case:
@@ -5039,7 +5094,8 @@ static func _the_white_light(w: World) -> void:
 	var to_p := p - bram.global_position
 	to_p.y = 0.0
 	Cine.shot(w, p + open * 4.5 + along * -1.5 + Vector3(0, 1.7, 0), (p + bram.global_position) * 0.5 + Vector3(0, 1.2, 0), 40.0)
-	await Cine.path(w, "bram", [p - to_p.normalized() * 0.62], 3.6, "run")
+	# (27 December: from 0.62 m, the hand he holds the card up in was 5 cm in Bram's ribs)
+	await Cine.path(w, "bram", [p - to_p.normalized() * 0.76], 3.6, "run")
 	Cine.look(w, "bram", p)
 	Cine.look(w, "player", bram.global_position)
 	var mb := (bram.global_position + p) * 0.5
