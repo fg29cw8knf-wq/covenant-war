@@ -3854,7 +3854,8 @@ static func _midnight_film(w: World) -> bool:
 	# (27 December, Gary: the film goes "upto the cart falling on corin which
 	# will be played out in the game". It ends on the blast that throws the
 	# player down, gone to white; the green is staged under that white as the
-	# film left it, and it clears on Corin running Tilly up the lane)
+	# film left it, and it clears on Corin and Tilly by the hay cart, her hand
+	# in his, where its last shot of them left them)
 	var white := _white_over(w)
 	Cine.overlay(w).black(false)
 	_lantern_burning(v)
@@ -3872,7 +3873,7 @@ static func _midnight_film(w: World) -> bool:
 	var fd := v.cart_fall_dir()
 	var al := v.cart_along()
 	var lane_b := cc + fd * (CART_PIN - 0.1) + al * 0.1
-	var lane_a := lane_b - al * 5.2
+	var lane_a := lane_b - al * 2.4
 	w.set_meta("corin_pinned_at", lane_b)
 	Cine.place(w, "corin", lane_a, lane_b)
 	Cine.place(w, "tilly", lane_a + _his_right(lane_a, lane_b), lane_b + _his_right(lane_a, lane_b))
@@ -3887,7 +3888,7 @@ static func _midnight_film(w: World) -> bool:
 	# (the film has the Sigilfall music in it: the game's goes on from there)
 	Music.resume_at("sigilfall", float(StoryFilm.FILMS["midnight"].get("music_at_end", 0.0)))
 	Music.play(["sigilfall"], 0.3, true)
-	_up_the_lane(w, lane_a, lane_b)
+	_up_the_lane(w, lane_a, lane_b, false, 0.6)
 	_white_clears(white, 0.9)
 	await _the_cart_falls(w)
 	return true
@@ -4376,8 +4377,9 @@ static func _his_right(a: Vector3, b: Vector3) -> Vector3:
 
 
 ## Corin and Tilly, hand in hand, up the lane past Tam's cart (from where they
-## stand to `lane_a` first, with `to_lane`), to where it comes down on him.
-static func _up_the_lane(w: World, lane_a: Vector3, lane_b: Vector3, to_lane := false) -> void:
+## stand to `lane_a` first, with `to_lane`), to where it comes down on him;
+## they stand `after` seconds first.
+static func _up_the_lane(w: World, lane_a: Vector3, lane_b: Vector3, to_lane := false, after := 0.0) -> void:
 	var tilly := Cine.body(w, "tilly")
 	var corin := Cine.body(w, "corin")
 	var run_dir := lane_b - lane_a
@@ -4387,6 +4389,8 @@ static func _up_the_lane(w: World, lane_a: Vector3, lane_b: Vector3, to_lane := 
 		Cine.hold_hands(w, "corin", "tilly", 0.0)
 	var gap := tilly.global_position - corin.global_position
 	gap.y = 0.0
+	if after > 0.0:
+		await Cine.wait(w, after)
 	# in step with him to the cart; when it goes over she runs on (the cart
 	# lets go of their hands, _the_cart)
 	var hers := [lane_a + gap, lane_b + gap, lane_b + run_dir * 1.6 + gap]

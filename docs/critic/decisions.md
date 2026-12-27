@@ -650,4 +650,11 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 - **The inn never burns at midnight, on film or in the game.** Three cottages
   do (their roofs are charred from dawn, since 3 December).
 - **The AIs go by the names of their personalities** (Gary, 27 December):
-  ChatGPT is Kit, Muse is Archie, Claude is Frank. Gemini hasn't one yet.
+  ChatGPT is Kit, Muse is Archie, Gemini is Arthur, Claude is Frank.
+- **The midnight film, part 3, as 21 shots** (Gary's "yes for all 4", 27
+  December, 02:20): `docs/script/films_plan.md`, section 1. Tilly has her own
+  lantern and won't leave it; Bram looks for the boy, not at the sky, and says
+  "Not yet."; the children cheer; Corin sends him to the inn and goes for
+  Tilly; he turns back when he could have been safe. The golden Sigil wheel is
+  out: Sigils fall as streaks. Corin and Tilly get voices of their own, his
+  choice of three each.
