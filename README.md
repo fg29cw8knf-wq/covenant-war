@@ -86,14 +86,66 @@ three seconds and a half.
   its hole, his hand smoothing the collar (`cloth_pull`, `cloth_button`,
   `cloth_smooth`, four takes each). Made by `tools/make_cloth.py`, not
   recorded; a recording saved under the same name plays instead.
-- **Corin, on the mill-race wall**, between the button and the cart: "Hold
-  still. You're crooked." His hand comes over and puts the collar straight
-  (`AshfordDay.corin_collar`), and stays there while he says "Done up to the
-  chin, every day I've known you. You'll have noticed I never ask." It goes a
-  breath later than it needs to (`corin_collar_off`). "(I'd noticed.)" Only if
-  the collar's up. He doesn't know about the mark (`docs/critic/decisions.md`).
-  Three lines to record: `docs/script/vo_new_2026-12-27.md`. Stills:
-  `tests/corin_collar_peek.tscn`.
+- **Corin, on the mill-race wall**, between the button and the cart, puts the
+  collar straight: "Hold still. You're crooked." What it's become is next.
+
+### "in that image corins hand is deformed" / "hands are still deformed": Corin's new hands
+
+It was the model, not the pose: his hands were made as lumps, four fingers
+fused in a half curl. `tools/make_corin_hands.py` gives him a pair made from
+Player A's right hand (fingers apart, bare to the elbow), turned over for the
+left: set on his own wrists with no ring to see, at his own colouring and
+going over into his freckles, his finger bones moved to lie along the new
+fingers, so every clip he has bends them. New: `corin_hands.png` and
+`corin_hands_mr.png`, and `corin.glb` with a third surface. Everywhere he's
+seen, not only on the wall. Look: `tests/corin_hands_peek.tscn`.
+
+With it, from looking at the same pictures:
+
+- **The shards on his neck are gone**: his picture didn't agree with itself
+  where its islands met, under his jaw. Painted out by
+  `tools/mend_corin_neck.py` (`corin_atlas.png`).
+- **Nobody hops on their seat as they talk.** Everyone sat went up 2.5 cm (at 60
+  frames a second; 5 at 30) for a quarter of a second at both ends of every
+  line they said: Godot's blend from one clip to the next comes to a little
+  less than the whole, and what's missing is made up with the bones stood up.
+  `Figure3D._play`, `sat_whole`; `tests/sat_talk_test.tscn` shows it before
+  and after.
+- **The hero's face goes with his head.** His rig gave the skin of his face to
+  his neck too (a fifth of it at his eyes, half at his mouth, nearly all at his
+  chin), so turning his head drew his face out of shape and left his eyelids
+  beside his eyes. `tools/mend_face_weights.py`, `player_a.glb`;
+  `tests/head_turn_peek.tscn`.
+- **The hero's waistcoat stays on him as he pockets the button.** `close_hand`
+  had it out in strings after his hand; `curl` closes his fingers now.
+
+### "I want the underlying romance and love between them to be real clear": the almost-kiss
+
+"...how its very much there and they want to act on it but dont." The collar is
+the way in (`Ashford._corin_evening`, `AshfordDay.corin_collar` to
+`corin_collar_off`). He shuffles up along the wall, puts it right, and his hand
+doesn't go. They've both leaned in before either thinks about it. The player
+says who goes the last of it, "(Lean in.)" or "(Let him.)". Either way Corin
+stops it, a hand's breadth off, and says why: if it happens he'll never get on
+the cart, and he has to (his mam's note, if the hero got that out of him; "Don't
+ask me why." if not). What the hero wanted is his own thought. Then the cart:
+"There's room on the cart when I go."
+
+- **One picture** holds the two of them from "Hold still" till he lets go
+  (`_pond_shot` leaves it alone): cut from face to face there'd be no nearly.
+- **How near** is read off the two of them as they're drawn, leaning
+  (`_watch_drawn`): 34 to 36 cm between the heads' joints. `Figure3D.lean_in`
+  is new, and `smile` goes below 0: the grin Corin was made with comes off his
+  face for it, and goes back on for "Course you will. I'm wonderful."
+- **If he wasn't asked about the millpond**, he says it before the button (the
+  flag `corin_ice`), so the hand on the collar has the hand under the ice behind
+  it whichever way it's played.
+- **The critic's five notes on it are in** (`docs/critic/reviews/2026-12-27-corin-wall.md`).
+  The lines to record: `docs/script/vo_new_2026-12-27.md`.
+- **With the collar undone** he says "Twenty years old, and you still can't
+  keep a collar flat." instead.
+- **Tests:** `p1_v7_test`; stills from the evening's own film:
+  `tests/corin_collar_peek.tscn` (`him`: Corin leans; `button`: the button).
 
 ### "When player goes down stairs it took ages then he walks out from between the counter and he's tiny"
 

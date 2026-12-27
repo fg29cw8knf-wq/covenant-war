@@ -631,3 +631,12 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   does **not** know there's a mark: he has noticed the collar for years and
   never asked, and lets the hero see that. Nobody in Ashford but Bram is said
   to know before midnight. Any later line that has Corin knowing goes to Gary.
+- **The romance is to be plain** (27 December): "I want the underlying romance and
+  love between them to be real clear how its very much there and they want to act
+  on it but dont". Further than 16 December's brief (felt, and never
+  said). As built, on the wall they nearly kiss, whichever way the
+  player chooses, and Corin stops it: if it happens he'll never go, and he has to.
+  "I love you" still isn't said by either of them. They're both twenty.
+  The critic read it that night (`reviews/2026-12-27-corin-wall.md`) and its five
+  notes are in. Protected with the scene's others: "And then who pays Mam's
+  note?", "(I nearly did it anyway.)". **Not yet pushed: waiting for his yes.**

@@ -1328,23 +1328,45 @@ picture most of the winter. Then I looked at Bram, and wrote your name anyway."
 _(leave, said aloud)_ "I should find Bram."
 
 **[CORIN] (as the player goes):** "Wait—"
+_(27 December: only if he wasn't asked about the millpond.)_ **[CORIN]:** "When we
+were eight I went through the ice, and you came in after me, boots and all. All I
+remember is your hand, not letting go. I never said thank you."
 _(He twists one of the iron-plated buttons off his new coat and holds it out.)_
 **[CORIN]:** "Here. Best button in Ashford. When I'm rich and horrible in the
 city, you can sell it and buy a cow."
 **[PROTAGONIST]:** "That's off your new coat."
 **[CORIN]:** "It's got five. It only needs four." _(beat)_
-_(27 December, Gary's yes: only if his collar is done up.)_ **[CORIN]:** "Hold
-still. You're crooked." _(His near hand comes up off the wall to the hero's collar,
-two small tugs, and stays there: over the mark, which he doesn't know about.)_
-**[CORIN]:** "Done up to the chin, every day I've known you. You'll have noticed I
-never ask." _(His hand stays a breath longer than it needs to; he looks at the
-water.)_ **[PROTAGONIST]:** _(thought)_ "(I'd noticed.)"
+
+_(27 December, Gary: "I want the underlying romance and love between them to be
+real clear how its very much there and they want to act on it but dont".)_
+**[CORIN]:** "Hold still. You're crooked." _(He shuffles up along the wall. His near
+hand takes hold of the hero's collar, two small tugs, and is laid flat on it: over
+the mark, which he doesn't know about.)_
+**[CORIN] (if the collar's done up):** "Done up to the chin, every day I've known
+you. You'll have noticed I never ask."
+**[CORIN] (if it isn't):** "Twenty years old, and you still can't keep a collar
+flat."
+_(The grin goes off his face. They've both leaned in before either thinks about
+it.)_ **[PROTAGONIST]:** _(thought)_ "(The collar was straight. His hand wasn't
+letting go.)"
+**Choice:** "(Lean in.)" / "(Let him.)"
+_(Lean in: the hero goes the last of it, his eyes all but shut, and stops a hand's
+breadth off.)_ **[CORIN]:** "Don't." _(Nobody moves.)_ "If you do that, I'll never
+get on the cart."
+_(Let him: it's Corin who comes. The hero's eyes are shut.)_ **[CORIN]:** "...No."
+_(Nobody moves.)_ "If I do that, I'll never get on the cart."
+**[CORIN] (either, if corin_truth):** "And then who pays Mam's note?"
+**[CORIN] (either, if not):** "And I've got to. Don't ask me why."
+**[PROTAGONIST]:** _(thought: leaned in)_ "(I nearly did it anyway.)" _(let him)_
+"(I'd already shut my eyes.)"
+_(He lets go and sits back, and looks at the water.)_
 **[CORIN]:** "There's room on the cart when I go. I'm only saying it so I've said it."
-**Choice:** "I'll miss you, you know." / "You'll hate the city."
+**Choice:** "I'll miss you, you know." / "You'll hate the city." _(The grin goes back
+on for either answer.)_
 **[CORIN] (miss you):** "Course you will. I'm wonderful." _(beat)_ "...Me too. Shut up."
 **[CORIN] (hate it):** "I'll hate it in a warm room, with dinner. You'll hate it
-here, in the cold, with Bram." _(beat)_ "Go on. Before I say something we'd both
-have to pretend I didn't."
+here, in the cold, with Bram." _(beat)_ "Go on. Before I change my mind about the
+cart."
 [GAME] Corin will remember that.
 _(The two of them sit. Three seconds on, a button: "(Get up.)". The player gets
 up when he chooses.)_

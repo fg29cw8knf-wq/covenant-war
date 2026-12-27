@@ -955,9 +955,18 @@ func _finish() -> void:
 		_expect(AshfordP1.letter_out >= 1, "Corin's letter never came out of his coat")
 		# (27 December: Corin puts his collar straight on the wall, and it's
 		# heard as he does it up)
-		print("  [27 December] Corin put his collar straight %d (his fingertip %.1f cm from it); the cloth heard: %s" % [AshfordDay.collar_set, AshfordDay.collar_gap * 100.0, _heard("cloth_button")])
+		print("  [27 December] Corin put his collar straight %d (his fingers %.1f cm from it); the cloth heard: %s" % [AshfordDay.collar_set, AshfordDay.collar_gap * 100.0, _heard("cloth_button")])
 		_expect(AshfordDay.collar_set == 1, "Corin never put his collar straight on the wall (%d)" % AshfordDay.collar_set)
 		_expect(AshfordDay.collar_gap < 0.07, "Corin's fingers never came to the collar (%.1f cm off)" % (AshfordDay.collar_gap * 100.0))
+		# (and they nearly kiss, and don't: how near the two heads came, as drawn;
+		# nose to nose, Corin's and the hero's joints are about 0.27 m apart)
+		var corin := Cine.fig(world, "corin") as Figure3D
+		print("  [27 December] nearly kissed: the two heads %.1f cm apart at nearest; leaning after: the hero %.1f, Corin %.1f degrees; Corin's grin %.2f" % [
+			AshfordDay.faces_nearest * 100.0, hero._lean_in_now.x, corin._lean_in_now.x if corin != null else 0.0, corin.smile_now() if corin != null else 0.0])
+		_expect(AshfordDay.faces_nearest < 0.40, "the two of them never came near to kissing on the wall (%.0f cm)" % (AshfordDay.faces_nearest * 100.0))
+		_expect(AshfordDay.faces_nearest > 0.29, "their faces went into each other on the wall (%.0f cm)" % (AshfordDay.faces_nearest * 100.0))
+		_expect(absf(hero._lean_in_now.x) < 0.5 and (corin == null or absf(corin._lean_in_now.x) < 0.5), "one of them was left leaning after the wall")
+		_expect(corin == null or is_zero_approx(corin.smile_now()), "Corin never got his grin back")
 		_expect(_heard("cloth_button") and _heard("cloth_pull") and _heard("cloth_smooth"), "his collar was done up without a sound")
 	print("P1 V7 TEST: ", "ok" if problems.is_empty() else "%d problems: %s" % [problems.size(), "; ".join(problems)])
 	get_tree().quit(0 if problems.is_empty() else 1)

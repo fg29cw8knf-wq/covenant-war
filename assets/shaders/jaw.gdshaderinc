@@ -26,6 +26,8 @@ uniform vec3 jaw_way = vec3(0.0, -1.0, 0.0);
 // mouth_size the face's size against the hero's (a child's is smaller): the
 // distances here are his, in metres, and jaw_frame brings a smaller face up
 // to them (Figure3D._set_jaw), so what's moved is moved mouth_size as far.
+// Below 0 it's the same the other way (27 December, Corin nearly kissed): the
+// smile that's painted on a face taken off it.
 uniform float smile = 0.0;
 uniform float mouth_half = 0.024;
 uniform float mouth_size = 1.0;
@@ -161,7 +163,7 @@ vec3 mouth_shade(vec3 albedo, vec3 h) {
 vec3 jaw_move(vec3 v) {
 	vec3 p = v;
 
-	if (jaw_open > 0.001 || smile > 0.001) {
+	if (jaw_open > 0.001 || abs(smile) > 0.001) {
 		vec3 h = (jaw_frame * vec4(p, 1.0)).xyz;
 		float front = smoothstep(-0.08, -0.02, h.z);
 		if (jaw_open > 0.001) {
@@ -176,7 +178,7 @@ vec3 jaw_move(vec3 v) {
 			float side = 1.0 - smoothstep(0.03, 0.06, abs(h.x));
 			p += jaw_way * (jaw_drop * mouth_size * jaw_open * below * chin * front * side);
 		}
-		if (smile > 0.001) {
+		if (abs(smile) > 0.001) {
 			// the mouth's own ways, in the mesh's space
 			mat3 back = inverse(mat3(jaw_frame));
 			vec3 across = normalize(back[0]) * sign(h.x);

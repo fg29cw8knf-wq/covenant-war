@@ -1209,6 +1209,7 @@ static func _corin_pond_film(w: World, m: Dictionary) -> void:
 			_pond_shot(w, who, seat, beside, fwd, along)
 		await w.run_steps(n.def.talk, n)
 		w.director = Callable()
+		corin_grin(w)   # (however it ended)
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
 	w.hud.dialogue.close()
@@ -1261,6 +1262,11 @@ static func _card_turns(w: World, card: Node3D, state: Array) -> void:
 ## from in front for anything else, and every few lines for a breath.
 ## Each shot drifts a little as the line plays.
 static func _pond_shot(w: World, who: String, seat: Vector3, beside: Vector3, fwd: Vector3, along: Vector3) -> void:
+	# (27 December: not while Corin's hand is on the hero's collar. The two of
+	# them are held in one picture from "Hold still" till he lets go, whoever
+	# speaks: cut from one to the other, there'd be no nearly)
+	if w.has_meta("corin_collar_hand"):
+		return
 	var n: int = w.get_meta("pond_lines", 0) + 1
 	w.set_meta("pond_lines", n)
 	# (their heads where they are now: sat, or Corin stood for his button)
@@ -2285,9 +2291,10 @@ const BUTTON_CLASP_GAP := 0.014
 const BUTTON_CLASP_SETTLE := 0.4
 const BUTTON_PRESS := 0.008
 const BUTTON_CLASP_HOLD := 0.7
-## How far the hero's own fingers close on it (Figure3D.close_hand: past
-## three quarters his fingertips fold into his palm's skin).
-const BUTTON_FIST := 0.7
+## How far the hero's own fingers close on it (Figure3D.curl. 27 December: it
+## was close_hand, which closes whatever skin is by the hand; on its way to
+## his pocket it had his waistcoat and shirt out in strings after it).
+const BUTTON_FIST := 1.5
 static var button_clasped := false
 ## (which of his hands and which of theirs: for the test's measuring)
 static var button_hands: Array = []
@@ -2439,7 +2446,7 @@ static func corin_button(w: World) -> void:
 		press.tween_property(take, "global_position", take_at + Vector3(0, -BUTTON_PRESS, 0), 0.16).set_trans(Tween.TRANS_SINE)
 		# (18 November, Gary's yes: the hero's own fingers close on it under
 		# Corin's hand, and stay closed round it till it's in the pocket)
-		me.close_hand(my_side, BUTTON_FIST, 0.35)
+		me.curl(my_side, BUTTON_FIST, 0.35)
 		await Cine.wait(w, BUTTON_CLASP_HOLD)
 		var free_it := w.create_tween().set_parallel(true)
 		free_it.tween_property(give, "global_position", over + Vector3(0, 0.03, 0) - to_p * 0.04, 0.3).set_trans(Tween.TRANS_SINE)
@@ -2474,7 +2481,7 @@ static func corin_button(w: World) -> void:
 		if is_instance_valid(b):
 			b.visible = false
 		me.detach(b)
-		me.close_hand(my_side, 0.0, 0.4)
+		me.curl(my_side, 0.0, 0.4)
 		if me.seat >= 0.0 and AshfordP1.lap_rest:
 			# back to rest on their thigh (sat on the wall: hanging, it went
 			# into the stone)
@@ -2503,27 +2510,57 @@ static func corin_button(w: World) -> void:
 	await Cine.wait(w, 0.3)
 
 
-## Corin puts the hero's collar straight (27 December, Gary's yes: "Corin
-## notices the collar"). Sat on his right, the mark's side: his near hand
-## comes up off the wall and across to the collar's point (COLLAR_REACH s),
-## gives it two small tugs (COLLAR_TUG m), and stays there, over the mark and
-## not knowing it, while he says he never asks (corin_collar_off takes it
-## away: it stays COLLAR_LINGER s longer than it needs to). His eyes are on
-## the collar till it's straight, then on the hero's; the hero keeps still,
-## as he's told, and looks at him. `collar_set`: that he did; `collar_gap`:
-## how near his fingers came to the collar (m; the tests').
+## Corin puts the hero's collar straight, and the two of them nearly kiss (27
+## December, Gary: "Corin notices the collar"; "I want the underlying romance
+## and love between them to be real clear how its very much there and they
+## want to act on it but dont"). Sat on the hero's right, the mark's side, he
+## shuffles up along the wall to him (COLLAR_SHUFFLE m), his near hand comes
+## up and across to the collar's point (COLLAR_REACH s), gives it two small
+## tugs and is laid there, over the mark and not knowing it (corin_collar).
+## Then nobody moves away: both lean in till their faces are CLOSE_FACES
+## apart, head to head (corin_close); one of them goes nearer, NEAR_FACES,
+## the hero or Corin as the player says (corin_nearer); it's stopped there,
+## and held (corin_breath); and Corin lets go and sits back, and looks at the
+## water (corin_collar_off). His hand takes hold of the collar's point, and is
+## then laid flat on it, his elbow in front of the two of them (behind, where
+## an arm's bends of itself, the forearm came through the hero's shoulder).
+## The hands are new ones (Gary, the same night: "in that image corins hand is
+## deformed", "hands are still deformed"; tools/make_corin_hands.py): his model
+## had lumps, that no way of holding them would have cured. `collar_set`: that he did; `collar_gap`: his fingers from the
+## collar (m); `faces_nearest`: how near the two heads came (m; the tests').
 const COLLAR_REACH := 0.7
 const COLLAR_TUG := 0.012
-const COLLAR_LINGER := 0.7
-## Where on the hero his fingertips go (Player A's model, m: his right
-## collar point, on the band's front corner); and his wrist from there: back
-## towards himself, out in front of the hero's chest, and under.
+const COLLAR_LINGER := 0.5
+const COLLAR_SHUFFLE := 0.2
+## Where on the hero his hand goes (Player A's model, m: his right collar
+## point, on the band's front corner); and the heel of his hand's fingers from
+## there (x back towards himself, y out in front of the hero's chest, z over it).
 const COLLAR_POINT := Vector3(-0.055, 1.452, 0.062)
-const COLLAR_WRIST_BACK := 0.165
-const COLLAR_WRIST_OUT := 0.05
-const COLLAR_WRIST_UNDER := 0.05
+const COLLAR_HAND := Vector3(0.07, 0.058, -0.07)
+## ... and laid flat there after, on his collar and his chest.
+const COLLAR_LAID := Vector3(-0.005, 0.045, -0.125)
+## Where his elbow's drawn to (his own frame, his left arm's: in towards his
+## middle, chest high, out in front).
+const COLLAR_ELBOW := Vector3(-0.15, 0.7, 0.8)
+## How far apart the two heads' joints are (m): close, and nearer (their lips
+## a hand's breadth apart, and then a finger's).
+const CLOSE_FACES := 0.43
+const NEAR_FACES := 0.335
+const CLOSE_TWIST := 24.0
+## (Corin turns to him more with his body and less with his neck: turned as
+## far as the hero's, his old model's neck creases into its collar)
+const CORIN_TWIST := 40.0
+const CORIN_LOOK := 0.75
+## (and the grin he was made with goes off his face, till he puts it back on for
+## "Course you will. I'm wonderful.", corin_grin: Figure3D.smile, below 0)
+const CORIN_SOBER := -2.6
+## Where the two of them are as they're drawn, leaning (read in their bones'
+## own pass: read outside it, a bone is where the clip alone has it): the
+## collar's point, and the two heads.
+static var _drawn := {}
 static var collar_set := 0
 static var collar_gap := -1.0
+static var faces_nearest := 9.0
 
 
 static func _collar_side(w: World, corin: Figure3D) -> Array:
@@ -2531,6 +2568,42 @@ static func _collar_side(w: World, corin: Figure3D) -> Array:
 	to_p.y = 0.0
 	to_p = to_p.normalized()
 	return ["left" if to_p.dot(corin.facing().cross(Vector3.UP)) < 0.0 else "right", to_p]
+
+
+static func _watch_drawn(corin: Figure3D, me: Figure3D) -> void:
+	_drawn = {}
+	var mine := func() -> void:
+		_drawn["point"] = CollarUp.on_bone(me, "Spine2", COLLAR_POINT)
+		_drawn["me"] = me.bone_pos("Head")
+	var his := func() -> void:
+		_drawn["corin"] = corin.bone_pos("Head")
+	me._skel.skeleton_updated.connect(mine)
+	corin._skel.skeleton_updated.connect(his)
+	me.set_meta("drawn_watch", mine)
+	corin.set_meta("drawn_watch", his)
+
+
+static func _watch_drawn_end(corin: Figure3D, me: Figure3D) -> void:
+	for f: Figure3D in [corin, me]:
+		if is_instance_valid(f) and f.has_meta("drawn_watch"):
+			var c: Callable = f.get_meta("drawn_watch")
+			if f._skel.skeleton_updated.is_connected(c):
+				f._skel.skeleton_updated.disconnect(c)
+			f.remove_meta("drawn_watch")
+	_drawn = {}
+
+
+## A head as it's drawn ("me" the hero's, "corin" his).
+static func _head_drawn(who: String, f: Figure3D) -> Vector3:
+	return _drawn.get(who, f.bone_pos("Head"))
+
+
+static func _hand_at_collar(me: Figure3D, to_p: Vector3, laid := 0.0) -> Vector3:
+	var point: Vector3 = _drawn.get("point", CollarUp.on_bone(me, "Spine2", COLLAR_POINT))
+	if point == Vector3.INF:
+		point = me.bone_pos("Neck") + me.facing() * 0.06
+	var at := COLLAR_HAND.lerp(COLLAR_LAID, laid)
+	return point - to_p * at.x + me.facing() * at.y + Vector3(0, at.z, 0)
 
 
 static func corin_collar(w: World) -> void:
@@ -2545,98 +2618,229 @@ static func corin_collar(w: World) -> void:
 	var st := _collar_side(w, corin)
 	var side: String = st[0]
 	var to_p: Vector3 = st[1]
-	var point := CollarUp.on_bone(me, "Spine2", COLLAR_POINT)
-	if point == Vector3.INF:
-		point = me.bone_pos("Neck") + me.facing() * 0.06
 	var out := me.facing()
 	out.y = 0.0
 	out = out.normalized()
-	var on_it := point - to_p * COLLAR_WRIST_BACK + out * COLLAR_WRIST_OUT - Vector3(0, COLLAR_WRIST_UNDER, 0)
+	# the two of them close, from in front: both their faces, and the collar
+	var cb := Cine.body(w, "corin")
+	var moved := to_p * COLLAR_SHUFFLE if _corin_on_wall(w) else Vector3.ZERO
+	var look := (Cine.head(w, "corin") + moved + Cine.head(w, "player")) * 0.5 - Vector3(0, 0.07, 0)
+	var cam := look + out * 1.3 + to_p * 0.12 + Vector3(0, 0.05, 0)
+	Cine.drift(w, cam, cam - out * 0.1, look, look, 6.0, 27.0)
+	corin.eyes_on(CollarUp.on_bone(me, "Spine2", COLLAR_POINT))
+	me.eyes_on(Cine.head(w, "corin") + moved)
+	# up along the wall to him, his resting hand going with him
+	if moved != Vector3.ZERO:
+		corin.shift_seat(cb.global_position + moved, corin.facing(), 0.6, 0.02)
+		if w.has_meta("pond_CorinRestR"):
+			var rest = w.get_meta("pond_CorinRestR")
+			if rest is Node3D and is_instance_valid(rest):
+				w.create_tween().tween_property(rest, "global_position", (rest as Node3D).global_position + moved, 0.6).set_trans(Tween.TRANS_SINE)
+	_watch_drawn(corin, me)
 	var hand := Node3D.new()
 	hand.name = "CollarSet"
 	w.add_child(hand)
 	var from := corin.bone_pos(("Left" if side == "left" else "Right") + "Hand")
 	hand.global_position = from
 	w.set_meta("corin_collar_hand", hand)
-	# the two of them close, from in front and a little to the hero's side:
-	# his hand at the collar, and both their faces
-	var heads := (Cine.head(w, "corin") + Cine.head(w, "player")) * 0.5
-	# (close enough that the picture ends at their chests: Corin's waistcoat
-	# is bound a little to his arm, and is drawn out under it as it's lifted)
-	var look := heads.lerp(point, 0.3) - to_p * 0.1
-	look.y = lerpf(heads.y, point.y, 0.3)
-	var cam := look + out * 1.35 + to_p * 0.22 + Vector3(0, 0.05, 0)
-	Cine.drift(w, cam, cam - out * 0.1, look, look, 6.0, 28.5)
-	corin.eyes_on(point)
-	me.eyes_on(Cine.head(w, "corin"))
 	# up off the wall by a point out in front of the two of them, and in
-	var by := from.lerp(on_it, 0.45) + out * 0.2 + Vector3(0, 0.04, 0)
-	corin.palm(side, (-out + to_p * 0.25).normalized(), COLLAR_REACH * 0.8, 0.0, false, (to_p * 0.92 + Vector3.UP * 0.42).normalized())
-	# (his fingers all but straight, their tips to the cloth: curled, it was a
-	# fist at the hero's jaw)
-	corin.curl(side, 0.3, COLLAR_REACH)
+	corin.palm(side, (-out - Vector3.UP * 0.3).normalized(), COLLAR_REACH * 0.8, 0.1, false, (to_p + Vector3.UP * 0.4).normalized())
+	corin.elbow(side, COLLAR_ELBOW * Vector3(1.0 if side == "left" else -1.0, 1, 1), COLLAR_REACH * 0.6)
 	corin._reach(side, hand, 0.12)
 	var go := w.create_tween()
 	go.tween_method(func(u: float) -> void:
-		if is_instance_valid(hand):
+		if is_instance_valid(hand) and is_instance_valid(me):
+			var on_it := _hand_at_collar(me, to_p)
+			var by := from.lerp(on_it, 0.45) + out * 0.2 + Vector3(0, 0.06, 0)
 			var q := 1.0 - u
 			hand.global_position = from * q * q + by * 2.0 * q * u + on_it * u * u, 0.0, 1.0, COLLAR_REACH).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await go.finished
 	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(hand):
 		return
-	# straight: two small tugs, and it's smoothed flat
+	# put right: two small tugs, and laid flat; and his hand stays on it,
+	# wherever the hero's chest goes after
 	Sfx.prop("cloth_pull", -3.0)
+	var tug := [0.0, 0.0]   # (the tug, and how far it's laid flat)
 	var set_it := w.create_tween()
 	for k in 2:
-		set_it.tween_property(hand, "global_position", on_it - to_p * COLLAR_TUG - Vector3(0, COLLAR_TUG * 0.6, 0), 0.14).set_trans(Tween.TRANS_SINE)
-		set_it.tween_property(hand, "global_position", on_it, 0.2).set_trans(Tween.TRANS_SINE)
+		set_it.tween_method(func(v: float) -> void: tug[0] = v, 0.0, 1.0, 0.14).set_trans(Tween.TRANS_SINE)
+		set_it.tween_method(func(v: float) -> void: tug[0] = v, 1.0, 0.0, 0.2).set_trans(Tween.TRANS_SINE)
+	_hand_stays(w, hand, me, to_p, tug)
 	await set_it.finished
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
 	collar_set += 1
-	# (read as his hand's drawn, in his bones' own pass)
-	var tip_bone := corin._skel.find_bone(("Left" if side == "left" else "Right") + "HandIndex3")
-	var read_it := func() -> void:
-		if tip_bone >= 0:
-			collar_gap = (corin._skel.global_transform * corin._skel.get_bone_global_pose(tip_bone).origin).distance_to(CollarUp.on_bone(me, "Spine2", COLLAR_POINT))
-	corin._skel.skeleton_updated.connect(read_it, CONNECT_ONE_SHOT)
-	# and his hand's still there; he looks up from it
+	# (let go of, and laid flat on it)
+	corin.palm(side, -out, 0.45, 0.75, false, (to_p * 0.7 + Vector3.UP * 0.9).normalized())
+	w.create_tween().tween_method(func(v: float) -> void: tug[1] = v, 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	# he looks up from it
 	corin.eyes_on(Cine.head(w, "player"))
-	await Cine.wait(w, 0.35)
+	await Cine.wait(w, 0.55)
+	if not is_instance_valid(corin) or not is_instance_valid(me):
+		return
+	# (read as his hand's drawn, in his bones' own pass: the nearest of his
+	# fingers' joints)
+	var joints := []
+	for f in ["Index", "Middle", "Ring"]:
+		for k in ["1", "2", "3"]:
+			joints.append(corin._skel.find_bone(("Left" if side == "left" else "Right") + "Hand" + f + k))
+	var read_it := func() -> void:
+		var point: Vector3 = _drawn.get("point", CollarUp.on_bone(me, "Spine2", COLLAR_POINT))
+		var gap := INF
+		for j: int in joints:
+			if j >= 0:
+				gap = minf(gap, (corin._skel.global_transform * corin._skel.get_bone_global_pose(j).origin).distance_to(point))
+		collar_gap = gap
+	corin._skel.skeleton_updated.connect(read_it, CONNECT_ONE_SHOT)
+
+
+## His hand kept on the hero's collar as the two of them lean, until it's let
+## go of (the world's "corin_collar_hand" taken back).
+static func _hand_stays(w: World, hand: Node3D, me: Figure3D, to_p: Vector3, tug: Array) -> void:
+	while is_instance_valid(w) and w.is_inside_tree() and is_instance_valid(hand) and is_instance_valid(me) \
+			and w.has_meta("corin_collar_hand") and w.get_meta("corin_collar_hand") == hand:
+		hand.global_position = _hand_at_collar(me, to_p, float(tug[1])) - (to_p + Vector3(0, 0.6, 0)) * COLLAR_TUG * float(tug[0])
+		await w.get_tree().process_frame
+
+
+## The two of them leaned in till their heads are `apart` m from each other,
+## over `secs`: `mine` of the way the hero's, the rest Corin's.
+static func _lean_together(w: World, apart: float, mine: float, secs: float) -> void:
+	var corin := Cine.fig(w, "corin") as Figure3D
+	var me := w.player_doll as Figure3D
+	if corin == null or me == null:
+		await Cine.wait(w, secs)
+		return
+	corin.look_turn = CORIN_LOOK
+	# (the most of it, and then what it came out short or over by: turning to
+	# each other moves their heads too)
+	for part: float in [0.78, 0.22]:
+		var a := _head_drawn("me", me)
+		var b := _head_drawn("corin", corin)
+		var need := Vector2(a.x - b.x, a.z - b.z).length() - apart
+		var lean := func(f: Figure3D, by: float) -> float:
+			var tall := maxf(0.3, f.bone_pos("Head").y - f.bone_pos("Hips").y)
+			return maxf(0.0, f._lean_in_now.x + rad_to_deg(asin(clampf(by / tall, -0.5, 0.5))))
+		me.lean_in(corin.global_position, lean.call(me, need * mine), CLOSE_TWIST, secs * part)
+		corin.lean_in(me.global_position, lean.call(corin, need * (1.0 - mine)), CORIN_TWIST, secs * part)
+		var t := 0.0
+		while t < secs * part and is_instance_valid(w) and w.is_inside_tree():
+			await w.get_tree().process_frame
+			t += w.get_process_delta_time()
+			# (each at the other's eyes as they come)
+			a = _head_drawn("me", me)
+			b = _head_drawn("corin", corin)
+			me.eyes_on(b + Vector3(0, 0.06, 0))
+			corin.eyes_on(a + Vector3(0, 0.06, 0))
+			faces_nearest = minf(faces_nearest, Vector2(a.x - b.x, a.z - b.z).length())
+
+
+## The collar's flat, and his hand is still there: they've both leaned in
+## before either thinks about it.
+static func corin_close(w: World) -> void:
+	w.hud.dialogue.close()
+	var corin := Cine.fig(w, "corin") as Figure3D
+	var me := w.player_doll as Figure3D
+	if corin == null or me == null:
+		return
+	# in on their two faces as they come
+	var out := me.facing()
+	var mid := (_head_drawn("corin", corin) + _head_drawn("me", me)) * 0.5 + Vector3(0, 0.0, 0)
+	Cine.drift(w, mid + out * 1.32 + Vector3(0, 0.03, 0), mid + out * 1.18 + Vector3(0, 0.02, 0), mid, mid - Vector3(0, 0.015, 0), 5.0, 25.0)
+	me.pant(0.22, 0.42, 0.8)
+	corin.pant(0.22, 0.42, 0.8)
+	var sober := w.create_tween()
+	sober.tween_method(corin.smile, 0.0, CORIN_SOBER, 1.4).set_trans(Tween.TRANS_SINE)
+	await Cine.wait(w, 0.5)
+	await _lean_together(w, CLOSE_FACES, 0.5, 1.5)
+	await Cine.wait(w, 0.5)
+
+
+## One of them goes the last of it (`hero`, or Corin), and it stops there: a
+## finger's breadth, their eyes all but shut.
+static func corin_nearer(w: World, hero: bool) -> void:
+	w.hud.dialogue.close()
+	var corin := Cine.fig(w, "corin") as Figure3D
+	var me := w.player_doll as Figure3D
+	if corin == null or me == null:
+		return
+	var out := me.facing()
+	var mid := (_head_drawn("corin", corin) + _head_drawn("me", me)) * 0.5
+	mid += (corin.global_position - me.global_position).normalized() * (0.03 if hero else -0.03) + Vector3(0, 0.005, 0)
+	Cine.drift(w, mid + out * 1.18 + Vector3(0, 0.01, 0), mid + out * 1.0, mid, mid, 7.0, 25.0)
+	# (the hero's eyes all but shut as he comes; shut, if it's Corin who does)
+	if me.has_lids():
+		me.eyes_shut(0.6 if hero else 1.0, 1.0)
+	await _lean_together(w, NEAR_FACES, 0.85 if hero else 0.35, 1.3)
+	await Cine.wait(w, 0.7)
+
+
+## Stopped, and neither of them moving away.
+static func corin_breath(w: World) -> void:
+	w.hud.dialogue.close()
+	var me := w.player_doll as Figure3D
+	var corin := Cine.fig(w, "corin") as Figure3D
+	await Cine.wait(w, 0.5)
+	for f: Figure3D in [me, corin]:
+		if f != null and f.has_lids():
+			f.eyes_shut(0.0, 0.5)
+	await Cine.wait(w, 0.7)
+
+
+## The grin back on his face, over what's just happened (it doesn't wait).
+static func corin_grin(w: World, secs := 0.5) -> void:
+	var corin := Cine.fig(w, "corin") as Figure3D
+	if corin == null or is_zero_approx(corin.smile_now()):
+		return
+	w.create_tween().tween_method(corin.smile, corin.smile_now(), 0.0, secs).set_trans(Tween.TRANS_SINE)
 
 
 static func corin_collar_off(w: World) -> void:
 	w.hud.dialogue.close()
 	var cf = Cine.fig(w, "corin")
+	var me := w.player_doll as Figure3D
 	var hand: Node3D = w.get_meta("corin_collar_hand") if w.has_meta("corin_collar_hand") else null
-	if w.has_meta("corin_collar_hand"):
-		w.remove_meta("corin_collar_hand")
 	if not (cf is Figure3D) or hand == null or not is_instance_valid(hand):
+		if w.has_meta("corin_collar_hand"):
+			w.remove_meta("corin_collar_hand")
 		return
 	var corin := cf as Figure3D
 	var side: String = _collar_side(w, corin)[0]
+	var out := corin.facing()
 	await Cine.wait(w, COLLAR_LINGER)
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
+	# out to the two of them as he sits back
+	var mid := (Cine.head(w, "corin") + Cine.head(w, "player")) * 0.5 - Vector3(0, 0.12, 0)
+	Cine.move(w, mid + out * 1.9 + Vector3(0, 0.05, 0), mid, 1.6, 30.0)
 	Sfx.prop("cloth_smooth", -4.0)
-	var out := corin.facing()
+	w.remove_meta("corin_collar_hand")   # (his hand's his own: _hand_stays ends)
+	if me != null:
+		_watch_drawn_end(corin, me)
+	corin.look_turn = 1.0
+	corin.lean_in(Vector3.INF, 0.0, 0.0, 0.9)
+	corin.pant(0.0, 0.42, 0.8)
 	var away := w.create_tween()
-	away.tween_property(hand, "global_position", hand.global_position + out * 0.12 - Vector3(0, 0.12, 0), 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	away.tween_property(hand, "global_position", hand.global_position + out * 0.12 - Vector3(0, 0.14, 0), 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await away.finished
-	corin.curl(side, 0.0, 0.4)
 	corin.palm(side, Vector3.ZERO, 0.35)
+	corin.elbow(side, Vector3.INF, 0.35)
 	if _corin_on_wall(w):
 		_corin_rests(w, 0.45)
 	else:
 		corin.let_go(0.4)
-	# (he looks at the water, not at him)
-	corin.eyes_on(Cine.body(w, "corin").global_position + out * 4.0 - (w.player.global_position - Cine.body(w, "corin").global_position).normalized() * 1.5 + Vector3(0, 0.7, 0))
-	await Cine.wait(w, 0.5)
-	hand.queue_free()
-	var pf = w.player_doll
-	if pf is Figure3D:
-		(pf as Figure3D).eyes_on(null)
+	# (he looks at the water, not at him; the hero's a moment longer sitting up)
+	var here := Cine.body(w, "corin").global_position
+	corin.eyes_on(here + out * 4.0 - (w.player.global_position - here).normalized() * 1.5 + Vector3(0, 0.7, 0))
 	await Cine.wait(w, 0.35)
+	if me != null:
+		me.lean_in(Vector3.INF, 0.0, 0.0, 1.1)
+		me.pant(0.0, 0.42, 0.8)
+	await Cine.wait(w, 1.0)
+	hand.queue_free()
+	if me != null:
+		me.eyes_on(null)
+	await Cine.wait(w, 0.4)
 	if is_instance_valid(corin):
 		corin.eyes_on(null)
 
@@ -2913,6 +3117,16 @@ static func scene(name: String, w: World) -> bool:
 			await corin_collar(w)
 		"corin_collar_off":
 			await corin_collar_off(w)
+		"corin_close":
+			await corin_close(w)
+		"corin_nearer_me":
+			await corin_nearer(w, true)
+		"corin_nearer_him":
+			await corin_nearer(w, false)
+		"corin_breath":
+			await corin_breath(w)
+		"corin_grin":
+			corin_grin(w)
 		"hold_stall":
 			await hold_stall(w)
 		"wall_sit":

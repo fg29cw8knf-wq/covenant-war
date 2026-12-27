@@ -1,14 +1,18 @@
 extends Node
 ## Stills of Corin putting the hero's collar straight on the mill-race wall
 ## (27 December, Gary's yes: AshfordDay.corin_collar, corin_collar_off): the
-## two of them sat as the evening's film leaves them, his collar done up, in
-## the game's own picture, one every `every` s; and how near Corin's fingers
-## come to the collar, and that his hand's back on the wall after.
+## evening's own film on the mill-race wall, his collar done up, drawn from
+## the hand coming over to the two of them sat apart again, one picture every
+## `every` s; how near Corin's fingers and their two heads come, and that his
+## hand's back on the wall after. `him`: the hero stays, and Corin leans;
+## `button`: the button given instead, up to it.
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --resolution 960x540 --fixed-fps 20 \
-##       res://tests/corin_collar_peek.tscn -- <out_dir> [every=0.3]
+##       res://tests/corin_collar_peek.tscn -- <out_dir> [every=0.3] [him|button]
 
 var out := "/tmp/corin_collar"
 var every := 0.3
+var him := false
+var button := false
 var world: World
 
 
@@ -19,9 +23,11 @@ func _ready() -> void:
 	for a in args.slice(1):
 		if String(a).begins_with("every="):
 			every = float(String(a).substr(6))
+		him = him or String(a) == "him"
+		button = button or String(a) == "button"
 	DirAccess.make_dir_recursive_absolute(out)
 	Game.new_game("Sprout", "")
-	Game.settings["first_steps"] = 0
+	Game.settings["first_steps"] = 2   # (long past being told how to walk)
 	# (arrived_ashford: past the opening, which would run behind this and put his collar back)
 	for f in ["arrived_ashford", "ash_started", "p1_crate_down", "corin_met", "first_deck", "ash_won_lantern", "ash_tam", "ash_tilly", "ash_nell", "ash_evening", "tilly_thanks", "collar_done", "collar_up"]:
 		Game.set_flag(f)
@@ -30,42 +36,79 @@ func _ready() -> void:
 	world = World.new().setup("ashford", "green")
 	add_child(world)
 	await _wait(4.0)
-	var v: AshfordVillage = AshfordP1.village(world)
-	MillSet.build(v)
-	world.busy = true
-	world.cine = true
-	world.hud.set_controls_visible(false)
-	world.hud.visible = false
-	MillSet.enter(world)
-	MillSet.lamps(v, true)
-	var cb := Cine.body(world, "corin")
-	if not AshfordDay.at_mill(cb.global_position):
-		AshfordDay._to_spot(world, "corin")
-	AshfordDay._sit_corin(world)
-	(world.player_doll as Figure3D).hands_off([AshfordDay._wall_box()])
-	AshfordP1.sit_down(world, "player", cb.global_position + Vector3.BACK * 0.78, Vector3.LEFT, 0.5, 0.0, true)
-	await _wait(1.0)
-	var done := [false]
-	var play := func() -> void:
-		await AshfordDay.corin_collar(world)
-		await get_tree().create_timer(1.5).timeout   # ("...You'll have noticed I never ask.")
-		await AshfordDay.corin_collar_off(world)
-		await get_tree().create_timer(0.6).timeout
-		done[0] = true
-	play.call()
+	# (the evening's own film, its words, its camera and its box, as he plays
+	# it: staged apart, without the film's cuts from face to face and with the
+	# hero sat a hand's breadth out, this looked right when the game didn't)
+	for i in 10:
+		await get_tree().process_frame
+	AshfordDay.to_mill(world)
 	var n := 0
-	while not done[0]:
-		await _wait(every)
-		n += 1
-		await _still("set_%02d" % n)
+	var t := 0.0
+	var before := false
+	RenderingServer.render_loop_enabled = false
+	while t < 240.0:
+		await get_tree().process_frame
+		var dt := get_process_delta_time()
+		t += dt
+		_answer(dt)
+		var on := world.has_meta("corin_collar_hand")
+		if button:   # (from "Wait", till his hand comes over)
+			if on:
+				break
+			on = before or world.hud.dialogue._text.text.begins_with("Wait")
+		if on or (before and _after < 4.0):
+			before = true
+			if not on:
+				_after += dt
+			_since += dt
+			if _since >= every:
+				_since = 0.0
+				n += 1
+				await _still("set_%02d" % n)
+				RenderingServer.render_loop_enabled = false
+		elif before:
+			break
+	RenderingServer.render_loop_enabled = true
+	var cb := Cine.body(world, "corin")
 	var corin := Cine.fig(world, "corin") as Figure3D
 	var heard := []
 	for h in Sfx.heard:
 		if String(h[1]).begins_with("cloth"):
 			heard.append(h[1])
-	print("CORIN COLLAR PEEK: %d stills in %s; set straight %d, his fingertip %.1f cm from the collar's point; the hero's collar %.2f across; heard %s; his left palm back %.2f m up" % [
+	print("CORIN COLLAR PEEK: the two heads %.1f cm apart at nearest" % (AshfordDay.faces_nearest * 100.0))
+	print("CORIN COLLAR PEEK: %d stills in %s; set straight %d, his fingers %.1f cm from the collar's point; the hero's collar %.2f across; heard %s; his left palm back %.2f m up" % [
 		n, out, AshfordDay.collar_set, AshfordDay.collar_gap * 100.0, CollarUp.amount(world.player_doll as Figure3D), heard, corin.palm_frame("left").origin.y - cb.global_position.y])
 	get_tree().quit()
+
+
+var _since := 0.0
+var _after := 0.0
+var _held := 0.0
+
+
+## The words moved on: a line HOLD s after it's up, the wall's questions left
+## alone ("I should find Bram."), and the one that matters answered ("him":
+## he stays where he is).
+const HOLD := 1.6
+func _answer(dt: float) -> void:
+	var dlg := world.hud.dialogue
+	if dlg._choices.visible:
+		_held += dt
+		if _held > HOLD:
+			_held = 0.0
+			var first := String((dlg._choices.get_child(0) as Button).text)
+			var last := dlg._choices.get_child_count() - 1
+			dlg._chosen.emit((1 if him else 0) if first == "(Lean in.)" else last)
+	elif dlg._waiting:
+		if dlg._typing:
+			dlg._tap()
+		_held += dt
+		if _held > (HOLD if world.has_meta("corin_collar_hand") else 0.1):
+			_held = 0.0
+			print("  %s: %s" % [dlg._name.text, dlg._text.text.left(90)])
+			dlg._advance.emit()
+	else:
+		_held = 0.0
 
 
 ## Game time gone by with nothing drawn (needs --fixed-fps); each still draws its own.

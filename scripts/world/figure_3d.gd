@@ -1106,6 +1106,77 @@ func bend_over(amount: float, secs := 0.4) -> void:
 	bm.set_meta("tween", tw)
 
 
+## Leaning over towards someone sat or stood beside them (27 December, Gary,
+## of Corin and the hero on the wall: "I want the underlying romance and love
+## between them to be real clear how its very much there and they want to act
+## on it but dont"): the back tipped sideways to a point in the world by
+## `deg` in all, from the hips up, and turned to it by `twist` degrees, so
+## their chest comes round as well as their face. Laid over the clip, after
+## the posture and before the arms reach (a hand resting on something stays on
+## it), the head's own turn (eyes_on) after. `deg` and `twist` 0: upright.
+const LEAN_IN := {"Spine": 0.42, "Spine1": 0.32, "Spine2": 0.26}
+var _lean_in_to := Vector3.ZERO
+var _lean_in_now := Vector2.ZERO   # (degrees over, degrees round)
+
+
+class LeanIn:
+	extends SkeletonModifier3D
+	var fig: Figure3D
+
+	func _process_modification_with_delta(_delta: float) -> void:
+		if is_instance_valid(fig):
+			fig._lay_lean_in()
+
+
+func lean_in(to: Vector3, deg: float, twist := 0.0, secs := 0.6) -> void:
+	if _skel == null:
+		return
+	if to != Vector3.INF:
+		_lean_in_to = to
+	if not _skel.has_node("LeanIn"):
+		if deg == 0.0 and twist == 0.0:
+			return
+		var lm := LeanIn.new()
+		lm.name = "LeanIn"
+		lm.fig = self
+		_skel.add_child(lm)
+		var at := lm.get_index()
+		for c in _skel.get_children():
+			if c is TwoBoneIK3D or c.name in ["HandTurn", "HandsOff", "Carry", "KeepTargets", "HeadTurn", "HandEase"]:
+				at = mini(at, c.get_index())
+		_skel.move_child(lm, at)
+		if _skel.has_node("Posture"):
+			_skel.move_child(_skel.get_node("Posture"), 0)
+	if has_meta("lean_in_tween"):
+		var old = get_meta("lean_in_tween")
+		if old is Tween and (old as Tween).is_valid():
+			(old as Tween).kill()
+	var tw := create_tween()
+	tw.tween_property(self, "_lean_in_now", Vector2(deg, twist), maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	set_meta("lean_in_tween", tw)
+
+
+func _lay_lean_in() -> void:
+	if _lean_in_now.length() < 0.02:
+		return
+	var dir := _lean_in_to - global_position
+	dir.y = 0.0
+	if dir.length() < 0.01:
+		return
+	dir = dir.normalized()
+	var bi := _skel.global_transform.basis.orthonormalized().inverse()
+	var over := (bi * Vector3.UP.cross(dir)).normalized()
+	var up := (bi * Vector3.UP).normalized()
+	var round_to := signf(facing().signed_angle_to(dir, Vector3.UP))
+	for bone: String in LEAN_IN:
+		var b := _skel.find_bone(bone)
+		if b < 0:
+			continue
+		var k := float(LEAN_IN[bone])
+		_turn_bone_about(b, up, deg_to_rad(_lean_in_now.y) * k * round_to)
+		_turn_bone_about(b, over, deg_to_rad(_lean_in_now.x) * k)
+
+
 ## Beaten: the head drops, the back rounds and the shoulders fall forward,
 ## eased into over `blend` seconds and held (over their idle, so they still
 ## breathe) until release(). `amount` 1 is a hard loss. For Corin after the
@@ -2037,15 +2108,16 @@ func jaw(open: float, lips := Vector3.INF) -> void:
 
 
 ## A smile, 0 (the face as modelled) to 1: the corners of the mouth up and
-## out, the cheeks lifted (the shader's `smile`).
+## out, the cheeks lifted (the shader's `smile`). Below 0, to -3: the smile a
+## face was made with going off it (Corin's, on the wall: AshfordDay.corin_close).
 func smile(k: float) -> void:
 	if not has_mouth():
 		return
 	if not _jaw_looked:
 		_jaw_lips = (MOUTHS[_model_name] as Array)[0]
 	_own_skin()
-	_smile = clampf(k, 0.0, 1.0)
-	if _smile <= 0.0:
+	_smile = clampf(k, -3.0, 1.0)
+	if is_zero_approx(_smile):
 		for pair: Array in _jaw_mats:
 			(pair[1] as ShaderMaterial).set_shader_parameter("smile", 0.0)
 
@@ -2321,7 +2393,7 @@ func jaw_now() -> float:
 
 func _set_jaw() -> void:
 	_set_hands()
-	if (_jaw <= 0.0 and _smile <= 0.0 and _lids <= 0.0 and _sweat <= 0.0 and _drip < 0.0) or _skel == null:
+	if (_jaw <= 0.0 and is_zero_approx(_smile) and _lids <= 0.0 and _sweat <= 0.0 and _drip < 0.0) or _skel == null:
 		return
 	var hb := _skel.find_bone("Head")
 	if hb < 0:
@@ -4255,9 +4327,22 @@ func _base() -> String:
 	return _sat("idle")
 
 
+## (`false`: as it was before 27 December, the tests' before; _play)
+static var sat_whole := true
+
+
 func _play(clip: String, blend := 0.2, speed := 1.0) -> void:
 	if anim == null or not anim.has_animation(clip):
 		return
+	# (27 December: sat, nobody hops as they start to talk or stop. For as long
+	# as one clip goes over into the next, Godot's "deterministic" blend comes
+	# to a frame's worth less than the whole (1/60 s of a 0.25 s blend: 7%
+	# less; at 20 frames a second a fifth), and what's missing is made up with
+	# the bones at rest, stood up: the hips of anyone sat went up 2.5 cm, or
+	# 7.5, and down again, at both ends of every line they said. From one sat
+	# clip to another, which move the same bones, the blend is made whole
+	# instead. tests/sat_talk_test.tscn)
+	anim.deterministic = not (sat_whole and clip.begins_with("sat_") and _clip.begins_with("sat_"))
 	_clip = clip
 	anim.speed_scale = speed if speed > 0.0 else 1.0
 	anim.play(clip, blend)
