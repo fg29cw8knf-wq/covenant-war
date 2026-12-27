@@ -31,7 +31,8 @@ download is a small app, and it fetches its chapters itself.
   files out of that pack into smaller ones, byte for byte. Once they're loaded
   (before anything else is: `Packs` is the first autoload) the engine sees the
   same files it always has. The build reads every one back against its sum, and
-  on a Mac the signed app itself is run to do the same (`tools/split_mac.sh`).
+  on a Mac the signed app itself is run to do the same (`tools/split_mac.sh`; and before it's
+  published it fetches them from GitHub and does it again, `tools/fetch_back.sh`).
 - **The chapters**: `shared` (the cards, creatures, Summons, arenas, and anyone
   who's in more than one chapter: over two thirds of it, which is why a chapter
   can't be only its own), `prologue`, `chapter1` (Solhaven, Hale, Ysa...). The

@@ -92,6 +92,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/publish_game_files.py mac "$FILES"
 
+      # and the app fetches them back from there, every file of the game
+      # checked, before anyone else is asked to
+      - name: Fetch the chapters back as the app does
+        run: tools/fetch_back.sh mac
+
       - name: Publish to the mac release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -214,6 +219,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/publish_game_files.py mac "$FILES"
+
+      # and the app fetches them back from there, every file of the game
+      # checked, before anyone else is asked to
+      - name: Fetch the chapters back as the app does
+        run: tools/fetch_back.sh mac
 
       - name: Put the baked app on the mac release
         env:
