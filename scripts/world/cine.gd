@@ -231,6 +231,12 @@ static func drift_tween(w: World, pos_a: Vector3, pos_b: Vector3, look_a: Vector
 	var token := take_camera(w)
 	if fov > 0.0:
 		w.cam.fov = fov
+	# (there at once, as shot() is: left to the tween it got there a frame late,
+	# and whoever had been put in their places for it was seen for that frame in
+	# the old picture, through the new lens. The bot's glitch watch, 28 December)
+	w.cam.global_position = pos_a
+	if not pos_a.is_equal_approx(look_a):
+		w.cam.look_at(look_a, Vector3.UP)
 	var tw := w.create_tween()
 	tw.tween_method(func(u: float) -> void:
 		if not has_camera(w, token):

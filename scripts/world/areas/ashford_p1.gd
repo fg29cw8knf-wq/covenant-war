@@ -942,6 +942,11 @@ static func _dance(w: World) -> void:
 				fg.hold("dance", 1.0, 0.3)
 				if fg.anim != null and fg.anim.current_animation_length > 0.1:
 					fg.anim.seek(fmod(i * 1.37, fg.anim.current_animation_length), true)
+			elif f is Figure3D and (f as Figure3D)._action == "" and pace > 0.05:
+				# (back to it: once one had said a line or cheered, they went
+				# round the green stood still for the rest of the day. The
+				# bot's glitch watch, 28 December)
+				(f as Figure3D).hold("dance", 1.0, 0.3)
 		started = true
 		await w.get_tree().process_frame
 

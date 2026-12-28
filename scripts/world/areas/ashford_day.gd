@@ -2111,6 +2111,8 @@ static func hold_stall(w: World) -> void:
 		var home := from
 		var b := Cine.body(w, id)
 		if b == null:
+			from = _out_of_sight(w, from, via)
+			home = from
 			Cine.spawn(w, id, String(row[1]), from, String(row[2]))
 			made.append(id)
 			b = Cine.body(w, id)
@@ -2308,6 +2310,28 @@ static func hold_stall(w: World) -> void:
 	Game.save_game()
 
 
+## Is somebody stood at `p` in the picture?
+static func _in_sight(w: World, p: Vector3) -> bool:
+	return w.cam != null and (w.cam.is_position_in_frustum(p + Vector3(0, 0.1, 0)) or w.cam.is_position_in_frustum(p + Vector3(0, 0.9, 0)) or w.cam.is_position_in_frustum(p + Vector3(0, 1.7, 0)))
+
+
+## Somewhere out of the picture to come in from: `from`, or on past it the way
+## they'd have come (away from `via`), or round to either side of that. (28
+## December: the stall's customers were made where they could be seen.)
+static func _out_of_sight(w: World, from: Vector3, via: Vector3) -> Vector3:
+	var v := village(w)
+	var way := from - via
+	way.y = 0.0
+	way = way.normalized()
+	for d in 14:
+		for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0]:
+			var p := from + way.rotated(Vector3.UP, turn) * 0.5 * d
+			if not _in_sight(w, p) and Vector2(p.x, p.z).length() > 2.6:
+				p.y = v.height(p.x, p.z)
+				return p
+	return from
+
+
 ## One of the stall's three walks off with their loaf, back the way they came.
 static func _stall_leaves(w: World, id: String, way: Array, roll: Node3D, made: bool) -> void:
 	await Cine.path(w, id, way, 1.4)
@@ -2319,6 +2343,14 @@ static func _stall_leaves(w: World, id: String, way: Array, roll: Node3D, made: 
 	if cf is Figure3D:
 		(cf as Figure3D).let_go(0.2)
 	if made:
+		# (gone when nobody's looking, not under the camera's nose)
+		var gone := Cine.body(w, id)
+		for k in 40:
+			if gone == null or not is_instance_valid(gone) or not _in_sight(w, gone.global_position):
+				break
+			await Cine.wait(w, 0.25)
+			if not is_instance_valid(w) or not w.is_inside_tree():
+				return
 		Cine.despawn(w, id)
 	else:
 		var b := Cine.body(w, id)

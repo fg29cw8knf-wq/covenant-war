@@ -364,6 +364,59 @@ somebody holds something.
   ordinary tween, they're a frame ahead of the hand that has them.
 - **He cuts his name with no knife** (seen on the way, not changed).
 
+### "Make sure the bot really looks for anything that isn't right and flags anything that is out of place or glitchy" (28 December, 03:18)
+
+- **The glitch watch fails a part now** (`tests/qa_monitor.gd`, `tools/playtest_bot.py`).
+  It had only ever been counted: over a thousand notes a day, most of them people
+  turning round at a person's pace, seen at the bot's 8 frames a second. They're
+  speeds nobody goes at now, and one is enough: `pop` (jumps), `snap` (a hand or a
+  head), `turn`, `slide` (moving without walking), `float`, `vis` (appears or goes
+  while looked at), `lines`, `control`, `stuck`, `back`; and skin pulled out of shape,
+  a thing left in the air, a body 2 cm or more inside something.
+- **New: `tiny` and `hidden`**: the hero, his to walk about, under 8.5% of the picture
+  high; or behind something that's drawn for a second and a half.
+- **What that found, mended:**
+  - **every moving shot began a frame late** (`Cine.drift_tween`): whoever had been put
+    in their places for it was seen for that frame in the old picture. Bram crossed ten
+    metres of green at dawn that way;
+  - **the four dancers** glided round the green stood still, all day, once any of them
+    had said a line or cheered;
+  - **the stall's customers** were made, and went, in front of the camera. They walk in
+    from outside the picture and out of it;
+  - the hero stood upright through his bed for a frame as he started awake
+    (`Figure3D.play_rooted`);
+  - **a hand let go of and turned again straight after** had its new turn wiped out
+    (`Figure3D.palm`): Corin's spare hand lay palm up on his knee.
+- **Lantern Night, by the hands and things watch:**
+  - **"Close your fist"**: Bram's hand came over palm up with the white card stood
+    through it, and the hero's hand was open. Now the card lies in his palm, his
+    fingers shut on it, Bram's hand comes down over them and the light goes out under
+    it (`close_your_fist`, `FIST_*`). He says it with his mouth alone: talking moved his
+    chest, and his hand with it;
+  - **That Day's packing**: the loaf and the shirt lay out of his reach and flew; the
+    bag's flap stood up between him and it and his arm went through. He takes each by
+    its edge; the flap hangs down the back;
+  - **Bram's old coat**: a slab of boxes, held out *through* the pair of them. It isn't
+    drawn off its peg any more: his hand on its collar, then Bram's face close to as
+    he's handed it. **A change to how that's shot, for Gary to see**;
+  - his knife's put away before he undoes his apron; his hand's on its strap, not in the
+    wall; he does his coat up from the front;
+  - Krell's ledger on her palm; Tam's case falls when he does; the damp cloth's cloth.
+- **The Thornwood's shelter**: Bram's hands are on the table, and the deck boxes in
+  front of the hero, not on them; the hero's hand is on his coat over the card, not in
+  his chest.
+- **Still flagged, next** (small, none of them stops anything):
+  - Prologue: a jolt of the head for a tenth of a second as he starts awake; the hero
+    behind a cottage in four places round the green's edge (the camera's to go round,
+    or the houses to thin out); half-second glides of the hero at Mr Hendry's chair and
+    getting off the wall; the dancers' cheer; Tam and Maudie against the stall's pole.
+  - Lantern Night: the hero's hand in his thigh as he sits up in bed; Bram's in his
+    shoulder on the bed and at the window; in Bram's leg at the tunnel's mouth; two
+    creases of skin (the hero's forearm, Tilly's thigh, kneeling); Bram's knees in a
+    box in the cellar.
+  - The Thornwood: Bram's hand in his coat as they find the shelter; the hero's in his
+    lap at the table.
+
 ### "When player goes down stairs it took ages then he walks out from between the counter and he's tiny"
 
 One fault, there since the walk down the attic's stairs was made on 22

@@ -25,7 +25,12 @@ changed duel tested to its win-rate band.
    fix all things like this") a part **fails** on `HANDS THROUGH`, `ARM TWISTED`
    and `ON THE SPOT` (`tests/hands_watch.gd`), on `HAND IN THING`, `NOBODY'S
    CARRYING` and `NOBODY'S HAND ON` (`tests/things_watch.gd`: "why isnt the bot
-   getting any of this") and on the body check's arms and hands in people. These are the faults he sees first. None is waved through as
+   getting any of this") and on the body check's arms and hands in people. Since 28
+   December ("Make sure the bot really looks for anything that isn't right and
+   flags anything that is out of place or glitchy") it also **fails** on the glitch
+   watch's `pop`, `snap`, `turn`, `slide`, `float`, `vis`, `lines`, `control`,
+   `stuck`, `back`, `tiny` and `hidden`, on skin out of shape, on a thing left in
+   the air and on a body 2 cm inside something. These are the faults he sees first. None is waved through as
    small, and none is made to pass by moving its limit: see it (`handshots`, or a
    still), and mend the pose. If a part he plays doesn't run with `qa`, that's
    the next thing to give it.

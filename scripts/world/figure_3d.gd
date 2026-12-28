@@ -702,6 +702,9 @@ func play_rooted(clip: String, mirror := false, speed := 1.0, extra := Callable(
 			off += extra.call(t)
 		mover.global_position = start + off
 	_play(nm, blend, speed)
+	# (drawn from this frame, not the next: for one he was stood bolt upright
+	# through his bed. The bot's glitch watch, 28 December)
+	anim.advance(0.0)
 	var t := 0.0
 	while _action == nm and anim.current_animation == nm and t < an.length - 0.001:
 		at.call(t)

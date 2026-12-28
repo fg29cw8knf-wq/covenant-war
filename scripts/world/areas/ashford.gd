@@ -5285,6 +5285,11 @@ static func close_your_fist(w: World, holder: Node3D, cl: Light3D, g: Node3D, op
 		shutting.tween_interval(0.35)
 		shutting.tween_callback(func() -> void: him.curl("left", FIST_BRAM_CURL, 0.3))
 		shutting.tween_property(over, "position", FIST_BRAM[0], 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# (said with his mouth alone: his talking swings his chest about, and his
+	# hand 2 cm into the fist it's shut round with it)
+	w.get_tree().create_timer(0.05, false).timeout.connect(func() -> void:
+		if bfig is Figure3D and is_instance_valid(bfig):
+			(bfig as Figure3D).talking = false)
 	await Cine.say(w, "bram", "Close your fist. Don't look at it. Hide it. Now.")
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
@@ -5551,7 +5556,6 @@ static func _dawn_walk_out(w: World) -> void:
 	w.cine = true
 	# where the Herald's staging wants them, the village still watching
 	await Cine.path(w, "player", [goal], 1.2)
-	Cine.place(w, "bram", DAWN.bram, goal)
 	for who in stepped:
 		Cine.look(w, who, goal)
 
@@ -5634,11 +5638,14 @@ static func _herald_3d(w: World) -> Dictionary:
 	var road := _herald_road(v)
 	var hat: Vector3 = road[road.size() - 1]
 	var mist: Node3D = herald.get_meta("mist")
-	var shoulder := _shoulder_point(w, "player", Vector3.INF, "right", "bram", "left")
 	var bf = Cine.fig(w, "bram")
 	var pp := w.player.global_position
 	# the cold: the green from the west, everyone still, breath showing
 	Cine.drift(w, Vector3(-4.0, 1.5, 13.6), Vector3(-3.4, 1.55, 13.0), Vector3(4.0, 1.2, 11.6), Vector3(6.0, 1.3, 12.2), 3.4, 44.0)
+	# (Bram at his shoulder as the picture goes to them, not before it does: he
+	# jumped ten metres across the green in the last of the old one)
+	Cine.place(w, "bram", DAWN.bram, DAWN.player)
+	var shoulder := _shoulder_point(w, "player", Vector3.INF, "right", "bram", "left")
 	await Cine.wait(w, 1.0)
 	# heads turn to the road, one after another
 	for who in ["hob", "tam", "nell", "corin", "bram", "player", "tilly", "kid", "ned"]:

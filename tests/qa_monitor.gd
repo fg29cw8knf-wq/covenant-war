@@ -10,6 +10,8 @@ extends Node
 ##   turn     someone on screen turns round in one frame
 ##   slide    someone on screen moves along the ground without a walking clip
 ##   float    someone on screen stands well above or below the ground
+##   tiny     the hero, his to walk about, no bigger than a thumbnail
+##   hidden   ... or behind something, so he can't be seen
 ##   vis      someone on screen appears or vanishes without a cut
 ##   lines    a subtitle and the dialogue box up at the same time
 ##   short    a subtitle gone (or replaced) in under 20 frames: too quick to read
@@ -163,6 +165,7 @@ func _sample() -> void:
 	if cut:
 		_last_cut = frame
 	_check_people(cut)
+	_check_hero()
 	_check_lines()
 	_check_control()
 	_check_music()
@@ -197,6 +200,19 @@ func _check_hitch(ms: float) -> void:
 	_dts.append(ms)
 	if _dts.size() > 90:
 		_dts.pop_front()
+
+
+var _dark_was := 0.0
+
+func _darkness() -> float:
+	var d := 0.0
+	if w.has_meta("cine_overlay"):
+		var ov = w.get_meta("cine_overlay")
+		if is_instance_valid(ov):
+			d = ov._black.modulate.a if ov._black.visible else 0.0
+	if w.hud != null and w.hud._fade != null and w.hud._fade.visible:
+		d = maxf(d, w.hud._fade.modulate.a)
+	return d
 
 
 func _black() -> bool:
@@ -249,7 +265,29 @@ func _on_screen(p: Vector3) -> bool:
 const GAITS := ["walk", "run", "sneak", "strafe_left", "roll", "flying_kick", "jump", "punch_combo", "death", "lift", "fall"]
 
 
+## (28 December, Gary: "Make sure the bot really looks for anything that isn't
+## right and flags anything that is out of place or glitchy". These were measures
+## by the frame, set at 30 a second; the bot plays at 8 and 10, where somebody
+## turning round as they walk off is 72 degrees a frame, so there were a thousand
+## of them a day and nobody read them. Now they're speeds no person goes at, and
+## one is enough to fail a part: tools/playtest_bot.py.)
+const POP_SPEED := 7.0      # m/s (a run is 3.6)
+const SNAP_SPEED := 7.0     # m/s, a hand or a head against its own body
+const TURN_SPEED := 690.0   # degrees a second (Figure3D turns at 573)
+const SLIDE_SPEED := 0.25   # m/s
+const SLIDE_SECS := 0.5
+## Called up out of the air, so they do appear and go: the wheel's pictures at
+## Nell's reading, and what's summoned in a duel seen from outside.
+const CONJURED := ["wheel_hound", "wheel_fin", "river_hound"]
+
+
 func _check_people(cut: bool) -> void:
+	var dt := get_process_delta_time()
+	# (gone to black this frame, or nearly: the next scene's set out behind it.
+	# At the bot's 5 and 8 frames a second a fade's over between two of them)
+	var dark := _darkness()
+	cut = cut or maxf(dark, _dark_was) > 0.3
+	_dark_was = dark
 	var seen := {}
 	for row in _people():
 		var id: String = row[0]
@@ -266,14 +304,16 @@ func _check_people(cut: bool) -> void:
 		var p = _prev.get(key)
 		_prev[key] = {"pos": pos, "vis": vis, "on": on, "id": id}
 		if p == null:
-			if on and not cut and frame > 5:
+			if on and not cut and frame > 5 and not id in CONJURED:
 				_note("vis", "%s appears on screen at %s" % [id, _v(pos)])
 			continue
 		var was_on: bool = p.on
 		var step := Vector2(pos.x - p.pos.x, pos.z - p.pos.z).length()
 		var dy := absf(pos.y - p.pos.y)
 		# a jump
-		if (step > 0.7 or dy > 0.6) and (on or was_on):
+		if body.has_meta("qa_moved"):
+			body.remove_meta("qa_moved")   # (the test put them there, not the game)
+		elif (step > maxf(0.7, POP_SPEED * dt) or dy > 0.6) and (on or was_on):
 			if cut:
 				pass   # put on their mark as the shot changed: fine
 			elif frame - _last_cut <= 3:
@@ -281,7 +321,7 @@ func _check_people(cut: bool) -> void:
 			else:
 				_note("pop", "%s jumps %.1f m on screen (%s -> %s)" % [id, maxf(step, dy), _v(p.pos), _v(pos)])
 		# appearing / vanishing
-		if vis != bool(p.vis) and (on or was_on) and not cut:
+		if vis != bool(p.vis) and (on or was_on) and not cut and not id in CONJURED:
 			_note("vis", "%s %s on screen" % [id, "appears" if vis else "vanishes"])
 		var fig3 := d as Figure3D if d is Figure3D else null
 		# a pose that snaps (a clip changed with no blend, a hand grabbing at
@@ -295,27 +335,31 @@ func _check_people(cut: bool) -> void:
 			if pp != null and on and was_on and not cut and step < 0.7:
 				for bn in parts:
 					var jump: float = ((parts[bn] as Vector3) - (pp[bn] as Vector3)).length()
-					if jump > 0.35:
+					# (and where they are as well as against the body: a clip that
+					# carries them along puts its body where they've got to)
+					var in_world: float = ((parts[bn] as Vector3) + pos - (pp[bn] as Vector3) - (p.pos as Vector3)).length()
+					if minf(jump, in_world) > maxf(0.35, SNAP_SPEED * dt):
 						_note("snap", "%s's %s jumps %.2f m (clip %s)" % [id, bn, jump, fig3._clip])
 						break
 				var turn := rad_to_deg(absf(angle_difference(yaw, float(p.get("yaw", yaw)))))
-				if turn > 50.0:
+				if turn > maxf(50.0, TURN_SPEED * dt):
 					_note("turn", "%s turns %.0f deg in one frame (clip %s)" % [id, turn, fig3._clip])
 			_prev[key]["parts"] = parts
 			_prev[key]["yaw"] = yaw
 		# sliding: moving without a walking clip
-		var moving := step > 0.012 and step <= 0.7
+		var moving := step > maxf(0.012, SLIDE_SPEED * dt) and step <= 0.7
 		var gait := false
 		if fig3 != null:
-			gait = fig3._clip in GAITS or fig3.walking or fig3._lying > 0.01
+			gait = fig3._clip in GAITS or fig3.walking or fig3._lying > 0.01 or fig3._clip.begins_with("dance") or fig3._clip.begins_with("rooted")
 		elif d is PaperDoll:
 			gait = (d as PaperDoll).walking
 		if moving and on and not gait and fig3 != null and fig3.seat < 0.0:
-			_slide[key] = int(_slide.get(key, 0)) + 1
-			if _slide[key] == 6:
+			var slid := float(_slide.get(key, 0.0))
+			_slide[key] = slid + dt
+			if slid < SLIDE_SECS and slid + dt >= SLIDE_SECS:
 				_note("slide", "%s moves without walking (clip %s) at %s" % [id, fig3._clip, _v(pos)])
 		else:
-			_slide[key] = 0
+			_slide[key] = 0.0
 		# off the ground
 		if on and fig3 != null and fig3.seat < 0.0 and fig3._lying < 0.01 and Cine._on_terrain(w, body):
 			var g := Cine.ground(w, pos)
@@ -336,9 +380,88 @@ func _check_people(cut: bool) -> void:
 	for key in _prev.keys():
 		if not seen.has(key):
 			var p = _prev[key]
-			if p.on and not cut:
+			if p.on and not cut and not p.id in CONJURED:
 				_note("vis", "%s removed while on screen" % p.id)
 			_prev.erase(key)
+
+
+## The hero as the player has him to walk about: how much of the picture he is
+## high, and whether anything's in front of him. (Gary, 27 December: "when player
+## goes down stairs it took ages then he walks out from between the counter and
+## he's tiny": nothing here had ever looked.)
+const TINY := 0.085          # of the picture's height
+const TINY_SECS := 0.8
+const HIDDEN_SECS := 1.5
+var _tiny := 0.0
+var _hidden_for := 0.0
+var hero_least := INF
+
+func _check_hero() -> void:
+	if w.player == null or w.busy or w.cine or _black() or get_tree().paused or not w.player_doll is Figure3D:
+		_tiny = 0.0
+		_hidden_for = 0.0
+		return
+	var dt := get_process_delta_time()
+	var fig := w.player_doll as Figure3D
+	var foot := fig.global_position
+	var head := fig.bone_pos("Head") + Vector3(0, 0.15, 0)
+	if w.cam.is_position_behind(foot) or w.cam.is_position_behind(head):
+		return
+	var high := absf(w.cam.unproject_position(foot).y - w.cam.unproject_position(head).y) / maxf(1.0, w.cam.get_viewport().get_visible_rect().size.y)
+	hero_least = minf(hero_least, high)
+	var was := _tiny
+	_tiny = _tiny + dt if high < TINY else 0.0
+	if was < TINY_SECS and _tiny >= TINY_SECS:
+		_note("tiny", "the hero's only %.0f%% of the picture high, %.1f m from the camera, at %s" % [high * 100.0, w.cam.global_position.distance_to(foot), _v(foot)])
+	# (what the game itself bumps into: walls, counters, carts)
+	var ss := w.get_world_3d().direct_space_state
+	var shut := 0
+	var by := ""
+	for at: Vector3 in [head - Vector3(0, 0.1, 0), foot.lerp(head, 0.65), foot.lerp(head, 0.4)]:
+		var q := PhysicsRayQueryParameters3D.create(w.cam.global_position, at)
+		if w.player is CollisionObject3D:
+			q.exclude = [(w.player as CollisionObject3D).get_rid()]
+		var hit := ss.intersect_ray(q)
+		if not hit.is_empty() and (hit.position as Vector3).distance_to(at) > 0.35 and not hit.collider is CharacterBody3D:
+			shut += 1
+			by = String((hit.collider as Node).name)
+	var hid := _hidden_for
+	_hidden_for = _hidden_for + dt if shut == 3 else 0.0
+	if hid < HIDDEN_SECS and _hidden_for >= HIDDEN_SECS:
+		# (what they bump into is taller than what's drawn, a barrel's by two
+		# metres: so by what's drawn, before it's said)
+		by = _drawn_between(w.cam.global_position, foot.lerp(head, 0.65))
+		if by == "" or _drawn_between(w.cam.global_position, head - Vector3(0, 0.1, 0)) == "":
+			_hidden_for = 0.0
+			return
+		_note("hidden", "the hero can't be seen for %s, at %s" % [by, _v(foot)])
+
+
+var _solid := {}   # a mesh -> its triangles
+
+## What's drawn, and solid, between the camera and `at` ("" for nothing).
+func _drawn_between(from: Vector3, at: Vector3) -> String:
+	for n in w.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree() or mi.skin != null or mi.transparency > 0.3:
+			continue
+		var mat := mi.get_active_material(0)
+		if mat is BaseMaterial3D and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			continue
+		var inv := mi.global_transform.affine_inverse()
+		var a := inv * from
+		var b := inv * at
+		if not mi.get_aabb().grow(0.01).intersects_segment(a, b):
+			continue
+		if not _solid.has(mi.mesh):
+			_solid[mi.mesh] = mi.mesh.generate_triangle_mesh()
+		var tm: TriangleMesh = _solid[mi.mesh]
+		if tm == null:
+			continue
+		var hit := tm.intersect_segment(a, b)
+		if not hit.is_empty() and (mi.global_transform * (hit.position as Vector3)).distance_to(at) > 0.35:
+			return String(mi.name) if not String(mi.name).begins_with("@") else String(mi.get_parent().name)
+	return ""
 
 
 func _v(p: Vector3) -> String:

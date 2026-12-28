@@ -473,6 +473,7 @@ func _misbehave(where: String) -> void:
 		# out 11 m from Corin: nothing looked where he was until Corin's hand
 		# went to his collar)
 		if absf(world.player.global_position.y - p0.y) < 3.0 and not world.busy:
+			world.player.set_meta("qa_moved", true)
 			world.player.global_position = p0
 			world._focus = world._cam_focus_target()
 			world._move_target = null
@@ -890,6 +891,7 @@ func _objective() -> String:
 
 
 func _teleport(p: Vector3) -> void:
+	world.player.set_meta("qa_moved", true)
 	world.player.global_position = Vector3(p.x, world.get_meta("village").height(p.x, p.z), p.z)
 	world._focus = world._cam_focus_target()
 	world._move_target = null

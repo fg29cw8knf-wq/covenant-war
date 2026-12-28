@@ -366,8 +366,19 @@ def judge(part, text, secs, timed_out, code, rec):
         # someone sits, an elbow brushing a post, is in the report's notes)
         if re.match(r"\s*(HANDS THROUGH|ARM TWISTED|ON THE SPOT|HAND IN THING|NOBODY'S CARRYING|NOBODY'S HAND ON): ", ln) and ln.strip() not in problems:
             problems.append(ln.strip())
+        # (28 December, Gary: "Make sure the bot really looks for anything that
+        # isn't right and flags anything that is out of place or glitchy". The
+        # glitch watch had only ever been counted. Somebody jumping, sliding,
+        # snapping, floating, appearing or going while they're looked at, two
+        # lines at once, the hero stuck, tiny or out of sight: each fails its
+        # part now. So does skin pulled out of shape, a body well inside
+        # something, and a thing left hanging in the air.)
+        g = re.match(r"\s*QA:\s*(pop|snap|turn|slide|float|vis|lines|control|stuck|tiny|hidden|back)\s", ln)
+        if g and len([x for x in problems if x.startswith("QA: " + g.group(1))]) < 12:
+            problems.append(re.sub(r"\s+", " ", ln.strip()))
         if ln.startswith("BODY-END:"):
-            if re.match(r"BODY-END: (person|joint .*(shoulder|elbow|wrist))", ln):
+            if re.match(r"BODY-END: (person|skin|hangs|joint .*(shoulder|elbow|wrist))", ln) or (
+                    re.match(r"BODY-END: through", ln) and float((re.search(r"is ([\d.]+) cm inside", ln) or [0, 0])[1]) >= 2.0):
                 problems.append(ln.strip())
             else:
                 qa.setdefault("body", []).append(ln.strip())
