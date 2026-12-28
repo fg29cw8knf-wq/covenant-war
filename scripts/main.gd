@@ -17,7 +17,17 @@ var _making := false     # New Game's Ashford and its White Sky still being made
 func _ready() -> void:
 	get_tree().root.theme = UITheme.make()
 	var args := OS.get_cmdline_user_args()
+	# (27 December) the apps' chapters start arriving, if they aren't here
+	# (GameFiles): the notice and the opening film are in the app itself
+	Packs.begin()
+	for a in args:
+		if a.begins_with("--check-files="):   # (the Mac build's own check, on a Mac)
+			await Packs.ready_to_play()
+			await Packs.need("solhaven")
+			get_tree().quit(1 if GameFiles.check(a.trim_prefix("--check-files=")) > 0 else 0)
+			return
 	if "--lab" in args or "--lab-watch" in args:
+		await Packs.ready_to_play()
 		show_lab()
 		return
 	LaunchLog.start()
@@ -44,6 +54,7 @@ func _ready() -> void:
 		if not "--no-opening" in args:
 			LaunchLog.mark("opening movie")
 			await play_opening()
+	await Packs.ready_to_play()
 	show_title()
 
 

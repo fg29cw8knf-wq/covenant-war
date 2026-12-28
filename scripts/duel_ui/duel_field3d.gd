@@ -2572,7 +2572,34 @@ func summon_away(speed: float = 1.0) -> void:
 ## spring; now it nips with its bite for Psy Nip, the head drawn back and
 ## snapped forward, and holds its sleep spell for Hypnotic Gaze, its tails
 ## raised and swaying, both from his own clips). The rest play `attack`.
-const MOVE_CLIPS := {"dreamfox": {"Psy Nip": "bite", "Hypnotic Gaze": "sleep_spell"}}
+## (27 December, Gary's yes: the Blazehound paws the ground before his
+## Inferno Rush, and gallops it: LEAP_CLIPS.)
+const MOVE_CLIPS := {"dreamfox": {"Psy Nip": "bite", "Hypnotic Gaze": "sleep_spell"},
+	"blazehound": {"Inferno Rush": "scratch_ground"}}
+
+
+## A Totem with a cry of its own for a duel won: the clip, and its sound
+## [file, pitch, dB, seconds into the clip] (27 December, Gary's yes: the
+## Blazehound throws his head back and howls: DuelScreen._winner_howls). The
+## howl is the real one from the Night of the White Sky, a little higher: the
+## hunter's pack is his kind. (A quiet file, hence the dB.) A recording saved as cry_blazehound_win plays
+## in its place.
+const WIN_CLIPS := {"blazehound": "howl"}
+const WIN_SOUND := {"blazehound": ["hunter_howl", 1.12, 2.0, 0.55]}
+
+
+## A Totem's fire flaring outside a strike, for `secs` (its own flare and
+## sound, FLARE), with embers going up round it.
+func blaze(side: int, slot: int, secs: float) -> void:
+	var s: Slot = slots[side][slot]
+	if s == null or s.card_id == "":
+		return
+	if glow_of(s.card_id) > 0.0:
+		_flare(s, secs)
+	var at := foot_world(side, slot)
+	var col: Color = FLARE_SPARKS.get(s.card_id, rim_col(s.card_id))
+	floor_wave(at, col, 3.4, 0.7)
+	flash_light(at + Vector3(0, s.creature_h * 0.8, 0), col, 5.0, secs * 0.8, 7.0)
 
 
 static func move_clip(card_id: String, move_name: String) -> String:
@@ -2911,6 +2938,26 @@ func blocked(pos: Vector3, at: Vector3, but: Array = []) -> bool:
 				continue
 			if (pos + seg * k).distance_to(c) < float(sl.creature_h) * 0.4:
 				return true
+	return false
+
+
+## Is one of the arena's standing pieces (a lantern post, a cart) in front of
+## `at` in a picture taken from `pos`? One nearer than him counts anywhere in
+## the frame (`wide` degrees either side), as it stands large and dark there.
+## (27 December: the howl's side view had a post down the middle of it.)
+func piece_between(pos: Vector3, at: Vector3, clear := 0.75, wide := 32.0) -> bool:
+	if _pieces == null:
+		return false
+	var a := Vector2(pos.x, pos.z)
+	var b := Vector2(at.x, at.z)
+	for n in _pieces.get_children():
+		if n.name.begins_with("Ground") or not n is Node3D:
+			continue
+		var c := Vector2((n as Node3D).position.x, (n as Node3D).position.z)
+		if Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) < clear:
+			return true
+		if a.distance_to(c) < a.distance_to(b) and absf(rad_to_deg((b - a).angle_to(c - a))) < wide:
+			return true
 	return false
 
 
@@ -5312,26 +5359,59 @@ const LUNGE_FLIGHT := 0.55
 ## Circle stiff-legged like a toy being moved. Kit's pounce: the paws come up
 ## as it leaves the ground and reach for the landing as the blow lands, and
 ## the rest of the clip is its landing). The others cross as they did.
-const LEAP_CLIPS := {"blazehound": ["pounce", 0.36, 0.86]}
-## How much of the game's own hop is left under a leap of its own.
-const LEAP_HOP := 0.3
+## By move, "" for the rest of its moves. `hop`: how much of the game's own hop
+## is left under it (both together put its head out of the picture). `run`
+## (Gary's yes, the same day: Inferno Rush to look different from Flame Fang):
+## no leap at all, one full stride of its gallop, flat out along the ground,
+## fire left burning behind its feet (_rush_fire), and `land`, the clip and
+## the second it's played from as it arrives. (Kit's `dash` was tried: it's
+## the pounce again, shorter.)
+const LEAP_CLIPS := {"blazehound": {
+	"": {"clip": "pounce", "from": 0.36, "to": 0.86, "hop": 0.3},
+	"Inferno Rush": {"clip": "run", "from": 0.0, "to": 0.56, "hop": 0.0, "run": true, "land": ["attack", 0.34]}}}
 ## True while any Totem is away from its place on a lunge (the tests').
 var lunging := 0
 
 ## The leap's own clip, from where its feet leave the ground, timed so they're
 ## about to land as the crossing ends.
-func _leap_clip(s: Slot, flight: float) -> void:
-	if not is_instance_valid(s) or s.anim == null or not LEAP_CLIPS.has(s.card_id):
+func _leap_clip(s: Slot, leap: Dictionary, flight: float) -> void:
+	if not is_instance_valid(s) or s.anim == null or leap.is_empty():
 		return
-	var c: Array = LEAP_CLIPS[s.card_id]
-	if not s.anim.has_animation(String(c[0])):
-		return
-	var pace := (float(c[2]) - float(c[1])) / maxf(0.05, flight) / maxf(0.01, s.anim.speed_scale)
-	s.anim.play(String(c[0]), 0.08, pace)
-	s.anim.seek(float(c[1]))
+	var pace := (float(leap.to) - float(leap.from)) / maxf(0.05, flight) / maxf(0.01, s.anim.speed_scale)
+	s.anim.play(String(leap.clip), 0.08, pace)
+	s.anim.seek(float(leap.from))
 
 
-func lunge(side: int, slot: int, to: Vector3, out_secs: float, back_secs: float, reach := 1.0) -> void:
+## The way a Totem crosses for this move ({} if it has none of its own).
+static func leap_of(s: Slot, move: String) -> Dictionary:
+	if s == null or s.anim == null or not LEAP_CLIPS.has(s.card_id):
+		return {}
+	var by: Dictionary = LEAP_CLIPS[s.card_id]
+	var leap: Dictionary = by.get(move, by.get("", {}))
+	return leap if not leap.is_empty() and s.anim.has_animation(String(leap.clip)) else {}
+
+
+## Fire left where a rushing Totem's feet have been: tongues of flame up off
+## the stone, mixed rather than added so they read on Ashford's bright green
+## (DuelStrikeFX.flame_trail's reason), sparks in them, a scorch under them,
+## and a light with every third (one with each washed the whole floor out).
+const RUSH_FIRE_EVERY := 0.3   # metres
+func _rush_fire(at: Vector3, col: Color, n: int) -> void:
+	DuelStrikeFX.emit(self, at + Vector3(0, 0.1, 0), {"amount": 10, "life": 0.85, "speed": [0.3, 1.2], "dir": Vector3.UP, "spread": 20.0,
+		"gravity": Vector3(0, 1.7, 0), "tex": "glow", "blend": "mix", "size": 0.62, "scale": [0.5, 1.0], "grow": "shrink",
+		"cols": [Color(1.0, 0.66, 0.16, 1.0), Color(1.0, 0.3, 0.04, 0.95), Color(0.5, 0.06, 0.02, 0.6)], "explode": 0.8,
+		"shape": "box", "box": Vector3(0.2, 0.04, 0.2)})
+	DuelStrikeFX.emit(self, at + Vector3(0, 0.12, 0), {"amount": 4, "life": 0.5, "speed": [0.3, 0.9], "dir": Vector3.UP, "spread": 12.0,
+		"gravity": Vector3(0, 1.2, 0), "tex": "glow", "size": 0.34, "bright": 1.5, "cols": [Color(1.0, 0.9, 0.5), col], "explode": 0.9,
+		"shape": "sphere", "radius": 0.1})
+	DuelStrikeFX.emit(self, at + Vector3(0, 0.25, 0), {"amount": 5, "life": 0.9, "speed": [0.8, 2.4], "dir": Vector3.UP, "spread": 40.0,
+		"gravity": Vector3(0, 0.4, 0), "size": 0.07, "cols": [Color(1.0, 0.9, 0.55), col], "shape": "sphere", "radius": 0.2})
+	DuelStrikeFX.floor_mark(self, at, col, 1.0, 1.8, true)
+	if n % 3 == 0:
+		flash_light(at + Vector3(0, 0.5, 0), col, 1.3, 0.7, 2.6)
+
+
+func lunge(side: int, slot: int, to: Vector3, out_secs: float, back_secs: float, reach := 1.0, move := "") -> void:
 	var s: Slot = slots[side][slot]
 	var from := s.global_position
 	var way := Vector3(to.x - from.x, 0.0, to.z - from.z)
@@ -5341,9 +5421,11 @@ func lunge(side: int, slot: int, to: Vector3, out_secs: float, back_secs: float,
 	var dir := way / dist
 	var go := maxf(0.3, dist - LUNGE_SHORT - s.creature_h * 0.28) * clampf(reach, 0.05, 1.0)
 	var hop := LUNGE_HOP * clampf(go / 3.0, 0.25, 1.0) * (0.4 if s.fly else 1.0)
-	if s.anim != null and LEAP_CLIPS.has(s.card_id) and s.anim.has_animation(String(LEAP_CLIPS[s.card_id][0])):
-		hop *= LEAP_HOP   # (its own leap lifts it: both together put its head out of the picture)
+	var leap := leap_of(s, move)
+	hop *= float(leap.get("hop", 1.0))
+	var rush := bool(leap.get("run", false))
 	var pull := LUNGE_PULL * clampf(reach * 1.4, 0.4, 1.0)
+	var fire_at := [-pull]   # (how far along the way it last left fire)
 	if s.lunge_tw != null and s.lunge_tw.is_valid():
 		s.lunge_tw.kill()
 	else:
@@ -5362,15 +5444,27 @@ func lunge(side: int, slot: int, to: Vector3, out_secs: float, back_secs: float,
 		s.lunge = was.lerp(-dir * pull, k)
 		s.lunge_pose = Vector2(1.0 + 0.1 * k, 1.0 - 0.16 * k), 0.0, 1.0, gather).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	# (in its own leap, if it has one: LEAP_CLIPS)
-	tw.tween_callback(_leap_clip.bind(s, flight))
+	tw.tween_callback(_leap_clip.bind(s, leap, flight))
 	# and across, quickening, stretched along its leap
 	tw.tween_method(func(k: float) -> void:
 		s.lunge = (-dir * pull).lerp(dir * go, k) + Vector3(0.0, sin(k * PI) * hop, 0.0)
 		var st := sin(k * PI)
+		if rush:
+			# (low and long along the ground, never up)
+			s.lunge_pose = Vector2(1.0 + 0.1 * (1.0 - k), 1.0 - 0.16 * (1.0 - k) - 0.05 * st)
+			var along := lerpf(-pull, go, k)
+			while along - float(fire_at[0]) >= RUSH_FIRE_EVERY:
+				fire_at[0] = float(fire_at[0]) + RUSH_FIRE_EVERY
+				_rush_fire(from + dir * float(fire_at[0]), FLARE_SPARKS.get(s.card_id, rim_col(s.card_id)), roundi((float(fire_at[0]) + pull) / RUSH_FIRE_EVERY))
+			return
 		s.lunge_pose = Vector2(1.0 + 0.1 * (1.0 - k) - 0.08 * st, 1.0 - 0.16 * (1.0 - k) + 0.12 * st), 0.0, 1.0, flight).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await tw.finished
 	if not is_instance_valid(s):
 		return
+	if rush and s.anim != null and leap.has("land"):
+		# (out of its stride and into the bite as it arrives, not still running)
+		s.anim.play(String(leap.land[0]), 0.06)
+		s.anim.seek(float(leap.land[1]))
 	s.lunge = dir * go
 	# it lands on the blow: squashed into it for a moment, then back
 	var back := create_tween()

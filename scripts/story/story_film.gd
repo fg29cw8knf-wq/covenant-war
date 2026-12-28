@@ -504,7 +504,7 @@ static func first_file(p_film: String) -> String:
 ## painting for each shot?
 func _part_there(file: String, steps: Array) -> bool:
 	var p = _native_player()
-	if p != null and String(p.find_file(file + NATIVE_SUFFIX)) != "":
+	if p != null and GameFiles.film(p, file + NATIVE_SUFFIX) != "":
 		return true
 	if Packs.in_build(film) and not Packs.has(film):
 		await Packs.need(film)
@@ -526,7 +526,7 @@ static func native_path(p_film: String) -> String:
 	var p = OpeningMovie.native_player()
 	if p == null:
 		return ""
-	return String(p.find_file(p_film + NATIVE_SUFFIX))
+	return GameFiles.film(p, p_film + NATIVE_SUFFIX)
 
 
 static func cut_path(p_film: String) -> String:
@@ -868,7 +868,7 @@ func _play_native(steps: Array, file := "", first := true) -> bool:
 	var p = _native_player()
 	if p == null:
 		return false
-	var path: String = p.find_file(file + NATIVE_SUFFIX)
+	var path := GameFiles.film(p, file + NATIVE_SUFFIX)
 	if path == "":
 		return false
 	if not p.open(path):

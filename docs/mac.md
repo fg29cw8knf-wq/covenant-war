@@ -34,6 +34,20 @@ that way, with a **Close the game** button.
 If you see `CovenantWar-Mac.zip` instead, double-click it. Then double-click
 **The Covenant War**.
 
+## The first time it's opened: the chapters
+
+Since 27 December the download is the game itself without its chapters, so it
+fits under GitHub's limit however big the game gets. The first time you open
+it, it fetches them by itself (about 1.6 GB, once) while the notice and the
+opening film play; if they aren't all here when the film ends, a bar says how
+far it's got. Lose the connection, or close the game, and it carries on from
+where it was. After that it needs no connection, and a new version fetches only
+what's changed: a new creature is about 30 MB.
+
+They're kept in your Library folder (**Application Support > Godot >
+app_userdata > The Covenant War > game_files**). Your saves are beside that
+folder, not in it: deleting **game_files** only means fetching it again.
+
 ## 3. The first time only
 
 The app isn't signed with a paid Apple developer account yet, so macOS says it

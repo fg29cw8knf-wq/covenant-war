@@ -9,8 +9,8 @@
 # needs Apple's Metal compiler and Godot running with the phone's (Mobile)
 # renderer, not headless (tools/build_ios.sh). When it's done it replaces the
 # Linux build on the release; the repo is public, so the Mac costs nothing.
-# Runs from other branches (Run workflow, choosing the branch) build and
-# report but don't touch the release.
+# Runs from other branches (Run workflow, choosing the branch) are trials, on
+# a release of their own, iphone-test: they don't touch the real one.
 name: iPhone app
 
 on:
@@ -27,11 +27,16 @@ concurrency:
 
 env:
   GODOT_VERSION: 4.7.2
+  # (27 December) a run from any other branch (Run workflow, choosing it) is a
+  # trial: it goes on a release of its own and never touches the real one
+  RELEASE: ${{ github.ref == 'refs/heads/main' && 'iphone' || 'iphone-test' }}
+  TRIAL: ${{ github.ref != 'refs/heads/main' && ' - a trial, not the live game' || '' }}
+  FILES: ${{ github.ref == 'refs/heads/main' && 'ios' || 'ios-test' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -68,24 +73,63 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: tools/fetch_native.sh
 
-      # Godot's imported files, kept between builds: since 2 November eight
-      # of the pictures are 4096 VRAM-compressed (ASTC and BPTC), slow to
-      # make from scratch, so only what's changed is imported again
+      # what the art is, in one word: git's own sum of the assets folder
+      - name: The art's sum
+        id: art
+        run: echo "sum=$(git rev-parse HEAD:assets)" >> "$GITHUB_OUTPUT"
+
+      # Godot's imported files, kept between builds (importing every picture
+      # from scratch takes the best part of an hour here, hours on a Mac), so
+      # only what's changed is imported again. One set for all four jobs (28
+      # December: the four kept their own copies of the same 2.6 GB, over the
+      # 10 GB GitHub allows, so they pushed each other out), named by the art
+      # itself, not only its .import files. An import cut short is kept too
+      # ("-part-"), and the next build carries on from it.
       - name: Godot's imported files (cached)
-        uses: actions/cache@v4
+        id: imported
+        uses: actions/cache/restore@v4
         with:
           path: .godot/imported
-          key: imported-ios-${{ hashFiles('**/*.import') }}
-          restore-keys: imported-ios-
+          key: imported-${{ steps.art.outputs.sum }}-done
+          restore-keys: |
+            imported-${{ steps.art.outputs.sum }}-
+            imported-
 
       - name: Import the project
+        id: import
+        timeout-minutes: 120
         run: godot --headless --import
+
+      - name: Keep the imported files
+        if: steps.import.outcome == 'success' && steps.imported.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .godot/imported
+          key: imported-${{ steps.art.outputs.sum }}-done
+
+      - name: Keep the imported files so far
+        if: always() && steps.import.outcome != 'success' && steps.import.outcome != 'skipped'
+        uses: actions/cache/save@v4
+        with:
+          path: .godot/imported
+          key: imported-${{ steps.art.outputs.sum }}-part-${{ github.run_id }}
 
       - name: Build the Xcode project
         run: tools/build_ios.sh
 
+      # the chapters the app fetches (tools/game_files.py), up before the app
+      # that asks for them; if they won't all go up, the app isn't published
+      - name: Put the chapters on the game-files release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/publish_game_files.py ios "$FILES"
+
+      # and the app fetches them back from there, every file of the game
+      # checked, before anyone else is asked to
+      - name: Fetch the chapters back as the app does
+        run: tools/fetch_back.sh ios
+
       - name: Publish to the iphone release
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -97,10 +141,10 @@ jobs:
             echo "::error::build/CovenantWar-iOS.zip is $size bytes, over GitHub's 2 GB limit for a release file: the one on the release stays"
             exit 1
           fi
-          gh release delete iphone --yes --cleanup-tag || true
-          gh release create iphone build/CovenantWar-iOS.zip --target "$GITHUB_SHA" --latest \
-            --title "iPhone app (built $built)" \
-            --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7}. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+          gh release delete "$RELEASE" --yes --cleanup-tag || true
+          gh release create "$RELEASE" build/CovenantWar-iOS.zip --target "$GITHUB_SHA" --latest=${{ github.ref == 'refs/heads/main' }} \
+            --title "iPhone app (built $built)$TRIAL" \
+            --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7}. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. The first time it's opened it fetches the game's chapters (about 1.6 GB, so be on Wi-Fi) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
 
   # The same app built again on a Mac, its shaders baked in (tools/build_ios.sh),
   # put on the release in place of the Linux one when it's done. GitHub's Macs
@@ -157,24 +201,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: tools/fetch_native.sh
 
-      # Godot's imported files, kept between builds: since 2 November eight
-      # of the pictures are 4096 VRAM-compressed (ASTC and BPTC), slow to
-      # make from scratch, so only what's changed is imported again. An
-      # import cut short is kept too ("-part-"), and the next build carries on
-      # from it; a finished one is kept as "-done".
+      # what the art is, in one word: git's own sum of the assets folder
+      - name: The art's sum
+        id: art
+        run: echo "sum=$(git rev-parse HEAD:assets)" >> "$GITHUB_OUTPUT"
+
+      # Godot's imported files, kept between builds (importing every picture
+      # from scratch takes the best part of an hour here, hours on a Mac), so
+      # only what's changed is imported again. One set for all four jobs (28
+      # December: the four kept their own copies of the same 2.6 GB, over the
+      # 10 GB GitHub allows, so they pushed each other out), named by the art
+      # itself, not only its .import files. An import cut short is kept too
+      # ("-part-"), and the next build carries on from it.
       - name: Godot's imported files (cached)
         id: imported
         uses: actions/cache/restore@v4
         with:
           path: .godot/imported
-          key: imported-ios-mac-${{ hashFiles('**/*.import') }}-done
-          # (and the Linux builds' before them, the same files, if GitHub
-          # will give them to a Mac: a first import here takes hours)
+          key: imported-${{ steps.art.outputs.sum }}-done
           restore-keys: |
-            imported-ios-mac-${{ hashFiles('**/*.import') }}-
-            imported-ios-mac-
-            imported-ios-${{ hashFiles('**/*.import') }}
-            imported-ios-
+            imported-${{ steps.art.outputs.sum }}-
+            imported-
 
       - name: Import the project
         id: import
@@ -186,14 +233,14 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .godot/imported
-          key: imported-ios-mac-${{ hashFiles('**/*.import') }}-done
+          key: imported-${{ steps.art.outputs.sum }}-done
 
       - name: Keep the imported files so far
         if: always() && steps.import.outcome != 'success' && steps.import.outcome != 'skipped'
         uses: actions/cache/save@v4
         with:
           path: .godot/imported
-          key: imported-ios-mac-${{ hashFiles('**/*.import') }}-part-${{ github.run_id }}
+          key: imported-${{ steps.art.outputs.sum }}-part-${{ github.run_id }}
 
       # with a window and the phone's renderer, so the shaders are baked
       # (tools/build_ios.sh; it falls back to headless, unbaked, if it must)
@@ -205,22 +252,33 @@ jobs:
           GODOT_EXPORT_FLAGS: --rendering-method mobile
         run: tools/build_ios.sh
 
+      # the chapters the app fetches (tools/game_files.py), up before the app
+      # that asks for them; if they won't all go up, the app isn't published
+      - name: Put the chapters on the game-files release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/publish_game_files.py ios "$FILES"
+
+      # and the app fetches them back from there, every file of the game
+      # checked, before anyone else is asked to
+      - name: Fetch the chapters back as the app does
+        run: tools/fetch_back.sh ios
+
       - name: Put the baked app on the iphone release
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           baked=$(cat build/CovenantWar-iOS-baked.txt 2>/dev/null || echo 0)
-          latest=$(git ls-remote origin refs/heads/main | cut -f1)
+          latest=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
           if [ "$latest" != "$GITHUB_SHA" ]; then
-            echo "main has moved on since this bake began: the newer build stays on the release."
+            echo "the branch has moved on since this bake began: the newer build stays on the release."
           elif [ "$baked" -gt 0 ]; then
             built=$(cat build/CovenantWar-iOS.txt)
             # (21 December: never --clobber, which took the Linux build off before
             # a too-big upload was refused: tools/release_swap.sh)
-            if tools/release_swap.sh iphone build/CovenantWar-iOS.zip; then
-              gh release edit iphone --title "iPhone app (built $built, shaders baked in)" \
-                --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+            if tools/release_swap.sh "$RELEASE" build/CovenantWar-iOS.zip; then
+              gh release edit "$RELEASE" --title "iPhone app (built $built, shaders baked in)$TRIAL" \
+                --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. The first time it's opened it fetches the game's chapters (about 1.6 GB, so be on Wi-Fi) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
             else
               echo "The baked app isn't on the release (above): the Linux build stays."
             fi

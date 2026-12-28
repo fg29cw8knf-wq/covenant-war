@@ -18,16 +18,21 @@ permissions:
   contents: write
 
 concurrency:
-  group: mac-app
+  group: mac-app-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   GODOT_VERSION: 4.7.2
+  # (27 December) a run from any other branch (Run workflow, choosing it) is a
+  # trial: it goes on a release of its own and never touches the real one
+  RELEASE: ${{ github.ref == 'refs/heads/main' && 'mac' || 'mac-test' }}
+  TRIAL: ${{ github.ref != 'refs/heads/main' && ' - a trial, not the live game' || '' }}
+  FILES: ${{ github.ref == 'refs/heads/main' && 'mac' || 'mac-test' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -64,21 +69,61 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: tools/fetch_native.sh
 
-      # Godot's imported files, kept between builds: since 2 November eight
-      # of the pictures are 4096 VRAM-compressed (ASTC and BPTC), slow to
-      # make from scratch, so only what's changed is imported again
+      # what the art is, in one word: git's own sum of the assets folder
+      - name: The art's sum
+        id: art
+        run: echo "sum=$(git rev-parse HEAD:assets)" >> "$GITHUB_OUTPUT"
+
+      # Godot's imported files, kept between builds (importing every picture
+      # from scratch takes the best part of an hour here, hours on a Mac), so
+      # only what's changed is imported again. One set for all four jobs (28
+      # December: the four kept their own copies of the same 2.6 GB, over the
+      # 10 GB GitHub allows, so they pushed each other out), named by the art
+      # itself, not only its .import files. An import cut short is kept too
+      # ("-part-"), and the next build carries on from it.
       - name: Godot's imported files (cached)
-        uses: actions/cache@v4
+        id: imported
+        uses: actions/cache/restore@v4
         with:
           path: .godot/imported
-          key: imported-mac-${{ hashFiles('**/*.import') }}
-          restore-keys: imported-mac-
+          key: imported-${{ steps.art.outputs.sum }}-done
+          restore-keys: |
+            imported-${{ steps.art.outputs.sum }}-
+            imported-
 
       - name: Import the project
+        id: import
+        timeout-minutes: 120
         run: godot --headless --import
+
+      - name: Keep the imported files
+        if: steps.import.outcome == 'success' && steps.imported.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .godot/imported
+          key: imported-${{ steps.art.outputs.sum }}-done
+
+      - name: Keep the imported files so far
+        if: always() && steps.import.outcome != 'success' && steps.import.outcome != 'skipped'
+        uses: actions/cache/save@v4
+        with:
+          path: .godot/imported
+          key: imported-${{ steps.art.outputs.sum }}-part-${{ github.run_id }}
 
       - name: Build the Mac app
         run: tools/build_mac.sh
+
+      # the chapters the app fetches (tools/game_files.py), up before the app
+      # that asks for them; if they won't all go up, the app isn't published
+      - name: Put the chapters on the game-files release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/publish_game_files.py mac "$FILES"
+
+      # and the app fetches them back from there, every file of the game
+      # checked, before anyone else is asked to
+      - name: Fetch the chapters back as the app does
+        run: tools/fetch_back.sh mac
 
       - name: Publish to the mac release
         env:
@@ -92,10 +137,10 @@ jobs:
             echo "::error::build/CovenantWar-Mac.zip is $size bytes, over GitHub's 2 GB limit for a release file: the one on the release stays"
             exit 1
           fi
-          gh release delete mac --yes --cleanup-tag || true
-          gh release create mac build/CovenantWar-Mac.zip --target "$GITHUB_SHA" --latest=false \
-            --title "Mac app (built $built)" \
-            --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7}, its shaders not baked in (it stutters the first time through while they're made): a baked one, CovenantWar-Mac.dmg, takes its place when the build on a Mac is done. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+          gh release delete "$RELEASE" --yes --cleanup-tag || true
+          gh release create "$RELEASE" build/CovenantWar-Mac.zip --target "$GITHUB_SHA" --latest=false \
+            --title "Mac app (built $built)$TRIAL" \
+            --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7}, its shaders not baked in (it stutters the first time through while they're made): a baked one, CovenantWar-Mac.dmg, takes its place when the build on a Mac is done. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. The first time it's opened it fetches the game's chapters (about 1.6 GB) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
 
   # The same app built again on a Mac, its shaders baked in (16 December,
   # Gary's Mac: 781 shaders built on a build's first launch, frames of up to
@@ -153,21 +198,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: tools/fetch_native.sh
 
-      # Godot's imported files, kept between builds (the Linux build's, the
-      # same files, if GitHub will give them to a Mac: a first import here
-      # takes hours). An import cut short is kept too ("-part-"), and the
-      # next build carries on from it; a finished one is kept as "-done".
+      # what the art is, in one word: git's own sum of the assets folder
+      - name: The art's sum
+        id: art
+        run: echo "sum=$(git rev-parse HEAD:assets)" >> "$GITHUB_OUTPUT"
+
+      # Godot's imported files, kept between builds (importing every picture
+      # from scratch takes the best part of an hour here, hours on a Mac), so
+      # only what's changed is imported again. One set for all four jobs (28
+      # December: the four kept their own copies of the same 2.6 GB, over the
+      # 10 GB GitHub allows, so they pushed each other out), named by the art
+      # itself, not only its .import files. An import cut short is kept too
+      # ("-part-"), and the next build carries on from it.
       - name: Godot's imported files (cached)
         id: imported
         uses: actions/cache/restore@v4
         with:
           path: .godot/imported
-          key: imported-mac-mac-${{ hashFiles('**/*.import') }}-done
+          key: imported-${{ steps.art.outputs.sum }}-done
           restore-keys: |
-            imported-mac-mac-${{ hashFiles('**/*.import') }}-
-            imported-mac-mac-
-            imported-mac-${{ hashFiles('**/*.import') }}
-            imported-mac-
+            imported-${{ steps.art.outputs.sum }}-
+            imported-
 
       - name: Import the project
         id: import
@@ -179,14 +230,14 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .godot/imported
-          key: imported-mac-mac-${{ hashFiles('**/*.import') }}-done
+          key: imported-${{ steps.art.outputs.sum }}-done
 
       - name: Keep the imported files so far
         if: always() && steps.import.outcome != 'success' && steps.import.outcome != 'skipped'
         uses: actions/cache/save@v4
         with:
           path: .godot/imported
-          key: imported-mac-mac-${{ hashFiles('**/*.import') }}-part-${{ github.run_id }}
+          key: imported-${{ steps.art.outputs.sum }}-part-${{ github.run_id }}
 
       # with a window and the Mac's renderer (Forward+), so the shaders are
       # baked (tools/build_mac.sh; it falls back to headless, unbaked, if it must)
@@ -196,15 +247,26 @@ jobs:
           GODOT_EXPORT_FLAGS: --rendering-method forward_plus
         run: tools/build_mac.sh
 
+      # the chapters the app fetches (tools/game_files.py), up before the app
+      # that asks for them; if they won't all go up, the app isn't published
+      - name: Put the chapters on the game-files release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/publish_game_files.py mac "$FILES"
+
+      # and the app fetches them back from there, every file of the game
+      # checked, before anyone else is asked to
+      - name: Fetch the chapters back as the app does
+        run: tools/fetch_back.sh mac
+
       - name: Put the baked app on the mac release
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           baked=$(cat build/CovenantWar-Mac-baked.txt 2>/dev/null || echo 0)
-          latest=$(git ls-remote origin refs/heads/main | cut -f1)
+          latest=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
           if [ "$latest" != "$GITHUB_SHA" ]; then
-            echo "main has moved on since this bake began: the newer build stays on the release."
+            echo "the branch has moved on since this bake began: the newer build stays on the release."
           elif [ "$baked" -gt 0 ]; then
             built=$(cat build/CovenantWar-Mac.txt)
             # (21 December: never --clobber, which took the Linux build off before
@@ -212,13 +274,13 @@ jobs:
             # image, LZMA-packed, Gary's yes: the baked zip was 2.27 GB, over
             # GitHub's 2 GB limit for a release file. Once it's up, the Linux
             # build's unbaked zip comes off, so there's one download.)
-            if tools/make_dmg.sh build/CovenantWar-Mac.zip build/CovenantWar-Mac.dmg && tools/release_swap.sh mac build/CovenantWar-Mac.dmg; then
-              gh release delete-asset mac CovenantWar-Mac.zip --yes || true
-              gh release edit mac --title "Mac app (built $built, shaders baked in)" \
-                --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.dmg, open it, drag The Covenant War onto the Applications folder beside it, and open it from Applications. The first time: System Settings > Privacy & Security > Open Anyway. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
-            elif tools/release_swap.sh mac build/CovenantWar-Mac.zip; then
-              gh release edit mac --title "Mac app (built $built, shaders baked in)" \
-                --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+            if tools/make_dmg.sh build/CovenantWar-Mac.zip build/CovenantWar-Mac.dmg && tools/release_swap.sh "$RELEASE" build/CovenantWar-Mac.dmg; then
+              gh release delete-asset "$RELEASE" CovenantWar-Mac.zip --yes || true
+              gh release edit "$RELEASE" --title "Mac app (built $built, shaders baked in)$TRIAL" \
+                --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.dmg, open it, drag The Covenant War onto the Applications folder beside it, and open it from Applications. The first time: System Settings > Privacy & Security > Open Anyway. The first time it's opened it fetches the game's chapters (about 1.6 GB) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+            elif tools/release_swap.sh "$RELEASE" build/CovenantWar-Mac.zip; then
+              gh release edit "$RELEASE" --title "Mac app (built $built, shaders baked in)$TRIAL" \
+                --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. The first time it's opened it fetches the game's chapters (about 1.6 GB) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
             else
               echo "The baked app isn't on the release (above): the Linux build stays."
             fi

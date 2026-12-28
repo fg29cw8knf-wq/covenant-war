@@ -556,10 +556,12 @@ static func _hand_to_coat(w: World, r: Dictionary) -> Array:
 	light.omni_range = 0.9
 	light.shadow_enabled = false
 	w.add_child(light)
-	light.global_position = at + fwd * 0.04
+	light.global_position = at - fwd * 0.02
 	var seat: Vector3 = r.player_seat
 	Cine.shot(w, seat + fwd * 1.15 - left * 0.45 + Vector3(0, 1.15, 0), at + Vector3(0, 0.12, 0), 34.0)
-	f.reach(null, hand, 0.5)
+	f._reach("right", hand, 0.5)
+	# (laid on the coat, flat to his chest: left to the reach, it went 10 cm into it)
+	f.palm("right", -fwd, 0.45, 0.4, false, (left + Vector3.UP * 0.35).normalized())
 	await Cine.wait(w, 0.45)
 	var tw := w.create_tween()
 	tw.tween_property(light, "light_energy", 0.9, 0.5)
@@ -572,7 +574,8 @@ static func _hand_from_coat(w: World, coat: Array) -> void:
 		return
 	var f = coat[0]
 	if is_instance_valid(f):
-		(f as Figure3D).let_go(0.5)
+		(f as Figure3D)._reach("right", null, 0.5)
+		(f as Figure3D).palm("right", Vector3.ZERO, 0.45)
 	var light = coat[2]
 	if is_instance_valid(light):
 		var tw := w.create_tween()
@@ -585,7 +588,7 @@ static func _hand_from_coat(w: World, coat: Array) -> void:
 
 ## Where the hand rests on the coat over the card: out from the chest bone,
 ## to his left (the inside pocket, under the right hand), and down (m).
-const COAT_OUT := 0.13
+const COAT_OUT := 0.19
 const COAT_SIDE := 0.07
 const COAT_DOWN := -0.04
 

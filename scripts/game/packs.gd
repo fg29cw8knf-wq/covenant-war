@@ -8,9 +8,13 @@ extends Node
 ##     await Packs.need("solhaven")   # before stepping into Solhaven
 ##     await Packs.need("looks")      # before the player is any look but A (B, C and D's models)
 ##
-## Everywhere else (the iPhone and Mac apps, the editor, the tests) everything is
-## in one pack and need() returns at once. On the web a loading screen shows the
-## download; if it fails the player can try again.
+## On the web a loading screen shows the download; if it fails the player can
+## try again. In the editor and the tests everything is there and need() returns
+## at once. The iPhone and Mac apps (27 December) come as a small app and
+## chapters it fetches and keeps (GameFiles): what's here already is put in as
+## the game opens, below, so this is the first of the autoloads;
+## ready_to_play() waits for the chapters the game can't open without, and
+## need("solhaven") for the chapter Solhaven's in.
 ##
 ## The build also says when it was made: BUILD_INFO is written by
 ## tools/build_web.sh and tools/build_ios.sh, and build_label() is the
@@ -28,10 +32,16 @@ signal _loaded(pack: String)
 var _info := ConfigFile.new()
 var _have := {}
 var _busy := {}
+var files := GameFiles.new()
+
+
+func _init() -> void:
+	files.setup()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(files)
 	if FileAccess.file_exists(BUILD_INFO):
 		_info.load(BUILD_INFO)
 
@@ -49,6 +59,8 @@ func build_id() -> String:
 
 ## Whether a pack is ready (always true outside the split web build).
 func has(pack: String) -> bool:
+	if GameFiles.CHAPTER_OF.has(pack) and not files.loaded(GameFiles.CHAPTER_OF[pack]):
+		return false
 	return not _sizes().has(pack) or _have.has(pack)
 
 
@@ -64,6 +76,9 @@ func in_build(pack: String) -> bool:
 ## skip it): pressed, the download is dropped and need() returns false.
 func need(pack: String, skippable := false) -> bool:
 	if has(pack):
+		return true
+	if files.split():
+		await _chapters([GameFiles.CHAPTER_OF[pack]])
 		return true
 	if _busy.has(pack):
 		while not _have.has(pack) and _busy.has(pack):
@@ -93,12 +108,60 @@ func need(pack: String, skippable := false) -> bool:
 func want(pack: String) -> void:
 	if has(pack) or _busy.has(pack):
 		return
+	if files.split():
+		files.fetch([GameFiles.CHAPTER_OF[pack]])
+		return
 	_busy[pack] = true
 	var got := await _fetch(pack, null)
 	if got:
 		_have[pack] = true
 	_busy.erase(pack)
 	_loaded.emit(pack)
+
+
+## The apps: starts fetching the chapters the game can't open without, if
+## they aren't all here. Returns at once: the notice and the opening film are
+## in the app, and play meanwhile.
+func begin() -> void:
+	if files.split():
+		files.fetch(files.starters())
+
+
+## Waits for those chapters, with a bar if there's a wait, then has the others
+## fetched behind the title. Nothing to do anywhere but in the apps.
+func ready_to_play() -> void:
+	if not files.split():
+		return
+	await _chapters(files.starters())
+	files.fetch(files._chapters.keys())
+	files.tidy()
+
+
+## The apps: waits until these chapters are here and in the engine.
+func _chapters(chapters: Array) -> void:
+	var missing := chapters.filter(func(c: String) -> bool: return not files.loaded(c))
+	if missing.is_empty():
+		return
+	var screen: _Screen = null
+	var before := files.here(missing)
+	var what: String = files.title_of(missing[-1])
+	while not missing.all(func(c: String) -> bool: return files.put_in(c)):
+		files.fetch(missing, true)
+		if screen == null:
+			screen = _Screen.new()
+			screen.what = what
+			screen.once = true
+			add_child(screen)
+			screen._again.connect(files.hurry)
+		while not missing.all(func(c: String) -> bool: return files.whole(c)):
+			if files.problem != "":
+				screen.trouble(files.problem)   # (it goes on trying by itself meanwhile)
+			else:
+				var p := files.progress(missing, before)
+				screen.progress(p[0], p[1])
+			await get_tree().process_frame
+	if screen != null:
+		screen.queue_free()
 
 
 ## A holding screen for a wait that isn't a download (New Game's Ashford still
@@ -180,6 +243,8 @@ class _Screen:
 	## Shows a Skip button; `skipped` goes true when it's pressed.
 	var skippable := false
 	var skipped := false
+	## The apps' chapters: says it's only the once.
+	var once := false
 	var _label: Label
 	var _bar: Panel
 	var _fill: Panel
@@ -198,6 +263,26 @@ class _Screen:
 		bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		bg.theme = UITheme.make()
 		add_child(bg)
+		if once:
+			# (a wait of minutes, the once: the title's painting behind it,
+			# which is in the app itself, dimmed and drifting)
+			bg.color = Color(0.027, 0.031, 0.059, 1.0)
+			for ext in ["jpg", "png", "webp"]:
+				var art := "%s.%s" % [TitleScreen.KEY_ART, ext]
+				if ResourceLoader.exists(art):
+					var pic := TextureRect.new()
+					pic.texture = load(art)
+					pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+					pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+					pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+					pic.modulate = Color(0.34, 0.34, 0.42)
+					bg.add_child(pic)
+					bg.clip_contents = true
+					pic.resized.connect(func() -> void: pic.pivot_offset = pic.size * 0.5)
+					var tw := pic.create_tween().set_loops()
+					tw.tween_property(pic, "scale", Vector2.ONE * 1.08, 24.0).set_trans(Tween.TRANS_SINE)
+					tw.tween_property(pic, "scale", Vector2.ONE, 24.0).set_trans(Tween.TRANS_SINE)
+					break
 		var center := CenterContainer.new()
 		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		bg.add_child(center)
@@ -217,6 +302,10 @@ class _Screen:
 		_fill.add_theme_stylebox_override("panel", UITheme.sb(UITheme.GOLD, Color(0, 0, 0, 0), 7, 0, 0))
 		_fill.size = Vector2(0, 14)
 		_bar.add_child(_fill)
+		if once:
+			var note := UITheme.label("(This is only done once. After an update, only what's changed is fetched.)", 24, UITheme.TEXT_DIM, "body", 4)
+			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			box.add_child(note)
 		_retry = UITheme.button("Try again", true, 400)
 		_retry.visible = false
 		_retry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -241,8 +330,17 @@ class _Screen:
 				_fill.size.x = 760.0 * (1.0 - pow(1.0 - k, 2.0)) * 0.92, 0.0, 1.0, secs)
 
 	func progress(done: int, total: int) -> void:
+		if once and _retry.visible:
+			_retry.visible = false
 		_fill.size.x = 760.0 * clampf(float(done) / maxf(total, 1), 0.0, 1.0)
 		_label.text = "Loading %s…  %d of %d MB" % [what, done >> 20, maxi(total >> 20, 1)]
+
+	## The chapters aren't arriving, and why; progress() takes it down again.
+	func trouble(why: String) -> void:
+		_label.text = "%s. %s" % [why, "Make some, then try again." if why.contains("room") else "Check the connection and try again."]
+		if not _retry.visible:
+			_retry.visible = true
+			_retry.grab_focus()
 
 	func retry() -> void:
 		_label.text = "Couldn't load %s. Check the connection and try again." % what

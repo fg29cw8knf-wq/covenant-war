@@ -18,6 +18,47 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## The game in chapters (27 December, 20:56, Gary: "stay with GitHub then and just do as different files")
+
+The baked Mac and iPhone apps were both about 50 MB under GitHub's 2 GB limit
+for a release file, a 4K creature is about 30 MB, and "its going to get bigger
+and bigger as we add more of the game so we cant keep trimming". GitHub has no
+limit on how many files there are, and Gary asked for them by chapter. So the
+download is a small app, and it fetches its chapters itself.
+
+- **Nothing about the game changes.** Godot exports the whole game in one pack,
+  and it's baked and checked, exactly as before; `tools/game_files.py` then moves
+  files out of that pack into smaller ones, byte for byte. Once they're loaded
+  (before anything else is: `Packs` is the first autoload) the engine sees the
+  same files it always has. The build reads every one back against its sum, and
+  on a Mac the signed app itself is run to do the same (`tools/split_mac.sh`; and before it's
+  published it fetches them from GitHub and does it again, `tools/fetch_back.sh`).
+- **The chapters**: `shared` (the cards, creatures, Summons, arenas, and anyone
+  who's in more than one chapter: over two thirds of it, which is why a chapter
+  can't be only its own), `prologue`, `chapter1` (Solhaven, Hale, Ysa...). The
+  app keeps the scripts, the shaders, the opening film, the title and the small
+  sounds. **A new chapter** is a line in `CHAPTERS`, `PLACES`, `PEOPLE` and
+  `MUSIC` there, and in `GameFiles.CHAPTER_OF`. Anything no rule places stays in
+  the app, where it always works; the split prints what's large there.
+- **Pieces**: a chapter is in pieces, one to a 4K creature or person, named by
+  what's in them. One that hasn't changed keeps its name, so an update fetches
+  only what's changed. They're on the `game-files` release
+  (`tools/publish_game_files.py`: up before the app that asks for them, and taken
+  off three weeks after nothing asks for them).
+- **Fetching** (`scripts/game/game_files.gd`): from the moment the game opens,
+  behind the notice and the opening film; the title waits for `shared` and
+  `prologue`, with a bar; Chapter 1 comes behind the title. Three at a time, each
+  checked against its sum, carried on from where it was if the connection drops
+  or the game's closed. All here, no connection is needed again.
+- **The films** go with their chapters too (all but the opening):
+  `GameFiles.film()` finds one wherever it is.
+- **Trials**: Run workflow on any other branch builds onto `mac-test` and
+  `iphone-test`, never the real releases. (Until today a Mac run from a branch
+  would have replaced the live one.)
+- **Tested** by `tests/game_files_test.py` (a good connection, a bad one, none,
+  closed part-way, damaged files), and by updating one creature: that one piece
+  was fetched and nothing else.
+
 ## The new Blazehound (27 December, 15:39, Gary: "put blazehound into the game")
 
 Built in Tripo from Kit's four views (standing square; the old one was made
@@ -38,6 +79,23 @@ turned to face his opponent): `docs/handover/2026-12-27.md`, "Midday".
   dropping onto him. Nothing else in that sequence changed.
 - **Looked at**: on the field, the strike, the three-shot attack, the three
   flashes (Compatibility stills here, not on a Mac or a phone).
+- **He howls when he wins** (Gary's yes, 27 December; `DuelScreen.
+  _winner_howls`, `DuelField3D.WIN_CLIPS` / `WIN_SOUND`). When the duel's last
+  blow is done and he's back on his card, the hand and the bars fade, the camera
+  goes round to his side and he throws his head back, flames up. Whichever side
+  won: a rival's hound howls over you too. `_howl_shot` picks the angle: never
+  with a lantern post or cart in front (`piece_between`), and without another
+  Totem large at the edge if there's a way round it (`_looms`). With the attack
+  shots off the camera stays put and he howls where he stands; at the quickest
+  speeds it's skipped. The sound is the White Sky's `hunter_howl`; a recording
+  saved as `cry_blazehound_win` plays instead. Any Totem with a line in
+  `WIN_CLIPS` does the same.
+- **Inferno Rush is a flat-out run** (`LEAP_CLIPS`, by move): he paws the ground,
+  then gallops low across the Circle with fire along the ground behind him
+  (`_rush_fire`) and bites at the end of it. Flame Fang keeps the pounce. Kit's
+  `dash` clip is a shorter pounce, so the gallop is his `run`.
+- **To see them**: `duel_cine_shot` with `howl`, or `staged only=hound_rush` /
+  `only=hound_fang`.
 
 ## Dask stakes Krell's paper, not his deck (26 December, 23:34, Gary's "yes to all")
 
