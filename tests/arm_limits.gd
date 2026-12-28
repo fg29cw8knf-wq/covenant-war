@@ -65,7 +65,11 @@ static func measure(fig: Figure3D, side: String) -> Dictionary:
 		var bent := (f - u * f.dot(u)).normalized()
 		var turn := rad_to_deg(ahead.signed_angle_to(bent, u))
 		var in_way := signf(ahead.signed_angle_to((carry * inward), u))
-		m["turn"] = turn * in_way
+		# (28 December: not with the arm up over the shoulder. The way ahead's carried
+		# with it from hanging down, and past there it comes round behind: a plain
+		# cheer, both arms in the air, read as 68 degrees past a person's)
+		if hang.dot(u) > -0.34:
+			m["turn"] = turn * in_way
 	# the wrist: the fingers' way against the forearm's, in the hand's own frame
 	# (bent back, the forearm runs on out through the palm's side; bent to the
 	# thumb's, on out through the little finger's)

@@ -799,6 +799,7 @@ func model_house(id: String, pos: Vector3, seed_i: int, burning: bool) -> bool:
 		burning_house = root
 		# ignite_roof() reads these as length, depth, wall height and roof rise
 		set_meta("burning_dims", [L, D, top * 0.5, top * 0.33 - 0.25])
+	World.see_past_house(root)
 	houses.append({"id": id, "root": root, "L": L, "D": D, "top": top, "inn": id == "inn"})
 	if id == "inn":
 		_inn_front_solids(root)
@@ -1271,6 +1272,8 @@ func prop_model(id: String, parent: Node3D, pos: Vector3, yaw: float, size := Ve
 	var centre := Vector3(pos.x + flat.x, 0.0, pos.z + flat.y)
 	footprints.append([Vector2(centre.x, centre.z), maxf(box_.size.x, box_.size.z) * 0.55])
 	solid_box(Vector3(centre.x, 1.5, centre.z), Vector3(box_.size.x + 0.2, 3.0, (box_.size.z + 0.2) if solid_depth < 0.0 else solid_depth), yaw)
+	if solid_depth >= 0.0:
+		get_child(-1).set_meta("go_round", true)   # (Cine.blockers: long and thin as it is, it's a counter, not a wall)
 	return root
 
 
@@ -1519,6 +1522,8 @@ func multimesh(parent: Node, mesh: Mesh, mat: Material, xfs: Array, cols: Array,
 	mi.material_override = mat
 	if not shadows:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if mesh != null and mesh.get_aabb().get_longest_axis_size() > 0.6:
+		mi.set_meta("copies", xfs)   # (where each one goes: with nothing drawn a MultiMesh can't say, tests/body_check.gd)
 	parent.add_child(mi)
 	return mi
 

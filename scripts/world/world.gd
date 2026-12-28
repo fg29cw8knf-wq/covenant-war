@@ -294,6 +294,13 @@ func _build(spread: bool) -> void:
 		var cs = load("res://scripts/world/cine_skip.gd").new()
 		cs.name = "CineSkip"
 		add_child(cs.setup(self))
+	# (28 December: whoever the story has here stands where it has them before the
+	# picture comes up. A saved game picked up in Solhaven's square faded in on
+	# Aldric, Hale and the gate warden, chapters early, and they were gone in a blink)
+	if area.get_script_method_list().any(func(m: Dictionary) -> bool: return m.name == "people"):
+		area.people(self)
+	if not attract and area.get_script_method_list().any(func(m: Dictionary) -> bool: return m.name == "before_seen"):
+		area.before_seen(self)
 	_refresh_markers()
 	if spread:
 		# nothing of it shows over the title screen or the movie until it's let go
@@ -582,6 +589,99 @@ func _place_camera(delta: float = -1.0) -> void:
 		ca.dof_blur_near_distance = maxf(0.5, d - 8.0)
 
 
+## Houses that go thin when they're between the camera and the player (group
+## "see_past": see_past_house). The camera looks down from the south, so walking
+## behind the cottages on the green's south side, or the one by the mill lane, he
+## couldn't be seen at all. (28 December, the bot's "hidden" check.)
+## They're thinned by a dither in their own material and not by `transparency`,
+## which the Compatibility renderer hasn't got (it's what the tests draw with,
+## and the web would); on from the start, so nothing's compiled as he walks.
+const PAST_LEFT := 0.3       # how much of a house in the way is still drawn
+const PAST_EASE := 4.0       # a second
+# (his head, either side of his chest, his knees: straight down the middle alone, the
+# line went through the crack between the Golden Gate's shut doors)
+const SEEN_BY: Array[Vector2] = [Vector2(0, 1.55), Vector2(-0.18, 1.1), Vector2(0.18, 1.1), Vector2(0, 0.4)]
+static var _past_tris := {}  # a mesh -> its triangles (11 ms each, once: as the place is made)
+var _past_wait := 0.0
+
+
+## `root` (all of it together: its windows and door don't hang there without it)
+## is to go thin when the player's behind it.
+static func see_past_house(root: Node) -> void:
+	for n in [root] + root.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi == null or mi.mesh == null or mi.is_in_group("see_past"):
+			continue
+		var mats: Array = []
+		var over := mi.material_override   # (one paint over the lot, which beats a surface's own)
+		for k in (1 if over != null else mi.mesh.get_surface_count()):
+			var was := over if over != null else mi.get_active_material(k)
+			if was is BaseMaterial3D:
+				var m := was.duplicate() as BaseMaterial3D
+				m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_OBJECT_DITHER
+				m.distance_fade_min_distance = -2.0
+				m.distance_fade_max_distance = -1.0
+				if over != null:
+					mi.material_override = m
+				else:
+					mi.set_surface_override_material(k, m)
+				mats.append(m)
+		mi.set_meta("past_mats", mats)
+		mi.set_meta("past_whole", root.get_instance_id())
+		mi.set_meta("past_left", 1.0)
+		mi.add_to_group("see_past")
+		if not _past_tris.has(mi.mesh) and mi.get_aabb().get_longest_axis_size() >= 0.5:
+			_past_tris[mi.mesh] = mi.mesh.generate_triangle_mesh()
+
+
+func _see_past(delta: float) -> void:
+	var houses := get_tree().get_nodes_in_group("see_past")
+	if houses.is_empty():
+		return
+	var solid := cine or attract   # (a scene's cut: solid at once)
+	_past_wait -= delta
+	if _past_wait <= 0.0 and not solid:
+		_past_wait = 0.12
+		var from := cam.global_position
+		var foot := player.global_position
+		var across := cam.global_basis.x
+		var whole := {}
+		for h in houses:
+			var mi := h as MeshInstance3D
+			var id: int = mi.get_meta("past_whole", 0)
+			if whole.has(id) or not _past_tris.has(mi.mesh):
+				continue
+			if mi.global_position.distance_squared_to(foot) < 900.0 and mi.is_visible_in_tree():
+				var inv := mi.global_transform.affine_inverse()
+				var a := inv * from
+				for at: Vector2 in SEEN_BY:
+					var b := inv * (foot + Vector3(0, at.y, 0) + across * at.x)
+					if mi.get_aabb().intersects_segment(a, b) != null and not (_past_tris[mi.mesh] as TriangleMesh).intersect_segment(a, b).is_empty():
+						whole[id] = true
+						break
+		for h in houses:
+			(h as Node).set_meta("past", whole.has((h as Node).get_meta("past_whole", 0)))
+	for h in houses:
+		var mi := h as MeshInstance3D
+		if solid:
+			mi.set_meta("past", false)
+		var want := PAST_LEFT if mi.get_meta("past", false) else 1.0
+		var left: float = mi.get_meta("past_left", 1.0)
+		if left == 1.0 and want == 1.0:
+			continue
+		left = 1.0 if solid else move_toward(left, want, delta * PAST_EASE * (1.0 - PAST_LEFT))
+		mi.set_meta("past_left", left)
+		# (the material fades by how far off the house is: so its near and far
+		# ends are put either side of where it is now, `left` of the way along)
+		var lo := -2.0
+		if left < 1.0:
+			var t := 0.5 - sin(asin(1.0 - 2.0 * left) / 3.0)   # smoothstep, turned round
+			lo = cam.global_position.distance_to(mi.global_position) - t * 100.0
+		for m: BaseMaterial3D in mi.get_meta("past_mats", []):
+			m.distance_fade_min_distance = lo
+			m.distance_fade_max_distance = lo + (100.0 if left < 1.0 else 1.0)
+
+
 # ================================================================ zoom ===
 
 ## The zoom the player has chosen (1 is the usual view, higher is closer).
@@ -741,8 +841,10 @@ func _move(delta: float) -> void:
 	# (Bram's, following a step behind in the taproom) dragged the player
 	# back a step every frame at the table, so the crate never reached the
 	# door (23 October)
+	var was := player.global_position
 	if not busy:
 		player.move_and_slide()
+		_keep_in(was)
 		# (17 December, the evening review's G2: the Thornwood's ground has no
 		# collider, and the player walking the thorn road himself kept the
 		# height he started at: 0.85 m into the rise by the prints. A set that
@@ -751,15 +853,23 @@ func _move(delta: float) -> void:
 			var g := Cine.ground(self, player.global_position)
 			if absf(player.global_position.y - g) < 3.0:
 				player.global_position.y = g
-	var moving := Vector2(player.velocity.x, player.velocity.z).length() > 0.4
+	var covering := Vector2(player.velocity.x, player.velocity.z).length()
+	var moving := covering > 0.4
+	# (someone walking into him moves him on a little, and he slid there stood
+	# still: his feet go with him. 28 December)
+	if not busy and delta > 0.0 and covering < 0.12:
+		covering = minf(Vector2(player.global_position.x - was.x, player.global_position.z - was.z).length() / delta, 1.4)
 	if not cine:   # a cutscene walks the player itself
-		player_doll.walking = moving
-		_jogging = moving
+		# (his legs go for as long as he does: held up along a wall he went on at
+		# a third of a metre a second stood still, sliding. 28 December)
+		var stepping := covering > (0.12 if dir.length() > 0.1 else 0.4)
+		player_doll.walking = stepping
+		_jogging = stepping
 		if player_doll is Figure3D:
 			# the player covers ground at a jog: match the feet to it (at a
-			# walk where the place asks for one: `pace`)
-			(player_doll as Figure3D).gait = "run" if pace > 0.6 else "walk"
-			(player_doll as Figure3D).pace = Vector2(player.velocity.x, player.velocity.z).length()
+			# walk where the place asks for one: `pace`, or where he can't)
+			(player_doll as Figure3D).gait = "run" if pace > 0.6 and covering > 1.4 else "walk"
+			(player_doll as Figure3D).pace = covering
 	if dir.length() > 0.1:
 		player_doll.face(dir, cam)
 	# give up on a tap target we can't reach
@@ -778,9 +888,45 @@ func _move(delta: float) -> void:
 	_update_near()
 
 
+## The furthest up a bank the player can go where the set's ground rises (m).
+const BANK := 0.3
+
+
+## Holds the player to the place he can walk in (the area's BOUNDS: only a tap
+## was held to it), and off the banks round it, which nothing else can stop him
+## at: the playtest bot walked him forty metres east of Ashford's green, through
+## the hill (28 December). Where the ground starts to rise his feet are on it.
+## Anywhere the story has put him outside it he's left alone.
+func _keep_in(was: Vector3) -> void:
+	var p := player.global_position
+	if absf(was.y) > 3.0 and not Cine._on_terrain(self, player):
+		return   # (in a room under the set)
+	var b: Rect2 = area.BOUNDS
+	if b.has_point(Vector2(was.x, was.z)):
+		p.x = clampf(p.x, b.position.x, b.end.x - 0.01)
+		p.z = clampf(p.z, b.position.y, b.end.y - 0.01)
+	if not _follows_ground and Cine._on_terrain(self, player):
+		var up := Cine.ground(self, p)
+		if up > BANK and up > Cine.ground(self, was):
+			# along the bank, not up it
+			var e := Vector3(Cine.ground(self, was + Vector3(0.1, 0, 0)) - Cine.ground(self, was - Vector3(0.1, 0, 0)), 0,
+				Cine.ground(self, was + Vector3(0, 0, 0.1)) - Cine.ground(self, was - Vector3(0, 0, 0.1))).normalized()
+			p -= e * maxf(0.0, (p - was).dot(e))
+			up = Cine.ground(self, p)
+		if up > 0.005 and up <= BANK * 2.0:
+			p.y = up
+	if p != player.global_position:
+		if absf(p.x - player.global_position.x) > 0.0001:
+			player.velocity.x = 0.0
+		if absf(p.z - player.global_position.z) > 0.0001:
+			player.velocity.z = 0.0
+		player.global_position = p
+
+
 func _process(delta: float) -> void:
 	if cam == null:
 		return
+	_see_past(delta)
 	if attract:
 		_attract_t += delta
 		var a := -0.35 + sin(_attract_t * 0.06) * 0.5
@@ -1419,5 +1565,12 @@ func notes_now() -> void:
 		return
 	var notes := held_notes.duplicate()
 	held_notes.clear()
+	# (28 December: out in the square the player could walk off from under a note and
+	# have the shop open below it. He's held while it's up; a tap puts it away.)
+	var mine := not busy and not cine
+	if mine:
+		busy = true
 	for t in notes:
 		await Cine.say(self, "", String(t))
+	if mine:
+		busy = false

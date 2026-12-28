@@ -705,8 +705,28 @@ static func _name_line(nb: Node3D, text: String, y: float, alpha: float, fresh :
 	l.double_sided = false
 	l.shaded = fresh
 	l.position = Vector3(0, y, NAMES_SIZE.z * 0.5 + 0.002)
+	if fresh:
+		# (cut from the left, each letter staying where it's cut: set in the middle,
+		# those before it shuffled along as the next came. 28 December)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		l.position.x = -_cut_width(Game.player_name.to_upper()) * 0.5
 	nb.add_child(l)
 	return l
+
+
+static func _cut_width(text: String) -> float:
+	return ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x * 0.0011
+
+
+## Where on the board (its own frame) the knife is: the letter after those
+## that are cut, or the last of them.
+static func name_point(nb: Node3D) -> Vector3:
+	var nm := Game.player_name.to_upper()
+	var l := nb.get_node_or_null("Mine") as Label3D
+	var cut := l.text.length() if l != null else 0
+	var i := mini(cut, maxi(nm.length() - 1, 0))
+	var x := -_cut_width(nm) * 0.5 + _cut_width(nm.left(i)) + _cut_width(nm.substr(i, 1)) * 0.5
+	return Vector3(x, float(nb.get_meta("next_y", -0.2)), NAMES_SIZE.z * 0.5)
 
 
 ## The player's name cut under the rest, a letter at a time (the rest of it,
@@ -917,6 +937,13 @@ static func _dance(w: World) -> void:
 		pace = lerpf(pace, want, 1.0 - exp(-dt * DANCE_EASE))
 		if want == 0.0 and pace < 0.02:
 			pace = 0.0
+		# (all four hold their places while any one's doing something else: they
+		# went on round the circle as they cheered, feet together, 28 December)
+		for d: Array in DANCERS:
+			var df = Cine.fig(w, String(d[0]))
+			if started and df is Figure3D and not (df as Figure3D)._action in ["dance", ""]:
+				pace = move_toward(pace, 0.0, dt * 6.0)
+				want = 0.0
 		var step := dt * pace
 		# (never a step into them, whatever the easing has left)
 		if dance_gives_way and step > 0.0 and _dance_blocked(w, t, step):
@@ -1033,7 +1060,7 @@ static func pose(w: World) -> void:
 			w.set_meta("tam_letter", tl)
 		var corin = Cine.fig(w, "corin")
 		if corin is Figure3D:
-			# his card boxes on their strap at his hip, and the clerkship
+			# his card boxes on their strap at his back, and the clerkship
 			# letter in his vest pocket ("What's that letter tucked into
 			# your coat?"): until 25 October both sat on his hand bones and
 			# stuck out of his arms (Gary)
@@ -1050,11 +1077,13 @@ static func pose(w: World) -> void:
 const POCKET := Vector3(0.09, 0.07, 0.13)
 ## (on its end, its top edge to his right, where his right hand comes to it)
 const POCKET_ROT := Vector3(-0.2, 0.0, -1.45)
-## Where Corin's strapped card boxes hang at his hip, in the Hips bone's own
-## space (x to his left, y up, z ahead): on his left side, under the belt,
-## turned to lie flat against the hip.
-const HIP_BOXES := Vector3(0.22, -0.06, 0.03)
-const HIP_BOXES_ROT := Vector3(0.0, PI * 0.5, 0.0)
+## Where Corin's strapped card boxes hang on his belt, in the Hips bone's own
+## space (x to his left, y up, z ahead): in the small of his back. (28
+## December: they were on his left hip, where his arm hangs. Stood still, his
+## forearm went right through them all day; round to the back of the hip, his
+## hand swung through them as he walked. Here neither arm comes within 10 cm.)
+const HIP_BOXES := Vector3(0.0, 0.05, -0.155)
+const HIP_BOXES_ROT := Vector3(0.0, PI, 0.0)
 ## Where his clerkship letter is, folded small, in the upper patch pocket on
 ## the right of his vest, in the Spine1 bone's own space (x to his left, y
 ## up, z ahead): stood on end, its top edge two centimetres out of the
@@ -2643,8 +2672,10 @@ const JOLT_GRAB := 0.06
 ## lets go: the cloth goes the rest of the way by itself)
 const JOLT_SWEEP := 1.0
 const JOLT_TORSO_AT := 0.28
-const JOLT_FROM := 0.5
-const JOLT_SKIP := 8.0
+## (the clip's lying still is left out: its head lies 16 cm lower than the
+## pillow holds his, and for a tenth of a second it sank into it. By here it's
+## come up as high as it lay. 28 December)
+const JOLT_FROM := 0.69
 const JOLT_GASP := "hero_gasp"
 const JOLT_GASP_AT := 0.12
 const JOLT_GASP_DB := -3.0
@@ -3556,13 +3587,12 @@ static func _rise_from_bed(w: World, fig: Figure3D, a: Dictionary, jolt := false
 				fig.anim.speed_scale = 1.0
 				fig.release(RISE_ARMS_SECS)
 				break
-			if jolt and cp < JOLT_FROM:
-				# (2 December, night) up with a start: the clip's lying still
-				# gone by in a blink
-				fig.anim.speed_scale = JOLT_SKIP
-			elif jolt and cp < JOLT_SAT:
-				# and the sitting up at JOLT_PACE, a quarter of a second
-				fig.anim.speed_scale = JOLT_PACE
+			if jolt and cp < JOLT_SAT - 0.002:
+				# (2 December, night) up with a start: the sitting up at
+				# JOLT_PACE, a quarter of a second
+				# (28 December: and to there, no further. On a slow frame he went a
+				# third of a second past it, and was held lurched 16 cm forward)
+				fig.anim.speed_scale = minf(JOLT_PACE, (JOLT_SAT - cp) / maxf(w.get_process_delta_time(), 0.001))
 			elif jolt and not hold.is_empty() and bool(hold[0]):
 				# sat bolt upright, his legs still out along the bed: held
 				# there while his hand's at his neck
@@ -3571,7 +3601,7 @@ static func _rise_from_bed(w: World, fig: Figure3D, a: Dictionary, jolt := false
 			else:
 				fig.anim.speed_scale = RISE_SPEED * rise_pace(cp)
 	warp.call()
-	await fig.play_rooted("get_out_of_bed", true, RISE_SPEED * rise_pace(0.0), extra, (JOLT_BLEND if jolt else blend))
+	await fig.play_rooted("get_out_of_bed", true, JOLT_PACE if jolt else RISE_SPEED * rise_pace(0.0), extra, (JOLT_BLEND if jolt else blend), JOLT_FROM if jolt else 0.0)
 	if is_instance_valid(fig) and fig.anim != null:
 		fig.anim.speed_scale = 1.0
 	if fig._action != "":
@@ -4523,6 +4553,7 @@ static func _taproom(w: World) -> void:
 	wiping[0] = false
 	if bf is Figure3D:
 		(bf as Figure3D).look_toward(w.player.global_position, w.cam)
+		_back_off_bar(w, bf as Figure3D, "left", (e.bar_top as Vector3).y if e.has("bar_top") else root.global_position.y + 1.13)
 	# the crate from the corner: walk to it and take it; or the porridge
 	# first, from the bar (2 November, Gary: "should have option to eat the
 	# porridge on the side and have character eat if they want"): the bowl
@@ -4676,6 +4707,13 @@ static func _eat(w: World, e: Dictionary) -> void:
 	# so the eating couldn't be seen; the raised flap at the counter's south
 	# end fills a shot from the south)
 	Cine.move(w, root.to_global(Vector3(InnRooms.BAR_X - 0.3, 1.52, -0.75)), root.to_global(Vector3(InnRooms.BAR_X + 0.6, 1.4, 0.55)), 0.8, 36.0)
+	if pf is Figure3D and e.has("bar_top"):
+		# (his hand up by his ribs first, then out to the spoon: straight from his
+		# side it came up through the counter's edge. 28 December)
+		var up_f := pf as Figure3D
+		var up_pt := up_f.carry(Node3D.new(), Vector3(-0.27, up_f.to_own(Vector3(0, (e.bar_top as Vector3).y + 0.12, 0)).y, 0.06))
+		up_f._reach("right", up_pt, 0.38)
+		w.get_tree().create_timer(3.0, false).timeout.connect(up_pt.queue_free)
 	await Cine.wait(w, 0.45)
 	if pf is Figure3D:
 		var me := pf as Figure3D
@@ -5097,6 +5135,25 @@ static func _wipe(w: World, root: Node3D, state: Array) -> void:
 	await wipe(w, f as Figure3D, InnRooms.eve(village(w)), root, state)
 
 
+## A hand that's out over the bar drawn back off it before it drops to his side
+## (28 December: left to the clip it went down through the wood).
+static func _back_off_bar(w: World, f: Figure3D, side: String, top: float) -> void:
+	var hand := f.bone_pos(side.capitalize() + "Hand")
+	if hand.y < top - 0.02:
+		return
+	var m := f.carry(Node3D.new(), f.to_own(hand))
+	f._reach(side, m, 0.05)
+	var back := Vector3(0.3 if side == "left" else -0.3, f.to_own(Vector3(hand.x, top + 0.07, hand.z)).y, 0.0)
+	var tw := w.create_tween()
+	tw.tween_property(m, "position", back, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+	if is_instance_valid(f):
+		f._reach(side, null, 0.35)
+	await w.get_tree().create_timer(0.4, false).timeout
+	if is_instance_valid(m):
+		m.queue_free()
+
+
 ## The wiping itself, for `fig` behind the taproom's counter (`e`: the
 ## room, InnRooms.eve; `host`: whatever its tweens and clock are taken from,
 ## the world in the game), until state[0] is false. (22 December: apart from
@@ -5152,7 +5209,7 @@ static func wipe(w: Node, fig: Figure3D, e: Dictionary, root: Node3D, state: Arr
 	# the rag stays on the counter where he leaves it
 	if is_instance_valid(fig):
 		fig.press("right", NAN)
-		fig.let_go(0.4)
+		fig._reach("right", null, 0.4)   # (that hand: his other's being drawn back off the bar, _back_off_bar)
 		fig.palm("right", Vector3.ZERO, 0.4)
 		# (his arm his clip's again once it's come off the rag)
 		if wipe_fixed and fig.is_inside_tree():
@@ -7554,11 +7611,10 @@ static func nell_watches(w: World) -> void:
 static func nell_stand(w: World) -> void:
 	var fwd := bench_facing(w)
 	await stand_up(w, "player", 0.6)
-	var tw := w.create_tween()
+	# (a step off from it: he was slid there, stood still. 28 December)
 	var off := bench_seat(w, true) + fwd * 0.85
 	off.y = Cine.ground(w, off)
-	tw.tween_property(w.player, "global_position", off, 0.45).set_trans(Tween.TRANS_SINE)
-	await tw.finished
+	await Cine.path(w, "player", [off], 1.0)
 	_solid(w, true)
 	await home(w, 0.8)
 

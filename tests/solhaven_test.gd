@@ -38,6 +38,9 @@ var _last_caption := ""
 var _mis = null
 
 
+var _qa = null
+
+
 func _ready() -> void:
 	# the pack pauses the game while it's open (23 October), and Bram's wagon
 	# menu opens the deck screen ("Change my deck"): this driver must keep
@@ -65,6 +68,10 @@ func _ready() -> void:
 	_skip_to(_from)
 	world = World.new().setup("solhaven", "gate")
 	add_child(world)
+	# ("qa", 28 December: the glitch watch over Solhaven too, tests/qa_monitor.gd, and
+	# "body" the body check: the bot played it for months with nobody looking)
+	if "qa" in OS.get_cmdline_user_args() or "body" in OS.get_cmdline_user_args():
+		_qa = preload("res://tests/qa_monitor.gd").watch(world)
 	if mischief:
 		_mis = preload("res://tests/mischief.gd").new()
 		_mis.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -160,6 +167,8 @@ func _play() -> void:
 	if _mis != null:
 		print("SOLHAVEN mischief: %d rounds, %d things walked at, %d problems" % [_mis.rounds, _mis.tries, _mis.problems])
 		_check(_mis.rounds > 0, "the mischief got its turn")
+	if _qa != null:
+		print(_qa.summary())
 	print("SOLHAVEN TEST: %s" % ("PASS" if _fails == 0 else "%d FAILED" % _fails))
 	get_tree().quit(0 if _fails == 0 else 1)
 
@@ -184,6 +193,8 @@ func _until_free(max_frames: int) -> void:
 			# a few more frames: a trigger may start the next film at once
 			await _frames(8)
 			if not world.busy and not world.cine:
+				# (28 December: he was left forty metres up after the Trial)
+				_check(absf(world.player.global_position.y) < 0.5, "his feet on the ground (%.1f)" % world.player.global_position.y)
 				return
 	_check(false, "timed out waiting for the player to be free (frame %d)" % _frame)
 
@@ -221,6 +232,7 @@ func _misbehave(where: String, away := true) -> void:
 
 
 func _teleport(p: Vector3) -> void:
+	world.player.set_meta("qa_moved", true)
 	world.player.global_position = p
 	world._focus = world._cam_focus_target()
 

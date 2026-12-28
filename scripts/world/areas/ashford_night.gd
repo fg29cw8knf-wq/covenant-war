@@ -69,6 +69,9 @@ const WAKE_ELBOW := Vector3(-0.3, 0.8, -0.35)
 ## to the neck, the thumb's edge down over the outside; laid flat, the
 ## pinky's knuckle was 3 cm in the slope).
 const WAKE_ROLL := deg_to_rad(25.0)
+const SHOULDER_CURL := 0.6
+const WIN_LIFT := 0.035
+const WAKE_LIFT := 0.014    # (his fingers were 1.3 cm into it as they settled)
 ## And stood at the window, turned to them: down and in front, the hand
 ## coming up onto the shoulder from the front, the fingers over its top.
 const WIN_ELBOW := Vector3(-0.25, 1.0, 0.3)
@@ -336,12 +339,14 @@ static func awakening(w: World) -> void:
 	if bf is Figure3D and bed_sh != null:
 		# (his arm round behind them, the elbow back and down: WAKE_ELBOW)
 		(bf as Figure3D).elbow("right", WAKE_ELBOW * (bf as Figure3D).stature(), 0.01)
+		(bed_sh as Node3D).set_meta("lift", WAKE_LIFT)
 		(bf as Figure3D).reach(null, bed_sh, 0.6)
 		# palm flat on top of the shoulder, the fingers forward over its front
 		# (8 November: left along the forearm they pointed into their neck)
 		var fwd_p: Vector3 = (pf as Figure3D).facing() if pf is Figure3D else Vector3.BACK
 		var out_p := Vector3.UP.cross(fwd_p).normalized()   # (their left: the shoulder's outer side, his side)
-		(bf as Figure3D).palm("right", (Vector3.DOWN * cos(WAKE_ROLL) - out_p * sin(WAKE_ROLL)).normalized(), 0.6, 0.5, false, fwd_p)
+		(bf as Figure3D).palm("right", (Vector3.DOWN * cos(WAKE_ROLL) - out_p * sin(WAKE_ROLL)).normalized(), 0.6, 0.2, false, fwd_p)
+		(bf as Figure3D).curl("right", SHOULDER_CURL, 0.6)   # (over the shoulder, not laid out flat above it)
 	await Cine.say(w, "bram", "I kept you away from magic because magic [i]wants[/i] you. A deck in the cellar, Sparks so spent they'd barely answer, and my hand over yours. Never the deep draw.")
 	await Cine.say(w, "bram", "Channelling Essence properly would wake you up and light a beacon for every god in Veyl.")
 	# side by side on the bed's edge, from in front, a slow drift
@@ -466,10 +471,12 @@ static func awakening(w: World) -> void:
 	# (face to face, his right hand goes to their left shoulder)
 	var sh = w.area.call("_shoulder_point", w, "player", Vector3.INF, "left", "bram", "right")
 	if bf is Figure3D and sh != null:
+		(sh as Node3D).set_meta("lift", WIN_LIFT)
 		(bf as Figure3D).elbow("right", WIN_ELBOW * (bf as Figure3D).stature(), 0.01)
 		(bf as Figure3D).reach(null, sh, 0.5)
 		var out_w := Vector3.UP.cross((pf as Figure3D).facing()).normalized() if pf is Figure3D else Vector3.RIGHT
-		(bf as Figure3D).palm("right", (Vector3.DOWN * cos(WAKE_ROLL) - out_w * sin(WAKE_ROLL)).normalized(), 0.5, 0.5)
+		(bf as Figure3D).palm("right", (Vector3.DOWN * cos(WAKE_ROLL) - out_w * sin(WAKE_ROLL)).normalized(), 0.5, 0.2)
+		(bf as Figure3D).curl("right", SHOULDER_CURL, 0.5)
 	await Cine.say(w, "bram", "We're out of time. Keep your head down, and whatever happens out there, do not draw your deck.")
 	SealMark.show_on(w, false)
 	# down the hatch: his hand off their shoulder, his arm his own again, and
@@ -1077,6 +1084,9 @@ static func that_day(w: World) -> void:
 	if lamp != null:
 		lamp.visible = false
 	sat.visible = false
+	var hung := _hung_lantern(r.root as Node3D)
+	if hung != null:
+		hung.visible = true
 	w.area.call("_stand", w, "bram", 0.01)
 	w.area.call("_stand", w, "player", 0.01)   # (off their knees before dusk)
 	await Cine.caption(w, "Dusk")
@@ -1234,8 +1244,10 @@ const COAT_SEEN_SECS := 2.9
 const APRON_CLOSE := Vector3(0.62, -0.12, -1.55)
 const APRON_SIDE_CAM := Vector3(-3.1, 1.5, 1.75)
 const APRON_SIDE_LOOK := Vector3(-2.08, 1.38, 2.6)   # (the afternoon check's G6: it cut his face at the top)
-const APRON_OUT_BRAM := Vector3(0.5, 0, -1.6)
-const APRON_OUT_PLAYER := Vector3(0.95, 0, -1.95)
+# (in front of the chest: they stood in it, up to the knees, below the picture.
+# 28 December)
+const APRON_OUT_BRAM := Vector3(0.5, 0, -0.8)
+const APRON_OUT_PLAYER := Vector3(0.95, 0, -1.15)
 
 static func _coat_pegs(v: AshfordVillage, root: Node3D, r: Dictionary) -> void:
 	var peg_mat := v.shader_mat("wood", {"wood_a": Color(0.16, 0.11, 0.07), "wood_b": Color(0.08, 0.055, 0.035)})
@@ -1520,7 +1532,8 @@ static func _apron_off(w: World, r: Dictionary, held: Array = []) -> void:
 	# Bram's face: at 0.42 it did, in the stills)
 	# (a little lower, the afternoon check's G4: the cellar's hanging lamp was
 	# a blown-out box beside his head)
-	Cine.shot(w, op - to_b * 0.7 + side * 0.78 + Vector3(0, 1.5, 0), ob + Vector3(0, 1.32, 0) + side * 0.12, 36.0)
+	# (and his whole head in it, 28 December: the bar across the top had his eyes)
+	Cine.shot(w, op - to_b * 0.7 + side * 0.78 + Vector3(0, 1.52, 0), ob + Vector3(0, 1.46, 0) + side * 0.12, 42.0)
 	var lamp := Cine.light(w, ob - to_b * 0.55 - side * 0.3 + Vector3(0, 0.7, 0), Color(1.0, 0.66, 0.36), 1.3, 3.0)
 	# (the cellar's hanging lantern, beyond him, was a blown-out box at the top
 	# of the picture, the afternoon check's G4: dimmed for the shot)
@@ -1530,6 +1543,7 @@ static func _apron_off(w: World, r: Dictionary, held: Array = []) -> void:
 		var dim := (hung_was as StandardMaterial3D).duplicate() as StandardMaterial3D
 		dim.emission_energy_multiplier *= 0.3
 		hung.material_override = dim
+		hung.visible = false   # (it hangs right in this one: back once it's faded out, that_day)
 	await Cine.wait(w, 0.5)
 	var cf = Cine.fig(w, "bram")
 	if cf is Figure3D:
@@ -2005,7 +2019,7 @@ const PACK_GRAB_UP := 0.012
 ## the fingers go (m); and how far ahead of his chest his hand stops at the pocket.
 const PACK_EDGE := {"Pack_bread": 0.05, "Pack_shirt": 0.03}
 const PACK_IN := 0.03
-const PACK_POCKET := 0.19
+const PACK_POCKET := 0.27
 const PACK_LIFT := 0.65
 const PACK_ARC := 0.1
 const PACK_MOUTH := 0.33
@@ -2699,7 +2713,9 @@ static func _whittle(w: World, f: Figure3D, held: Array) -> Tween:
 	var knife_pt := f.carry(Node3D.new(), at + WHITTLE_FROM)
 	held.append(peg_pt)
 	held.append(knife_pt)
-	f.reach(knife_pt, peg_pt, 0.5)
+	# (at it already as the picture cuts to him: brought up in the first half second,
+	# the right hand came through his pouches)
+	f.reach(knife_pt, peg_pt, 0.01)
 	var tw := w.create_tween().set_loops()
 	tw.tween_property(knife_pt, "position", at + WHITTLE_TO, WHITTLE_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(knife_pt, "position", at + WHITTLE_FROM, WHITTLE_SECS * 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -2807,7 +2823,12 @@ static func reckoning(w: World) -> void:
 	await Cine.say(w, "player", "Bram, he can't win that. He knows he can't win that. Let me go.")
 	# Bram catches him by the arm before the stairs; for a moment he looks as
 	# though he might go back himself
-	Cine.place(w, "player", r.stairs + STAIRS_FOOT, r.stairs + Vector3(0, 0, -0.4))
+	# (he turns to the stairs: put there facing them, he spun a quarter round in
+	# a frame, in full view. 28 December)
+	if w.player.global_position.distance_to(r.stairs + STAIRS_FOOT) > 0.25:
+		Cine.place(w, "player", r.stairs + STAIRS_FOOT, r.stairs + Vector3(0, 0, -0.4))
+	else:
+		Cine.look(w, "player", r.stairs + Vector3(0, 0, -0.4))
 	await Cine.walk(w, "bram", r.stairs + RK_BRAM_CATCH, 3.0)
 	var bf = Cine.fig(w, "bram")
 	var arm: Node3D = A.call("_shoulder_point", w, "player")
@@ -4006,6 +4027,11 @@ static func _restraint(w: World, hunters: Array) -> void:
 	await Cine.wait(w, 1.2)
 	# the ridge
 	Cine.shot(w, Vector3(-26.0, 22.0, 36.0), Vector3(0.0, 0.5, 7.0), 34.0)
+	# (and the villager who'll be bound already where they're caught: they
+	# jumped a metre there in the middle of the picture. 28 December)
+	var bound := String(_c(w, "CROWD")[6][0])
+	var bp := Vector3(-7.2, 0, 4.6)
+	Cine.place(w, bound, bp, Vector3(-6.4, 0, 5.4))
 	for i in 12:
 		var p := a.lerp(b, i / 11.0)
 		p.y = v.height(p.x, p.z) + 0.35
@@ -4013,9 +4039,6 @@ static func _restraint(w: World, hunters: Array) -> void:
 		await Cine.wait(w, 0.06)
 	var fl := Cine.light(w, (a + b) * 0.5 + Vector3(0, 1.0, 0), Color(1.0, 0.55, 0.2), 2.2, 9.0)
 	# a villager bound in light, forced down
-	var bound := String(_c(w, "CROWD")[6][0])
-	var bp := Vector3(-7.2, 0, 4.6)
-	Cine.place(w, bound, bp, Vector3(-6.4, 0, 5.4))
 	var strands := v.glow_sprite(v, bp + Vector3(0, 0.9, 0), Color(0.6, 0.85, 1.0), 1.1, 1.8)
 	A.call("_kneel", w, bound, 0.8)
 	await Cine.wait(w, 3.2)
@@ -4106,6 +4129,7 @@ static func tunnel(w: World) -> void:
 
 ## Bram walking on ahead down the tunnel, three steps in front of the player
 ## at most, his Ward marks glowing faintly as he passes each.
+const TUNNEL_BEHIND := 0.75
 static func _bram_ahead(w: World, t: Dictionary, going: Array) -> void:
 	var marks: Array = t.marks
 	var lit := {}
@@ -4117,16 +4141,26 @@ static func _bram_ahead(w: World, t: Dictionary, going: Array) -> void:
 			var lead := bb.global_position.distance_to(end)
 			var mine := p.distance_to(end)
 			if lead > 0.6 and mine - lead < 3.0:
-				var step := bb.global_position.move_toward(end, 1.4 * w.get_process_delta_time())
+				# (quicker with the player on his heels, and they can't walk through
+				# him: at a run they went by with a hand in his leg. 28 December)
+				var quick := lerpf(4.2, 1.4, clampf((mine - lead - TUNNEL_BEHIND) / 0.7, 0.0, 1.0))
+				var step := bb.global_position.move_toward(end, quick * w.get_process_delta_time())
 				bb.global_position = step
 				var bf = Cine.fig(w, "bram")
 				if bf != null:
 					bf.walking = true
+					if bf is Figure3D:
+						(bf as Figure3D).gait = "run" if quick > 2.6 else "walk"
+						(bf as Figure3D).pace = quick
 					bf.face(end - bb.global_position, w.cam)
 			else:
 				var bf2 = Cine.fig(w, "bram")
 				if bf2 != null:
 					bf2.walking = false
+			var gap := Vector2(p.x - bb.global_position.x, p.z - bb.global_position.z)
+			if gap.length() < TUNNEL_BEHIND and gap.length() > 0.01:
+				var back := gap.normalized() * TUNNEL_BEHIND
+				w.player.global_position = Vector3(bb.global_position.x + back.x, p.y, bb.global_position.z + back.y)
 			for i in marks.size():
 				var m: MeshInstance3D = marks[i]
 				if not lit.has(i) and m.global_position.distance_to(bb.global_position) < 1.0:
@@ -4136,6 +4170,9 @@ static func _bram_ahead(w: World, t: Dictionary, going: Array) -> void:
 	var bf3 = Cine.fig(w, "bram")
 	if bf3 != null:
 		bf3.walking = false
+		if bf3 is Figure3D:
+			(bf3 as Figure3D).gait = "walk"
+			(bf3 as Figure3D).pace = 0.0
 
 
 ## The tunnel itself (built once, well below the village).

@@ -523,7 +523,10 @@ static func blockers(w: World) -> Array:
 				# doorway into the wall beside it
 				var long := maxf(sz.x, sz.z)
 				var thin := minf(sz.x, sz.z)
-				if long > 2.5 and long > thin * 3.0:
+				# (28 December: Tam's counter was taken for one, so he walked
+				# straight through it to Nell, and the hero through it to serve:
+				# a thing that says so is gone round however thin it is)
+				if long > 2.5 and long > thin * 3.0 and not sb.has_meta("go_round"):
 					continue
 				r = Vector2(sz.x, sz.z).length() * 0.5
 				top = gt.origin.y + sz.y * 0.5

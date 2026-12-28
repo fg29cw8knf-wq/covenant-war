@@ -34,6 +34,9 @@ const SUBTITLE := "The Sun Square"
 
 const BOUNDS := Rect2(-15.5, -18.4, 31.0, 41.8)  # x, z, width, depth the player can walk
 const CAMERA_X_LIMIT := 7.0
+## And with the player out to the square's sides (28 December, the glitch watch:
+## he walked off the picture at both of them, by the market and under the inn).
+const CAMERA_REACH := [{"rect": Rect2(-15.5, -18.4, 8.5, 41.8)}, {"rect": Rect2(7.0, -18.4, 8.5, 41.8)}]
 ## The set builds its own sky and light (day, the Sun Court, the field at night...).
 const CUSTOM_ENV := true
 ## Arriving for the first time is the film of the Golden Gate (intro_frame()).
@@ -290,8 +293,8 @@ static func _grey_coat(w: World) -> void:
 			break
 		pip.doll.look_toward(b.global_position, w.cam)
 		await w.get_tree().create_timer(0.1, false).timeout
-	# (off, and freed once his walk's tween has run out)
-	Films._drop(w, "grey_coat")
+	# (on across the square and out of the picture: he used to vanish half way)
+	Films.drop_unseen(w, "grey_coat")
 	if is_instance_valid(pip.body):
 		pip.doll.look_toward(w.player.global_position, w.cam)
 

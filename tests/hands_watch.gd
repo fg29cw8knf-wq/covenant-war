@@ -46,6 +46,14 @@ const GROSS_LASTS := 0.1
 const FLASHES := 3
 const FLASH_SECS := 6.0
 const EVERY := 2           # frames between looks
+## (28 December: Tilly turned to watch the white light come down with hold of
+## Corin's sleeve, and her arm went through herself and out behind her. Further off
+## than NEAR nobody's skin is read, but a hand up behind its own back, above the
+## waist, is seen from anywhere.) Metres behind the line of the back, and how far up
+## from the hips to the neck.
+const FAR := 9.0
+const BEHIND := 0.05
+const BEHIND_UP := 0.35
 const PAST := 30.0         # degrees
 const PAST_SECS := 0.5
 const TREAD_SECS := 0.6
@@ -150,6 +158,9 @@ func _filmed() -> void:
 				var at := TOUCH.hand(me as Figure3D, "right" if hand == "both" else hand)
 				if hand == "both":
 					at = at.lerp(TOUCH.hand(me as Figure3D, "left"), 0.5)
+				# ("bram.Head", "tilly.LeftUpLeg": any bone, by its name)
+				if hand != "" and hand != hand.to_lower():
+					at = TOUCH.bone(me as Figure3D, hand)
 				if at == Vector3.INF:
 					continue
 				_lens_off = f.off
@@ -180,9 +191,15 @@ func _look() -> void:
 		if fig._skel == null or not fig.is_inside_tree() or not fig.is_visible_in_tree():
 			continue
 		var cam := fig.get_viewport().get_camera_3d()
-		if cam == null or cam.global_position.distance_to(fig.global_position + Vector3(0, fig.stature(), 0)) > NEAR + 1.0:
+		if cam == null:
+			continue
+		var far := cam.global_position.distance_to(fig.global_position + Vector3(0, fig.stature(), 0))
+		if far > FAR:
 			continue
 		TOUCH.watch(fig)
+		_behind(fig, cam)
+		if far > NEAR + 1.0:
+			continue
 		_measure(fig)
 		if _trace != "" and not _need.has([fig, "left"]) and _who(fig) in _trace.split(","):
 			for sd: String in ["left", "right"]:
@@ -217,6 +234,41 @@ func _look() -> void:
 			_bent_end(k)
 	_treading()
 	ms += (Time.get_ticks_usec() - t0) / 1000.0
+
+
+## A hand up behind their own back, at any distance they're seen from.
+func _behind(f: Figure3D, cam: Camera3D) -> void:
+	var lo := TOUCH.bone(f, "Hips")
+	var hi := TOUCH.bone(f, "Neck")
+	var l := TOUCH.bone(f, "LeftArm")
+	var r := TOUCH.bone(f, "RightArm")
+	if Vector3.INF in [lo, hi, l, r]:
+		return
+	var up := hi - lo
+	var ahead := up.cross(r - l).normalized()
+	for side: String in ["left", "right"]:
+		var wrist := TOUCH.bone(f, side.capitalize() + "Hand")
+		if wrist == Vector3.INF or not (_everywhere or cam.is_position_in_frustum(wrist)):
+			continue
+		var u := (wrist - lo).dot(up) / up.length_squared()
+		var on_back := lo + up * u
+		var across := absf((wrist - on_back).dot((r - l).normalized()))
+		if u < BEHIND_UP or u > 1.2 or across > (r - l).length() or (wrist - on_back).dot(ahead) > -BEHIND:
+			continue
+		var key := "%s's %s hand up behind their own back" % [_who(f), side]
+		if not found.has(key):
+			found[key] = {"start": _frame, "t": _t, "last": _frame, "t2": _t, "worst": 0.0, "in": "back", "far": cam.global_position.distance_to(wrist), "ctx": qa._context(), "told": false}
+		var e: Dictionary = found[key]
+		e.last = _frame
+		e.t2 = _t
+		e.worst = maxf(float(e.worst), -(wrist - on_back).dot(ahead))
+		if not e.told and float(e.t2) - float(e.t) >= GROSS_LASTS:
+			e.told = true
+			_picture(cam, wrist, _who(f))
+			qa._note("hands", "%s (%s)" % [key, _doing(f, side)])
+
+## (HANDEVERYWHERE=1: out of the picture as well)
+var _everywhere := OS.get_environment("HANDEVERYWHERE") != ""
 
 
 ## Both arms of someone, read as they're drawn.
@@ -348,6 +400,12 @@ func _judge(f: Figure3D, side: String, o: Figure3D, h: Dictionary, most: float, 
 ## Whether a hand's round the far side of them, where the picture hasn't got it
 ## (at rest there, its little finger's in his trousers and nobody could tell).
 func _hidden(f: Figure3D, at: Vector3, cam: Camera3D) -> bool:
+	# (or under the bedclothes: the hero's hands, flat on his back at midnight)
+	if f._seat_pose == "lying" and root is World and (root as World).has_meta("village"):
+		var bl = InnRooms.attic((root as World).get_meta("village")).get("blanket", null)
+		if bl is MeshInstance3D and (bl as MeshInstance3D).is_visible_in_tree() \
+				and ((bl as MeshInstance3D).global_transform * (bl as MeshInstance3D).get_aabb()).has_point(at):
+			return true
 	var mid := f.global_position
 	var to_cam := cam.global_position - mid
 	var to_hand := at - mid

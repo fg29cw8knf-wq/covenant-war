@@ -63,8 +63,14 @@ func play(world: World) -> void:
 	var dead := SolSet.SPOTS.dead_end as Vector3
 	w.hud.set_objective(objective_for(w.hud))
 	Game.set_flag("objective", objective_for(w.hud))
-	# Wren, off ahead with the card
-	var wren := _wren(Vector3(8.0, 0, -3.0))
+	# the picture on the player's heels first, and Wren off ahead with the card in it
+	var gone := Vector3(8.0, 0, -3.0)
+	var way := gone - start
+	way.y = 0.0
+	if way.length() > 0.5:
+		_cam_dir = way.normalized()
+	Cine.shot(w, _cam_want(start), start + _cam_dir * 4.0 + Vector3(0, 1.2, 0), 52.0)
+	var wren := _wren(gone)
 	# her way: out of the market, down the lane over everything in it, round
 	# the corner into the alley, under the arch, to the end
 	# round the fountain's east side, between the lamps, past the market stalls
@@ -81,7 +87,8 @@ func play(world: World) -> void:
 	_bark_line("Keep up!")
 	# after her: round the fountain, through the market, into the lane
 	if start.x < round.x - 0.5 or start.z > round.z + 3.0:
-		await Cine.walk(w, "player", round, RUN, "run")
+		var way_there: Array = _past_fountain(start, round) + [round]
+		await Cine.path(w, "player", way_there, RUN, "run")
 	await Cine.walk(w, "player", market, RUN, "run")
 	await Cine.walk(w, "player", lane, RUN, "run")
 	var at := lane
@@ -123,7 +130,8 @@ func play(world: World) -> void:
 			await Cine.walk(w, "player", CORNER, RUN, "run")
 			at = CORNER
 	# the dead end: she's there, and nowhere left to go
-	await Cine.walk(w, "player", dead + Vector3(-0.3, 0, 3.2), RUN, "run")
+	_tapped = false
+	await _run_until_tap(dead + Vector3(-0.3, 0, 3.2))
 	_running = false
 	var pf2 = Cine.fig(w, "player")
 	if pf2 is Figure3D:
@@ -193,6 +201,19 @@ func _run_until_tap(to: Vector3) -> void:
 	b.global_position = from.lerp(to, minf(1.0, t / secs)) if t < secs else to
 
 
+## The fountain's basin gone round, if it's in the way (28 December: he ran through
+## the corner of it, knee-deep in marble).
+func _past_fountain(a: Vector3, b: Vector3) -> Array:
+	var f := SolSet.SPOTS.fountain as Vector3
+	var c := Geometry2D.get_closest_point_to_segment(Vector2(f.x, f.z), Vector2(a.x, a.z), Vector2(b.x, b.z)) - Vector2(f.x, f.z)
+	if c.length() >= FOUNTAIN_CLEAR - 0.3:
+		return []
+	var out := c.normalized() if c.length() > 0.05 else Vector2(0, -1)
+	return [Vector3(f.x + out.x * FOUNTAIN_CLEAR, a.y, f.z + out.y * FOUNTAIN_CLEAR)]
+
+const FOUNTAIN_CLEAR := 4.6
+
+
 ## Over it: a jump, the body carried up and across in an arc.
 func _vault(a: Vector3, b: Vector3) -> void:
 	var f = Cine.fig(w, "player")
@@ -200,14 +221,14 @@ func _vault(a: Vector3, b: Vector3) -> void:
 		(f as Figure3D).act("jump", 1.5)
 	var body: Node3D = w.player
 	var from := body.global_position
-	var secs := 0.75
+	var secs := maxf(0.75, Vector2(b.x - from.x, b.z - from.z).length() / (RUN * 1.15))
 	var t := 0.0
 	while t < secs and is_inside_tree():
 		await get_tree().process_frame
 		t += get_process_delta_time()
 		var u := minf(1.0, t / secs)
 		var p := from.lerp(b, u)
-		p.y = sin(u * PI) * 1.35
+		p.y = sin(u * PI) * 1.64   # (at 1.35, and at 1.5, his knee went through the hay cart)
 		body.global_position = p
 	body.global_position = b
 
@@ -219,7 +240,7 @@ func _slide(a: Vector3, b: Vector3) -> void:
 		(f as Figure3D).pose("sit", 0.22, 0.12)
 	var body: Node3D = w.player
 	var from := body.global_position
-	var secs := 0.6
+	var secs := maxf(0.6, Vector2(b.x - from.x, b.z - from.z).length() / (RUN * 1.15))
 	var t := 0.0
 	while t < secs and is_inside_tree():
 		await get_tree().process_frame
@@ -266,6 +287,10 @@ func tap() -> void:
 		_tapped = true
 
 
+func _cam_want(p: Vector3) -> Vector3:
+	return p - _cam_dir * 5.2 + Vector3(0, 2.6, 0) + _cam_dir.cross(Vector3.UP) * 1.2
+
+
 func _process(delta: float) -> void:
 	if not _running or w == null:
 		return
@@ -278,7 +303,7 @@ func _process(delta: float) -> void:
 		to.y = 0.0
 		if to.length() > 0.5:
 			_cam_dir = _cam_dir.lerp(to.normalized(), minf(1.0, delta * 2.0)).normalized()
-	var want := p - _cam_dir * 5.2 + Vector3(0, 2.6, 0) + _cam_dir.cross(Vector3.UP) * 1.2
+	var want := _cam_want(p)
 	w.cine = true
 	w.cam.fov = lerpf(w.cam.fov, 52.0, minf(1.0, delta * 3.0))
 	w.cam.global_position = w.cam.global_position.lerp(want, minf(1.0, delta * 4.0))

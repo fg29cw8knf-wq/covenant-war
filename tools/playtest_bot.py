@@ -106,8 +106,13 @@ PARTS = [
     dict(name="lantern_duel", title="The Lantern Duel on the real duel screen (Bram's lessons, gated)",
          scene="lantern_tutorial_test", args=[], fps=0, timeout=1200,
          ok=r"PROBLEMS: none", bad=[r"PROBLEMS: \[", r"^TIMEOUT"]),
+    # (28 December: people chapters early in Solhaven's square, and a morning on
+    # the green at dusk, for the half second a saved game takes to fade up)
+    dict(name="saved_games", title="Saved games picked up on the green and in Solhaven's square, from their first frame",
+         scene="saved_game_test", args=[], fps=30, timeout=600,
+         ok=r"SAVED GAMES: ok", bad=[r"SAVED GAMES: \d+ wrong"], outdir=False),
     dict(name="evening_order", title="The evening's order (Corin can't be missed)",
-         scene="evening_order_test", args=[], fps=30, timeout=900,
+         scene="evening_order_test", args=["qa"], fps=30, timeout=900,
          ok=r"EVENING ORDER: ok", bad=[r"EVENING ORDER: \d+ problems"], outdir=False),
     # (the films with "notap": each subtitle left up for its reading time, as
     # for a player who just watches, so the glitch watch's "too quick to
@@ -175,7 +180,7 @@ PARTS = [
          scene="road_duel_test", args=[], fps=0, timeout=1800,
          ok=r"ROAD DUEL: PASS", bad=[r"ROAD DUEL: \d+ FAILED", r"ROAD DUEL FAIL"]),
     dict(name="chapter1", title="Chapter 1: Solhaven (the gate, Hale, the square, Wren, the Sun Court, the Trial, the Sunspire)",
-         scene="solhaven_test", args=["mischief"], fps=10, timeout=5400,
+         scene="solhaven_test", args=["mischief", "qa", "body"], fps=10, timeout=5400,
          ok=r"SOLHAVEN TEST: PASS", bad=[r"SOLHAVEN TEST: \d+ FAILED", r"SOLHAVEN FAIL"]),
     dict(name="chapter1_duels", title="Chapter 1's duels on the real duel screen (Hale, Wren, the Trial, Ser Aldric)",
          scene="solhaven_duels_test", args=[], fps=0, timeout=2700,
@@ -190,7 +195,7 @@ PARTS = [
          scene="story_duels_test", args=[], fps=0, timeout=3600,
          ok=r"STORY DUELS: PASS", bad=[r"STORY DUELS: \d+ FAILED", r"STORY DUELS FAIL"]),
     dict(name="veyl_dawn", title="The end of Chapter 1: the dawn and the map of Veyl",
-         scene="veyl_dawn_test", args=[], fps=10, timeout=900,
+         scene="veyl_dawn_test", args=["qa", "body"], fps=10, timeout=900,
          ok=r"VEYL DAWN TEST: PASS", bad=[r"VEYL DAWN TEST: \d+ FAILED", r"VEYL DAWN FAIL"]),
     dict(name="story_films", title="The story films (skipping, choices, the join to the 3D)",
          scene="story_film_test", args=[], fps=30, timeout=900,

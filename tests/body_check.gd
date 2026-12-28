@@ -370,7 +370,8 @@ func _settle() -> void:
 				continue
 			_shown[key] = [frame, float(ep.worst)]
 			counts[f.kind] = int(counts.get(f.kind, 0)) + 1
-			var line := "BODY: %-7s f%-6d %s  [%s]" % [f.kind, int(ep.start), f.text, ep.ctx]
+			var spot: Vector3 = f.at
+			var line := "BODY: %-7s f%-6d %s  [%s] at (%.2f, %.2f, %.2f)" % [f.kind, int(ep.start), f.text, ep.ctx, spot.x, spot.y, spot.z]
 			print(line)
 			ep.line = line
 			reported.append(ep)
@@ -662,8 +663,14 @@ func _scan_solids() -> void:
 		var cnt := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
 		for i in cnt:
 			var key := "%d:%d" % [mmi.get_instance_id(), i]
-			var ixf := mm.get_instance_transform(i)
-			if cnt > 1 and ixf == Transform3D.IDENTITY:
+			# (28 December: with nothing drawn a MultiMesh gives every copy's place as
+			# its own middle. The real walls were all passed over, and one that was the
+			# only length in its square was taken to stand on the Great Lantern)
+			var copies: Array = mmi.get_meta("copies", [])
+			if copies.is_empty() and DisplayServer.get_name() == "headless":
+				break
+			var ixf: Transform3D = copies[i] if i < copies.size() else mm.get_instance_transform(i)
+			if ixf == Transform3D.IDENTITY:
 				continue   # (a copy never placed: it sits at the multimesh's own origin)
 			var bb := mmi.global_transform * (ixf * mb)
 			var big := maxf(bb.size.x, maxf(bb.size.y, bb.size.z))

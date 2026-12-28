@@ -41,7 +41,10 @@ const TILLY_EVENING := Vector3(3.1, 0, 7.6)
 # (18 December, the evening review's 4: behind his stall's counter, the stall
 # turned to face the green; it was (-3.4, -7.0), on the green's side of a
 # stall that faced away from it. AshfordVillage builds the stall.)
-const TAM_BREAD := Vector3(-4.47, 0, -9.68)
+const TAM_BREAD := Vector3(-4.33, 0, -9.68)   # (at -4.47 his hand went into the stall's post as he talked)
+## And half a step back from the counter once the bread's handed over: he leant to it
+## to give it, and his hands went into its edge as he talked (28 December).
+const TAM_TALKS := Vector3(-4.27, 0, -9.84)
 ## How long the light takes to go (s): the sun goes down when the player
 ## finds Bram after the afternoon's jobs (his talk: "sunset"), so there's
 ## time first for another friendly game.
@@ -147,7 +150,7 @@ static func spot(id: String) -> Vector3:
 		"bram":
 			return AshfordP1.STOOL + Vector3(0, 0, 0.16)
 		"tam":
-			return TAM_BREAD if ph == "evening" else MillSet.spot(MillSet.TAM)
+			return (TAM_TALKS if Game.flag("tam_bread") else TAM_BREAD) if ph == "evening" else MillSet.spot(MillSet.TAM)
 		"corin":
 			match ph:
 				"morning":
@@ -777,20 +780,24 @@ static func _names(w: World) -> void:
 	var base := Vector3(0, v.height(0, 0), 0)
 	# beside the board, not in front of it: the camera's south-west of it, and
 	# from in front his back was all the picture had while he read
-	var stand := base + AshfordP1.STAKE + Vector3(0.45, 0, 0.53)
+	# (near enough to put a knife to it: crouched at 0.45 and 0.53 his arm came a
+	# hand's length short. 28 December)
+	var stand := base + AshfordP1.STAKE + NAMES_STAND
 	var at := nb.global_position
 	# (17 December, the critic's 4: in, until the board is a third of the
 	# picture, so the names can be read on a phone)
 	Cine.shot(w, at + Vector3(-0.8, 0.55, 1.1), at + Vector3(0, 0.0, 0), 34.0)
 	await Cine.path(w, "player", [stand], 1.2)
 	Cine.look(w, "player", at)
-	# down on his heels to read them (they're cut low on the stake): standing,
+	# down on a knee to read them (they're cut low on the stake): standing,
 	# his shadow lay across the board and the names couldn't be read, and the
-	# picture, level with the board, had him from the belt down
+	# picture, level with the board, had him from the belt down. (It was back
+	# on his heels: from there his arm wouldn't reach the board. 28 December)
 	var pf = w.player_doll
 	if pf is Figure3D:
-		(pf as Figure3D).pose("sit", 0.45, 0.4)
-	await Cine.wait(w, 0.45)
+		(pf as Figure3D).kneel(0.5, NAMES_LEAN, false, true)
+		_shadow(pf as Figure3D, false)   # (his shadow lay right across the names again)
+	await Cine.wait(w, 0.5)
 	if pf is Figure3D:
 		_hand_on_knee(pf as Figure3D)
 	Game.set_flag("pole_read")
@@ -801,30 +808,26 @@ static func _names(w: World) -> void:
 		if pf is Figure3D:
 			_hand_off_knee(pf as Figure3D)
 			(pf as Figure3D).release(0.5)
+			_shadow(pf as Figure3D, true)
 		return
 	Game.set_flag("name_cutting", false)
 	w.hud.dialogue.close()
 	# (18 December, the evening review's 1: the bar under the last "CORIN",
 	# where his name goes, and his letters come up as it fills)
 	var slot := AshfordP1.name_slot(v)
+	# (28 December: with a knife. His letters came up under an empty hand)
+	var knife := await _knife_out(w, pf as Figure3D, nb) if pf is Figure3D else {}
 	AshfordP1.name_line_held(w, slot)
-	await AshfordP1.use(w, slot, "cut_name", 0.0, Vector3.INF, 0.3, 2.0)
+	await AshfordP1.use(w, slot, "cut_name", 0.0, Vector3.INF, 0.12, 2.0)
 	if is_instance_valid(slot):
 		slot.queue_free()
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
-	var grip := Node3D.new()
-	nb.add_child(grip)
-	grip.position = Vector3(0.02, float(nb.get_meta("next_y", -0.2)), 0.05)
-	if pf is Figure3D:
-		(pf as Figure3D)._reach("right", grip, 0.3)
 	await AshfordP1.cut_name(w)
 	Game.set_flag("name_cut")
 	Game.save_game()
 	await Cine.wait(w, 0.4)
-	if pf is Figure3D:
-		(pf as Figure3D)._reach("right", null, 0.3)
-	grip.queue_free()
+	await _knife_away(w, knife)
 	await w.run_steps(w.area.NAMES_CUT, null)
 	if is_instance_valid(w) and w.is_inside_tree():
 		w.hud.dialogue.close()
@@ -834,6 +837,102 @@ static func _names(w: World) -> void:
 		# (the evening review's 1: standing, his shadow fell across the board
 		# and the new name: up, and a step back from it, out of its light)
 		await Cine.path(w, "player", [stand + Vector3(0.5, 0, 0.36)], 0.9)
+		_shadow(pf as Figure3D, true)
+
+
+## His own knife, for his name: out of his belt and its point to the board, and
+## on from letter to letter as they're cut (KNIFE_TIP is where the blade ends, from
+## the handle's middle; KNIFE_HOLD, how it lies in his palm: along his fingers, the
+## blade on past them). Whatever his arm does, it's the point that's kept to the
+## work: where it was drawn is read back and the hand moved by what it's out.
+const KNIFE_TIP := Vector3(0.128, 0, 0)
+const KNIFE_HOLD := Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(0.0, 0.016, 0.072))
+const KNIFE_BELT := Vector3(-0.17, -0.06, 0.1)     # (off his hips, in his own frame)
+
+static func _knife_out(w: World, f: Figure3D, nb: Node3D) -> Dictionary:
+	var at := Node3D.new()
+	at.name = "KnifeHand"
+	w.add_child(at)
+	var belt := func() -> Vector3: return f.to_world(f.to_own(f.bone_pos("Hips")) + KNIFE_BELT * f.stature())
+	at.global_position = belt.call()
+	f._reach("right", at, 0.3)
+	await Cine.wait(w, 0.32)
+	if not is_instance_valid(f) or not is_instance_valid(nb):
+		return {}
+	var kn: Node3D = AshfordNight._knife()
+	var held: Node3D = AshfordNight._in_hand(f, kn, "right", KNIFE_HOLD)
+	f.curl("right", 1.45, 0.12)
+	# the blade in at a slant from his right, the back of his hand up and out
+	var b := nb.global_basis.orthonormalized()
+	var along := (b * KNIFE_IN).normalized()
+	f.palm("right", (b.y - along * b.y.dot(along)).normalized().rotated(along, deg_to_rad(KNIFE_ROLL)), 0.4, 0.0, false, along)
+	var k := {"f": f, "at": at, "held": held, "knife": kn, "on": true, "belt": belt, "tip": [Vector3.INF]}
+	var seen := func() -> void:
+		if is_instance_valid(kn) and kn.is_inside_tree():
+			(k.tip as Array)[0] = kn.global_transform * KNIFE_TIP
+	f._skel.skeleton_updated.connect(seen)
+	k["seen"] = seen
+	_knife_work(w, nb, k)
+	await Cine.wait(w, 0.45)
+	return k
+
+## (28 December: looked for among nine hundred ways of holding it, from three places
+## to kneel, for one that's easy on every joint. Straight on to the board, palm
+## down, his forearm was rolled 64 degrees further than one goes.) In the
+## board's own frame: the way the blade points, and the palm's turn about it.
+const KNIFE_IN := Vector3(-0.8, 0.0, -1.0)
+const KNIFE_ROLL := 240.0
+const NAMES_STAND := Vector3(0.28, 0, 0.5)
+const NAMES_LEAN := 0.6
+
+
+static func _knife_work(w: World, nb: Node3D, k: Dictionary) -> void:
+	var at: Node3D = k.at
+	var t := 0.0
+	var from := at.global_position
+	var off := Vector3.ZERO     # (from the point's place to the hand's)
+	while bool(k.on) and is_instance_valid(w) and w.is_inside_tree() and is_instance_valid(nb) and is_instance_valid(at):
+		var dt := w.get_process_delta_time()
+		t += dt
+		# the letter he's at: down it and up, a stroke at a time, and in and out of the wood
+		var want := nb.to_global(AshfordP1.name_point(nb) + Vector3(sin(t * 5.0) * 0.006, sin(t * 9.0) * 0.011, 0.002 + 0.003 * maxf(0.0, sin(t * 9.0 + 1.6))))
+		var tip: Vector3 = (k.tip as Array)[0]
+		if tip != Vector3.INF:
+			off += (at.global_position - tip - off) * minf(1.0, dt * 22.0)
+		at.global_position = from.lerp(want + off, smoothstep(0.0, 0.45, t))
+		await w.get_tree().process_frame
+
+
+static func _knife_away(w: World, k: Dictionary) -> void:
+	if k.is_empty() or not is_instance_valid(k.f):
+		return
+	k.on = false
+	var f: Figure3D = k.f
+	if is_instance_valid(k.at):
+		var back := w.create_tween()
+		back.tween_property(k.at, "global_position", (k.belt as Callable).call(), 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await back.finished
+	if is_instance_valid(f):
+		if f._skel.skeleton_updated.is_connected(k.seen):
+			f._skel.skeleton_updated.disconnect(k.seen)
+		f.curl("right", 0.0, 0.25)
+		f.palm("right", Vector3.ZERO, 0.3)
+		f._reach("right", null, 0.3)
+	if is_instance_valid(k.held):
+		(k.held as Node).queue_free()
+	if is_instance_valid(k.at):
+		w.get_tree().create_timer(0.6, false).timeout.connect((k.at as Node).queue_free)
+
+
+## Whether someone casts a shadow.
+static func _shadow(f: Figure3D, on: bool) -> void:
+	for mi: GeometryInstance3D in f.find_children("*", "GeometryInstance3D", true, false):
+		if on and mi.has_meta("shadow_was"):
+			mi.cast_shadow = mi.get_meta("shadow_was")
+			mi.remove_meta("shadow_was")
+		elif not on and not mi.has_meta("shadow_was") and mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			mi.set_meta("shadow_was", mi.cast_shadow)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Crouched, their left hand on that knee (27 December: left to the clip it hung
@@ -1609,7 +1708,7 @@ const LOAF_PIECE_MODEL := "res://assets/models/ashford/loaf_piece.glb"
 ## The loaf has a little round table of its own beside Tam at the bread stall
 ## (the stall's counter is full of Gary's bowls and jars): where it stands,
 ## from Tam's evening spot, and how high and wide its top is.
-const LOAF_TABLE := Vector3(1.05, 0, 0.35)
+const LOAF_TABLE := Vector3(0.910, 0, 0.35)
 const LOAF_TABLE_H := 0.82
 const LOAF_TABLE_R := 0.36
 const LOAF_SCALE := 0.55
@@ -1795,6 +1894,9 @@ static func tam_bread(w: World) -> void:
 		me.palm("right", Vector3.UP, 0.45)
 		# (his fingers cupped round it a little: Figure3D.close_hand)
 		me.close_hand("right", BREAD_CUP, 0.45)
+	var tb := Cine.body(w, "tam")
+	if tb != null and tb.global_position.distance_to(TAM_TALKS) < 0.6:
+		w.create_tween().tween_property(tb, "global_position", Vector3(TAM_TALKS.x, tb.global_position.y, TAM_TALKS.z), 0.4).set_trans(Tween.TRANS_SINE)
 	await Cine.wait(w, 0.4)
 
 
@@ -1840,10 +1942,13 @@ static func tam_to_nell(w: World) -> void:
 	if tf is Figure3D:
 		(tf as Figure3D).act("talk", 1.4)
 	await Cine.wait(w, 0.9)
+	if tf is Figure3D:
+		(tf as Figure3D).release(0.25)   # (done with his hands before he walks: he slid off, talking)
 	var seat := AshfordP1.bench_seat(w)
 	var to := seat + AshfordP1.bench_facing(w) * 0.9
 	to.y = v.height(to.x, to.z)
-	await Cine.path(w, "tam", AshfordP1.round_lantern(w, Cine.body(w, "tam").global_position, to), 1.5)
+	# (briskly, before he thinks better of it: it's further, round the counter)
+	await Cine.path(w, "tam", AshfordP1.round_lantern(w, Cine.body(w, "tam").global_position, to), 1.9)
 	Game.set_flag("tam_dances")
 	_dancing(w)
 
@@ -1904,7 +2009,7 @@ const STALL_LINES := [
 ## Where the player stands: at the stall's counter, the loaves on the board at
 ## his side. (18 December, the evening review's 4: it was (-3.1, -6.8), at a
 ## round table a step out from the stall, the counter at his back.)
-const STALL_HERO := Vector3(-3.96, 0, -9.5)
+const STALL_HERO := Vector3(-3.96, 0, -9.57)
 ## Where whoever's come for a loaf stands: across from him, on the green's
 ## side, the dancing beyond them. (It was (-2.45, -5.75); then (-3.72, -7.2),
 ## right behind the stall model's own basket of loaves, in the middle of the
@@ -1960,6 +2065,9 @@ static func _kid_spot(v: AshfordVillage) -> Vector3:
 	return p
 
 const KID_AT := Vector3(2.15, 0, 0.35)
+## The counter's other end, on the server's side (the stall's own axes): where the
+## player comes in from to serve.
+const STALL_IN := Vector3(-2.3, 0, -1.15)
 
 
 ## Where the serving shot looks: whoever's come, a little towards him (lower
@@ -2089,6 +2197,13 @@ static func hold_stall(w: World) -> void:
 	var to_reel := Vector3(reel_mid.x - spot.x, 0, reel_mid.z - spot.z).normalized()
 	var serve_look := _serve_look(behind, spot) + to_reel * 1.4
 	Cine.shot(w, _serve_cams(behind, spot)[0], serve_look, 32.0)
+	# (in from the counter's end, behind it already as the shot opens: he walked
+	# to it through the counter. 28 December)
+	var bs := _bread_stall(v)
+	if bs != null:
+		var end_at := bs.to_global(STALL_IN)
+		end_at.y = v.height(end_at.x, end_at.z)
+		AshfordP1.put(w, "player", end_at, behind)
 	await Cine.path(w, "player", [behind], 1.4)
 	Cine.look(w, "player", spot)
 	await Cine.wait(w, 0.3)
@@ -2288,7 +2403,8 @@ static func hold_stall(w: World) -> void:
 			return
 		await Cine.path(w, "player", [out], 1.2)
 		var mb := Cine.body(w, "corin_mam")
-		await Cine.path(w, "corin_mam", [behind], 1.0)
+		# (a hand back from the counter: her hands go as she talks)
+		await Cine.path(w, "corin_mam", [behind + Vector3(0, 0, -0.2)], 1.0)
 		if is_instance_valid(maudie_roll):
 			var mf = Cine.fig(w, "corin_mam")
 			if mf is Figure3D:

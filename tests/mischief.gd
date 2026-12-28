@@ -139,6 +139,7 @@ func round(where: String, away := true, keep := Callable()) -> void:
 			print("MISCHIEF %s: walking %s started the story (\"%s\"), round over" % [where, String(t[1]), _objective()])
 			break
 		# (back where the round began, as a player walks back)
+		world.player.set_meta("qa_moved", true)   # (the test, not the game: tests/qa_monitor.gd)
 		world.player.global_position = p0
 		world._focus = world._cam_focus_target()
 		world._move_target = null

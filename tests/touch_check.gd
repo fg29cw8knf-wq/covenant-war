@@ -192,6 +192,13 @@ static func hand(f: Figure3D, side: String) -> Vector3:
 	return ((at[hb] as Transform3D).origin + (at[mb if mb >= 0 else hb] as Transform3D).origin) * 0.5
 
 
+## Where one of someone's bones was drawn (Vector3.INF if they aren't watched yet).
+static func bone(f: Figure3D, nm: String) -> Vector3:
+	var at: Array = _pose.get(f.get_instance_id(), [])
+	var b := f._skel.find_bone(nm)
+	return (at[b] as Transform3D).origin if not at.is_empty() and b >= 0 else Vector3.INF
+
+
 ## How near a point is to the nearest of someone's bones (m).
 static func near(o: Figure3D, p: Vector3) -> float:
 	var at: Array = _pose.get(o.get_instance_id(), [])

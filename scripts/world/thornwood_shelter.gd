@@ -588,7 +588,7 @@ static func _hand_from_coat(w: World, coat: Array) -> void:
 
 ## Where the hand rests on the coat over the card: out from the chest bone,
 ## to his left (the inside pocket, under the right hand), and down (m).
-const COAT_OUT := 0.19
+const COAT_OUT := 0.235
 const COAT_SIDE := 0.07
 const COAT_DOWN := -0.04
 

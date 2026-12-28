@@ -132,6 +132,7 @@ const OWN_CLIPS := {"bram_coat": {"walk": "bram"}}
 const ADULT_HIPS := 0.884
 const TURN_RATE := 9.0
 const MAX_TURN := 10.0     # rad/s at most (a half turn in a third of a second)
+const MAX_TURN_SAT := 5.0   # (and sat down, half as quick: Bram spun on his stool. 28 December)
 ## Clips that can't be done sitting down: asking for one stands them up.
 const STANDING_ONLY := ["walk", "run", "sneak", "strafe_left", "jump", "sit", "fall", "death", "roll", "flying_kick", "lift"]
 ## The bones sitting takes over from a clip (the rest go on as the clip has them).
@@ -609,7 +610,7 @@ func resume(from := -1.0, speed := 1.0) -> void:
 ## onto a bed higher than the one the clip was made on, along it to the edge.
 ## Made for Hob's get_out_of_bed on Player A (27 October, Gary: getting out
 ## of bed looked weird, with the pose-built rise).
-func play_rooted(clip: String, mirror := false, speed := 1.0, extra := Callable(), blend := 0.3) -> void:
+func play_rooted(clip: String, mirror := false, speed := 1.0, extra := Callable(), blend := 0.3, from := 0.0) -> void:
 	if not _ensure(clip):
 		return
 	var nm := "rooted_%s%s" % [clip, "_m" if mirror else ""]
@@ -702,10 +703,12 @@ func play_rooted(clip: String, mirror := false, speed := 1.0, extra := Callable(
 			off += extra.call(t)
 		mover.global_position = start + off
 	_play(nm, blend, speed)
+	if from > 0.0:
+		anim.seek(from)
 	# (drawn from this frame, not the next: for one he was stood bolt upright
 	# through his bed. The bot's glitch watch, 28 December)
 	anim.advance(0.0)
-	var t := 0.0
+	var t := from
 	while _action == nm and anim.current_animation == nm and t < an.length - 0.001:
 		at.call(t)
 		await get_tree().process_frame
@@ -1321,9 +1324,17 @@ func stretch(secs := 2.8, shape: Dictionary = STRETCH, nm := "") -> void:
 const KNEEL_PAD := 0.07   # the knee's own depth, off the ground (m)
 const KNEEL_TOES := deg_to_rad(165.0)   # the kneeling foot's turn from straight ahead to back along the ground (toes down to it)
 
+## (28 December, the body check on Tilly before the Herald: "left thigh skin
+## pulled out of shape". On one knee her skirt was torn open round the leg she had
+## up. Anyone in a skirt or a long apron goes down on both.)
+const SKIRTED := ["tilly", "child_c", "girl", "nell", "elder", "corin_mam", "refugee", "ysa", "tam"]
+
 func kneel(blend := 0.9, lean := 1.0, both := false, upright := false) -> void:
 	if _skel == null or anim == null or not anim.has_animation("idle"):
 		return
+	if SKIRTED.has(_model_name):
+		both = true
+		upright = false
 	seat = -1.0
 	var nm := "%s_%d" % ["kneel2" if both else ("kneel1" if upright else "kneel"), roundi(lean * 100.0)]
 	if not anim.has_animation(nm):
@@ -2522,7 +2533,8 @@ func _process(delta: float) -> void:
 	_body_turn_step(delta)
 	_life_tick(delta)
 	var d := wrapf(_want_yaw + _body_turn - _yaw, -PI, PI)
-	_yaw += clampf(d * minf(1.0, delta * TURN_RATE), -delta * MAX_TURN, delta * MAX_TURN)
+	var most := delta * (MAX_TURN_SAT if seat >= 0.0 else MAX_TURN)
+	_yaw += clampf(d * minf(1.0, delta * TURN_RATE), -most, most)
 	_pivot.rotation = Vector3.ZERO
 	_pivot.position = Vector3.ZERO
 	if _lying > 0.001:
@@ -2762,6 +2774,7 @@ func palm(side: String, dir: Vector3, secs := 0.3, flat := 0.0, own_frame := fal
 		cur[3] = own_frame
 		cur[4] = fingers.normalized() if fingers != Vector3.ZERO else Vector3.ZERO
 	_palms[side] = cur
+	_palm_going[side] = dir == Vector3.ZERO   # (on its way back to the clip's: free again, _hand_free)
 	# (one at a time: a hand let go of and turned somewhere else straight after
 	# had the letting go end later and wipe the new turn out. 28 December: Corin's
 	# spare hand lay palm up over his knee)
@@ -2799,6 +2812,7 @@ func palm_round(side: String, dir: Vector3, secs: float, flat: float, own_frame:
 		if _palm_from.get(side) == it:
 			_palm_from.erase(side))
 
+var _palm_going := {}
 var _palm_drawn := {}   # "left"/"right": the palm's frame as last asked for (world)
 var _palm_from := {}    # ... and the one it's being turned round from
 
@@ -3066,9 +3080,49 @@ class HandEase:
 	var room_age := {"left": 999, "right": 999}
 	var kt := {"left": 0.0, "right": 0.0}   # (talking, hands kept clear)
 	var kr := {"left": 0.0, "right": 0.0}   # (sitting, hands resting)
+	var lap := {"left": 99.0, "right": 99.0}   # (how long since the lap was let go of, s)
+	var snap := {"left": null, "right": null}  # (the arm as it was when it set off for the lap)
+	var reach_was := {"left": 0.0, "right": 0.0}
+
+	## How far a sat hand's on its way to the lap, or from it (`kr`): true while
+	## the lap's where it belongs. The sat clips' own arms hang straight down
+	## through the thighs, so nothing goes by way of them: to the lap from how the
+	## arm was (`snap`), and off it only once whatever's taking it has hold.
+	func _lap(side: String, delta: float) -> bool:
+		var ik = fig._ik.get(side)
+		var held := float(ik.influence) if is_instance_valid(ik) and ik.active else 0.0
+		var letting := held > 0.0 and held < float(reach_was[side]) - 0.0001
+		reach_was[side] = held
+		if not fig._lap_there():
+			# (getting up: they push up off their knees, and let go as the legs straighten)
+			if fig.seat < 0.0 and float(kr[side]) > 0.001 and fig._action == "" and float(lap[side]) < LAP_UP:
+				lap[side] = float(lap[side]) + delta
+				return false
+			lap[side] = 99.0
+			kr[side] = move_toward(float(kr[side]), 0.0, delta / LAP_GO)
+			return false
+		var idle := fig._clip.begins_with("sat_idle")
+		if idle and (fig._rest_wanted(side) or letting):
+			lap[side] = 0.0
+			if held > 0.3 and float(kr[side]) < 0.5:
+				snap[side] = null   # (still in the reach's hold: it doesn't show)
+				kr[side] = 1.0
+			kr[side] = move_toward(float(kr[side]), 1.0, delta / REST_SECS)
+			return true
+		if idle and held > 0.0 and held < 0.97:
+			# (a reach taking hold of it)
+			if float(kr[side]) < 0.999:
+				kr[side] = move_toward(float(kr[side]), 1.0, delta / LAP_GO)
+			lap[side] = 0.0
+			return true
+		lap[side] = float(lap[side]) + delta
+		if float(lap[side]) > LAP_HOLD:
+			kr[side] = move_toward(float(kr[side]), 0.0, delta / LAP_GO)
+		return false
 	# (27 December: how much a hand's kept clear, in sooner than the arm's
 	# drawn in: his arm was down at his side before it had a third of it)
 	var kc := {"left": 0.0, "right": 0.0}
+	var kp := {"left": 0.0, "right": 0.0}
 
 	func _process_modification_with_delta(delta: float) -> void:
 		if not is_instance_valid(fig):
@@ -3121,28 +3175,42 @@ class HandEase:
 						wm[side] = wrist
 					room_age[side] = 999
 				fig._ease_hand(side, smoothstep(0.0, 1.0, float(k[side])) * hm, wrist)
-			if clear:
+			var mapped := Figure3D.hand_clear and BodyClear.MAPS.has(fig._model_name)
+			kt[side] = move_toward(float(kt[side]), 1.0 if mapped and fig._talk_clear_wanted(side) else 0.0, delta / EASE_SECS)
+			var lapped := mapped and _lap(side, delta)
+			if float(kr[side]) > 0.001:
+				if snap[side] != null and lapped:
+					fig._put_arm(side, snap[side])
+				fig._rest_hand(side, smoothstep(0.0, 1.0, float(kr[side])))
+			elif mapped:
+				snap[side] = fig._arm_now(side)
+			var talk_w := smoothstep(0.0, 1.0, float(kt[side]))
+			# (28 December: and the other arm while a card's held up, Wren's rolled
+			# 60 degrees past where a forearm stops; and a cheer's, the trader's
+			# wrist pinched to nothing at the top of it)
+			kp[side] = move_toward(float(kp[side]), 1.0 if mapped and fig._action in ["play_card", "cheer"] and fig._hand_free(side) else 0.0, delta / EASE_SECS)
+			var limit_w := maxf(talk_w, smoothstep(0.0, 1.0, float(kp[side])))
+			if limit_w > 0.001:
+				fig._limit_roll(side, limit_w)
+				fig._limit_wrist(side, limit_w)
+			# kept off their own body, once and last (28 December: each of these
+			# did it for itself, one after another, and the last to start again
+			# from nothing wiped out what the first had been holding: Bram's arm
+			# went 6 cm into his coat as he stopped speaking, the hero's hands
+			# through his thighs as they left his lap).
+			var up_w := 0.0
+			if mapped and Figure3D.clear_down_quick and float(kr[side]) > 0.001 and float(kr[side]) < 0.98:
+				up_w = 1.0
+			var near_w := smoothstep(0.0, 1.0, float(kc[side])) if clear else 0.0
+			if maxf(talk_w, up_w) > near_w or (up_w > 0.0 and fig.seat < 0.0):
+				fig._keep_clear(side, maxf(talk_w, up_w))
+			elif clear:
 				# (7 December: standing, the push eased and held, _keep_clear's `still`)
-				fig._keep_clear(side, smoothstep(0.0, 1.0, float(kc[side])), delta, not fig.walking and Figure3D.clear_still)
+				fig._keep_clear(side, near_w, delta, not fig.walking and Figure3D.clear_still)
 			elif Figure3D.clear_fades:
 				# (8 December: the arm let go of: nothing held over for when
 				# it's next drawn in)
 				fig._keep_clear(side, 0.0)
-			var mapped := Figure3D.hand_clear and BodyClear.MAPS.has(fig._model_name)
-			kt[side] = move_toward(float(kt[side]), 1.0 if mapped and fig._talk_clear_wanted(side) else 0.0, delta / EASE_SECS)
-			kr[side] = move_toward(float(kr[side]), 1.0 if mapped and fig._rest_wanted(side) else 0.0, delta / REST_SECS)
-			if float(kr[side]) > 0.001:
-				fig._rest_hand(side, smoothstep(0.0, 1.0, float(kr[side])))
-			# (27 December: sat, between their words and their knees: the clip's
-			# own arms hang straight down through the thighs, and for the first
-			# of the ease to their lap the hands went with them, 4 to 8 cm in.
-			# Kept clear until they're there)
-			if mapped and Figure3D.clear_down_quick and float(kr[side]) < 0.98 and fig._rest_wanted(side):
-				fig._keep_clear(side, 1.0 - smoothstep(0.5, 1.0, float(kr[side])))
-			if float(kt[side]) > 0.001:
-				fig._limit_roll(side, smoothstep(0.0, 1.0, float(kt[side])))
-				fig._limit_wrist(side, smoothstep(0.0, 1.0, float(kt[side])))
-				fig._keep_clear(side, smoothstep(0.0, 1.0, float(kt[side])))
 
 		if float(fig._cold_k.hug) > 0.002:
 			fig._lay_hug(clampf(float(fig._cold_k.hug), 0.0, 1.0))
@@ -3297,8 +3365,9 @@ const HAND_GAP := 0.02
 const CLEAR_DEPTH := 0.02
 ## (more for a coat whose skirt hangs from hips and legs both and swings out
 ## further than either: a map stands still. 27 December)
-const GAP_MORE := {"bram_coat": 0.035, "bram": 0.012, "corin": 0.012}
+const GAP_MORE := {"bram_coat": 0.045, "bram": 0.012, "corin": 0.012}
 const HAND_PUSH_MAX := 10.0
+const HAND_PUSH_BENT := 18.0   # (bent over, sat, or getting up from either: the thighs are up by the hands)
 const STAND_WRIST := 0.6
 const WRIST_EVERY := 6
 ## (7 December, Gary: "Players hand also shakes when not moving".) Standing,
@@ -3414,9 +3483,15 @@ func _clear_need(side: String, not_way := Vector3.ZERO) -> Array:
 			# (27 December: the way it went last kept to, unless another's
 			# shorter by CLEAR_KEEP: out to the side in one look and forward in
 			# the next, the arm was pushed half of each and stayed in his thigh)
-			var kept := float(best[0]) - (CLEAR_KEEP if _way_id(best) == int(_clear_way[side]) else 0.0)
+			# (and held to hard while it's being pushed: bending down, out to the
+			# side and then forward took Bram's hand 8 cm through his own leg from
+			# the one to the other. 28 December)
+			var keep := CLEAR_KEEP
+			if _action == "lift" and float(_clear_held[side]) > CLEAR_HELD:
+				keep = CLEAR_KEEP_HELD
+			var kept := float(best[0]) - (keep if _way_id(best) == int(_clear_way[side]) else 0.0)
 			for w: Array in ways:
-				var cost := float(w[0]) - (CLEAR_KEEP if _way_id(w) == int(_clear_way[side]) else 0.0)
+				var cost := float(w[0]) - (keep if _way_id(w) == int(_clear_way[side]) else 0.0)
 				if cost < kept:
 					kept = cost
 					best = w
@@ -3432,6 +3507,8 @@ func _clear_need(side: String, not_way := Vector3.ZERO) -> Array:
 
 
 const CLEAR_KEEP := 0.008
+const CLEAR_KEEP_HELD := 0.07
+const CLEAR_HELD := 0.035    # (radians)
 static var clear_way_kept := true
 ## (which way each hand was last moved out: 0 to the side, 1 forward, 2 back, -1 none of late)
 var _clear_way := {"left": -1, "right": -1}
@@ -3515,6 +3592,7 @@ func _keep_clear(side: String, w: float, delta := 0.0, still := false) -> void:
 ## The two passes of _keep_clear, the arm turned as they go.
 func _clear_passes(side: String, w: float, ua: int) -> void:
 	var turned := 0.0
+	var most := deg_to_rad(HAND_PUSH_BENT if _action == "lift" or seat >= 0.0 or (not walking and float(_clear_down[side]) < CLEAR_DOWN) else HAND_PUSH_MAX)
 	for pass_i in 2:
 		var nd := _clear_need(side)
 		var need: float = nd[0]
@@ -3528,7 +3606,7 @@ func _clear_passes(side: String, w: float, ua: int) -> void:
 		var axis := d.cross(way)
 		if perp.length() < 0.1 or axis.length() < 0.001:
 			return
-		var th := minf(asin(clampf(need / perp.length(), 0.0, 1.0)), deg_to_rad(HAND_PUSH_MAX) - turned)
+		var th := minf(asin(clampf(need / perp.length(), 0.0, 1.0)), most - turned)
 		if clear_log:
 			print("keep_clear %s pass %d: need %.1f cm, turn %.1f deg" % [side, pass_i, need * 100.0, rad_to_deg(th)])
 		if th <= 0.0001:
@@ -3566,6 +3644,7 @@ static var clear_down_quick := true
 ## late, and the hand was in his leg a fifth of a second)
 static var clear_down_in := 0.07
 var _clear_down := {"left": 99.0, "right": 99.0}
+var _clear_clip := {}
 
 func _keep_clear_still(side: String, w: float, delta: float, ua: int, t_in := CLEAR_IN, t_out := CLEAR_OUT, hold := CLEAR_HOLD) -> void:
 	var was := _skel.get_bone_pose_rotation(ua)
@@ -3591,6 +3670,11 @@ func _keep_clear_still(side: String, w: float, delta: float, ua: int, t_in := CL
 	# was doing got to his side before the push did, and the hand went 4 to 6
 	# cm into his hip or thigh and out again. While the arm's still coming down
 	# the push comes in as quickly as it does walking.)
+	# (and going from one clip to another, up from bending or a knee, though it
+	# was kept clear in that one too. 28 December)
+	if _clear_clip.get(side, "") != _clip:
+		_clear_clip[side] = _clip
+		_clear_down[side] = 0.0
 	_clear_down[side] = 0.0 if w < 0.999 else float(_clear_down[side]) + delta
 	if clear_down_quick and float(_clear_down[side]) < CLEAR_DOWN:
 		t_in = minf(t_in, clear_down_in)
@@ -3732,9 +3816,22 @@ func _limit_wrist(side: String, w: float, give := 0.0) -> void:
 const REST_ALONG := 0.55
 const REST_OUT := 0.01
 const REST_TURN := 22.0
-const REST_LIFT := 0.02
+const REST_LIFT := 0.024
+## How far out and back the elbows go as they rest there, by model: Bram's a
+## broad man in a thick coat, and his forearms went 2 to 4 cm into its front as
+## he sat back. And how far back the hands come then.
+const REST_ELBOW := {"bram": Vector2(1.4, -0.3), "bram_coat": Vector2(1.4, -0.3)}
+const REST_LEANT := {"bram": 0.52, "bram_coat": 0.52}
 const REST_PALM := 0.055
 const REST_SECS := 0.6
+## Leaving the lap to talk, or to reach for something, they stay on it for
+## LAP_HOLD s while the clip goes over or the reach takes hold: the sat clip's
+## own arms hang straight down through his thighs, and let go at once both
+## hands went 7 or 8 cm into them on the way up (28 December, the Thornwood's
+## camp). Then let go over LAP_GO.
+const LAP_HOLD := 0.3
+const LAP_GO := 0.35
+const LAP_UP := 0.2
 const REST_ALONG_LEANT := 0.42
 ## (rubbing their hands: RUB_ALONG of the way from the hips to the knees,
 ## RUB_UP over their clothes, each palm RUB_GAP out of the middle, sliding
@@ -3746,6 +3843,27 @@ const RUB_SLIDE := 0.022
 const RUB_HZ := 1.6
 ## (false: the before)
 static var sit_rest := true
+
+
+## An arm as it's been put, and put so again (its own three bones).
+func _arm_now(side: String) -> Array:
+	var out := []
+	for b: String in ["Arm", "ForeArm", "Hand"]:
+		var i := _skel.find_bone(("Left" if side == "left" else "Right") + b)
+		out.append([i, _skel.get_bone_pose_rotation(i) if i >= 0 else Quaternion.IDENTITY])
+	return out
+
+
+func _put_arm(_side: String, arm: Array) -> void:
+	for row: Array in arm:
+		if int(row[0]) >= 0:
+			_skel.set_bone_pose_rotation(int(row[0]), row[1])
+
+
+## Sat, as they'd have to be for a hand to be kept on the lap a moment longer.
+func _lap_there() -> bool:
+	return sit_rest and seat >= 0.0 and _seat_pose == "" and not walking and _clip.begins_with("sat_") \
+		and _action == "" and _lying <= 0.001
 
 
 func _rest_wanted(side: String) -> bool:
@@ -3775,7 +3893,7 @@ func _rest_hand(side: String, w: float) -> void:
 	# the top of their clothes there (the thigh's map: its forward at rest is
 	# up now, the thigh raised)
 	# (leaning back, the hands come back up the thighs with them)
-	var ry := -lerpf(REST_ALONG, REST_ALONG_LEANT, clampf(float(_sit_k.lean), 0.0, 1.0)) * thigh_len
+	var ry := -lerpf(REST_ALONG, float(REST_LEANT.get(_model_name, REST_ALONG_LEANT)), clampf(float(_sit_k.lean), 0.0, 1.0)) * thigh_len
 	var top := 0.07
 	var maps := _clear_map(_model_name)
 	if maps.size() >= 4:
@@ -3823,7 +3941,8 @@ func _rest_hand(side: String, w: float) -> void:
 			p_t = (p_t - f_t * p_t.dot(f_t)).normalized()
 	# the arm brought there, the elbow out and back
 	var own := (_skel.global_transform.basis.inverse() * (global_transform.basis * Basis(Vector3.UP, _yaw))).orthonormalized()
-	var hint := own * Vector3(0.7 if side == "left" else -0.7, -0.2, -0.7)
+	var eb: Vector2 = REST_ELBOW.get(_model_name, Vector2(0.7, -0.7))
+	var hint := own * Vector3(eb.x if side == "left" else -eb.x, -0.2, eb.y)
 	var wrist := palm - f_t * REST_PALM * stature() / 1.75
 	var w_now := _skel.get_bone_global_pose(h).origin
 	_two_bone(ua, fa, h, w_now.lerp(wrist, clampf(w, 0.0, 1.0)), hint)
@@ -3894,7 +4013,7 @@ func _turn_global(b: int, q: Quaternion) -> void:
 
 
 func _add_hand_ease() -> void:
-	if _skel == null or not (HAND_EASE.has(_model_name) or ARM_EASE.has(_model_name)) or _skel.has_node("HandEase"):
+	if _skel == null or not (HAND_EASE.has(_model_name) or ARM_EASE.has(_model_name) or BodyClear.MAPS.has(_model_name)) or _skel.has_node("HandEase"):
 		return
 	var he := HandEase.new()
 	he.name = "HandEase"
@@ -3922,11 +4041,12 @@ static var arm_stand := true
 ## while he stood with a light in that hand.) Standing with something fixed to a
 ## hand, the arm's left as the clip has it, but the hand's kept off his clothes.
 func _held_clear_wanted(side: String) -> bool:
-	if not arm_stand or not ARM_EASE.has(_model_name) or walking or seat >= 0.0 or _lying > 0.001:
+	if not arm_stand or not (ARM_EASE.has(_model_name) or BodyClear.MAPS.has(_model_name)) or walking or seat >= 0.0 or _lying > 0.001:
 		return false
 	# (down on a knee as well: his arms are the clip's, and hung 4 to 5 cm into
 	# his thighs all through the cellar and the Pale Herald)
-	if not (_clip == "idle" and _action == "") and not _action.begins_with("kneel"):
+	# (and bent to pick something up: Bram's was 7 cm into his coat. 28 December)
+	if not (_clip == "idle" and _action == "") and not _action.begins_with("kneel") and _action != "lift":
 		return false
 	return _hand_free(side, true)
 
@@ -3955,7 +4075,7 @@ func _ease_wanted(side: String) -> bool:
 func _hand_free(side: String, or_held := false) -> bool:
 	# (27 December: a thing held in one hand is that hand's; the other hangs
 	# free, and is kept off its owner's clothes as ever)
-	if _palms.has(side) or reaching(side) or not _grip.is_empty():
+	if (_palms.has(side) and not bool(_palm_going.get(side, false))) or reaching(side) or not _grip.is_empty():
 		return false
 	if not _in_hands.is_empty() and (String(_in_hands.mode) == "between" or String(_in_hands.side) == side):
 		return false
@@ -5184,7 +5304,9 @@ func _play(clip: String, blend := 0.2, speed := 1.0) -> void:
 	# 7.5, and down again, at both ends of every line they said. From one sat
 	# clip to another, which move the same bones, the blend is made whole
 	# instead. tests/sat_talk_test.tscn)
-	anim.deterministic = not (sat_whole and clip.begins_with("sat_") and _clip.begins_with("sat_"))
+	# (and up off a seat or out of bed in a clip of the model's own: he was
+	# stood upright through his bed for a tenth of a second. 28 December)
+	anim.deterministic = not (sat_whole and _clip.begins_with("sat_") and (clip.begins_with("sat_") or clip.begins_with("rooted_")))
 	_clip = clip
 	anim.speed_scale = speed if speed > 0.0 else 1.0
 	anim.play(clip, blend)

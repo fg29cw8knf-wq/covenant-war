@@ -25,7 +25,13 @@ const CAMERA_X_LIMIT := 13.0
 ## green's east side up to the field gate (AshfordDay.LANE), looked along
 ## from behind, between the cottages (from the south its roofs hid the
 ## player).
-const CAMERA_REACH := [{"rect": Rect2(13.5, -20.5, 11.0, 10.8), "yaw": -0.5}]
+## And along the green's south edge, in front of the cottages (28 December): it
+## stopped four metres short and he went off the bottom of the picture.
+## So he did at its sides, before the inn and by the east cottages.
+const CAMERA_REACH := [{"rect": Rect2(13.5, -20.5, 11.0, 10.8), "yaw": -0.5},
+	{"rect": Rect2(-24.0, 16.0, 48.0, 8.0)},
+	{"rect": Rect2(-24.0, -20.5, 11.0, 36.5)},
+	{"rect": Rect2(13.0, -9.7, 11.0, 25.7)}]
 ## The village builds its own sky, moon, fog and lights.
 const CUSTOM_ENV := true
 ## New Game opens in the inn's attic (intro(): AshfordP1.opening).
@@ -1968,6 +1974,16 @@ static func starts_black() -> bool:
 	return Game.flag("ash_lantern_duel") and not Game.flag("pro_tunnel_done")
 
 
+## A saved game on the green: the light and everyone's places before the picture
+## fades up on them (28 December: a morning came up at dusk, and was broad daylight
+## half a second later).
+static func before_seen(w: World) -> void:
+	if Game.flag("arrived_ashford") and Game.flag("ash_started") and not Game.flag("ash_lantern_duel") and not in_opening():
+		AshfordP1.pose(w)
+		AshfordDay.stage(w)
+		w.set_meta("staged", true)
+
+
 ## Called by World on arrival: the opening, if a game was closed during it;
 ## the green as the script has it until the Lantern Duel; or a Prologue film
 ## left part-way (the game was closed during it) picks up at the start of the
@@ -1983,11 +1999,12 @@ static func resume(w: World) -> void:
 		# be snapped onto his stool by pose() too. The probes came in through
 		# a saved game, where this runs before the opening and moves nobody.
 		# Straight after the opening, everyone is where it left them.)
-		var opened := w.has_meta("p1_opened")
+		var opened := w.has_meta("p1_opened") or w.has_meta("staged")
 		if not opened:
 			AshfordP1.pose(w)
 		# the light and everyone's places for the time of day (Master Script v7)
-		AshfordDay.stage(w, not opened)
+		if not w.has_meta("staged"):
+			AshfordDay.stage(w, not opened)
 		if in_opening():
 			await AshfordP1.opening(w)
 		AshfordDay.watch(w)
@@ -4981,7 +4998,9 @@ static func _tremble(w: World, who: String, secs: float, amp := 0.015) -> void:
 ## outside of the sleeve towards them, following the arm as it moves (the
 ## mark rides on the forearm's bone), the palm to the arm. Returns what
 ## carries the mark, for _sleeve_let_go.
-static func _sleeve_hold(w: World, who: String, of: String) -> Node3D:
+## (`toward`: what they'll be turning to watch as they hold on. The hand on that
+## one's far side takes hold, or the arm would be wrung round behind them)
+static func _sleeve_hold(w: World, who: String, of: String, toward := Vector3.INF) -> Node3D:
 	var hf = Cine.fig(w, who)
 	var of_f = Cine.fig(w, of)
 	if not (hf is Figure3D and of_f is Figure3D):
@@ -5017,12 +5036,37 @@ static func _sleeve_hold(w: World, who: String, of: String) -> Node3D:
 	mark.position = along + out_way / maxf(att.global_basis.get_scale().x, 0.01)
 	var at := mark.global_position
 	var hers := "right" if h.bone_pos("RightArm").distance_to(at) < h.bone_pos("LeftArm").distance_to(at) else "left"
+	if toward != Vector3.INF:
+		var a := _flat(at - h.global_position).signed_angle_to(_flat(toward - h.global_position), Vector3.UP)
+		hers = "right" if a > 0.0 else "left"
+	att.set_meta("hers", hers)
+	att.set_meta("mark", mark)
 	if hers == "right":
 		h.reach(null, mark, 0.45)
 	else:
 		h.reach(mark, null, 0.45)
 	h.palm(hers, -to_h, 0.45, 0.3)
 	return att
+
+
+static func _flat(d: Vector3) -> Vector3:
+	return Vector3(d.x, 0.0, d.z)
+
+
+## Turned to watch something with hold of a sleeve: as far round as the arm that's
+## holding on allows, and the head the rest of the way (28 December: she turned her
+## whole self to the light, and her arm came out through her back).
+const SLEEVE_ROUND := 55.0
+static func _sleeve_watch(w: World, f: Figure3D, att: Node3D, at: Vector3) -> void:
+	var me := f.global_position
+	var arm := _flat((att.get_meta("mark") as Node3D).global_position - me)
+	var way := _flat(at - me)
+	if arm.length() < 0.01 or way.length() < 0.01:
+		return
+	var a := rad_to_deg(arm.signed_angle_to(way, Vector3.UP))
+	a = clampf(a, -10.0, SLEEVE_ROUND) if String(att.get_meta("hers")) == "right" else clampf(a, -SLEEVE_ROUND, 10.0)
+	f.look_toward(me + arm.normalized().rotated(Vector3.UP, deg_to_rad(a)) * 3.0, w.cam)
+	f.eyes_on(at)
 
 
 static func _sleeve_let_go(w: World, who: String, att: Node3D) -> void:
@@ -5092,8 +5136,9 @@ static func _the_white_light(w: World) -> void:
 			cbp - away * 0.5 + sd * 1.0, cbp - away * 0.5 - sd * 1.0]), cbp)
 	# and holds on to his sleeve as it comes down (12 November, Gary's yes: a
 	# frightened child's hand on the arm of the one beside her)
-	var sleeve := await _sleeve_hold(w, "tilly", "corin")
+	var sleeve := await _sleeve_hold(w, "tilly", "corin", curve.sample_baked(length * 0.4))
 	Cine.shot(w, p + Vector3(3.5, 1.4, 6.0), p + Vector3(-2.0, 7.0, -4.0), 46.0)
+	var corin_was := _flat((Cine.fig(w, "corin") as Figure3D).facing()) if Cine.fig(w, "corin") is Figure3D else Vector3.BACK
 	var track := [true]   # the camera watches the light until the next shot takes over
 	var hid := [false]
 	var tw := w.create_tween()
@@ -5115,6 +5160,17 @@ static func _the_white_light(w: World) -> void:
 					hid[0] = true
 					(f as Figure3D).eyes_on(elbow + Vector3(0, -0.25, 0))
 				continue
+			if who == "tilly" and sleeve != null and is_instance_valid(sleeve) and f is Figure3D:
+				_sleeve_watch(w, f as Figure3D, sleeve, at)
+				continue
+			if who == "corin" and sleeve != null and is_instance_valid(sleeve) and f is Figure3D:
+				# (she's got his arm: he follows it with his head, and turns no
+				# further than leaves the arm she has on her side of him)
+				var cf := f as Figure3D
+				var turn := clampf(rad_to_deg(corin_was.signed_angle_to(_flat(at - cf.global_position), Vector3.UP)), -25.0, 25.0)
+				cf.look_toward(cf.global_position + corin_was.rotated(Vector3.UP, deg_to_rad(turn)) * 3.0, w.cam)
+				cf.eyes_on(at)
+				continue
 			f.look_toward(at, w.cam)
 		if track[0]:
 			w.cam.look_at(at, Vector3.UP), 0.0, 1.0, 9.5)
@@ -5132,6 +5188,9 @@ static func _the_white_light(w: World) -> void:
 	_sfx(w, "gift")
 	await w.flash(Color(1, 1, 1), 0.08, 1.6)
 	_sleeve_let_go(w, "tilly", sleeve)   # (it's over: she lets go)
+	if Cine.fig(w, "corin") is Figure3D:
+		(Cine.fig(w, "corin") as Figure3D).eyes_on(null)
+		Cine.look(w, "corin", p)
 	# (and looks up from his arm, at you)
 	var tf = Cine.fig(w, "tilly")
 	if tf is Figure3D:
@@ -6059,7 +6118,8 @@ static func _shoulder_point(w: World, who: String, from := Vector3.INF, side := 
 				out = at - b.global_position
 				out.y = 0.0
 				out = out.normalized() if out.length() > 0.01 else Vector3.ZERO
-				want = at + Vector3(0, SHOULDER_TOP, 0) + out * SHOULDER_OUT - fwd * SHOULDER_BACK
+				# ("lift": a hold that wants to lie higher on it)
+				want = at + Vector3(0, SHOULDER_TOP + float(n.get_meta("lift", 0.0)), 0) + out * SHOULDER_OUT - fwd * SHOULDER_BACK
 			else:
 				want = b.global_position + Vector3(0, 1.45, 0)
 			var dt := w.get_process_delta_time()

@@ -77,7 +77,10 @@ func _put(t: PackedByteArray, lat: float, y: float, z: float) -> PackedByteArray
 func _initialize() -> void:
 	var models: Array = Array(OS.get_cmdline_user_args())
 	if models.is_empty():
-		models = Figure3D.ARM_EASE.keys()
+		# (28 December: and the three looks who play Dask, Wren and Ironvault's hunters.
+		# Their arms aren't drawn in as they walk, but their hands went through
+		# them as they talked: Wren's into the pouch on her belt)
+		models = Figure3D.ARM_EASE.keys() + ["player_b", "player_c", "player_d"]
 	var signs := {}
 	var tables := {}
 	for m: String in models:

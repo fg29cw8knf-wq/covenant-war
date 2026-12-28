@@ -109,6 +109,27 @@ func _ready() -> void:
 	_build_backdrop()
 	_build_marker()
 	set_scene("day")
+	_thin_when_hid()
+
+
+## What stands round the square, taller than a person, goes thin with the player
+## behind it, as Ashford's cottages do (28 December: under the inn's wall, the trees
+## down either side and the gate's doors he couldn't be seen at all).
+func _thin_when_hid() -> void:
+	var square := AABB(Vector3(-27, 0, -19), Vector3(54, 30, 49))
+	for c in get_children():
+		var n := c as Node3D
+		if n == null:
+			continue
+		var all := AABB()
+		for m in [n] + n.find_children("*", "MeshInstance3D", true, false):
+			var mi := m as MeshInstance3D
+			if mi != null and mi.mesh != null:
+				var b := mi.global_transform * mi.get_aabb()
+				all = b if all.size == Vector3.ZERO else all.merge(b)
+		var wide := maxf(all.size.x, all.size.z)
+		if all.end.y > 2.0 and wide > 0.6 and wide < 60.0 and all.intersects(square):
+			World.see_past_house(n)
 
 
 # ================================================================= models ===
@@ -638,8 +659,10 @@ func _build_market() -> void:
 		sign.rotation.y = deg_to_rad(-90)
 		add_child(sign)
 	LevelKit.stall(self, s + Vector3(0, 0, 5.0), -90, "awning_red")
-	LevelKit.crate(self, s + Vector3(1.6, 0, 7.6), 0.8, 12)
-	LevelKit.crate(self, s + Vector3(1.9, 0, 8.4), 0.6, -20)
+	# (behind the stall: they stood in the mouth of the lane, and the chase ran
+	# straight through them. 28 December)
+	LevelKit.crate(self, s + Vector3(1.7, 0, 4.4), 0.8, 12)
+	LevelKit.crate(self, s + Vector3(1.8, 0, 5.5), 0.6, -20)
 	LevelKit.barrel(self, s + Vector3(0.8, 0, -4.8))
 	LevelKit.barrel(self, s + Vector3(1.6, 0, -4.2))
 
@@ -996,9 +1019,10 @@ func _build_lane() -> void:
 			"ledge":
 				LevelKit.box(n, Vector3(0, 0, 0), Vector3(1.2, 1.1, 4.2), "sandstone")
 			"arch":
-				LevelKit.box(n, Vector3(0, 1.2, 0), Vector3(4.6, 0.6, 1.0), "sandstone", false)
+				# (1.4 m clear: at 1.2 the top of the player's head went through it, sliding)
+				LevelKit.box(n, Vector3(0, 1.4, 0), Vector3(4.6, 0.6, 1.0), "sandstone", false)
 				for xx in [-2.0, 2.0]:
-					LevelKit.box(n, Vector3(xx, 0, 0), Vector3(0.6, 1.2, 1.0), "sandstone", false)
+					LevelKit.box(n, Vector3(xx, 0, 0), Vector3(0.6, 1.4, 1.0), "sandstone", false)
 		# the glowing ledge
 		var glow := MeshInstance3D.new()
 		var bm := BoxMesh.new()
@@ -1008,7 +1032,7 @@ func _build_lane() -> void:
 		glow.position = Vector3(0, 1.25 if o.kind == "vault" else 0.05, 0)
 		if String(o.what) == "arch":
 			glow.mesh = bm
-			glow.position = Vector3(0, 1.15, 0)
+			glow.position = Vector3(0, 1.35, 0)
 			glow.rotation.y = PI * 0.5
 		glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		glow.visible = false

@@ -42,6 +42,7 @@ const THROUGH_CINE := ["corin", "p1_kid_a", "p1_kid_b", "p1_kid_c", "corin_mam"]
 ## How far the children range round whoever they're with (m).
 const KID_NEAR := 1.3
 const KID_FAR := 2.6
+const LANTERN_FOOT := 2.6    # the Great Lantern's wall, from its middle, and a child's arm off it
 ## How often the loop looks round (s).
 const TICK := 0.3
 ## How soon after life starts everyone has made their first move (s).
@@ -259,6 +260,13 @@ static func _corin(w: World, rng: RandomNumberGenerator) -> float:
 ## still for long: see the note at the top).
 static func _kid(w: World, id: String, rng: RandomNumberGenerator) -> float:
 	var b := Cine.body(w, id)
+	# (pulled up short at the Lantern's foot, giving way to somebody: out of it first)
+	var off := Vector3(b.global_position.x, 0.0, b.global_position.z)
+	if off.length() < LANTERN_FOOT and off.length() > 0.5 and absf(b.global_position.y - Cine.ground(w, b.global_position)) < 1.0:
+		var clear := off.normalized() * (LANTERN_FOOT + 0.35)
+		if not _on_player(w, clear, KID_BODY_R):
+			_walk(w, id, clear, 1.6, "walk")
+			return rng.randf_range(0.8, 1.2)
 	var anchor := _kid_anchor(w, id)
 	var r := rng.randf()
 	var cb := Cine.body(w, "corin")
@@ -277,7 +285,7 @@ static func _kid(w: World, id: String, rng: RandomNumberGenerator) -> float:
 			to = anchor + Vector3(cos(a) * d, 0.0, sin(a) * d)
 			# (clear of the Lantern's foot, and not where the player stands:
 			# a run that ends on them would end inside them, 8 November)
-			if Vector2(to.x, to.z).length() > 2.6 and not _on_player(w, to, KID_BODY_R) \
+			if Vector2(to.x, to.z).length() > LANTERN_FOOT and not _on_player(w, to, KID_BODY_R) \
 					and _clear_run(w, b.global_position, to, KID_BODY_R):
 				break
 		# a spot on or against something solid (a cart, a stall, the drum) is
@@ -285,7 +293,9 @@ static func _kid(w: World, id: String, rng: RandomNumberGenerator) -> float:
 		# (2 November: p1_v7_test caught a child running through the stall
 		# by the carts)
 		to = Cine.off_blockers(w, to, 0.4)
-		if _on_player(w, to, KID_BODY_R) or not _clear_run(w, b.global_position, to, KID_BODY_R):
+		# (nor at the Lantern's foot, if six tries found nowhere better: he stood
+		# there with his hand in its stones. 28 December)
+		if _on_player(w, to, KID_BODY_R) or Vector2(to.x, to.z).length() <= LANTERN_FOOT or not _clear_run(w, b.global_position, to, KID_BODY_R):
 			Cine.look(w, id, watch_at)
 			Cine.hop(w, id, 0.2)
 			return rng.randf_range(0.6, 1.2)
@@ -305,7 +315,7 @@ static func _kid(w: World, id: String, rng: RandomNumberGenerator) -> float:
 	var side := rng.randf_range(-0.5, 0.5)
 	var to := b.global_position + (watch_at - b.global_position).normalized().cross(Vector3.UP) * side
 	to = Cine.off_blockers(w, to, 0.4)
-	if not _on_player(w, to, KID_BODY_R) and _clear_run(w, b.global_position, to, KID_BODY_R):
+	if not _on_player(w, to, KID_BODY_R) and Vector2(to.x, to.z).length() > LANTERN_FOOT and _clear_run(w, b.global_position, to, KID_BODY_R):
 		_walk(w, id, to, 1.0, "walk", watch_at)
 	return rng.randf_range(0.8, 1.6)
 

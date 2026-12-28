@@ -664,6 +664,7 @@ const VOWS := {
 	"resolved": "I want to know what this mark is. All of it. Then I'm going back for them.",
 }
 static var vow_said := ""   # (the tests')
+const VOW_TURN := 0.35
 
 static func temper_now() -> String:
 	var t := String(Game.flag("temper_now", ""))
@@ -687,6 +688,10 @@ static func _ridge_vow(w: World, sol: Vector3) -> void:
 	await Cine.wait(w, 1.4)
 	var t := temper_now()
 	vow_said = String(VOWS[t])
+	# (out at the road they've come by, all of it. His head was going right round to
+	# Bram as he spoke, his neck pulled after it. 28 December)
+	if w.player_doll is Figure3D:
+		(w.player_doll as Figure3D).look_turn = VOW_TURN
 	# (each said as written, so the voice sheet lists all three: tools/vo_sheet.py)
 	match t:
 		"angry":
@@ -695,6 +700,8 @@ static func _ridge_vow(w: World, sol: Vector3) -> void:
 			await Cine.say(w, "player", "I just want to be somewhere she can't follow. And then I want to go home.")
 		_:
 			await Cine.say(w, "player", "I want to know what this mark is. All of it. Then I'm going back for them.")
+	if w.player_doll is Figure3D:
+		(w.player_doll as Figure3D).look_turn = 1.0
 	Cine.look(w, "bram", w.player.global_position)
 	await Cine.wait(w, 0.5)
 	Cine.over_shoulder(w, "player", "bram", -1.0, 30.0)
@@ -1025,15 +1032,22 @@ static func _ridge(w: World) -> void:
 ## (a box in his right hand) stands in if the model is missing.
 const CROSSBOW := "res://assets/models/ashford/crossbow.glb"
 ## The model's grip (the middle of its leather binding, 0.2 m behind its
-## middle; its stock's middle 0.055 m up) and the fore-stock where the left
-## hand goes (0.16 m ahead of the grip), in the model's own frame (front +z).
+## middle; its stock's middle 0.055 m up), in the model's own frame (front +z).
 const CROSSBOW_GRIP := Vector3(0.0, 0.055, -0.2)
-const CROSSBOW_FORE := 0.16
 ## Where the grip is held, in his frame (x to his left, y up from the
 ## hold_point at hip height, z ahead), and how the bow is turned: its front
 ## tipped down (x) and swung across to his left (y).
-const CROSSBOW_AT := Vector3(-0.1, 0.0, -0.05)
-const CROSSBOW_TURN := Vector3(0.22, 0.38, 0.0)
+## (28 December: at the hip, both hands went flat through the stock. Held a
+## hand's breadth higher now, across his belt, the right round the grip from its
+## outside and the left cupped under the fore-stock. A hand is brought to its
+## mark by the wrist and then turned, so the marks stand off where the palms end up.)
+const CROSSBOW_AT := Vector3(-0.1, 0.1, -0.02)
+const CROSSBOW_TURN := Vector3(0.3, 0.42, 0.0)
+## Each hand: its mark off the grip, the way its palm faces and its fingers point
+## (his own frame), how far they're shut.
+const CROSSBOW_HANDS := {
+	"right": ["R", Vector3(-0.045, -0.005, -0.02), Vector3(1.0, 0.15, -0.2), Vector3(0.3, -0.35, 0.9), 1.3],
+	"left": ["L", Vector3(0.01, -0.145, 0.2), Vector3(-0.35, 0.9, 0.0), Vector3(-0.75, -0.05, 0.65), 1.3]}
 
 static func _crossbow(w: World) -> void:
 	var f = Cine.fig(w, "dask")
@@ -1049,16 +1063,19 @@ static func _crossbow(w: World) -> void:
 		m.position = -CROSSBOW_GRIP
 		for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		# the hands' marks: the palms just under the stock
-		for k in [["R", Vector3(0.0, -0.035, 0.0)], ["L", Vector3(0.0, -0.04, CROSSBOW_FORE)]]:
+		for sd: String in CROSSBOW_HANDS:
 			var t := Node3D.new()
-			t.name = k[0]
-			t.position = k[1]
+			t.name = CROSSBOW_HANDS[sd][0]
+			t.position = CROSSBOW_HANDS[sd][1]
 			bow.add_child(t)
 		bow.set_meta("p1_prop", true)
 		fig.carry(bow, fig.hold_point(0.4, 0.8) + CROSSBOW_AT)
 		bow.rotation = CROSSBOW_TURN
 		fig.reach(bow.get_node("L"), bow.get_node("R"), 0.4)
+		for sd: String in CROSSBOW_HANDS:
+			var hd: Array = CROSSBOW_HANDS[sd]
+			fig.palm(sd, hd[2], 0.4, 0.3, true, hd[3])
+			fig.curl(sd, hd[4], 0.4)
 		w.set_meta("dask_bow", bow)
 		return
 	else:

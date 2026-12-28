@@ -41,6 +41,9 @@ var _pick := ""           # the answer to pick in the next talk's list
 var _asked: Array = []    # the lists the talk has shown
 
 
+var _qa = null
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var args := OS.get_cmdline_user_args()
@@ -66,7 +69,12 @@ func _open_world() -> void:
 		await _frames(3)
 	world = World.new().setup("solhaven", "gate")
 	add_child(world)
-	await _frames(6)
+	await _frames(4)   # (the world putting its people where they go, before it's shown)
+	# ("qa", 28 December: the glitch watch over Solhaven too, tests/qa_monitor.gd, and
+	# "body" the body check: the bot played it for months with nobody looking)
+	if "qa" in OS.get_cmdline_user_args() or "body" in OS.get_cmdline_user_args():
+		_qa = preload("res://tests/qa_monitor.gd").watch(world)
+	await _frames(2)
 
 
 func _play() -> void:
@@ -188,6 +196,8 @@ func _play() -> void:
 	_check(_map() == null and not world.cine and not world.busy, "opening Solhaven again goes straight to the square")
 	var v2: Node3D = world.get_meta("solhaven_set")
 	_check(v2.marker.visible and v2.wagon.position.distance_to(v2.SPOTS.wagon) < 0.05, "the light over the wagon, the wagon in the yard")
+	if _qa != null:
+		print(_qa.summary())
 	print("VEYL DAWN TEST: %s" % ("PASS" if _fails == 0 else "%d FAILED" % _fails))
 	get_tree().quit(0 if _fails == 0 else 1)
 
@@ -203,6 +213,7 @@ func _map() -> VeylMap:
 
 func _talk(id: String) -> void:
 	var n = world._npc_by_id(id)
+	world.player.set_meta("qa_moved", true)
 	world.player.global_position = n.body.global_position + Vector3(0.0, 0, 1.6)
 	world._focus = world._cam_focus_target()
 	await _frames(4)

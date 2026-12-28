@@ -33,7 +33,11 @@ changed duel tested to its win-rate band.
    the air and on a body 2 cm inside something. These are the faults he sees first. None is waved through as
    small, and none is made to pass by moving its limit: see it (`handshots`, or a
    still), and mend the pose. If a part he plays doesn't run with `qa`, that's
-   the next thing to give it.
+   the next thing to give it. (Solhaven, its dawn and the evening have had it since
+   28 December; `saved_games` picks up a saved game at six places in the story.)
+   And look at the bot's own pictures: it only measures. That day the hand it
+   flagged for a fifth of a second had been out through her back for five, and
+   Bram's eyes were behind the picture's top bar.
 3. **Fix what it found.** Go through `report.md`, worst first. Fix every real
    glitch in the game. Where the fault is in the play-through test rather than
    the game, mend the test and say so. Play the affected parts again until

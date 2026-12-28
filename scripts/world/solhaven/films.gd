@@ -118,6 +118,50 @@ static func _clear(w: World) -> void:
 			x.queue_free()
 
 
+## A film's end, behind the black (28 December, the glitch watch's first look at
+## Solhaven: at every one of them somebody was taken away, or put back in the
+## square, in plain sight as the picture went home). Call it with the picture
+## faded out: the part's marked done, the square's people are where they stand from
+## here, and the game's camera's on the player; then fade in and Cine.end(w, false).
+static func _home(w: World, part: String) -> void:
+	_clear(w)
+	# (his feet on the square: placed there from the Sunspire's roof he kept the
+	# height he had, and stood forty metres up over an empty picture)
+	w.player.global_position.y = 0.0
+	w.player.velocity = Vector3.ZERO
+	Game.set_flag("c%d_done" % (PARTS.find(part) + 1))
+	w.area.people(w)
+	w.cine_home(0.01)
+
+
+## Someone taken out of a scene once nobody can see them go: they carry on with
+## whatever they were doing till then.
+static func drop_unseen(w: World, id: String, most := 40.0) -> void:
+	var ex: Dictionary = w.get_meta("extras", {}) if w.has_meta("extras") else {}
+	if not ex.has(id):
+		return
+	var b: Node3D = ex[id].body
+	var t := 0.0
+	while is_instance_valid(w) and w.is_inside_tree() and is_instance_valid(b) and t < most:
+		if w.cam == null or not (w.cam.is_position_in_frustum(b.global_position) or w.cam.is_position_in_frustum(b.global_position + Vector3(0, 1.6, 0))):
+			break
+		t += w.get_process_delta_time()
+		await w.get_tree().process_frame
+	if is_instance_valid(w) and w.is_inside_tree() and (w.get_meta("extras", {}) as Dictionary).get(id, {}).get("body") == b:
+		_drop(w, id)
+
+
+## Off the fountain's rim, for whoever a scene stands about in the square.
+static func _off_fountain(p: Vector3) -> Vector3:
+	var f := SolSet.SPOTS.fountain as Vector3
+	var d := Vector3(p.x - f.x, 0, p.z - f.z)
+	if d.length() >= FOUNTAIN_R:
+		return p
+	return Vector3(f.x, p.y, f.z) + (d.normalized() if d.length() > 0.05 else Vector3.BACK) * FOUNTAIN_R
+
+const FOUNTAIN_R := 4.0
+
+
 ## A voiced line: its recording (assets/audio/vo/<file>) plays with it when
 ## it's there, and the subtitle stays up as long as it speaks. A line of more
 ## than two sentences comes as `parts`, shown one after another over the one
@@ -265,7 +309,7 @@ static func _raise_mark(w: World) -> Node3D:
 		var collar := Node3D.new()
 		collar.name = "CollarHand"
 		w.player.add_child(collar)
-		collar.global_position = glow.global_position + Vector3(0, -0.09, 0)
+		collar.global_position = glow.global_position + Vector3(0, -0.09, 0) + (f as Figure3D).facing() * 0.03
 		glow.set_meta("collar_hand", collar)
 		(f as Figure3D).reach(null, collar, 0.4)
 	SealMark.show_on(w, true)
@@ -418,6 +462,7 @@ static func _ysa_and_tobin(w: World) -> void:
 	rm.albedo_color = Color(0.42, 0.33, 0.24)
 	rm.roughness = 0.95
 	roll.material_override = rm
+	Cine.body(w, "gate_ysa").set_meta("bedroll", roll)
 	var ysa = Cine.fig(w, "gate_ysa")
 	if ysa is Figure3D:
 		(ysa as Figure3D).sit_long(YSA_SEAT, 0.01)
@@ -427,13 +472,45 @@ static func _ysa_and_tobin(w: World) -> void:
 		(tob as Figure3D).lie_on(YSA_SEAT, 0.01)
 		# her hand resting on his hair (on his chest, out of her reach, it
 		# came to rest over his face)
-		var crown := at + right * TOBIN_HEAD.x + fwd * TOBIN_HEAD.z - lies * 0.1 + Vector3(0, YSA_SEAT + 0.2, 0)
-		AshfordP1.lap_hands(w, "gate_ysa", ["right"], 0.0, "at", crown)
+		_hand_on_hair(w)
 	else:
 		Cine.body(w, "gate_tobin").position.y = -0.6
 
 
 ## A guard steps out of the way and turns to watch the road come through.
+## Where his head really is, once he's lying there (28 December: worked out from
+## where he was put, her hand went ten centimetres into her own skirt).
+static func _hand_on_hair(w: World) -> void:
+	for i in 4:
+		await w.get_tree().process_frame
+	var tob = Cine.fig(w, "gate_tobin")
+	if not (tob is Figure3D) or Cine.body(w, "gate_ysa") == null:
+		return
+	var hd: Vector3 = (tob as Figure3D).bone_pos("Head")
+	AshfordP1.lap_hands(w, "gate_ysa", ["right"], 0.0, "at", hd + (tob as Figure3D).facing() * HAIR_AT.x + Vector3(0, HAIR_AT.y, 0))
+
+const HAIR_AT := Vector2(-0.12, 0.145)     # (from the head bone: back along him, and up)
+
+
+## The boy's woken, and goes with her (28 December: he was gone in a blink as she
+## got up, with the whole line in the picture).
+static func _tobin_up(w: World) -> void:
+	# (their bedroll left where it lay: it was hers, and slid off down the road
+	# under her)
+	var yb := Cine.body(w, "gate_ysa")
+	if yb != null and yb.has_meta("bedroll"):
+		var roll = yb.get_meta("bedroll")
+		yb.remove_meta("bedroll")
+		if is_instance_valid(roll):
+			(roll as Node3D).reparent(_v(w))
+			w.get_tree().create_timer(40.0, false).timeout.connect((roll as Node).queue_free)
+	var f = Cine.fig(w, "gate_tobin")
+	if f is Figure3D:
+		(f as Figure3D).stand(0.5)
+	elif Cine.body(w, "gate_tobin") != null:
+		Cine.body(w, "gate_tobin").position.y = 0.0
+
+
 static func _aside(w: World, id: String, to: Vector3) -> void:
 	await Cine.walk(w, id, to, 1.2)
 	Cine.look(w, id, Vector3(0, 0, 27.4))
@@ -602,8 +679,10 @@ static func _gate_after(w: World) -> void:
 			var ysaf = Cine.fig(w, "gate_ysa")
 			if ysaf is Figure3D:
 				(ysaf as Figure3D).stand()
-			_drop(w, "gate_tobin")
+			_tobin_up(w)
+			Cine.walk(w, "gate_tobin", w.player.global_position + Vector3(-1.75, 0, -1.35), 1.15)
 			await Cine.walk(w, "gate_ysa", w.player.global_position + Vector3(-0.9, 0, -1.3), 1.1)
+			Cine.look(w, "gate_tobin", w.player.global_position)
 			Cine.look(w, "gate_ysa", w.player.global_position)
 			Cine.look(w, "player", Cine.body(w, "gate_ysa").global_position)
 			_front(w, "gate_ysa", w.player.global_position, 30.0)
@@ -619,6 +698,7 @@ static func _gate_after(w: World) -> void:
 			_front(w, "gate_ysa", w.player.global_position, 30.0)
 			await Cine.say(w, "gate_ysa", "I'll teach it to the boy.")
 			Cine.walk(w, "gate_ysa", Vector3(-1.0, 0, 12.0), 1.2)
+			Cine.walk(w, "gate_tobin", Vector3(-1.8, 0, 12.3), 1.2)
 		1:
 			Game.set_flag("gate_choice", "children")
 			Game.set_flag("gate", "children")
@@ -635,7 +715,7 @@ static func _gate_after(w: World) -> void:
 			var ysaf = Cine.fig(w, "gate_ysa")
 			if ysaf is Figure3D:
 				(ysaf as Figure3D).stand()
-			_drop(w, "gate_tobin")
+			_tobin_up(w)
 			for id in ["refugee_c", "ref_3", "ref_6"]:
 				var f = Cine.fig(w, id)
 				if f is Figure3D:
@@ -644,6 +724,7 @@ static func _gate_after(w: World) -> void:
 					Cine.body(w, id).position.y = 0.0
 			Cine.shot(w, Vector3(-7.0, 2.4, 22.0), Vector3(0, 1.2, 34.0), 44.0)
 			Cine.path(w, "gate_ysa", [Vector3(-0.6, 0, 27.0), Vector3(-1.2, 0, 13.0)], 1.2)
+			Cine.path(w, "gate_tobin", [Vector3(-1.4, 0, 27.3), Vector3(-2.0, 0, 13.4)], 1.2)
 			Cine.path(w, "refugee_c", [Vector3(0.4, 0, 27.0), Vector3(-0.3, 0, 12.4)], 1.2)
 			Cine.path(w, "ref_3", [Vector3(0.6, 0, 27.0), Vector3(0.8, 0, 11.5)], 1.3)
 			Cine.path(w, "ref_2", [Vector3(1.2, 0, 27.0), Vector3(1.4, 0, 10.8)], 1.2)
@@ -753,8 +834,11 @@ static func _wagon(w: World) -> void:
 	await Cine.say(w, "bram", "So we go up the hill, you show them your collar, and you let the Hierarch talk.")
 	Game.set_flag("objective", "Register your mark at the Sun Court. (The gold building up the hill.)")
 	w.hud.set_objective("Register your mark at the Sun Court. (The gold building up the hill.)")
+	await Cine.fade(w, 1.0, 0.5)
 	Cine.place(w, "player", wg + Vector3(-2.4, 0, 2.8), Vector3(0, 0, -10))
-	await Cine.end(w)
+	_home(w, "wagon")
+	await Cine.fade(w, 0.0, 0.7)
+	await Cine.end(w, false)
 
 
 # ======================================================= C3 · the thief ===
@@ -772,14 +856,14 @@ static func _thief(w: World) -> void:
 	var looks := ["courtier", "merchant", "refugee", "farmer", "child_b", "courtier", "trader", "elder", "courtier", "merchant"]
 	for i in looks.size():
 		var a := TAU * i / looks.size() + 0.4
-		var at := p + Vector3(cos(a) * (2.0 + (i % 3) * 0.9), 0, sin(a) * (2.2 + (i % 2) * 1.1) - 1.5)
+		var at := _off_fountain(p + Vector3(cos(a) * (2.0 + (i % 3) * 0.9), 0, sin(a) * (2.2 + (i % 2) * 1.1) - 1.5))
 		var id := "film_crowd_%d" % i
 		_extra(w, id, looks[i], at, "", "courtier" if looks[i] == "courtier" else "")
 		crowd.append(id)
 	for i in crowd.size():
 		var at: Vector3 = Cine.body(w, crowd[i]).global_position
-		Cine.path(w, crowd[i], [at + Vector3(sin(i * 1.7) * 3.0, 0, -4.0 + (i % 3) * 3.0)], 0.7 + (i % 4) * 0.1)
-	Cine.place(w, "bram", p + Vector3(1.2, 0, 0.8), p + Vector3(0, 0, -6))
+		Cine.path(w, crowd[i], [_off_fountain(at + Vector3(sin(i * 1.7) * 3.0, 0, -4.0 + (i % 3) * 3.0))], 0.7 + (i % 4) * 0.1)
+	Cine.place(w, "bram", _off_fountain(p + Vector3(1.2, 0, 0.8)), p + Vector3(0, 0, -6))
 	Cine.look(w, "player", p + Vector3(0, 0, -6))
 	Cine.shot(w, p + Vector3(-3.0, 2.6, 4.4), p + Vector3(0, 1.2, -1.0), 40.0)
 	# a girl in a patched leather jacket bumps into you
@@ -985,7 +1069,7 @@ static func _alley_after(w: World, me_at: Vector3, wren_at: Vector3, bram_at: Ve
 	var obj := "Register your mark at the Sun Court. (The gold building up the hill.)"
 	Game.set_flag("objective", obj)
 	w.hud.set_objective(obj)
-	w.cine_home(0.01)
+	_home(w, "thief")
 	await Cine.fade(w, 0.0, 0.8)
 	await Cine.end(w, false)
 
@@ -1095,8 +1179,10 @@ static func _court(w: World) -> void:
 	Cine.shot(w, steps + Vector3(2.4, 1.7, 6.0), steps + Vector3(-2.0, 1.2, 4.0), 38.0)
 	Cine.path(w, "aldric_court", [steps + Vector3(-4.0, 0, 4.4), Vector3(-12.0, 0, -6.0)], 1.5)
 	await _narrate(w, "He walks away before you can answer.")
-	_clear(w)
-	await Cine.end(w)
+	await Cine.fade(w, 1.0, 0.5)
+	_home(w, "court")
+	await Cine.fade(w, 0.0, 0.7)
+	await Cine.end(w, false)
 
 
 ## The sun-window blazes white and sound stops: the court turns to statues of
@@ -1280,7 +1366,7 @@ static func _trial(w: World) -> void:
 	var steps := SolSet.SPOTS.temple_door as Vector3
 	Cine.place(w, "player", steps + Vector3(0, 0, 2.2), Vector3(0, 0, 10))
 	Music.play(TOWN, 2.0, true)
-	w.cine_home(0.01)
+	_home(w, "trial")
 	await Cine.fade(w, 0.0, 0.8)
 	await Cine.end(w, false)
 
@@ -1394,17 +1480,15 @@ static func _spire(w: World) -> void:
 	if String(Game.flag("gate_choice", "")) == "all":
 		Game.set_flag("hale_stripped")   # the Hierarch's orders, for opening the gate
 	await _spire_after(w, top, me_at, ald_at, bool((spec_holder[0] as Dictionary).get("_mirror_swung", false)))
-	_clear(w)
 	# back down in the square, the afternoon of the Trial
 	await Cine.fade(w, 1.0, 0.8)
 	_clear(w)
 	var d := SolSet.SPOTS.spire_door as Vector3
 	Cine.place(w, "player", d + Vector3(2.4, 0, 0), Vector3(0, 0, -2))
-	Cine.place(w, "bram", Vector3(10.6, 0, -1.6))
 	Game.set_flag("objective", "")
 	w.hud.set_objective("")
 	Music.play(TOWN, 2.0, true)
-	w.cine_home(0.01)
+	_home(w, "spire")
 	await Cine.fade(w, 0.0, 0.8)
 	await Cine.end(w, false)
 
@@ -1419,8 +1503,8 @@ static func _climb(w: World) -> void:
 	Cine.place(w, "bram", door + Vector3(2.4, 0, 1.2), door)
 	Cine.shot(w, door + Vector3(7.0, 2.0, 3.0), door + Vector3(-1.0, 2.4, 0), 40.0)
 	await Cine.fade(w, 0.0, 0.8)
-	Cine.walk(w, "bram", door + Vector3(-1.2, 0, 0.6), 1.3)
-	await Cine.walk(w, "player", door + Vector3(-1.4, 0, -0.2), 1.3)
+	Cine.walk(w, "bram", door + Vector3(-0.8, 0, 0.6), 1.3)
+	await Cine.walk(w, "player", door + Vector3(-0.95, 0, -0.2), 1.3)
 	await Cine.fade(w, 1.0, 0.6)
 	# up and round, the windows going by, the noise growing
 	var stair := _stair(w)
@@ -1428,17 +1512,73 @@ static func _climb(w: World) -> void:
 	for i in steps:
 		var a := TAU * i / 5.0 + 0.6
 		var y := 6.0 + i * 11.0
-		var r := 3.4
-		var at := s + Vector3(cos(a) * r, y, sin(a) * r)
-		Cine.place(w, "player", at, at + Vector3(-sin(a), 0, cos(a)) * 3.0)
-		Cine.place(w, "bram", at + Vector3(-sin(a), 0, cos(a)) * -1.4 + Vector3(0, -0.4, 0), at)
+		# (28 December: on the stairs, and climbing them. They stood stock still
+		# through the climb, one time in the middle of a step and the others off the
+		# stair altogether, three metres up the shaft)
+		y = _stair_y(a, y)
+		var at := _on_stair(s, a, y)
+		_climbing(w, "player", s, a, y)
+		_climbing(w, "bram", s, a - 0.42, _stair_y(a - 0.42, y - 0.42 * STAIR_RISE))
 		var cam := s + Vector3(cos(a + 0.9) * 1.6, y + 1.6, sin(a + 0.9) * 1.6)
 		Cine.shot(w, cam, at + Vector3(0, 1.2, 0), 54.0)
 		await Cine.fade(w, 0.0, 0.4)
 		_sfx(w, "crowd_roar" if Sfx.has_file("crowd_roar") else "duel_start", 0.6 + i * 0.15)
 		await Cine.wait(w, 1.4)
 		await Cine.fade(w, 1.0, 0.4)
+	for who in ["player", "bram"]:
+		_climbed(Cine.body(w, who))
+		var f = Cine.fig(w, who)
+		if f != null:
+			f.walking = false
 	stair.queue_free()
+
+
+## The stair's own way up: a step every fifteen degrees, 0.3 m up from the last
+## (_stair); the top of the step at an angle nearest a height, and a place on it.
+const STAIR_RISE := 0.3 * 24.0 / TAU
+const STAIR_R := 3.4
+
+static func _stair_y(a: float, near: float) -> float:
+	var base := 1.1 + a * STAIR_RISE
+	return base + roundf((near - base) / 7.2) * 7.2
+
+
+static func _on_stair(s: Vector3, a: float, y: float) -> Vector3:
+	return s + Vector3(cos(a) * STAIR_R, y, sin(a) * STAIR_R)
+
+
+## Up a bit of it, from angle `a` at height `y`, for as long as a window takes to go by.
+static func _climbing(w: World, who: String, s: Vector3, a: float, y: float) -> void:
+	var b := Cine.body(w, who)
+	var f = Cine.fig(w, who)
+	if b == null:
+		return
+	_climbed(b)
+	Cine.place(w, who, _on_stair(s, a, y), _on_stair(s, a + 0.3, y))
+	if f is Figure3D:
+		(f as Figure3D).gait = "walk"
+		(f as Figure3D).pace = 1.0
+	if f != null:
+		f.walking = true
+	var tw := w.create_tween()
+	b.set_meta("climb", tw)
+	tw.tween_method(func(u: float) -> void:
+		if is_instance_valid(b):
+			var d := a + u * 0.65
+			b.global_position = _on_stair(s, d, y + u * 0.65 * STAIR_RISE)
+			if f != null:
+				f.look_toward(_on_stair(s, d + 0.3, y), w.cam), 0.0, 1.0, 2.2)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(b) and f != null:
+			f.walking = false)
+
+
+static func _climbed(b: Node3D) -> void:
+	if b != null and b.has_meta("climb"):
+		var tw = b.get_meta("climb")
+		if tw is Tween and (tw as Tween).is_valid():
+			(tw as Tween).kill()
+		b.remove_meta("climb")
 
 
 ## The inside of the tower, for the climb: a dim shaft with a stair winding up
@@ -1917,9 +2057,8 @@ static func _vault(w: World) -> void:
 	v.set_scene("day")
 	v.wagon_to("wagon")
 	Cine.place(w, "player", Vector3(9.2, 0, 0.4), Vector3(0, 0, -6))
-	Cine.place(w, "bram", Vector3(10.6, 0, -1.6))
 	Music.play(TOWN, 2.0, true)
-	w.cine_home(0.01)
+	_home(w, "vault")
 	await Cine.fade(w, 0.0, 1.2)
 	await Cine.end(w, false)
 

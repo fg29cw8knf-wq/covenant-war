@@ -362,7 +362,7 @@ somebody holds something.
   measure: look at those.
 - **Held things move on the physics tick** (`AshfordP1.hand_tween`): moved by an
   ordinary tween, they're a frame ahead of the hand that has them.
-- **He cuts his name with no knife** (seen on the way, not changed).
+- **He cut his name with no knife** (seen on the way; he has one since 28 December, below).
 
 ### "Make sure the bot really looks for anything that isn't right and flags anything that is out of place or glitchy" (28 December, 03:18)
 
@@ -405,17 +405,67 @@ somebody holds something.
 - **The Thornwood's shelter**: Bram's hands are on the table, and the deck boxes in
   front of the hero, not on them; the hero's hand is on his coat over the card, not in
   his chest.
-- **Still flagged, next** (small, none of them stops anything):
-  - Prologue: a jolt of the head for a tenth of a second as he starts awake; the hero
-    behind a cottage in four places round the green's edge (the camera's to go round,
-    or the houses to thin out); half-second glides of the hero at Mr Hendry's chair and
-    getting off the wall; the dancers' cheer; Tam and Maudie against the stall's pole.
-  - Lantern Night: the hero's hand in his thigh as he sits up in bed; Bram's in his
-    shoulder on the bed and at the window; in Bram's leg at the tunnel's mouth; two
-    creases of skin (the hero's forearm, Tilly's thigh, kneeling); Bram's knees in a
-    box in the cellar.
-  - The Thornwood: Bram's hand in his coat as they find the shelter; the hero's in his
-    lap at the table.
+- **What it still flagged that morning** (about forty small things) was gone through the
+  same day: the next section.
+
+### "fix the bits that are Still not right" (28 December, 11:07)
+
+What the bot was left flagging, one at a time; Solhaven under the same checks; a knife
+for his name. The four long parts went from over a hundred flags to three: the
+Prologue's day and Solhaven play through with none.
+
+- **Two that would have stopped a player, found on the way:**
+  - **after the Trial he was put back in the square forty metres up.** `Cine.place`
+    keeps whatever height someone has when it's given none, and he had the Sunspire's
+    roof's: an empty square, with nobody to walk. Every film in Solhaven ends in
+    `Films._home` now, his feet on the ground, and `solhaven_test` checks them;
+  - **a saved game came up wrong for the half second it fades in**: a morning
+    or an afternoon on the green at dusk; in Solhaven's square Aldric, Hale, Wren, Liora and the
+    gate warden, chapters early, gone in a blink. The place is as the story has it before
+    it's seen (`Ashford.before_seen`, `World._build` calling an area's `people`).
+    `tests/saved_game_test` picks up six games and watches them from the first frame.
+- **Solhaven** (`chapter1`, `veyl_dawn`: they run with `qa` and `body` now): the camera
+  follows him to both sides of the square, and what stands in front of him goes thin
+  (trees, houses, stalls, the city wall, the gate); at the end of each film whoever's
+  going goes behind the black; the climb up the Sunspire is on its stairs and walking;
+  Tobin wakes and goes with Ysa; the chase starts behind Wren, goes round the fountain and
+  not through crates; a note holds him till it's put away. **Wren, Dask and the hunters
+  never had a map of their own bodies** (`tools/body_clear.gd`), so their hands went
+  through them as they talked: they have.
+- **The knife** (`AshfordDay._knife_out`): down on one knee, out of his belt, its point
+  on each letter as it comes up. How he holds it was looked for among nine hundred ways,
+  for one that's easy on every joint.
+- **Hands** (`Figure3D.HandEase`): kept off their own bodies once and last, instead of by
+  each part of it in turn; held to a side while he bends; off their laps by way of
+  the lap. `tests/pose_change_probe` takes anybody through every change of pose.
+- **People and things**: Tam, and the hero after him, walk round the stall's counter, not
+  through it; Dask's crossbow is in both his hands; Tilly holds Corin's sleeve in front of
+  her as the white light comes down (she turned right round to it, and her arm came out of
+  her back); Bram's hand comes back off the bar before it drops, the hero's goes over its
+  edge to the porridge; Corin's two decks hang in the small of his back (on his
+  hip, his forearm was through them whenever he stood still); the skirted kneel on both
+  knees; nobody sat spins on the seat.
+- **The one look at Bram in his old coat** had the bar across his eyes, and the pair of
+  them stood in the chest. His whole head's in it now.
+- **He can't walk off the edge of the village** (`World._keep_in`), or be lost behind a
+  cottage (`World.see_past_house`).
+- **On a slow frame he lurched past sitting up** as he starts awake, and was held there.
+  He stops at the same place however slow the frame.
+- **Bram's forearms** (`bram_atlas.png`): a paler patch with a hard, ruled edge, over a
+  brown smear, down the little finger's side of both. Blended out in the paint; nothing
+  else on him's touched.
+- **What the bot got wrong, put right**: with nothing drawn it couldn't tell where the
+  field walls stand, so it passed over all of them and put one on the Great Lantern; a
+  shoulder can't be measured with the arm over the head (a plain cheer read as 68
+  degrees too far); it judged a first glance. It sees a hand up behind somebody's back
+  now, from any distance.
+- **Still flagged, and looked at close to: nothing to see.** Bram's elbow as his hand's on
+  the hero's shoulder on the bed; the skin of the hero's left wrist there; Bram's
+  wrist, inside his sleeve behind the pot, in the camp; and now and then a
+  shoulder or an elbow for a tenth of a second as somebody turns.
+- **Not done here**: the people in Solhaven who are still flat drawings (the courtiers,
+  Aldric, the Hierarch, Liora, Morne, Maren) are waiting for Gary's models. None of it's
+  been seen on a real Mac or iPhone.
 
 ### "When player goes down stairs it took ages then he walks out from between the counter and he's tiny"
 

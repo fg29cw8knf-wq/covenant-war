@@ -26,6 +26,9 @@ var want := ""       # the answer to pick when it's offered ("" the first)
 var _last := ""
 
 
+var _qa = null
+
+
 func _ready() -> void:
 	Game.new_game("Sprout", "")
 	Game.set_flag("arrived_ashford")
@@ -39,9 +42,14 @@ func _ready() -> void:
 	world = World.new().setup("ashford", "green")
 	add_child(world)
 	await _frames(30)
-	AshfordP1.dress(world)
-	AshfordDay.stage(world)
-	await _frames(5)
+	# (the world's staged itself by now, Ashford.before_seen: staged again here,
+	# Bram was sat down on his stool a second time in front of the watch)
+	# (he's walked here, in the game: he isn't stood as he was made)
+	world.player_doll.snap_face((world._npc_by_id("bram").body as Node3D).global_position - world.player.global_position)
+	await _frames(20)
+	# (28 December: the watch from here, not over the test's own scene-shifting)
+	if "qa" in OS.get_cmdline_user_args():
+		_qa = preload("res://tests/qa_monitor.gd").watch(world)
 	# 1. the words and the arrow
 	var obj := String(Game.flag("objective", ""))
 	# (17 December: the day's objective names what's left, Hob's game too,
@@ -95,6 +103,8 @@ func _ready() -> void:
 	_expect(offered.has("It's nearly midnight."), "\"It's nearly midnight.\" not offered after Corin")
 	_expect(Game.flag("ash_lantern_duel"), "\"It's nearly midnight.\" didn't start midnight after Corin")
 	print("EVENING ORDER: ", "ok" if problems.is_empty() else "%d problems: %s" % [problems.size(), "; ".join(problems)])
+	if _qa != null:
+		print(_qa.summary())
 	get_tree().quit(0 if problems.is_empty() else 1)
 
 
