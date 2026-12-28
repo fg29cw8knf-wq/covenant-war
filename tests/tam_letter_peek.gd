@@ -9,12 +9,12 @@ extends Node
 ## each scene, from the game's own camera and from a close one on the
 ## player's hands (<dir>/close_*.png).
 ##
-## It also measures, every frame the player holds it: how much of the letter's
+## It also measures, every frame the player has it in both hands: how much of the letter's
 ## face the game's camera sees (0 edge on, 1 square on), where it is in the
 ## picture, and how far each of the player's hands is from its side of it.
 ##
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --rendering-method gl_compatibility \
-##       --resolution 1280x720 --fixed-fps 10 --path . res://tests/tam_letter_peek.tscn -- <dir> [old]
+##       --resolution 1280x720 --fixed-fps 10 --path . res://tests/tam_letter_peek.tscn -- <dir>
 ##   godot --headless --fixed-fps 10 --path . res://tests/tam_letter_peek.tscn      (the measures alone)
 
 var out := ""
@@ -36,14 +36,23 @@ var _off_screen := 0
 var _phase := ""
 var _fails := 0
 const READ := 5
+## What the bot's watch says of it as well: hands through the letter, the
+## letter going anywhere by itself, hands and arms (tests/things_watch.gd,
+## tests/hands_watch.gd, which ask these two of the glitch watch).
+var things: Node
+var hands_on: Node
+var hands = null
+func _black() -> bool:
+	return false
+func _context() -> String:
+	return _last.left(50)
 
 
 func _ready() -> void:
 	var a := OS.get_cmdline_user_args()
-	if a.size() > 0 and String(a[0]) != "" and String(a[0]) != "old":
+	if a.size() > 0 and String(a[0]) != "":
 		out = String(a[0])
 		DirAccess.make_dir_recursive_absolute(out)
-	AshfordP1.letter_shown = not a.has("old")
 	get_tree().root.theme = UITheme.make()
 	Game.new_game("Sprout", "")
 	Game.settings["first_steps"] = 0
@@ -53,6 +62,8 @@ func _ready() -> void:
 	world = World.new().setup("ashford", "green")
 	add_child(world)
 	hud = world.hud
+	things = load("res://tests/things_watch.gd").watch(world, self)
+	hands_on = load("res://tests/hands_watch.gd").watch(world, self)
 	for k in 50:
 		await get_tree().process_frame
 	close_vp = SubViewport.new()
@@ -98,11 +109,12 @@ func _process(_d: float) -> void:
 	# the close camera: in front of the player and to their side, on their hands
 	if pf is Figure3D and close_cam != null:
 		var fig := pf as Figure3D
-		close_cam.global_position = fig.to_world(Vector3(-0.55, 1.4, 0.95))
-		close_cam.look_at(fig.to_world(Vector3(0.0, 1.2, 0.25)), Vector3.UP)
+		var ltr = world.get_meta("tam_letter") if world.has_meta("tam_letter") else null
+		var on: Vector3 = (ltr as Node3D).global_position if ltr is Node3D and is_instance_valid(ltr) and (ltr as Node3D).is_inside_tree() else fig.to_world(Vector3(0.0, 1.2, 0.25))
+		close_cam.look_at_from_position(on + (world.cam.global_position - on).normalized() * 0.95, on, Vector3.UP)
 	# the letter in the player's hands: what the game's camera sees of it
 	var l = world.get_meta("tam_letter") if world.has_meta("tam_letter") else null
-	if l is Node3D and is_instance_valid(l) and (l as Node3D).is_inside_tree() and pf is Figure3D and (pf as Figure3D)._pivot.is_ancestor_of(l):
+	if l is Node3D and is_instance_valid(l) and (l as Node3D).is_inside_tree() and pf is Figure3D and (pf as Figure3D).pinching("left") == l:
 		var ln := l as Node3D
 		var cam := world.cam
 		var to_cam := (cam.global_position - ln.global_position).normalized()
@@ -153,7 +165,7 @@ func _process(_d: float) -> void:
 			dlg._advance.emit()
 	else:
 		_wait = 0
-		if _frame % 4 == 0 and world.cine:
+		if _frame % 2 == 0 and world.cine:
 			_shot("scene")
 	for u in world.get_children():
 		if u is AshfordP1.Use and not _uses.has(u.get_instance_id()):
@@ -194,6 +206,11 @@ func _finish() -> void:
 	var face_mean := _face_sum / maxf(1.0, float(_held_frames))
 	print("tam_letter_peek: the letter in the player's hands for %d frames; its face to the game's camera %.2f at the least, %.2f on the whole (0 edge on, 1 square on); out of the picture in %d of them; shown to the camera %d time(s)" % [
 		_held_frames, _face_least if _held_frames > 0 else -1.0, face_mean, _off_screen, AshfordP1.letter_shows])
+	for wt: Node in [things, hands_on]:
+		for k: String in (wt._found if wt == things else wt.found).keys():
+			wt._end(k)
+		print("tam_letter_peek: ", wt.summary())
+		_fails += wt.said.size()
 	if _held_frames < 5:
 		_fails += 1
 		print("tam_letter_peek: FAIL: the player never held the letter")

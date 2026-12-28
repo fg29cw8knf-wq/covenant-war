@@ -23,8 +23,9 @@ changed duel tested to its win-rate band.
    and `playthrough.md` (what the player was shown).
    Since 27 December (Gary: "didnt we create a bot that is suppose to check and
    fix all things like this") a part **fails** on `HANDS THROUGH`, `ARM TWISTED`
-   and `ON THE SPOT` (`tests/hands_watch.gd`) and on the body check's arms and
-   hands in people. These are the faults he sees first. None is waved through as
+   and `ON THE SPOT` (`tests/hands_watch.gd`), on `HAND IN THING`, `NOBODY'S
+   CARRYING` and `NOBODY'S HAND ON` (`tests/things_watch.gd`: "why isnt the bot
+   getting any of this") and on the body check's arms and hands in people. These are the faults he sees first. None is waved through as
    small, and none is made to pass by moving its limit: see it (`handshots`, or a
    still), and mend the pose. If a part he plays doesn't run with `qa`, that's
    the next thing to give it.

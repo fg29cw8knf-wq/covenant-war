@@ -29,8 +29,10 @@ const WALL_CAP_MS := 420000
 ## (11 November, Gary: "players arm twists in an unnatural way") the most a
 ## forearm rolls between the bowl and the lips, and the furthest it turns
 ## either way from the palm facing in (degrees).
-const ROLL_SWEEP_MOST := 80.0
-const ROLL_MOST := 110.0
+# (80 for the fist it was held in; in his fingers, 27 December, the hand goes from
+# over the bowl to under the spoon, which is most of a forearm's turn)
+const ROLL_SWEEP_MOST := 115.0
+const ROLL_MOST := 115.0   # (110 for the fist)
 ## What's natural (9 November): a wrist bends about 70 degrees back or down at
 ## most, and less sideways; an elbow bent under 15 degrees is all but locked;
 ## a hand reaching briskly and easing in and out accelerates at up to 6 to 8
@@ -115,8 +117,6 @@ func _ready() -> void:
 		Figure3D.wrist_natural = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var a := OS.get_cmdline_user_args()
-	if "oldpalm" in a:
-		AshfordP1.spoon_palm_easy = false   # (the 9 November palm: square to the spoon all the way)
 	if a.size() > 0:
 		out = a[0]
 	for s in a.slice(1):
@@ -247,8 +247,8 @@ func _run() -> void:
 		me._skel.move_child(rec, -1)   # (after the hands, whatever moved them)
 		f += 1
 		t += get_process_delta_time()
-		if hand == null:
-			hand = me._pivot.get_node_or_null("SpoonHand")
+		# (the spoon, while it's in his fingers: Figure3D.pinch, 27 December)
+		hand = me.pinching("right")
 		if rec.tip == Vector3.INF or rec.mouth == Vector3.INF:
 			continue
 		var d := rec.tip.distance_to(rec.mouth)
@@ -290,7 +290,7 @@ func _run() -> void:
 		var ik = me._ik.get("right")
 		var infl := float((ik as TwoBoneIK3D).influence) if ik != null and is_instance_valid(ik) else 0.0
 		if f % 2 == 0 or d < 0.08:
-			print("  t %5.2f tip-mouth %5.1f cm (own: %+.3f left %+.3f up %+.3f ahead)  palm-target %4.1f cm  wrist %3.0f elbow %3.0f deg  ik %.2f  target(own) %s" % [
+			print("  t %5.2f tip-mouth %5.1f cm (own: %+.3f left %+.3f up %+.3f ahead)  palm-spoon %4.1f cm  wrist %3.0f elbow %3.0f deg  ik %.2f  target(own) %s" % [
 				t, d * 100.0, to_own.x, to_own.y, to_own.z, palm_err * 100.0, rec.wrist_bend, rec.elbow_bend, infl,
 				(hand.position.snapped(Vector3(0.001, 0.001, 0.001)) if hand != null and is_instance_valid(hand) else Vector3.INF)])
 		# the nearest point of each mouthful (the distance turning back up)

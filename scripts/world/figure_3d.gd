@@ -2723,6 +2723,7 @@ class HandTurn:
 
 
 var _palms := {}   # "left"/"right": [palm direction (world), influence]
+var _palm_tw := {}   # ... and what's easing each in or out
 
 
 ## Turns a hand so its palm faces `dir` (a world direction: Vector3.DOWN for
@@ -2748,9 +2749,7 @@ func palm(side: String, dir: Vector3, secs := 0.3, flat := 0.0, own_frame := fal
 		ht.name = "HandTurn"
 		ht.fig = self
 		_skel.add_child(ht)
-	_skel.move_child(_skel.get_node("HandTurn"), -1)
-	if _skel.has_node("HandsOff"):
-		_skel.move_child(_skel.get_node("HandsOff"), -1)   # (solids come last)
+	_pinch_order()   # (solids come last)
 	var cur: Array = _palms.get(side, [dir, 0.0, flat, own_frame, fingers])
 	while cur.size() < 5:
 		cur.append(0.0 if cur.size() == 2 else (false if cur.size() == 3 else Vector3.ZERO))
@@ -2760,7 +2759,14 @@ func palm(side: String, dir: Vector3, secs := 0.3, flat := 0.0, own_frame := fal
 		cur[3] = own_frame
 		cur[4] = fingers.normalized() if fingers != Vector3.ZERO else Vector3.ZERO
 	_palms[side] = cur
+	# (one at a time: a hand let go of and turned somewhere else straight after
+	# had the letting go end later and wipe the new turn out. 28 December: Corin's
+	# spare hand lay palm up over his knee)
+	var was_tw = _palm_tw.get(side)
+	if was_tw is Tween and (was_tw as Tween).is_valid():
+		(was_tw as Tween).kill()
 	var tw := create_tween()
+	_palm_tw[side] = tw
 	tw.tween_method(func(k: float) -> void:
 		if _palms.has(side):
 			_palms[side][1] = k, float(cur[1]), 1.0 if dir != Vector3.ZERO else 0.0, maxf(secs, 0.01))
@@ -4329,6 +4335,40 @@ func attach(node: Node3D, mode := "palm", side := "right", lift := 0.0, turn := 
 		hands_off(_solids)
 
 
+## What's on their palm moved along it, towards the fingers (m).
+func held_along(along: float) -> void:
+	_in_hands["along"] = along
+
+
+## Something in another's hand that's in this one's too now, theirs laid on it:
+## it's this one's from here, from exactly where it is, and settles to its place
+## on the palm over `secs`, under the other's hand (27 December, Gary: "button
+## jumps from one hand to the other").
+func take_from_under(node: Node3D, other: Figure3D, side: String, lift := 0.0, secs := 0.25, along := 0.0) -> void:
+	if other != null:
+		other.detach(node)
+	attach(node, "palm", side, lift)
+	var mine := _in_hands
+	mine["along"] = along
+	mine["was"] = node.global_transform
+	mine["k"] = 0.0
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void: mine["k"] = k, 0.0, 1.0, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE)
+
+
+## What's in a hand turned over in it, to where `to` has it against the palm
+## (palm_frame()'s own frame: its y out of the palm, its z on along the fingers),
+## over `secs`; a little off the skin on the way (`off`, m), so no corner of it
+## goes through the hand.
+func roll_in_hand(node: Node3D, side: String, to: Transform3D, secs := 0.5, off := 0.015) -> void:
+	_in_hands = {"node": node, "mode": "rolled", "side": side, "lift": 0.0, "to": to, "off": off, "k": 0.0}
+	var mine := _in_hands
+	if _skel != null and not _skel.has_node("HandsOff"):
+		hands_off(_solids)
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void: mine["k"] = k, 0.0, 1.0, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 func detach(node: Node3D = null) -> void:
 	if node == null or (_in_hands.has("node") and _in_hands.node == node):
 		_in_hands = {}
@@ -4382,6 +4422,478 @@ func _apply_grip() -> void:
 		b = t
 	_move_wrist("Left", (a - l) * k)
 	_move_wrist("Right", (b - palm_frame("right").origin) * k)
+# ===================================================== a sheet in the fingers ===
+## A letter or a card held the way anyone holds one: the fingers behind it, the
+## thumb in front, near its edge (27 December, Gary: "holding tams letter hand
+## goes through". Every sheet in the game had been "held" by putting a palm to
+## each of its sides and curling the fingers, which put them through it; there
+## was no other hold to give it.)
+##
+## The hand goes to the sheet, wherever it is, and stays on it as it's moved.
+## `at` is where the fingertips press, in the node's own frame (its scale and
+## all), `into` the way the fingers point across it from the edge they came in
+## over, `face` the side the thumb's on. `lean`: how far the back of the hand
+## stands off the sheet behind the knuckles (radians), as a hand reaching out to
+## something does. `thick`: the sheet's (m, before its scale).
+##
+## It comes on over `secs` as a hand does: open, in over the edge, then closed;
+## unpinch() is the same the other way about, so a letter can go from one's
+## fingers to another's and never be in nobody's.
+## A finger's flesh, its bone to its pad, at its end and its joints, and the
+## thumb's (m, off each one's own skin; "" everybody else's); and how far past
+## the last joint the end of it is, of the bone before.
+const PINCH_FLESH := {
+	"": [0.0098, 0.0075, 0.0125, 0.75],
+	"corin": [0.0098, 0.0075, 0.0135, 0.75],
+	"tam": [0.0215, 0.024, 0.020, 0.9],
+	"hob": [0.018, 0.024, 0.020, 0.9],
+	"tilly": [0.0085, 0.0065, 0.0105, 1.1],
+}
+const PINCH_OPEN := 0.022     # how far open the fingers and thumb come on (m each side)
+const PINCH_SLIDE := 0.075    # ... and from how far off the edge
+const PINCH_BEND := [12.0, 6.0]        # the fingers' two far joints (degrees)
+const PINCH_SLOPE := 0.22              # the thumb's end down onto it (radians)
+var _pinches := {}
+## What the last one drawn came to, by side (the tests').
+var pinch_seen := {}
+
+
+class PinchStep:
+	extends SkeletonModifier3D
+	var fig: Figure3D
+
+	func _process_modification_with_delta(_delta: float) -> void:
+		if is_instance_valid(fig):
+			fig._do_pinches()
+
+
+func pinch(side: String, node: Node3D, at: Vector3, into: Vector3, face: Vector3, secs := 0.35, lean := 0.6, thick := 0.006) -> void:
+	if _skel == null or node == null or not is_inside_tree():
+		return
+	var on: Dictionary = _pinches.get(side, {})
+	if not on.is_empty() and on.node == node and not on.has("going"):
+		var a0: Array = [on.at, on.into, on.lean]
+		var shift := create_tween()
+		shift.tween_method(func(k: float) -> void:
+			on.at = (a0[0] as Vector3).lerp(at, k)
+			on.into = (a0[1] as Vector3).slerp(into.normalized(), k)
+			on.lean = lerpf(a0[2], lean, k), 0.0, 1.0, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE)
+		return
+	var mark := Node3D.new()
+	mark.name = "PinchMark"
+	mark.top_level = true
+	add_child(mark)
+	var from := Vector3.INF
+	var ik = _ik.get(side)
+	if ik != null and is_instance_valid(ik) and (ik as TwoBoneIK3D).active and (ik as TwoBoneIK3D).influence > 0.5:
+		var t := _reach_target(side)
+		if t != null:
+			from = t.global_position
+	var was: Dictionary = _pinches.get(side, {})
+	var e := {"node": node, "at": at, "into": into.normalized(), "face": face.normalized(), "lean": lean, "thick": thick,
+		"mark": mark, "k": 0.0, "from": from, "off": was.get("off", Vector3.INF), "fore": was.get("fore", Vector3.ZERO)}
+	if not was.is_empty() and is_instance_valid(was.get("mark")):
+		(was.mark as Node).queue_free()
+	_pinches[side] = e
+	if not _skel.has_node("PinchStep"):
+		var ps := PinchStep.new()
+		ps.name = "PinchStep"
+		ps.fig = self
+		_skel.add_child(ps)
+	var fr := _pinch_frame(e)
+	palm(side, fr[1], maxf(secs * 0.6, 0.01), 0.0, false, fr[0])
+	_reach(side, mark, maxf(secs * 0.6, 0.01))
+	_pinch_order()
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void: e["k"] = k, 0.0, 1.0, maxf(secs, 0.01))
+	e["tween"] = tw
+	_aim_pinches()
+
+
+## A hand closed round something round: a rope, a pole, a rail. The same way on
+## and off as pinch(), but it lies in the crook of the hand, across the palm
+## where the fingers begin, with the fingers bent round it joint by joint and
+## the thumb round the other way above them. (27 December: a rope held by the
+## fingertips as a letter is looks like a finger put to it.) `at` is a point on
+## its middle, `into` the way the fingers go across it before they close (a
+## little aslant is how most hands take a thing), `face` the way the palm faces,
+## square to that and to it; `thick`: how thick it is (m); `along`: which way it
+## runs (all of them in the node's own frame).
+func grasp(side: String, node: Node3D, at: Vector3, into: Vector3, face: Vector3, thick: float, secs := 0.35, along := Vector3.UP) -> void:
+	var fresh := pinching(side) != node
+	pinch(side, node, at, into, face, secs, 0.0, thick)
+	if fresh and _pinches.has(side):
+		_pinches[side]["rod"] = along.normalized()
+		_aim_pinches()
+
+
+## A hold already taken, moved on it this instant, and how far it's closed on
+## it: 1 as it is, 0 open beside it (hand over hand on a rope, a frame at a
+## time). The hand stays by what it's holding: unpinch() lets go of it.
+func pinch_now(side: String, at: Vector3, into: Vector3, lean: float, shut := 1.0) -> void:
+	var e: Dictionary = _pinches.get(side, {})
+	if e.is_empty() or e.has("going"):
+		return
+	if e.has("tween") and is_instance_valid(e.tween) and (e.tween as Tween).is_valid():
+		(e.tween as Tween).kill()
+	e["at"] = at
+	e["into"] = into.normalized()
+	e["lean"] = lean
+	e["k"] = lerpf(PINCH_ON, 1.0, clampf(shut, 0.0, 1.0))
+
+
+## The hand off the sheet: opened, back over the edge, and the clip's again.
+func unpinch(side: String, secs := 0.35) -> void:
+	if not _pinches.has(side):
+		return
+	var e: Dictionary = _pinches[side]
+	if e.has("tween") and is_instance_valid(e.tween) and (e.tween as Tween).is_valid():
+		(e.tween as Tween).kill()
+	e["going"] = true
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void: e["k"] = k, float(e.k), PINCH_ON, maxf(secs * 0.45, 0.01))
+	tw.tween_callback(func() -> void:
+		if _pinches.get(side) == e:
+			e["letting"] = true
+			_reach(side, null, maxf(secs * 0.55, 0.01))
+			palm(side, Vector3.ZERO, maxf(secs * 0.55, 0.01)))
+	tw.tween_method(func(k: float) -> void: e["k"] = k, PINCH_ON, 0.0, maxf(secs * 0.55, 0.01))
+	tw.tween_callback(func() -> void:
+		if _pinches.get(side) == e:
+			_pinches.erase(side)
+		if is_instance_valid(e.mark):
+			(e.mark as Node).queue_free())
+	e["tween"] = tw
+
+
+## A hand sent somewhere else with a sheet in it: its fingers are off it by the
+## time it's on its way, and the arm and the hand's turn are whoever's sent it.
+func _drop_pinch(side: String, secs: float) -> void:
+	var e: Dictionary = _pinches[side]
+	if e.has("tween") and is_instance_valid(e.tween) and (e.tween as Tween).is_valid():
+		(e.tween as Tween).kill()
+	e["going"] = true
+	e["letting"] = true
+	var tw := create_tween()
+	tw.tween_method(func(k: float) -> void: e["k"] = k, minf(float(e.k), PINCH_ON), 0.0, maxf(secs * 0.6, 0.01))
+	tw.tween_callback(func() -> void:
+		if _pinches.get(side) == e:
+			_pinches.erase(side)
+		if is_instance_valid(e.mark):
+			(e.mark as Node).queue_free())
+	e["tween"] = tw
+
+
+## ... and off it there and then, behind a cut of the picture, before what it
+## held is put somewhere else: a hand still letting go went after it.
+func pinch_off(side: String) -> void:
+	if not _pinches.has(side):
+		return
+	var e: Dictionary = _pinches[side]
+	if e.has("tween") and is_instance_valid(e.tween) and (e.tween as Tween).is_valid():
+		(e.tween as Tween).kill()
+	_pinches.erase(side)
+	if is_instance_valid(e.mark):
+		(e.mark as Node).queue_free()
+	_reach(side, null, 0.0)
+	palm(side, Vector3.ZERO, 0.0)
+
+
+func pinching(side: String) -> Node3D:
+	var e: Dictionary = _pinches.get(side, {})
+	return e.node if not e.is_empty() and is_instance_valid(e.node) and not e.has("going") else null
+
+## Of the whole way in: till here the hand's coming, open; after it, it's going
+## on over the edge and closing.
+const PINCH_ON := 0.45
+
+
+## (the order they're worked out in: the arms, the hands' turn, the pinch, solids)
+func _pinch_order() -> void:
+	for nm in ["HandTurn", "PinchStep", "HandsOff"]:
+		if _skel.has_node(nm):
+			_skel.move_child(_skel.get_node(nm), -1)
+
+
+## [the way the hand's fingers point, the way its palm faces, the sheet's own
+## way in, its face], world.
+func _pinch_frame(e: Dictionary) -> Array:
+	var b := (e.node as Node3D).global_transform.basis
+	var n: Vector3 = (b * (e.face as Vector3)).normalized()
+	var f: Vector3 = b * (e.into as Vector3)
+	f = (f - n * f.dot(n)).normalized()
+	var l: float = e.lean
+	return [f * cos(l) - n * sin(l), n * cos(l) + f * sin(l), f, n]
+
+
+## Before the arms are worked out: where the wrist wants to be, and the hand's
+## turn, for wherever the sheet is this frame.
+func _aim_pinches() -> void:
+	for side: String in _pinches.keys():
+		var e: Dictionary = _pinches[side]
+		if not is_instance_valid(e.node) or not (e.node as Node3D).is_inside_tree() or not is_instance_valid(e.mark):
+			_pinches.erase(side)
+			if is_instance_valid(e.mark):
+				(e.mark as Node).queue_free()
+			if not e.has("letting"):
+				_reach(side, null, 0.2)
+				palm(side, Vector3.ZERO, 0.2)
+			continue
+		var fr := _pinch_frame(e)
+		if not (e.has("going") and float(e.k) < PINCH_ON):
+			palm_to(side, fr[1], fr[0])
+		var st := stature()
+		var off: Vector3 = e.off   # the pads from the wrist: along the fingers, off the palm, across
+		if off == Vector3.INF:
+			off = (Vector3(0.085, 0.035, 0.0) if e.has("rod") else Vector3(0.155, 0.05, 0.0)) * st
+		var c := smoothstep(PINCH_ON, 1.0, float(e.k))
+		var pads: Vector3 = (e.node as Node3D).global_transform * (e.at as Vector3) - _pinch_way(e, fr) * st * (1.0 - c)
+		var x: Vector3 = (fr[1] as Vector3).cross(fr[0])
+		var wrist: Vector3 = pads - (fr[0] as Vector3) * off.x - (fr[1] as Vector3) * off.y - x * off.z
+		var fore: Vector3 = e.fore if e.fore != Vector3.ZERO else fr[0]
+		var want := wrist + fore * 0.075 * st
+		if e.from != Vector3.INF:
+			want = (e.from as Vector3).lerp(want, smoothstep(0.0, PINCH_ON, float(e.k)) if not e.has("going") else 1.0)
+		(e.mark as Node3D).global_position = want
+
+
+## Which way a hand comes on to what it's to hold, and from how far: in over a
+## sheet's edge; up to something round with its palm.
+func _pinch_way(e: Dictionary, fr: Array) -> Vector3:
+	return (fr[3] as Vector3) * GRASP_FROM if e.has("rod") else (fr[2] as Vector3) * PINCH_SLIDE
+
+
+func _do_pinches() -> void:
+	for side: String in _pinches:
+		_do_pinch(side, _pinches[side])
+
+
+func _do_pinch(side: String, e: Dictionary) -> void:
+	if not is_instance_valid(e.node) or not (e.node as Node3D).is_inside_tree():
+		return
+	var k: float = e.k
+	var b := smoothstep(0.0, PINCH_ON * 0.9, k)      # how far the hand's the sheet's and not the clip's
+	var c := smoothstep(PINCH_ON, 1.0, k)            # how far on and closed
+	var pre := "Left" if side == "left" else "Right"
+	var h := _skel.find_bone(pre + "Hand")
+	var pr := _palm_rest(pre)
+	if h < 0 or pr.is_empty() or b <= 0.001:
+		return
+	var st := stature()
+	var to_sk := _skel.global_transform.affine_inverse()
+	var turn_sk := to_sk.basis.orthonormalized()
+	var fr := _pinch_frame(e)
+	var nw: Vector3 = fr[3]
+	var n := (turn_sk * nw).normalized()             # (the skeleton's frame from here)
+	var into := (turn_sk * (fr[2] as Vector3)).normalized()
+	var scale_n := ((e.node as Node3D).global_transform.basis * (e.face as Vector3)).length()
+	var half := float(e.thick) * 0.5 * scale_n
+	var mid := to_sk * ((e.node as Node3D).global_transform * (e.at as Vector3)) - turn_sk * _pinch_way(e, fr) * st * (1.0 - c)
+	var open := PINCH_OPEN * st * (1.0 - c)
+	if not _turns_hands(pre):
+		# (Tam's: a middle finger and a thumb. palm() leaves such a hand alone)
+		var g0 := _skel.get_bone_global_pose(h)
+		var f_t := (turn_sk * (fr[0] as Vector3)).normalized()
+		var p_t := (turn_sk * (fr[1] as Vector3)).normalized()
+		var f_b: Vector3 = pr[0]
+		var p_b: Vector3 = pr[1]
+		var mb := Basis(f_b, p_b, f_b.cross(p_b)).orthonormalized()
+		var want := (Basis(f_t, p_t, f_t.cross(p_t)).orthonormalized() * mb.transposed() * _skel.get_bone_global_rest(h).basis.orthonormalized()).orthonormalized()
+		var q_was := g0.basis.orthonormalized().get_rotation_quaternion()
+		var q := q_was.slerp(want.get_rotation_quaternion(), b)
+		var par := _skel.get_bone_parent(h)
+		if wrist_natural and par >= 0:
+			q = _natural_wrist(h, par, g0, q_was, q, f_b)
+		_skel.set_bone_pose_rotation(h, (_skel.get_bone_global_pose(par).basis.orthonormalized().inverse() * Basis(q)).get_rotation_quaternion())
+	# the fingers from how they're made, a little bent at their far joints, and
+	# the knuckles by the hand's lean: where that has the two first fingers' pads
+	var flesh: Array = PINCH_FLESH.get(_model_name, PINCH_FLESH[""])
+	var fingers: Array = []
+	for fn: String in ["Index", "Middle", "Ring", "Pinky"]:
+		var bones: Array = []
+		for j in [1, 2, 3, 4]:
+			var i := _skel.find_bone(pre + "Hand" + fn + str(j))
+			if i >= 0:
+				bones.append(i)
+		if bones.size() >= 3:
+			fingers.append([fn, bones])
+	if fingers.is_empty():
+		return
+	var was := {}
+	for row: Array in fingers:
+		for i: int in row[1]:
+			was[i] = _skel.get_bone_pose_rotation(i)
+			_skel.set_bone_pose_rotation(i, _skel.get_bone_rest(i).basis.get_rotation_quaternion())
+	var hand_turn := _skel.get_bone_global_pose(h).basis.orthonormalized() * _skel.get_bone_global_rest(h).basis.orthonormalized().inverse()
+	var kn := ((hand_turn * (pr[1] as Vector3)).cross(hand_turn * (pr[0] as Vector3))).normalized()
+	var rod: bool = e.has("rod")
+	var pads := Vector3.ZERO
+	var cnt := 0
+	if rod:
+		# (where it lies: across the palm, just behind the knuckles)
+		for row: Array in fingers.slice(0, 3):
+			pads += _skel.get_bone_global_pose(row[1][0]).origin
+			cnt += 1
+		pads = pads / cnt - (hand_turn * (pr[0] as Vector3)) * GRASP_BACK * st + (hand_turn * (pr[1] as Vector3)) * (half + float(flesh[1]) * GRASP_PALM)
+	else:
+		for row: Array in fingers:
+			_pinch_bend(row[1], kn, float(e.lean))
+		for row: Array in fingers.slice(0, 2):
+			pads += _bone_tip(row[1])
+			cnt += 1
+		pads /= cnt
+	# the wrist so those pads are where they should be on the sheet's back
+	var pads_to := mid if rod else mid - n * (half + float(flesh[0]) + open)
+	var by := (pads_to - pads) * b
+	_move_wrist(pre, _skel.global_transform.basis * by)
+	var ho := _skel.get_bone_global_pose(h)
+	hand_turn = ho.basis.orthonormalized() * _skel.get_bone_global_rest(h).basis.orthonormalized().inverse()
+	var hf := (hand_turn * (pr[0] as Vector3)).normalized()
+	var hp := (hand_turn * (pr[1] as Vector3)).normalized()
+	var fa := _skel.find_bone(pre + "ForeArm")
+	if b > 0.99:
+		var o := pads + by - ho.origin
+		var xx := hp.cross(hf)
+		e.off = Vector3(o.dot(hf), o.dot(hp), o.dot(xx))
+	e.fore = (_skel.global_transform.basis.orthonormalized() * (ho.origin - _skel.get_bone_global_pose(fa).origin)).normalized()
+	kn = hp.cross(hf).normalized()
+	# round it, each part of a finger lying along it: the bends that has
+	var runs := kn
+	if rod:
+		var axis := pads + by
+		runs = (turn_sk * ((e.node as Node3D).global_transform.basis * (e.rod as Vector3))).normalized()
+		if absf(runs.dot(kn)) < 0.5:
+			runs = kn
+		for row: Array in fingers:
+			var root := _skel.get_bone_global_pose(row[1][0]).origin
+			_wrap_finger(row[1], kn, axis + runs * ((root - axis).dot(kn) / runs.dot(kn)), half + float(flesh[1]), lerpf(GRASP_OPEN, 1.0, c))
+	# each finger bent at its knuckle till some of it's on the sheet's back
+	var back := mid - n * (half + open)
+	for row: Array in ([] if rod else fingers):
+		var bones: Array = row[1]
+		var lo := -0.6
+		var hi := 1.6
+		for it in 14:
+			var a := (lo + hi) * 0.5
+			for i: int in bones:
+				_skel.set_bone_pose_rotation(i, _skel.get_bone_rest(i).basis.get_rotation_quaternion())
+			_pinch_bend(bones, kn, a)
+			if _pinch_gap(bones, back, n, flesh) > 0.0:
+				lo = a
+			else:
+				hi = a
+	# the thumb round to the front, its pad down on it over the fingers'
+	var tb: Array = []
+	for j in [1, 2, 3, 4]:
+		var i := _skel.find_bone(pre + "HandThumb" + str(j))
+		if i >= 0:
+			tb.append(i)
+	if tb.size() >= 3:
+		for i: int in tb:
+			was[i] = _skel.get_bone_pose_rotation(i)
+			_skel.set_bone_pose_rotation(i, _skel.get_bone_rest(i).basis.get_rotation_quaternion())
+		# (its middle joint out over the sheet and its end down on it: pointed
+		# there joint by joint it went under the edge and came up through)
+		var at0 := _skel.get_bone_global_pose(tb[0]).origin
+		var l1 := at0.distance_to(_skel.get_bone_global_pose(tb[1]).origin)
+		var l2 := _skel.get_bone_global_pose(tb[1]).origin.distance_to(_skel.get_bone_global_pose(tb[2]).origin)
+		var l3 := _skel.get_bone_global_pose(tb[2]).origin.distance_to(_bone_tip(tb))
+		var spot := mid + n * (half + float(flesh[2]) + open)
+		if rod:
+			# (above the first finger, across the front of it and a little down)
+			var x1 := (_skel.get_bone_global_pose(fingers[0][1][0]).origin - (pads + by)).dot(kn)
+			spot = pads + by + runs * ((x1 + signf(x1) * GRASP_THUMB * st) / runs.dot(kn)) + n * (half + float(flesh[2]) + open * 1.5) + hf * GRASP_THUMB_ON * st
+		var way := spot - at0
+		way = (way - n * way.dot(n)).normalized()
+		var slope := way * cos(PINCH_SLOPE) - n * sin(PINCH_SLOPE)
+		# (no further in than it reaches, a little bent)
+		var last := spot - slope * l3
+		var over := (last - at0).dot(n)
+		var can := sqrt(maxf(0.0, pow((l1 + l2) * 0.97, 2.0) - over * over))
+		var gone := (last - at0).dot(way)
+		if gone > can:
+			spot -= way * (gone - can)
+			last = spot - slope * l3
+		_two_bone(tb[0], tb[1], tb[2], last, n)
+		var g3 := _skel.get_bone_global_pose(tb[2]).origin
+		_turn_global(tb[2], Quaternion((_bone_tip(tb) - g3).normalized(), (spot - g3).normalized()))
+		if OS.has_environment("PINCHDEBUG") and (c >= 1.0 or OS.get_environment("PINCHDEBUG") == "all"):
+			var ln := ""
+			for i: int in tb:
+				var o := _skel.get_bone_global_pose(i).origin - mid
+				ln += " (%.0f over, %.0f in)" % [o.dot(n) * 1000.0, o.dot(into) * 1000.0]
+			print("  thumb %s %s k %.2f%s to %.0f over %.0f in; half %.1f" % [_model_name, side, k, ln, (spot - mid).dot(n) * 1000.0, (spot - mid).dot(into) * 1000.0, half * 1000.0])
+		pinch_seen[side] = {"thumb": _bone_tip(tb).distance_to(spot), "k": k, "wrist": by.length()}
+	if b < 0.999:
+		for i: int in was:
+			_skel.set_bone_pose_rotation(i, (was[i] as Quaternion).slerp(_skel.get_bone_pose_rotation(i), b))
+
+
+## Has a hand what palm() needs to turn it?
+func _turns_hands(pre: String) -> bool:
+	return _skel.find_bone(pre + "HandIndex1") >= 0 and (_skel.find_bone(pre + "HandPinky1") >= 0 or _skel.find_bone(pre + "HandRing1") >= 0) and _knuckle_rest(pre) != Vector3.INF
+
+
+## A finger bent at its knuckle by `a` (radians, to the palm) and its far joints
+## by PINCH_BEND; `kn` the knuckles' line (the skeleton's frame).
+func _pinch_bend(bones: Array, kn: Vector3, a: float) -> void:
+	_turn_bone_about(bones[0], kn, -a)
+	_turn_bone_about(bones[1], kn, -deg_to_rad(PINCH_BEND[0]))
+	_turn_bone_about(bones[2], kn, -deg_to_rad(PINCH_BEND[1]))
+
+
+## Of something round in a hand: how far behind the knuckles it lies (m), how
+## much thicker the palm is there than a finger's joint, how far a hand comes
+## on to it from (m), and of the whole bend how much an open one has.
+const GRASP_BACK := 0.006
+const GRASP_PALM := 1.9
+const GRASP_FROM := 0.055
+const GRASP_OPEN := 0.3
+const GRASP_THUMB := 0.021       # the thumb's end, along it above the first finger (m)
+const GRASP_THUMB_ON := 0.008    # ... and on past its middle
+
+## A finger bent round something round (`axis` a point on its middle, `kn` along
+## it, `r` from there to the finger's bones): each bone in turn swung to where
+## it just touches it, and `much` of that.
+func _wrap_finger(bones: Array, kn: Vector3, axis: Vector3, r: float, much: float) -> void:
+	for j in 3:
+		var from := _skel.get_bone_global_pose(bones[j]).origin
+		var to := _skel.get_bone_global_pose(bones[j + 1]).origin if j < 2 else _bone_tip(bones)
+		var d := axis - from
+		d -= kn * d.dot(kn)
+		var v := to - from
+		v -= kn * v.dot(kn)
+		if d.length() < 0.001 or v.length() < 0.001:
+			continue
+		# (the bone's line a tangent: that much off the way to its middle)
+		var off := asin(clampf(r / d.length(), -1.0, 1.0))
+		var now := v.signed_angle_to(d, -kn)      # (how far round, the way a finger closes, its middle is)
+		var a := now - off
+		if j < 2:
+			a = minf(a, deg_to_rad(105.0))
+		_turn_bone_about(bones[j], kn, -maxf(a, -0.2) * much)
+
+
+## How far the nearest of a finger is from the plane it's to lie on (m; below 0
+## it's through): `back` a point on it, `n` out of it on the other side.
+func _pinch_gap(bones: Array, back: Vector3, n: Vector3, flesh: Array) -> float:
+	var g := -(_bone_tip(bones) - back).dot(n) - float(flesh[0])
+	for j in [1, 2]:
+		g = minf(g, -(_skel.get_bone_global_pose(bones[j]).origin - back).dot(n) - float(flesh[1]))
+	return g
+
+
+## The end of a finger (its fourth bone, or on past its third the way it was
+## made to go, however that's turned), the skeleton's frame.
+func _bone_tip(bones: Array) -> Vector3:
+	var g := _skel.get_bone_global_pose(bones[-1])
+	if bones.size() >= 4:
+		return g.origin
+	var r := _skel.get_bone_global_rest(bones[-1])
+	var on := (r.origin - _skel.get_bone_global_rest(bones[-2]).origin) * float((PINCH_FLESH.get(_model_name, PINCH_FLESH[""]) as Array)[3])
+	return g * (r.basis.inverse() * on)
+
+
 ## How the held thing was last put (the tests read it: the skeleton's poses
 ## are put back once it's drawn, so the hands can't be read afterwards).
 var last_hold := {}
@@ -4396,6 +4908,16 @@ func _place_held() -> void:
 		return
 	var node := n as Node3D
 	var lift: float = _in_hands.lift
+	if String(_in_hands.mode) == "rolled":
+		var pf := palm_frame(String(_in_hands.side))
+		if not _in_hands.has("from"):
+			_in_hands["from"] = pf.affine_inverse() * node.global_transform
+		var u: float = _in_hands.k
+		var rel := (_in_hands.from as Transform3D).interpolate_with(_in_hands.to, u)
+		rel.origin.y += float(_in_hands.off) * sin(u * PI)
+		node.global_transform = pf * rel
+		last_hold = {"palm": pf.origin, "up": pf.basis.y}
+		return
 	if String(_in_hands.mode) == "between":
 		var l := palm_frame("left")
 		var r := palm_frame("right")
@@ -4427,7 +4949,15 @@ func _place_held() -> void:
 			z = f.basis.z
 		z = z.normalized()
 		var b := Basis(up.cross(z), up, z) * Basis(Vector3.UP, float(_in_hands.turn)) * Basis(Vector3.RIGHT, float(_in_hands.get("tilt", 0.0)))
-		node.global_transform = Transform3D(b.orthonormalized(), f.origin + up * lift + z * float(_in_hands.get("ahead", 0.0)) + up.cross(z) * float(_in_hands.get("aside", 0.0)))
+		var there := Transform3D(b.orthonormalized(), f.origin + up * lift + z * float(_in_hands.get("ahead", 0.0)) + up.cross(z) * float(_in_hands.get("aside", 0.0)) + f.basis.z * float(_in_hands.get("along", 0.0)))
+		if _in_hands.has("was"):   # (take_from_under(): from where it was, as this hand has it)
+			if not _in_hands.has("off"):
+				_in_hands["off"] = there.affine_inverse() * (_in_hands.was as Transform3D).orthonormalized()
+			var kk: float = _in_hands.k
+			there = there * (_in_hands.off as Transform3D).interpolate_with(Transform3D.IDENTITY, kk)
+			if kk >= 1.0:
+				_in_hands.erase("was")
+		node.global_transform = there
 		last_hold = {"palm": f.origin, "up": up}
 
 
@@ -4591,6 +5121,7 @@ static var reach_ghosts := 0
 static var keep_gone := true
 
 func _keep_targets() -> void:
+	_aim_pinches()
 	for side in _ik:
 		var ik = _ik[side]
 		if ik == null or not is_instance_valid(ik) or not (ik as TwoBoneIK3D).active or not ik.has_meta("target"):
@@ -4902,6 +5433,10 @@ func _reach_target(side: String) -> Node3D:
 func _reach(side: String, target: Node3D, secs: float) -> void:
 	if _skel == null or not is_inside_tree():
 		return
+	if _pinches.has(side) and _pinches[side].mark != target and not _pinches[side].has("letting"):
+		_drop_pinch(side, secs)
+		if target == null:   # (let go of altogether: the hand's turn is the clip's again too)
+			palm(side, Vector3.ZERO, secs)
 	var ik: TwoBoneIK3D = _ik.get(side)
 	if ik != null and not is_instance_valid(ik):
 		ik = null
@@ -4938,10 +5473,7 @@ func _reach(side: String, target: Node3D, secs: float) -> void:
 		ik.set_end_bone_length(0, 0.075 * _hips / ADULT_HIPS)
 		ik.influence = 0.0
 		_skel.add_child(ik)
-		if _skel.has_node("HandTurn"):
-			_skel.move_child(_skel.get_node("HandTurn"), -1)   # (after the hands)
-		if _skel.has_node("HandsOff"):
-			_skel.move_child(_skel.get_node("HandsOff"), -1)   # (and solids after that)
+		_pinch_order()   # (the hands' turn after the hands, and solids after that)
 		# the elbow bends towards this: out to their side, down and back
 		# (or where elbow() has put it)
 		var pole := Node3D.new()

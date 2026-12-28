@@ -435,6 +435,7 @@ static func night(w: World) -> void:
 	# the table: opposite sides, and the silence only lasts a moment
 	await Cine.fade(w, 1.0, 0.4)
 	AshfordP1.sit_down(w, "bram", r.bram_seat, Vector3.BACK, 0.44, 0.0)
+	hands_on_table(w, r)
 	AshfordP1.sit_down(w, "player", r.player_seat, Vector3.FORWARD, 0.44, 0.0)
 	pot.global_position = (r.table.mid as Vector3) + Vector3(-0.35, 0.0, 0.0)
 	var tm: Vector3 = r.table.mid
@@ -593,6 +594,19 @@ const COAT_DOWN := -0.04
 ## after another, along it.
 ## The boxes on the table and Bram's face over them, a little further back
 ## and higher than the boxes' own shot (2 December, the cutscene strips).
+## Bram's two hands on the table in front of him, sat at it. (28 December, the
+## bot's watch on things: they hung by his sides as his sit has them, the left
+## one's thumb up through the table's cloth all the while he taught.)
+const TABLE_HANDS := Vector3(0.17, 0.035, -0.3)   # (each side of its middle, off its top, towards him)
+static func hands_on_table(w: World, r: Dictionary) -> void:
+	var mid: Vector3 = r.table.mid
+	var along: Vector3 = r.table.along
+	for side: String in ["left", "right"]:
+		# (he faces +z: his left's along +x)
+		var at := mid + along * TABLE_HANDS.x * (1.0 if side == "left" else -1.0) + Vector3(0, TABLE_HANDS.y, TABLE_HANDS.z)
+		AshfordP1.lap_hands(w, "bram", [side], 0.0, "at", at)
+
+
 static func _boxes_and_bram(w: World, tb: Dictionary, secs: float) -> void:
 	var mid: Vector3 = tb.mid
 	var face := Cine.head(w, "bram")
@@ -625,7 +639,9 @@ static func _boxes_on_table(w: World, r: Dictionary, ids: Array) -> Array:
 		v.box(b, Vector3(0.2, 0.09, 0.28), Vector3(0, 0.045, 0), m)
 		var to := mid + along * (-0.48 + i * 0.32)
 		to.y = float(tb.top)
-		b.global_position = to + Vector3(0, 0.0, -0.18)
+		# (out in the middle, for the hero to choose from: at -0.18 they were on
+		# Bram's hands, 28 December)
+		b.global_position = to + Vector3(0, 0.0, 0.0)
 		b.rotation.y = randf_range(-0.08, 0.08)
 		b.set_meta("deck", ids[i])
 		boxes.append(b)

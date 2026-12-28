@@ -251,7 +251,10 @@ func _run() -> void:
 	_expect(v.daylight < 0.05, "it isn't night after the sunset (%.2f)" % v.daylight)
 	# ---- the evening: Tilly comes running with her card
 	var tb := Cine.body(world, "tilly")
-	_teleport(tb.global_position + Vector3(-4.2, 0, 1.5))
+	# (not once she's begun of her own accord: moved then, he took her card from
+	# four metres off)
+	if not world.busy:
+		_teleport(tb.global_position + Vector3(-4.2, 0, 1.5))
 	await _until(func() -> bool: return Game.flag("tilly_thanks") and not world.busy, 300.0, "Tilly's thanks")
 	_expect(Game.flag("has_lantern_moth"), "no Lantern Moth")
 	# ---- Nell's message, and Tam's bread

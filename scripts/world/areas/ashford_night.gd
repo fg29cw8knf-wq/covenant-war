@@ -152,13 +152,17 @@ static func awakening(w: World) -> void:
 	var cm := StandardMaterial3D.new()
 	cm.albedo_color = Color(0.82, 0.8, 0.74)
 	cm.roughness = 1.0
-	v.box(cloth, Vector3(0.14, 0.02, 0.1), Vector3.ZERO, cm)
+	# (28 December: it was a brick of a thing 2 cm thick. Two folds of linen,
+	# under his hand on his knee)
+	v.box(cloth, Vector3(0.14, 0.007, 0.1), Vector3.ZERO, cm)
+	v.box(cloth, Vector3(0.105, 0.006, 0.092), Vector3(-0.012, 0.0065, 0.003), cm, Vector3(0, 0.1, 0))
 	cloth.set_meta("p1_prop", true)
+	cloth.set_meta("cloth", true)
 	w.add_child(cloth)
 	var bf = Cine.fig(w, "bram")
 	var pf = w.player_doll
 	if bf is Figure3D:
-		(bf as Figure3D).attach(cloth, "palm", "right", 0.012)
+		(bf as Figure3D).attach(cloth, "palm", "right", 0.009)
 	Music.play(["dawn_after"], 2.0, true)
 	# the window: where Bram stands to look out (clear of the candle's crate
 	# and the desk), and where the player comes to stand beside him
@@ -1056,7 +1060,7 @@ static func that_day(w: World) -> void:
 	if whittle != null and whittle.is_valid():
 		whittle.kill()
 	await _basket(w, v, sat, bf, wall)
-	await _apron_off(w, r)
+	await _apron_off(w, r, held)
 	bf = Cine.fig(w, "bram")
 	await Cine.fade(w, 1.0, 1.0)
 	if whittle != null and whittle.is_valid():
@@ -1205,6 +1209,8 @@ static func cellar(v: AshfordVillage) -> Dictionary:
 const PEG_APRON := Vector3(-2.2, 1.62, 2.72)
 const PEG_COAT := Vector3(-1.82, 1.62, 2.72)
 const APRON_STAND := Vector3(-2.05, 0, 2.28)
+## Where his hand's laid on its strap, off the peg.
+const STRAP_HAND := Vector3(0.05, -0.25, -0.065)
 ## (the build check's G4: from (-0.7, 1.55, 0.9), 1.9 m off, it opened on
 ## the two of them cut at the neck by the barrel: further back and higher)
 const APRON_CAM := Vector3(-0.45, 1.85, 0.25)
@@ -1406,7 +1412,7 @@ static func _apron_face(parent: Node3D, tex: Texture2D, size: Vector2, pos: Vect
 ## coat is the one he came down off the Shards in): the apron comes off onto
 ## the near peg, the coat off the far one, and no line. The camera holds on
 ## the apron as they go for the tunnel; from now on Bram is in his old coat.
-static func _apron_off(w: World, r: Dictionary) -> void:
+static func _apron_off(w: World, r: Dictionary, held: Array = []) -> void:
 	var root: Node3D = r.root
 	var stand := root.to_global(APRON_STAND)
 	var peg := root.to_global(PEG_APRON)
@@ -1415,8 +1421,14 @@ static func _apron_off(w: World, r: Dictionary) -> void:
 	for who in ["bram", "player"]:
 		var kf = Cine.fig(w, who)
 		if kf is Figure3D:
+			hands_down(kf as Figure3D, 0.5)
 			(kf as Figure3D).release(0.5)
 	await Cine.wait(w, 0.55)
+	# (the knife and the peg away, over the cut: he undid his apron with the
+	# knife still in his hand, 28 December)
+	for h in held:
+		if h is Node3D and is_instance_valid(h):
+			(h as Node3D).visible = false
 	Cine.shot(w, root.to_global(APRON_CAM), root.to_global(APRON_CAM_LOOK), 40.0)
 	await Cine.path(w, "bram", [stand], 1.0)
 	# (the build check's G5: at the peg itself; a step "into the wall" in the
@@ -1425,7 +1437,7 @@ static func _apron_off(w: World, r: Dictionary) -> void:
 	var bf = Cine.fig(w, "bram")
 	var tip := Node3D.new()
 	w.add_child(tip)
-	tip.global_position = root.to_global(PEG_APRON + Vector3(0, -0.04, -0.1))
+	tip.global_position = root.to_global(PEG_APRON + STRAP_HAND)
 	# (the night check's G2: he starts to unbuckle it, both hands at its
 	# buckle, while the hero goes for the coat. His arm was up
 	# at the empty peg through the press, and he turned to the coat still in
@@ -1475,6 +1487,8 @@ static func _apron_off(w: World, r: Dictionary) -> void:
 	await w.get_tree().process_frame
 	if nf is Figure3D:
 		(nf as Figure3D).reach(tip, null, 0.12)
+		# (laid on the strap: left to the reach, his fingers were in the wall)
+		(nf as Figure3D).palm("left", root.global_basis.orthonormalized() * Vector3(0, 0, 1), 0.12, 0.5, false, Vector3.UP)
 	# (the night check's suggestion 2, Gary's yes: about 1.5 s on the apron
 	# alone; 0.8 s was the shortest shot of the beat)
 	await Cine.wait(w, 1.4)
@@ -1486,6 +1500,7 @@ static func _apron_off(w: World, r: Dictionary) -> void:
 	# (his hand stays on the strap a moment: the afternoon check's 2)
 	await Cine.wait(w, 1.5)
 	if nf is Figure3D:
+		(nf as Figure3D).palm("left", Vector3.ZERO, 0.6)
 		(nf as Figure3D).let_go(0.6)
 	await Cine.wait(w, 1.3)
 	tip.queue_free()
@@ -1538,6 +1553,11 @@ static func _hung_lantern(root: Node3D) -> MeshInstance3D:
 
 ## Where the hero stands to take the coat down (beside Bram at the apron's peg).
 const COAT_STAND := Vector3(-1.45, 0, 2.18)
+## His hand on its collar, off its peg; and Bram's face as he's handed it, over
+## the hero's shoulder.
+const COLLAR_HAND := Vector3(0.0, -0.17, -0.14)
+const COAT_FACE_CAM := Vector3(-0.72, 1.74, 1.4)
+const COAT_FACE_LOOK := Vector3(-1.98, 1.6, 2.26)
 ## Bram's hands at his apron's buckle, at his waist in front (his pivot's
 ## space), as he starts to take it off.
 const UNBUCKLE := Vector3(0, 0.98, 0.17)
@@ -1559,24 +1579,27 @@ static func _coat_handed(w: World, r: Dictionary) -> void:
 	var pf = Cine.fig(w, "player")
 	var grip := Node3D.new()
 	w.add_child(grip)
-	grip.global_position = root.to_global(PEG_COAT + Vector3(0, -0.08, -0.1))
+	grip.global_position = root.to_global(PEG_COAT + COLLAR_HAND)
 	if pf is Figure3D:
 		(pf as Figure3D).reach(null, grip, 0.45)
-	await Cine.wait(w, 0.55)
+		(pf as Figure3D).palm("right", root.global_basis.orthonormalized() * Vector3(0, 0, 1), 0.45, 0.4, false, Vector3.UP)
+	await Cine.wait(w, 0.75)
 	var bb := Cine.body(w, "bram")
+	# (28 December, the bot's watch on hands and things: held up between them,
+	# the coat went through both of them, and the hero's hand through Bram's
+	# back. It's a coat of boxes till Gary's is made, and even his can't fold.
+	# So the cut's on his hand at its collar, and what's seen is Bram's face as
+	# it's held out to him, close to: the coat's below the picture.)
+	(r.coat as Node3D).visible = false
 	if bb != null:
 		Cine.look(w, "player", bb.global_position)
 	if pf is Figure3D:
+		(pf as Figure3D).palm("right", Vector3.ZERO, 0.2)
 		_hold_out(pf as Figure3D, r)
 	grip.queue_free()
-	await Cine.wait(w, 0.6)
-	# (over the hero's shoulder onto Bram's face, the coat held open for him,
-	# its front to the hero: he turns to it, his hands still at the buckle
-	# (the morning check's G11). From the
-	# side it was edge-on, a plank between them, and over Bram's shoulder
-	# little better.)
 	var two: Array = coat_hand_shots(r)[0]
 	Cine.shot(w, two[0], two[1], two[2])
+	await Cine.wait(w, 0.35)
 	# (his hands stay at the buckle as he turns: still taking it off. The night
 	# check's suggestion 3, Gary's yes: the turn over about 0.8 s, his eyes on
 	# the coat first and then up to the hero, and the shot held about 2.2 s;
@@ -1625,31 +1648,45 @@ static func _unbuckle(f: Figure3D) -> Array:
 	return out
 
 
-## The coat held up by its shoulders in front of him, its front out, both
-## hands at its shoulders: it comes off the peg onto a holder he carries.
+## His two hands out in front of him, low, with what he's holding out in them
+## (the coat isn't drawn: _coat_handed).
 static func _hold_out(f: Figure3D, r: Dictionary) -> void:
-	var coat: Node3D = r.coat
 	var holder := Node3D.new()
 	holder.name = "CoatHeld"
-	# (the night check's G3: up, the collar at Bram's shoulders, and a hand's
-	# width to the hero's left: at his chest it covered the apron and read as
-	# the hero's hands on that. Up 15 cm, not the 25 asked: at 25 the hero's
-	# hands were at his own eyes.)
-	f.carry(holder, f.hold_point(0.84, -0.3) + Vector3(0.1, 0, 0))
-	coat.reparent(holder, false)
-	# (the peg's point at the holder, 10 cm above his hands; its front, that
-	# faced the room, to him and its inside to Bram, held open for him to put
-	# on, as you would)
-	coat.transform = Transform3D(Basis(), Vector3(0, 0.1, 0)) * Transform3D(Basis(), -PEG_COAT)
-	coat.visible = true
+	f.carry(holder, f.hold_point(0.5, 0.6))
 	r["coat_held"] = holder
 	var lh := Node3D.new()
 	var rh := Node3D.new()
 	holder.add_child(lh)
 	holder.add_child(rh)
-	lh.position = Vector3(0.17, -0.02, -0.08)
-	rh.position = Vector3(-0.17, -0.02, -0.08)
-	f.reach(lh, rh, 0.35)
+	lh.position = Vector3(0.12, 0, 0)
+	rh.position = Vector3(-0.12, 0, 0)
+	f.reach(lh, rh, 0.3)
+
+
+## Hands that are out in front of somebody, down to their sides: out past the
+## hips and then down (let go of from there, they went straight down through
+## them: 28 December).
+static func hands_down(f: Figure3D, secs := 0.5) -> void:
+	for side: String in ["left", "right"]:
+		var was = f._reach_target(side)
+		if not (was is Node3D):
+			continue
+		var from := f.to_own((was as Node3D).global_position)
+		var g := f.carry(Node3D.new(), from)
+		f._reach(side, g, 0.01)
+		var rest := f.hold_point(0.2, 0.88)
+		var to := Vector3((0.3 if side == "left" else -0.3) * f.stature(), rest.y, rest.z)
+		var tw := g.create_tween()
+		# (apart before they're down: one had the knife in it, over the other)
+		tw.tween_method(func(k: float) -> void:
+			var out := smoothstep(0.0, 0.6, k)
+			g.position = Vector3(lerpf(from.x, to.x, out), lerpf(from.y, to.y, smoothstep(0.25, 1.0, k)), lerpf(from.z, to.z, smoothstep(0.4, 1.0, k))), 0.0, 1.0, secs)
+		tw.tween_callback(func() -> void:
+			if is_instance_valid(f) and f._reach_target(side) == g:
+				f._reach(side, null, 0.35))
+		tw.tween_interval(0.5)
+		tw.tween_callback(g.queue_free)
 
 
 ## The coat back off his hands onto its place by the peg, hidden (it's on Bram).
@@ -1672,7 +1709,7 @@ static func coat_hand_shots(r: Dictionary) -> Array:
 	var root: Node3D = r.root
 	var peg := root.to_global(PEG_APRON)
 	return [
-		[root.to_global(Vector3(-0.5, 1.65, 1.2)), root.to_global(Vector3(-1.95, 1.25, 2.4)), 42.0],
+		[root.to_global(COAT_FACE_CAM), root.to_global(COAT_FACE_LOOK), 26.0],
 		[root.to_global(Vector3(-2.75, 1.62, 1.25)), root.to_global(Vector3(-1.6, 1.3, 2.3)), 42.0],
 		[peg + APRON_CLOSE, peg + Vector3(0.2, -0.36, 0), 40.0],
 		[root.to_global(APRON_SIDE_CAM), root.to_global(APRON_SIDE_LOOK), 44.0],
@@ -1685,17 +1722,22 @@ static func _coat_done_up(w: World, f: Figure3D) -> void:
 	var l := Node3D.new()
 	var rr := Node3D.new()
 	var y := f.hold_point(0.0, 0.0).y - 0.22
-	f.carry(l, Vector3(0.06, y, COAT_FRONT))
-	f.carry(rr, Vector3(-0.06, y, COAT_FRONT))
+	# (round in front of him to it, and out past his hips after: straight there
+	# and straight back, his hands went through his thighs, 28 December)
+	f.carry(l, Vector3(0.32, y - 0.1, COAT_FRONT))
+	f.carry(rr, Vector3(-0.32, y - 0.1, COAT_FRONT))
 	f.reach(l, rr, 0.35)
-	await Cine.wait(w, 0.45)
+	var up := w.create_tween().set_parallel(true)
+	up.tween_property(l, "position", Vector3(0.06, y, COAT_FRONT), 0.4).set_delay(0.15).set_trans(Tween.TRANS_SINE)
+	up.tween_property(rr, "position", Vector3(-0.06, y, COAT_FRONT), 0.4).set_delay(0.15).set_trans(Tween.TRANS_SINE)
+	await up.finished
 	var down := w.create_tween().set_parallel(true)
 	down.tween_property(l, "position:y", y - 0.16, 0.5).set_trans(Tween.TRANS_SINE)
 	down.tween_property(rr, "position:y", y - 0.16, 0.5).set_trans(Tween.TRANS_SINE)
 	await down.finished
-	await Cine.wait(w, 0.3)
-	f.let_go(0.45)
-	await Cine.wait(w, 0.45)
+	await Cine.wait(w, 0.2)
+	hands_down(f, 0.4)
+	await Cine.wait(w, 0.75)
 	l.queue_free()
 	rr.queue_free()
 
@@ -1935,14 +1977,15 @@ const HAND_LAMP_E := 1.5
 ## the bag as the hero's hands move. The white card goes last, wrapped and
 ## buttoned in. The objective counts"). Laid out beside the satchel, in its
 ## own frame (it lies turned a quarter, so its x runs across in front of the
-## player and its +z is towards them): [name, where].
-## (Beside its two ends, a little out from them: towards the player, +z,
-## they were under the player's knees.)
+## player): [name, where].
+## (Beside its two ends. 28 December: the loaf and the shirt lay on the far side
+## of the bench, a hand's length out of his reach, and came to the bag by
+## themselves. He's on its hinge's side, -z.)
 const PACK_THINGS := [
-	["bread", Vector3(-0.4, 0.0, 0.06)],
-	["flint", Vector3(-0.32, 0.0, -0.17)],
-	["shirt", Vector3(0.4, 0.0, 0.05)],
-	["card", Vector3(0.31, 0.0, -0.17)],
+	["bread", Vector3(-0.36, 0.0, -0.09)],
+	["flint", Vector3(-0.225, 0.0, -0.13)],
+	["shirt", Vector3(0.33, 0.0, -0.03)],
+	["card", Vector3(0.29, 0.0, -0.18)],
 ]
 ## The camera while they pack: in front of the player and off to the side
 ## (north-west of the bag), a little high: their face as they bend to it,
@@ -1953,18 +1996,23 @@ const PACK_THINGS := [
 const PACK_CAM := Vector3(-1.0, 0.63, -0.78)
 const PACK_LOOK := Vector3(0.25, 0.3, 0.0)
 const PACK_LENS := 44.0
-## The hand to a thing (s), how far over it the hand closes (m), the lift
+## The hand to a thing (s), how far over its top the hand closes (m), the lift
 ## into the bag (s), how high the thing goes on its way (m), and where the
 ## bag's mouth is over its spot (m).
 const PACK_REACH := 0.45
-const PACK_GRAB_UP := 0.03
-const PACK_LIFT := 0.55
+const PACK_GRAB_UP := 0.012
+## How thick each broad thing is at the edge it's taken by, and how far in from it
+## the fingers go (m); and how far ahead of his chest his hand stops at the pocket.
+const PACK_EDGE := {"Pack_bread": 0.05, "Pack_shirt": 0.03}
+const PACK_IN := 0.03
+const PACK_POCKET := 0.19
+const PACK_LIFT := 0.65
 const PACK_ARC := 0.1
-const PACK_MOUTH := 0.3
+const PACK_MOUTH := 0.33
 ## The satchel (m): its body's length, height and depth; and its flap,
 ## thrown back over its hinge while it's packed (radians).
 const SAT_SIZE := Vector3(0.36, 0.25, 0.13)
-const FLAP_OPEN := -1.75
+const FLAP_OPEN := -4.1
 static var knife_stopped := false   # (the tests read it)
 
 
@@ -2007,25 +2055,42 @@ static func _pack_satchel(w: World, sat: Node3D, things: Array) -> void:
 static func _pack_one(w: World, fig: Figure3D, sat: Node3D, nd: Node3D, pocket: bool) -> void:
 	var at := nd.global_position
 	var side := "left" if fig.bone_pos("LeftHand").distance_to(at) < fig.bone_pos("RightHand").distance_to(at) else "right"
+	# (28 December: a hand put over the middle of the loaf and shut went through
+	# it, and through the shirt. Anything broad's taken by its near edge, thumb on
+	# top; the flint and the card from over them.)
+	var bb: AABB = nd.get_meta("box")
+	var broad := maxf(bb.size.x, bb.size.z) > 0.12
 	var hold := Node3D.new()
 	hold.name = "PackHold"
 	sat.get_parent().add_child(hold)
-	hold.global_position = at + Vector3(0, PACK_GRAB_UP, 0)
-	fig.reach(hold if side == "left" else null, hold if side == "right" else null, PACK_REACH)
-	fig.palm(side, Vector3.DOWN, PACK_REACH)
-	await Cine.wait(w, PACK_REACH + 0.08)
-	fig.close_hand(side, 0.55, 0.18)
-	await Cine.wait(w, 0.15)
+	hold.global_position = at + Vector3(0, bb.end.y + PACK_GRAB_UP, 0)
+	if broad:
+		var inv := nd.global_basis.orthonormalized().inverse()
+		var into := inv * fig.facing()
+		into.y = 0.0
+		into = into.normalized()
+		var thick: float = PACK_EDGE.get(String(nd.name), 0.03)
+		var edge := (Vector3(absf(into.x) * bb.size.x, 0, absf(into.z) * bb.size.z) * 0.5).length()
+		var on := bb.get_center() - into * (edge - PACK_IN)
+		fig.pinch(side, nd, Vector3(on.x, bb.position.y + thick * 0.5, on.z), into, Vector3.UP, PACK_REACH, 0.5, thick)
+		await Cine.wait(w, PACK_REACH + 0.1)
+	else:
+		fig._reach(side, hold, PACK_REACH)
+		fig.palm(side, Vector3.DOWN, PACK_REACH)
+		await Cine.wait(w, PACK_REACH + 0.08)
+		fig.curl(side, 0.6, 0.18)
+		await Cine.wait(w, 0.15)
 	var from := hold.global_position
 	var to: Vector3
 	if pocket:
 		# (the inside pocket: under the coat at the left of their chest)
 		var lft := Vector3.UP.cross(fig.facing()).normalized()
-		to = fig.bone_pos("Spine2") + fig.facing() * 0.1 + lft * 0.07 + Vector3(0, -0.04, 0)
+		to = fig.bone_pos("Spine2") + fig.facing() * PACK_POCKET * fig.stature() + lft * 0.07 + Vector3(0, -0.04, 0)
+		fig.palm_round(side, -fig.facing(), PACK_LIFT, 0.3, false, (Vector3.UP * 0.4 + lft * (-1.0 if side == "left" else 1.0)).normalized())
 	else:
 		to = sat.global_position + Vector3(0, PACK_MOUTH, 0)
 	var off := nd.global_position - from
-	var tw := w.create_tween()
+	var tw := AshfordP1.hand_tween(hold)
 	tw.tween_method(func(k: float) -> void:
 		if not is_instance_valid(hold) or not is_instance_valid(nd):
 			return
@@ -2033,33 +2098,87 @@ static func _pack_one(w: World, fig: Figure3D, sat: Node3D, nd: Node3D, pocket: 
 		hold.global_position = q
 		nd.global_position = q + off * (1.0 - k), 0.0, 1.0, PACK_LIFT).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
+	if broad:
+		AshfordP1._sheet_off(fig, side, 0.2)
+		await Cine.wait(w, 0.12)
+	# (his hand back over the flap to him, and only then down: straight down, it
+	# went through the bag)
+	if not pocket:
+		_hand_home(w, fig, side)
 	# in: down into the bag, or in under the coat, and gone
 	var down := (-fig.facing() * 0.07) if pocket else Vector3(0, -0.14, 0)
 	if is_instance_valid(nd):
 		var it := w.create_tween().set_parallel(true)
-		it.tween_property(nd, "global_position", nd.global_position + down, 0.22).set_trans(Tween.TRANS_SINE)
+		it.tween_property(nd, "global_position", nd.global_position + down * (1.2 if broad else 1.0), 0.22).set_trans(Tween.TRANS_SINE)
 		it.tween_property(nd, "scale", nd.scale * 0.6, 0.22)
 		await it.finished
-		nd.queue_free()
+		# (gone when his fingers are off it, not before: Figure3D.unpinch)
+		nd.visible = false
+		w.get_tree().create_timer(0.5, false).timeout.connect(nd.queue_free)
 	if not pocket:
 		var bt := sat.create_tween()
 		bt.tween_property(sat, "scale", Vector3(1.0, 0.96, 1.02), 0.08)
 		bt.tween_property(sat, "scale", Vector3.ONE, 0.12)
-	fig.close_hand(side, 0.0, 0.25)
-	fig.let_go(0.35)
-	fig.palm(side, Vector3.ZERO, 0.35)
-	await Cine.wait(w, 0.3)
+	fig.curl(side, 0.0, 0.25)
+	if pocket:
+		_hand_home(w, fig, side)
+	await Cine.wait(w, 0.45)
 	if is_instance_valid(hold):
 		hold.queue_free()
 
 
+## A hand that's out over something (or at his chest) back to him at the same
+## height, out past his hip, and down from there.
+static func _hand_home(w: World, fig: Figure3D, side: String) -> void:
+	var g := Node3D.new()
+	w.add_child(g)
+	var seen: Vector3 = fig.palm_seen.get(side, Vector3.INF)
+	var was = fig._reach_target(side)
+	g.global_position = (was as Node3D).global_position if was is Node3D and not fig._pinches.has(side) else (seen if seen != Vector3.INF else fig.bone_pos(side.capitalize() + "Hand"))
+	var from := g.global_position
+	var own := fig.to_own(from)
+	var sx := 1.0 if side == "left" else -1.0
+	var by := fig.to_world(Vector3(sx * 0.3 * fig.stature(), own.y, minf(own.z, 0.2)))
+	fig._reach(side, g, 0.08)
+	fig.palm(side, Vector3.ZERO, 0.4)
+	var tw := AshfordP1.hand_tween(g)
+	tw.tween_property(g, "global_position", by, 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(fig) and fig._reach_target(side) == g:
+			fig._reach(side, null, 0.3))
+	tw.tween_interval(0.5)
+	tw.tween_callback(g.queue_free)
+
+
 ## The satchel's flap thrown back (`open`) or down over it, over `secs`.
+## (28 December, the bot's watch on hands and things: thrown back it kept its
+## bend and stood up between the hero and the bag, and his arm went through it
+## to the mouth. Leather: it straightens, and hangs down the back.)
 static func _flap(w: World, sat: Node3D, open: bool, secs: float) -> void:
 	var fl := sat.get_node_or_null("Flap") as Node3D
 	if fl == null:
 		return
+	var from := fl.rotation.x
+	var to := FLAP_OPEN if open else 0.0
 	var tw := w.create_tween()
-	tw.tween_property(fl, "rotation:x", FLAP_OPEN if open else 0.0, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_method(func(k: float) -> void:
+		if not is_instance_valid(fl):
+			return
+		fl.rotation.x = lerpf(from, to, k)
+		_flap_bend(fl, clampf(1.0 - absf(fl.rotation.x) / 1.6, 0.0, 1.0)), 0.0, 1.0, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+static func _flap_bend(fl: Node3D, bent: float) -> void:
+	var fm := fl.get_child(0) as MeshInstance3D
+	var strap := fl.get_child(1) as Node3D
+	var d := SAT_SIZE.z
+	var down := SAT_SIZE.y * 0.5
+	fm.mesh = _flap_mesh(SAT_SIZE.x + 0.012, d, down, 0.008, bent)
+	var a := PI * 0.5 * (1.0 - bent)
+	var way := _flap_way(bent)
+	var at := Vector2(d - 0.025 + cos(a) * 0.029, -0.025 + sin(a) * 0.029) + way * (down - 0.005) + Vector2(-way.y, way.x) * 0.008
+	strap.position = Vector3(0, at.y, at.x)
+	strap.rotation.x = -a
 
 
 ## What's laid out to pack (PACK_THINGS), each a node by the satchel named
@@ -2080,6 +2199,7 @@ static func _pack_things(v: AshfordVillage, sat: Node3D) -> Array:
 				_shirt(n)
 			"card":
 				_card_kerchief(n)
+		n.set_meta("box", DuelField3D._merged_aabb(n))   # (now: the tap's ring goes round it later)
 		out.append(n)
 	return out
 
@@ -2447,17 +2567,25 @@ static func satchel(v: AshfordVillage) -> Node3D:
 ## The flap: a band of leather `w` wide and `t` thick, over the top from the
 ## hinge (its origin, at the back) to the front, round the corner and `down`
 ## the front.
-static func _flap_mesh(w: float, d: float, down: float, t: float) -> ArrayMesh:
+## The way its front goes on from the top, [z, y]: down (`bent` 1) or straight on (0).
+static func _flap_way(bent: float) -> Vector2:
+	var a := PI * 0.5 * (1.0 - bent)
+	return Vector2(sin(a), -cos(a))
+
+
+static func _flap_mesh(w: float, d: float, down: float, t: float, bent := 1.0) -> ArrayMesh:
 	var r := 0.025
 	var prof: Array = []   # [z, y] along the middle of the leather, from the hinge
 	var n_top := 6
 	for i in n_top + 1:
 		prof.append(Vector2(lerpf(0.0, d - r, float(i) / n_top), t * 0.5))
 	for i in range(1, 7):
-		var a := PI * 0.5 * (1.0 - float(i) / 6.0)
+		var a := PI * 0.5 * (1.0 - bent * float(i) / 6.0)
 		prof.append(Vector2(d - r + cos(a) * (r + t * 0.5), -r + sin(a) * (r + t * 0.5)))
+	var way := _flap_way(bent)
+	var last: Vector2 = prof[prof.size() - 1]
 	for i in range(1, 5):
-		prof.append(Vector2(d + t * 0.5, lerpf(-r, -down, float(i) / 4.0)))
+		prof.append(last + way * (down - r) * float(i) / 4.0)
 	# each point's outward normal (z, y)
 	var nrm: Array = []
 	for i in prof.size():
@@ -3448,7 +3576,8 @@ const LEDGER_RIDING := Vector3(0.0, 0.5, 0.34)
 ## (the palm's frame: y out of the palm, z to the fingers).
 const LEDGER_HAND := Vector3(0.06, -0.03, 0.0)
 const LEDGER_ELBOW := Vector3(0.171, 0.37, -0.149)   # (her own frame, in the saddle)
-const LEDGER_IN_PALM := Vector3(0.0, 0.014, 0.035)
+const LEDGER_IN_PALM := Vector3(-0.05, 0.02, 0.035)
+const LEDGER_TILT := 0.4   # up on her thumb (28 December: laid flat, it came up through the page)
 ## Where the bailiffs stand in a line before the green, torches up.
 const BAILIFF_LINE := [Vector3(9.5, 0, 3.4), Vector3(10.2, 0, 5.4), Vector3(10.4, 0, 7.6), Vector3(10.0, 0, 9.8), Vector3(9.2, 0, 11.8), Vector3(11.6, 0, 6.6)]
 
@@ -3498,13 +3627,13 @@ static func _krell_arrives(w: World, hunters: Array, KRELL_AT: Vector3, stand: V
 		hold.name = "LedgerHold"
 		kfig.carry(hold, ledger.position + LEDGER_HAND)
 		ledger.get_parent().remove_child(ledger)
-		_in_hand(kfig, ledger, "left", Transform3D(Basis.IDENTITY, LEDGER_IN_PALM))
+		_in_hand(kfig, ledger, "left", Transform3D(Basis(Vector3.BACK, LEDGER_TILT), LEDGER_IN_PALM))
 		kfig.reach(hold, null, 0.01)
 		# (27 December: her palm turned up with the fingers left to the reach, her
 		# forearm was rolled 58 degrees past where one stops, for the twenty
 		# seconds she reads them the debt. Looked for, tests/arm_limits.gd: the
 		# fingers straight ahead, the elbow hanging under her shoulder)
-		kfig.palm("left", Vector3.UP, 0.01, 0.6, true, Vector3.BACK)
+		kfig.palm("left", Vector3.UP, 0.01, 1.0, true, Vector3.BACK)
 		kfig.elbow("left", LEDGER_ELBOW, 0.01)
 		hold.position += Vector3(0.026, 0.0, -0.015)
 	Cine.shot(w, Vector3(3.0, 2.0, 12.5), Vector3(36.0, 1.5, 10.5), 32.0)
@@ -3686,6 +3815,7 @@ static func _tam_falls(w: World, krell_at: Vector3, tam_at: Vector3) -> void:
 	var tf = Cine.fig(w, "tam")
 	Cine.shot(w, tam_at + side * 2.4 + Vector3(0, 1.4, 0) - across * 0.6, tam_at + Vector3(0, 1.1, 0), 40.0)
 	if tf is Figure3D:
+		A.call("_case_falls", w, "tam")
 		(tf as Figure3D).pose("defeat", 0.45, 0.3)
 	await Cine.wait(w, 1.0)
 	if tf is Figure3D:
@@ -3819,6 +3949,7 @@ static func _tam_film(w: World, krell_at: Vector3, tam_at: Vector3) -> bool:
 	Cine.place(w, "hound1", krell_at - across * 1.4, tam_at)
 	var tf = Cine.fig(w, "tam")
 	if tf is Figure3D:
+		A.call("_case_falls", w, "tam", 0.0)
 		(tf as Figure3D).let_go(0.0)
 		A.call("_tam_down", tf, 0.0)
 	var nb := Cine.body(w, "nell")

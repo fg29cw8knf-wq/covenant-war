@@ -145,6 +145,7 @@ static func _film(w: World, part: String) -> void:
 					await Cine.begin(w)
 					Cine.overlay(w).black(true)
 					AshfordP1.sit_down(w, "bram", r.bram_seat, Vector3.BACK, 0.44, 0.0)
+					ThornwoodShelter.hands_on_table(w, r)
 					AshfordP1.sit_down(w, "player", r.player_seat, Vector3.FORWARD, 0.44, 0.0)
 					await ThornwoodShelter.lesson(w, r, [])
 					await ThornwoodShelter.after_lesson(w, r)

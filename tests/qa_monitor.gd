@@ -42,6 +42,7 @@ var _last_line := ""
 var quiet_kinds: Array = []
 var body = null   # the body check, when asked for
 var hands = null  # whose hand is in whom ("nohands" leaves it out)
+var things = null # ... and in what, and what's got nobody carrying it
 
 
 static func watch(world: World) -> Node:
@@ -60,6 +61,8 @@ func _ready() -> void:
 	_t_prev = Time.get_ticks_usec()
 	if not "nohands" in OS.get_cmdline_user_args():
 		hands = load("res://tests/hands_watch.gd").watch(w, self)
+	if not "nothings" in OS.get_cmdline_user_args():
+		things = load("res://tests/things_watch.gd").watch(w, self)
 	# "body" on the command line: the body check too (tests/body_check.gd:
 	# joints, skin, hands and bodies through things), its stills in
 	# <the run's folder>/body
@@ -423,4 +426,5 @@ func summary() -> String:
 		parts.append("%s %d" % [k, counts[k]])
 	return "QA SUMMARY (%d frames): %s" % [frame, ", ".join(parts) if not parts.is_empty() else "nothing"] \
 		+ ("\n" + hands.summary() if hands != null and is_instance_valid(hands) else "") \
+		+ ("\n" + things.summary() if things != null and is_instance_valid(things) else "") \
 		+ ("\n" + body.summary() if body != null and is_instance_valid(body) else "")

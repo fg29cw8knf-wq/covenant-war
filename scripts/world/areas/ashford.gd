@@ -2036,12 +2036,13 @@ static func intro(w: World) -> void:
 const TILLY_HANDS := 0.85
 const TILLY_HEAD := 1.45
 ## Where the 3D Tilly holds her card out, in her own frame (y up, z ahead).
-const TILLY_HOLD := Vector3(0.0, 0.74, 0.25)
-const TILLY_HOLD_OUT := Vector3(0.0, 0.84, 0.36)
+const TILLY_HOLD := Vector3(0.0, 0.766, 0.269)
+const TILLY_HOLD_OUT := Vector3(0.0, 0.972, 0.361)
+## How far off she stops to give it (m): near enough for both to have it at once.
+const TILLY_GIFT_GAP := 0.70
 
 
-## Tilly's Lantern Moth card: a little warm-lit card with a hand hold either
-## side of it ("L" on the holder's left, "R" on its right).
+## Tilly's Lantern Moth card: a little warm-lit card ("Card"), tipped up.
 static func _moth_card(v: AshfordVillage) -> Node3D:
 	var n := Node3D.new()
 	n.name = "MothCard"
@@ -2051,19 +2052,11 @@ static func _moth_card(v: AshfordVillage) -> Node3D:
 	m.emission = Color(1.0, 0.7, 0.32)
 	m.emission_energy_multiplier = 1.2
 	c.rotation = Vector3(-PI * 0.3, 0, 0)   # tipped up towards whoever she shows it to
+	c.name = "Card"
 	n.add_child(c)
-	for s in [["L", 1.0], ["R", -1.0]]:
-		var g := Node3D.new()
-		g.name = String(s[0])
-		g.position = Vector3(0.05 * float(s[1]), -0.01, -0.01)
-		n.add_child(g)
 	return n
 
 
-## Both of a 3D figure's hands on a holder's "L" and "R" holds.
-static func _hands_on(f, holder: Node3D, secs := 0.3) -> void:
-	if f is Figure3D and holder != null:
-		(f as Figure3D).reach(holder.get_node("L"), holder.get_node("R"), secs)
 ## The moth's model is drawn tiny; this makes its wingspan about half a metre.
 const MOTH_SIZE := 1.8
 
@@ -2174,7 +2167,11 @@ const CARD_BOX_OWN_CARDS := true
 ## oak box (CARD_BOX_MODEL) as before.
 const CARD_CASE_GIVEN := true
 ## How long the case takes from his hand to his belt.
-const CASE_CLIP_SECS := 0.7
+const CASE_CLIP_SECS := 0.8
+## The flat of the hand pushing it onto the belt: which way its fingers point
+## over the case's front (to his front, and up), and its elbow.
+const CASE_PUSH_FINGERS := Vector2(0.6, -0.8)
+const CASE_PUSH_ELBOW := Vector3(0.36, -0.42, -0.3)
 ## The case stands on the middle of a flat palm, a deck's width: its base
 ## this far over the palm's frame (the skin, not the curled fingers under a
 ## wide box: BOX_FIT `bottom`), and this far on towards the fingers from the
@@ -2428,6 +2425,17 @@ static func _present_point(f: Figure3D, out := false) -> Vector3:
 	return f.hold_point(0.74 if out else 0.6, 0.5) + Vector3(-0.08, 0.0, 0.0)
 
 
+## The card case by its top in Bram's right hand, to be set down on a palm held
+## out for it (AshfordP1._fingers' four; then where it is, _case_point, and how
+## it's turned). (27 December, the bot's watch on hands: he'd held it out on the
+## flat of his, and the player's came up through it to have it on theirs.)
+const CASE_BY_TOP := [Vector2(-0.0007, 0.0413), -0.4376, 0.983, Vector3(0.204, -0.377, 0.225)]
+const CASE_TURNED := -0.314
+
+static func _case_point(f: Figure3D, out := false) -> Vector3:
+	return f.hold_point(0.926 if out else 0.72, 0.379) + Vector3(-0.0192 * f.stature(), 0.0, 0.0)
+
+
 ## The card box: Gary's model when card_box.glb exists, else drawn (27
 ## October, Gary: the box "still looks not very good when he hands it to
 ## you": it was a plain brown block with a gold band; now an oak case with a
@@ -2655,40 +2663,55 @@ static func _clip_case(w: World, me: Figure3D, box: Node3D) -> void:
 	# where the held case's root must be for its model to be where the worn
 	# one is
 	var to := worn.global_transform * inst.transform.affine_inverse()
-	var from := box.global_transform
-	# out of the palm's keeping: moved by hand from here, the hand with it
-	me.detach(box)
 	var cs := carry_side(me)
+	var size := box_size(box)
+	# (27 December: it stays in that hand the whole way down. It had been let go
+	# of and flown to his belt with the hand sent after it. The arm drops to his
+	# hip, the palm turning in; the case turns over in it from standing on it to
+	# its front against it; and it's pushed onto the belt with the flat of it.)
+	var front := to.basis.z.normalized()
+	var up := to.basis.y.normalized()
+	var along := (up * CASE_PUSH_FINGERS.y + up.cross(front) * CASE_PUSH_FINGERS.x).normalized()
+	var palm_at := Transform3D(Basis((-front).cross(along), -front, along).orthonormalized(), to.origin + front * (size.z * 0.5 + CASE_HELD_BOTTOM))
+	me.roll_in_hand(box, cs, palm_at.affine_inverse() * to, CASE_CLIP_SECS * 0.85)
 	var hand := Node3D.new()
 	hand.name = "ClipHand"
-	box.add_child(hand)
-	# (the hand on its outer side, the fingers round its front, as a belt
-	# case is pushed onto a belt)
-	var size := box_size(box)
-	hand.position = Vector3((-size.x * 0.5 - 0.015) * _box_mirror(me), size.y * 0.05, 0.0)
-	if cs == "left":
-		me.reach(hand, null, 0.25)
-	else:
-		me.reach(null, hand, 0.25)
-	me.palm(cs, Vector3.ZERO, 0.3)
-	var q0 := from.basis.orthonormalized().get_rotation_quaternion()
-	var q1 := to.basis.orthonormalized().get_rotation_quaternion()
-	var sc := from.basis.get_scale()
-	var tw := w.create_tween()
-	tw.tween_method(func(t: float) -> void:
-		if not is_instance_valid(box):
-			return
-		# down and in, a little out from the hip at first so it doesn't pass
-		# through his thigh, then onto the belt
-		var o := from.origin.lerp(to.origin, t)
-		var out := (to.origin - Vector3(me.global_position.x, to.origin.y, me.global_position.z)).normalized() * 0.04 * sin(t * PI)
-		box.global_transform = Transform3D(Basis(q0.slerp(q1, t)).scaled(sc), o + out), 0.0, 1.0, CASE_CLIP_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await tw.finished
+	w.add_child(hand)
+	var was := me._reach_target(cs)
+	hand.global_position = was.global_position if was != null else me.palm_frame(cs).origin
+	me._reach(cs, hand, 0.05)
+	var inv := Basis(Vector3.UP, -me._yaw) * me.global_transform.basis.inverse()
+	me.palm_round(cs, inv * -front, CASE_CLIP_SECS * 0.85, 0.5, true, inv * along)
+	me.curl(cs, 0.35, 0.3)
+	me.elbow(cs, Vector3(CASE_PUSH_ELBOW.x * _box_mirror(me), me._shoulder + CASE_PUSH_ELBOW.y, CASE_PUSH_ELBOW.z), CASE_CLIP_SECS)
+	# (brought to where the palm as it's drawn is on the case's front, by what's
+	# seen of it: a hand's mark is on the line of its forearm)
+	var seen := [null]
+	var read_it := func() -> void: seen[0] = me.palm_frame(cs)
+	me._skel.skeleton_updated.connect(read_it)
+	var start := hand.global_position
+	var t := 0.0
+	while t < CASE_CLIP_SECS and is_instance_valid(w) and is_instance_valid(hand) and is_instance_valid(box):
+		await w.get_tree().process_frame
+		var dt := w.get_process_delta_time()
+		t += dt
+		var u := smoothstep(0.0, 1.0, minf(t / (CASE_CLIP_SECS * 0.9), 1.0))
+		var want := start.lerp(palm_at.origin, u) + front * 0.05 * sin(u * PI)
+		if seen[0] != null and u > 0.3:
+			want += (palm_at.origin - (seen[0] as Transform3D).origin).limit_length(0.12) * smoothstep(0.3, 1.0, u)
+		hand.global_position = hand.global_position.lerp(want, 1.0 - exp(-22.0 * dt))
+	if me._skel.skeleton_updated.is_connected(read_it):
+		me._skel.skeleton_updated.disconnect(read_it)
+	if not is_instance_valid(w) or not is_instance_valid(box):
+		return
 	Sfx.prop("box_latch", -6.0)
 	await Cine.wait(w, 0.12)
 	worn.visible = true
+	me.curl(cs, 0.0, 0.3)
 	_drop_box(w, "player")
 	me.release(0.3)
+	if is_instance_valid(hand):
+		w.create_tween().tween_callback(hand.queue_free).set_delay(0.5)
 
 
 ## `node`'s transform in `root`'s space, walking up its parents (before
@@ -2734,6 +2757,15 @@ static func _hold_box(w: World, who: String, box: Node3D) -> Node3D:
 	var f = Cine.fig(w, who)
 	if f is Figure3D:
 		var fig := f as Figure3D
+		if is_case(box) and CASE_UP.has(fig._model_name):
+			# (28 December, the bot's watch on things: between his two hands, a deck's
+			# width apart, it had a finger of each through it)
+			var h: Array = CASE_UP[fig._model_name]
+			fig.carry(box, fig.hold_point(h[0], h[1]) + Vector3(float(h[2]) * fig.stature(), 0.0, 0.0))
+			box.rotation = h[3]
+			AshfordP1._fingers(fig, box, "right", h[4], 0.35, false, false, box_size(box).z)
+			w.set_meta("box_" + who, box)
+			return box
 		fig.carry(box, _box_hold(fig))
 		fig.reach(box.get_node("L"), box.get_node("R"), 0.35)
 		w.set_meta("box_" + who, box)
@@ -2744,6 +2776,11 @@ static func _hold_box(w: World, who: String, box: Node3D) -> Node3D:
 		box.position = Vector3(0.32, 0.95, 0.15)
 		w.set_meta("box_" + who, box)
 	return box
+
+
+## A card case held up in one hand to be seen, by whose: where (hold_point, and m
+## to their left), how it's turned, and AshfordP1._fingers' four.
+const CASE_UP := {"tam": [0.572, 0.196, -0.101, Vector3(-0.1, 0.078, 0.0), [Vector2(-0.001, -0.0124), 1.57, 0.492, Vector3(0.131, -0.327, 0.054)]]}
 
 
 ## Where someone holds the card box, in their own frame: within their arms'
@@ -2758,6 +2795,13 @@ static func _box_hold(f) -> Vector3:
 static func _box_out(w: World, who: String, out := true, secs := 0.5) -> void:
 	var box = w.get_meta("box_" + who, null)
 	if box == null or not is_instance_valid(box):
+		return
+	var bf = Cine.fig(w, who)
+	if bf is Figure3D and (bf as Figure3D).pinching("right") == box:
+		# (by its top, in his fingers: out it goes, and they go with it)
+		var st := AshfordP1.hand_tween(box)
+		st.tween_property(box, "position", _case_point(bf, out), secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await st.finished
 		return
 	var hand = w.get_meta("box_hand_" + who, null)
 	if hand != null and is_instance_valid(hand) and Cine.fig(w, who) is Figure3D:
@@ -2784,6 +2828,34 @@ static func _drop_box(w: World, who: String) -> void:
 		fig.elbow("right", Vector3.INF, 0.3)
 	_free_box_hand(w, who)
 	_clear_boxes(w, who)
+
+
+## Their case let fall where they stand, flat on the ground a little ahead of
+## them, over `secs` (28 December: Tam's hung in the air over him as he lay dead).
+## _drop_box still clears it away.
+static func _case_falls(w: World, who: String, secs := 0.45) -> void:
+	var box = w.get_meta("box_" + who, null)
+	var f = Cine.fig(w, who)
+	if box == null or not is_instance_valid(box) or not is_case(box) or not (f is Figure3D):
+		return
+	var fig := f as Figure3D
+	for side in ["left", "right"]:
+		fig.pinch_off(side)
+	var b := box as Node3D
+	b.reparent(w)
+	b.set_meta("flies", true)
+	var to := fig.to_world(Vector3(-0.42, 0.0, 0.34) * fig.stature())
+	to.y = village(w).height(to.x, to.z) + box_size(b).z * 0.5
+	var lie := Basis(Vector3.UP, fig._yaw + 0.6) * Basis(Vector3.RIGHT, -PI * 0.5)
+	if secs <= 0.0:
+		b.global_transform = Transform3D(lie, to)
+		return
+	var from := b.global_transform
+	var tw := b.create_tween()
+	tw.tween_method(func(u: float) -> void:
+		var at := from.origin.lerp(to, u)
+		at.y = lerpf(from.origin.y, to.y, u * u)
+		b.global_transform = Transform3D(from.basis.orthonormalized().slerp(lie, u), at), 0.0, 1.0, secs)
 
 
 ## The marks a figure's hands were following for the box, gone.
@@ -3008,8 +3080,24 @@ static func _box_out_scene(w: World) -> void:
 			_clear_boxes(w, "bram")
 			_free_box_hand(w, "bram")
 			var box := _card_box()
-			w.add_child(box)
 			w.set_meta("box_bram", box)
+			if is_case(box):
+				# (out of his apron pocket by its top, and up)
+				box.visible = false
+				fig.carry(box, BOX_POCKET)
+				box.rotation = Vector3(0, CASE_TURNED, 0)
+				AshfordP1._fingers(fig, box, "right", CASE_BY_TOP, 0.45, false, false, box_size(box).z)
+				await Cine.wait(w, 0.47)
+				if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(box):
+					return
+				box.visible = true
+				var rise := AshfordP1.hand_tween(box)
+				rise.tween_property(box, "position", _case_point(fig), 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+				await rise.finished
+				await _box_out(w, "bram", true, 0.5)
+				await Cine.wait(w, 0.2)
+				return
+			w.add_child(box)
 			var hand := Node3D.new()
 			hand.name = "BoxHand"
 			fig.carry(hand, BOX_POCKET)
@@ -3030,11 +3118,7 @@ static func _box_out_scene(w: World) -> void:
 			var to_pocket := w.create_tween()
 			to_pocket.tween_property(hand, "position", BOX_POCKET, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			await to_pocket.finished
-			# (the case's clasp to the player: CARD_CASE_GIVEN)
-			if is_case(box):
-				fig.attach(box, "palm", "right", box_size(box).y * 0.5 + CASE_HELD_BOTTOM, 0.0, 0.0, CASE_HELD_AHEAD)
-			else:
-				fig.attach(box, "palm", "right", box_size(box).y * 0.5 + _box_bottom(fig), PI)
+			fig.attach(box, "palm", "right", box_size(box).y * 0.5 + _box_bottom(fig), PI)
 			await w.get_tree().process_frame
 			box.visible = true
 			var up := w.create_tween()
@@ -3116,7 +3200,7 @@ static func _first_deck(w: World) -> void:
 		var easy := one and held_case
 		var ways := func(yaw: float) -> Vector3: return Vector3(-sx * sin(yaw), 0.0, cos(yaw))
 		# (27 December: palm up once it's off his leg, not as it leaves it)
-		w.get_tree().create_timer(0.12, false).timeout.connect(func() -> void:
+		w.get_tree().create_timer(0.22, false).timeout.connect(func() -> void:
 			if is_instance_valid(me) and is_instance_valid(grip):
 				me.palm(cs, Vector3.UP, 0.3, 1.0, true, ways.call(CASE_YAW.x) if easy else Vector3.BACK)
 				if not one:
@@ -3137,10 +3221,25 @@ static func _first_deck(w: World) -> void:
 			grip.add_child(way)
 		way_l.position = (grip.get_node("L") as Node3D).position + Vector3(0.03 * sx, -0.1 - GIVE_UNDER, -0.14)
 		way_r.position = (grip.get_node("R") as Node3D).position + Vector3(-0.03 * sx, -0.1 - GIVE_UNDER, -0.14)
+		if easy:
+			# (out in front of that side of him first, and round to it: straight
+			# from his side his forearm went in at his waist and out at his front)
+			way_l.position = Vector3(0.27 * sx * me.stature(), grip.position.y - 0.1, 0.3 * me.stature()) - grip.position
 		both_reach.call(way_l, null if one else way_r, 0.3)
-		var below := Vector3(0, -GIVE_UNDER, 0)
+		# (a finger's width under it, when his hand's on top of it and not below)
+		var on_top: bool = f is Figure3D and (f as Figure3D).pinching("right") == box
+		var below := Vector3(0, -GIVE_UNDER if not on_top else -0.02, 0)
 		var under := w.create_tween().set_parallel(true)
-		under.tween_property(way_l, "position", (grip.get_node("L") as Node3D).position + below, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if easy:
+			# (forward first, then across: his forearm clear of his front)
+			var from_l := way_l.position
+			var to_l := (grip.get_node("L") as Node3D).position + below
+			under.tween_method(func(u: float) -> void:
+				var out_u := smoothstep(0.0, 0.65, u)
+				var in_u := smoothstep(0.35, 1.0, u)
+				way_l.position = Vector3(lerpf(from_l.x, to_l.x, in_u), lerpf(from_l.y, to_l.y, out_u), lerpf(from_l.z, to_l.z, out_u) + 0.05 * sin(PI * in_u)), 0.0, 1.0, 0.55)
+		else:
+			under.tween_property(way_l, "position", (grip.get_node("L") as Node3D).position + below, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		under.tween_property(way_r, "position", (grip.get_node("R") as Node3D).position + below, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await under.finished
 		# (27 December, Gary: "the hands go through each other", and the bot's
@@ -3167,14 +3266,27 @@ static func _first_deck(w: World) -> void:
 		# and it's theirs: on the flat of their left hand (Figure3D.attach:
 		# the hand puts it where the hand is), the right hand under its
 		# other half; his hand comes away from under it
-		if f is Figure3D:
+		var set_down: bool = f is Figure3D and (f as Figure3D).pinching("right") == box
+		if f is Figure3D and not set_down:
 			(f as Figure3D).detach(box)
 			(f as Figure3D).let_go(0.35)
 			(f as Figure3D).palm("right", Vector3.ZERO, 0.35)
 		_free_box_hand(w, "bram")
 		w.remove_meta("box_bram")
 		w.set_meta("box_player", box)
-		if held_case:
+		if set_down:
+			# (set down on their palm, both of them on it; and his fingers up off it)
+			box.reparent(w)
+			me.take_from_under(box, null, cs, size.y * 0.5 + CASE_HELD_BOTTOM, 0.3)
+			me._in_hands["turn"] = turn_mine + (sx * CASE_YAW.x if easy else 0.0)
+			me._in_hands["ahead"] = CASE_HELD_AHEAD
+			await Cine.wait(w, 0.32)
+			if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(box):
+				return
+			await AshfordP1.hand_up_off(w, f as Figure3D, "right", 0.4)
+			if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(box):
+				return
+		elif held_case:
 			me.attach(box, "palm", cs, size.y * 0.5 + CASE_HELD_BOTTOM, turn_mine + (sx * CASE_YAW.x if easy else 0.0), 0.0, CASE_HELD_AHEAD)
 		else:
 			me.attach(box, "palm", cs, _box_lift(me, size, back, 0.0), turn_mine, 0.0, -back, -a_take * sx)
@@ -3552,7 +3664,7 @@ static func _tilly_gift(w: World) -> void:
 	var d := from - p
 	d.y = 0.0
 	d = d.normalized() if d.length() > 0.01 else Vector3.BACK
-	var stop := p + d * 1.05
+	var stop := p + d * (TILLY_GIFT_GAP if Cine.fig(w, "tilly") is Figure3D else 1.05)
 	w.cine = true
 	var side := d.cross(Vector3.UP).normalized()
 	var look := stop + Vector3(0, 0.9, 0)
@@ -3565,9 +3677,9 @@ static func _tilly_gift(w: World) -> void:
 	var glow: Node3D
 	if tf is Figure3D:
 		glow = _moth_card(v)
-		v.glow_sprite(glow, Vector3.ZERO, Color(1.0, 0.72, 0.32), 0.45, 0.8)
+		v.glow_sprite(glow, Vector3.ZERO, Color(1.0, 0.72, 0.32), 0.45, 0.8).name = "CardGlow"
 		(tf as Figure3D).carry(glow, TILLY_HOLD)
-		_hands_on(tf, glow, 0.2)
+		AshfordP1.card_in_hers(tf as Figure3D, glow, AshfordP1.CARD_SHOWN, 0.2)
 	else:
 		glow = v.glow_sprite(tilly, Vector3(0.0, TILLY_HANDS, 0.2), Color(1.0, 0.72, 0.32), 0.45, 0.8)
 	await Cine.path(w, "tilly", [stop], 3.4, "run")
@@ -3582,9 +3694,10 @@ static func _tilly_gift(w: World) -> void:
 	Cine.shot(w, AshfordP1.clear_cam(w, [mid + side * back + Vector3(0, up, 0), mid - side * back + Vector3(0, up, 0),
 		mid + side * back * 0.85 + Vector3(0, up + 0.9, 0), mid - side * back * 0.85 + Vector3(0, up + 0.9, 0)], at, ["player", "tilly"]), at, 38.0)
 	# she holds it out to you, arms up and forward
-	var out := w.create_tween()
+	var out := AshfordP1.hand_tween(glow) if tf is Figure3D else w.create_tween()
 	if tf is Figure3D:
 		out.tween_property(glow, "position", TILLY_HOLD_OUT, 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		AshfordP1.card_in_hers(tf as Figure3D, glow, AshfordP1.CARD_OUT, 0.4)
 	else:
 		out.tween_property(glow, "global_position", glow.global_position - d * 0.22 + Vector3(0, 0.12, 0), 0.35) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -3607,49 +3720,34 @@ static func _tilly_hands_over(w: World) -> void:
 	d = d.normalized() if d.length() > 0.01 else Vector3.BACK
 	var pf = Cine.fig(w, "player")
 	var tf = Cine.fig(w, "tilly")
-	# it leaves her hands (a 3D Tilly lets go as it rises out of them), and
-	# turns as it crosses so its face ends up towards you
-	var g3 := (glow as Node3D).get_parent() != w and tf is Figure3D
+	# (27 December: from her fingers into his, the two of them on it together.
+	# It rose out of her hands and floated over to him, which a card doesn't;
+	# its light's brighter for a moment as it changes hands)
+	var g3 := (glow as Node3D).get_parent() != w and tf is Figure3D and pf is Figure3D
 	if g3:
-		# her hands stay where they held it and come down slowly (re-parenting
-		# the card took her hands' targets with it: her arms dropped at once)
-		var keep_l := Node3D.new()
-		var keep_r := Node3D.new()
-		var piv: Node3D = (glow as Node3D).get_parent()
-		piv.add_child(keep_l)
-		piv.add_child(keep_r)
-		keep_l.global_transform = (glow as Node3D).get_node("L").global_transform
-		keep_r.global_transform = (glow as Node3D).get_node("R").global_transform
-		(tf as Figure3D).reach(keep_l, keep_r, 0.0)
-		(glow as Node3D).reparent(w)
-		(tf as Figure3D).let_go(0.5)
-		var drop := w.create_tween()
-		drop.tween_interval(0.6)
-		drop.tween_callback(func() -> void:
-			keep_l.queue_free()
-			keep_r.queue_free())
+		var cg := (glow as Node3D).get_node_or_null("CardGlow") as Node3D
+		if cg != null:
+			var lit := w.create_tween()
+			lit.tween_property(cg, "scale", cg.scale * 1.6, 0.7).set_trans(Tween.TRANS_SINE)
+			lit.tween_property(cg, "scale", cg.scale, 0.8).set_trans(Tween.TRANS_SINE)
+		await AshfordP1.card_over(w, glow, tf as Figure3D, pf as Figure3D)
+		w.set_meta("tilly_handed", true)
+		return
 	# an eased arc across, brightening as it crosses, a slow half turn so
 	# its face ends up towards you (it slid over on a straight line, which
 	# read as blocky: Gary, 23 October)
 	var from: Vector3 = glow.global_position
 	var to := p + Vector3(0, 1.05, 0) + d * 0.3
 	var s0: Vector3 = glow.scale
-	var b0: Basis = (glow as Node3D).global_basis
 	var gt := w.create_tween()
 	gt.tween_method(func(u: float) -> void:
 		if is_instance_valid(glow):
 			var e := smoothstep(0.0, 1.0, u)
 			glow.global_position = from.lerp(to, e) + Vector3(0, sin(e * PI) * 0.16, 0)
-			if g3:
-				glow.global_basis = Basis(Vector3.UP, PI * e) * b0
 			glow.scale = s0 * (1.0 + sin(e * PI) * 0.35), 0.0, 1.0, 1.1).set_trans(Tween.TRANS_SINE)
 	# your hands come up to meet it as it comes
 	if pf is Figure3D:
-		if g3:
-			await Cine.wait(w, 0.3)
-			_hands_on(pf, glow, 0.6)
-		else:
-			(pf as Figure3D).pose("play_card", 0.3)
+		(pf as Figure3D).pose("play_card", 0.3)
 	await gt.finished
 	w.set_meta("tilly_handed", true)
 
@@ -3665,8 +3763,9 @@ static func _tilly_card(w: World) -> void:
 		waited += w.get_process_delta_time()
 	var pf = Cine.fig(w, "player")
 	var tf = Cine.fig(w, "tilly")
-	if tf is Figure3D:
-		(tf as Figure3D).let_go(0.3)   # (if it never left her hands)
+	if tf is Figure3D:   # (if it never left her hands)
+		(tf as Figure3D).unpinch("left", 0.3)
+		(tf as Figure3D).unpinch("right", 0.3)
 	# a 3D player keeps it in their hands through the reveal
 	var in_hands: bool = pf is Figure3D and (pf as Figure3D).reaching()
 	if glow != null and is_instance_valid(glow) and not in_hands:
@@ -3678,6 +3777,8 @@ static func _tilly_card(w: World) -> void:
 	if pf is Figure3D:
 		(pf as Figure3D).release()
 		if in_hands:
+			(pf as Figure3D).elbow("right", Vector3.INF, 0.3)
+			(pf as Figure3D).unpinch("right", 0.3)
 			(pf as Figure3D).let_go(0.3)
 			if glow != null and is_instance_valid(glow):
 				var away := w.create_tween()
@@ -5087,6 +5188,52 @@ static func _the_white_light(w: World) -> void:
 	await Cine.say(w, "corin", "It just came to you.")
 	if cf is Figure3D:
 		(cf as Figure3D).release(0.5)
+	await close_your_fist(w, holder, cl, g, open, along)
+
+
+## "Close your fist" (v7): the card lying in his palm and his fingers shut on it,
+## and Bram's hand clamped over them. (28 December, the bot's watch on hands and
+## things: Bram's hand had come over palm up, with the card stood up through it,
+## and the hero's hand was open under it all the while he's told to shut it.)
+## His hand: where it's held, the way the palm and the fingers go and the elbow's
+## hint, all in his own frame; the card on it (from the palm's middle, clear of
+## his thumb and inside his fingers as they shut; tilt, pitch); how
+## shut. Bram's: where it's held, in the hero's frame, then the same in his own.
+const FIST_APART := 0.68
+const FIST_HIS := [Vector3(-0.0799, 1.1525, 0.3455), Vector3(0.323, 1.0, 0.033), Vector3(0.082, 0.089, 0.881), Vector3(-0.214, 0.303, -0.086)]
+const FIST_CARD := [Vector3(-0.0055, 0.0168, 0.0128), -0.145, 0.1]
+const FIST_SHUT := 1.4
+const FIST_BRAM := [Vector3(-0.0187, 1.2616, 0.379), Vector3(0.204, -0.7035, -0.2874), Vector3(-0.12, -0.098, 0.449), Vector3(0.689, 0.285, -0.002)]
+const FIST_BRAM_CURL := 0.54
+const FIST_BRAM_FLAT := 0.54
+
+
+## The hero's hand held out with the white card lying in it (`holder`: the card,
+## its glow and its light), from however he had it.
+static func _card_in_palm(w: World, me: Figure3D, holder: Node3D, secs: float) -> void:
+	var at := Node3D.new()
+	at.name = "FistHis"
+	me.carry(at, FIST_HIS[0])   # (with him as he turns to Bram)
+	me._reach("right", at, secs)
+	me.palm("right", (FIST_HIS[1] as Vector3).normalized(), secs, 1.0, true, (FIST_HIS[2] as Vector3).normalized())
+	me.elbow("right", (FIST_HIS[3] as Vector3) * me.stature(), secs)
+	w.set_meta("fist_his", at)
+	var card := holder.get_child(0) as Node3D
+	var from := holder.transform
+	# (made standing on its short edge: laid down with its long side across his palm)
+	var to := me.palm_local("right") * Transform3D(Basis(Vector3.BACK, FIST_CARD[1]) * Basis(Vector3.RIGHT, FIST_CARD[2]), FIST_CARD[0])
+	var c0 := card.quaternion
+	var c1 := (Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, -PI * 0.5)).get_rotation_quaternion()
+	var lay := holder.create_tween()
+	lay.tween_method(func(k: float) -> void:
+		holder.transform = from.interpolate_with(to, k)
+		card.quaternion = c0.slerp(c1, k), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE)
+
+
+static func close_your_fist(w: World, holder: Node3D, cl: Light3D, g: Node3D, open: Vector3, along: Vector3) -> void:
+	var v := village(w)
+	var pf = Cine.fig(w, "player")
+	var p := w.player.global_position
 	# Bram shoves his way through the screaming crowd, his face pale with
 	# terror, throws his heavy wool coat over you and closes your fingers over
 	# the card; its glow dies between them (v7)
@@ -5094,8 +5241,9 @@ static func _the_white_light(w: World) -> void:
 	var to_p := p - bram.global_position
 	to_p.y = 0.0
 	Cine.shot(w, p + open * 4.5 + along * -1.5 + Vector3(0, 1.7, 0), (p + bram.global_position) * 0.5 + Vector3(0, 1.2, 0), 40.0)
-	# (27 December: from 0.62 m, the hand he holds the card up in was 5 cm in Bram's ribs)
-	await Cine.path(w, "bram", [p - to_p.normalized() * 0.76], 3.6, "run")
+	if pf is Figure3D:
+		_card_in_palm(w, pf as Figure3D, holder, 0.6)
+	await Cine.path(w, "bram", [p - to_p.normalized() * FIST_APART], 3.6, "run")
 	Cine.look(w, "bram", p)
 	Cine.look(w, "player", bram.global_position)
 	var mb := (bram.global_position + p) * 0.5
@@ -5116,9 +5264,32 @@ static func _the_white_light(w: World) -> void:
 	coat.scale = drape * Vector3(1.12, 0.9, 1.12)
 	var ct := w.create_tween()
 	ct.tween_property(coat, "scale", drape, 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	if bfig is Figure3D:
-		(bfig as Figure3D).reach(holder, null, 0.6)   # his left hand, over your right
+	var his = w.get_meta("fist_his") if w.has_meta("fist_his") else null
+	var over: Node3D = null
+	var shutting: Tween = null
+	if bfig is Figure3D and pf is Figure3D and his is Node3D:
+		var me := pf as Figure3D
+		var him := bfig as Figure3D
+		over = Node3D.new()
+		over.name = "FistBram"
+		me.carry(over, FIST_BRAM[0] + Vector3(0, 0.13, 0))
+		him._reach("right", null, 0.4)
+		him._reach("left", over, 0.5)
+		him.palm("left", (FIST_BRAM[1] as Vector3).normalized(), 0.45, FIST_BRAM_FLAT, true, (FIST_BRAM[2] as Vector3).normalized())
+		him.elbow("left", (FIST_BRAM[3] as Vector3) * him.stature(), 0.45)
+		him.curl("left", FIST_BRAM_CURL * 0.5, 0.4)
+		# his fingers shut on it, then Bram's hand down over them
+		shutting = AshfordP1.hand_tween(over)
+		shutting.tween_interval(0.35)
+		shutting.tween_callback(func() -> void: me.curl("right", FIST_SHUT, 0.4))
+		shutting.tween_interval(0.35)
+		shutting.tween_callback(func() -> void: him.curl("left", FIST_BRAM_CURL, 0.3))
+		shutting.tween_property(over, "position", FIST_BRAM[0], 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await Cine.say(w, "bram", "Close your fist. Don't look at it. Hide it. Now.")
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	if shutting != null and shutting.is_valid() and shutting.is_running():
+		await shutting.finished
 	var cardp: Vector3 = holder.global_position
 	var pside2 := (cardp - bram.global_position).cross(Vector3.UP).normalized()
 	Cine.shot(w, cardp + pside2 * 0.75 + Vector3(0, 0.3, 0) - to_p.normalized() * 0.15, cardp, 28.0)
@@ -5129,8 +5300,23 @@ static func _the_white_light(w: World) -> void:
 	# shoved deep into the coat; and the moment it's hidden, the pressure:
 	# his vision swims, and he goes down into the mud
 	if bfig is Figure3D:
-		(bfig as Figure3D).let_go(0.4)
+		var him := bfig as Figure3D
+		him.let_go(0.4)
+		him.palm("left", Vector3.ZERO, 0.4)
+		him.curl("left", 0.0, 0.4)
+		him.elbow("left", Vector3.INF, 0.4)
 	_drop(w, "player")
+	if pf is Figure3D:
+		var me := pf as Figure3D
+		me._reach("right", null, 0.25)
+		me.palm("right", Vector3.ZERO, 0.25)
+		me.curl("right", 0.0, 0.4)
+		me.elbow("right", Vector3.INF, 0.3)
+	for n in [over, his]:
+		if n is Node3D and is_instance_valid(n):
+			w.get_tree().create_timer(0.6, false).timeout.connect((n as Node3D).queue_free)
+	if w.has_meta("fist_his"):
+		w.remove_meta("fist_his")
 	SealMark.blaze(w, 0.0, 1.2)
 	Cine.shot(w, mb + open * 2.2 + Vector3(0, 0.9, 0), p + Vector3(0, 0.6, 0), 40.0)
 	if pf is Figure3D:

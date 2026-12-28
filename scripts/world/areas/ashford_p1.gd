@@ -216,6 +216,7 @@ static func crate(v: AshfordVillage) -> Node3D:
 		l.position = Vector3(p.x, h + 0.06 + p.y, p.z)
 		l.rotation = Vector3(v.rng.randf_range(-0.06, 0.06), v.rng.randf() * TAU, v.rng.randf_range(-0.06, 0.06))
 		l.name = "Packed"
+		l.set_meta("packed", true)
 		n.add_child(l)
 	# (the hands' marks off its sides: CRATE_HAND_OFF. 18 November, Gary's
 	# yes to the small glitches: at 2 cm his fingers, curled as the clip has
@@ -256,8 +257,7 @@ void fragment() {
 	return m
 
 
-## A folded letter sealed in red wax ("a coin crossed with a key"), with
-## "L" and "R" holds at its edges.
+## A folded letter sealed in red wax ("a coin crossed with a key").
 static func letter(v: AshfordVillage) -> Node3D:
 	var n := Node3D.new()
 	n.name = "Letter"
@@ -270,12 +270,11 @@ static func letter(v: AshfordVillage) -> Node3D:
 	var wax := StandardMaterial3D.new()
 	wax.albedo_color = Color(0.55, 0.06, 0.05)
 	wax.roughness = 0.4
-	v.cyl(n, 0.016, 0.016, 0.006, Vector3(0, -0.005, 0.005), wax, 12, Vector3(PI * 0.5, 0, 0))
-	for s in [["L", 1.0], ["R", -1.0]]:
-		var g := Node3D.new()
-		g.name = String(s[0])
-		g.position = Vector3(0.065 * float(s[1]), -0.01, -0.01)
-		n.add_child(g)
+	var seal := Node3D.new()
+	seal.name = "Seal"
+	seal.position = Vector3(0, -0.005, 0.005)
+	n.add_child(seal)
+	v.cyl(seal, 0.016, 0.016, 0.006, Vector3.ZERO, wax, 12, Vector3(PI * 0.5, 0, 0))
 	return n
 
 
@@ -1044,7 +1043,8 @@ static func pose(w: World) -> void:
 
 ## Where a letter sits in a shirt pocket, in the chest bone's own space.
 const POCKET := Vector3(0.09, 0.07, 0.13)
-const POCKET_ROT := Vector3(-0.2, 0.0, 1.45)
+## (on its end, its top edge to his right, where his right hand comes to it)
+const POCKET_ROT := Vector3(-0.2, 0.0, -1.45)
 ## Where Corin's strapped card boxes hang at his hip, in the Hips bone's own
 ## space (x to his left, y up, z ahead): on his left side, under the belt,
 ## turned to lie flat against the hip.
@@ -1060,7 +1060,7 @@ const HIP_BOXES_ROT := Vector3(0.0, PI * 0.5, 0.0)
 ## the patch stands proud of the vest; tests/corin_letter_probe.tscn finds
 ## the pocket in his picture and measures the letter through his clips.)
 const COAT_LETTER := Vector3(-0.077, 0.006, 0.12)
-const COAT_LETTER_ROT := Vector3(0.3, 0.0, -PI * 0.5)
+const COAT_LETTER_ROT := Vector3(0.3, 0.0, PI * 0.5)
 const COAT_LETTER_BONE := "Spine1"
 const COAT_LETTER_SCALE := 0.45
 
@@ -4483,6 +4483,7 @@ static func _taproom(w: World) -> void:
 		sb.position = Vector3(0, 0.002, SPOON_LEN * 0.5 - 0.014)
 		sb.scale = Vector3(1.0, 1.0, 1.35)
 		sp.add_child(sb)
+		_spoon_stands(sp)
 		e["porridge"] = bowl
 	# Bram in the walkway behind the counter, the player a step off its front
 	# (25 October: he stood inside the counter, his back in the shelves)
@@ -4643,6 +4644,11 @@ const DOOR_STEP_OFF := 0.55
 ## spoon in their right hand, and eats, the spoon going from the bowl to
 ## their mouth and back a few times; the bowl's empty after ("Eat every
 ## crumb"), and Bram says so. The camera watches from along the bar.
+## A turn from one way to another by way of a third.
+static func _two_turns(a: Vector3, m: Vector3, b: Vector3, k: float) -> Vector3:
+	return a.slerp(m, k).slerp(m.slerp(b, k), k)
+
+
 static func _eat(w: World, e: Dictionary) -> void:
 	var root: Node3D = e.root
 	var bowl: Node3D = e.porridge
@@ -4701,8 +4707,10 @@ static func _eat(w: World, e: Dictionary) -> void:
 		# frame against what was asked the frame before, a third of it a
 		# frame, so the hand never jumps. tests/eat_probe.gd measures the
 		# wrist and the elbow and the hand's speed frame to frame.
-		var hand := Node3D.new()
-		hand.name = "SpoonHand"
+		# (27 December: in his fingers and thumb, the way a spoon's held, all the
+		# way: Figure3D.pinch, SPOON_HELD. It had hung behind the back of an
+		# open hand; the bot's watch on things found his thumb in the porridge.
+		# The spoon goes where it's going, and his hand goes with it.)
 		var spoon: Node3D = bowl.get_node_or_null("Spoon")
 		var in_bowl := me.to_own(at_bowl + Vector3(0, SPOON_IN_BOWL, 0))
 		var over_bowl := in_bowl + Vector3(0, SPOON_OVER_BOWL, 0)
@@ -4711,7 +4719,7 @@ static func _eat(w: World, e: Dictionary) -> void:
 		# where the spoon is wanted (his own frame): its bowl end, which way
 		# it points (from the handle to the bowl), how far up the arm is (0 at
 		# the bowl, 1 at the mouth: the elbow)
-		var st := {"end": over_bowl, "dir": dir_bowl, "k": 0.0}
+		var st := {"end": over_bowl, "dir": dir_bowl, "k": 0.0, "up": Vector3.UP}
 		# first to the spoon where it lies on the bowl's rim, its handle's end
 		# lifted in the fist and its bowl end left where it is
 		var rest_end := Vector3.ZERO
@@ -4722,14 +4730,14 @@ static func _eat(w: World, e: Dictionary) -> void:
 			rest_end = s_bowl
 			rest_dir = (s_bowl - s_handle).normalized()
 			st.end = s_bowl
-			st.dir = (s_bowl - s_handle - Vector3(0, SPOON_PICK_LIFT, 0)).normalized()
-		me.carry(hand, (st.end as Vector3) - (st.dir as Vector3) * SPOON_LEN)
+			st.dir = rest_dir
+			st.up = me.to_own(spoon.to_global(Vector3.UP)) - me.to_own(spoon.global_position)
+			var sp := float(SPOON_HELD[0])
+			var face := Vector3(-sin(sp), cos(sp), 0.0)
+			var over := Vector3(0, 0, 1).cross(face) * cos(SPOON_HELD[1]) + Vector3(0, 0, 1) * sin(SPOON_HELD[1])
+			me.pinch("right", spoon, Vector3(0, 0, -SPOON_LEN * 0.5 + float(SPOON_HELD[3])), over, face, 0.8 * eat_pace(), SPOON_HELD[2], 0.009)
 		me.elbow("right", SPOON_ELBOW_BOWL + Vector3(0, me._shoulder, 0), 0.7)
-		me.palm("right", Vector3.DOWN, 0.7, 0.0, false, me.facing())
-		me.reach(null, hand, 0.7)
-		# (the spoon's hold last in the skeleton's list, after the arm's reach
-		# and the hand's turn that reach() and palm() have just put there: before
-		# them it read the arm as the clip had it, the hand down by his hip)
+		# (his lips, as they're drawn: last in the skeleton's list)
 		var hold := SpoonHold.new()
 		hold.name = "SpoonHold"
 		hold.fig = me
@@ -4738,9 +4746,8 @@ static func _eat(w: World, e: Dictionary) -> void:
 		# his eyes on the bowl: the head dips to it (Figure3D.eyes_on, as far
 		# as a head dips), and so meets the spoon as it comes up
 		me.eyes_on(at_bowl)
-		var corr := [Vector3.ZERO]
-		var asked := [Vector3.INF]
 		var feeding := [true]
+		var held := [false]
 		# (18 November, Gary: "Can we make the players mouth move when they are
 		# eating the porridge". His mouth opens for the spoon as it comes up
 		# (from JAW_OPEN_FROM of the way), closes on it at the lips
@@ -4752,60 +4759,25 @@ static func _eat(w: World, e: Dictionary) -> void:
 		var mouth := {"mode": "shut", "t": 0.0}
 		me.jaw(0.0, MOUTH.get(me._model_name, MOUTH_DEFAULT))
 		var apply := func() -> void:
-			var dir: Vector3 = (st.dir as Vector3).normalized()
-			var end: Vector3 = st.end
-			var want: Vector3 = end - dir * SPOON_LEN
-			asked[0] = want
-			hand.position = want + (corr[0] as Vector3)
-			hold.aim = me.to_world(end)
+			if not is_instance_valid(spoon):
+				return
+			var o := me.to_world(Vector3.ZERO)
+			var d := (me.to_world((st.dir as Vector3).normalized()) - o).normalized()
+			var up := me.to_world(st.up) - o
+			up = (up - d * up.dot(d)).normalized()
+			spoon.global_transform = Transform3D(Basis(up.cross(d), up, d).orthonormalized(), me.to_world(st.end) - d * SPOON_LEN * 0.5)
+			hold.tip = me.to_world(st.end)
 			var pole := me._pivot.get_node_or_null("RightElbow") as Node3D
-			if pole != null:
+			if pole != null and held[0]:
 				pole.position = SPOON_ELBOW_BOWL.lerp(SPOON_ELBOW_MOUTH, float(st.k)) + Vector3(0, me._shoulder, 0)
-			# the fist round the handle, square to the forearm as drawn: the
-			# fingers on along the forearm, the spoon out past the thumb
-			# (11 November, Gary: "Eating porridge looks much better but players
-			# arm twists in an unnatural way". The palm was always turned square
-			# to the spoon, across the forearm: right at the lips, where the
-			# spoon comes in level from his right and the palm faces down and
-			# in; but over the bowl the spoon points down and away, and square
-			# to that is palm out, thumb down, as nobody holds a spoon: so
-			# between the bowl and the lips the whole forearm rolled half a turn
-			# and back, every mouthful. Now the palm keeps one easy way through
-			# the mouthful, down and in to his left (SPOON_PALM_BOWL, his own
-			# frame, laid square to the forearm), going over to the square-to-
-			# the-spoon way only as it nears the lips, where the two are within
-			# a few degrees; over the bowl the spoon goes down out of the fist
-			# between the thumb and the fingers, as a spoon is held to stir.)
-			if hold.fore != Vector3.ZERO and me._palms.has("right"):
-				var sw := (me.to_world(end) - me.to_world(want)).normalized()
-				var fo: Vector3 = hold.fore
-				var fw := fo - sw * fo.dot(sw)
-				var easy := (me.to_world(SPOON_PALM_BOWL) - me.to_world(Vector3.ZERO)).normalized()
-				easy = easy - fo * easy.dot(fo)
-				if fw.length() > 0.05 and easy.length() > 0.05:
-					fw = fw.normalized()
-					easy = easy.normalized()
-					var square := sw.cross(fw).normalized() * SPOON_PALM_SIDE
-					var near_lips := smoothstep(SPOON_PALM_FROM, 1.0, float(st.k)) if spoon_palm_easy else 1.0
-					# (never the long way round: if the two are more than a
-					# quarter turn apart even at the lips, the easy way stays)
-					var palm_dir := easy.slerp(square, near_lips) if easy.dot(square) > 0.0 else easy
-					me._palms["right"][0] = palm_dir.normalized()
-					me._palms["right"][3] = false
-					me._palms["right"][4] = fo
+		# (as each frame starts, before his arm's worked out for it)
 		var drive := func() -> void:
-			while feeding[0] and is_instance_valid(hand) and is_instance_valid(me):
+			while feeding[0] and is_instance_valid(me) and is_instance_valid(w):
 				await w.get_tree().process_frame
-				if not feeding[0] or not is_instance_valid(hand) or not is_instance_valid(hold):
+				if not feeding[0] or not is_instance_valid(hold):
 					break
-				# (what was drawn last frame against what was asked for it)
-				# (not while the arm's at full stretch: there the shortfall is
-				# the arm's, and learning it only sends the target further off)
-				var reach_ok := (hand.position - me.to_own(me.bone_pos("RightArm"))).length() < me._arm * 0.95
-				if hold.grip != Vector3.INF and asked[0] != Vector3.INF and reach_ok:
-					var err: Vector3 = (asked[0] as Vector3) - me.to_own(hold.grip)
-					corr[0] = ((corr[0] as Vector3) + err * SPOON_FEEDBACK).limit_length(SPOON_CORR_MOST)
-				apply.call()
+				if held[0]:
+					apply.call()
 		# (the chewing: its own, so it goes on after the spoon's put down)
 		var chew := func() -> void:
 			while is_instance_valid(me) and is_instance_valid(w) and String(mouth.mode) != "done":
@@ -4814,17 +4786,18 @@ static func _eat(w: World, e: Dictionary) -> void:
 					mouth.t = float(mouth.t) + w.get_process_delta_time()
 					me.jaw(JAW_CHEW * (0.5 - 0.5 * cos(float(mouth.t) * TAU * JAW_CHEW_HZ)))
 		chew.call()
-		apply.call()
 		drive.call()
-		await Cine.wait(w, 0.8 * eat_pace())
-		hold.spoon = spoon   # (in the fist, by its handle's end)
+		await Cine.wait(w, 0.82 * eat_pace())
+		held[0] = true
 		# the bowl end over the bowl, the spoon turned down into it
+		var up0: Vector3 = st.up
 		var to_bowl := func(from_end: Vector3, from_dir: Vector3, secs: float) -> void:
 			var tw := w.create_tween()
 			tw.tween_method(func(u: float) -> void:
 				var ez := smoothstep(0.0, 1.0, u)
 				st.end = from_end.lerp(over_bowl, ez) + Vector3(0, sin(ez * PI) * 0.04, 0)
 				st.dir = from_dir.slerp(dir_bowl, ez)
+				st.up = up0.lerp(Vector3.UP, ez)
 				st.k = 0.0, 0.0, 1.0, secs)
 			await tw.finished
 		await to_bowl.call(st.end, st.dir, 0.45 * eat_pace())
@@ -4847,8 +4820,8 @@ static func _eat(w: World, e: Dictionary) -> void:
 			up.tween_method(func(u: float) -> void:
 				var ez := smoothstep(0.0, 1.0, u)
 				var m: Vector3 = mouth_end(me, hold)
-				st.end = _bezier(clear, clear + Vector3(0, SPOON_ARC_UP, 0), m + SPOON_ARC_IN, m, ez)
-				st.dir = dir_bowl.slerp(dir_mouth, smoothstep(0.0, 0.7, u))
+				st.end = _bezier(clear, clear + SPOON_ARC_UP, m + SPOON_ARC_IN, m, ez)
+				st.dir = _two_turns(dir_bowl, SPOON_DIR_WAY.normalized(), dir_mouth, smoothstep(SPOON_TURNS.x, SPOON_TURNS.y, u))
 				st.k = ez
 				# (his mouth opens for it as it comes)
 				if u >= JAW_OPEN_FROM:
@@ -4880,8 +4853,8 @@ static func _eat(w: World, e: Dictionary) -> void:
 			var down := w.create_tween()
 			down.tween_method(func(u: float) -> void:
 				var ez := smoothstep(0.0, 1.0, u)
-				st.end = _bezier(from_end, from_end + SPOON_ARC_IN, over_bowl + Vector3(0, SPOON_ARC_UP, 0), over_bowl, ez)
-				st.dir = from_dir.slerp(dir_bowl, smoothstep(0.3, 1.0, u))
+				st.end = _bezier(from_end, from_end + SPOON_ARC_IN, over_bowl + SPOON_ARC_UP, over_bowl, ez)
+				st.dir = _two_turns(from_dir, SPOON_DIR_WAY.normalized(), dir_bowl, 1.0 - smoothstep(SPOON_TURNS.x, SPOON_TURNS.y, 1.0 - u))
 				st.k = 1.0 - ez, 0.0, 1.0, SPOON_SECS[3])
 			await down.finished
 			await Cine.wait(w, SPOON_SECS[4])
@@ -4893,11 +4866,11 @@ static func _eat(w: World, e: Dictionary) -> void:
 			back.tween_method(func(u: float) -> void:
 				var ez := smoothstep(0.0, 1.0, u)
 				st.end = from_end.lerp(rest_end, ez) + Vector3(0, sin(ez * PI) * 0.03, 0)
+				st.up = Vector3.UP.lerp(up0, ez)
 				st.dir = from_dir.slerp(rest_dir, ez), 0.0, 1.0, 0.5 * eat_pace())
 			await back.finished
 			await Cine.wait(w, 0.1)
 		feeding[0] = false
-		hold.aim = Vector3.INF
 		hold.queue_free()
 		var oats: Node3D = bowl.get_node_or_null("Oats")
 		if oats != null:
@@ -4907,14 +4880,11 @@ static func _eat(w: World, e: Dictionary) -> void:
 		if steam != null:
 			steam.emitting = false
 		if spoon != null:
-			spoon.position = Vector3(0.05, 0.065, 0.02)
-			spoon.rotation = Vector3(0, 0.4, 0.15)
+			_spoon_stands(spoon)
 		me.eyes_on(null)
-		me.let_go(0.4)
-		me.palm("right", Vector3.ZERO, 0.4)
-		me.elbow("right", Vector3.INF, 0.4)
+		me.unpinch("right", 0.5)
+		me.elbow("right", Vector3.INF, 0.5)
 		await Cine.wait(w, 0.4)
-		hand.queue_free()
 		# (the last of it chewed as his hand comes away, and swallowed)
 		if me.jaw_now() > 0.0 or String(mouth.mode) == "chew":
 			await Cine.wait(w, maxf(0.0, JAW_LAST_CHEWS - 0.4))
@@ -4939,24 +4909,32 @@ const BOWL_IN := 0.15
 const EAT_STAND := 0.16
 ## Bram, once the bowl's empty.
 const ATE := [{"who": "bram", "say": "That's more like it. Now the crate."}]
-## The spoon: a stick of a spoon SPOON_LEN long, held by its handle's end in
-## the curl of the fingers (SpoonHold; SPOON_GRIP in the palm's own frame,
-## Figure3D.palm_frame: x across to the little finger's side, y up off the
-## palm, z along the fingers), across the fingers and out past the thumb.
-## (9 November: held 1.2 cm over the palm's middle, it hung under an open
-## hand and read as nothing held; Player A's right hand is modelled near
-## open, its fingers curling up 2 to 4 cm from 7 cm along, so the handle lies
-## along the fingers' roots with their curl closing over it.)
+## The spoon: a stick of a spoon SPOON_LEN long, held near its handle's end
+## between his thumb and his first fingers, one hold from the bowl to his lips
+## (Figure3D.pinch): how far round the handle the thumb is from its top and how
+## far along it the fingers slant (radians), the hand's lean, and how far up from
+## the handle's end (m). Searched for at the bowl, half way and at the lips: his
+## wrist, his forearm and his elbow easy at all three, his fingers on it.
+const SPOON_HELD := [-1.796, 0.793, 0.856, 0.07]
 const SPOON_LEN := 0.16
-const SPOON_GRIP := Vector3(0.02, 0.006, 0.06)
+## Stood in the porridge, leant over the rim to his right and back to him, its
+## handle up where a hand can have it (27 December: it lay flat across the bowl,
+## and to pick it up his fingers went through the oats). The bowl's own frame:
+## the way it points down into it.
+const SPOON_STANDS := Vector3(-0.36, -0.83, 0.42)
+
+
+static func _spoon_stands(spoon: Node3D) -> void:
+	var d := SPOON_STANDS.normalized()
+	var up := (Vector3.UP - d * d.y).normalized()
+	spoon.transform = Transform3D(Basis(up.cross(d), up, d).orthonormalized(), Vector3(0, 0.05, 0) - d * SPOON_LEN * 0.5)
+
+
 ## The spoon's bowl end in the porridge: this far up from the bowl's base at
 ## its middle (the oats' top is 0.06 up); over the bowl between mouthfuls,
 ## this much higher.
 const SPOON_IN_BOWL := 0.055
 const SPOON_OVER_BOWL := 0.035
-## How high the fist lifts the handle's end off the bowl's rim as it takes
-## the spoon up (m).
-const SPOON_PICK_LIFT := 0.05
 ## Which way the spoon points (handle to bowl end; his own frame: x to his
 ## left, y up, z ahead): in the bowl, down into it from the fist over it on
 ## his right; at the lips, near level, coming in from in front and to his
@@ -4969,11 +4947,17 @@ const SPOON_SCOOP := Vector3(0.0, 0.012, 0.035)
 ## The way up: straight up off the bowl this far before it turns towards the
 ## mouth, and coming in to the lips from this far in front, to his right and
 ## below (his own frame); the same arc back down.
-const SPOON_ARC_UP := 0.12
-const SPOON_ARC_IN := Vector3(-0.05, -0.04, 0.09)
+const SPOON_ARC_UP := Vector3(0.0, 0.092, -0.157)
+const SPOON_ARC_IN := Vector3(0.006, -0.007, 0.048)
+## ... and turned by way of level across him, over this much of the way. (27
+## December: up and then in, turning end over end, his arm went out straight in
+## front of him half way with his hand bent back on it. In towards him as it
+## rises, his elbow's never less than 80 degrees bent: tests/eat_probe.gd.)
+const SPOON_DIR_WAY := Vector3(0.855, -0.071, 0.5)
+const SPOON_TURNS := Vector2(0.05, 1.0)
 ## At the lips: in this far along the spoon (x), back out this far as they
 ## let it go (y), the bowl end tipping up this many degrees (z).
-const SPOON_TAKE := Vector3(0.012, 0.03, 16.0)
+const SPOON_TAKE := Vector3(0.012, 0.03, 11.0)
 ## A mouthful's parts (s): the scoop, the way up, at the lips, the way down,
 ## the pause over the bowl.
 ## (22 December, Gary: "Eating porridge make it a little bit faster". A
@@ -5009,24 +4993,9 @@ static func eat_pace() -> float:
 static var mouthfuls := 0
 static var jaw_most := 0.0
 ## Where the right elbow bends towards (his own frame, from the shoulders'
-## height): down at his side over the bowl, lifting out as the spoon comes up.
-const SPOON_ELBOW_BOWL := Vector3(-0.32, -0.42, 0.02)
-const SPOON_ELBOW_MOUTH := Vector3(-0.44, -0.24, 0.08)
-## The palm's way round the handle: 1 if the model's palm is where
-## Figure3D.palm_frame says, -1 if it's the back of the hand.
-const SPOON_PALM_SIDE := 1.0
-## The palm's easy way through a mouthful (his own frame: x to his left, y
-## up, z ahead): down and in. From this share of the way up (0 the bowl, 1
-## the lips) it goes over to square to the spoon. spoon_palm_easy = false
-## turns it square to the spoon all the way, as it was (the tests' before).
-const SPOON_PALM_BOWL := Vector3(0.62, -0.72, 0.3)
-const SPOON_PALM_FROM := 0.55
-static var spoon_palm_easy := true
-## The feedback on the fist's target: how much of the drawn fist's shortfall
-## (against the frame before's asking) is added to the target each frame,
-## and the most the target is moved by it (m).
-const SPOON_FEEDBACK := 0.35
-const SPOON_CORR_MOST := 0.1
+## height): out at his side over the bowl, down as the spoon comes up.
+const SPOON_ELBOW_BOWL := Vector3(-0.479, -0.236, 0.113)
+const SPOON_ELBOW_MOUTH := Vector3(-0.306, -0.497, 0.019)
 
 
 ## Where the spoon's bowl end is wanted at the mouth (his own frame): the lips
@@ -5045,46 +5014,18 @@ static func _bezier(a: Vector3, b: Vector3, c: Vector3, d: Vector3, t: float) ->
 	return a * (u * u * u) + b * (3.0 * u * u * t) + c * (3.0 * u * t * t) + d * (t * t * t)
 
 
-## The spoon in the fist, drawn where the hand is this frame (a modifier at
-## the end of the skeleton's list, after the arm's reach, the hand's turn and
-## the hands kept off the counter): the handle's end on the palm's skin at
-## its middle (Figure3D.palm_frame), the spoon pointing from there at `aim`
-## (world; INF leaves it be), its flat the palm's way, its bowl end SPOON_LEN
-## along. `grip` and `tip` are where they were drawn, for the feedback and
-## the tests.
+## His lips as they're drawn this frame, for the spoon to go to (a modifier at
+## the end of the skeleton's list, after the head's own turn and dip); `tip` is
+## where the spoon's bowl end was put, for the tests.
 class SpoonHold:
 	extends SkeletonModifier3D
 	var fig: Figure3D
-	var spoon: Node3D
-	var aim := Vector3.INF
-	var grip := Vector3.INF
 	var tip := Vector3.INF
-	var mouth := Vector3.INF   # the lips as drawn (after the head's own turn and dip)
-	var fore := Vector3.ZERO   # the right forearm's way as drawn, elbow to wrist (world)
+	var mouth := Vector3.INF
 
 	func _process_modification_with_delta(_delta: float) -> void:
-		if not is_instance_valid(fig) or fig._skel == null:
-			return
-		mouth = AshfordP1.mouth_of(fig)
-		var sk := fig._skel
-		var fa := sk.find_bone("RightForeArm")
-		var hb := sk.find_bone("RightHand")
-		if fa >= 0 and hb >= 0:
-			fore = (sk.global_transform.basis * (sk.get_bone_global_pose(hb).origin - sk.get_bone_global_pose(fa).origin)).normalized()
-		var f := fig.palm_frame("right")
-		grip = f.origin + f.basis * AshfordP1.SPOON_GRIP
-		if aim == Vector3.INF or not is_instance_valid(spoon) or not spoon.is_inside_tree():
-			return
-		var d := aim - grip
-		if d.length() < 0.01:
-			return
-		d = d.normalized()
-		var up := f.basis.y - d * f.basis.y.dot(d)
-		if up.length() < 0.05:
-			up = Vector3.UP - d * d.y
-		up = up.normalized()
-		spoon.global_transform = Transform3D(Basis(up.cross(d), up, d).orthonormalized(), grip + d * AshfordP1.SPOON_LEN * 0.5)
-		tip = grip + d * AshfordP1.SPOON_LEN
+		if is_instance_valid(fig) and fig._skel != null:
+			mouth = AshfordP1.mouth_of(fig)
 ## Where the lips are on each model, from the Head bone in the bone's own
 ## frame (m): tests/mouth_find.gd profiles the face off the mesh (Player A's:
 ## the chin's front 0 to 3 cm over the bone, the lips at 4 to 5, the nose's
@@ -5225,6 +5166,7 @@ static func wipe(w: Node, fig: Figure3D, e: Dictionary, root: Node3D, state: Arr
 static func _rag() -> Node3D:
 	var n := Node3D.new()
 	n.name = "Rag"
+	n.set_meta("cloth", true)   # (tests/things_watch.gd: a hand in it is only a hand on it)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var nx := 26
@@ -5877,7 +5819,7 @@ static func _green(w: World) -> void:
 	# (not twice: a game shut after they were up and before the morning was
 	# saved as done comes back here with them already on the top hook)
 	if not Game.flag("p1_hung"):
-		await _hang_three(w)
+		await _hang_three(w, crate_at, cr)
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
 	# Bram back to his stool by the Lantern while the camera comes up behind
@@ -5988,86 +5930,221 @@ static func _hook_cam(w: World) -> Vector3:
 		look + Vector3(3.0, 0.15, 0.5), base + HOOK_STAND + Vector3(2.6, 1.5, 2.6)], look)
 
 
+## Where he stands to haul: the hauling end a forearm in front of him, over
+## the stake (from by the hook it was out of his reach, and his hands went up
+## and down in the air beside it: 27 December).
+const HAUL_STAND := Vector3(2.548, 0.0, 0.737)
+## How each hand has the rope (Figure3D.grasp), at the top of its pull and at
+## the bottom (m over the ground): the hand's turn about it, how far aslant it
+## lies across it, and the elbow (as _fingers').
+const HAUL_FROM := 1.55
+const HAUL_TO := 1.24
+const ROPE_HELD := {
+	"right": [[-1.014, 0.6, Vector3(0.381, -0.235, -0.128)], [-0.905, 0.094, Vector3(0.479, -0.323, -0.043)]],
+	"left": [[0.953, 0.574, Vector3(0.433, -0.575, -0.209)], [1.0, 0.283, Vector3(0.061, -0.414, -0.061)]]}
+## One pull (s), and how far back off the rope an open hand comes on its way up
+## for the next (m).
+const HAUL_PULL := 0.56
+const HAUL_CLEAR := 0.05
+
+
+## The two hands at `c` of the way through a turn of hand over hand: one
+## closed on the rope and coming down with it, the other open and going back up,
+## then the other way about. (Paying out it's run backwards.)
+static func _haul_hands(fig: Figure3D, grips: Dictionary, c: float, secs := 0.0) -> void:
+	var dir := (fall_at(0.0) - fall_at(1.0)).normalized()
+	var facing := fig.global_rotation.y + fig._yaw
+	for side: String in grips:
+		var p := fposmod(c + (0.0 if side == "right" else 0.5), 1.0)
+		var down := p / 0.5
+		var shut := 1.0
+		var back := 0.0
+		if p >= 0.5:
+			var q := (p - 0.5) / 0.5
+			down = 1.0 - smoothstep(0.1, 0.9, q)
+			shut = 1.0 - smoothstep(0.0, 0.22, q) + smoothstep(0.78, 1.0, q)
+			back = sin(PI * q) * HAUL_CLEAR
+		var g: Node3D = grips[side]
+		var top: Array = ROPE_HELD[side][0]
+		var low: Array = ROPE_HELD[side][1]
+		var foot := fall_at(1.0)
+		var y := lerpf(HAUL_FROM, HAUL_TO, down)
+		g.transform = Transform3D(Basis(Quaternion(Vector3.UP, dir)) * Basis(Vector3.UP, facing + lerpf(top[0], low[0], down)),
+			foot + dir * ((y - foot.y) / dir.y) + Basis(Vector3.UP, facing) * Vector3(0, 0, -back))
+		var ang := lerpf(top[1], low[1], down)
+		var sx := 1.0 if side == "left" else -1.0
+		var el := (top[2] as Vector3).lerp(low[2], down)
+		var into := Vector3(-sx * cos(ang), sin(ang), 0.0)
+		var bend := Vector3(el.x * sx, fig._shoulder + el.y * fig.stature(), el.z)
+		if secs > 0.0:
+			fig.elbow(side, bend, secs)
+			fig.grasp(side, g, Vector3.ZERO, into, Vector3(0, 0, -1), ROPE_R * 2.0, secs)
+		else:
+			fig.elbow_to(side, fig._pivot.global_transform * bend)
+			fig.pinch_now(side, Vector3.ZERO, into, 0.0, shut)
+
+
+## The step to where he hauls from, facing the rope.
+static func _to_the_rope(w: World, base: Vector3) -> void:
+	await Cine.path(w, "player", [base + HAUL_STAND], 1.3)
+	Cine.look(w, "player", base + HAUL_STAND + Vector3.FORWARD)
+	await Cine.wait(w, 0.25)
+
+
 ## The line hauled (or paid out) from `u0` to `u1` of the way up, the
 ## player's hands going hand over hand on the hauling end.
 static func _haul(w: World, u0: float, u1: float, secs: float) -> void:
 	var v := village(w)
 	var hoist: Node3D = v.get_meta("p1_hoist")
-	var pf = w.player_doll
-	var grip_a := Node3D.new()
-	var grip_b := Node3D.new()
-	hoist.add_child(grip_a)
-	hoist.add_child(grip_b)
-	grip_a.position = fall_at(0.86)
-	grip_b.position = fall_at(0.8)
-	if pf is Figure3D:
-		(pf as Figure3D).reach(grip_a, grip_b, 0.3)
-	var top_k := 1.0 - (1.85 - 1.1) / (PULLEY.y - 1.1)
-	var low_k := 1.0 - (1.25 - 1.1) / (PULLEY.y - 1.1)
-	var pulls := maxf(1.0, absf(u1 - u0) * 6.0)
+	var fig := w.player_doll as Figure3D if w.player_doll is Figure3D else null
+	var grips := {}
+	if fig != null:
+		for side: String in ["right", "left"]:
+			var g := Node3D.new()
+			g.name = "RopeHold"
+			hoist.add_child(g)
+			grips[side] = g
+		_haul_hands(fig, grips, 0.0, 0.4)
+		await Cine.wait(w, 0.42)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+	var turns := roundf(secs / HAUL_PULL) * 0.5 * signf(u1 - u0)
 	# (22 December: what's on the yoke swings a little as the line takes up, and again as it stops)
 	var hk: Node3D = hoist.get_node("Hook")
 	for l in hk.get_meta("own", []):
 		if is_instance_valid(l):
 			_swing((l as Node3D).get_parent() as Node3D, 0.1, minf(secs, 2.0))
-	var haul := w.create_tween()
+	var haul := w.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	haul.tween_method(func(k0: float) -> void:
 		_set_hook(v, _hook_at(lerpf(u0, u1, k0)))
-		var k := fmod(k0 * pulls, 1.0)
-		grip_a.position = fall_at(lerpf(top_k, low_k, k))
-		grip_b.position = fall_at(lerpf(low_k, top_k, k)), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE)
+		if is_instance_valid(fig):
+			_haul_hands(fig, grips, turns * k0), 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE)
 	await haul.finished
 	for l in hk.get_meta("own", []):
 		if is_instance_valid(l):
 			_swing((l as Node3D).get_parent() as Node3D, 0.07, 1.4)
-	if pf is Figure3D:
-		(pf as Figure3D).let_go(0.3)
-	grip_a.queue_free()
-	grip_b.queue_free()
+	if is_instance_valid(fig):
+		for side: String in grips:
+			_sheet_off(fig, side, 0.4)
+	for side: String in grips:
+		var g: Node3D = grips[side]
+		w.get_tree().create_timer(0.6, false).timeout.connect(func() -> void:
+			if is_instance_valid(g):
+				g.queue_free())
+
+
+## Which hook on the yoke each goes to (YOKE_HOOKS), in the order he hangs them.
+const HANG_ON := [1, 0, 2]
+## Where he stands for it: near enough for the hook to be a hand's reach.
+const HOOK_NEAR := Vector3(2.12, 0.0, 0.96)
+## A lantern by its ring, his hand over it, fingers behind the ring's top and
+## thumb in front (_fingers); and where each hand has one as he walks (arms ahead
+## and below the shoulder, m to his left, turn).
+const RING_HELD := {"right": [Vector2(0.0063, 0.0168), -1.497, 0.936, Vector3(0.481, -0.298, -0.094)],
+	"left": [Vector2(-0.0037, 0.0193), -1.716, 0.905, Vector3(0.268, -0.432, 0.125)]}
+const RING_AT := {"right": [0.696, 0.594, -0.226, -0.034], "left": [0.75, 0.6, 0.229, 0.253]}
+## How far he kneels over to the crate, and where in it they are: each side of
+## him, how far this side of its middle, and the rings' height (m).
+const CRATE_KNEEL := 0.6
+const CRATE_RINGS := Vector3(0.15, 0.5, -0.12)
+
+
+## The lantern in the crate (its node, off the top layer) that's nearest to
+## `at`; null when it's not Gary's packed crate.
+static func _packed_by(cr: Node3D, at: Vector3) -> Node3D:
+	var best: Node3D = null
+	if cr == null or not is_instance_valid(cr):
+		return best
+	var top := -INF
+	for l: Node in cr.get_children():
+		if l.has_meta("packed") and (l as Node3D).visible:
+			top = maxf(top, (l as Node3D).global_position.y)
+	for l: Node in cr.get_children():
+		if l.has_meta("packed") and (l as Node3D).visible and (l as Node3D).global_position.y > top - 0.08:
+			if best == null or (l as Node3D).global_position.distance_to(at) < best.global_position.distance_to(at):
+				best = l
+	return best
+
+
+## Down to the crate for `what` ({hand: lantern}), and up with it: each is one
+## of those packed in the top of it, by its ring.
+static func _from_crate(w: World, fig: Figure3D, hoist: Node3D, crate_at: Vector3, cr: Node3D, what: Dictionary) -> void:
+	if fig == null:
+		for hand: String in what:
+			hoist.add_child(what[hand])
+			(what[hand] as Node3D).position = HOOK_STAND + Vector3(0.15 if hand == "right" else -0.15, 1.2, 0)
+		await Cine.wait(w, 0.45)
+		return
+	Cine.look(w, "player", crate_at)
+	fig.kneel(0.55, CRATE_KNEEL, false, true)
+	await Cine.wait(w, 0.5)
+	var to_c := crate_at - w.player.global_position
+	to_c.y = 0.0
+	to_c = to_c.normalized()
+	var left := Vector3.UP.cross(to_c)
+	for hand: String in what:
+		var l: Node3D = what[hand]
+		w.add_child(l)
+		var out := 1.0 if hand == "left" else -1.0
+		var from := crate_at + left * CRATE_RINGS.x * out + Vector3(0, CRATE_RINGS.y, 0) + to_c * CRATE_RINGS.z
+		var small := 1.0
+		var packed := _packed_by(cr, from)
+		if packed != null:
+			from = packed.global_position
+			small = CRATE_PACKED / 0.62     # (they're packed a size down, to go in: it's its own as it's lifted clear)
+			packed.visible = false
+		l.global_transform = Transform3D(Basis(Vector3.UP, fig.global_rotation.y + fig._yaw) * Basis.from_scale(Vector3.ONE * small), from)
+		_fingers(fig, l, hand, RING_HELD[hand], 0.45, false, false, 0.014)
+	await Cine.wait(w, 0.47)
+	if not is_instance_valid(fig) or not is_instance_valid(w):
+		return
+	Sfx.prop("crate_lift")
+	fig.rise(0.7)
+	for hand: String in what:
+		var r: Array = RING_AT[hand]
+		_sheet_to(w, fig, what[hand], Transform3D(Basis(Vector3.UP, r[3]), fig.hold_point(r[0], r[1]) + Vector3(float(r[2]) * fig.stature(), 0, 0)), 0.75)
+	await Cine.wait(w, 0.78)
 
 
 ## The player's three lanterns out of the crate and onto the Great Lantern's
 ## line, one press each; after the third, Bram's line, and all three hauled
 ## to the top hook.
-static func _hang_three(w: World) -> void:
+static func _hang_three(w: World, crate_at := Vector3.INF, cr: Node3D = null) -> void:
 	var v := village(w)
 	var base := Vector3(0, v.height(0, 0), 0)
 	var hoist: Node3D = v.get_meta("p1_hoist")
 	var hook: Node3D = hoist.get_node("Hook")
 	var pf = w.player_doll
 	var fig := pf as Figure3D if pf is Figure3D else null
-	var stand := base + HOOK_STAND
-	var notch := _hang_notch()
-	# three out of the crate by their rings, held in front of him
-	var bunch := Node3D.new()
-	bunch.name = "LanternBunch"
-	var mine: Array = []
-	for k in 3:
-		var l := own_lantern(v)
-		bunch.add_child(l)
-		l.position = Vector3((k - 1) * 0.15, 0.0, 0.0)
-		l.rotation.z = (k - 1) * -0.12
-		mine.append(l)
-	if fig != null:
-		fig.carry(bunch, fig.hold_point(0.5, 0.3))
-		fig.reach(bunch, bunch, 0.35)
-	else:
-		hoist.add_child(bunch)
-		bunch.position = HOOK_STAND + Vector3(0, 1.2, 0)
-	Sfx.prop("crate_lift")
-	await Cine.wait(w, 0.45)
-	if fig != null:
-		fig.release(0.6)
+	var stand := base + HOOK_NEAR
+	# (27 December, the bot's watch on things: three of them had hung in a row
+	# in front of him with his two hands in the middle one. Now he's down to the
+	# crate for two, a hand each by their rings, hangs them on the two ends, and
+	# goes back for the last)
+	var pick := w.player.global_position
+	if crate_at == Vector3.INF:
+		crate_at = pick + (base - pick).normalized() * CRATE_DOWN
+		crate_at.y = pick.y
+	var mine: Array = [own_lantern(v), own_lantern(v), own_lantern(v)]
+	await _from_crate(w, fig, hoist, crate_at, cr, {"right": mine[0], "left": mine[1]})
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
 	# to the line's hook, the camera on him and the hook
 	# (22 December: on the yoke and what hangs under it, a little longer a lens)
 	var work_look := base + LOW_HOOK + (Vector3(0, 0.25, 0) if hoist_old else HOOK_WORK_LOOK)
 	Cine.move(w, _hook_cam(w), work_look, 1.2, 40.0 if hoist_old else HOOK_WORK_LENS)
 	await Cine.path(w, "player", [stand], 1.3)
-	Cine.look(w, "player", base + LOW_HOOK)
+	Cine.look(w, "player", stand + Vector3.FORWARD)
 	await Cine.wait(w, 0.3)
 	for k in 3:
 		if k == 2:
-			# Bram, beside him, before the last
+			# back for the last; and Bram, beside him, before it goes up
+			await Cine.path(w, "player", [pick], 1.5)
+			await _from_crate(w, fig, hoist, crate_at, cr, {"right": mine[2]})
+			await Cine.path(w, "player", [stand], 1.5)
+			if not is_instance_valid(w) or not w.is_inside_tree():
+				return
+			Cine.look(w, "player", stand + Vector3.FORWARD)
 			Cine.look(w, "bram", w.player.global_position)
 			await w.run_steps(AT_GREEN, null)
 			if not is_instance_valid(w) or not w.is_inside_tree():
@@ -6078,70 +6155,50 @@ static func _hang_three(w: World) -> void:
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
 		var l: Node3D = mine[k]
-		var to := Node3D.new()
-		hook.add_child(to)
-		if hoist_old:
-			to.position = Vector3(0, -0.04 - k * HANG_GAP, 0.06)
-			if fig != null:
-				fig.reach(bunch if k < 2 else null, to, 0.4)
-			await Cine.wait(w, 0.45)
-			l.reparent(hook)
-			l.position = Vector3(0, -0.03 - k * HANG_GAP, 0)
-			l.rotation = Vector3.ZERO
-			Sfx.prop("box_latch")
-			to.queue_free()
-			await Cine.wait(w, 0.2)
-			if k < 2:
-				# up one lantern's length, so the next goes on at hand height
-				if fig != null:
-					fig.reach(bunch, null, 0.25)
-				var up := w.create_tween()
-				up.tween_method(func(u: float) -> void: _set_hook(v, _hook_at(u)), k * notch, (k + 1) * notch, 0.5).set_trans(Tween.TRANS_SINE)
-				await up.finished
-			continue
-		# (22 December) his right hand takes it out of the bunch by its ring
-		# and carries it up and over to its hook on the yoke, the lantern going
-		# with his hand (HANG_LIFT s: up past the hook's tip, HANG_OVER, and
-		# down onto it); it drops the last of the way onto its cord and swings
-		# there. One hook each: the two ends, then, after Bram's line, the
-		# middle one, lowest.
-		var ring_at := hang_point(k)
-		to.position = ring_at + Vector3(0.0, 0.02, 0.07)
-		if fig != null:
-			fig.reach(bunch if k < 2 else null, to, HANG_LIFT)
+		# (22 December) his hand carries it by its ring up and over to its hook
+		# on the yoke (HANG_LIFT s: up past the hook's tip, HANG_OVER, and down
+		# onto it); it drops the last of the way onto its cord and swings there.
+		# One hook each: the end on his right with his right hand, the other with
+		# his left, then, after Bram's line, the middle one, lowest.
+		var at: int = HANG_ON[k]
+		var hand: String = "left" if k == 1 else "right"
+		var ring_at := hang_point(at)
+		if l.has_meta("sheet_tween"):
+			(l.get_meta("sheet_tween") as Tween).kill()
 		l.reparent(hook)
 		var from: Vector3 = l.position
 		var rot0 := l.rotation
-		var lift := w.create_tween()
+		var lift := hand_tween(l)
 		lift.tween_method(func(u: float) -> void:
-			if not is_instance_valid(l):
-				return
 			var ez := smoothstep(0.0, 1.0, u)
 			l.position = from.lerp(ring_at, ez) + Vector3(0, sin(ez * PI) * HANG_OVER, 0.05 * sin(ez * PI))
 			l.rotation = rot0 * (1.0 - ez), 0.0, 1.0, HANG_LIFT).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await lift.finished
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
-		var drop := _hang_on(v, hook, l, k)
+		var drop := _hang_on(v, hook, l, at)
 		hung_on_yoke += 1
 		Sfx.prop("box_latch")
+		if fig != null:
+			_sheet_off(fig, hand, 0.4)
+			await Cine.wait(w, 0.18)
 		_swing(drop)
-		to.queue_free()
-		if fig != null and k < 2:
-			fig.reach(bunch, null, 0.3)
 		await Cine.wait(w, HANG_SETTLE)
-	bunch.queue_free()
-	if fig != null:
-		fig.let_go(0.25)
+	# (in their places' order, whatever order they went up in: light_three)
+	hook.set_meta("own", [mine[1], mine[0], mine[2]])
 	# Corin sets off across the green as they go up, to where the player will
 	# be when they're up: back by the crate, where the day has always met him
 	var spot := GREEN_SPOT
 	spot.y = v.height(spot.x, spot.z)
 	corin_sets_off(w, spot)
+	# (a step round to the stake, to haul)
+	await _to_the_rope(w, base)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
 	var hc := _hook_cam(w)
 	if hoist_old:
 		Cine.drift(w, hc, hc + (hc - base - LOW_HOOK).normalized() * 2.2 + Vector3(0, -0.4, 0), base + LOW_HOOK + Vector3(0, 0.25, 0), base + TOP_HOOK, HAUL_SECS, 42.0)
-		await _haul(w, 2.0 * notch, 1.0, HAUL_SECS)
+		await _haul(w, 2.0 * _hang_notch(), 1.0, HAUL_SECS)
 	else:
 		# (the picture goes back and up with them, the three under the bar
 		# all the way to the top hook)
@@ -6184,7 +6241,7 @@ static func light_three(w: World) -> void:
 	var fig := pf as Figure3D if pf is Figure3D else null
 	var stand := base + HOOK_STAND
 	var notch := _hang_notch()
-	put(w, "player", stand, base + LOW_HOOK)
+	put(w, "player", base + HAUL_STAND, base + HAUL_STAND + Vector3.FORWARD)
 	# Bram where he stood that morning as they went up: beside the player
 	# and a step behind, in the picture past his shoulder (a first try had
 	# him east of the hook, off the picture's edge as he spoke)
@@ -6213,6 +6270,11 @@ static func light_three(w: World) -> void:
 	else:
 		Cine.drift(w, far, hc, base + TOP_HOOK + Vector3(0, -0.45, 0), base + LOW_HOOK + HOOK_WORK_LOOK, 2.6, 42.0)
 		await _haul(w, 1.0, 0.0, 2.6)
+	# (his hands off the rope before he turns from it: he'd spun round with one
+	# still on it, his arm right round behind him, 28 December)
+	await Cine.wait(w, 0.42)
+	await Cine.path(w, "player", [stand], 1.3)
+	Cine.look(w, "player", base + LOW_HOOK)
 	# a taper in his right hand
 	var taper := Node3D.new()
 	v.cyl(taper, 0.008, 0.008, 0.26, Vector3(0, 0.13, 0), v.mats.wood, 6)
@@ -6266,6 +6328,7 @@ static func light_three(w: World) -> void:
 	Game.set_flag("p1_lit")
 	var lit_look := base + LOW_HOOK + (Vector3(0, 0.6, 0) if hoist_old else HOOK_WORK_LOOK)
 	Cine.shot(w, hc, lit_look, 42.0)
+	await _to_the_rope(w, base)
 	Cine.drift(w, hc, far, lit_look, base + TOP_HOOK + (Vector3.ZERO if hoist_old else Vector3(0, -0.45, 0)), HAUL_SECS, 42.0)
 	await _haul(w, 0.0, 1.0, HAUL_SECS)
 	await Cine.wait(w, 0.8)
@@ -6323,73 +6386,6 @@ static func _corin_back(w: World) -> void:
 	cb.remove_meta("life_busy")
 	Cine.place(w, "corin", MillSet.spot(MillSet.CORIN), MillSet.spot(MillSet.CORIN) + Vector3.LEFT)
 	AshfordDay._sit_corin(w)
-
-
-## The player hangs the lantern on the hook and hauls it up to the top hook.
-static func _hang(w: World, l: Node3D) -> void:
-	var v := village(w)
-	var base := Vector3(0, v.height(0, 0), 0)
-	var hoist: Node3D = v.get_meta("p1_hoist")
-	var hook: Node3D = hoist.get_node("Hook")
-	var pf = w.player_doll
-	var stand := base + HOOK_STAND
-	w.busy = true
-	w.cine = true
-	Cine.shot(w, stand + Vector3(2.6, 1.5, 2.6), base + LOW_HOOK + Vector3(0, 0.1, 0), 40.0)
-	await Cine.path(w, "player", [stand], 1.3)
-	Cine.look(w, "player", base + LOW_HOOK)
-	await Cine.wait(w, 0.35)
-	# on the hook
-	if pf is Figure3D:
-		var to := Node3D.new()
-		hook.add_child(to)
-		to.position = Vector3(0, -0.04, 0.06)
-		(pf as Figure3D).reach(null, to, 0.4)
-		await Cine.wait(w, 0.45)
-		l.reparent(hook)
-		l.position = Vector3(0, -0.03, 0)
-		l.rotation = Vector3.ZERO
-		(pf as Figure3D).hand_light(null)   # (the empty holder on the hand goes)
-		(pf as Figure3D).let_go(0.3)
-		to.queue_free()
-	else:
-		l.reparent(hook)
-		l.position = Vector3(0, -0.03, 0)
-	await Cine.wait(w, 0.3)
-	# haul it up, hand over hand
-	var grip_a := Node3D.new()
-	var grip_b := Node3D.new()
-	hoist.add_child(grip_a)
-	hoist.add_child(grip_b)
-	if pf is Figure3D:
-		(pf as Figure3D).reach(grip_a, grip_b, 0.3)
-	Cine.drift(w, stand + Vector3(2.4, 1.4, 3.0), stand + Vector3(2.0, 1.6, 4.2), base + LOW_HOOK, base + TOP_HOOK, 3.4, 42.0)
-	var haul := w.create_tween()
-	haul.tween_method(func(u: float) -> void:
-		var at := LOW_HOOK.lerp(TOP_HOOK + Vector3(0, -0.08, 0), u)
-		_set_hook(v, at)
-		# hand over hand on the hauling end, between head and chest height
-		var k := fmod(u * 6.0, 1.0)
-		var top_k := 1.0 - (1.85 - 1.1) / (PULLEY.y - 1.1)
-		var low_k := 1.0 - (1.25 - 1.1) / (PULLEY.y - 1.1)
-		grip_a.position = fall_at(lerpf(top_k, low_k, k))
-		grip_b.position = fall_at(lerpf(low_k, top_k, k)), 0.0, 1.0, 3.4).set_trans(Tween.TRANS_SINE)
-	await haul.finished
-	if pf is Figure3D:
-		(pf as Figure3D).let_go(0.3)
-	grip_a.queue_free()
-	grip_b.queue_free()
-	# up on the top hook, lit
-	var mm := l.get_node_or_null("Paper") as MultiMeshInstance3D
-	if mm != null:
-		var m := mm.material_override as ShaderMaterial
-		if m != null:
-			var t2 := w.create_tween()
-			t2.tween_method(func(e: float) -> void: m.set_shader_parameter("energy", e), 2.2, 3.4, 0.6)
-	v.glow_sprite(l, Vector3(0, -0.2, 0), Color(1.0, 0.62, 0.25), 0.9, 0.6)
-	await Cine.wait(w, 1.0)
-	Game.set_flag("p1_hung")
-	w.remove_meta("p1_lantern")
 
 
 ## Bram goes back to his stool by the Lantern and sits.
@@ -6794,7 +6790,217 @@ static func tam_carry(w: World) -> void:
 
 # -------------------------------------------------------------- Tam's letter ---
 
-## He takes the letter out of his shirt pocket and holds it out.
+## How somebody has a letter (27 December, Gary: "holding tams letter hand goes
+## through"). Every letter was held between two flat palms laid to its sides,
+## the fingers then curled, through the paper; and it went from one to the
+## other by being taken off the one and put down in front of the other, 30 cm
+## through the air. Now it's in fingers and thumbs all the way
+## (Figure3D.pinch): out of the pocket, held out in one hand, the other's hand
+## on it before the first lets go.
+##
+## Each: where it's held in their own frame (how far ahead and how far below the
+## shoulder, in arms; Figure3D.hold_point) and its turn, for a camera on their
+## right (turned about for one on their left); and each hand on it: where its
+## fingertips press, the way they point (radians up from straight across), the
+## hand's lean, and the elbow (out, up from the shoulder, ahead; m). Searched
+## for: nothing through the paper (tests/things_watch.gd) and every joint of
+## the arm where an arm goes (tests/arm_limits.gd).
+const SHEETS := {
+	# reading it, opened out: turned enough for the camera to have its face
+	"read": {"at": [0.379, 0.2], "turn": Vector3(-0.35, -0.65, 0.0), "size": 1.5,
+		"left": [Vector2(0.0422, -0.0070), 0.483, 1.05, Vector3(0.256, -0.234, 0.169)],
+		"right": [Vector2(-0.0555, -0.0331), 0.2, 0.944, Vector3(0.249, -0.439, 0.127)]},
+	# held up in front of him, his elbows under it: Tam's, and Corin's
+	"tam": {"at": [0.422, 0.201], "turn": Vector3(-0.35, -0.6, 0.0), "size": 1.0,
+		"left": [Vector2(0.0373, -0.0271), 0.538, 0.482, Vector3(0.209, -0.321, 0.033)],
+		"right": [Vector2(-0.0480, -0.0114), 1.4, 0.238, Vector3(0.1, -0.324, 0.210)]},
+	"corin": {"at": [0.426, 0.18], "turn": Vector3(-0.35, -0.6, 0.0), "size": 1.0,
+		"left": [Vector2(0.0350, -0.0311), 0.750, 0.832, Vector3(0.113, -0.234, -0.252)],
+		"right": [Vector2(-0.0403, -0.0246), 0.298, 0.473, Vector3(0.410, -0.550, -0.192)]},
+}
+## Held out by the one and taken by the other, each with their right hand:
+## (m ahead of the player and up, the letter's turn in the player's own frame),
+## and the two hands.
+const SHEET_GIVEN := [0.341, 1.179, Vector3(0.25, -0.45, 0.0)]
+const SHEET_GIVE_ME := [Vector2(-0.0354, -0.0328), 0.300, 0.817, Vector3(0.150, -0.451, 0.031)]
+const SHEET_GIVE_TAM := [Vector2(-0.0392, -0.0239), 0.222, 0.990, Vector3(0.363, -0.347, -0.154)]
+
+
+## Tilly's card, a small one, its face up to whoever she shows it to: in both of
+## hers, held out in the one, taken from her, and kept (_fingers).
+const CARD_SHOWN := {"left": [Vector2(0.0289, 0.0050), -1.366, 0.260, Vector3(0.1, -0.141, -0.130)],
+	"right": [Vector2(-0.0126, -0.0183), -1.381, 0.322, Vector3(0.129, -0.196, -0.132)]}
+const CARD_OUT := {"right": [Vector2(0.0082, -0.0270), -0.748, 0.928, Vector3(0.379, 0.052, -0.166)]}
+const CARD_TAKE := [Vector2(-0.0101, 0.0114), 0.707, 1.025, Vector3(0.266, -0.464, -0.121)]
+const CARD_KEEP := [Vector2(-0.0018, -0.0152), 0.431, 0.912, Vector3(0.060, -0.264, -0.209)]
+const CARD_KEEP_AT := [0.51, 0.283, -0.0557, Vector3(-0.2, -0.5, 0.0)]
+
+
+## Her card in Tilly's hands, shown or held out.
+static func card_in_hers(f: Figure3D, holder: Node3D, how: Dictionary, secs: float) -> void:
+	var c := holder.get_node("Card") as Node3D
+	for hand: String in ["left", "right"]:
+		if how.has(hand):
+			_fingers(f, c, hand, how[hand], secs, false, true, 0.003)
+		else:
+			_sheet_off(f, hand, secs)
+
+
+## ... and out of them into the player's: his fingers on it, hers off, and up
+## to him to be looked at.
+static func card_over(w: World, holder: Node3D, hers: Figure3D, me: Figure3D) -> void:
+	var c := holder.get_node("Card") as Node3D
+	_fingers(me, c, "right", CARD_TAKE, 0.5, true, false, 0.003)
+	await Cine.wait(w, 0.54)
+	if not is_instance_valid(holder) or not is_instance_valid(hers) or not is_instance_valid(me):
+		return
+	_sheet_off(hers, "left", 0.45)
+	_sheet_off(hers, "right", 0.45)
+	await Cine.wait(w, 0.24)
+	if not is_instance_valid(holder):
+		return
+	var b := Basis.from_euler(CARD_KEEP_AT[3]) * Basis(Vector3.UP, PI) * c.basis.orthonormalized().inverse()
+	var to := Transform3D(b.scaled_local(holder.scale), me.hold_point(CARD_KEEP_AT[0], CARD_KEEP_AT[1]) + Vector3(float(CARD_KEEP_AT[2]) * me.stature(), 0, 0))
+	_fingers(me, c, "right", CARD_KEEP, 0.7, true, false, 0.003)
+	await _sheet_to(w, me, holder, to, 0.8).finished
+
+
+## Which side of somebody the camera is: 1 their left, -1 their right.
+static func _cam_side(w: World, f: Figure3D) -> float:
+	return -1.0 if f.to_own(w.cam.global_position).x < 0.0 else 1.0
+
+
+## One of somebody's hands on a sheet as a hold has it. `side`: the camera's
+## (_cam_side). `other`: they've its other face to them (it's the player's, given
+## him by Tam: its seal's to him till it's opened).
+static func _sheet_hand(f: Figure3D, l: Node3D, how, side: float, hand: String, secs: float, other := false) -> void:
+	if how is Array:
+		_fingers(f, l, hand, how, secs, other, false)
+	elif side < 0.0:
+		_fingers(f, l, hand, SHEETS[how][hand], secs, other, false)
+	else:
+		var h: Array = SHEETS[how]["right" if hand == "left" else "left"]
+		_fingers(f, l, hand, [Vector2(-(h[0] as Vector2).x, (h[0] as Vector2).y), h[1], h[2], h[3]], secs, other, false)
+
+
+## Somebody's fingers and thumb on a sheet, `h`: [where the fingertips press on
+## it (x to their left, y up it), the way they point in from their own side
+## (radians up from straight across), the hand's lean, the elbow (out, up from
+## the shoulder, ahead; m)], all as they see it. `other`: it's its back they have
+## to them, its x the other way. `under`: their thumb's on the side away from
+## them (a card held out on the fingers, its face up: Tilly's).
+static func _fingers(f: Figure3D, l: Node3D, hand: String, h: Array, secs: float, other := false, under := false, thick := 0.006) -> void:
+	var sx := 1.0 if hand == "left" else -1.0
+	var at: Vector2 = h[0]
+	var ang: float = h[1]
+	var turned := -1.0 if other else 1.0
+	f.pinch(hand, l, Vector3(at.x * turned, at.y, 0.0), Vector3(-sx * cos(ang) * turned, sin(ang), 0.0),
+		Vector3(0, 0, -turned * (-1.0 if under else 1.0)), secs, h[2], thick)
+	var el: Vector3 = h[3]
+	f.elbow(hand, Vector3(el.x * sx, f._shoulder + el.y * f.stature(), el.z), secs)
+
+
+## A sheet to where a hold has it, in their own frame.
+static func _sheet_at(f: Figure3D, how: String, side: float, other := false) -> Transform3D:
+	var s: Dictionary = SHEETS[how]
+	var t: Vector3 = s.turn
+	var b := Basis.from_euler(Vector3(t.x, absf(t.y) * side, t.z))
+	if other:
+		b = b * Basis(Vector3.UP, PI)
+	return Transform3D(b.scaled_local(Vector3.ONE * float(s.size)), f.hold_point(s.at[0], s.at[1]))
+
+
+## ... and moved there over `secs`, in whoever's hands it is (their hands stay
+## on it: Figure3D.pinch). `to` is in `f`'s own frame.
+static func _sheet_to(w: World, f: Figure3D, l: Node3D, to: Transform3D, secs: float) -> Tween:
+	_sheet_free(l)
+	if l.get_parent() == null:
+		f._pivot.add_child(l)
+	else:
+		l.reparent(f._pivot, true)
+	var from := l.transform
+	var q0 := from.basis.orthonormalized().get_rotation_quaternion()
+	var q1 := to.basis.orthonormalized().get_rotation_quaternion()
+	var s0 := from.basis.get_scale()
+	var s1 := to.basis.get_scale()
+	if l.has_meta("sheet_tween") and l.get_meta("sheet_tween") is Tween and (l.get_meta("sheet_tween") as Tween).is_valid():
+		(l.get_meta("sheet_tween") as Tween).kill()
+	var tw := hand_tween(l)
+	tw.tween_method(func(k: float) -> void:
+		l.transform = Transform3D(Basis(q0.slerp(q1, k)).scaled_local(s0.lerp(s1, k)), from.origin.lerp(to.origin, k)), 0.0, 1.0, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	l.set_meta("sheet_tween", tw)
+	return tw
+
+
+## A tween for something in somebody's fingers: worked before the frame's bodies
+## are, so their hands go with it and not a frame behind (a thumb a centimetre
+## into the paper all the way up; tests/things_watch.gd).
+static func hand_tween(l: Node3D) -> Tween:
+	return l.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+
+
+## Off whatever bone it's fixed to, where it is.
+static func _sheet_free(l: Node3D) -> void:
+	var ba := l.get_parent()
+	if ba is BoneAttachment3D:
+		l.reparent(ba.get_parent().get_parent(), true)
+		(ba as Node).queue_free()
+
+
+## Which side of it the seal's on: folded, the outside; opened out, the back.
+static func _sheet_seal(l: Node3D, front: bool, secs: float) -> void:
+	var wax := l.get_node_or_null("Seal") as Node3D
+	if wax == null:
+		return
+	var z := absf(wax.position.z) * (1.0 if front else -1.0)
+	var tw := l.create_tween()
+	tw.tween_property(wax, "scale", Vector3.ONE * 0.02, secs * 0.5)
+	tw.tween_callback(func() -> void: wax.position.z = z)
+	tw.tween_property(wax, "scale", Vector3.ONE, secs * 0.5)
+
+
+## Where a letter changes hands: between them, in the world.
+static func _sheet_between(w: World, me: Figure3D) -> Transform3D:
+	var t: Vector3 = SHEET_GIVEN[2]
+	var b := Basis.from_euler(Vector3(t.x, t.y if _cam_side(w, me) < 0.0 else 0.0, t.z))
+	var own := Transform3D(b * Basis(Vector3.UP, PI), Vector3(0.0, SHEET_GIVEN[1], SHEET_GIVEN[0]))
+	return me._pivot.global_transform * own
+
+
+## A hand off a letter, the arm its own again.
+static func _sheet_off(f: Figure3D, hand: String, secs: float) -> void:
+	f.unpinch(hand, secs)
+	f.elbow(hand, Vector3.INF, secs)
+
+
+## A hand off the top of what it's set down in somebody else's: open, up off it
+## and back towards themselves, and only then down to their side (straight down,
+## it went through the hand that had it).
+static func hand_up_off(w: World, f: Figure3D, hand: String, secs := 0.4) -> void:
+	var l := f.pinching(hand)
+	if l == null:
+		return
+	var ghost := Node3D.new()
+	w.add_child(ghost)
+	ghost.global_transform = l.global_transform
+	var e: Dictionary = f._pinches[hand]
+	e["node"] = ghost
+	var from := ghost.global_position
+	var to := from + Vector3(0, 0.1, 0) * f.stature() - f.facing() * 0.13 * f.stature()
+	var tw := hand_tween(ghost)
+	tw.tween_method(func(u: float) -> void:
+		ghost.global_position = from.lerp(to, smoothstep(0.25, 1.0, u)) + Vector3(0, 0.03 * sin(PI * u), 0)
+		if is_instance_valid(f):
+			f.pinch_now(hand, e.at, e.into, e.lean, 1.0 - smoothstep(0.0, 0.35, u)), 0.0, 1.0, secs)
+	await tw.finished
+	if is_instance_valid(f):
+		_sheet_off(f, hand, 0.45)
+	_free_after(ghost, 0.8)
+
+
+## He takes the letter out of his shirt pocket and holds it up in front of him:
+## his right hand to the pocket, the letter out in it, his left on its other
+## edge.
 static func tam_letter_out(w: World) -> void:
 	var v := village(w)
 	var tf = Cine.fig(w, "tam")
@@ -6802,72 +7008,52 @@ static func tam_letter_out(w: World) -> void:
 	if l == null or not is_instance_valid(l):
 		l = letter(v)
 		w.set_meta("tam_letter", l)
+		if tf is Figure3D:
+			attach(tf, "Spine2", l, POCKET, POCKET_ROT)
 	if tf is Figure3D:
 		var f := tf as Figure3D
 		f.look_toward(w.player.global_position, w.cam)
-		_tam_holds_letter(w, f, l)
-	else:
-		var tb := Cine.body(w, "tam")
-		if (l as Node3D).get_parent() != null:
-			(l as Node3D).get_parent().remove_child(l)
-		tb.add_child(l)
-		(l as Node3D).position = Vector3(0.3, 1.1, 0.35)
+		f.hand_light(null)
+		f.release(0.35)
+		await _letter_out_of(w, f, l as Node3D, "right")
+		return
+	var tb := Cine.body(w, "tam")
+	if (l as Node3D).get_parent() != null:
+		(l as Node3D).get_parent().remove_child(l)
+	tb.add_child(l)
+	(l as Node3D).position = Vector3(0.3, 1.1, 0.35)
 	await Cine.wait(w, 0.6)
 
 
-## Tam holds the letter up in front of his chest in both hands, a hand at
-## each side of it (Figure3D.attach "between": it's where his palms are,
-## every frame). (1 November, Gary: "Tam his hands are deformed and the
-## letter is in his arm rather than his hand": it hung off his right hand
-## bone, whose turn in his rig put it along his forearm, and the arm was held
-## straight out by the card-playing pose, the fingers splayed.)
-static func _tam_holds_letter(w: World, f: Figure3D, l: Node3D, whose := "tam") -> void:
-	var ba = l.get_parent()
-	if ba != null:
-		ba.remove_child(l)
-		if ba is BoneAttachment3D:
-			(ba as Node).queue_free()
-	f.hand_light(null)
-	w.add_child(l)
-	l.scale = Vector3.ONE
-	l.rotation = Vector3.ZERO
-	var old = meta(w, whose + "_letter_hold")
-	if old != null and is_instance_valid(old):
-		(old as Node).queue_free()
-	var hold := Node3D.new()
-	hold.name = whose.capitalize() + "LetterHold"
-	f.carry(hold, f.hold_point(0.36, 0.42))
-	for sd in [["L", 1.0], ["R", -1.0]]:
-		var mk := Node3D.new()
-		mk.name = String(sd[0])
-		mk.position = Vector3(float(sd[1]) * 0.085, -0.02, 0.0)
-		hold.add_child(mk)
-	w.set_meta(whose + "_letter_hold", hold)
-	f.release(0.35)
-	# (2 November, Gary: the letter "goes through the characters' hands as
-	# they are talking": the palms faced in but the fingers were left to the
-	# clip, curling through the paper as he talked, and pointed on along the
-	# forearms, in at it; straight now, and up, the way anyone holds a sheet
-	# up to read it)
-	f.palm("left", Vector3.RIGHT * -1.0, 0.35, 1.0, true, Vector3.UP)
-	f.palm("right", Vector3.RIGHT, 0.35, 1.0, true, Vector3.UP)
-	f.reach(hold.get_node("L"), hold.get_node("R"), 0.4)
-	f.attach(l, "between", "right", 0.02, 0.0, 0.15)
+## A letter out of a pocket with `hand`, and up in front of them in both.
+static func _letter_out_of(w: World, f: Figure3D, l: Node3D, hand: String) -> void:
+	var side := _cam_side(w, f)
+	_sheet_hand(f, l, f._model_name, side, hand, 0.45)
+	await Cine.wait(w, 0.46)
+	if not is_instance_valid(f) or not is_instance_valid(l):
+		return
+	_sheet_to(w, f, l, _sheet_at(f, f._model_name, side), 0.5)
+	await Cine.wait(w, 0.3)
+	if is_instance_valid(f) and is_instance_valid(l):
+		_sheet_hand(f, l, f._model_name, side, "left" if hand == "right" else "right", 0.4)
+	await Cine.wait(w, 0.42)
 
 
-## The letter out of Tam's hands (someone takes it, or it goes in his pocket).
-static func _tam_lets_letter_go(w: World, f: Figure3D, l: Node3D, whose := "tam") -> void:
-	f.detach(l)
-	f.let_go(0.3)
-	f.palm("left", Vector3.ZERO, 0.3)
-	f.palm("right", Vector3.ZERO, 0.3)
-	var hold = meta(w, whose + "_letter_hold")
-	if hold != null and is_instance_valid(hold):
-		(hold as Node).queue_free()
-	if w.has_meta(whose + "_letter_hold"):
-		w.remove_meta(whose + "_letter_hold")
-	if l.get_parent() != null:
-		l.get_parent().remove_child(l)
+## ... and back into it: the other hand off, the letter down to the pocket
+## (`at`, in the bone's own space) at `size`, and `hand` off it.
+static func _letter_into(w: World, f: Figure3D, l: Node3D, hand: String, bone: String, at: Vector3, rot: Vector3, size: float) -> void:
+	_sheet_off(f, "left" if hand == "right" else "right", 0.3)
+	var b := f._skel.find_bone(bone)
+	if b >= 0:
+		var own := f._pivot.global_transform.affine_inverse() * f._skel.global_transform * f._skel.get_bone_global_pose(b)
+		var to := own * Transform3D(Basis.from_euler(rot).scaled_local(Vector3.ONE * size), at)
+		await _sheet_to(w, f, l, to, 0.5).finished
+		if not is_instance_valid(f) or not is_instance_valid(l):
+			return
+	attach(f, bone, l, at, rot)
+	l.scale = Vector3.ONE * size
+	_sheet_off(f, hand, 0.4)
+	await Cine.wait(w, 0.2)
 
 
 # ------------------------------------------------------------ Corin's letter ---
@@ -6895,31 +7081,31 @@ static func corin_letter_out(w: World) -> void:
 		return
 	var f := cf as Figure3D
 	f.look_toward(w.player.global_position, w.cam)
-	_tam_holds_letter(w, f, l as Node3D, "corin")
 	letter_out += 1
-	await Cine.wait(w, 0.75)
+	# (it's in the pocket on his right: his left hand's across him to it)
+	await _letter_out_of(w, f, l as Node3D, "left")
 
 
 ## Held out to be read, and not let go of.
 static func corin_letter_keeps(w: World) -> void:
 	var cf = Cine.fig(w, "corin")
-	var hold = meta(w, "corin_letter_hold")
-	if not (cf is Figure3D) or hold == null or not is_instance_valid(hold):
+	var l = meta(w, "corin_letter")
+	if not (cf is Figure3D) or l == null or not is_instance_valid(l) or (cf as Figure3D).pinching("left") != l:
 		await Cine.wait(w, 0.8)
 		return
 	var f := cf as Figure3D
-	var h := hold as Node3D
+	var h := l as Node3D
 	var was := h.position
-	var out := w.create_tween()
+	var out := hand_tween(h)
 	out.tween_property(h, "position", was + Vector3(0, 0.02, LETTER_OFFER), LETTER_OFFER_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	await out.finished
-	if not is_instance_valid(w) or not w.is_inside_tree():
+	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(h):
 		return
 	f.eyes_on(h.global_position)
 	await Cine.wait(w, 0.7)
 	if not is_instance_valid(h):
 		return
-	var back := w.create_tween()
+	var back := hand_tween(h)
 	back.tween_property(h, "position", was, LETTER_OFFER_SECS * 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await back.finished
 	if is_instance_valid(f):
@@ -6930,17 +7116,14 @@ static func corin_letter_keeps(w: World) -> void:
 static func corin_letter_away(w: World) -> void:
 	var cf = Cine.fig(w, "corin")
 	var l = meta(w, "corin_letter")
-	if not (cf is Figure3D) or l == null or not is_instance_valid(l) or meta(w, "corin_letter_hold") == null:
+	if not (cf is Figure3D) or l == null or not is_instance_valid(l) or (cf as Figure3D).pinching("left") != l:
 		return
-	var f := cf as Figure3D
-	_tam_lets_letter_go(w, f, l as Node3D, "corin")
-	attach(f, COAT_LETTER_BONE, l as Node3D, COAT_LETTER, COAT_LETTER_ROT)
-	await Cine.wait(w, 0.45)
+	await _letter_into(w, cf as Figure3D, l as Node3D, "left", COAT_LETTER_BONE, COAT_LETTER, COAT_LETTER_ROT, COAT_LETTER_SCALE)
 
 
 ## How far apart Tam and the player stand when the letter changes hands
 ## (m, between their middles): held out, it's within the other's reach.
-const LETTER_GAP := 0.82
+const LETTER_GAP := 0.78
 ## (16 December, Gary: "Player takes letter off tam but there's nothing in
 ## their hands", and "After you read letter there's ... opening your hands
 ## but hands are a bit deformed". The letter was there: a folded note 14 cm
@@ -6948,29 +7131,10 @@ const LETTER_GAP := 0.82
 ## scene is seen from the side, so the camera had only its edge, a hair of a
 ## line between two stiff flat hands held up at nothing
 ## (tests/tam_letter_peek.tscn: 0.05 of its face to the camera). Now, taken,
-## it's opened out (LETTER_OPEN times its folded size) and held turned
-## LETTER_TURN towards whichever side the camera is on, its seal to it, the
-## way anyone tilts a page to the light; the hands go with it, their
-## fingers eased (LETTER_FLAT, LETTER_CURL: flat out they stood stiff as a
-## glove's). Folded small again as it goes back to Tam.
-## `letter_shown` false: as it was (the tests' before); `letter_shows`: the
-## tests'.)
-static var letter_shown := true
+## it's opened out and turned towards whichever side the camera is on, its
+## seal to it, the way anyone tilts a page to the light. Folded small again as
+## it goes back to Tam. `letter_shows`: the tests'.)
 static var letter_shows := 0
-const LETTER_OPEN := 1.5
-const LETTER_TURN := 0.75
-const LETTER_TILT := -0.35
-const LETTER_FLAT := 0.3
-const LETTER_CURL := 0.9
-## How each hand has the letter's side (27 December: the November body check, run
-## by the bot at last, found his left wrist bent 42 degrees further to its thumb
-## than a wrist goes for as long as he read, and his right forearm rolled past
-## its end: both had their fingers straight up the letter's back from forearms
-## that came in under it. Looked for, tests/arm_limits.gd): the hand further from
-## the camera, then the nearer: its fingers (radians up from straight ahead), its
-## palm's yaw and pitch, and its elbow (out, up from the shoulder, ahead; m).
-const LETTER_OUT := 0.1   # (held out to Tam: radians up from straight ahead)
-const LETTER_HOLD := [[0.62, -0.08, 0.11, Vector3(0.225, -0.336, 0.003)], [0.99, -0.15, -0.03, Vector3(0.181, -0.236, -0.1)]]
 
 
 ## "Read Tam's letter. (Tap it.)": the player takes it and it's held up to
@@ -6988,61 +7152,51 @@ static func tam_letter_read(w: World) -> void:
 	if pf is Figure3D:
 		var me := pf as Figure3D
 		# a step in to him first, so it's within reach (2 November: the arm
-		# went out straight across the gap to it), and the hand goes only as
-		# far as the arm reaches
-		var mp := w.player.global_position
-		var gap := Vector2(tp.x - mp.x, tp.z - mp.z).length()
-		if gap > LETTER_GAP + 0.05:
-			var near := mp + Vector3(tp.x - mp.x, 0.0, tp.z - mp.z).normalized() * (gap - LETTER_GAP)
-			await Cine.path(w, "player", [near], 0.8)
-			Cine.look(w, "player", tp)
-		var to := Node3D.new()
-		w.add_child(to)
-		to.global_position = _hand_can(me, "right", l.global_position)
-		me.reach(null, to, 0.35)
-		await Cine.wait(w, 0.4)
-		if tf is Figure3D:
-			_tam_lets_letter_go(w, tf as Figure3D, l)
-			(tf as Figure3D).release(0.35)
-		elif l.get_parent() != null:
-			l.get_parent().remove_child(l)
-		me.carry(l, Vector3(0.0, 1.22, 0.3))
-		l.rotation = Vector3(-0.5, 0.0, 0.0)
-		if letter_shown:
-			# (which side of them the camera is: their own frame, x to their left)
-			var cam_own := me.to_own(w.cam.global_position)
-			var side := -1.0 if cam_own.x < 0.0 else 1.0
-			var turn := Basis(Vector3.UP, side * LETTER_TURN)
-			l.rotation = Vector3(LETTER_TILT, side * LETTER_TURN, 0.0)
-			l.scale = Vector3.ONE
-			w.create_tween().tween_property(l, "scale", Vector3.ONE * LETTER_OPEN, 0.3).set_trans(Tween.TRANS_SINE)
-			letter_shows += 1
-			# (LETTER_HOLD, by which hand's nearer the camera)
-			for hand: String in ["left", "right"]:
-				var sx := 1.0 if hand == "left" else -1.0
-				var hold: Array = LETTER_HOLD[0 if (sx * side < 0.0) else 1]
-				var pd := Basis(Vector3.UP, float(hold[1]) * sx) * Vector3(-sx * cos(hold[2]), sin(hold[2]), 0.0)
-				me.palm(hand, turn * pd, 0.3, LETTER_FLAT, true, turn * Vector3(0.0, sin(hold[0]), cos(hold[0])))
-				var el: Vector3 = hold[3]
-				me.elbow(hand, Vector3(el.x * sx, me._shoulder + el.y * me.stature() / 1.09, el.z), 0.3)
-			me.curl("left", LETTER_CURL, 0.3)
-			me.curl("right", LETTER_CURL, 0.3)
+		# went out straight across the gap to it)
+		await _letter_step_in(w, tp)
+		var side := _cam_side(w, me)
+		if tf is Figure3D and (tf as Figure3D).pinching("right") == l:
+			# held out to him in the one hand; his on its other edge; and then
+			# Tam's fingers off it
+			var tam := tf as Figure3D
+			_sheet_off(tam, "left", 0.3)
+			_sheet_hand(tam, l, SHEET_GIVE_TAM, side, "right", 0.4)
+			_sheet_to(w, tam, l, tam._pivot.global_transform.affine_inverse() * _sheet_between(w, me), 0.45)
+			await Cine.wait(w, 0.15)
+			_sheet_hand(me, l, SHEET_GIVE_ME, side, "right", 0.5, true)
+			await Cine.wait(w, 0.52)
+			_sheet_off(tam, "right", 0.5)
+			await Cine.wait(w, 0.26)
 		else:
-			# (their hands flat to its sides, fingers up: 2 November, the letter
-			# went through them while they talked)
-			me.palm("left", Vector3.RIGHT * -1.0, 0.3, 1.0, true, Vector3(0.0, 0.85, -0.5))
-			me.palm("right", Vector3.RIGHT, 0.3, 1.0, true, Vector3(0.0, 0.85, -0.5))
-		me.reach(l.get_node("L"), l.get_node("R"), 0.3)
-		to.queue_free()
+			if l.get_parent() != null:
+				l.get_parent().remove_child(l)
+			me.carry(l, Vector3.ZERO)
+			l.transform = _sheet_at(me, "read", side, true)
+		# opened out, up to where he can read it, his other hand on it
+		letter_shows += 1
+		_sheet_seal(l, false, 0.4)
+		_sheet_hand(me, l, "read", side, "right", 0.5, true)
+		_sheet_to(w, me, l, _sheet_at(me, "read", side, true), 0.55)
+		await Cine.wait(w, 0.25)
+		_sheet_hand(me, l, "read", side, "left", 0.4, true)
+		await Cine.wait(w, 0.2)
 	Cine.look(w, "player", tp)
 	await Cine.wait(w, 0.3)
 	await LetterView.read(w.hud._root, LetterView.TAM)
 
 
-## The player hands the letter back to Tam: a step in if he's more than an
-## arm and a bit away, the letter held out, and his hands come up and take
-## it from theirs. (It jumped from their hands to his, their arms pulled out
-## straight after it across the gap.)
+## The player a step nearer Tam, if he's more than an arm and a bit away.
+static func _letter_step_in(w: World, tp: Vector3) -> void:
+	var mp := w.player.global_position
+	var gap := Vector2(tp.x - mp.x, tp.z - mp.z).length()
+	if gap > LETTER_GAP + 0.05:
+		var near := mp + Vector3(tp.x - mp.x, 0.0, tp.z - mp.z).normalized() * (gap - LETTER_GAP)
+		await Cine.path(w, "player", [near], 0.8)
+	Cine.look(w, "player", tp)
+
+
+## The player hands the letter back to Tam: folded, held out in one hand, and
+## his hand's on it before the player's is off.
 static func letter_back(w: World) -> void:
 	var l: Node3D = meta(w, "tam_letter")
 	var tf = Cine.fig(w, "tam")
@@ -7050,41 +7204,27 @@ static func letter_back(w: World) -> void:
 	if l == null or not (tf is Figure3D):
 		return
 	var tam := tf as Figure3D
-	if pf is Figure3D and l.get_parent() != null and l.has_node("L"):
+	if pf is Figure3D and (pf as Figure3D).pinching("right") == l:
 		var me := pf as Figure3D
-		var tp := Cine.body(w, "tam").global_position
-		var mp := w.player.global_position
-		var gap := Vector2(tp.x - mp.x, tp.z - mp.z).length()
-		if gap > LETTER_GAP + 0.05:
-			var to := mp + Vector3(tp.x - mp.x, 0.0, tp.z - mp.z).normalized() * (gap - LETTER_GAP)
-			await Cine.path(w, "player", [to], 0.8)
-		Cine.look(w, "player", tp)
-		var out := w.create_tween()
-		out.tween_property(l, "position", Vector3(0.0, 1.16, 0.4), 0.45).set_trans(Tween.TRANS_SINE)
-		if letter_shown:
-			# (folded small again and square to Tam as it's held out to him)
-			var fold := w.create_tween().set_parallel(true)
-			fold.tween_property(l, "scale", Vector3.ONE, 0.4).set_trans(Tween.TRANS_SINE)
-			fold.tween_property(l, "rotation", Vector3(-0.5, 0.0, 0.0), 0.4).set_trans(Tween.TRANS_SINE)
-			# (and his hands with it, their fingers along under it as the arms go
-			# out: kept as he read, his wrists were bent back off their ends)
-			me.palm("left", Vector3.LEFT, 0.35, LETTER_FLAT, true, Vector3(0.0, sin(LETTER_OUT), cos(LETTER_OUT)))
-			me.palm("right", Vector3.RIGHT, 0.35, LETTER_FLAT, true, Vector3(0.0, sin(LETTER_OUT), cos(LETTER_OUT)))
-		# his hands to its sides, his left to the side on their right
-		tam.palm("left", Vector3.RIGHT * -1.0, 0.35, 1.0, true, Vector3.UP)
-		tam.palm("right", Vector3.RIGHT, 0.35, 1.0, true, Vector3.UP)
-		tam.reach(l.get_node("R"), l.get_node("L"), 0.45)
-		await out.finished
-		await Cine.wait(w, 0.15)
-		me.let_go(0.35)
-		me.elbow("left", Vector3.INF, 0.35)
-		me.elbow("right", Vector3.INF, 0.35)
-		me.palm("left", Vector3.ZERO, 0.3)
-		me.palm("right", Vector3.ZERO, 0.3)
-		me.curl("left", 0.0, 0.3)
-		me.curl("right", 0.0, 0.3)
-	_tam_holds_letter(w, tam, l)
-	await Cine.wait(w, 0.45)
+		await _letter_step_in(w, Cine.body(w, "tam").global_position)
+		var side := _cam_side(w, me)
+		_sheet_off(me, "left", 0.35)
+		_sheet_seal(l, true, 0.4)
+		_sheet_hand(me, l, SHEET_GIVE_ME, side, "right", 0.45, true)
+		_sheet_to(w, me, l, me._pivot.global_transform.affine_inverse() * _sheet_between(w, me), 0.5)
+		await Cine.wait(w, 0.25)
+		_sheet_hand(tam, l, SHEET_GIVE_TAM, side, "right", 0.5)
+		await Cine.wait(w, 0.52)
+		_sheet_off(me, "right", 0.5)
+		await Cine.wait(w, 0.26)
+	elif tam.pinching("right") != l:
+		_sheet_hand(tam, l, "tam", _cam_side(w, tam), "right", 0.3)
+	var ts := _cam_side(w, tam)
+	_sheet_hand(tam, l, "tam", ts, "right", 0.45)
+	_sheet_to(w, tam, l, _sheet_at(tam, "tam", ts), 0.5)
+	await Cine.wait(w, 0.25)
+	_sheet_hand(tam, l, "tam", ts, "left", 0.4)
+	await Cine.wait(w, 0.42)
 
 
 ## He puts it back in his shirt pocket: folded very small first, if the
@@ -7095,16 +7235,21 @@ static func tam_pockets(w: World, folded: bool) -> void:
 	if l == null or not (tf is Figure3D):
 		return
 	var f := tf as Figure3D
-	if not f.holding() == l:
+	if f.pinching("right") != l:
 		await letter_back(w)
 	if folded:
-		var tw := w.create_tween()
-		tw.tween_property(l, "scale", Vector3(0.7, 0.5, 1.0), 0.5)
-		tw.tween_property(l, "scale", Vector3.ONE * 0.45, 0.5)
+		# (folded over and over in his fingers: the one hand's on it for the last)
+		var small := l.transform
+		var tw := hand_tween(l)
+		tw.tween_property(l, "transform", Transform3D(small.basis.orthonormalized().scaled_local(Vector3(0.8, 0.62, 1.0)), small.origin), 0.5)
+		await tw.finished
+		_sheet_off(f, "left", 0.3)
+		await Cine.wait(w, 0.15)
+		tw = hand_tween(l)
+		tw.tween_property(l, "transform", Transform3D(small.basis.orthonormalized().scaled_local(Vector3.ONE * 0.45), small.origin), 0.45)
 		await tw.finished
 		await Cine.wait(w, 0.3)
-	_tam_lets_letter_go(w, f, l)
-	attach(f, "Spine2", l, POCKET, POCKET_ROT)
+	await _letter_into(w, f, l, "right", "Spine2", POCKET, POCKET_ROT, 0.45 if folded else 1.0)
 	f.release(0.4)
 	await Cine.wait(w, 0.4)
 
@@ -7143,6 +7288,10 @@ static var lap_fit := {
 	"corin": {
 		"right": [0.134, 0.58, Vector3(-0.11, -0.98, 0.14), Vector3(-0.15, 0, 0.99), 0.56],
 		"left": [0.081, 0.58, Vector3(-0.19, -0.92, 0.34), Vector3(-0.14, 0, 0.99), 0.64]},
+	# (Mr Hendry's breeches stand well off his legs)
+	"merchant": {
+		"right": [0.165, 0.7, Vector3(-0.1, -0.98, 0.1), Vector3(-0.15, 0, 0.99), 0.5],
+		"left": [0.165, 0.7, Vector3(-0.1, -0.98, 0.1), Vector3(-0.15, 0, 0.99), 0.5]},
 }
 const LAP_LET_GO := Vector2(0.3, 0.35)   # stood up: how long the hands stay, and how long they take to go (s)
 const STICK_REST := 0.065    # a hand on the stick hand: over its middle (a grown-up's m)
@@ -7425,7 +7574,7 @@ static func tilly_up(w: World) -> void:
 		w.set_meta("tilly_card_node", card)
 		if tf is Figure3D:
 			(tf as Figure3D).carry(card, TILLY_HOLD)
-			(tf as Figure3D).reach(card.get_node("L"), card.get_node("R"), 0.2)
+			card_in_hers(tf as Figure3D, card, CARD_SHOWN, 0.25)
 			# (27 December: talking, her clip's gestures rolled her forearm
 			# round under the card, 36 degrees further than one goes)
 			(tf as Figure3D).steady("left", true, true)
@@ -7450,7 +7599,7 @@ static func tilly_up(w: World) -> void:
 	Cine.look(w, "player", tb.global_position)
 	two_shot(w, "player", "tilly", 3.0, 1.2, 38.0)
 ## Where a 3D Tilly holds her card, in her own frame (y up, z ahead).
-const TILLY_HOLD := Vector3(0.0, 0.74, 0.25)
+const TILLY_HOLD := Vector3(0.0, 0.766, 0.269)
 
 
 ## "Wake the Lantern Moth. (Tap the card.)" A moth made of lamplight unfolds
@@ -7550,7 +7699,7 @@ static func moth_wake(w: World) -> void:
 		step.y = now.y
 		Cine.path(w, "player", [step], 0.9)
 	if card.get_parent() != null and card.get_parent() != w:
-		var lift := w.create_tween()
+		var lift := hand_tween(card)
 		lift.tween_property(card, "position", TILLY_HOLD + Vector3(0, 0.14, 0.08), 0.6).set_trans(Tween.TRANS_SINE)
 	await Cine.wait(w, 0.65)
 	Cine.look(w, "player", tb.global_position)
@@ -7617,7 +7766,8 @@ static func tilly_card_away(w: World) -> void:
 	w.remove_meta("tilly_card_node")
 	var tf = Cine.fig(w, "tilly")
 	if tf is Figure3D:
-		(tf as Figure3D).let_go(0.0)
+		for hand: String in ["left", "right"]:
+			_sheet_off(tf as Figure3D, hand, 0.02)
 
 
 # ----------------------------------------------------------------- Corin ---

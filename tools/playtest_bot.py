@@ -364,7 +364,7 @@ def judge(part, text, secs, timed_out, code, rec):
         # part. So is what the body check finds of an arm, or of a hand in
         # somebody else; the rest of what it finds, a knee a few degrees out as
         # someone sits, an elbow brushing a post, is in the report's notes)
-        if re.match(r"\s*(HANDS THROUGH|ARM TWISTED|ON THE SPOT): ", ln) and ln.strip() not in problems:
+        if re.match(r"\s*(HANDS THROUGH|ARM TWISTED|ON THE SPOT|HAND IN THING|NOBODY'S CARRYING|NOBODY'S HAND ON): ", ln) and ln.strip() not in problems:
             problems.append(ln.strip())
         if ln.startswith("BODY-END:"):
             if re.match(r"BODY-END: (person|joint .*(shoulder|elbow|wrist))", ln):

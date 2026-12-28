@@ -89,6 +89,7 @@ func _ready() -> void:
 		_shots = String(args[0]).path_join("hands")
 		DirAccess.make_dir_recursive_absolute(_shots)
 		RenderingServer.render_loop_enabled = false
+		get_tree().root.disable_3d = _lens_only
 	get_tree().process_frame.connect(_look)
 
 
@@ -121,10 +122,45 @@ func _asked() -> void:
 				_picture(cam, (root as World).player_doll.palm_frame("right").origin, "asked")
 
 
+## (HANDFILM="<words in the line>:<from>:<to>:<step>[:<left|right|both, or tilly.right>[:<m off>]]|..."
+## with `handshots`: that stretch of the day, counted in frames from when the
+## words come, close to on the hero's hands, every `step` frames; and
+## HANDLENS=1: only the close picture is drawn, never the whole place, which is
+## ten times as quick)
+var _films := []
+var _lens_only := OS.get_environment("HANDLENS") != ""
+func _filmed() -> void:
+	if _films.is_empty() and OS.has_environment("HANDFILM"):
+		for a in OS.get_environment("HANDFILM").split("|"):
+			var b := a.split(":")
+			_films.append({"words": b[0], "from": int(b[1]), "to": int(b[2]), "step": int(b[3]), "side": b[4] if b.size() > 4 else "right", "off": float(b[5]) if b.size() > 5 else 0.62, "at": -1})
+	for f: Dictionary in _films:
+		if int(f.at) < 0 and (f.words == "" or qa._context().contains(f.words)):   # (no words: from the start)
+			f.at = _frame
+		var n: int = _frame - int(f.at)
+		if int(f.at) >= 0 and n >= int(f.from) and n <= int(f.to) and (n - int(f.from)) % int(f.step) == 0 and _want.is_empty() and root is World:
+			var cam := root.get_viewport().get_camera_3d()
+			var me = (root as World).player_doll
+			var hand := String(f.side)
+			if "." in hand:   # ("tilly.right")
+				me = Cine.fig(root as World, hand.get_slice(".", 0))
+				hand = hand.get_slice(".", 1)
+			if cam != null and me is Figure3D:
+				# (as drawn: read here, a bone's where the clip has it)
+				var at := TOUCH.hand(me as Figure3D, "right" if hand == "both" else hand)
+				if hand == "both":
+					at = at.lerp(TOUCH.hand(me as Figure3D, "left"), 0.5)
+				if at == Vector3.INF:
+					continue
+				_lens_off = f.off
+				_picture(cam, at, "film%d" % _films.find(f))
+
+
 func _look() -> void:
 	_frame += 1
 	_t += get_process_delta_time()
 	if _shots != "":
+		_filmed()
 		_asked()
 		# (one in sixty drawn all the same: parts of the day wait for a frame to
 		# have been drawn, and with none it stood in the attic for ever)
@@ -285,6 +321,8 @@ func _judge(f: Figure3D, side: String, o: Figure3D, h: Dictionary, most: float, 
 			rad_to_deg(float(f._clear_held[side])), he.ka[side] if he else -1.0, he.kt[side] if he else -1.0, he.k[side] if he else -1.0, he.ws[side] if he else -1.0, _need.get([f, side], "?")])
 	if float(h.deep) < most:
 		return
+	if o == f and _hidden(f, at, cam):
+		return
 	var key := "%s's %s hand in %s" % [_who(f), side, "their own body" if o == f else _who(o)]
 	if not found.has(key):
 		found[key] = {"start": _frame, "t": _t, "last": _frame, "t2": _t, "worst": 0.0, "in": "", "far": cam.global_position.distance_to(at), "ctx": qa._context(), "told": false}
@@ -305,6 +343,17 @@ func _judge(f: Figure3D, side: String, o: Figure3D, h: Dictionary, most: float, 
 		e.told = true
 		_picture(cam, at, _who(f))
 		qa._note("hands", "%s's %s hand (%s) is %.1f cm inside %s's %s (%s)" % [_who(f), side, h.part, float(h.deep) * 100.0, "their own" if o == f else _who(o), h["in"], _doing(f, side)])
+
+
+## Whether a hand's round the far side of them, where the picture hasn't got it
+## (at rest there, its little finger's in his trousers and nobody could tell).
+func _hidden(f: Figure3D, at: Vector3, cam: Camera3D) -> bool:
+	var mid := f.global_position
+	var to_cam := cam.global_position - mid
+	var to_hand := at - mid
+	to_cam.y = 0.0
+	to_hand.y = 0.0
+	return to_cam.length() > 0.5 and to_hand.dot(to_cam.normalized()) < -0.08
 
 
 ## Whether that hand's been in and out of the same place lately (`t`: when this
@@ -343,11 +392,36 @@ func _picture(cam: Camera3D, at: Vector3, who: String) -> void:
 	if _shots != "" and _want.is_empty():
 		_want = [cam, at, who, 0]
 		RenderingServer.render_loop_enabled = true
+		_close_up(cam, at)
+
+
+## (27 December: a hand a third of the picture's height, blown up, hid fingers
+## through a letter from me. A second camera goes up to it, on the player's side)
+var _lens: SubViewport
+var _lens_off := 0.62
+func _close_up(cam: Camera3D, at: Vector3) -> void:
+	if _lens == null:
+		_lens = SubViewport.new()
+		_lens.size = Vector2i(720, 720)
+		_lens.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+		add_child(_lens)
+		var c := Camera3D.new()
+		c.near = 0.02
+		_lens.add_child(c)
+	_lens.world_3d = cam.get_world_3d()
+	_lens.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	var c := _lens.get_child(0) as Camera3D
+	c.environment = cam.environment if cam.environment != null else null
+	c.fov = 32.0
+	var off := (cam.global_position - at)
+	c.look_at_from_position(at + off.normalized() * minf(off.length(), _lens_off), at)
+	_lens_off = 0.62
+	c.make_current()
 
 
 func _take() -> void:
 	_want[3] += 1
-	if int(_want[3]) < 3:
+	if int(_want[3]) < (2 if _lens_only else 3):
 		return
 	RenderingServer.render_loop_enabled = false
 	var cam = _want[0]
@@ -356,14 +430,20 @@ func _take() -> void:
 	_want = []
 	if not is_instance_valid(cam):
 		return
+	if _lens_only:
+		var only: Image = _lens.get_texture().get_image()
+		only.convert(Image.FORMAT_RGB8)
+		_lens.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_shot += 1
+		only.save_png("%s/%s_%05d.png" % [_shots, who, _frame])
+		return
 	var img: Image = (cam as Camera3D).get_viewport().get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
-	var p: Vector2 = (cam as Camera3D).unproject_position(at) * (Vector2(img.get_size()) / (cam as Camera3D).get_viewport().get_visible_rect().size)
-	var side := img.get_height() / 3
-	var r := Rect2i(Vector2i(p) - Vector2i(side, side) / 2, Vector2i(side, side))
-	r.position = r.position.clamp(Vector2i.ZERO, img.get_size() - r.size)
-	var close := img.get_region(r)
-	close.resize(img.get_height(), img.get_height(), Image.INTERPOLATE_CUBIC)
+	var lens: Image = _lens.get_texture().get_image()
+	lens.convert(Image.FORMAT_RGB8)
+	_lens.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	lens.resize(img.get_height(), img.get_height(), Image.INTERPOLATE_CUBIC)
+	var close := lens
 	var both := Image.create(img.get_width() + close.get_width(), img.get_height(), false, Image.FORMAT_RGB8)
 	both.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i.ZERO)
 	both.blit_rect(close, Rect2i(Vector2i.ZERO, close.get_size()), Vector2i(img.get_width(), 0))

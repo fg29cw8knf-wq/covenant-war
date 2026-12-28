@@ -1337,8 +1337,8 @@ new coat, turns to him and holds it out.)_
 city, you can sell it and buy a cow."
 **[PROTAGONIST]:** "That's off your new coat."
 **[CORIN]:** "It's got five. It only needs four." _(beat)_
-_(27 December: the hero holds his hand out. Corin tips the button into it, turns his
-own hand over and closes it on top, palm to palm with the button between, and holds
+_(27 December: the hero holds his hand out. Corin shuts his hand on the button, turns
+it over and lays it on top, palm to palm with the button between, and holds
 it there a moment longer than handing over a button takes.)_
 
 _(27 December, Gary: "I want the underlying romance and love between them to be

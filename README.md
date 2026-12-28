@@ -213,7 +213,7 @@ right, and the first day of it found the same faults in scenes nobody had compla
 of yet.
 
 - **The button** (`AshfordDay._button_sat`): the hero turns to him and holds his hand
-  out; Corin tips the button into it, turns his own hand over and lays it on the
+  out; Corin shuts his hand on the button, turns it over and lays it on the
   hero's, palm to palm with the button between, both close on it for a second, and he
   takes it away. Corin's hand had been 2.3 cm inside the hero's; it's 3 to 5 mm now,
   which is two hands touching. The hero's hands were in his own leg and stomach as
@@ -262,6 +262,49 @@ of yet.
   of them stop at the camp and as the boxes are chosen, the hero's right hand as he
   comes round in bed (4 cm, two seconds); a wall or a stall's pole
   brushed on the green (the body check's notes).
+
+### "button jumps from one hand to the other" / "holding tams letter hand goes through" / "why isnt the bot getting any of this"
+
+Because it was only ever told to look at people. A hand in somebody else, yes; a hand
+in a *letter*, or a button crossing 16 cm of air on its own, no. Now it looks at things
+too, and he'd have found these for ever: there was one in nearly every scene where
+somebody holds something.
+
+- **`tests/things_watch.gd`** (every run with `qa`; `nothings` leaves it out). Each
+  line fails the bot's part (`tools/playtest_bot.py`):
+  - `HAND IN THING`: a hand's skin through anything it could pick up, as drawn;
+  - `NOBODY'S CARRYING`: a thing that goes somewhere no hand is taking it;
+  - `NOBODY'S HAND ON`: a thing hanging in the air in front of somebody.
+- **Things are held in fingers and thumbs** (`Figure3D.pinch`, `unpinch`): the hand
+  goes in open, shuts till each finger's *on* it, and goes with it. `grasp` is the
+  same for something round: a rope, a pole, a rail, with the fingers bent round it
+  joint by joint. Before this a held thing was put at a point and the hands reached
+  for about there.
+- **What it found in the Prologue's day, all mended:**
+  - **Tam's letter**: fingers right through it both ways, and 30 cm of it moving by
+    itself. Out of a pocket, read, handed over and back, never out of somebody's hand;
+  - **the button**: in his fist, on theirs, and there when his hand lifts;
+  - **Tilly's card**: given from her fingers to the hero's (it used to fly);
+  - **the first deck**: Bram held it on his palm and the hero's came up *through* it.
+    He holds it by its top now and sets it down on an open hand (`CASE_BY_TOP`);
+  - **the card case** goes onto his belt in his hand (it flew the last 17 cm);
+  - **the lanterns**: three hung in a row in front of him with his two hands in the
+    middle one. He takes them out of the crate, one in each hand, hangs them on the
+    two ends, and goes back for the last (`_from_crate`, `_hang_three`);
+  - **hauling the line**: his hands went up and down in the air a foot from the rope.
+    Hand over hand on it now, a step nearer (`_haul_hands`, `HAUL_STAND`);
+  - **the porridge**: the spoon's in his fingers, not through them;
+  - **Corin's painted card**: held up to look at, not lying on a palm with his thumb
+    through it; his card boxes are on his coat while he sits, not in his wrist;
+  - the hero's bread into his pocket, not his hip; his hand on his knee at the stake,
+    not in his leg; Mr Hendry's hands on his knees, not in his belly.
+- **Left out on purpose**: a hand inside its own owner on the side the picture can't
+  see (`hands_watch._hidden`); cloth (`meta "cloth"`: Bram's rag); what's meant to fly
+  (`meta "flies"`); glows. The merchant's and the trader's hands have no fingers to
+  measure: look at those.
+- **Held things move on the physics tick** (`AshfordP1.hand_tween`): moved by an
+  ordinary tween, they're a frame ahead of the hand that has them.
+- **He cuts his name with no knife** (seen on the way, not changed).
 
 ### "When player goes down stairs it took ages then he walks out from between the counter and he's tiny"
 
@@ -11878,7 +11921,8 @@ are in, since it reads every script.
   opened by `OPEN_FLAT` too (flat 1.0), with the same stretching (the left
   hand twisted and its charm torn in the stills); with it gone his hands are
   as modelled there, curled, no skin in the letter before or after
-  (`tests/letter_hold_peek.gd`, new). Left as it was: his palms sit 3 to 4 cm
+  (`tests/letter_hold_peek.gd`, gone since 27 December: `tam_letter_peek`
+  and `things_watch` do it). Left as it was: his palms sit 3 to 4 cm
   out from the letter's edges, not on them (the palm frame is offset from
   Player A's mesh), both before and after.
 
