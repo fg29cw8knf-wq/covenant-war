@@ -657,6 +657,7 @@ func release() -> void:
 
 func _ready() -> void:
 	layer = 13               # under the subtitles (CineOverlay is 14)
+	Figure3D.as_signed_off(true)      # (signed off as it was)
 	_rng.seed = 2006
 	quality = Gfx.level()
 	_root = Control.new()
@@ -764,6 +765,7 @@ func _hush(on: bool) -> void:
 
 func _exit_tree() -> void:
 	_hush(false)
+	Figure3D.as_signed_off(false)
 	DuelCracks.ice = false
 	if _slowed:
 		Engine.time_scale = 1.0   # (taken away in the middle of a blow's slow motion)

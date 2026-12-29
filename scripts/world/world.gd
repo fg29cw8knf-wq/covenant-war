@@ -601,6 +601,7 @@ const PAST_EASE := 4.0       # a second
 # (his head, either side of his chest, his knees: straight down the middle alone, the
 # line went through the crack between the Golden Gate's shut doors)
 const SEEN_BY: Array[Vector2] = [Vector2(0, 1.55), Vector2(-0.18, 1.1), Vector2(0.18, 1.1), Vector2(0, 0.4)]
+static var PAST_TWINS := {}   # a house's own material -> the one drawn in its place (AshfordVillage takes its own out)
 static var _past_tris := {}  # a mesh -> its triangles (11 ms each, once: as the place is made)
 var _past_wait := 0.0
 
@@ -626,6 +627,10 @@ static func see_past_house(root: Node) -> void:
 				else:
 					mi.set_surface_override_material(k, m)
 				mats.append(m)
+				# (29 December: whoever keeps hold of the one it was made from,
+				# to dim a cottage's windows by day, is told this one's drawn now.
+				# Since the 28th they'd stood lit all day)
+				PAST_TWINS[was] = m
 		mi.set_meta("past_mats", mats)
 		mi.set_meta("past_whole", root.get_instance_id())
 		mi.set_meta("past_left", 1.0)
@@ -950,6 +955,7 @@ func _process(delta: float) -> void:
 	_zoom_input(delta)
 	if cine:
 		_was_cine = true
+		_back_secs = 0.0
 		return   # a film has the camera; the player's zoom waits for it to end
 	if _was_cine:
 		# (18 December: a film that lets go without gliding home, AshfordP1.use's
@@ -962,12 +968,14 @@ func _process(delta: float) -> void:
 		_cam_off = _cam_off_target()
 		_focus = _cam_focus_target()
 		_place_camera()
+		_glide_back(delta)
 		return
 	_focus = _focus.lerp(_cam_focus_target(), minf(1.0, delta * 5.0))
 	_zoom = lerpf(_zoom, zoom_setting(), minf(1.0, delta * 8.0))
 	_cam_yaw = lerp_angle(_cam_yaw, _cam_yaw_target(), minf(1.0, delta * 1.6))
 	_cam_off = _cam_off.lerp(_cam_off_target(), minf(1.0, delta * 2.6))   # (down under the boughs before the thorns close in)
 	_place_camera(delta)
+	_glide_back(delta)
 
 
 func _on_tap(pos: Vector2) -> void:
@@ -1109,7 +1117,11 @@ func _talk(n: Dictionary) -> void:
 		Game.flags["met_" + String(n.def.id)] = true
 	if PlayRecord.on():
 		PlayRecord.note("talk", str(n.def.get("name", n.def.get("id", ""))))
+	# (29 December: filmed as a scene is, over their shoulders and close: TalkCam)
+	var filmed := TalkCam.begin(self, n)
 	await run_steps(n.def.talk, n)
+	if filmed != null:
+		filmed.end()
 	# (the critic's 17: a note given during the talk, {"note": ...}, said now
 	# it's over, before the player walks on)
 	await notes_now()
@@ -1130,14 +1142,17 @@ func run_steps(steps: Array, npc) -> void:
 			held_notes.append(_fmt(String(st.note)))
 		elif st.has("say"):
 			var who: String = st.get("who", "narrator")
+			var line := _fmt(st.say)
+			set_meta("line_now", line)
 			if director.is_valid():
 				director.call(who)
 			var talker = _figure_of(who)
-			var line := _fmt(st.say)
 			# (a thought, or a word in brackets, isn't said: no talking
 			# hands for it, as there's no mouth, DialogueBox.is_said)
 			if talker is Figure3D and DialogueBox.is_said(line):
 				(talker as Figure3D).talking = true
+				# (29 December: how it's felt, {"say": ..., "feel": "hurt"}: Figure3D.FEELS)
+				(talker as Figure3D).feel(String(st.get("feel", TalkCam.sense(line))))
 			if st.has("during"):
 				_during(String(st.during), DialogueBox.reach_secs(line, String(st.get("at", ""))))
 			# a recording of the line (VoiceLines) plays with it and moves it on
@@ -1528,6 +1543,39 @@ func cine_home(secs: float = 1.0) -> void:
 	_focus = f
 	Cine.end_light(self)
 	cine = false
+
+
+## The camera handed back to the player from a scene's own picture, and the walk
+## his from that moment: it eases to its place behind him as he goes. (cine_home
+## holds him still till it's there. 29 December, tests/controls_test: after every
+## talk he couldn't walk, or speak to the next one, for most of a second.)
+var _back_from := Transform3D.IDENTITY
+var _back_fov := CAM_FOV
+var _back_t := 0.0
+var _back_secs := 0.0
+
+
+func cine_hand_back(secs := 0.7) -> void:
+	Cine.take_camera(self)      # (whatever was moving it stops)
+	_back_from = cam.global_transform
+	_back_fov = cam.fov
+	_back_t = 0.0
+	Cine.end_light(self)
+	cine = false
+	_was_cine = true
+	_back_secs = secs
+
+
+func _glide_back(delta: float) -> void:
+	if _back_secs <= 0.0:
+		return
+	_back_t += delta
+	var k := clampf(_back_t / _back_secs, 0.0, 1.0)
+	k = k * k * (3.0 - 2.0 * k)
+	cam.global_transform = _back_from.interpolate_with(cam.global_transform, k)
+	cam.fov = lerpf(_back_fov, CAM_FOV, k)
+	if _back_t >= _back_secs:
+		_back_secs = 0.0
 
 
 func shake(amount: float) -> void:

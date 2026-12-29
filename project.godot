@@ -54,6 +54,13 @@ shader_compiler/shader_cache/enabled=true
 rendering_device/pipeline_cache/enable=true
 environment/defaults/default_clear_color=Color(0.05, 0.06, 0.09, 1)
 
+[shader_globals]
+
+skin_through={
+"type": "float",
+"value": 0.6
+}
+
 [importer_defaults]
 
 texture={

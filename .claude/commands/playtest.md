@@ -38,6 +38,13 @@ changed duel tested to its win-rate band.
    And look at the bot's own pictures: it only measures. That day the hand it
    flagged for a fifth of a second had been out through her back for five, and
    Bram's eyes were behind the picture's top bar.
+   Since 29 December (Gary: "Redo the bot so it really covers everything") it also
+   reads: every word on every screen, every rule taught, what's hanging, where the
+   camera is in a talk, every pose at sixty frames a second, what a newcomer's been
+   told, and whether the story follows (`tools/story_check.py`; add to
+   `docs/critic/facts.json` whenever Gary says something isn't so). Read
+   `not_tried.txt` out to him too: those answers haven't been passed, they haven't
+   been played.
 3. **Fix what it found.** Go through `report.md`, worst first. Fix every real
    glitch in the game. Where the fault is in the play-through test rather than
    the game, mend the test and say so. Play the affected parts again until

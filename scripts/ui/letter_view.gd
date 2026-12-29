@@ -18,6 +18,10 @@ const TAM := "To T. Hayes, miller, of Ashford.\n\nDemand of foreclosure: seventy
 ## bringing the two of them in is worth, and the hound she lent him to do it.
 const KRELL := "By the House of Ironvault, its Huntmaster.\n\nThe bearer may bring in the innkeeper Holloway and the one who travels with him. On delivery, the House clears one note in full.\n\nLent to the bearer until the work is done: one hound.\n\nS. Krell"
 
+## Corin's, from the Guild, that morning by the Lantern (29 December): one whole
+## page. The terms are on the second sheet, and he won't hand that over.
+const CORIN := "To Corin, of Ashford.\n\nThe Guild of Notaries at Ironvault is pleased to offer you the place of clerk, for two years, to begin at the thaw.\n\nA desk and your board are provided. The coat sent with this letter is to be paid for out of your wages. You will bring your own hand, and swear it to the House.\n\nOur terms are on the second sheet."
+
 var body := ""
 var _t := 0.0
 var _ready_at := 1.2
@@ -83,29 +87,11 @@ func _draw() -> void:
 	draw_line(Vector2(r.position.x + 8, fold + 2), Vector2(r.end.x - 8, fold + 2), Color(1, 1, 1, 0.12), 1.0)
 	# the words, in a clerk's hand (the display face, dark ink)
 	var f := CardFace.font("display")
-	var size_px := int(clampf(w / 19.0, 22.0, 40.0))
+	var size_px := hand(w, h)
 	var margin := w * 0.11
-	var y := r.position.y + h * 0.12
-	var ink := Color(0.16, 0.11, 0.07)
-	for para in body.split("\n"):
-		if para == "":
-			y += size_px * 0.6
-			continue
-		var words := para.split(" ")
-		var line := ""
-		for word in words:
-			var trial := word if line == "" else line + " " + word
-			if f.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x > w - margin * 2.0 and line != "":
-				CardFace.text(self, f, Vector2(r.position.x + margin, y + size_px), line, size_px, ink)
-				y += size_px * 1.45
-				line = word
-			else:
-				line = trial
-		if line != "":
-			CardFace.text(self, f, Vector2(r.position.x + margin, y + size_px), line, size_px, ink)
-			y += size_px * 1.45
+	_words(f, size_px, w - margin * 2.0, r.position + Vector2(margin, h * 0.09))
 	# the seal: red wax, a coin crossed with a key
-	var sc := Vector2(r.get_center().x, r.end.y - h * 0.13)
+	var sc := Vector2(r.get_center().x, r.end.y - h * 0.105)
 	var sr := w * 0.075
 	draw_circle(sc + Vector2(3, 4), sr * 1.05, Color(0, 0, 0, 0.25))
 	for i in 9:
@@ -123,3 +109,52 @@ func _draw() -> void:
 	if _t > _ready_at:
 		var a := 0.6 + 0.3 * sin(_t * 4.0)
 		CardFace.text(self, CardFace.font("body"), Vector2(0, r.end.y + 46), "Tap to put it down", 28, Color(1, 1, 1, a), HORIZONTAL_ALIGNMENT_CENTER, s.x)
+
+
+## The letter's lines at `size_px`, `wide` across: [[how far down, the words], ...],
+## and last of all [how far down they go, ""]. What's drawn and what's measured
+## (hand, and the words check) are the one list: they were two, and every line was
+## being written on top of the first while the measuring said all was well.
+func lines(f: Font, size_px: int, wide: float) -> Array:
+	var out: Array = []
+	var y := 0.0
+	for para in body.split("\n"):
+		if para == "":
+			y += size_px * 0.6
+			continue
+		var line := ""
+		for word in para.split(" "):
+			var trial := word if line == "" else line + " " + word
+			if f.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x > wide and line != "":
+				out.append([y, line])
+				y += size_px * 1.42
+				line = word
+			else:
+				line = trial
+		if line != "":
+			out.append([y, line])
+			y += size_px * 1.42
+	out.append([y, ""])
+	return out
+
+
+## The words in `f` at `size_px`, `wide` across, written from `at` down (nothing's
+## drawn with `at` INF); how far down they go.
+func _words(f: Font, size_px: int, wide: float, at: Vector2) -> float:
+	var ls := lines(f, size_px, wide)
+	if at != Vector2.INF:
+		for l: Array in ls:
+			if l[1] != "":
+				CardFace.text(self, f, at + Vector2(0, float(l[0]) + size_px), l[1], size_px, Color(0.16, 0.11, 0.07))
+	return float(ls[-1][0])
+
+
+## How big the words are on a sheet `w` by `h`: a longer letter's are smaller, so
+## all of it is clear of the seal (29 December: Corin's last line, the one that
+## matters, was under the wax).
+func hand(w: float, h: float) -> int:
+	var f := CardFace.font("display")
+	var px := int(clampf(w / 19.0, 22.0, 40.0))
+	while px > 16 and h * 0.09 + _words(f, px, w * 0.78, Vector2.INF) > h * 0.8:
+		px -= 1
+	return px

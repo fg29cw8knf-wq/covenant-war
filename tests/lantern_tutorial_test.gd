@@ -9,6 +9,7 @@ var out_dir := "user://"
 var n := 0
 var ds: DuelScreen
 var problems: Array = []
+var quick := false
 
 
 func _ready() -> void:
@@ -20,6 +21,13 @@ func _ready() -> void:
 		if a.begins_with("ui="):
 			Game.settings["ui_scale"] = float(a.trim_prefix("ui="))   # Options > Text and buttons size
 	Game.settings["duel_speed"] = 4.0
+	if "nofilm" in args:
+		SummonVideo.set_mode("off")   # (29 December: the cards' films take minutes on a software renderer)
+	quick = "quick" in args
+	if quick:
+		# (29 December: draws only the frames it saves. It needs --fixed-fps, and
+		# must go if the duel gets GPU particles.)
+		RenderingServer.render_loop_enabled = false
 	var area = load("res://scripts/world/areas/ashford.gd")
 	var spec: Dictionary = area.duel_spec({"difficulty": 0.25})
 	spec.speed = 4.0
@@ -157,7 +165,13 @@ func _shot(tag: String) -> void:
 	n += 1
 	if DisplayServer.get_name() == "headless":
 		return   # (nothing is drawn: run for the order of the lines only)
+	if quick:
+		RenderingServer.render_loop_enabled = true
+		for i in 5:
+			await get_tree().process_frame
 	await RenderingServer.frame_post_draw
+	if quick:
+		RenderingServer.render_loop_enabled = false
 	var img := get_viewport().get_texture().get_image()
 	if img != null:   # (none when run headless, just for the order of the lines)
 		img.save_png(out_dir.path_join("tut_%02d_%s.png" % [n, tag]))

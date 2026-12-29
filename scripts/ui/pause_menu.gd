@@ -297,7 +297,7 @@ func _hero() -> Control:
 	hb.add_theme_constant_override("separation", 44)
 	# --- left: who you are
 	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(520, 0)
+	left.custom_minimum_size = Vector2(520 if SafeArea.ui_scale() < 1.25 else 440, 0)   # (at the largest text the page ran off the right)
 	left.add_theme_constant_override("separation", 12)
 	hb.add_child(left)
 	var pic := Portrait.new()
@@ -327,8 +327,9 @@ func _hero() -> Control:
 	var xb := Meter.new()
 	xb.value = float(v.get("xp", 0)) / float(DuelRewards.xp_to_next(rank))
 	xb.text = "%d / %d to Rank %d" % [int(v.get("xp", 0)), DuelRewards.xp_to_next(rank), rank + 1]
-	xb.custom_minimum_size = Vector2(520, 44)
+	xb.custom_minimum_size = Vector2(300, 44)
 	xb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	xb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rk.add_child(xb)
 	var seals: Array = v.get("seals", [])
 	right.add_child(_wrap("Seals %d of 7  ·  your Rank can climb to %d (each kingdom's Seal raises it)  ·  cards up to %s answer you" % [
@@ -401,28 +402,10 @@ func _area_name() -> String:
 
 # ============================================================== standing ===
 
+## (29 December, Gary: the gods after the Throne, then the rest, then people,
+## and a family tree of who's with whom: GodsPage, from Pantheon's data)
 func _standing() -> Control:
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
-	v.add_child(UITheme.label("THE GODS", 34, UITheme.GOLD, "display_bold"))
-	v.add_child(_wrap("Every god is watching who might take the Throne. What you say and do moves them, and they remember.", 24, UITheme.TEXT_DIM))
-	for g in Lore.GREAT_GODS:
-		v.add_child(_standing_row(g))
-	v.add_child(_gap(16))
-	v.add_child(UITheme.label("PEOPLE", 34, UITheme.GOLD, "display_bold"))
-	var met := Standing.people_met()
-	if met.is_empty():
-		v.add_child(_wrap("Nobody yet. The people you meet will appear here.", 24, UITheme.TEXT_DIM))
-	for p in met:
-		v.add_child(_standing_row(p))
-	return _scroll(v)
-
-
-func _standing_row(who: String) -> Control:
-	var r := StandingRow.new()
-	r.who = who
-	r.custom_minimum_size = Vector2(0, 112)
-	return r
+	return GodsPage.new()
 
 
 # ================================================================== deck ===
@@ -1511,24 +1494,38 @@ class StandingRow:
 		var c := Vector2(h * 0.5 + 8, h * 0.5)
 		var rad := h * 0.4
 		var god := Standing.is_god(who)
-		var col := UITheme.GOLD
+		# (the player himself, once the Herald has named him: he's after it too)
+		var you := who == "you"
 		if god:
-			col = Lore.color(Lore.GODS[who].element, 0)
-			if not DuelArt.god_medallion(self, c, rad, who, col):
-				draw_circle(c, rad, Lore.color(Lore.GODS[who].element, 2))
-				Glyphs.draw(self, Lore.GODS[who].element, c, rad * 0.6, col)
+			GodsPage.medallion(self, c, rad, who)
+		elif you:
+			DuelArt.rounded(self, Rect2(c - Vector2(rad, rad), Vector2(rad, rad) * 2.0), rad, DollArt.portrait("player"))
+			draw_arc(c, rad, 0, TAU, 48, Color(UITheme.GOLD, 0.9), 3.0, true)
 		else:
 			var tex := DollArt.portrait(who if DollArt.has_portrait(who) else String(Standing.PEOPLE[who].look))
 			DuelArt.rounded(self, Rect2(c - Vector2(rad, rad), Vector2(rad, rad) * 2.0), rad, tex)
 			draw_arc(c, rad, 0, TAU, 48, Color(UITheme.GOLD, 0.7), 2.0, true)
 		var x := h + 30.0
-		var name := Standing.display_name(who)
-		var sub: String = "%s" % Lore.GODS[who].title if god else String(Standing.PEOPLE[who].role)
+		var name := Standing.display_name(who) if not you else Game.player_name
+		var sub: String = "the Unsworn: the eighth Seat" if you else (Pantheon.title(who) if god else String(Standing.PEOPLE[who].role))
+		if god and String(Pantheon.ALL[who].house) != "":
+			sub += "  ·  " + Pantheon.house_name(String(Pantheon.ALL[who].house))
 		CardFace.text(self, CardFace.font("display_bold"), Vector2(x, h * 0.36), name, 32, UITheme.TEXT)
 		CardFace.text(self, CardFace.font("body"), Vector2(x, h * 0.62), sub, 22, UITheme.TEXT_DIM)
-		var why := Standing.reasons(who)
-		var last: String = why[-1] if not why.is_empty() else ("They don't know you yet." if not god else "Watching. Nothing you've done has moved them yet.")
-		CardFace.text(self, CardFace.font("body"), Vector2(x, h * 0.88), last, 21, Color(UITheme.TEXT, 0.7))
+		var why := Standing.reasons(who) if not you else []
+		var last: String = why[-1] if not why.is_empty() else (Standing.knows(who) if not god else Pantheon.wants(who))
+		if you:
+			last = "Knelt to nobody, and named by the Covenant itself. Every god alive has heard of it."
+		# (kept clear of the meter, cut at a word)
+		var room := size.x - x - (0.0 if you else minf(520.0, size.x * 0.32) + 54.0)
+		var bf := CardFace.font("body")
+		if bf.get_string_size(last, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x > room:
+			while last.contains(" ") and bf.get_string_size(last + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x > room:
+				last = last.rsplit(" ", true, 1)[0]
+			last = last.rstrip(".,") + "..."
+		CardFace.text(self, bf, Vector2(x, h * 0.88), last, 21, Color(UITheme.TEXT, 0.7))
+		if you:
+			return
 		# the meter
 		var v := Standing.value(who)
 		var mw := minf(520.0, size.x * 0.32)

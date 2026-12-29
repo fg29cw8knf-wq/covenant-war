@@ -6,6 +6,7 @@ extends Node
 ## checks that each part is on where it should be and off where it shouldn't.
 ##   before         every part of the look off: the arena as it was
 ##   only=a,b       just those parts on (ao bounce haze floor skin lit probe grade)
+##   day            by day, an arena that has one (ashford)
 ##   phone          as an iPhone on Smooth builds it (level 1: no bounce, no haze)
 ##   arenas=a,b     just those arenas (default all six)
 ##   views=a,b      just those views (home brass fur gold third)
@@ -55,7 +56,7 @@ func _ready() -> void:
 	RenderingServer.render_loop_enabled = false
 	ds = DuelScreen.new().configure({"decks": ["emberstorm", "tidegrove"], "names": ["You", "Rival"],
 		"profiles": [Lore.new_profile("You", "", 4), Lore.new_profile("Rival", "", 4)], "arena": String(arenas[0]),
-		"ai": [false, false], "seed": 7, "speed": 1.0, "first": 0, "no_arena_events": true, "field3d": true})
+		"ai": [false, false], "seed": 7, "speed": 1.0, "first": 0, "no_arena_events": true, "field3d": true, "day": "day" in args})
 	add_child(ds)
 	var t := 0.0
 	while (ds.game == null or ds.game.turn < 1 or ds.mode != "main") and t < 40.0:

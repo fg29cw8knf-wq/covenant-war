@@ -18,9 +18,9 @@ extends RefCounted
 const PUZZLES := [
 	{
 		"id": "open_lane", "title": "An Open Lane",
-		"riddle": "Fifty Life to take, and their Cinderpup stands across from your Blazehound. A Totem can strike Life only when nothing stands across from it.",
+		"riddle": "Fifty Life to take, and their Cinderpup stands across from your Blazehound. A Blazehound can strike Life only when nothing stands across from it.",
 		"hint": "Shift your Blazehound to the empty slot for 1 Essence. It can still attack after.",
-		"lesson": "A Totem hits Life only through an empty lane. Shifting costs 1 Essence, and the Totem can still attack after it moves.",
+		"lesson": "Most Totems hit Life only through an empty lane. Shifting costs 1 Essence, and the Totem can still attack after it moves.",
 		"life": [100, 50], "essence": 3,
 		"board": [["blazehound", null, null], ["cinderpup", "cinderpup", null]],
 		"hand": [],

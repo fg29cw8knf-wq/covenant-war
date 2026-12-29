@@ -210,6 +210,12 @@ func _layout() -> void:
 	_hint.offset_top = -(low + m.w) * 0.5 - 24.0
 	_hint.offset_bottom = _hint.offset_top + 48.0
 	var cw := minf(_root.size.x - m.x - m.z - 160.0, 900.0 * ts)
+	# (29 December: wrapped, and made to fit, as a talk's are: a skill's words ran
+	# off the screen at the largest text)
+	if _choices.get_child_count() > 0:
+		var fit := DialogueBox.fit_answers(_choices, cw, maxf(cw, _root.size.x - m.x - m.z - 160.0), _root.size.y + base - m.y - 24.0, ts)
+		cw = fit.x
+		ts = fit.z
 	var ch := _choices.get_combined_minimum_size().y
 	_choices.scale = Vector2(ts, ts)
 	_choices.offset_left = mid - cw * 0.5

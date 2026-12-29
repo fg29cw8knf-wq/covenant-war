@@ -685,3 +685,25 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   just do as different files", by chapter): a small app that fetches the rest.
 - **He howls when he wins, and Inferno Rush is a flat-out run** (Gary, 27
   December: "1 and 2 yes"). A rival's Blazehound howls over you as well.
+- **The player doesn't take Corin's news lying down** (Gary, 29 December, his play
+  notes): he asks why, why he wasn't told, whether he's mad. And he reads the
+  letter. `reviews/2026-12-29-corins-letter.md` says what each answer hides.
+- **Nobody has used the Great Lantern's top hook in two thousand years** (the same
+  notes). "Always has been" is out, and `docs/critic/facts.json` has the bot refuse it.
+- **A played card burns out of the hand, then its film, then the card on its place
+  and the creature up off it** (the same notes), with a sound as it goes.
+- **A full deck is thirty** (asked again, 29 December: "Wasn't it 30"). Bram's box
+  starts at twelve and says so. Yu-Gi-Oh! plays forty to sixty, the Pokémon card
+  game sixty, Pokémon's phone game twenty.
+- **The Standing page is the gods first** (the same notes): those after the Throne,
+  then the other gods and those who serve them, then the people, and a tree of who's
+  with whom and against whom (`scripts/core/pantheon.gd`).
+- **Talks are filmed** (the same notes, "our models so they actually look and act
+  more real especially with the dialogue bits"): over the shoulder, close, and the two
+  of them (`scripts/world/talk_cam.gd`), with faces that blink, frown and nod. The
+  Night of the White Sky is signed off, and keeps its faces as they were.
+- **The review of 29 December: done without waiting** (it finished his own notes, or put
+  right a contradiction): 1 to 5, 7 to 10, 13 to 16, 20, and the letter's coat (6). **Waiting
+  for his yes, as they're a matter of taste:** 11, 12, 17, 18, 19, 21, and the coat on the
+  drum in the morning (6).
+

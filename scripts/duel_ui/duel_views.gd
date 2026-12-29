@@ -79,6 +79,7 @@ class TotemView:
 	var rise := 0.0            # 0-1: the creature rising out of its card when called
 	var field3d := false       # the creature is drawn by the 3D field; this view draws the nameplate
 	var body_rect_3d := Rect2()  # where the 3D creature is on screen (set by the screen)
+	var shield_box := Rect2()     # where what's left of its shield is shown (the pill and its bar), for the tutor (29 December)
 	var shown_hp := -1.0
 	var lag_hp := -1.0
 	## What it has from the ways cards work together (28 October): [word, bg, fg]
@@ -349,6 +350,8 @@ class TotemView:
 			var sh_s := "◈ SHIELD %d" % totem.shield
 			var sh_w := CardFace.font("bold").get_string_size(sh_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 18
 			DuelViews.pill(self, Vector2(pr.end.x - sh_w + 6, pr.position.y - 20), sh_s, Color("9fe8ff", 0.97 * f), Color("0b2a3a"), 17, 28)
+			shield_box = Rect2(Vector2(pr.end.x - sh_w + 6, pr.position.y - 20), Vector2(sh_w, 28)).merge(Rect2(br.position + Vector2(0, -4), Vector2(br.size.x, br.size.y + 6)))
+			shield_box.position += size * 0.5   # (the plate's drawn about the view's middle)
 
 	func _arch(r: Rect2) -> PackedVector2Array:
 		var pts := PackedVector2Array()

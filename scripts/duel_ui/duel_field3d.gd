@@ -199,6 +199,7 @@ func _build() -> void:
 	gm.albedo_color = Color(0.051, 0.051, 0.086)
 	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ground.material_override = gm
+	_ground_beyond = gm
 	ground.position.y = -0.03
 	world.add_child(ground)
 	_mat = MeshInstance3D.new()
@@ -245,6 +246,7 @@ var _back: MeshInstance3D
 var _back_material: StandardMaterial3D
 var _hall: OmniLight3D
 var _env: Environment
+var _ground_beyond: StandardMaterial3D
 
 ## Each arena's light: the motes, and the tint a Terrain Rite gives the hall
 ## light and the haze while its ground holds (Phase D).
@@ -254,14 +256,63 @@ const HALL_COL := Color(1.0, 0.85, 0.6)
 const FOG_COL := Color(0.1, 0.09, 0.18)
 
 
+## By day (29 December: the Lantern Duel, Tam's and Nell's games and Bram's first
+## riddle are all played before sunset, and were played under the stars). Kit's
+## painting of the green at a frosty midday, cut as the night's was
+## (tools/make_day_arena.py): its floor, its sky, and the light to match. Set
+## before setup(); an arena with no day of its own is as it always is.
+var day := false
+const DAY_GROUND := Color(0.6, 0.66, 0.6)       # the lawn past the painting: make_day_arena's FROST
+const DAY_SKY := Color(0.62, 0.74, 0.88)
+const DAY_FOG := Color(0.66, 0.74, 0.82)
+const DAY_AMBIENT := Color(0.78, 0.86, 1.0)
+const DAY_AMBIENT_ENERGY := 0.42
+const DAY_SUN := Color(1.0, 0.95, 0.85)
+const DAY_SUN_ENERGY := 0.62
+const DAY_SUN_AT := Vector3(-42, 38, 0)
+const DAY_FLOOR := Color(0.74, 0.76, 0.74)       # the frost, kept under white with the light on it
+var _day_on := false
+
+
+## The name an arena's pictures go by, at this time of day.
+func skin_of(p_arena: String) -> String:
+	return p_arena + "_day" if day and DuelArt.mat(p_arena + "_day") != null else p_arena
+
+
+func _daylight(on: bool) -> void:
+	if on == _day_on or _env == null:
+		return
+	_day_on = on
+	_env.background_color = DAY_SKY if on else Color(0.03, 0.03, 0.06)
+	_env.ambient_light_color = DAY_AMBIENT if on else Color(0.6, 0.6, 0.78)
+	_env.ambient_light_energy = DAY_AMBIENT_ENERGY if on else (AMBIENT_ENERGY if _dressed else 0.8)
+	_env.fog_light_color = DAY_FOG if on else FOG_COL
+	_env.fog_density = 0.009 if on else 0.018
+	sun.light_color = DAY_SUN if on else Color(0.85, 0.85, 1.0)
+	sun.light_energy = DAY_SUN_ENERGY if on else 0.8
+	sun.rotation_degrees = DAY_SUN_AT if on else Vector3(-55, 30, 0)
+	_hall.light_energy = 0.25 if on else (HALL_ENERGY if _dressed else 0.9)
+	_back_material.albedo_color = Color(0.95, 0.95, 0.95) if on else (Color(BACKDROP_DIM, BACKDROP_DIM, BACKDROP_DIM * 1.1) if _dressed else Color(0.8, 0.8, 0.9))
+	_ground_beyond.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL if on else BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat_material.albedo_color = DAY_FLOOR if on else Color.WHITE
+	if _rim != null:
+		_rim.light_energy = RIM_ENERGY * (0.35 if on else 1.0)
+	_ground_beyond.albedo_color = DAY_GROUND * DAY_FLOOR if on else Color(0.051, 0.051, 0.086)
+	_ground_beyond.roughness = 0.9
+	for sh in _shafts:
+		(sh as Node3D).visible = not on
+
+
 func setup(p_arena: String) -> void:
 	arena_name = p_arena
-	var mt := DuelArt.mat(arena_name)
+	var skin := skin_of(arena_name)
+	_daylight(skin != arena_name)
+	var mt := DuelArt.mat(skin)
 	if mt != null:
 		_mat_material.albedo_texture = mt
 	else:
 		_mat_material.albedo_color = Color(0.2, 0.2, 0.28)
-	var bk := DuelArt.backdrop(arena_name)
+	var bk := DuelArt.backdrop(skin)
 	_back.visible = bk != null
 	if bk != null:
 		_back_material.albedo_texture = bk
@@ -285,7 +336,7 @@ func change_arena(p_arena: String, held: bool, dur: float = 1.3) -> void:
 	var tw := create_tween().set_parallel(true)
 	var temp := []
 	if p_arena != arena_name:
-		var mt := DuelArt.mat(p_arena)
+		var mt := DuelArt.mat(skin_of(p_arena))
 		if mt != null:
 			var top := MeshInstance3D.new()
 			top.mesh = _mat.mesh
@@ -302,7 +353,7 @@ func change_arena(p_arena: String, held: bool, dur: float = 1.3) -> void:
 			world.add_child(top)
 			tw.tween_property(m2, "albedo_color:a", 1.0, dur)
 			temp.append(top)
-		var bk := DuelArt.backdrop(p_arena)
+		var bk := DuelArt.backdrop(skin_of(p_arena))
 		if bk != null and _back.visible:
 			var front := MeshInstance3D.new()
 			front.mesh = _back.mesh
@@ -319,7 +370,8 @@ func change_arena(p_arena: String, held: bool, dur: float = 1.3) -> void:
 	if p_arena != arena_name and _look_on:
 		_blend_grade(p_arena, dur)   # (18 November: the new ground's grade, eased over)
 	var hall_to: Color = HALL_COL.lerp(col, 0.5) if held else HALL_COL
-	var fog_to: Color = FOG_COL.lerp(col * 0.35, 0.6) if held else FOG_COL
+	var fog_home := DAY_FOG if skin_of(p_arena) != p_arena else FOG_COL
+	var fog_to: Color = fog_home.lerp(col * 0.35, 0.6) if held else fog_home
 	if _hall != null:
 		tw.tween_property(_hall, "light_color", hall_to, dur)
 	if _env != null:
@@ -3854,7 +3906,7 @@ const ARENA_PIECES := {"ashford": [
 ## The ground under a piece past the painting's edge: a piece of its lawn,
 ## darkened to the night at the Circle's edge, round and ragged at its edge
 ## (made from mat_ashford.jpg), and how wide (m) under each kind.
-const PIECE_GROUND := {"ashford": "res://assets/art/mats/ground_ashford_patch.png"}
+const PIECE_GROUND := {"ashford": "res://assets/art/mats/ground_ashford_patch.png", "ashford_day": "res://assets/art/mats/ground_ashford_day_patch.png"}
 const PIECE_GROUND_SIZE := {"fence_flowers": 2.7, "flower_cart": 2.5}
 const PIECE_DIR := "res://assets/models/ashford/"
 ## Metres to one of the model's units (each was made about a unit across or
@@ -3878,9 +3930,10 @@ static var _piece_mats := {}        # a model's own material -> its copy that di
 ## floor just over the painting, lit as the floor is, shared material.
 static var _ground_mat: StandardMaterial3D = null
 func _piece_ground(at: Vector3, turn: float, size: float) -> MeshInstance3D:
-	if _ground_mat == null or _ground_mat.albedo_texture == null:
+	var under: String = PIECE_GROUND[skin_of(arena_name)]
+	if _ground_mat == null or _ground_mat.albedo_texture == null or _ground_mat.albedo_texture.resource_path != under:
 		_ground_mat = StandardMaterial3D.new()
-		_ground_mat.albedo_texture = load(PIECE_GROUND[arena_name])
+		_ground_mat.albedo_texture = load(under)
 		_ground_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_ground_mat.roughness = 0.9
 		_ground_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
@@ -3911,7 +3964,8 @@ func _arena_pieces() -> void:
 	_pieces = Node3D.new()
 	_pieces.name = "ArenaPieces"
 	world.add_child(_pieces)
-	var lit := drama_level() >= 1
+	var sunny := skin_of(arena_name) != arena_name      # (the posts' lanterns are lit at sundown)
+	var lit := drama_level() >= 1 and not sunny
 	for e in list:
 		var kind := String(e[0])
 		var path := PIECE_DIR + kind + ".glb"
@@ -3936,7 +3990,7 @@ func _arena_pieces() -> void:
 			for si in mi.mesh.get_surface_count():
 				var m := mi.get_active_material(si)
 				if m is StandardMaterial3D:
-					mi.set_surface_override_material(si, _piece_mat(m as StandardMaterial3D, kind, lit))
+					mi.set_surface_override_material(si, _piece_mat(m as StandardMaterial3D, "" if sunny else kind, lit))
 		if kind == "lantern_post":
 			if lit:
 				var lamp := OmniLight3D.new()
@@ -3957,7 +4011,7 @@ func _arena_pieces() -> void:
 ## posts dark poles at the Circle's edge with a bead of light hidden inside
 ## the paper).
 static func _piece_mat(src: StandardMaterial3D, kind := "", lit := true) -> StandardMaterial3D:
-	var key := "%d_%s" % [src.get_instance_id(), lit]
+	var key := "%d_%s_%s" % [src.get_instance_id(), lit, kind]
 	if _piece_mats.has(key):
 		return _piece_mats[key]
 	var m := src.duplicate() as StandardMaterial3D
@@ -4060,6 +4114,7 @@ const ARENA_GRADES := {
 	"ironstone": [Color(0.068, 0.076, 0.086), Color(0.456, 0.45, 0.438), Color(0.922, 0.9, 0.858), Color(1.0, 0.985, 0.95)],
 	"solhaven": [Color(0.08, 0.08, 0.08), Color(0.456, 0.45, 0.44), Color(0.925, 0.91, 0.866), Color(1.0, 0.99, 0.95)],
 	"ashford": [Color(0.072, 0.078, 0.092), Color(0.462, 0.454, 0.424), Color(0.926, 0.9, 0.842), Color(1.0, 0.98, 0.93)],
+	"ashford_day": [Color(0.06, 0.068, 0.082), Color(0.43, 0.434, 0.43), Color(0.9, 0.9, 0.88), Color(1.0, 0.995, 0.975)],
 }
 const NEUTRAL_GRADE := [Color(0.08, 0.08, 0.08), Color(0.45, 0.45, 0.45), Color(0.9, 0.9, 0.9), Color(1.0, 1.0, 1.0)]
 
@@ -4133,7 +4188,7 @@ func _look_arena() -> void:
 		return
 	_floor_maps(_mat_material, arena_name)
 	if _grade_tex != null:
-		_set_grade(ARENA_GRADES.get(arena_name, NEUTRAL_GRADE))
+		_set_grade(ARENA_GRADES.get(skin_of(arena_name), NEUTRAL_GRADE))
 	_make_probe()
 
 
@@ -4194,7 +4249,7 @@ func _blend_grade(to_arena: String, dur: float) -> void:
 	if _grade_tex == null:
 		return
 	var a: Array = _grade_now.duplicate() if not _grade_now.is_empty() else NEUTRAL_GRADE
-	var b: Array = ARENA_GRADES.get(to_arena, NEUTRAL_GRADE)
+	var b: Array = ARENA_GRADES.get(skin_of(to_arena), NEUTRAL_GRADE)
 	if _grade_tw != null and _grade_tw.is_valid():
 		_grade_tw.kill()
 	_grade_tw = create_tween()

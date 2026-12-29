@@ -57,6 +57,7 @@ var hud: WorldHUD
 var problems: Array = []
 var duels: Array = []
 var _shots := 0
+var _eyes = null         # newcomer: tests/watch/player_watch.gd
 var _frame := 0
 var _wait := 0
 var _last_line := ""
@@ -67,6 +68,7 @@ var _goal := Callable()    # where the player is walking to now (returns a Vecto
 var _tap_t := 0.0
 var _stop_at := ""         # stop=<words>: finish when this wait is reached
 var _every := 0           # every=<n>: a still every n frames too
+var _spans: Array = []    # span=<from>-<to>,...: those stills only between these frames
 var _solids: Array = []   # [Transform3D, half size (x, z) or radius in x]
 var _solids_at := -99.0
 var _through := {}        # who:thing -> reported
@@ -79,6 +81,19 @@ var _pending: Array = []  # [frame, who, problem]: inside something, unless they
 ## (solids too long for the small things' check), checked for the player
 var _mischief := false
 var _nocollar := false
+## (29 December) from=green: begins with the crate in his arms on the green, for
+## the lanterns, Corin and the Lantern Duel's talk by themselves; from=evening: with
+## Corin at the mill, for the wall, the button and the collar; from=nell: her bench
+## that afternoon; pose: a jump of
+## one frame in a hand, a head, a thing held or the camera fails it
+## (tests/pose_watch.gd; run it at --fixed-fps 60); order=2,0,1: which of the
+## questions still left it asks each time ("leave" the last answer), over and over;
+## pick=<words>|<words>: any answer beginning with one of these is taken.
+var _from := ""
+var _pose = null
+var _order: Array = []
+var _asked := 0
+var _pick: PackedStringArray = []
 var _mis_rounds := 0
 var _mis_tries := 0
 var _steer := Vector3.ZERO
@@ -92,6 +107,10 @@ const MIS_THINGS := 8
 const MIS_WALK := 5.0       # the longest it walks at one (s)
 const MIS_AWAY := 30.0      # how far off the four directions are (m)
 const MIS_PERSON := 0.42    # middles nearer than this: walked into them (m)
+
+
+var _seed := -1
+var _trace: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -111,23 +130,67 @@ func _ready() -> void:
 			_stop_at = s.substr(5)
 		elif s.begins_with("every="):
 			_every = int(s.substr(6))
+		elif s.begins_with("span="):
+			_spans = Array(s.substr(5).split(",")).map(func(r: String) -> PackedStringArray: return r.split("-"))
 		elif s.begins_with("look="):
 			DollArt.test_look = s.substr(5)   # the player as look B, C or D
 		elif s == "mischief":
 			_mischief = true
+		elif s.begins_with("from="):
+			_from = s.substr(5)
+		elif s.begins_with("order="):
+			_order = Array(s.substr(6).split(","))
+		elif s.begins_with("pick="):
+			_pick = s.substr(5).replace("_", " ").split("|")
+		elif s.begins_with("trace="):
+			_trace = s.substr(6).split(":")   # (which step of the body's working out moves a bone: pose_watch.gd)
+		elif s == "was":
+			Figure3D.as_signed_off(true)   # (everybody as they are in the White Sky: held against an older figure_3d.gd, seed and trace the same, nothing's to differ)
+		elif s.begins_with("seed="):
+			_seed = int(s.substr(5))
 		elif s == "nocollar":
 			_nocollar = true   # (the collar left undone at the glass: Bram has him do it up)
+	# (29 December: when people glance and shift is chance, and a jerk of Corin's
+	# came one run in three. The seed's said, so the same run can be had again.)
+	if _seed < 0:
+		_seed = randi() % 100000
+	seed(_seed)
+	print("seed=%d" % _seed)
 	if _keys:
 		DrawHold.start_keys()
 	Game.new_game("Sprout", "")
 	Game.settings["first_steps"] = 0
 	Sfx.listen = true   # (25 November: the crate, the door and the box's lid are heard: _heard)
+	if _from == "green":
+		for f in ["arrived_ashford", "p1_ate", "p1_menu_shown", "p1_shutter"]:
+			Game.set_flag(f)
+		Game.set_flag("p1_stage", "green")
+		Game.player_name = NAME
+	if _from == "nell":
+		for f in ["arrived_ashford", "ash_started", "p1_crate_down", "corin_met", "first_deck", "ash_won_lantern", "ash_tam", "ash_tilly",
+				"tam_letter_seen", "tam_wheel", "p1_hung", "skill_tam"]:
+			Game.set_flag(f)
+		Game.settings["first_steps"] = 2
+		Game.player_name = NAME
+	if _from == "evening":
+		for f in ["arrived_ashford", "ash_started", "p1_crate_down", "corin_met", "first_deck", "ash_won_lantern", "ash_tam", "ash_tilly", "ash_nell",
+				"tam_letter_seen", "ash_evening", "tilly_thanks", "has_lantern_moth", "p1_hung", "p1_lit", "bram_sent_corin"]:
+			Game.set_flag(f)
+		Game.settings["first_steps"] = 2
+		Game.player_name = NAME
 	world = World.new().setup("ashford", "green")
 	world.duel_handler = _duel
 	add_child(world)
 	hud = world.hud
 	if "qa" in args or "body" in args:
 		_qa = preload("res://tests/qa_monitor.gd").watch(world)
+	if "newcomer" in args:
+		_eyes = preload("res://tests/watch/player_watch.gd").watch(world)
+		_eyes.last_line = func() -> String: return _last_line
+	if "pose" in args:
+		_pose = preload("res://tests/pose_watch.gd").watch(world)
+		_pose.trace = _trace
+		_pose.line = func() -> String: return _last_line
 	world.story_next.connect(func(what: String) -> void:
 		print("story_next: ", what))
 	await _frames(20)
@@ -137,6 +200,25 @@ func _ready() -> void:
 
 func _run() -> void:
 	var v: AshfordVillage = world.get_meta("village")
+	if _from == "evening":
+		await _corin_wall()
+		return
+	if _from == "nell":
+		await _talk_to("nell")
+		await _until(func() -> bool: return Game.flag("ash_nell") and not world.busy, 400.0, "Nell's hub")
+		return
+	if _from != "green":
+		await _morning(v)
+	# ---- the street, to the green
+	await _until(func() -> bool: return world.player.global_position.y > -10.0 and (not world.busy or Game.flag("corin_met")), 200.0, "the street")
+	if _from != "green":
+		_expect(_heard("door_open"), "the inn's door opened without a sound")
+		_expect(_heard("door_close"), "the inn's door didn't shut behind you (26 November)")
+	await _the_rest(v)
+
+
+## The attic and the taproom, as far as the inn's door.
+func _morning(v: AshfordVillage) -> void:
 	# ---- the attic: walk to the basin, the mirror, the name in the frost
 	await _until(func() -> bool: return _objective() == "basin", 240.0, "Walk to the washbasin")
 	await _shot("attic_basin")
@@ -173,17 +255,38 @@ func _run() -> void:
 	await _shot("taproom_crate")
 	var e: Dictionary = InnRooms.eve(v)
 	await _go(func() -> Vector3: return (e.crate as Node3D).global_position, "the taproom")
-	await _until(func() -> bool: return _objective() == "green_crate", 120.0, "carrying the crate")
+	# (29 December, Gary: nothing said to click the door, or named the menu.
+	# The menu's taught by opening it: the button's there, lit, the words say
+	# how, and nothing else goes on until it's been opened and shut)
+	await _until(func() -> bool: return _objective() == "open_menu", 120.0, "the menu's lesson")
+	_goal = Callable()   # (the crate's in his arms: walked at still, it was carried into the wall ahead of him)
 	_expect(_heard("crate_lift"), "the crate was lifted without a sound")
-	await _go(func() -> Vector3: return e.door_in, "the taproom, with the crate")
-	await _until(func() -> bool: return hud.dialogue.visible and "menu" in hud.dialogue._text.text, 120.0, "the menu at the door")
-	await _secs(1.0)
-	await _shot("door_menu")
-	_expect(hud._menu_btn.visible, "the menu button isn't there at the door")
-	# ---- the street, to the green
-	await _until(func() -> bool: return world.player.global_position.y > -10.0 and not world.busy, 200.0, "the street")
-	_expect(_heard("door_open"), "the inn's door opened without a sound")
-	_expect(_heard("door_close"), "the inn's door didn't shut behind you (26 November)")
+	await _secs(0.6)
+	await _shot("menu_lesson")
+	_expect(hud._menu_btn.is_visible_in_tree(), "the menu button isn't there to be pressed")
+	_expect(AshfordP1.coach(world)._what == "menu", "the menu button isn't lit up")
+	_expect("menu" in String(Game.flag("objective", "")).to_lower(), "nothing on screen says to open the menu")
+	await _click(hud._menu_btn.get_global_rect().get_center())
+	await _secs(0.3)
+	_expect(hud.menu_open(), "a press on the menu button didn't open the menu")
+	if not hud.menu_open():
+		hud.open_menu()
+	await _secs(0.5)
+	hud.close_menu()
+	await _until(func() -> bool: return _objective() == "inn_door", 120.0, "the inn's door named")
+	_expect("door" in String(Game.flag("objective", "")).to_lower(), "nothing on screen says to go out by the door")
+	await _secs(0.8)
+	await _shot("inn_door")
+	var iu: Node = world.get_node_or_null("InnDoor")
+	_expect(iu != null and not world.cam.is_position_behind(iu.target.global_position)
+		and get_viewport().get_visible_rect().has_point(world.cam.unproject_position(iu.target.global_position)), "the inn's door can't be seen to be tapped")
+	if iu != null:
+		hud.tapped.emit(world.cam.unproject_position(iu.target.global_position))   # (a tap on the door walks him to it)
+	await _until(func() -> bool: return _objective() != "inn_door", 60.0, "the tap on the door taking him out")
+
+
+## From the street to midnight.
+func _the_rest(v: AshfordVillage) -> void:
 	# (round the south side of the well: a player walks round it, the taps
 	# here go straight)
 	await _go(func() -> Vector3:
@@ -272,15 +375,7 @@ func _run() -> void:
 	_expect("bram_riddle2" in duels, "the second riddle didn't start its duel")
 	await _talk_to("ned")
 	await _until(func() -> bool: return Game.flag("ned_verse") and not world.busy, 120.0, "Ned's last verse")
-	# ---- Corin on the mill-race wall
-	await _to_mill()
-	await _go(func() -> Vector3: return Cine.body(world, "corin").global_position, "the mill at night")
-	_watch_arms()
-	await _until(func() -> bool: return Game.flag("corin_pond") and not world.busy and not AshfordDay.at_mill(world.player.global_position), 600.0, "Corin at the mill")
-	_goal = Callable()
-	_arms_ok()
-	_expect(Game.flag("corin_button"), "no button from Corin")
-	_expect(Items.story_items().has("corin_button"), "Corin's button isn't in Items")
+	await _corin_wall()
 	# (17 December, the critic's Prologue 8: Nell, sat out on her bench)
 	await _talk_to("nell")
 	await _until(func() -> bool: return Game.flag("nell_warned") and not world.busy, 120.0, "Nell's \"Stay near Bram tonight.\"")
@@ -289,6 +384,18 @@ func _run() -> void:
 	await _until(func() -> bool: return Game.flag("ash_lantern_duel"), 300.0, "Bram's \"It's nearly midnight.\"")
 	await _secs(3.0)
 	await _shot("midnight_begins")
+
+
+## Corin on the mill-race wall (from=evening begins here).
+func _corin_wall() -> void:
+	await _to_mill()
+	await _go(func() -> Vector3: return Cine.body(world, "corin").global_position, "the mill at night")
+	_watch_arms()
+	await _until(func() -> bool: return Game.flag("corin_pond") and not world.busy and not AshfordDay.at_mill(world.player.global_position), 600.0, "Corin at the mill")
+	_goal = Callable()
+	_arms_ok()
+	_expect(Game.flag("corin_button"), "no button from Corin")
+	_expect(Items.story_items().has("corin_button"), "Corin's button isn't in Items")
 
 
 ## The two of them on the mill-race wall: could a person hold their arms so?
@@ -318,7 +425,7 @@ func _watch_arms() -> void:
 				var o: Array = ARMS.over(ARMS.measure(fig, side))
 				for k: String in ["past", "held"]:
 					if float(o[0]) > float(_arms[k][0]) and (k == "past" or (world.has_meta("corin_collar_hand") and AshfordDay.collar_set > 0)):
-						_arms[k] = [o[0], "%s's %s" % [nm, side], o[1]]
+						_arms[k] = [o[0], "%s's %s" % [nm, side], "%s, frame %d, \"%s\", %s" % [o[1], _frame, _last_line.left(40), fig._clip]]
 				# (in his skeleton's own frame: a turn of the whole of him is
 				# not a hand's jump)
 				var at: Vector3 = fig._skel.get_bone_global_pose(fig._skel.find_bone(side.capitalize() + "Hand")).origin * fig._skel.global_transform.basis.get_scale().x
@@ -634,7 +741,7 @@ func _process(delta: float) -> void:
 	if world == null or hud == null or _done:
 		return
 	_check_through()
-	if _every > 0 and _frame % _every == 0:
+	if _every > 0 and _frame % _every == 0 and (_spans.is_empty() or _spans.any(func(r: PackedStringArray) -> bool: return _frame >= int(r[0]) and _frame <= int(r[1]))):
 		_shot("f")
 	var dlg := hud.dialogue
 	var ov := Cine.overlay(world)
@@ -837,6 +944,15 @@ func _answer(dlg: DialogueBox) -> int:
 	# Bram tells him to do it up at the bar)
 	if _nocollar and "collar" in first:
 		return 1
+	var n := dlg._choices.get_child_count()
+	for i in n:
+		for p in _pick:
+			if p != "" and String((dlg._choices.get_child(i) as Button).text).begins_with(p):
+				return i
+	if not _order.is_empty() and n > 1:
+		var o := String(_order[_asked % _order.size()])
+		_asked += 1
+		return n - 1 if o == "leave" else mini(int(o), n - 1)
 	if first == "Talk me through it.":
 		return 0 if coach else 1
 	return 0
@@ -964,8 +1080,10 @@ var _qa = null   # QA monitor (tests/qa_monitor.gd): "qa", and "body" for the bo
 func _shot(label: String) -> void:
 	_shots += 1
 	var n := _shots
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" or (not _spans.is_empty() and label != "f"):
 		return
+	if label == "f":
+		label = "f%05d" % _frame
 	if _keys:
 		DrawHold.hold()
 		await get_tree().process_frame
@@ -986,6 +1104,19 @@ func _finish() -> void:
 	await _shot("end")
 	if _qa != null:
 		print(_qa.summary())
+	if _eyes != null:
+		print(_eyes.summary())
+		for f in _eyes.faults:
+			_expect(false, "NEWCOMER: " + String(f))
+	if _pose != null:
+		print("  pose watch: %d frames, %d jerks" % [_pose.frames, _pose.found.size()])
+		for j in _pose.found:
+			_expect(false, String(j))
+	if _from != "":
+		print("P1 V7 TEST: %s" % ("ok" if problems.is_empty() else "%d problems" % problems.size()))
+		await _frames(2)
+		get_tree().quit()
+		return
 	# (22 December, Gary's play-through notes: what was staged for them ran)
 	print("  [22 December] his hand to the mark at the glass %d (%.2f s before the thought); looked round the attic %d (turned %.0f degrees); down the attic stairs %.2f m; lanterns hung on the yoke %d; Corin's letter out %d" % [
 		AshfordP1.felt_mark, AshfordP1.felt_gap, AshfordP1.looked_round, AshfordP1.looked_turn, AshfordP1.went_down, AshfordP1.hung_on_yoke, AshfordP1.letter_out])

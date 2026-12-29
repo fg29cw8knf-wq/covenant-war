@@ -899,7 +899,8 @@ static func _anselm(w: World) -> void:
 	if docker != null:
 		_walk(w, "docker", docker.global_position + Vector3(1.0, 0, 5.5), 1.3)
 	_face(w, "anselm", "player")
-	await _say(w, "anselm", "I keep Ilvane. You won't have heard of her. She was the god of people on the road at night. Carters, travellers, the lost. Four hundred years ago she had a shrine in every town.")
+	await _say(w, "anselm", "I keep Ilvane. You won't have heard of her.")
+	await _say(w, "anselm", "She was the god of people on the road at night: carters, travellers, the lost. Four hundred years ago she had a shrine in every town.")
 	# (3 December, the critic's 37, Gary's "apply all": Ilvane and Ellowen are
 	# one story: a dying god whose feast a stronger one took)
 	await _say(w, "anselm", "Your Lantern Night was hers, once. Ellowen has it now.")

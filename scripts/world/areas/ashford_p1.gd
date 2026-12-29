@@ -449,23 +449,47 @@ static func _dress_hoist(v: AshfordVillage, g: Node3D) -> void:
 	hoist.position = base
 	v.set_meta("p1_hoist", hoist)
 	# the lanterns already up
-	for p in [Vector3(-TOP_HOOK.x, TOP_HOOK.y, 0.0), Vector3(0.0, 4.1, 0.42), Vector3(0.0, 4.1, -0.42), Vector3(-0.42, 3.3, 0.0)]:
-		v.box(hoist, Vector3(0.03, 0.12, 0.03), p + Vector3(0, 0.06, 0), v.mats.metal)
+	# (29 December, Gary: "what do those lanterns go up to they now just sit in
+	# the air random with no other ones". They did: the pulley was a wheel in
+	# the air 19 cm past the end of the crossbeam, with nothing holding it, the
+	# west lantern hung off nothing the same way, and the ones lower down stood
+	# clear of the pole. Now an iron arm comes off each end of the crossbeam, a
+	# second beam crosses it well below, and the village's own bunches hang from
+	# its three ends already: the player's three go up alone to the top one)
+	_iron_arm(v, hoist, 1.0)
+	var oak := StandardMaterial3D.new()   # (the colour of the model's own beam)
+	oak.albedo_color = Color(0.46, 0.31, 0.19)
+	oak.roughness = 0.95
+	v.box(hoist, Vector3(0.2, 0.2, 2.44), Vector3(0, CROSS_Y, 0), oak)
+	v.box(hoist, Vector3(1.22, 0.2, 0.2), Vector3(-0.61, CROSS_Y, 0), oak)
+	v.box(hoist, Vector3(0.07, 0.225, 0.225), Vector3(-1.13, CROSS_Y, 0), v.mats.metal)
+	for sz in [-1.0, 1.0]:
+		v.box(hoist, Vector3(0.225, 0.225, 0.07), Vector3(0, CROSS_Y, sz * 1.13), v.mats.metal)
+	for at in [Vector3(-1.13, CROSS_Y - 0.1, 0), Vector3(0, CROSS_Y - 0.1, -1.13), Vector3(0, CROSS_Y - 0.1, 1.13)]:
+		_village_bunch(v, hoist, at, rope_mat())
+	for p in [Vector3(0.0, 4.1, 0.42), Vector3(0.0, 4.1, -0.42), Vector3(-0.42, 3.3, 0.0), Vector3(0.0, 2.75, -0.42)]:
+		# (a bracket out of the pole, turned up at its end)
+		var out := Vector3(p.x, 0, p.z).normalized()
+		var arm := v.box(hoist, Vector3(0.026, 0.026, 0.36), p + Vector3(0, 0.05, 0) - out * 0.17, v.mats.metal)
+		arm.rotation.y = atan2(out.x, out.z)
+		v.box(hoist, Vector3(0.02, 0.07, 0.02), p + Vector3(0, 0.03, 0), v.mats.metal)
 		var l := paper_lantern(v)
 		hoist.add_child(l)
 		l.position = p
-	# the top hook and its pulley
-	v.box(hoist, Vector3(0.03, 0.14, 0.03), TOP_HOOK + Vector3(0, 0.07, 0), v.mats.metal)
-	var pulley := MeshInstance3D.new()
-	var pm := CylinderMesh.new()
-	pm.top_radius = 0.07
-	pm.bottom_radius = 0.07
-	pm.height = 0.04
-	pulley.mesh = pm
-	pulley.material_override = v.mats.metal
-	pulley.rotation.x = PI * 0.5
-	pulley.position = PULLEY
-	hoist.add_child(pulley)
+	# the pulley: a grooved wheel on its axle, in the arm's fork
+	for k in [[0.075, 0.012, -0.016], [0.058, 0.03, 0.0], [0.075, 0.012, 0.016]]:
+		var pulley := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = k[0]
+		pm.bottom_radius = k[0]
+		pm.height = k[1]
+		pm.radial_segments = 20
+		pulley.mesh = pm
+		pulley.material_override = v.mats.wood_h
+		pulley.rotation.x = PI * 0.5
+		pulley.position = PULLEY + Vector3(0, 0, k[2])
+		hoist.add_child(pulley)
+	v.box(hoist, Vector3(0.022, 0.022, 0.1), PULLEY, v.mats.metal)
 	# the stake the hauling end is made fast to
 	v.box(hoist, Vector3(0.09, 1.2, 0.09), STAKE + Vector3(0, 0.6, 0), v.mats.beam_v)
 	# (17 December, the evening review's G5: a horn cleat for the hauling end,
@@ -543,6 +567,56 @@ static func _dress_hoist(v: AshfordVillage, g: Node3D) -> void:
 
 ## The pulley on the crossbeam's east end, over the top hook.
 const PULLEY := Vector3(1.44, 6.25, 0.0)
+## The Great Lantern's own crossbeam, measured off Gary's model as it stands
+## (its end and its middle's height), and the second beam, which crosses it.
+const BEAM_END := 1.2528
+const BEAM_Y := 6.464
+## (29 December, the critic's 5: level with his hook, they made "No one's hung a light
+## up there in two thousand years" untrue to look at. A metre and more lower, on a beam
+## of their own, and the top one's bare but for his)
+const CROSS_Y := 5.15
+
+
+## An iron arm off the end of the crossbeam (`side` 1 east, -1 west): a band
+## round the beam, a bar out past its end with a knee under it, and a fork down
+## off the bar's end that the pulley (or a bunch) hangs in.
+static func _iron_arm(v: AshfordVillage, hoist: Node3D, side: float) -> void:
+	var m: Material = v.mats.metal
+	var end_x := PULLEY.x + 0.02
+	v.box(hoist, Vector3(0.09, 0.275, 0.275), Vector3(side * (BEAM_END - 0.075), BEAM_Y, 0), m)
+	v.box(hoist, Vector3(end_x - BEAM_END + 0.14, 0.036, 0.05), Vector3(side * (end_x + BEAM_END - 0.14) * 0.5, BEAM_Y + 0.03, 0), m)
+	var knee := v.box(hoist, Vector3(0.24, 0.024, 0.03), Vector3(side * (BEAM_END + 0.055), BEAM_Y - 0.045, 0), m)
+	knee.rotation.z = side * 0.62
+	for sz in [-1.0, 1.0]:
+		v.box(hoist, Vector3(0.034, BEAM_Y + 0.03 - PULLEY.y + 0.05, 0.01), Vector3(side * PULLEY.x, (BEAM_Y + 0.03 + PULLEY.y) * 0.5 - 0.02, sz * 0.036), m)
+	if side < 0.0:
+		v.box(hoist, Vector3(0.022, 0.022, 0.09), Vector3(side * PULLEY.x, PULLEY.y, 0), m)
+
+
+## Three of the village's lanterns, hung there before the player's: on a yoke
+## like theirs, on a cord from `at`.
+static func _village_bunch(v: AshfordVillage, hoist: Node3D, at: Vector3, rope: Material) -> void:
+	var hook := Node3D.new()
+	hook.name = "Bunch"
+	hoist.add_child(hook)
+	hook.position = at + Vector3(0, -BUNCH_CORD, 0)
+	_rope(v.cyl(hoist, 0.009, 0.009, 1.0, Vector3.ZERO, rope, 6), at, hook.position)
+	# (each turned its own way, as things hung by different hands are)
+	hook.rotation.y = 1.9 * at.x + 0.7 * at.z + 0.25
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.02
+	tm.outer_radius = 0.036
+	ring.mesh = tm
+	ring.rotation.z = PI * 0.5
+	ring.material_override = v.mats.metal
+	hook.add_child(ring)
+	_yoke(v, hook, rope)
+	for k in 3:
+		_hang_on(v, hook, paper_lantern(v), k)
+
+## How far under its beam a village bunch's yoke is slung (m).
+const BUNCH_CORD := 0.42
 
 ## (22 December) The hoist's rope: how thick (its radius, m), and the yoke
 ## on its end, from the line's ring (the "Hook" node): how far down its bar
@@ -1362,6 +1436,8 @@ class Use:
 	## Last Page was signed (Tilly's moth, a name cut, a barrel shifted). The
 	## glow's ring closes as it's held and springs back if it's let go.
 	var hold := 0.0
+	## How much further out than a thumb's width a tap still counts (a door).
+	var wide := 1.0
 	var _held := 0.0
 	var _holding := false
 	var _pending := false
@@ -1392,7 +1468,7 @@ class Use:
 		if w.cam.is_position_behind(p):
 			return false
 		var sp := w.cam.unproject_position(p)
-		return sp.distance_to(pos) <= maxf(80.0, get_viewport().get_visible_rect().size.y * 0.1)
+		return sp.distance_to(pos) <= maxf(80.0, get_viewport().get_visible_rect().size.y * 0.1) * wide
 
 	## Not now: a scene or a talk has the player (only_free).
 	func _busy() -> bool:
@@ -1511,6 +1587,8 @@ static func walk_room(w: World, room: Dictionary, cam_at: Vector3, done: Callabl
 	# seconds, a two-second walk, met silence at the second)
 	var strayed_at := {}
 	var held_until := 0.0   # (no walking while they're being turned back)
+	var way: Array = []     # a tap's walk round the furniture, and which tap it's for
+	var way_to = null
 	# the walk's own clock, in game time (frames' deltas), not the wall clock:
 	# the same to a player, but a test run at --fixed-fps in keys mode gets
 	# through 3 s of game in well under 1.6 s of real time, and its tap on
@@ -1575,6 +1653,18 @@ static func walk_room(w: World, room: Dictionary, cam_at: Vector3, done: Callabl
 					target[0] = null
 				else:
 					move = to.normalized()
+					# (29 December, tests/taproom_walk_test.gd: a tap straight across
+					# the table walked him into its edge and left him there. He goes
+					# round what's in the way: room_way)
+					if way_to != target[0]:
+						way_to = target[0]
+						way = room_way(room, p, target[0], zones)
+					while not way.is_empty() and Vector2(way[0].x - p.x, way[0].z - p.z).length() < 0.14:
+						way.pop_front()
+					if not way.is_empty():
+						var step: Vector3 = way[0] - p
+						step.y = 0.0
+						move = step.normalized()
 		var np := p + move * 2.3 * dt
 		# stay on the floor, out of the furniture
 		np = room_clamp(room, np)
@@ -1642,6 +1732,89 @@ static func walk_room(w: World, room: Dictionary, cam_at: Vector3, done: Callabl
 		var fb := Cine.body(w, follower)
 		if ff != null and fb != null and int(fb.get_meta("cine_path", 0)) == follow_token:
 			ff.walking = false
+
+
+## The way from `a` to `b` in a room (walk_room's), round its furniture and clear
+## of the patches of floor he'd be turned back from: the corners to walk by, `b`
+## last. Straight there, if nothing's between. (A grid a hand's length across,
+## the shortest way through it, and then every corner taken out that can be seen
+## past.)
+const WAY_CELL := 0.18
+static func room_way(room: Dictionary, a: Vector3, b: Vector3, zones: Array = []) -> Array:
+	var root: Node3D = room.root
+	var rect: Rect2 = room.walk
+	var free := func(p: Vector2) -> bool:
+		if not rect.grow(0.01).has_point(p):
+			return false
+		for c in room.blocks:
+			if p.distance_to(c[0]) < float(c[1]) + 0.01:
+				return false
+		for k: Rect2 in room.get("keep_out", []):
+			if k.has_point(p):
+				return false
+		for z in zones:
+			if (z.rect as Rect2).has_point(p):
+				return false
+		return true
+	var clear := func(p: Vector2, q: Vector2) -> bool:
+		var n := maxi(1, ceili(p.distance_to(q) / 0.07))
+		for i in n + 1:
+			if not free.call(p.lerp(q, float(i) / n)):
+				return false
+		return true
+	var la := root.to_local(a)
+	var lb := root.to_local(b)
+	var from := Vector2(la.x, la.z)
+	var to := Vector2(clampf(lb.x, rect.position.x, rect.end.x), clampf(lb.z, rect.position.y, rect.end.y))
+	if clear.call(from, to):
+		return [b]
+	var nx := ceili(rect.size.x / WAY_CELL)
+	var nz := ceili(rect.size.y / WAY_CELL)
+	var g := AStarGrid2D.new()
+	g.region = Rect2i(0, 0, nx + 1, nz + 1)
+	g.cell_size = Vector2.ONE * WAY_CELL
+	g.offset = rect.position
+	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	g.update()
+	var near := func(p: Vector2) -> Vector2i:
+		var best := Vector2i(-1, -1)
+		var d := INF
+		for x in nx + 1:
+			for z in nz + 1:
+				if not g.is_point_solid(Vector2i(x, z)):
+					var e := g.get_point_position(Vector2i(x, z)).distance_squared_to(p)
+					if e < d:
+						d = e
+						best = Vector2i(x, z)
+		return best
+	for x in nx + 1:
+		for z in nz + 1:
+			if not free.call(rect.position + Vector2(x, z) * WAY_CELL):
+				g.set_point_solid(Vector2i(x, z), true)
+	var s: Vector2i = near.call(from)
+	var e: Vector2i = near.call(to)
+	if s.x < 0 or e.x < 0:
+		return [b]
+	var pts := Array(g.get_point_path(s, e))
+	if pts.is_empty():
+		return [b]
+	# (as few corners as will do)
+	var out: Array = []
+	var at := from
+	var i := 0
+	while i < pts.size():
+		var far := i
+		for j in range(pts.size() - 1, i, -1):
+			if clear.call(at, pts[j]):
+				far = j
+				break
+		at = pts[far]
+		var w3 := root.to_global(Vector3(at.x, la.y, at.y))
+		out.append(w3)
+		i = far + 1
+	if clear.call(at, to):
+		out.append(b)
+	return out
 
 
 ## A spot in a room (walk_room's) kept on its floor and out of its
@@ -1934,13 +2107,10 @@ const TAPROOM := [
 	]]}},
 	{"who": "bram", "say": "Finish your porridge. Then the lantern crate, from the corner: take it down to the green."},   # (17d: porridge has no crumbs)
 ]
-## As the player reaches the door; the pause square glows once while it's up.
-## (Gary, 20 October: his first line and this one reworded; the master doc
-## still has "Thought you'd sleep through the end of the world." and "And if
-## you need to stop, stop. The world'll wait.") {menu} is the bracketed way
-## to open the menu on the device in hand (WorldCoach.MENU_HOW), so the line
-## says how without Bram saying it.
-const AT_DOOR := [{"say": "{menu} [i](It stops the game, and saves it.)[/i]"}]
+## Once the menu's been opened and shut (menu_lesson, 29 December). It was
+## "(Tap the three lines ...) (It stops the game, and saves it.)" in passing
+## at the door.
+const MENU_DONE := [{"say": "[i](The menu stops the game and saves it, whenever you like. The gods are in there now; the people you meet, your cards and How to Duel fill up as you go.)[/i]"}]
 ## If the player dawdles on the way (said in passing; they keep walking).
 const DAWDLE := "The green. Big pole, middle of it. You've walked there every day of your life."
 ## If they head back up the stairs with the crate (Gary, 19 October).
@@ -1957,7 +2127,10 @@ const LANE_TOO_SOON := [
 	{"who": "bram", "say": "Oi! Not that way, Sprout. Tam's mill can wait."},
 	{"who": "bram", "say": "Lanterns first. The green: the big pole in the middle of it. Then you can go where you like."},
 ]
-const AT_GREEN := [{"who": "bram", "say": "Top hook's yours. It always has been."}]
+## (29 December, Gary: "always has been needs to be changed as things first time
+## in 2000 years they have done this": it's the Great Lantern's own pole, and
+## the Great Lantern is only for the end of an Age.)
+const AT_GREEN := [{"who": "bram", "say": "Top hook's yours, Sprout. No one's hung a light up there in two thousand years."}]
 ## At sundown, by the line (17 December, the night review's 21).
 const LIGHT_THEM := [{"who": "bram", "say": "You hung them. You light them."}]
 const HUNG := [
@@ -4611,11 +4784,34 @@ static func _taproom(w: World) -> void:
 		bowl_glow.queue_free()
 	await use(w, cr, "take_crate", 0.0, Vector3.INF, 0.55)
 	await _take_crate(w, cr, e)
+	# (29 December, Gary: "Before leaving the inn it gives no indication you
+	# need to click on the door and no mention about the pause/menu button".
+	# The menu was a sentence in passing once he'd got to the door, and the
+	# door itself was never named. Now the menu first, and nothing else until
+	# it's been opened and shut (menu_lesson); then the door, by name, lit up,
+	# and a tap on it from anywhere walks him to it.)
+	await menu_lesson(w)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
 	# to the door with it
 	controls_on(w)
-	w.hud._menu_btn.visible = false
-	coach(w).objective("green_crate")
+	coach(w).objective("inn_door")
 	var door_in: Vector3 = e.door_in
+	var door_glow := light_up(v, e.door as Node3D, DOOR_GLOW, 0.42)
+	var door_mark := Node3D.new()
+	(e.door as Node3D).add_child(door_mark)
+	door_mark.position = DOOR_GLOW
+	var door_use := Use.new()
+	door_use.name = "InnDoor"
+	door_use.w = w
+	door_use.target = door_mark
+	door_use.wide = 1.0
+	door_use.reach = 0.6
+	door_use.stand = e.door_stand
+	door_use.glow = door_glow
+	w.add_child(door_use)
+	var at_the_door := [false]
+	door_use.used.connect(func() -> void: at_the_door[0] = true)
 	# (8 November, Gary: "Door passes through player when it opens before
 	# leaving inn": the walk ended anywhere within a stride of the door, and
 	# the leaf, hung on the east jamb and opening into the room, swung
@@ -4630,25 +4826,24 @@ static func _taproom(w: World) -> void:
 		# half step on to it. Both are small: the crate's corner is a stride
 		# east of the door, and a patch across the door's front ended the
 		# walk as they set off from it towards the stairs)
-		return Vector2(p.x - door_in.x, p.z - door_in.z).length() < 0.85 \
+		return at_the_door[0] or Vector2(p.x - door_in.x, p.z - door_in.z).length() < 0.85 \
 			or Vector2(p.x - door_stand.x, p.z - door_stand.z).length() < 0.45, "", stray)
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
+	door_use.queue_free()
+	for n: Node3D in [door_glow, door_mark]:
+		if is_instance_valid(n):
+			n.queue_free()
+	coach(w).objective("green_crate")
 	# at the door: the camera comes round to the door's side of the room as
-	# they take the last step to the stand; then the menu, in brackets, as
-	# the pause square glows
+	# they take the last step to the stand
 	w.hud.set_controls_visible(false)
 	Cine.move(w, root.to_global(DOOR_CAM), door_stand + Vector3(0, 1.25, 0), 0.8, 44.0)
 	if Vector2(w.player.global_position.x - door_stand.x, w.player.global_position.z - door_stand.z).length() > 0.08:
 		await Cine.path(w, "player", [door_stand], 1.2)
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
-	w.hud._menu_btn.visible = true
 	Cine.look(w, "player", door_in + Vector3(0, 0, -1.0))
-	coach(w).light("menu", 3.2)
-	await w.run_steps(AT_DOOR, null)
-	w.hud.dialogue.close()
-	coach(w).light("")
 	# out into the morning: the leaf swings open (DOOR_SWING), and they step
 	# off once it's past square to the wall (DOOR_STEP_OFF), so they're
 	# through the doorway with it open
@@ -4664,6 +4859,41 @@ static func _taproom(w: World) -> void:
 	door.rotation.y = 0.0
 
 
+## The menu, taught by using it (29 December, Gary: "no mention about the
+## pause/menu button"; and his rule for every lesson: done before the next
+## appears, and nothing else can be done meanwhile). The button at the top
+## right is lit, the objective says how to press it on this device, and it
+## waits until the menu's been opened and shut again; then what it's for, once.
+## `menu_lessons`: how many have been finished (the tests').
+static var menu_lessons := 0
+static func menu_lesson(w: World) -> void:
+	if Game.flag("p1_menu_shown"):
+		return
+	await w.notes_now()
+	w.busy = true
+	w.cine = true      # (his, but not to walk with yet)
+	w.hud.dialogue.close()
+	controls_on(w)
+	w.hud._menu_btn.visible = true
+	w.hud.way.shown = false
+	coach(w).objective("open_menu")
+	coach(w).light("menu")
+	while is_instance_valid(w) and w.is_inside_tree() and not w.hud.menu_open():
+		await w.get_tree().process_frame
+	while is_instance_valid(w) and w.is_inside_tree() and w.hud.menu_open():
+		await w.get_tree().process_frame
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	coach(w).light("")
+	coach(w).objective("")
+	Game.set_flag("p1_menu_shown")
+	menu_lessons += 1
+	await w.run_steps(MENU_DONE, null)
+	w.hud.dialogue.close()
+
+
+## Where the door's glow sits on its leaf (the hinge's own space): the latch.
+const DOOR_GLOW := Vector3(-0.62, 1.05, 0.06)
 ## The camera for the menu at the door and the way out (the room's frame):
 ## on the door's side of the table, the player at the stand and the door
 ## beyond them, the leaf swinging in towards it.
@@ -5875,7 +6105,7 @@ static func _green(w: World) -> void:
 	# (17 December, Gary's "do all the suggestions": the morning review's 13
 	# and the night review's 12. He hangs three lanterns from the crate on
 	# the Great Lantern's line and hauls them to the top hook: three presses,
-	# the last after Bram's "Top hook's yours. It always has been.", which
+	# the last after Bram's "Top hook's yours, Sprout.", which
 	# had been written and never said. Preparing the festival is something
 	# he does; at sundown he lights them, and at midnight the Great one.)
 	# (not twice: a game shut after they were up and before the morning was
@@ -6066,8 +6296,8 @@ static func _haul(w: World, u0: float, u1: float, secs: float) -> void:
 			g.name = "RopeHold"
 			hoist.add_child(g)
 			grips[side] = g
-		_haul_hands(fig, grips, 0.0, 0.4)
-		await Cine.wait(w, 0.42)
+		_haul_hands(fig, grips, 0.0, 0.7)
+		await Cine.wait(w, 0.74)
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
 	var turns := roundf(secs / HAUL_PULL) * 0.5 * signf(u1 - u0)
@@ -6161,11 +6391,11 @@ static func _from_crate(w: World, fig: Figure3D, hoist: Node3D, crate_at: Vector
 	if not is_instance_valid(fig) or not is_instance_valid(w):
 		return
 	Sfx.prop("crate_lift")
-	fig.rise(0.7)
+	fig.rise(0.85)
 	for hand: String in what:
 		var r: Array = RING_AT[hand]
-		_sheet_to(w, fig, what[hand], Transform3D(Basis(Vector3.UP, r[3]), fig.hold_point(r[0], r[1]) + Vector3(float(r[2]) * fig.stature(), 0, 0)), 0.75)
-	await Cine.wait(w, 0.78)
+		_sheet_to(w, fig, what[hand], Transform3D(Basis(Vector3.UP, r[3]), fig.hold_point(r[0], r[1]) + Vector3(float(r[2]) * fig.stature(), 0, 0)), 0.95)
+	await Cine.wait(w, 0.96)
 
 
 ## The player's three lanterns out of the crate and onto the Great Lantern's
@@ -6238,11 +6468,13 @@ static func _hang_three(w: World, crate_at := Vector3.INF, cr: Node3D = null) ->
 		await lift.finished
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
+		# (his fingers off it as it drops onto its cord, not taken down with it)
+		if fig != null:
+			_sheet_off(fig, hand, 0.45)
 		var drop := _hang_on(v, hook, l, at)
 		hung_on_yoke += 1
 		Sfx.prop("box_latch")
 		if fig != null:
-			_sheet_off(fig, hand, 0.4)
 			await Cine.wait(w, 0.18)
 		_swing(drop)
 		await Cine.wait(w, HANG_SETTLE)
@@ -6676,8 +6908,14 @@ static func scene(name: String, w: World) -> bool:
 			await corin_calls(w)
 		"corin_letter_out":
 			await corin_letter_out(w)
-		"corin_letter_keeps":
-			await corin_letter_keeps(w)
+		"corin_letter_looks":
+			await corin_letter_looks(w)
+		"corin_letter_read":
+			await corin_letter_read(w)
+		"corin_letter_back":
+			await corin_letter_back(w)
+		"corin_letter_two_goes":
+			await corin_letter_two_goes(w)
 		"corin_letter_away":
 			await corin_letter_away(w)
 		"corin_glances":
@@ -6886,13 +7124,20 @@ const SHEETS := {
 const SHEET_GIVEN := [0.341, 1.179, Vector3(0.25, -0.45, 0.0)]
 const SHEET_GIVE_ME := [Vector2(-0.0354, -0.0328), 0.300, 0.817, Vector3(0.150, -0.451, 0.031)]
 const SHEET_GIVE_TAM := [Vector2(-0.0392, -0.0239), 0.222, 0.990, Vector3(0.363, -0.347, -0.154)]
+## (Corin's: as he holds it to read from, SHEETS, reaching out with it. With Tam's,
+## which is found for a hand of a middle finger and a thumb, his ring finger went
+## through the paper going over and coming back. 29 December, the bot's)
+const SHEET_GIVE_CORIN := [Vector2(-0.0403, -0.0246), 0.298, 0.473, Vector3(0.363, -0.347, -0.154)]
 
 
 ## Tilly's card, a small one, its face up to whoever she shows it to: in both of
 ## hers, held out in the one, taken from her, and kept (_fingers).
 const CARD_SHOWN := {"left": [Vector2(0.0289, 0.0050), -1.366, 0.260, Vector3(0.1, -0.141, -0.130)],
 	"right": [Vector2(-0.0126, -0.0183), -1.381, 0.322, Vector3(0.129, -0.196, -0.132)]}
-const CARD_OUT := {"right": [Vector2(0.0082, -0.0270), -0.748, 0.928, Vector3(0.379, 0.052, -0.166)]}
+## (29 December: her elbow under it. Up and out, her upper arm was turned right
+## round in its socket, and nobody'd been near enough to see: talks are filmed
+## from closer now)
+const CARD_OUT := {"right": [Vector2(0.006, -0.022), -1.4, 0.6, Vector3(0.15, -0.35, -0.1)]}
 const CARD_TAKE := [Vector2(-0.0101, 0.0114), 0.707, 1.025, Vector3(0.266, -0.464, -0.121)]
 const CARD_KEEP := [Vector2(-0.0018, -0.0152), 0.431, 0.912, Vector3(0.060, -0.264, -0.209)]
 const CARD_KEEP_AT := [0.51, 0.283, -0.0557, Vector3(-0.2, -0.5, 0.0)]
@@ -7077,7 +7322,12 @@ static func tam_letter_out(w: World) -> void:
 		f.look_toward(w.player.global_position, w.cam)
 		f.hand_light(null)
 		f.release(0.35)
-		await _letter_out_of(w, f, l as Node3D, "right")
+		# (his arm down out of what he was saying, and then to the pocket: sent
+		# there straight from a gesture, it went 40 cm in a picture. 29 December)
+		await Cine.wait(w, 0.4)
+		if not is_instance_valid(f) or not is_instance_valid(l):
+			return
+		await _letter_out_of(w, f, l as Node3D, "right", 0.8)
 		return
 	var tb := Cine.body(w, "tam")
 	if (l as Node3D).get_parent() != null:
@@ -7087,13 +7337,19 @@ static func tam_letter_out(w: World) -> void:
 	await Cine.wait(w, 0.6)
 
 
-## A letter out of a pocket with `hand`, and up in front of them in both.
-static func _letter_out_of(w: World, f: Figure3D, l: Node3D, hand: String) -> void:
+## A letter out of a pocket with `hand`, and up in front of them in both, `secs` to
+## get to it.
+## (29 December, tests/pose_watch.gd: at the pocket the hold's the hand's own,
+## whichever side the camera's on. Mirrored for a camera on the other side, Tam's
+## right hand went in through his collar, at ten metres a second.)
+const POCKET_SIDE := -1.0
+static func _letter_out_of(w: World, f: Figure3D, l: Node3D, hand: String, secs := 0.45) -> void:
 	var side := _cam_side(w, f)
-	_sheet_hand(f, l, f._model_name, side, hand, 0.45)
-	await Cine.wait(w, 0.46)
+	_sheet_hand(f, l, f._model_name, POCKET_SIDE, hand, secs)
+	await Cine.wait(w, secs + 0.01)
 	if not is_instance_valid(f) or not is_instance_valid(l):
 		return
+	_sheet_hand(f, l, f._model_name, side, hand, 0.45)
 	_sheet_to(w, f, l, _sheet_at(f, f._model_name, side), 0.5)
 	await Cine.wait(w, 0.3)
 	if is_instance_valid(f) and is_instance_valid(l):
@@ -7109,12 +7365,18 @@ static func _letter_into(w: World, f: Figure3D, l: Node3D, hand: String, bone: S
 	if b >= 0:
 		var own := f._pivot.global_transform.affine_inverse() * f._skel.global_transform * f._skel.get_bone_global_pose(b)
 		var to := own * Transform3D(Basis.from_euler(rot).scaled_local(Vector3.ONE * size), at)
+		_sheet_hand(f, l, f._model_name, POCKET_SIDE, hand, 0.45)
 		await _sheet_to(w, f, l, to, 0.5).finished
 		if not is_instance_valid(f) or not is_instance_valid(l):
 			return
+	# (his fingers off it, then it's the pocket's: the other way round they went
+	# with it for a frame as it changed hands, 4 cm. 29 December)
+	_sheet_off(f, hand, 0.7)
+	await Cine.wait(w, 0.75)
+	if not is_instance_valid(f) or not is_instance_valid(l):
+		return
 	attach(f, bone, l, at, rot)
 	l.scale = Vector3.ONE * size
-	_sheet_off(f, hand, 0.4)
 	await Cine.wait(w, 0.2)
 
 
@@ -7125,13 +7387,10 @@ static func _letter_into(w: World, f: Figure3D, l: Node3D, hand: String, bone: S
 ## pocket, and the thing he's proudest of and most afraid of took two boxes.
 ## Now it comes out (corin_letter_out: out of his coat's pocket into both
 ## hands, held up between them, as Tam holds his); he can be asked about it
-## while it's out; asked to let it be read he holds it out and keeps hold of
-## it (corin_letter_keeps: LETTER_OFFER m towards the player and back, over
-## LETTER_OFFER_SECS each way, his eyes on it, not on them); and it goes
-## back where it lives before the talk moves on (corin_letter_away).
+## while it's out; asked to let it be read he hands it over (corin_letter_read,
+## since 29 December), and it goes back where it lives before the talk moves on
+## (corin_letter_away).
 ## `letter_out`: how many times it's come out (the tests').
-const LETTER_OFFER := 0.16
-const LETTER_OFFER_SECS := 0.45
 static var letter_out := 0
 
 
@@ -7148,30 +7407,68 @@ static func corin_letter_out(w: World) -> void:
 	await _letter_out_of(w, f, l as Node3D, "left")
 
 
-## Held out to be read, and not let go of.
-static func corin_letter_keeps(w: World) -> void:
+## "Go on, then. Mind the seal.": into the player's hands, and up on the screen
+## to be read, a whole page of it, for as long as he likes. (29 December, Gary:
+## "when you ask to read the letter he never gives you the letter and you never
+## read anything". From 22 December he'd held it out and kept hold of it, his
+## thumb over the foot of the page.) `corin_read`: how many times (the tests').
+static var corin_read := 0
+static func corin_letter_read(w: World) -> void:
+	var cf = Cine.fig(w, "corin")
+	var l = meta(w, "corin_letter")
+	w.hud.dialogue.close()
+	if cf is Figure3D and l != null and is_instance_valid(l) and (cf as Figure3D).pinching("left") == l:
+		two_shot(w, "player", "corin", 2.4, 1.35, 34.0)
+		await letter_over(w, "corin", l as Node3D)
+		(cf as Figure3D).eyes_on(w.player.global_position + Vector3(0, 1.45, 0))
+	await Cine.wait(w, 0.3)
+	await LetterView.read(w.hud._root, LetterView.CORIN)
+	corin_read += 1
+
+
+## ... and back into Corin's.
+static func corin_letter_back(w: World) -> void:
+	var cf = Cine.fig(w, "corin")
+	if cf is Figure3D:
+		(cf as Figure3D).eyes_on(null)
+		await letter_back(w, "corin")
+
+
+## He looks down at it instead of at him: his eyes and his head, not the rest.
+static func corin_letter_looks(w: World) -> void:
+	var cf = Cine.fig(w, "corin")
+	var l = meta(w, "corin_letter")
+	if cf is Figure3D and l != null and is_instance_valid(l):
+		(cf as Figure3D).eyes_on((l as Node3D).global_position)
+		await Cine.wait(w, 1.1)
+		if is_instance_valid(cf):
+			(cf as Figure3D).eyes_on(null)
+		await Cine.wait(w, 0.25)
+		return
+	await Cine.wait(w, 0.9)
+
+
+## He folds it, and it takes him two goes: over, slipping open, and over again;
+## then away into his coat.
+static func corin_letter_two_goes(w: World) -> void:
 	var cf = Cine.fig(w, "corin")
 	var l = meta(w, "corin_letter")
 	if not (cf is Figure3D) or l == null or not is_instance_valid(l) or (cf as Figure3D).pinching("left") != l:
-		await Cine.wait(w, 0.8)
+		await Cine.wait(w, 1.0)
 		return
 	var f := cf as Figure3D
 	var h := l as Node3D
-	var was := h.position
-	var out := hand_tween(h)
-	out.tween_property(h, "position", was + Vector3(0, 0.02, LETTER_OFFER), LETTER_OFFER_SECS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	await out.finished
-	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(h):
-		return
 	f.eyes_on(h.global_position)
-	await Cine.wait(w, 0.7)
-	if not is_instance_valid(h):
-		return
-	var back := hand_tween(h)
-	back.tween_property(h, "position", was, LETTER_OFFER_SECS * 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await back.finished
-	if is_instance_valid(f):
-		f.eyes_on(null)
+	var flat := h.transform
+	for tall: Array in [[0.74, 0.5], [0.95, 0.28], [0.62, 0.6]]:
+		var tw := hand_tween(h)
+		tw.tween_property(h, "transform", Transform3D(flat.basis.scaled_local(Vector3(1.0, float(tall[0]), 1.0)), flat.origin), float(tall[1])).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await tw.finished
+		await Cine.wait(w, 0.12)
+		if not is_instance_valid(h) or not is_instance_valid(f):
+			return
+	f.eyes_on(null)
+	await corin_letter_away(w)
 
 
 ## Folded away into his coat again.
@@ -7181,6 +7478,7 @@ static func corin_letter_away(w: World) -> void:
 	if not (cf is Figure3D) or l == null or not is_instance_valid(l) or (cf as Figure3D).pinching("left") != l:
 		return
 	await _letter_into(w, cf as Figure3D, l as Node3D, "left", COAT_LETTER_BONE, COAT_LETTER, COAT_LETTER_ROT, COAT_LETTER_SCALE)
+	await Cine.wait(w, 0.7)   # (his arm down again before he talks with it)
 
 
 ## How far apart Tam and the player stand when the letter changes hands
@@ -7209,8 +7507,18 @@ static func tam_letter_read(w: World) -> void:
 	# from the side, so the letter he holds out is in plain sight
 	two_shot(w, "player", "tam", 2.6, 1.35, 34.0)
 	await use(w, l, "letter", 0.0, Vector3.INF, 0.28)
+	await letter_over(w, "tam", l)
+	Cine.look(w, "player", tp)
+	await Cine.wait(w, 0.3)
+	await LetterView.read(w.hud._root, LetterView.TAM)
+
+
+## A letter from somebody's hands into the player's, opened out and up where he
+## can read it (Tam's, and since 29 December Corin's).
+static func letter_over(w: World, who: String, l: Node3D) -> void:
+	var tp := Cine.body(w, who).global_position
 	var pf = w.player_doll
-	var tf = Cine.fig(w, "tam")
+	var tf = Cine.fig(w, who)
 	if pf is Figure3D:
 		var me := pf as Figure3D
 		# a step in to him first, so it's within reach (2 November: the arm
@@ -7219,15 +7527,15 @@ static func tam_letter_read(w: World) -> void:
 		var side := _cam_side(w, me)
 		if tf is Figure3D and (tf as Figure3D).pinching("right") == l:
 			# held out to him in the one hand; his on its other edge; and then
-			# Tam's fingers off it
-			var tam := tf as Figure3D
-			_sheet_off(tam, "left", 0.3)
-			_sheet_hand(tam, l, SHEET_GIVE_TAM, side, "right", 0.4)
-			_sheet_to(w, tam, l, tam._pivot.global_transform.affine_inverse() * _sheet_between(w, me), 0.45)
+			# the giver's fingers off it
+			var them := tf as Figure3D
+			_sheet_off(them, "left", 0.3)
+			_sheet_hand(them, l, SHEET_GIVE_CORIN if who == "corin" else SHEET_GIVE_TAM, side, "right", 0.4)
+			_sheet_to(w, them, l, them._pivot.global_transform.affine_inverse() * _sheet_between(w, me), 0.45)
 			await Cine.wait(w, 0.15)
 			_sheet_hand(me, l, SHEET_GIVE_ME, side, "right", 0.5, true)
 			await Cine.wait(w, 0.52)
-			_sheet_off(tam, "right", 0.5)
+			_sheet_off(them, "right", 0.5)
 			await Cine.wait(w, 0.26)
 		else:
 			if l.get_parent() != null:
@@ -7242,9 +7550,6 @@ static func tam_letter_read(w: World) -> void:
 		await Cine.wait(w, 0.25)
 		_sheet_hand(me, l, "read", side, "left", 0.4, true)
 		await Cine.wait(w, 0.2)
-	Cine.look(w, "player", tp)
-	await Cine.wait(w, 0.3)
-	await LetterView.read(w.hud._root, LetterView.TAM)
 
 
 ## The player a step nearer Tam, if he's more than an arm and a bit away.
@@ -7259,33 +7564,33 @@ static func _letter_step_in(w: World, tp: Vector3) -> void:
 
 ## The player hands the letter back to Tam: folded, held out in one hand, and
 ## his hand's on it before the player's is off.
-static func letter_back(w: World) -> void:
-	var l: Node3D = meta(w, "tam_letter")
-	var tf = Cine.fig(w, "tam")
+static func letter_back(w: World, who := "tam") -> void:
+	var l: Node3D = meta(w, who + "_letter")
+	var tf = Cine.fig(w, who)
 	var pf = w.player_doll
 	if l == null or not (tf is Figure3D):
 		return
 	var tam := tf as Figure3D
 	if pf is Figure3D and (pf as Figure3D).pinching("right") == l:
 		var me := pf as Figure3D
-		await _letter_step_in(w, Cine.body(w, "tam").global_position)
+		await _letter_step_in(w, Cine.body(w, who).global_position)
 		var side := _cam_side(w, me)
 		_sheet_off(me, "left", 0.35)
 		_sheet_seal(l, true, 0.4)
 		_sheet_hand(me, l, SHEET_GIVE_ME, side, "right", 0.45, true)
 		_sheet_to(w, me, l, me._pivot.global_transform.affine_inverse() * _sheet_between(w, me), 0.5)
 		await Cine.wait(w, 0.25)
-		_sheet_hand(tam, l, SHEET_GIVE_TAM, side, "right", 0.5)
+		_sheet_hand(tam, l, SHEET_GIVE_CORIN if who == "corin" else SHEET_GIVE_TAM, side, "right", 0.5)
 		await Cine.wait(w, 0.52)
 		_sheet_off(me, "right", 0.5)
 		await Cine.wait(w, 0.26)
 	elif tam.pinching("right") != l:
-		_sheet_hand(tam, l, "tam", _cam_side(w, tam), "right", 0.3)
+		_sheet_hand(tam, l, who, _cam_side(w, tam), "right", 0.3)
 	var ts := _cam_side(w, tam)
-	_sheet_hand(tam, l, "tam", ts, "right", 0.45)
-	_sheet_to(w, tam, l, _sheet_at(tam, "tam", ts), 0.5)
+	_sheet_hand(tam, l, who, ts, "right", 0.45)
+	_sheet_to(w, tam, l, _sheet_at(tam, who, ts), 0.5)
 	await Cine.wait(w, 0.25)
-	_sheet_hand(tam, l, "tam", ts, "left", 0.4)
+	_sheet_hand(tam, l, who, ts, "left", 0.4)
 	await Cine.wait(w, 0.42)
 
 
@@ -7389,6 +7694,7 @@ static func lap_hands(w: World, who: String, sides: Array, secs := 0.5, on := "t
 	lm.up_for = 0.0
 	for side in sides:
 		lm.on[side] = on
+		lm.turned.erase(side)
 		var mk: Node3D = lm.marks.get(side, null)
 		lm.come.erase(side)
 		var was := fig._reach_target(String(side))
@@ -7422,6 +7728,7 @@ static func lap_hands(w: World, who: String, sides: Array, secs := 0.5, on := "t
 	fig._skel.move_child(lm, 0)
 	if fig._skel.has_node("Posture"):
 		fig._skel.move_child(fig._skel.get_node("Posture"), 0)
+	fig.settle_first()
 
 
 class LapMarks:
@@ -7431,6 +7738,10 @@ class LapMarks:
 	var on := {}           # side -> "thigh", "stick" or "at"
 	var fixed := {}        # side -> the world point an "at" hand rests on
 	const LAP_OVER := 0.075
+	const LAP_OFF := Vector2(0.07, 0.07)   # getting up: how far off his thighs, and out from them, the hands go (m)
+	const LAP_LATEST := 1.4
+	var stood := 0.0       # how far his legs are down, getting up (0 to 1)
+	var turned := {}       # side -> its hand's turn given back, getting up
 	var come := {}         # side -> [where the hand's coming from, over how long, how long it's been]
 	var up_for := 0.0      # how long they've been stood up (s)
 	var lift := 0.0        # (this much further off their legs: on the bed's edge they're spread by it)
@@ -7458,11 +7769,15 @@ class LapMarks:
 			return
 		if fig.seat < 0.0:
 			up_for += delta
-			if up_for >= AshfordP1.LAP_LET_GO.x:
+			# (by how far his legs have come down, not by the clock: he comes up out
+			# of a seat slower than he did, and they went through his thighs on the
+			# way. 29 December)
+			if (up_for >= AshfordP1.LAP_LET_GO.x and stood > 0.75) or up_for > LAP_LATEST:
 				_let_go()
 				return
 		else:
 			up_for = 0.0
+			stood = 0.0
 		var xf := sk.global_transform
 		var s := fig.stature()
 		var o := fig.to_world(Vector3.ZERO)
@@ -7500,6 +7815,16 @@ class LapMarks:
 			var out := left if side == "left" else -left
 			var fit: Array = (AshfordP1.lap_fit.get(fig._model_name, {}) as Dictionary).get(String(side), [AshfordP1.LAP_UP, AshfordP1.LAP_ALONG])
 			var rest := a.lerp(b, float(fit[1])) + n * (float(fit[0]) + lift) * s + out * AshfordP1.LAP_OUT * s
+			# (getting up, the hands come off as the legs go down from under them,
+			# ahead and out to the sides, where they'll hang: kept on, they were 7 cm
+			# in his thighs as he stood up from Nell's bench. 29 December, the bot's)
+			if fig.seat < 0.0:
+				var down := smoothstep(0.3, 0.85, -t.y)
+				stood = down
+				rest += (n * LAP_OFF.x + out * LAP_OFF.y) * down * s
+				if down > 0.15 and not turned.has(side):
+					turned[side] = true
+					fig.call_deferred("palm", String(side), Vector3.ZERO, 0.45)
 			if come.has(side):
 				var c: Array = come[side]
 				c[2] = float(c[2]) + delta
@@ -7986,11 +8311,23 @@ static func _walk_then_look(w: World, who: String, at: Vector3, look: Vector3) -
 ## He glances at the bakery door, where his mam is watching, and lowers his voice.
 static func corin_glances(w: World) -> void:
 	var mam := Cine.body(w, "corin_mam")
-	if mam != null:
-		Cine.look(w, "corin", mam.global_position)
+	# (29 December, tests/pose_watch.gd: with his eyes and his head, as beat()
+	# does. The whole of him was spun a third of the way round and back again)
+	var f = Cine.fig(w, "corin")
+	if mam != null and f is Figure3D:
+		var me := Cine.body(w, "corin").global_position
+		var at_you := w.player.global_position - me
+		var at_mam := mam.global_position - me
+		at_you.y = 0.0
+		at_mam.y = 0.0
+		var off := clampf(at_you.signed_angle_to(at_mam, Vector3.UP), -0.95, 0.95)
+		(f as Figure3D).eyes_on(me + at_you.normalized().rotated(Vector3.UP, off) * 2.5 + Vector3(0, 1.5, 0))
+		await Cine.wait(w, 1.0)
+		if is_instance_valid(f):
+			(f as Figure3D).eyes_on(null)
+		await Cine.wait(w, 0.35)
+		return
 	await Cine.wait(w, 1.0)
-	Cine.look(w, "corin", w.player.global_position)
-	await Cine.wait(w, 0.3)
 
 
 ## A beat: they look away, and back.
@@ -8001,6 +8338,17 @@ static func beat(w: World, who: String) -> void:
 		return
 	var p := w.player.global_position
 	var away := b.global_position + (b.global_position - p).normalized().rotated(Vector3.UP, 1.1) * 2.0
+	# (29 December: with his eyes and his head. He'd turned the whole of
+	# himself sixty degrees off and back again, whatever was in his hands)
+	var f = Cine.fig(w, who)
+	if f is Figure3D:
+		var to := b.global_position + (p - b.global_position).normalized().rotated(Vector3.UP, 0.8) * 2.0
+		(f as Figure3D).eyes_on(to + Vector3(0, 0.75, 0))
+		await Cine.wait(w, 0.85)
+		if is_instance_valid(f):
+			(f as Figure3D).eyes_on(null)
+		await Cine.wait(w, 0.25)
+		return
 	Cine.look(w, who, away)
 	await Cine.wait(w, 0.8)
 	Cine.look(w, who, p)

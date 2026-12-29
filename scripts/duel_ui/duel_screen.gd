@@ -151,6 +151,7 @@ func _ready() -> void:
 	if use3d:
 		field = DuelField3D.new()
 		add_child(field)
+		field.day = bool(spec.get("day", false))
 		field.setup(arena_name)
 		if bool(spec.get("film", false)):
 			# a duel filmed, not played (the Night of the White Sky, WhiteSky):
@@ -176,7 +177,7 @@ func _ready() -> void:
 	_arena = bg
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.overlay_only = use3d
-	bg.tex = null if use3d else DuelArt.arena(arena_name)
+	bg.tex = null if use3d else _painting(arena_name)
 	bg.mote_col = ARENA_MOTES.get(arena_name, bg.mote_col)
 	add_child(bg)
 	if use3d and DuelRules.cinematic and not bool(spec.get("film", false)):
@@ -1875,6 +1876,7 @@ func _hand_anchor(hv) -> Vector2:
 
 ## Where something the tutorial points at sits on the stage (design pixels).
 ## f: hand, card:<id>, slot:<n>, totem:<id>, foe:<id>, target:<id|life>,
+## shield:<id> (what's left of a Totem's shield, on its plate),
 ## life, essence, end, move:<n>, detail (the card panel), die (the dice up
 ## now); anything else gives an empty rect.
 func tutor_rect(f: String) -> Rect2:
@@ -1914,6 +1916,15 @@ func tutor_rect(f: String) -> Rect2:
 						if field != null and v.body_rect_3d.size != Vector2.ZERO:
 							return v.body_rect_3d.grow(14)
 						return Rect2(v.position, v.size)
+		"shield":
+			# (29 December, Gary: "When Bram says about the wall up in the battle
+			# he could highlight where is shows how much of your shield can be
+			# seen": the SHIELD number over its plate and the pale band on its bar)
+			for side in [me, rival]:
+				for v in views[side]:
+					if v.totem != null and v.totem.id() == arg and v.totem.shield > 0 and v.shield_box.size != Vector2.ZERO:
+						return (v.get_transform() * v.shield_box).grow(7)
+			return tutor_rect("totem:" + arg)
 		"life":
 			var p: DuelViews.PlayerPanel = panels[rival]
 			return Rect2(p.position + p.life_rect().position, p.life_rect().size).grow(8)
@@ -3798,7 +3809,7 @@ func fx_terrain(a: String, why: String) -> void:
 	if field != null:
 		field.change_arena(look, why != "fade")
 	elif _arena != null:
-		_arena.fade_to(DuelArt.arena(look))
+		_arena.fade_to(_painting(look))
 	if _arena != null:
 		_arena.mote_col = col
 	DuelFX.shockwave(fx_layer, Vector2(FIELD_CX, 476), col, 520.0, 0.8)
@@ -4155,6 +4166,12 @@ func fx_call(t: DuelTotem) -> void:
 		# player's cards called, "my_calls:<card id>": Hob of Tilly's moth)
 		story_bark("my_calls:" + t.id())
 	var hidden: bool = t.face_down and t.owner != me   # a veiled call keeps its secret (Phase C)
+	# (29 December, Gary: "When you select a card have the card in your deck
+	# fizzle out then cut to the opening movie for that card then it's on the
+	# playing field with yeh creature above it - might need some noise or
+	# something". The film had cut in with the card still in the hand)
+	if not _filmed():
+		await _fizzle_card(t.id(), t.owner, hidden or (t.face_down and t.owner == me), t)
 	if not hidden and not _filmed() and SummonVideo.pick(t.id()) != "":
 		await SummonVideo.play(overlay, t.id())
 	var v := _view(t)
@@ -4165,7 +4182,6 @@ func fx_call(t: DuelTotem) -> void:
 	var col := DuelFX.light(t.element())
 	sfx.play("card_fly")
 	_layout_hand()
-	var from := Vector2(FIELD_CX, HAND_Y + 80) if t.owner == me else Vector2(FIELD_CX, 30)
 	# (4 November) a big call gets the low hero shot: the camera cuts to the
 	# floor in front of the Totem as its card lands, and rises up it as it
 	# stands, the lens punched
@@ -4180,7 +4196,14 @@ func fx_call(t: DuelTotem) -> void:
 		# screen wide in the low shot. The beat kept, the card not.)
 		await pause(0.3)
 	else:
-		await _fly_card("" if hidden else t.id(), from, foot - Vector2(0, 30), 0.3 / speed)
+		# its card down on its place, in its light, and then the creature up off it
+		_refresh()
+		v.fade = 0.0
+		sfx.play("card_flip")
+		if field != null:
+			field.floor_wave(_foot3(t), col, 2.4, 0.5 / speed)
+			field.burst(_foot3(t) + Vector3(0, 0.15, 0), col, 18, 3.0, 0.6)
+		await pause(CARD_DOWN)
 	sfx.play("call_totem")
 	if not hidden:
 		_cry(t, "call", CRY_AFTER_CALL + float(call_cry_late.get(t.id(), 0.0)) * speed)   # (as it stands up out of the light; the extra in real seconds, as the voice it answers runs)
@@ -5735,6 +5758,8 @@ func fx_summon(pi: int, card: DuelCard, blow := false) -> void:
 	# (14 November, Gary: "when bram plays the summon we need to see the
 	# summons video": a film that asks for it has it too, spec.film_summon_clip;
 	# summon_clip_on tells the film it's the whole screen now.)
+	if not _filmed():
+		await _fizzle_card(card.id, pi, false)
 	var clip := "" if (_filmed() and not bool(spec.get("film_summon_clip", false))) else SummonVideo.pick(card.id)
 	if clip == "" and not Music.stinger("summon_" + card.id):
 		sfx.play("summon")
@@ -6530,6 +6555,79 @@ func _clear_of_bark(x: float, sz: Vector2, coming := false) -> float:
 	if x < br.x + 16.0 and x + sz.x > bl.x:
 		return br.x + 16.0
 	return x
+
+
+## How long a called Totem's card lies on its place before the creature's up (s).
+const CARD_DOWN := 0.42
+## A card played for a Totem or a Summon goes in its element's fire, up out of the
+## hand (the rival's is turned up in front of you first, so you see what it is):
+## lifted, held for a breath, alight, gone. Its film, or the call, comes next.
+const FIZZLE_SHADER := preload("res://assets/shaders/duel/card_fizzle.gdshader")
+const FIZZLE_LIFT := 0.22
+const FIZZLE_SECS := 0.62
+const FIZZLE_SHOWN := 0.45     # the rival's, turned up to be read
+## (the tests': how many have gone)
+var fizzles := 0
+
+
+func _fizzle_card(id: String, pi: int, face_down: bool, t: DuelTotem = null) -> void:
+	var hv: DuelViews.HandCard = null
+	if pi == me:
+		for h in hand_views:
+			if is_instance_valid(h) and (h.card == sel_card if (sel_card != null and sel_card.id == id) else h.card.id == id) and not game.players[me].hand.has(h.card):
+				hv = h
+				break
+	var el: String = t.element() if t != null else String(DuelCards.CARDS[id].element)
+	var col := DuelFX.light(el)
+	var g := CanvasGroup.new()
+	g.fit_margin = 60.0
+	g.clear_margin = 60.0
+	var m := ShaderMaterial.new()
+	m.shader = FIZZLE_SHADER
+	m.set_shader_parameter("card_size", HAND_CARD)
+	m.set_shader_parameter("ember", col)
+	g.material = m
+	var fc := FlyCard.new()
+	fc.card_id = "" if face_down else id
+	fc.size = HAND_CARD
+	g.add_child(fc)
+	fx_layer.add_child(g)
+	var mid := Vector2(FIELD_CX, 300)
+	var big := 1.35
+	if pi == me:
+		var at := hv.position + HAND_CARD * 0.5 if hv != null else Vector2(FIELD_CX, HAND_Y + HAND_CARD.y * 0.5)
+		if hv != null:
+			g.rotation = hv.rotation
+			hv.visible = false
+		g.scale = Vector2.ONE
+		mid = Vector2(lerpf(at.x, FIELD_CX, 0.35), at.y - 150.0)
+		g.position = at - HAND_CARD * 0.5
+	else:
+		g.scale = Vector2(0.4, 0.4)
+		g.position = Vector2(FIELD_CX, 60) - HAND_CARD * 0.2
+	fizzles += 1
+	sfx.play("card_lift")
+	var up := create_tween().set_parallel(true).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	up.tween_property(g, "position", mid - HAND_CARD * 0.5 * big, FIZZLE_LIFT / speed)
+	up.tween_property(g, "scale", Vector2(big, big), FIZZLE_LIFT / speed)
+	up.tween_property(g, "rotation", 0.0, FIZZLE_LIFT / speed)
+	await up.finished
+	_layout_hand()   # (the rest of the hand closes up behind it)
+	if pi != me and not face_down:
+		await pause(FIZZLE_SHOWN)
+	if not is_instance_valid(g):
+		return
+	sfx.play("card_fizzle")
+	if fx_layer != null:
+		DuelFX.flash(fx_layer, mid, col, 260.0, 0.4 / speed)
+		DuelFX.rise(fx_layer, mid + Vector2(0, HAND_CARD.y * 0.35), col, HAND_CARD.x * big, 46, 1.2, speed)
+	var burn := create_tween().set_parallel(true)
+	burn.tween_method(func(k: float) -> void: m.set_shader_parameter("heat", sin(k * PI)), 0.0, 1.0, FIZZLE_SECS / speed)
+	burn.tween_method(func(k: float) -> void: m.set_shader_parameter("gone", k), 0.0, 1.0, FIZZLE_SECS / speed).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
+	burn.tween_property(g, "position:y", g.position.y - 26.0, FIZZLE_SECS / speed)
+	await burn.finished
+	if is_instance_valid(g):
+		g.queue_free()
 
 
 ## A card flying across the field, shrinking as it goes (to a slot or a Ward zone).
@@ -7906,3 +8004,9 @@ class ActionButton:
 		if sub != "":
 			var body := CardFace.font("body")
 			CardFace.text(self, body, Vector2(x, 78), sub, CardFace.fit_size(body, sub, 20, size.x - x - 16, 12), Color("b9c2e0") if enabled else Color("5a5d72"))
+
+
+## An arena's painting (the flat field's), by day if the duel is and it has one.
+func _painting(a: String) -> Texture2D:
+	var by_day := DuelArt.arena(a + "_day") if bool(spec.get("day", false)) else null
+	return by_day if by_day != null else DuelArt.arena(a)

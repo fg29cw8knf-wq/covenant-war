@@ -69,3 +69,9 @@ levelled, with its fades written into the file, saved as Ogg.
 | --- | --- | --- | --- |
 | `wagon_roll.ogg` | [G52-07-Horse Drawn Carriage.wav](https://freesound.org/s/437076), by craigsmith | 13.0 to 21.6 s | 4 dB quieter by its end (it's leaving); fades in over 0.9 s, out over 2.0 s |
 | `hooves.ogg` | [R13-27-Horse Gallops and Stops on Stone.wav](https://freesound.org/people/craigsmith/sounds/479699/), by craigsmith | 3.0 to 8.6 s | top cut above 1.2 kHz (heard through a floor); fades in over 0.5 s, out over 0.4 s |
+
+## Made here
+
+`card_fizzle.wav` (29 December 2026, a card burning away as it's played) is made by
+`tools/make_card_fizzle.py` from this folder's own `fire_flare.ogg`, which
+`tools/make_fire_flare.py` made: no pack, no recording of anyone else's.

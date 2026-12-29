@@ -18,6 +18,82 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's play notes of 29 December, 02:40 (the 28 December build, from the attic)
+
+Thirteen notes from one sitting, on a build the playtest bot had passed. Each is
+below with what was wrong and where it's put right. **On the branch `gary-29-dec`,
+not on `main`: it waits for his yes.** Handover: `docs/handover/2026-12-29.md`.
+
+| His note | What it is now |
+|---|---|
+| Leaving the inn: "no indication you need to click on the door", "no mention about the pause/menu button" | He's asked to open the menu once, its button ringed (`AshfordP1.menu_lesson`), and then the inn's door is lit, named and tapped (`InnDoor`; objectives `open_menu`, `inn_door` in `world_coach.gd`) |
+| The Standing page: those after the Throne, then the other gods and celestials, then the people, "like a family tree" | `scripts/core/pantheon.gd` (38 gods, their houses, who's with and against whom) and `scripts/ui/gods_page.gd`: three sections, and a tree where one god's own ties are lit, gold for kin, blue for allies, red for enemies. `Pantheon.problems()` has to be empty |
+| "Top hook's yours, always has been", and lanterns that "sit in the air random" | "No one's hung a light up there in two thousand years." An iron arm carries the pulley, the village's own lanterns hang beside his, each on a hook (`_dress_hoist`, `_iron_arm`, `_village_bunch`) |
+| Corin glitches with the letter, and as the answers come up | See "How bodies move" below. It wasn't one fault |
+| He takes the news too easily, and never gets to read the letter | Written again: `docs/critic/reviews/2026-12-29-corins-letter.md`. He reads it (`LetterView.CORIN`) |
+| A card fizzles out of the hand, its film, then the card on the field with the creature above it, "some noise" | `DuelScreen._fizzle_card` (`card_fizzle.gdshader`, `card_fizzle.wav`, made by `tools/make_card_fizzle.py` from the game's own fire), its film, the card laid on its place, the creature up off it. The rival's too |
+| Bram could show where the wall is | His lesson lights the number and the pale band on that Totem's plate (`tutor_rect("shield:<id>")`) |
+| "A totem only reaches the duelist but it's not true" | "With a Totem in it, most blows stop at the Totem. A few get past to you anyway, and the card will always say so." `tests/rules_said_test` plays every rule Bram teaches in the real engine |
+| "It was the wind" needs context | "I only lost because of the WIND! It took the card clean out of my hand, everyone saw it!" |
+| "A deck is 12 cards? Wasn't it 30" | It's thirty. Bram's starter box is twelve and now says so |
+| Second Wind and Showman go off the screen | Answers are as wide as their words need, then wrap, then shrink (`DialogueBox.fit_answers`, the films' answers too). `tests/text_sweep_test` opens every answer, line, letter and menu page at five screen shapes and three text sizes: 4,590 of them |
+| "Redo the bot so it really covers everything" | "The playtest bot" below, under 29 December |
+| Models that "look and act more real especially with the dialogue bits" | Talks are filmed, and faces live: next |
+
+### Talks are filmed (`scripts/world/talk_cam.gd`)
+
+Every talk had been one picture from start to end. `TalkCam` cuts it as a scene is:
+over a shoulder to whoever's speaking, closer when they go on, the two of them now and
+then, always from one side of the pair, never through a wall or somebody else, never
+again so soon it's a flicker, and easing where a cut would be a hop. A scene that takes
+the camera keeps it through its own line. **The walk is the player's the moment a talk
+ends** (`World.cine_hand_back`): the camera eases home as he goes. `tests/talk_look`
+measures every picture.
+
+### Faces (`figure_3d.gd`, `jaw.gdshaderinc`, `character_nm.gdshader`)
+
+People blink, their brows move, their heads dip on the loud words, their eyes are wet
+and light gets into their skin (`skin_through`). A line can say how it's felt:
+`{"who": "corin", "say": "...", "feel": "hurt"}` (`Figure3D.FEELS`). `EYES` says where
+the eyes are on eighteen of the cast; the player's looks B, C and D aren't measured.
+
+**The Night of the White Sky has none of this, nor any of the next.** It's signed off:
+`Figure3D.as_signed_off(true)` for as long as it's up.
+
+### How bodies move
+
+`tests/pose_watch.gd` reads every hand, head, chest, held thing and the camera, sixty
+times a second, and says what jumps. What it found, all of it in the game since long
+before today:
+- **One clip went into the next in a straight line**, so every hand set off at full
+  speed and stopped dead, at both ends of every line. `Settle` plays the new clip whole
+  and lets go of the difference. It has to be **first** of a skeleton's modifiers
+  (`settle_first()`): put after how they carry themselves, both hands went 19 cm in
+  one picture.
+- **A hand sent from one thing to another was there in the next picture** (Tilly's, from
+  her card to her mouth). It goes there (`_reach`, `ReachGlide`); a turned hand turns.
+- **Tam's right hand went to his letter through his collar** when the camera was on the
+  other side of him. The hold at a pocket is the hand's own (`POCKET_SIDE`).
+- **Tilly held the moth's card out with her arm turned round in its socket.** Nobody had
+  been near enough to see. `CARD_OUT`.
+- **Corin spun a third of the way round** to glance at his mam. He uses his head.
+- **Tapped to the door from the stairs, the hero stopped at a table.** A tap's walk in a
+  room goes round what's in it (`AshfordP1.room_way`).
+
+### The duel's green by day
+
+The Lantern Duel, Tam's and Nell's games and Bram's first riddle are before sunset, and
+were played under the stars. Kit's painting of the green at a frosty midday is cut into
+a floor and a sky the way the night's was (`tools/make_day_arena.py`, which any arena's
+day could use), with the light to match (`DuelField3D.day`, `_daylight`).
+`AshfordDay.phase()` says when.
+
+### Kit's pictures
+
+Twelve gods' portraits and eighteen card paintings. Six gods and all the cards are in at
+768 pixels, the size Jetpost passed them on at; the full ones are in the Jetpost note
+`avob4trmby` and Gary's ChatGPT library.
+
 ## The game in chapters (27 December, 20:56, Gary: "stay with GitHub then and just do as different files")
 
 The baked Mac and iPhone apps were both about 50 MB under GitHub's 2 GB limit
@@ -13661,6 +13737,74 @@ ended). With recording off each is one check and nothing else. **A
 `.godot/global_script_class_cache.cfg` by hand when running on the Mac build's
 imports, or every script that names it fails to compile. Anything new that
 shows the player words should call `PlayRecord.note(kind, who, text)`.
+
+**29 December: what it couldn't see.** Gary found thirteen faults in a build it had
+passed. It measured bodies and never read a word, never asked what a newcomer had been
+told, and never looked at a picture between two poses. Kit's and Archie's advice is in
+the Jetpost note `avob4trmby`. New parts, each of which has to find faults planted in
+it before its "ok" counts (`plant`):
+
+| Part | What it asks |
+|---|---|
+| `words` (`text_sweep_test`, `watch/text_watch.gd`) | Is every word on the screen, whole, uncovered and big enough? Every answer, line, letter and menu page in the game, five screens by three text sizes |
+| `rules_said` | Is what Bram teaches so? Played out in the duel engine |
+| `hangs` | Does everything that hangs hang from something? |
+| `talk_corin`, `talk_afternoon` (`talk_look`) | Is the speaker's face in the picture, clear of the words, big enough to read? |
+| `jerks`, `jerks_leave` (`pose_watch.gd`) | Sixty times a second, does any hand, head or thing held jump? In more than one order of the questions |
+| `newcomer`, in the day (`watch/player_watch.gd`) | When the player has to do something, does the screen say what? Has every button been explained before it's needed? |
+| The story reader (`tools/story_check.py`, `docs/critic/facts.json`) | Did he say a word nobody had told him? Was he shown what he asked to read? Did an answer get no answer? Is it true in the story? |
+| `not_tried.txt` (`tools/not_tried.py`) | Which answers were never picked. **Not tried isn't passed** |
+
+**What the new parts found that morning, in code written that night:** every line of
+Corin's letter was drawn on top of the first (a GDScript lambda keeps the value a local
+had when it was made: `y` never moved); the skills' choice, the very box Gary couldn't
+read, wasn't in the words check, as its words are put together as it's played; Corin's arm rolled
+49 degrees too far for one picture as he took hold of the collar (`Soften` has to be last
+in the skeleton, always: `soften_last()`); he passed the letter with the grip made for
+Tam's hand, his ring finger through it (`SHEET_GIVE_CORIN`); the player's hands went 7 cm
+into his thighs getting up from Nell's bench (they come off by how far his legs have
+come down now, `LapMarks`, not by the clock); Bram's spare hand hung through his leg as he
+held a card up. So `CardFace.seen` lets a check see words drawn by hand, and
+`text_watch.drawn_over` finds words over words.
+
+**Seen, not measured:** Corin's right eye was painted shut by his maker, a green smear over it, and every
+close-up of him looked like a wink. No number catches that: look at the pictures.
+`tools/mirror_face.py` mends each side of a face from the other (Corin's eye and nose;
+his mam's cheek, as far as her stretched triangles let it).
+
+**Where a check was wrong, not the game:** one White Sky run in five never ended. He had
+walked himself into a corner between two shards of ice and the check went on tapping the
+crater; it steps back and goes round now. And after the menu's lesson it chased the crate
+in his own arms into the wall.
+
+**The glitch Gary saw, found by watching elbows:** reaching across himself, Corin's elbow
+hint was all but in line with his arm, and the arm was aimed by how the forearm had come out the
+frame before, so his left elbow went to and fro by 15 cm, sixty times a second, for as long as he had the letter
+out. The hands barely moved, and hands were all that was watched. So: every reaching arm's elbow is
+now worked out from the shoulder (`Figure3D._aim_elbow`: a hint too near the arm's line gives way
+to where an elbow hangs, and one that's crossed it is swung round to), and the wrist's last correction keeps it
+(`_move_wrist`). And a hand asked to turn right over went the short way round, which flips at
+half a turn: his forearm went over by 111 degrees and back every three seconds, all evening; it goes the way a
+forearm can now (`_roll_way`). `tests/pose_watch.gd` watches elbows and shaking, in
+the body's own frame; `day_60` plays the whole Prologue's day at sixty frames a second (it was a hundred and more
+jerks in the morning's talk alone, and is 15 small ones in twelve minutes).
+`trace=corin:LeftForeArm:44-45` prints what each step of the skeleton did to a bone, frame by
+frame, and `seed=N` plays the same run again (every run says its seed). **At fifteen frames a second none of
+it could be seen.**
+
+To jump to a scene: `p1_v7_test ... from=green`, `from=nell`, `from=evening`; to draw only
+a stretch of it, `keys every=3 span=700-900`.
+
+**Left, and small** (measured, on the bot's list): Wren's ring finger 2 cm into her hip as she
+talks; Bram's hand on the player's arm 4 cm, for a second, in the tunnel; the player's hand in his thigh
+for 0.2 s as he starts to run at the burning, and Bram's for 0.2 s on the road; Bram's fingers in the bar top for one
+picture in the taproom; the crate's hands in the inn's door as it opens, 4 to 8 cm for a second or two; Bram's
+hand on the player's shoulder at the window sinks up to 7 cm for half a second, some runs; Tilly's hand on the
+little one beside her at Nell's bench, 3 cm; and the 15 in `day_60`: Bram's rag hand as he puts it down, Tilly's
+and the player's elbows as a card changes hands, Nell's as she dances, and the camera hopping 8 cm after Maudie.
+
+**It still can't:** save and load in the middle of a talk, play for hours on a hot phone,
+judge how bright a face is, or tell if a line's any good. That's the critic, and people.
 
 **The critic** (`.claude/agents/story-critic.md`) is a Claude agent that
 reads a run's `playthrough.md` and judges every part of the story, the duels

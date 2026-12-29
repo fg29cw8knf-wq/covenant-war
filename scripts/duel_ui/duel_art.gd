@@ -80,6 +80,16 @@ static func god(id: String) -> Texture2D:
 	return _load("res://assets/art/gods/" + id, ["jpg", "webp", "png"])
 
 
+## A god's face for a medallion: their portrait, or a demigod's own card painting
+## ([the picture, where in it: its middle and how wide, as shares of it]). 29 December.
+const DEMIGOD_FACE := {"dawnmane": [0.54, 0.30, 0.42], "pyraxis": [0.53, 0.31, 0.34], "somnara": [0.5, 0.15, 0.28],
+	"thalassa": [0.515, 0.15, 0.3], "grondmaw": [0.58, 0.21, 0.34]}
+
+static func god_face(id: String) -> Texture2D:
+	var tex := god(id)
+	return tex if tex != null or not DEMIGOD_FACE.has(id) else _load("res://assets/art/cards/" + id, ["jpg", "webp", "png"])
+
+
 ## The arena seen from above, for the 3D field's floor.
 static func mat(name: String) -> Texture2D:
 	return _load("res://assets/art/mats/mat_" + name, ["jpg", "webp", "png"])
@@ -116,12 +126,21 @@ static func cover(ci: CanvasItem, r: Rect2, tex: Texture2D, focus := Vector2(0.5
 
 ## A face-crop of a god's portrait inside a circle.
 static func god_medallion(ci: CanvasItem, c: Vector2, rad: float, id: String, rim: Color) -> bool:
-	var tex := god(id)
+	var tex := god_face(id)
 	if tex == null:
 		return false
 	var ts := Vector2(tex.get_width(), tex.get_height())
 	var side := ts.x * 0.44
 	var src := Rect2(Vector2((ts.x - side) * 0.5, ts.y * 0.06), Vector2(side, side))
+	if ts.y < ts.x * 1.15:
+		# (29 December: Kit's portraits are square, head and shoulders: the face a
+		# little under the middle of the top half, not at the top of a tall one)
+		side = ts.x * 0.62
+		src = Rect2(Vector2((ts.x - side) * 0.5, ts.y * 0.1), Vector2(side, side))
+	if DEMIGOD_FACE.has(id) and god(id) == null:
+		var fc: Array = DEMIGOD_FACE[id]
+		side = ts.x * float(fc[2])
+		src = Rect2(Vector2(ts.x * float(fc[0]), ts.y * float(fc[1])) - Vector2(side, side) * 0.5, Vector2(side, side))
 	var pts := PackedVector2Array()
 	var uvs := PackedVector2Array()
 	for i in 40:

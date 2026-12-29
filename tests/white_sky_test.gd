@@ -155,6 +155,11 @@ var _mis_last := Vector3.ZERO
 var _mis_near := INF
 var _mis_tries := 0
 var _mis_bad: Array = []
+var _corner_at := Vector3.INF     # stood still on his way back to the crater: where, how long
+var _corner_t := 0.0
+var _corners := 0
+var _round_t := 0.0               # going round what's in his way: how much longer, and to where
+var _round_to := Vector3.ZERO
 const MIS_ICE := 6
 const MIS_WALK := 5.0
 
@@ -711,7 +716,25 @@ func _process(delta: float) -> void:
 		# (and once it's gone, back to the way in by a tap on the snow at the
 		# crater: he was turned to the figure, and "up" is the way he's facing)
 		Input.action_release("move_up")
-		m._move_target = Vector3(WhiteSky.CRATER.x, 0.0, WhiteSky.CRATER.z)
+		# (29 December: walked at from there the crater can be straight through a
+		# corner between two pieces of ice, and he stood in it for ever, one run in
+		# five: a player steps back out and goes round, first one side, then the other)
+		if m._flat.distance_to(_corner_at) > 0.02:
+			_corner_at = m._flat
+			_corner_t = 0.0
+		else:
+			_corner_t += delta
+		if _corner_t > 1.2 and _round_t <= 0.0:
+			_corners += 1
+			_round_t = 2.2
+			var on := Vector3(WhiteSky.CRATER.x - m._flat.x, 0.0, WhiteSky.CRATER.z - m._flat.z).normalized()
+			_round_to = m._flat - on * 2.0 + on.cross(Vector3.UP) * (3.0 if _corners % 2 == 1 else -3.0) * ceilf(_corners * 0.5)
+		if _round_t > 0.0:
+			_round_t -= delta
+			_corner_t = 0.0
+			m._move_target = _round_to
+		else:
+			m._move_target = Vector3(WhiteSky.CRATER.x, 0.0, WhiteSky.CRATER.z)
 	elif _mis_out and m._roam and m._out:
 		# (the same on the walk out, after the mischief: on out of the bowl the
 		# way the walk out goes, by a tap on the snow beyond the rim)
@@ -1570,6 +1593,8 @@ func _third_pass(skipped: bool) -> bool:
 				fails.append("walked at, the hooded figure didn't go for him coming near")
 			if _figure_tried and _figure_slowest < INF and _figure_slowest < WhiteSky.WALK_SPEED * 0.8:
 				fails.append("he was slowed walking at the hooded figure (%.2f m/s)" % _figure_slowest)
+			if _corners > 0:
+				print("white_sky_test: stepped back out of a corner in the ice %d times" % _corners)
 			if _mis:
 				print("white_sky_test: mischief: %d things walked at, on the walk in %s and out %s; inside the ice %d times" % [_mis_tries, str(_mis_in), str(_mis_out), _mis_bad.size()])
 				for b in _mis_bad:

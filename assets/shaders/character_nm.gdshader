@@ -25,6 +25,10 @@ uniform float sign_b = -1.0;
 
 #include "res://assets/shaders/jaw.gdshaderinc"
 
+// How much light the skin lets through it (0: none, the before, and the Night
+// of the White Sky's, signed off as it was: Figure3D.as_signed_off).
+global uniform float skin_through;
+
 void vertex() {
 	mouth_h = jaw_h(VERTEX);
 	wet_hair_k = wet_hair(VERTEX_ID, VERTEX, NORMAL);
@@ -41,6 +45,11 @@ void fragment() {
 	vec4 mr = texture(mr_tex, UV);
 	METALLIC = mr.b * metallic_k * (1.0 - lid);
 	ROUGHNESS = mix(mr.g * roughness_k, 0.62, lid);
+	// (29 December: the wet of the eye, and the light that gets into skin and
+	// comes out red where a face turns from it: a painted doll's goes straight
+	// to grey)
+	ROUGHNESS = mix(ROUGHNESS, 0.16, eye_here(a.rgb, mouth_h) * (1.0 - lid));
+	BACKLIGHT = vec3(0.15, 0.045, 0.028) * face_skin(a.rgb, mouth_h) * skin_through;
 	vec3 n = normalize(NORMAL);
 	// the UVs' way across the surface at this pixel: solved from how the
 	// place and the UVs change one pixel right and one down, signed by the

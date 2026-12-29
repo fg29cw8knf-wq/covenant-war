@@ -196,8 +196,8 @@ in their name, payable at the Closing.
 
 **Bram:** _(Quietly.)_ Bottom of the page.
 
-_(The player's own thumb is on it. They move it, the way Corin never did with his
-letter from the Guild.)_
+_(It's the last line of the second sheet: the one Corin wouldn't show them, the
+morning he had his letter from the Guild.)_
 
 [GAME] (Tap the last line.)
 

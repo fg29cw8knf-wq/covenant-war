@@ -771,6 +771,13 @@ func model_house(id: String, pos: Vector3, seed_i: int, burning: bool) -> bool:
 				gm.emission_energy_multiplier = 2.2 + (seed_i % 5) * 0.25
 				gm.emission_texture = glow
 				gm.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+				# (29 December: by day the panes are glass with the sky in it. The
+				# models' windows are painted candle-yellow, so at noon every
+				# cottage looked lit: the glow's own map says where the panes are)
+				gm.detail_enabled = true
+				gm.detail_mask = glow
+				gm.detail_albedo = day_glass()
+				gm.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 				mi.set_surface_override_material(s, gm)
 				window_mats.append([gm, gm.emission_energy_multiplier])
 	if measure:
@@ -800,6 +807,10 @@ func model_house(id: String, pos: Vector3, seed_i: int, burning: bool) -> bool:
 		# ignite_roof() reads these as length, depth, wall height and roof rise
 		set_meta("burning_dims", [L, D, top * 0.5, top * 0.33 - 0.25])
 	World.see_past_house(root)
+	for wm in window_mats:
+		if World.PAST_TWINS.has(wm[0]):
+			wm[0] = World.PAST_TWINS[wm[0]]
+	World.PAST_TWINS.clear()
 	houses.append({"id": id, "root": root, "L": L, "D": D, "top": top, "inn": id == "inn"})
 	if id == "inn":
 		_inn_front_solids(root)
@@ -1155,6 +1166,10 @@ func build_green() -> void:
 	var bulb_col: Array = []
 	var lan_xf: Array = []
 	var lan_col: Array = []
+	# (29 December: the string itself. The flags, the little lights and the
+	# paper lanterns had hung in the air in rows with nothing holding them, up
+	# close at the top hook most of all)
+	var cord_xf: Array = []
 	var palette := [Color(0.7, 0.08, 0.06), Color(0.85, 0.65, 0.12), Color(0.08, 0.2, 0.6), Color(0.85, 0.82, 0.7), Color(0.1, 0.4, 0.15)]
 	for i in poles.size():
 		var a: Vector3 = anchor
@@ -1171,15 +1186,38 @@ func build_green() -> void:
 				var p := p0.lerp(p1, t) - Vector3(0, sag * 4.0 * t * (1.0 - t), 0)
 				var dir := (p1 - p0).normalized()
 				var yaw := atan2(-dir.z, dir.x)
+				var ta := float(s) / steps
+				var tb := (s + 1.0) / steps
+				cord_xf.append(_cord(p0.lerp(p1, ta) - Vector3(0, sag * 4.0 * ta * (1.0 - ta), 0), p0.lerp(p1, tb) - Vector3(0, sag * 4.0 * tb * (1.0 - tb), 0)))
 				flag_xf.append(Transform3D(Basis(Vector3.UP, yaw), p))
 				flag_col.append(palette[(s + i) % palette.size()])
 				var pb := p + Vector3(0, -0.05, 0.0)
 				bulb_xf.append(Transform3D(Basis().scaled(Vector3.ONE * 0.5), pb + Vector3(0, 0.02, 0)))
 				bulb_col.append(Color(1.0, 0.75, 0.45))
 				if s % 6 == 3:
-					lan_xf.append(Transform3D(Basis().scaled(Vector3.ONE * 0.65), p - Vector3(0, 0.45, 0)))
-					lan_col.append(Color(1.0, 0.45 + 0.2 * rng.randf(), 0.15, rng.randf()))
+					var lc := Color(1.0, 0.45 + 0.2 * rng.randf(), 0.15, rng.randf())
+					# (none on the strings right by the pole: they hung among the
+					# hoist's own, AshfordP1._dress_hoist)
+					if Vector2(p.x - lp.x, p.z - lp.z).length() > 2.6:
+						lan_xf.append(Transform3D(Basis().scaled(Vector3.ONE * 0.65), p - Vector3(0, 0.45, 0)))
+						lan_col.append(lc)
+						cord_xf.append(_cord(p, p - Vector3(0, 0.3, 0)))
 	multimesh(g, flag_mesh(), mats.flag, flag_xf, flag_col, false)
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.008
+	cm.bottom_radius = 0.008
+	cm.height = 1.0
+	cm.radial_segments = 5
+	cm.rings = 0
+	var hemp := StandardMaterial3D.new()
+	hemp.albedo_color = Color(0.42, 0.35, 0.25)
+	hemp.roughness = 1.0
+	multimesh(g, cm, hemp, cord_xf, [], false)
+	# (for tests/hangs_test.gd: a MultiMesh can't be asked with nothing drawn)
+	set_meta("strings", cord_xf.map(func(x: Transform3D) -> Array: return [x * Vector3(0, 0.5, 0), x * Vector3(0, -0.5, 0)]))
+	set_meta("on_strings", flag_xf.map(func(x: Transform3D) -> Array: return ["flag", x.origin])
+		+ bulb_xf.map(func(x: Transform3D) -> Array: return ["light", x.origin])
+		+ lan_xf.map(func(x: Transform3D) -> Array: return ["lantern", x.origin + Vector3(0, 0.15, 0)]))
 	var bm := SphereMesh.new(); bm.radius = 0.035; bm.height = 0.07; bm.radial_segments = 6; bm.rings = 3
 	multimesh(g, bm, mats.bulb, bulb_xf, bulb_col, false)
 	multimesh(g, lantern_mesh(), mats.lantern, lan_xf, lan_col, false)
@@ -1488,6 +1526,12 @@ func light_great_lantern() -> void:
 	add_child(p)
 	p.emitting = true
 	get_tree().create_timer(2.5, false).timeout.connect(p.queue_free)
+
+## A metre of string stretched from `a` to `b`.
+static func _cord(a: Vector3, b: Vector3) -> Transform3D:
+	var d := b - a
+	var l := maxf(0.01, d.length())
+	return Transform3D(Basis(Quaternion(Vector3.UP, d / l)) * Basis.from_scale(Vector3(1, l, 1)), (a + b) * 0.5)
 
 func flag_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
@@ -3235,6 +3279,30 @@ func houses_near(p: Vector3) -> Array:
 ## The time of day the set is dressed for ("festival", "dawn", "burning"...; Cine's key light reads it).
 var time_kind := "festival"
 
+## The panes' own colour by day, one for every house: laid over their paint
+## where the glow map has them, as much as there's day (set_daylight).
+var _glass_tex: ImageTexture
+var _glass_k := -1.0
+
+func day_glass() -> ImageTexture:
+	if _glass_tex == null:
+		var im := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+		_glass_k = 0.88 * smoothstep(0.35, 0.8, daylight)
+		im.fill(Color(0.2, 0.25, 0.32, _glass_k))
+		_glass_tex = ImageTexture.create_from_image(im)
+	return _glass_tex
+
+
+func _day_glass(k: float) -> void:
+	var a := 0.88 * smoothstep(0.35, 0.8, k)
+	if _glass_tex == null or absf(a - _glass_k) < 0.01:
+		return
+	_glass_k = a
+	var im := Image.create(4, 4, false, Image.FORMAT_RGBA8)
+	im.fill(Color(0.2, 0.25, 0.32, a))
+	_glass_tex.update(im)
+
+
 ## Master Script v7's P1 by day (k = 1) or on the festival night (k = 0),
 ## or anywhere between as the sun goes down: the sky, the sun (the moon's
 ## light, turned warm and high), the fill and the fog, the lanterns, the
@@ -3298,6 +3366,7 @@ func set_daylight(k: float) -> void:
 	for pl in lit_by_night:
 		if pl[0] != null:
 			(pl[0] as ShaderMaterial).set_shader_parameter("energy", float(pl[1]) * night_lamps())
+	_day_glass(k)
 	for wm in window_mats:
 		(wm[0] as StandardMaterial3D).emission_energy_multiplier = float(wm[1]) * win
 	for hl in house_lights:

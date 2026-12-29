@@ -35,6 +35,10 @@ const TIER_METAL := [
 static var _fonts := {}
 static var _art := {}
 
+## The playtest bot's eye on words drawn by hand (tests/watch/text_watch.gd): null in
+## the game. Else {what drew them: [the frame, [[where, what], ...]]}.
+static var seen = null
+
 
 # ================================================================== fonts ===
 
@@ -71,9 +75,27 @@ static func text(ci: CanvasItem, f: Font, pos: Vector2, s: String, size: int, co
 		ocol: Color = Color(0, 0, 0, 0.85)) -> void:
 	if size < 1:
 		return
+	if seen != null and col.a > 0.25:
+		_note_words(ci, f, pos, s, size, align, width)
 	if outline > 0:
 		ci.draw_string_outline(f, pos, s, align, width, size, outline, ocol)
 	ci.draw_string(f, pos, s, align, width, size, col)
+
+
+static func _note_words(ci: CanvasItem, f: Font, pos: Vector2, s: String, size: int, align: int, width: float) -> void:
+	var wide := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var x := pos.x
+	if width > 0.0:
+		wide = minf(wide, width)
+		if align == HORIZONTAL_ALIGNMENT_CENTER:
+			x += (width - wide) * 0.5
+		elif align == HORIZONTAL_ALIGNMENT_RIGHT:
+			x += width - wide
+	var had: Array = seen.get(ci, [-1, []])
+	if int(had[0]) != Engine.get_process_frames():
+		had = [Engine.get_process_frames(), []]
+		seen[ci] = had
+	(had[1] as Array).append([Rect2(x, pos.y - size * 0.7, wide, size * 0.7), s])
 
 
 ## Draws text vertically centred in `rect`.

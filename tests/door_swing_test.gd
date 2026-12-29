@@ -38,6 +38,7 @@ func _ready() -> void:
 			every = int(String(s).substr(6))
 	DirAccess.make_dir_recursive_absolute(out)
 	Game.new_game("Sprout", "")
+	Game.set_flag("p1_menu_shown")   # (the menu's lesson has its own look in p1_v7_test)
 	Game.settings["first_steps"] = 2
 	Game.set_flag("p1_stage", "taproom")
 	Game.set_flag("p1_ate")
@@ -89,13 +90,18 @@ func _run() -> void:
 	if not world.has_meta("p1_crate"):
 		problems.append("the crate was never taken")
 		return
-	await _until(func() -> bool: return String(Game.flag("objective_key", "")) == "green_crate" and world.hud.pad.visible and world.player.global_position.y < -20.0, 30.0, "the walk to the door")
+	# (29 December: the objective's the door itself now, "inn_door", and the
+	# menu's been shown before it: p1_menu_shown is set at the start here)
+	await _until(func() -> bool: return String(Game.flag("objective_key", "")) in ["green_crate", "inn_door"] and world.hud.pad.visible and world.player.global_position.y < -20.0, 30.0, "the walk to the door")
 	await _secs(0.6)
 	await _shot("crate_in_arms")
 	# a tap at the door
-	_hold_line = true
 	hud.tapped.emit(world.cam.unproject_position(e.door_in))
-	await _until(func() -> bool: return hud.dialogue.visible and "stops the game" in hud.dialogue._text.text, 60.0, "the menu line at the door")
+	var stood := func() -> bool:
+		var at0 := root.to_local(world.player.global_position)
+		var st0 := root.to_local(e.get("door_stand", e.door_in))
+		return Vector2(at0.x - st0.x, at0.z - st0.z).length() < 1.3
+	await _until(stood, 60.0, "the walk to the door")
 	if not problems.is_empty():
 		return
 	await _secs(0.4)
@@ -109,8 +115,14 @@ func _run() -> void:
 	# the line's tapped on here, so the leaf's first frames are seen; from
 	# its first move to black
 	var ov := Cine.overlay(world)
-	_hold_line = false
-	hud.dialogue._advance.emit()
+	var use: Node = null
+	for k in 40:
+		use = world.find_child("InnDoor", true, false)
+		if use != null:
+			hud.tapped.emit(world.cam.unproject_position((use as Node).get("target").global_position))
+		await _secs(0.25)
+		if absf(rad_to_deg(door.rotation.y)) > 0.1 or not is_instance_valid(use) or bool(use.get("_done")):
+			break
 	var f := 0
 	var moved := false
 	var passed_at := -1.0

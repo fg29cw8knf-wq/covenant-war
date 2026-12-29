@@ -287,6 +287,10 @@ func show_hint(text: String) -> void:
 			tw.tween_callback(func() -> void: _hint.visible = false)
 		return
 	(_hint.get_node("Text") as Label).text = text
+	# (29 December: told to in the middle of a talk, it waits for the end of it:
+	# "Tap the ground where you want to walk" showed through the talk's own box)
+	if not pad.visible:
+		return
 	_hint.visible = true
 	var tw2 := create_tween()
 	tw2.tween_property(_hint, "modulate:a", 1.0, 0.4)

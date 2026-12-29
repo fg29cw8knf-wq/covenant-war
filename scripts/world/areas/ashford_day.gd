@@ -665,8 +665,19 @@ static func cellar_barrel(w: World) -> void:
 	var gr := Node3D.new()
 	hold.add_child(gl)
 	hold.add_child(gr)
-	gl.position = Vector3(0.27, AshfordVillage.BARREL_HALF - 0.02, -0.15)
-	gr.position = Vector3(0.27, AshfordVillage.BARREL_HALF - 0.02, 0.15)
+	# (on the side of the rim that's towards him, from the first: they were put
+	# to its east side and hopped round to him as it began to roll. 29 December)
+	var grips := func() -> Vector3:
+		var away := w.player.global_position - hold.global_position
+		away.y = 0.0
+		if away.length() < 0.01:
+			return Vector3.ZERO
+		away = away.normalized()
+		var side := away.cross(Vector3.UP)
+		gl.position = away * 0.27 + side * 0.15 + Vector3(0, AshfordVillage.BARREL_HALF - 0.02, 0)
+		gr.position = away * 0.27 - side * 0.15 + Vector3(0, AshfordVillage.BARREL_HALF - 0.02, 0)
+		return away
+	grips.call()
 	if pf is Figure3D:
 		(pf as Figure3D).reach(gl, gr, 0.35)
 	await Cine.wait(w, 0.4)
@@ -683,21 +694,14 @@ static func cellar_barrel(w: World) -> void:
 		cask.position = p
 		cask.rotation.y = turn0 + 2.6 * u
 		hold.position = p
-		var away := w.player.global_position - hold.global_position
-		away.y = 0.0
-		if away.length() < 0.01:
-			return
-		away = away.normalized()
-		var side := away.cross(Vector3.UP)
-		gl.position = away * 0.27 + side * 0.15 + Vector3(0, AshfordVillage.BARREL_HALF - 0.02, 0)
-		gr.position = away * 0.27 - side * 0.15 + Vector3(0, AshfordVillage.BARREL_HALF - 0.02, 0)
-		if pf is Figure3D:
+		var away: Vector3 = grips.call()
+		if pf is Figure3D and away != Vector3.ZERO:
 			(pf as Figure3D).face(-away, w.cam), 0.0, 1.0, 1.5).set_trans(Tween.TRANS_SINE)
 	await roll.finished
 	Sfx.prop("crate_set", -4.0, 0.8)
 	if pf is Figure3D:
 		(pf as Figure3D).let_go(0.3)
-	hold.queue_free()
+	AshfordP1._free_after(hold, 0.5)
 	# the timber it stood against, and what's cut into it, as he sees it
 	Cine.look(w, "player", at.call(-3.16, 0.9, 1.55))
 	# (from just north of where he stands: he doesn't step aside any more, and
@@ -834,6 +838,7 @@ static func _names(w: World) -> void:
 	if pf is Figure3D:
 		_hand_off_knee(pf as Figure3D)
 		(pf as Figure3D).release(0.5)
+		await Cine.wait(w, 0.6)      # (up off his knee, and then the step: 29 December, he was stood up in one frame)
 		# (the evening review's 1: standing, his shadow fell across the board
 		# and the new name: up, and a step back from it, out of its light)
 		await Cine.path(w, "player", [stand + Vector3(0.5, 0, 0.36)], 0.9)
@@ -1102,7 +1107,7 @@ static func corin_off(w: World) -> void:
 	for k in AshfordP1.KIDS:
 		Cine.look(w, String(k[0]), stop)
 	w.shake(0.04)
-	await w.hud.dialogue.say(w._speaker("corin") + " (shouting)", w._portrait("corin"), "[b]It was the WIND! Everyone saw the wind![/b]")
+	await w.hud.dialogue.say(w._speaker("corin") + " (shouting)", w._portrait("corin"), "[b]I only lost because of the WIND! It took the card clean out of my hand, everyone saw it![/b]")
 	w.hud.dialogue.close()
 	if cf is Figure3D:
 		(cf as Figure3D).let_go(0.3)
@@ -3286,7 +3291,7 @@ static var tilly_gasped := false
 ## metres, made her size by her face's (MOUTHS' third).
 const TILLY_TOES := 1.0
 const TILLY_TOES_AFTER := 0.45
-const TILLY_HANDS_UP := 0.22
+const TILLY_HANDS_UP := 0.34
 const TILLY_HANDS_HELD := 0.7
 ## the hands at her mouth: across from its middle, down, out in front
 const TILLY_AT_MOUTH := Vector3(0.028, -0.01, 0.075)

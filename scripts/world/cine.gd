@@ -225,8 +225,20 @@ static func drift(w: World, pos_a: Vector3, pos_b: Vector3, look_a: Vector3, loo
 	await drift_tween(w, pos_a, pos_b, look_a, look_b, secs, fov).finished
 
 
+## Nearer than this to the picture that's up (m, turned less than ten degrees), a
+## drift goes on from it.
+const SAME_SHOT := 0.3
+
 ## drift(), handing back its tween (to wait for, or to stop).
 static func drift_tween(w: World, pos_a: Vector3, pos_b: Vector3, look_a: Vector3, look_b: Vector3, secs: float, fov := -1.0) -> Tween:
+	# (29 December, tests/pose_watch.gd: a picture that starts a hand's breadth from
+	# the one that's up is the same picture: it goes on from there. Cut to, it was
+	# a hop of six centimetres, twice, in the middle of the two of them on the wall)
+	var here := w.cam.global_position
+	var way := -w.cam.global_basis.z
+	if w.cine and here.distance_to(pos_a) < SAME_SHOT and way.angle_to(look_a - pos_a) < deg_to_rad(10.0) and (fov <= 0.0 or absf(w.cam.fov - fov) < 2.0):
+		look_a = here + way * here.distance_to(look_a)
+		pos_a = here
 	w.cine = true
 	var token := take_camera(w)
 	if fov > 0.0:
@@ -263,6 +275,9 @@ static func drift_tween(w: World, pos_a: Vector3, pos_b: Vector3, look_a: Vector
 ## time of day the set reports.
 const FILL_NIGHT := 0.55
 const FILL_DAY := 0.25
+## In a conversation by day (TalkCam), this much of it: in the sun a face near
+## to was burnt out along the cheek.
+const FILL_TALK := 0.45
 const FILL_COLOR := Color(1.0, 0.86, 0.68)
 const DOF_FOV := 40.0        # a shot this tight or tighter is a close shot
 const DOF_AMOUNT := 0.05
@@ -311,7 +326,7 @@ static func _fill_energy(w: World) -> float:
 		var v = w.get_meta("village")
 		if is_instance_valid(v) and v.get("time_kind") != null and String(v.time_kind) != "dawn":
 			return FILL_NIGHT
-	return FILL_DAY
+	return FILL_DAY * (FILL_TALK if w.has_meta("talk_cam") else 1.0)
 
 
 ## Depth of field on a close shot: the subject sharp, what's beyond it

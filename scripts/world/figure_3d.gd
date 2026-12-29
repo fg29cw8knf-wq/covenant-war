@@ -131,6 +131,11 @@ const OWN_CLIPS := {"bram_coat": {"walk": "bram"}}
 ## A grown-up's hip height (m), the measure for the above.
 const ADULT_HIPS := 0.884
 const TURN_RATE := 9.0
+## How long a turn takes to settle (s), and off for the tests' before.
+const TURN_SECS := 0.17
+static var ease_turns := true
+var _yaw_v := 0.0
+var _yaw_was := 0.0
 const MAX_TURN := 10.0     # rad/s at most (a half turn in a third of a second)
 const MAX_TURN_SAT := 5.0   # (and sat down, half as quick: Bram spun on his stool. 28 December)
 ## Clips that can't be done sitting down: asking for one stands them up.
@@ -574,6 +579,14 @@ func pose(clip: String, at: float, blend := 0.2) -> void:
 	var n := _pose_n
 	var t := anim.get_animation(clip).length * clampf(at, 0.0, 1.0)
 	_play(clip, blend)
+	if settle and blend > 0.0 and _skel != null:
+		# (29 December: straight to it and stopped there, the body let into it by
+		# Settle. Played up to it, he came to a dead stop as it was reached: the
+		# crate set down, 3.4 m/s at the head and then nothing)
+		anim.seek(t, true)
+		anim.pause()
+		await get_tree().create_timer(blend, false).timeout
+		return
 	anim.seek(maxf(0.0, t - blend), true)
 	await get_tree().create_timer(blend, false).timeout
 	if n == _pose_n and _action == clip and anim.current_animation == clip:
@@ -978,6 +991,7 @@ func pant(amount: float, rate := 1.0, secs := 0.4) -> void:
 		_skel.move_child(hm, at)
 		if _skel.has_node("Posture"):
 			_skel.move_child(_skel.get_node("Posture"), 0)
+		settle_first()
 	if hm.has_meta("tween"):
 		var old = hm.get_meta("tween")
 		if old is Tween and (old as Tween).is_valid():
@@ -1056,6 +1070,7 @@ func tiptoe(amount: float, secs := 0.25) -> void:
 		_skel.move_child(tm, at)
 		if _skel.has_node("Posture"):
 			_skel.move_child(_skel.get_node("Posture"), 0)
+		settle_first()
 	if tm.has_meta("tween"):
 		var old = tm.get_meta("tween")
 		if old is Tween and (old as Tween).is_valid():
@@ -1103,6 +1118,7 @@ func bend_over(amount: float, secs := 0.4) -> void:
 		_skel.move_child(bm, at)
 		if _skel.has_node("Posture"):
 			_skel.move_child(_skel.get_node("Posture"), 0)
+		settle_first()
 	if bm.has_meta("tween"):
 		var old = bm.get_meta("tween")
 		if old is Tween and (old as Tween).is_valid():
@@ -1153,6 +1169,7 @@ func turn_in(to: Vector3, deg: float, secs := 0.6) -> void:
 		_skel.move_child(tm, at)
 		if _skel.has_node("Posture"):
 			_skel.move_child(_skel.get_node("Posture"), 0)
+		settle_first()
 	if has_meta("turn_in_tween"):
 		var old = get_meta("turn_in_tween")
 		if old is Tween and (old as Tween).is_valid():
@@ -2170,6 +2187,28 @@ func smile_now() -> float:
 ## little bigger, so the corners are covered.
 const EYES := {
 	"player_a": [Vector3(-0.0283, 0.0319, 0.102), Vector3(0.0328, 0.0311, 0.101), Vector2(0.0113, 0.0052)],
+	# (29 December: the rest of the cast, off tests/face_eyes.tscn's stills ruled
+	# in centimetres from the lips; then how far over the eyes the brows are (m),
+	# and the skin's own colour round them, for the lids)
+	"bram": [Vector3(-0.0370, 0.0885, 0.119), Vector3(0.0270, 0.0875, 0.119), Vector2(0.0135, 0.0050), 0.017, Color(0.50, 0.32, 0.22)],
+	"bram_coat": [Vector3(-0.0520, 0.0690, 0.102), Vector3(0.0120, 0.0675, 0.102), Vector2(0.0140, 0.0055), 0.015, Color(0.42, 0.25, 0.17)],
+	# (his right eye mended from his left, tools/mirror_face.py: it's there now)
+	"corin": [Vector3(-0.0360, 0.0892, 0.130), Vector3(0.0320, 0.0875, 0.130), Vector2(0.0125, 0.0050), 0.014, Color(0.52, 0.30, 0.23)],
+	"tilly": [Vector3(-0.0360, 0.0515, 0.106), Vector3(0.0280, 0.0520, 0.106), Vector2(0.0140, 0.0078), 0.018, Color(0.62, 0.41, 0.30)],
+	"nell": [Vector3(-0.0350, 0.0470, 0.133), Vector3(0.0310, 0.0465, 0.133), Vector2(0.0130, 0.0055), 0.019, Color(0.42, 0.25, 0.17)],
+	"tam": [Vector3(-0.0420, 0.1305, 0.147), Vector3(0.0320, 0.1305, 0.147), Vector2(0.0140, 0.0050), 0.020, Color(0.70, 0.46, 0.36)],
+	"ned": [Vector3(-0.0220, 0.1430, 0.169), Vector3(0.0500, 0.1330, 0.169), Vector2(0.0135, 0.0060), 0.019, Color(0.49, 0.30, 0.24)],
+	"hob": [Vector3(-0.0430, 0.1050, 0.146), Vector3(0.0360, 0.1050, 0.146), Vector2(0.0140, 0.0050), 0.019, Color(0.38, 0.24, 0.17)],
+	"corin_mam": [Vector3(-0.0370, 0.0890, 0.132), Vector3(0.0300, 0.0885, 0.132), Vector2(0.0120, 0.0050), 0.017, Color(0.34, 0.24, 0.21)],
+	"merchant": [Vector3(-0.0430, 0.0975, 0.161), Vector3(0.0280, 0.0985, 0.161), Vector2(0.0135, 0.0055), 0.017, Color(0.38, 0.22, 0.12)],
+	"trader": [Vector3(-0.0350, 0.1075, 0.146), Vector3(0.0290, 0.1080, 0.146), Vector2(0.0130, 0.0050), 0.012, Color(0.58, 0.40, 0.30)],
+	"farmer": [Vector3(-0.0340, 0.1075, 0.132), Vector3(0.0290, 0.1080, 0.132), Vector2(0.0130, 0.0055), 0.014, Color(0.58, 0.38, 0.30)],
+	"elder": [Vector3(-0.0370, 0.0865, 0.128), Vector3(0.0300, 0.0865, 0.128), Vector2(0.0120, 0.0050), 0.017, Color(0.35, 0.25, 0.23)],
+	"child_b": [Vector3(-0.0320, 0.0960, 0.125), Vector3(0.0300, 0.0960, 0.125), Vector2(0.0145, 0.0070), 0.020, Color(0.67, 0.46, 0.37)],
+	"child_c": [Vector3(-0.0360, 0.0515, 0.106), Vector3(0.0280, 0.0520, 0.106), Vector2(0.0140, 0.0078), 0.018, Color(0.62, 0.41, 0.30)],
+	"tobin": [Vector3(-0.0320, 0.0895, 0.103), Vector3(0.0330, 0.0900, 0.103), Vector2(0.0125, 0.0080), 0.017, Color(0.38, 0.21, 0.15)],
+	"hale": [Vector3(-0.0360, 0.0355, 0.115), Vector3(0.0260, 0.0350, 0.115), Vector2(0.0130, 0.0050), 0.013, Color(0.52, 0.33, 0.27)],
+	"ysa": [Vector3(-0.0340, 0.0830, 0.105), Vector3(0.0280, 0.0835, 0.105), Vector2(0.0130, 0.0075), 0.016, Color(0.50, 0.31, 0.21)],
 }
 var _lids := 0.0
 var _lids_tw: Tween
@@ -2179,11 +2218,240 @@ func has_lids() -> bool:
 	return EYES.has(_model_name) and has_mouth()
 
 
+# ---------------------------------------------------------- the living face ---
+
+## (29 December, Gary: "Especially with our models so they actually look and act
+## more real especially with the dioloige bits". Seen close, as a talk's filmed
+## now (TalkCam), the faces were painted dolls': nobody had blinked since the
+## game began, and nothing over the mouth ever moved.) Everyone whose eyes are
+## known (EYES) blinks, every few seconds and rather more as they talk, now and
+## then twice; their brows move with what they say; their head goes a little with
+## the words; and a line can say how it's felt ({"say": ..., "feel": "hurt"},
+## World.run_steps). Not while a scene has their eyes shut or their face set by
+## hand. `face_life` false: the before.
+static var face_life := true
+
+
+## A hand sent from one thing to the next, or turned from one way to the next, goes
+## there (_reach, palm); false: it was there in the next picture.
+static var go_over := true
+## An elbow kept to one side of its arm, a forearm turned the way one goes, an arm let
+## down gently (29 December: _aim_elbow, _roll_way); false: as they were.
+static var arms_steady := true
+
+
+## Everybody as they were before 29 December, while `on`: nobody blinks, frowns or
+## nods, no light gets into their skin, and one pose goes into the next the old
+## way. The Night of the White Sky keeps them so (Gary signed it off as it was, and
+## it isn't to change).
+static func as_signed_off(on: bool) -> void:
+	face_life = not on
+	settle = not on
+	ease_turns = not on
+	go_over = not on
+	arms_steady = not on
+	clear_down_in = 0.07 if on else 0.05
+	RenderingServer.global_shader_parameter_set("skin_through", 0.0 if on else 0.6)
+const BLINK_EVERY := Vector2(2.4, 6.0)
+const BLINK_TALKING := Vector2(1.5, 3.8)
+const BLINK_DOWN := 0.07
+const BLINK_SHUT := 0.035
+const BLINK_UP := 0.13
+const FACE_NEAR := 16.0      # nobody further from the camera than this has their face moved (m)
+## How a line's felt: [brows up, brows in (over 0 worried, under 0 cross), smile, eyes narrowed].
+const FEELS := {
+	"warm": [0.25, 0.15, 0.55, 0.0],
+	"glad": [0.5, 0.0, 0.85, 0.0],
+	"sly": [0.35, -0.25, 0.6, 0.18],
+	"cocky": [0.5, -0.15, 0.7, 0.08],
+	"hurt": [0.1, 0.9, -0.6, 0.06],
+	"sad": [-0.05, 0.75, -0.8, 0.12],
+	"worried": [0.3, 1.0, -0.4, 0.0],
+	"cross": [-0.35, -0.9, -0.5, 0.14],
+	"hard": [-0.25, -0.55, -0.35, 0.16],
+	"shock": [1.0, 0.35, -0.3, 0.0],
+	"asks": [0.6, 0.2, 0.0, 0.0],
+	"loud": [0.5, -0.1, 0.2, 0.0],
+	"plain": [0.0, 0.0, 0.0, 0.0],
+}
+## Faces made smiling: how many times harder a look has to pull to take it off (Corin's,
+## on the wall, takes 2.6: AshfordDay.corin_hold. 29 December, the critic's 8: he smiled
+## all through "Tonight. Ask me tonight.")
+const MADE_SMILING := {"corin": 4.0}
+const FEEL_KEPT := 7.0       # a look's kept this long after its line began, or till the next (s)
+var _blink_t := -1.0         # how far into a blink (s); under 0, none
+var _blink_wait := 1.0
+var _blink_twice := false
+var blinks := 0
+var _brow := Vector2.ZERO    # up, in: as drawn
+var _brow_to := Vector2.ZERO
+var _brow_v := Vector2.ZERO
+var _brow_by_hand := false
+var _feel: Array = FEELS.plain
+var _feel_k := 0.0           # how much of it's come up
+var _feel_smile := 0.0       # what of the smile is its
+var _narrow := 0.0
+var _beat := 0.0             # the words' weight, smoothed (the brows' and the head's)
+var _beat_v := 0.0
+var _speech_pitch := 0.0
+
+
+## The brows set by hand (a scene's), or given back to their own life (secs < 0).
+func brows(up: float, worry: float, _secs := 0.3) -> void:
+	_brow_by_hand = _secs >= 0.0
+	_brow_to = Vector2(up, worry)
+	if _secs <= 0.0:
+		_brow = _brow_to
+	_own_skin()
+	_brow_push()
+
+
+## How they feel what they're saying now ("" or "plain": nothing).
+func feel(how: String) -> void:
+	var to: Array = FEELS.get(how, FEELS.plain)
+	if to != _feel and to != FEELS.plain:
+		_feel_k = minf(_feel_k, 0.35)   # (from one look to the next, by way of neither)
+	if to != FEELS.plain:
+		_feel = to
+	_feel_left = FEEL_KEPT if to != FEELS.plain else 0.0
+
+var _feel_left := 0.0
+
+
+func _brow_push() -> void:
+	var y := 0.106
+	if EYES.has(_model_name):
+		var e: Array = EYES[_model_name]
+		y = (((e[0] as Vector3).y + (e[1] as Vector3).y) * 0.5 - (MOUTHS[_model_name] as Array)[0].y) / _mouth_size() + (float(e[3]) if e.size() > 3 else 0.0158) / _mouth_size()
+	for pair: Array in _jaw_mats:
+		var m := pair[1] as ShaderMaterial
+		m.set_shader_parameter("brow_up", _brow.x)
+		m.set_shader_parameter("brow_in", _brow.y)
+		m.set_shader_parameter("brow_y", y)
+
+
+## Near enough for their eyes to be seen (m, of the camera): wet, with the light
+## caught in them (jaw.gdshaderinc's eye_here).
+const EYE_NEAR := 5.0
+var _eye_live := false
+
+
+func _eye_wet(on: bool) -> void:
+	if on == _eye_live:
+		return
+	_eye_live = on
+	if on:
+		_eyes_placed()
+	for pair: Array in _jaw_mats:
+		(pair[1] as ShaderMaterial).set_shader_parameter("eye_k", 1.0 if on else 0.0)
+
+
+func _face_near() -> bool:
+	var v := get_viewport()
+	var c := v.get_camera_3d() if v != null else null
+	return c != null and is_visible_in_tree() and c.global_position.distance_squared_to(global_position) < FACE_NEAR * FACE_NEAR
+
+
+func _face_step(delta: float) -> void:
+	if not face_life or not has_lids() or delta <= 0.0:
+		return
+	if not _face_near():
+		if _eye_live:
+			_eye_wet(false)
+		return
+	_eye_wet(get_viewport().get_camera_3d().global_position.distance_squared_to(bone_pos("Head")) < EYE_NEAR * EYE_NEAR)
+	delta = minf(delta, 0.05)
+	# ---- the feeling, and the weight of the words
+	var on := _talk_on or talking
+	_feel_left -= delta
+	_feel_k = move_toward(_feel_k, 1.0 if _feel_left > 0.0 else 0.0, delta * (3.5 if _feel_left > 0.0 else 1.6))
+	var b := _spring(_beat, _talk_k, _beat_v, 0.16, delta)
+	_beat = b[0]
+	_beat_v = b[1]
+	_speech_pitch = _beat * SPEECH_NOD if on or _beat > 0.01 else 0.0
+	if not _brow_by_hand:
+		_brow_to = Vector2(float(_feel[0]) * _feel_k + _beat * 0.7, float(_feel[1]) * _feel_k)
+	var bx := _spring(_brow.x, _brow_to.x, _brow_v.x, 0.12, delta)
+	var by := _spring(_brow.y, _brow_to.y, _brow_v.y, 0.2, delta)
+	var was := _brow
+	_brow = Vector2(bx[0], by[0])
+	_brow_v = Vector2(bx[1], by[1])
+	if _brow.length() < 0.004 and _brow_to == Vector2.ZERO:
+		_brow = Vector2.ZERO
+	if not _brow.is_equal_approx(was) or (_brow != Vector2.ZERO and _jaw_mats.is_empty()):
+		_own_skin()
+		_brow_push()
+	# (their smile's a scene's to set: this has it only when nobody else does)
+	var sm := float(_feel[2]) * _feel_k
+	if sm < 0.0:
+		sm *= float(MADE_SMILING.get(_model_name, 1.0))
+	if is_equal_approx(_smile, _feel_smile) and not is_equal_approx(sm, _feel_smile):
+		smile(sm)
+		_feel_smile = _smile
+	# ---- the lids
+	_narrow = move_toward(_narrow, float(_feel[3]) * _feel_k, delta * 1.2)
+	if (_lids_tw != null and _lids_tw.is_valid() and _lids_tw.is_running()) or _lids_held:
+		_blink_t = -1.0
+		return
+	if _blink_t < 0.0:
+		_blink_wait -= delta
+		if _blink_wait <= 0.0:
+			_blink_t = 0.0
+			blinks += 1
+			_eyes_placed()
+			_blink_twice = not _blink_twice and randf() < 0.16
+			var ev := BLINK_TALKING if on else BLINK_EVERY
+			_blink_wait = 0.09 if _blink_twice else randf_range(ev.x, ev.y)
+	else:
+		_blink_t += delta
+	var k := 0.0
+	if _blink_t >= 0.0:
+		if _blink_t < BLINK_DOWN:
+			k = smoothstep(0.0, 1.0, _blink_t / BLINK_DOWN)
+		elif _blink_t < BLINK_DOWN + BLINK_SHUT:
+			k = 1.0
+		else:
+			k = 1.0 - smoothstep(0.0, 1.0, (_blink_t - BLINK_DOWN - BLINK_SHUT) / BLINK_UP)
+			if _blink_t >= BLINK_DOWN + BLINK_SHUT + BLINK_UP:
+				_blink_t = -1.0
+				k = 0.0
+	k = maxf(k, _narrow)
+	if not is_equal_approx(k, _lids):
+		_eyes_placed()
+		_set_lids(k)
+
+## How far the head dips on the loudest word (degrees).
+const SPEECH_NOD := 2.6
+var _lids_held := false      # a scene has their eyes shut (eyes_shut)
+
+
 ## Their eyes shut (1) or open (0), over `secs` (0: at once): drawn lids
 ## (jaw.gdshaderinc's lid_shade), on a face EYES knows. Nothing elsewhere.
 func eyes_shut(k: float, secs := 0.0) -> void:
 	if not has_lids():
 		return
+	_eyes_placed(true)
+	if _lids_tw != null and _lids_tw.is_valid():
+		_lids_tw.kill()
+	k = clampf(k, 0.0, 1.0)
+	if _lids_held and k <= 0.0:
+		_blink_wait = maxf(_blink_wait, secs + 2.2)      # (opened: they look before they blink)
+	_lids_held = k > 0.0
+	if secs <= 0.0:
+		_set_lids(k)
+		return
+	_lids_tw = create_tween()
+	_lids_tw.tween_method(_set_lids, _lids, k, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if k < _lids else Tween.EASE_IN_OUT)
+
+
+## Where their eyes are, told to the skin (once, unless `again`). It leaves the
+## lids as a scene has them: (29 December, the bot: the first look at a sleeping
+## face had opened his eyes in bed.)
+var _eyes_told := false
+func _eyes_placed(again := false) -> void:
+	if _eyes_told and not again and not _jaw_mats.is_empty():
+		return
+	_eyes_told = true
 	if not _jaw_looked:
 		_jaw_lips = (MOUTHS[_model_name] as Array)[0]
 	_own_skin()
@@ -2194,14 +2462,8 @@ func eyes_shut(k: float, secs := 0.0) -> void:
 		m.set_shader_parameter("lid_a", ((e[0] as Vector3) - _jaw_lips) / size)
 		m.set_shader_parameter("lid_b", ((e[1] as Vector3) - _jaw_lips) / size)
 		m.set_shader_parameter("lid_half", (e[2] as Vector2) / size)
-	if _lids_tw != null and _lids_tw.is_valid():
-		_lids_tw.kill()
-	k = clampf(k, 0.0, 1.0)
-	if secs <= 0.0:
-		_set_lids(k)
-		return
-	_lids_tw = create_tween()
-	_lids_tw.tween_method(_set_lids, _lids, k, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if k < _lids else Tween.EASE_IN_OUT)
+		if e.size() > 4:
+			m.set_shader_parameter("lid_col", e[4])
 
 
 func _set_lids(k: float) -> void:
@@ -2424,7 +2686,7 @@ func jaw_now() -> float:
 
 func _set_jaw() -> void:
 	_set_hands()
-	if (_jaw <= 0.0 and is_zero_approx(_smile) and _lids <= 0.0 and _sweat <= 0.0 and _drip < 0.0) or _skel == null:
+	if (_jaw <= 0.0 and is_zero_approx(_smile) and _lids <= 0.0 and _sweat <= 0.0 and _drip < 0.0 and _brow == Vector2.ZERO and not _eye_live) or _skel == null:
 		return
 	var hb := _skel.find_bone("Head")
 	if hb < 0:
@@ -2528,13 +2790,26 @@ func bone_pos(bone: String) -> Vector3:
 func _process(delta: float) -> void:
 	_t += delta
 	_mouth_step(delta)
+	_face_step(delta)
 	# turn towards where we're facing (easing in, but never faster than a
 	# person turns: a half turn takes a third of a second, not a frame or two)
 	_body_turn_step(delta)
 	_life_tick(delta)
 	var d := wrapf(_want_yaw + _body_turn - _yaw, -PI, PI)
-	var most := delta * (MAX_TURN_SAT if seat >= 0.0 else MAX_TURN)
-	_yaw += clampf(d * minf(1.0, delta * TURN_RATE), -most, most)
+	var fastest := MAX_TURN_SAT if seat >= 0.0 else MAX_TURN
+	if ease_turns:
+		# (29 December, Gary: "Corin glitches when he goes to take the letter
+		# out of his pocket": he turned at full speed from the first frame, 1.9
+		# m/s at the letter he was holding, and stopped as short. A turn
+		# gathers and settles now: tests/pose_watch.gd)
+		if absf(_yaw - _yaw_was) > 0.0001:
+			_yaw_v = 0.0   # (put there by a scene since the last frame)
+		var tr := _spring(_yaw, _yaw + d, _yaw_v, TURN_SECS, clampf(delta, 0.0, 0.1))
+		_yaw_v = clampf(tr[1], -fastest, fastest)
+		_yaw += clampf(float(tr[0]) - _yaw, -fastest * delta, fastest * delta)
+		_yaw_was = _yaw
+	else:
+		_yaw += clampf(d * minf(1.0, delta * TURN_RATE), -fastest * delta, fastest * delta)
 	_pivot.rotation = Vector3.ZERO
 	_pivot.position = Vector3.ZERO
 	if _lying > 0.001:
@@ -2697,6 +2972,7 @@ func steady(side: String, on := true, while_reaching := false) -> void:
 	for first in ["KeepTargets", "Posture"]:
 		if _skel.has_node(first):
 			_skel.move_child(_skel.get_node(first), 0)
+	settle_first()
 
 
 func _steady_arms() -> void:
@@ -2765,6 +3041,10 @@ func palm(side: String, dir: Vector3, secs := 0.3, flat := 0.0, own_frame := fal
 		ht.fig = self
 		_skel.add_child(ht)
 	_pinch_order()   # (solids come last)
+	# (29 December: turned already, it goes round to the new way and isn't there in
+	# one picture, whoever asks: Tilly's, 96 degrees and then 132)
+	if go_over and secs > 0.05 and dir != Vector3.ZERO and fingers != Vector3.ZERO:
+		_palm_over(side, secs, flat)
 	var cur: Array = _palms.get(side, [dir, 0.0, flat, own_frame, fingers])
 	while cur.size() < 5:
 		cur.append(0.0 if cur.size() == 2 else (false if cur.size() == 3 else Vector3.ZERO))
@@ -2796,15 +3076,23 @@ func palm(side: String, dir: Vector3, secs := 0.3, flat := 0.0, own_frame := fal
 ## in a single frame (27 December: Corin's hand lay in his lap already turned
 ## for the collar it was about to reach for). `fingers` is wanted.
 func palm_round(side: String, dir: Vector3, secs: float, flat: float, own_frame: bool, fingers: Vector3) -> void:
+	_palm_from.erase(side)
+	_palm_over(side, secs, flat)
+	var it = _palm_from.get(side)
+	palm(side, dir, secs, flat, own_frame, fingers)
+	if it == null:
+		_palm_from.erase(side)
+	elif _palm_from.get(side) != it:
+		_palm_from[side] = it
+
+
+func _palm_over(side: String, secs: float, flat: float) -> void:
 	var was: Array = _palms.get(side, [])
 	var from = _palm_drawn.get(side)
-	var turned := was.size() > 1 and float(was[1]) > 0.5 and from is Quaternion
-	var flat_was := float(was[2]) if was.size() > 2 else flat
-	palm(side, dir, secs, flat, own_frame, fingers)
-	_palm_from.erase(side)
-	if not turned or secs <= 0.05:
+	if was.size() < 2 or float(was[1]) <= 0.5 or not (from is Quaternion) or secs <= 0.05:
+		_palm_from.erase(side)
 		return
-	var it := {"from": from, "k": 0.0, "flat": flat_was}
+	var it := {"from": from, "k": 0.0, "flat": float(was[2]) if was.size() > 2 else flat}
 	_palm_from[side] = it
 	var tw := create_tween()
 	tw.tween_method(func(k: float) -> void: it["k"] = k, 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -3093,7 +3381,7 @@ class HandEase:
 		var held := float(ik.influence) if is_instance_valid(ik) and ik.active else 0.0
 		var letting := held > 0.0 and held < float(reach_was[side]) - 0.0001
 		reach_was[side] = held
-		if not fig._lap_there():
+		if not fig._lap_there(side):
 			# (getting up: they push up off their knees, and let go as the legs straighten)
 			if fig.seat < 0.0 and float(kr[side]) > 0.001 and fig._action == "" and float(lap[side]) < LAP_UP:
 				lap[side] = float(lap[side]) + delta
@@ -3101,7 +3389,7 @@ class HandEase:
 			lap[side] = 99.0
 			kr[side] = move_toward(float(kr[side]), 0.0, delta / LAP_GO)
 			return false
-		var idle := fig._clip.begins_with("sat_idle")
+		var idle := fig._clip.begins_with("sat_idle") or fig._other_hand(side)
 		if idle and (fig._rest_wanted(side) or letting):
 			lap[side] = 0.0
 			if held > 0.3 and float(kr[side]) < 0.5:
@@ -3123,6 +3411,8 @@ class HandEase:
 	# drawn in: his arm was down at his side before it had a third of it)
 	var kc := {"left": 0.0, "right": 0.0}
 	var kp := {"left": 0.0, "right": 0.0}
+	var ku := {"left": 0.0, "right": 0.0}   # (... on its way down to the lap)
+	var ks := {"left": 0.0, "right": 0.0}   # (how far it's still as it was before the lap)
 
 	func _process_modification_with_delta(delta: float) -> void:
 		if not is_instance_valid(fig):
@@ -3179,8 +3469,12 @@ class HandEase:
 			kt[side] = move_toward(float(kt[side]), 1.0 if mapped and fig._talk_clear_wanted(side) else 0.0, delta / EASE_SECS)
 			var lapped := mapped and _lap(side, delta)
 			if float(kr[side]) > 0.001:
-				if snap[side] != null and lapped:
-					fig._put_arm(side, snap[side])
+				# (29 December, tests/pose_watch.gd: gone from in a frame once a
+				# reach had them, the forearm turned 16 degrees over as the player
+				# sat down)
+				ks[side] = 1.0 if lapped else 0.0 if not Figure3D.arms_steady else move_toward(float(ks[side]), 0.0, delta / LAP_GO)
+				if snap[side] != null and float(ks[side]) > 0.001:
+					fig._put_arm(side, snap[side], smoothstep(0.0, 1.0, float(ks[side])))
 				fig._rest_hand(side, smoothstep(0.0, 1.0, float(kr[side])))
 			elif mapped:
 				snap[side] = fig._arm_now(side)
@@ -3201,6 +3495,11 @@ class HandEase:
 			var up_w := 0.0
 			if mapped and Figure3D.clear_down_quick and float(kr[side]) > 0.001 and float(kr[side]) < 0.98:
 				up_w = 1.0
+			# (29 December, tests/pose_watch.gd: let go of all at once as the hand
+			# came to the knee, the arm turned over by 25 degrees in a frame)
+			ku[side] = 1.0 if up_w > 0.0 else move_toward(float(ku[side]), 0.0, delta / EASE_SECS)
+			if fig.seat >= 0.0 and Figure3D.arms_steady:
+				up_w = smoothstep(0.0, 1.0, float(ku[side]))
 			var near_w := smoothstep(0.0, 1.0, float(kc[side])) if clear else 0.0
 			if maxf(talk_w, up_w) > near_w or (up_w > 0.0 and fig.seat < 0.0):
 				fig._keep_clear(side, maxf(talk_w, up_w))
@@ -3365,7 +3664,7 @@ const HAND_GAP := 0.02
 const CLEAR_DEPTH := 0.02
 ## (more for a coat whose skirt hangs from hips and legs both and swings out
 ## further than either: a map stands still. 27 December)
-const GAP_MORE := {"bram_coat": 0.045, "bram": 0.012, "corin": 0.012}
+const GAP_MORE := {"bram_coat": 0.045, "bram": 0.012, "corin": 0.012, "player_c": 0.022}
 const HAND_PUSH_MAX := 10.0
 const HAND_PUSH_BENT := 18.0   # (bent over, sat, or getting up from either: the thighs are up by the hands)
 const STAND_WRIST := 0.6
@@ -3642,7 +3941,7 @@ const CLEAR_DOWN := 0.5
 static var clear_down_quick := true
 ## (s: at 0.03 it kicked, Tam's hand 7 cm in a frame as he stopped; at 0.16 it was
 ## late, and the hand was in his leg a fifth of a second)
-static var clear_down_in := 0.07
+static var clear_down_in := 0.05
 var _clear_down := {"left": 99.0, "right": 99.0}
 var _clear_clip := {}
 
@@ -3672,7 +3971,9 @@ func _keep_clear_still(side: String, w: float, delta: float, ua: int, t_in := CL
 	# the push comes in as quickly as it does walking.)
 	# (and going from one clip to another, up from bending or a knee, though it
 	# was kept clear in that one too. 28 December)
-	if _clear_clip.get(side, "") != _clip:
+	# (or still going over from the last: Settle takes longer than the blend did.
+	# 29 December)
+	if _clear_clip.get(side, "") != _clip or (settle and _still_settling()):
 		_clear_clip[side] = _clip
 		_clear_down[side] = 0.0
 	_clear_down[side] = 0.0 if w < 0.999 else float(_clear_down[side]) + delta
@@ -3725,6 +4026,7 @@ static var wrist_limited := true
 ## Reckoned as tests/arm_limits.gd does: 0 is the palm right up, 180 right over.
 const ROLL_SIDE := Vector2(-5.0, 180.0)
 
+var _roll_past := {}   # which stop each forearm's past now (1 over, -1 up)
 func _limit_roll(side: String, w: float) -> void:
 	if not wrist_limited or w <= 0.001:
 		return
@@ -3757,7 +4059,17 @@ func _limit_roll(side: String, w: float) -> void:
 	var roll := rad_to_deg(atan2(th.dot(up_arm), -th.dot(medial)))
 	if roll <= -90.0:
 		roll += 360.0
+	# (29 December, tests/pose_watch.gd: halfway round what a forearm can't do,
+	# the nearer stop is the other one, and Corin's hand went over by 111 degrees
+	# in a frame and back again, every three seconds all evening. It's brought
+	# back to the stop it went past, and to no other faster than a hand turns)
+	var past: float = _roll_past.get(side, 0.0) if arms_steady else 0.0
+	if past > 0.0 and roll < ROLL_SIDE.x:
+		roll += 360.0
+	elif past < 0.0 and roll > ROLL_SIDE.y:
+		roll -= 360.0
 	var over := roll - clampf(roll, ROLL_SIDE.x, ROLL_SIDE.y)
+	_roll_past[side] = signf(over) if absf(over) >= 0.1 else 0.0
 	if absf(over) < 0.1:
 		return
 	# (which way about the forearm brings it back)
@@ -3854,21 +4166,28 @@ func _arm_now(side: String) -> Array:
 	return out
 
 
-func _put_arm(_side: String, arm: Array) -> void:
+func _put_arm(_side: String, arm: Array, w := 1.0) -> void:
 	for row: Array in arm:
 		if int(row[0]) >= 0:
-			_skel.set_bone_pose_rotation(int(row[0]), row[1])
+			_skel.set_bone_pose_rotation(int(row[0]), _skel.get_bone_pose_rotation(int(row[0])).slerp(row[1], w))
 
 
 ## Sat, as they'd have to be for a hand to be kept on the lap a moment longer.
-func _lap_there() -> bool:
-	return sit_rest and seat >= 0.0 and _seat_pose == "" and not walking and _clip.begins_with("sat_") \
-		and _action == "" and _lying <= 0.001
+func _lap_there(side := "") -> bool:
+	return sit_rest and seat >= 0.0 and _seat_pose == "" and not walking and (_clip.begins_with("sat_") or _other_hand(side)) \
+		and (_action == "" or _other_hand(side)) and _lying <= 0.001
+
+
+## The hand a one-handed move sat down doesn't use: it stays in the lap (Bram held a
+## card up to the light with his right, and for four seconds his left hung through his
+## thigh. 29 December, the bot's).
+func _other_hand(side: String) -> bool:
+	return side == "left" and _action.begins_with("sat_play_card")
 
 
 func _rest_wanted(side: String) -> bool:
-	if not sit_rest or seat < 0.0 or _seat_pose != "" or walking or not _clip.begins_with("sat_idle") \
-			or _action != "" or _lying > 0.001:
+	if not sit_rest or seat < 0.0 or _seat_pose != "" or walking or not (_clip.begins_with("sat_idle") or _other_hand(side)) \
+			or (_action != "" and not _other_hand(side)) or _lying > 0.001:
 		return false
 	return _hand_free(side)
 
@@ -4021,6 +4340,7 @@ func _add_hand_ease() -> void:
 	_skel.add_child(he)
 	# (after their posture, before any reach or turn of a hand)
 	_skel.move_child(he, 1 if _skel.has_node("Posture") else 0)
+	settle_first()
 
 
 ## (2 December, night) An arm to be drawn in: walking as for its hand, or, for
@@ -4150,16 +4470,15 @@ func _ease_hand(side: String, w: float, wrist := -1.0) -> void:
 ## not far. So:
 ##   the roll: of the turn asked for about the forearm's own length, the
 ##     forearm takes FORE_SHARE (rolling about its length moves nothing: the
-##     wrist stays where the reach put it), up to FORE_ROLL_MOST; the wrist
-##     keeps the rest, up to WRIST_ROLL_MOST. Beyond both, the hand stops
-##     short of what was asked instead of wringing.
+##     wrist stays where the reach put it); the wrist keeps the rest, up to
+##     WRIST_ROLL_MOST, and what's over that's the forearm's too.
 ##   the bend: the hand's own length never more than WRIST_BEND_MOST off the
 ##     forearm's; asked for more, it stops there.
 ## `q_was` is the hand as the clip and the reach left it, `q` as asked;
 ## returns the hand as it'll be drawn. Figure3D.wrist_natural = false gives
 ## the old wrist (the tests' before).
 const FORE_SHARE := 0.7
-const FORE_ROLL_MOST := deg_to_rad(125.0)
+const FORE_ROLL_WAS := deg_to_rad(125.0)   # (the most the forearm took till 29 December: `arms_steady`)
 const WRIST_ROLL_MOST := deg_to_rad(50.0)
 const WRIST_BEND_MOST := deg_to_rad(72.0)
 static var wrist_natural := true
@@ -4177,7 +4496,17 @@ func _natural_wrist(h: int, fore: int, gp: Transform3D, q_was: Quaternion, q: Qu
 	# the roll asked for about the forearm, from where the hand is
 	var d := (q * q_was.inverse()).normalized()
 	var tw := _twist_about(d, ax)
-	var roll := clampf(tw * FORE_SHARE, -FORE_ROLL_MOST, FORE_ROLL_MOST)
+	# (29 December, tests/pose_watch.gd: asked to turn right over, the short way
+	# round is one way in one frame and the other in the next, and the forearm
+	# went over by 111 degrees and back: Corin's, resting in his lap, every three
+	# seconds of the evening. It goes the way a forearm can)
+	if arms_steady and absf(tw) > deg_to_rad(110.0):
+		var can := _roll_way(h, fore, ax, q_was, q)
+		if can != 0.0 and signf(can) != signf(tw):
+			tw += signf(can) * TAU
+	var roll := tw - signf(tw) * minf(absf(tw) * (1.0 - FORE_SHARE), WRIST_ROLL_MOST)
+	if not arms_steady:
+		roll = clampf(tw * FORE_SHARE, -FORE_ROLL_WAS, FORE_ROLL_WAS)
 	if absf(roll) > 0.005:
 		_turn_bone_about(fore, ax, roll)
 	var left := tw - roll
@@ -4197,6 +4526,37 @@ func _natural_wrist(h: int, fore: int, gp: Transform3D, q_was: Quaternion, q: Qu
 		if bax.length() > 0.001:
 			q = (Quaternion(bax.normalized(), -(bend - WRIST_BEND_MOST)) * q).normalized()
 	return q
+
+
+## Which way about the forearm a hand gets from one turn to another without
+## going round behind: from its palm up to its palm down there's one way (0: the
+## arm's too straight to say, or it's no distance). Reckoned as _limit_roll does.
+func _roll_way(h: int, fore: int, f: Vector3, from: Quaternion, to: Quaternion) -> float:
+	var name := _skel.get_bone_name(h)
+	var pre := name.trim_suffix("Hand")
+	var ua := _skel.find_bone(pre + "Arm")
+	var i1 := _skel.find_bone(pre + "HandIndex1")
+	var p1 := _skel.find_bone(pre + "HandPinky1")
+	if p1 < 0:
+		p1 = _skel.find_bone(pre + "HandRing1")
+	if ua < 0 or i1 < 0 or p1 < 0:
+		return 0.0
+	var u := (_skel.get_bone_global_pose(fore).origin - _skel.get_bone_global_pose(ua).origin).normalized()
+	if rad_to_deg(u.angle_to(f)) < 20.0:
+		return 0.0
+	var medial := u.cross(f).normalized() * (1.0 if pre == "Left" else -1.0)
+	var up_arm := (-u - f * (-u).dot(f)).normalized()
+	var gh := _skel.get_bone_global_pose(h)
+	var own := gh.basis.orthonormalized().inverse() * (_skel.get_bone_global_pose(i1).origin - _skel.get_bone_global_pose(p1).origin)
+	var rolls: Array = []
+	for q: Quaternion in [from, to]:
+		var th := Basis(q) * own
+		th -= f * th.dot(f)
+		if th.length() < 0.001:
+			return 0.0
+		var r := rad_to_deg(atan2(th.dot(up_arm), -th.dot(medial)))
+		rolls.append(r + 360.0 if r <= -90.0 else r)
+	return (float(rolls[1]) - float(rolls[0])) * signf((-medial).cross(up_arm).dot(f))
 
 
 ## How far a turn goes round `axis` (radians, signed): the twist of its
@@ -4229,6 +4589,8 @@ func _turn_bone_about(b: int, axis: Vector3, ang: float) -> void:
 ## so a gesture that would have gone into the counter stops on it. Eased in
 ## and out over a few frames, so nothing jumps. [] takes them away.
 func hands_off(boxes: Array) -> void:
+	if _solids.is_empty() and not boxes.is_empty():
+		_solids_new = 0.0
 	_solids = boxes.duplicate()
 	if _skel == null:
 		return
@@ -4238,6 +4600,7 @@ func hands_off(boxes: Array) -> void:
 		ho.fig = self
 		_skel.add_child(ho)
 	_skel.move_child(_skel.get_node("HandsOff"), -1)
+	soften_last()
 
 
 var _solids: Array = []
@@ -4304,7 +4667,15 @@ func _hands_off(delta: float) -> void:
 	_place_held()
 
 
+## How long since there was first something for their hands to be kept out of (s): a
+## hand that's in it already comes out of it over SOLIDS_IN, and isn't out of it in
+## one picture (29 December: 19 cm, both of his, as he turned to sit on the wall).
+const SOLIDS_IN := 0.35
+var _solids_new := 99.0
+
 func _keep_out_of_solids(delta: float) -> void:
+	_solids_new += delta
+	var gently := go_over and _solids_new < SOLIDS_IN
 	var xf := _skel.global_transform
 	for side in ["left", "right"]:
 		var pre := "Left" if side == "left" else "Right"
@@ -4371,11 +4742,11 @@ func _keep_out_of_solids(delta: float) -> void:
 				need = best
 		var cur: Vector3 = _push[side]
 		# in quickly (a frame or two), out more gently; a new way out at once
-		if need.length() > 0.001 and cur.length() > 0.001 and need.normalized().dot(cur.normalized()) < 0.9:
+		if not gently and need.length() > 0.001 and cur.length() > 0.001 and need.normalized().dot(cur.normalized()) < 0.9:
 			cur = need
-		var rate := 30.0 if need.length() > cur.length() else 8.0
+		var rate := (12.0 if gently else 30.0) if need.length() > cur.length() else 8.0
 		cur = cur.lerp(need, 1.0 - exp(-delta * rate)) if delta > 0.0 else need
-		if need.length() - cur.length() > 0.012:
+		if not gently and need.length() - cur.length() > 0.012:
 			cur = need   # (never left more than a finger's width in it)
 		_push[side] = cur
 		if cur.length() > 0.001:
@@ -4573,6 +4944,7 @@ const PINCH_FLESH := {
 	"tilly": [0.0085, 0.0065, 0.0105, 1.1],
 }
 const PINCH_OPEN := 0.022     # how far open the fingers and thumb come on (m each side)
+const REGRIP := 0.4           # how far open they come as a hold's shifted on it (of PINCH_OPEN)
 const PINCH_SLIDE := 0.075    # ... and from how far off the edge
 const PINCH_BEND := [12.0, 6.0]        # the fingers' two far joints (degrees)
 const PINCH_SLOPE := 0.22              # the thumb's end down onto it (radians)
@@ -4600,7 +4972,10 @@ func pinch(side: String, node: Node3D, at: Vector3, into: Vector3, face: Vector3
 		shift.tween_method(func(k: float) -> void:
 			on.at = (a0[0] as Vector3).lerp(at, k)
 			on.into = (a0[1] as Vector3).slerp(into.normalized(), k)
-			on.lean = lerpf(a0[2], lean, k), 0.0, 1.0, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE)
+			on.lean = lerpf(a0[2], lean, k)
+			# (loosened as it shifts, as a hand does: shut on the sheet the whole way
+			# round, the ring finger came through it. 29 December, the bot's)
+			on["ease"] = REGRIP * sin(PI * k) if go_over else 0.0, 0.0, 1.0, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE)
 		return
 	var mark := Node3D.new()
 	mark.name = "PinchMark"
@@ -4614,7 +4989,7 @@ func pinch(side: String, node: Node3D, at: Vector3, into: Vector3, face: Vector3
 			from = t.global_position
 	var was: Dictionary = _pinches.get(side, {})
 	var e := {"node": node, "at": at, "into": into.normalized(), "face": face.normalized(), "lean": lean, "thick": thick,
-		"mark": mark, "k": 0.0, "from": from, "off": was.get("off", Vector3.INF), "fore": was.get("fore", Vector3.ZERO)}
+		"mark": mark, "k": 0.0, "from": from, "off": was.get("off", Vector3.INF)}
 	if not was.is_empty() and is_instance_valid(was.get("mark")):
 		(was.mark as Node).queue_free()
 	_pinches[side] = e
@@ -4691,6 +5066,13 @@ func unpinch(side: String, secs := 0.35) -> void:
 
 ## A hand sent somewhere else with a sheet in it: its fingers are off it by the
 ## time it's on its way, and the arm and the hand's turn are whoever's sent it.
+func _pinch_mark(n: Node3D) -> bool:
+	for side in _pinches:
+		if _pinches[side].get("mark") == n:
+			return true
+	return false
+
+
 func _drop_pinch(side: String, secs: float) -> void:
 	var e: Dictionary = _pinches[side]
 	if e.has("tween") and is_instance_valid(e.tween) and (e.tween as Tween).is_valid():
@@ -4698,7 +5080,9 @@ func _drop_pinch(side: String, secs: float) -> void:
 	e["going"] = true
 	e["letting"] = true
 	var tw := create_tween()
-	tw.tween_method(func(k: float) -> void: e["k"] = k, minf(float(e.k), PINCH_ON), 0.0, maxf(secs * 0.6, 0.01))
+	# (from as closed as it is: from half open, it was 6 cm off the sheet in one
+	# picture. 29 December)
+	tw.tween_method(func(k: float) -> void: e["k"] = k, float(e.k) if go_over else minf(float(e.k), PINCH_ON), 0.0, maxf(secs * (0.8 if go_over else 0.6), 0.01))
 	tw.tween_callback(func() -> void:
 		if _pinches.get(side) == e:
 			_pinches.erase(side)
@@ -4733,7 +5117,7 @@ const PINCH_ON := 0.45
 
 ## (the order they're worked out in: the arms, the hands' turn, the pinch, solids)
 func _pinch_order() -> void:
-	for nm in ["HandTurn", "PinchStep", "HandsOff"]:
+	for nm in ["HandTurn", "PinchStep", "HandsOff", "Soften"]:
 		if _skel.has_node(nm):
 			_skel.move_child(_skel.get_node(nm), -1)
 
@@ -4773,11 +5157,93 @@ func _aim_pinches() -> void:
 		var pads: Vector3 = (e.node as Node3D).global_transform * (e.at as Vector3) - _pinch_way(e, fr) * st * (1.0 - c)
 		var x: Vector3 = (fr[1] as Vector3).cross(fr[0])
 		var wrist: Vector3 = pads - (fr[0] as Vector3) * off.x - (fr[1] as Vector3) * off.y - x * off.z
-		var fore: Vector3 = e.fore if e.fore != Vector3.ZERO else fr[0]
+		var fore := _aim_elbow(side, wrist, fr[0]) if arms_steady else (e.get("fore", fr[0]) as Vector3)
 		var want := wrist + fore * 0.075 * st
 		if e.from != Vector3.INF:
 			want = (e.from as Vector3).lerp(want, smoothstep(0.0, PINCH_ON, float(e.k)) if not e.has("going") else 1.0)
 		(e.mark as Node3D).global_position = want
+
+
+## Where a reaching arm's elbow goes, this frame, for a hand on its way to
+## `at` (world): the hint elbow() has set, kept off the line of the arm. Returns
+## the way the forearm will lie with the wrist there.
+## (29 December, tests/pose_watch.gd, Gary: "Corin glitches when he goes to take the
+## letter out of his pocket and then glitches again when options come up for
+## talking". Reaching across himself, the usual hint (up and out behind the
+## shoulder) is all but in line with the arm, so a millimetre of breath put the
+## elbow on one side of it or the other; and the arm was aimed by how the
+## forearm had come out the frame before, so each frame threw the next one back.
+## His elbow went to and fro by 15 cm sixty times a second for as long as he
+## had the letter out, and nobody was watching elbows. Now a hint too near the
+## line gives way to where an elbow hangs, one that's crossed it is swung round
+## to and not jumped to, and the forearm's worked out from the shoulder.)
+const ELBOW_CLEAR := Vector2(0.03, 0.1)   # the hint this far off the arm's line (m, an adult's): no use; all of it
+const ELBOW_JUMP := deg_to_rad(12.0)      # more than this round in a frame's a swing ...
+const ELBOW_SWING := 0.2                  # ... that takes about this long (s)
+func _aim_elbow(side: String, at: Vector3, otherwise: Vector3 = Vector3.ZERO) -> Vector3:
+	var pre := "Left" if side == "left" else "Right"
+	var ua := _skel.find_bone(pre + "Arm")
+	var fa := _skel.find_bone(pre + "ForeArm")
+	var h := _skel.find_bone(pre + "Hand")
+	var ik = _ik.get(side)
+	var hint := _pivot.get_node_or_null(pre + "Elbow") as Node3D
+	var pole := _pivot.get_node_or_null(pre + "ElbowLies") as Node3D
+	if ua < 0 or fa < 0 or h < 0 or not (ik is TwoBoneIK3D) or not is_instance_valid(ik) or hint == null or pole == null:
+		return otherwise
+	var xf := _skel.global_transform
+	var s := xf * _skel.get_bone_global_pose(ua).origin
+	var e := xf * _skel.get_bone_global_pose(fa).origin
+	var a := s.distance_to(e)
+	var b := e.distance_to(xf * _skel.get_bone_global_pose(h).origin)
+	var d := s.distance_to(at)
+	if d < 0.001 or a < 0.001 or b < 0.001:
+		pole.global_position = hint.global_position
+		return otherwise
+	var way := (at - s) / d
+	var piv := _pivot.global_transform.basis.orthonormalized()
+	var out := hint.global_position - s
+	out -= way * out.dot(way)
+	var clear := smoothstep(ELBOW_CLEAR.x, ELBOW_CLEAR.y, out.length() / stature())
+	var hang := piv * Vector3(0.5 if side == "left" else -0.5, -1.0, -0.3)
+	hang = (hang - way * hang.dot(way)).normalized()
+	var to := (out.normalized() * clear + hang * (1.0 - clear)) if clear < 1.0 else out
+	to = (to - way * to.dot(way)).normalized()
+	if to.length() < 0.5:
+		to = hang
+	var n := to
+	var was: Vector3 = ik.get_meta("elbow_n", Vector3.ZERO)
+	if was != Vector3.ZERO and (ik as TwoBoneIK3D).influence > 0.05 and not ik.has_meta("elbow_snap"):
+		was = piv * was
+		was -= way * was.dot(way)
+		if was.length() > 0.05:
+			was = was.normalized()
+			var round := was.signed_angle_to(to, way)
+			var v: float = ik.get_meta("elbow_v", 0.0)
+			if absf(round) > ELBOW_JUMP or v != 0.0:
+				if absf(round) > 2.4 and absf(v) < 0.01:
+					# (by whichever way an elbow hangs, not up past the face)
+					if was.rotated(way, round * 0.5).dot(hang) < 0.0:
+						round -= signf(round) * TAU
+				elif absf(round) > 2.4 and signf(v) != signf(round):
+					round -= signf(round) * TAU
+				var dt := get_process_delta_time()
+				var om := 2.0 / ELBOW_SWING
+				var x := om * dt
+				var damp := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+				var tmp := (v - om * round) * dt
+				var turn := round + (tmp - round) * damp
+				v = (v - om * tmp) * damp
+				n = was.rotated(way, turn).normalized()
+				ik.set_meta("elbow_v", 0.0 if absf(round - turn) < 0.02 else v)
+	if n == to:
+		ik.set_meta("elbow_v", 0.0)
+	ik.remove_meta("elbow_snap")
+	ik.set_meta("elbow_n", piv.inverse() * n)
+	pole.global_position = s + way * minf(d, a) + n * 0.7 * stature()
+	var r := clampf(d, absf(a - b) + 0.001, a + b - 0.001)
+	var along := (a * a - b * b + r * r) / (2.0 * r)
+	var el := s + way * along + n * sqrt(maxf(0.0, a * a - along * along))
+	return (s + way * r - el).normalized()
 
 
 ## Which way a hand comes on to what it's to hold, and from how far: in over a
@@ -4812,7 +5278,7 @@ func _do_pinch(side: String, e: Dictionary) -> void:
 	var scale_n := ((e.node as Node3D).global_transform.basis * (e.face as Vector3)).length()
 	var half := float(e.thick) * 0.5 * scale_n
 	var mid := to_sk * ((e.node as Node3D).global_transform * (e.at as Vector3)) - turn_sk * _pinch_way(e, fr) * st * (1.0 - c)
-	var open := PINCH_OPEN * st * (1.0 - c)
+	var open := PINCH_OPEN * st * maxf(1.0 - c, float(e.get("ease", 0.0)))
 	if not _turns_hands(pre):
 		# (Tam's: a middle finger and a thumb. palm() leaves such a hand alone)
 		var g0 := _skel.get_bone_global_pose(h)
@@ -4873,12 +5339,15 @@ func _do_pinch(side: String, e: Dictionary) -> void:
 	hand_turn = ho.basis.orthonormalized() * _skel.get_bone_global_rest(h).basis.orthonormalized().inverse()
 	var hf := (hand_turn * (pr[0] as Vector3)).normalized()
 	var hp := (hand_turn * (pr[1] as Vector3)).normalized()
-	var fa := _skel.find_bone(pre + "ForeArm")
 	if b > 0.99:
 		var o := pads + by - ho.origin
 		var xx := hp.cross(hf)
-		e.off = Vector3(o.dot(hf), o.dot(hp), o.dot(xx))
-	e.fore = (_skel.global_transform.basis.orthonormalized() * (ho.origin - _skel.get_bone_global_pose(fa).origin)).normalized()
+		# (come round to: the arm was sent 5 cm off in the one frame it was known)
+		var off_now := Vector3(o.dot(hf), o.dot(hp), o.dot(xx))
+		var off_was: Vector3 = e.off if e.off != Vector3.INF else (Vector3(0.085, 0.035, 0.0) if rod else Vector3(0.155, 0.05, 0.0)) * st
+		e.off = off_was.lerp(off_now, 1.0 - exp(-14.0 * get_process_delta_time())) if arms_steady else off_now
+	if not arms_steady:
+		e["fore"] = (_skel.global_transform.basis.orthonormalized() * (ho.origin - _skel.get_bone_global_pose(_skel.find_bone(pre + "ForeArm")).origin)).normalized()
 	kn = hp.cross(hf).normalized()
 	# round it, each part of a finger lying along it: the bends that has
 	var runs := kn
@@ -5191,6 +5660,14 @@ func _move_wrist(pre: String, by: Vector3, swing := false) -> void:
 		if w0.dot(w1) < 0.99999:
 			_turn_global(a, Quaternion(w0, w1))
 		return
+	# (an arm that's reaching keeps its elbow where _aim_elbow has it: "the way it
+	# was" is anybody's guess when the arm's all but straight. 29 December)
+	var side := pre.to_lower()
+	var ik = _ik.get(side)
+	if arms_steady and ik != null and is_instance_valid(ik) and (ik as TwoBoneIK3D).active and ik.has_meta("elbow_n"):
+		var n := _skel.global_transform.basis.orthonormalized().inverse() * (_pivot.global_transform.basis.orthonormalized() * (ik.get_meta("elbow_n") as Vector3))
+		_two_bone(a, f, h, to, n, (ik as TwoBoneIK3D).influence)
+		return
 	_two_bone(a, f, h, to)
 
 
@@ -5198,7 +5675,7 @@ func _move_wrist(pre: String, by: Vector3, swing := false) -> void:
 ## shin) turned so the third's joint (`h`'s place) comes to `target` (the
 ## skeleton's frame), the middle joint bending the way it was; `h` keeps its
 ## own turn in the skeleton's frame.
-func _two_bone(a: int, f: int, h: int, target: Vector3, hint := Vector3.ZERO) -> void:
+func _two_bone(a: int, f: int, h: int, target: Vector3, hint := Vector3.ZERO, sure := -1.0) -> void:
 	var ga := _skel.get_bone_global_pose(a)
 	var gf := _skel.get_bone_global_pose(f)
 	var gh := _skel.get_bone_global_pose(h)
@@ -5215,11 +5692,17 @@ func _two_bone(a: int, f: int, h: int, target: Vector3, hint := Vector3.ZERO) ->
 	var dir := st.normalized()
 	var bend := (E - S) - dir * (E - S).dot(dir)
 	# (`hint`: the way the middle joint is to bend, where the limb starts too
-	# straight to say: a hanging arm brought to a lap)
+	# straight to say: a hanging arm brought to a lap; `sure`, 0 to 1: how much
+	# of it's the hint's)
 	if hint != Vector3.ZERO:
 		var hb := hint - dir * hint.dot(dir)
 		if hb.length() > 0.0001:
-			bend = bend.normalized() * 0.3 + hb.normalized() if bend.length() > 0.0001 else hb
+			if bend.length() < 0.0001:
+				bend = hb
+			elif sure >= 0.0:
+				bend = bend.normalized() * (1.0 - sure) + hb.normalized() * sure
+			else:
+				bend = bend.normalized() * 0.3 + hb.normalized()
 	if bend.length() < 0.0001:
 		bend = Vector3.DOWN - dir * Vector3.DOWN.dot(dir)
 	bend = bend.normalized()
@@ -5251,10 +5734,30 @@ func _keep_targets() -> void:
 			continue
 		var t = ik.get_meta("target")
 		if is_instance_valid(t) and t is Node3D and (t as Node3D).is_inside_tree() and not (t as Node).is_queued_for_deletion():
-			var p: NodePath = (ik as TwoBoneIK3D).get_path_to(t)
+			var own := _pivot.global_transform.affine_inverse() * (t as Node3D).global_transform
+			var on := t as Node3D
+			if ik.has_meta("glide"):
+				# (going over to it from what it was on: _reach)
+				var gl: Dictionary = ik.get_meta("glide")
+				if is_instance_valid(gl.node) and float(gl.k) < 1.0:
+					own.origin = (gl.from as Vector3).lerp(own.origin, float(gl.k))
+					on = gl.node
+					on.position = own.origin
+				else:
+					if is_instance_valid(gl.node):
+						(gl.node as Node).queue_free()
+					ik.remove_meta("glide")
+			var p: NodePath = (ik as TwoBoneIK3D).get_path_to(on)
 			if p != (ik as TwoBoneIK3D).get_target_node(0):
 				(ik as TwoBoneIK3D).set_target_node(0, p)
-			ik.set_meta("last", _pivot.global_transform.affine_inverse() * (t as Node3D).global_transform)
+			ik.set_meta("last", own)
+			var hint := _pivot.get_node_or_null(("Left" if side == "left" else "Right") + "Elbow") as Node3D
+			var lies := _pivot.get_node_or_null(("Left" if side == "left" else "Right") + "ElbowLies") as Node3D
+			if not arms_steady and hint != null and lies != null:
+				lies.position = hint.position
+				ik.remove_meta("elbow_n")
+			elif not _pinches.has(side) or _pinches[side].mark != t:
+				_aim_elbow(side, _pivot.global_transform * own.origin)
 		elif keep_gone and ik.has_meta("last") and is_instance_valid(_pivot):
 			# (18 November, the body sweep: "corin's left shoulder twisted 165
 			# deg" for a frame after his shout. What the hand was on has gone
@@ -5306,12 +5809,224 @@ func _play(clip: String, blend := 0.2, speed := 1.0) -> void:
 	# instead. tests/sat_talk_test.tscn)
 	# (and up off a seat or out of bed in a clip of the model's own: he was
 	# stood upright through his bed for a tenth of a second. 28 December)
-	anim.deterministic = not (sat_whole and _clip.begins_with("sat_") and (clip.begins_with("sat_") or clip.begins_with("rooted_")))
+	var eased := settle and blend > 0.0 and speed > 0.0 and _skel != null \
+		and not _clip.begins_with("rooted_") and not clip.begins_with("rooted_")
+	anim.deterministic = eased or not (sat_whole and _clip.begins_with("sat_") and (clip.begins_with("sat_") or clip.begins_with("rooted_")))
+	if eased:
+		_settle(blend)
 	_clip = clip
 	anim.speed_scale = speed if speed > 0.0 else 1.0
-	anim.play(clip, blend)
+	anim.play(clip, 0.0 if eased else blend)
 	if speed == 0.0:
 		anim.pause()
+
+
+## One clip going over into the next as a body does it, not as a slide between
+## two pictures.
+## (29 December, Gary: "then glitches again when options come up for talking".
+## A clip was blended into the next in a straight line over a quarter of a
+## second, so every hand set off at full speed in one frame and stopped dead in
+## another: Corin's at 1.2 m/s, at both ends of every line he said, and the last
+## of them just as the answers came up. Now the new clip plays whole from its
+## first frame, and how far the body was from it then is let go of over SETTLE
+## times as long, gathering and settling. So a pose never has a corner in it,
+## whichever clips they are, and wherever a hand's being held it's still held:
+## this comes before the reaches. `settle` false: as it was, the tests'
+## before; `settles`: how many there have been.)
+static var settle := true
+static var settles := 0
+const SETTLE := 1.9
+const SETTLE_LEAST := 0.4
+const SETTLE_MOST := 1.3
+
+
+func _settle(blend: float) -> void:
+	var st := _skel.get_node_or_null("Settle") as Settle
+	if st == null:
+		st = Settle.new()
+		st.name = "Settle"
+		_skel.add_child(st)
+		anim.mixer_applied.connect(func() -> void: st.applied = true)
+		var so := Soften.new()
+		so.name = "Soften"
+		so.fig = self
+		_skel.add_child(so)
+	_skel.move_child(st, 0)   # (first: the clip itself, before anything's laid over it)
+	st.begin(clampf(blend * SETTLE, SETTLE_LEAST, SETTLE_MOST))
+	settles += 1
+
+
+## The settling before everything else there is (it's the clip; what's laid over
+## the clip comes after): whoever puts something first in the line calls this.
+## (29 December: a hand sent somewhere as they sat put how they carry themselves
+## before it, and it was gone from under them in one picture: 19 cm at the hands.)
+func settle_first() -> void:
+	var st := _skel.get_node_or_null("Settle") if _skel != null else null
+	if st != null and st.get_index() != 0:
+		_skel.move_child(st, 0)
+
+
+## And the corners taken off after everything else there is, for the same reason:
+## one picture with it in the middle of the line rolled Corin's arm 49 degrees too
+## far as he took hold of a collar.
+func soften_last() -> void:
+	var so := _skel.get_node_or_null("Soften") if _skel != null else null
+	if so != null and so.get_index() != _skel.get_child_count() - 1:
+		_skel.move_child(so, -1)
+
+
+func _still_settling() -> bool:
+	var st = _skel.get_node_or_null("Settle") if _skel != null else null
+	return st != null and not (st.layers as Array).is_empty()
+
+
+class Settle:
+	extends SkeletonModifier3D
+	## One for each change still being let go of, oldest first: {"off": each
+	## bone's turn from the new clip to the last (null: none), "hips": the
+	## same for where the hips are, "t", "secs"}. A change part-way through
+	## another is laid on top of it, so the one before goes on settling as it
+	## was and the body never checks.
+	var layers: Array = []
+	var from: Array = []         # each bone's turn as the last clip left it
+	var hips := -1
+	var hips_from := Vector3.ZERO
+	var applied := false         # the new clip's on the bones (the player's mixer_applied)
+	var _fresh := false
+	var _over := 0.0
+
+	## Called as the new clip starts: the bones are still the last one's.
+	func begin(over: float) -> void:
+		var sk := get_parent() as Skeleton3D
+		_over = over
+		if not _fresh:   # (two clips started in one frame: from the first one's start)
+			if hips < 0:
+				hips = sk.find_bone("Hips")
+			from.resize(sk.get_bone_count())
+			for b in from.size():
+				from[b] = sk.get_bone_pose_rotation(b)
+			if hips >= 0:
+				hips_from = sk.get_bone_pose_position(hips)
+		_fresh = true
+		applied = false
+		active = true
+
+	## How much of a change is still there: all of it, then none, with no
+	## corner at either end.
+	static func left(l: Dictionary) -> float:
+		var u := clampf(float(l.t) / maxf(float(l.secs), 0.001), 0.0, 1.0)
+		return 1.0 - u * u * u * (10.0 - 15.0 * u + 6.0 * u * u)
+
+	func _process_modification_with_delta(delta: float) -> void:
+		var sk := get_skeleton()
+		if sk == null:
+			return
+		var held := _fresh and not applied
+		if held:
+			# (the new clip hasn't moved the bones yet, and a skeleton can be
+			# worked out more than once a frame: as they were)
+			for b in from.size():
+				sk.set_bone_pose_rotation(b, from[b])
+			if hips >= 0:
+				sk.set_bone_pose_position(hips, hips_from)
+		for l in layers:
+			l.t += delta
+		layers = layers.filter(func(l: Dictionary) -> bool: return float(l.t) < float(l.secs))
+		if _fresh and not held:
+			_fresh = false
+			var off: Array = []
+			off.resize(from.size())
+			for b in from.size():
+				var d := ((from[b] as Quaternion) * sk.get_bone_pose_rotation(b).inverse()).normalized()
+				off[b] = d if d.get_angle() > 0.002 and TAU - d.get_angle() > 0.002 else null
+			layers.append({"off": off, "hips": (hips_from - sk.get_bone_pose_position(hips)) if hips >= 0 else Vector3.ZERO, "t": 0.0, "secs": _over})
+		if layers.is_empty():
+			if not _fresh:
+				active = false
+			return
+		var ks: Array = layers.map(func(l: Dictionary) -> float: return left(l))
+		for b in from.size():
+			var q := sk.get_bone_pose_rotation(b)
+			var moved := false
+			for i in range(layers.size() - 1, -1, -1):
+				var o = layers[i].off[b]
+				if o != null:
+					q = Quaternion.IDENTITY.slerp(o, ks[i]) * q
+					moved = true
+			if moved:
+				sk.set_bone_pose_rotation(b, q)
+		if hips >= 0:
+			var up := Vector3.ZERO
+			for i in layers.size():
+				up += (layers[i].hips as Vector3) * float(ks[i])
+			if up.length_squared() > 0.0000001:
+				sk.set_bone_pose_position(hips, sk.get_bone_pose_position(hips) + up)
+
+
+## The last word on the arms: whatever's been laid over the clip by then (drawn
+## in to their sides, kept off their clothes, taken to a lap) can change its
+## mind from one frame to the next, and the hand went with it, a step of 3 cm
+## in the middle of a line. An arm nobody's holding to anything follows where
+## it's put through three short easings (SOFT_SECS each), so it sets off and
+## stops like an arm; one that's holding something, or being held, is exactly
+## where it's put, by as much as it's held. (29 December; tests/settle_test.tscn)
+class Soften:
+	extends SkeletonModifier3D
+	const SOFT_SECS := 0.034   # (three of these take as long as two of 0.05 did, and set off gently: Bram's hand, over the bar's edge as he spoke, was off at 2 m/s in a frame)
+	const SAT_SECS := 0.02
+	const SAT_KEEP := 1.4
+	const SLOW := 0.04
+	const JOINTS := ["Arm", "ForeArm", "Hand"]
+	var fig: Figure3D
+	var sat := 0.0
+	var bones := {}
+	var a := {}
+	var b := {}
+	var c := {}
+
+	func _process_modification_with_delta(delta: float) -> void:
+		var sk := get_skeleton()
+		if sk == null or not is_instance_valid(fig):
+			return
+		if get_index() != sk.get_child_count() - 1 and range(get_index() + 1, sk.get_child_count()).any(func(i: int) -> bool: return sk.get_child(i) is SkeletonModifier3D):
+			# (something's been put after it since: not in the middle of the line, not
+			# even for one picture)
+			fig.soften_last.call_deferred()
+			return
+		if bones.is_empty():
+			for side: String in ["left", "right"]:
+				for j: String in JOINTS:
+					bones[side + j] = sk.find_bone(("Left" if side == "left" else "Right") + j)
+		# (sat, and getting up, a hand leaves the lap for the clip and comes back
+		# to it, over the thigh: quicker, or it's still on its way as the leg gets
+		# there, and in it. It was a jump of 20 cm in one picture)
+		sat = SAT_KEEP if fig.seat >= 0.0 else maxf(0.0, sat - delta)
+		var secs := lerpf(SOFT_SECS, SAT_SECS, smoothstep(0.0, 0.4, sat))
+		var k := 1.0 - exp(-clampf(delta, 0.0, 0.1) / secs)
+		if delta > SLOW:
+			k = 1.0      # (too few pictures for a corner to show, and each joint a picture or two behind lands a hand in a thigh)
+		for side: String in ["left", "right"]:
+			var ik = fig._ik.get(side)
+			var held := float(ik.influence) if is_instance_valid(ik) and ik.active else 0.0
+			for j: String in JOINTS:
+				var i: int = bones[side + j]
+				if i < 0:
+					continue
+				var q := sk.get_bone_pose_rotation(i)
+				var key := side + j
+				if not Figure3D.settle or not a.has(key):
+					a[key] = q
+					b[key] = q
+					c[key] = q
+					continue
+				a[key] = (a[key] as Quaternion).slerp(q, k)
+				b[key] = (b[key] as Quaternion).slerp(a[key], k)
+				c[key] = (c[key] as Quaternion).slerp(b[key], k)
+				# (a hand lying on his own thigh is held there by the wrist: how it's
+				# turned can still ease, and doesn't tick round as he starts to talk)
+				var by := 0.0 if j == "Hand" and fig.seat >= 0.0 and not fig._pinches.has(side) and fig._in_hands.is_empty() else held
+				if by < 0.999:
+					sk.set_bone_pose_rotation(i, (c[key] as Quaternion).slerp(q, smoothstep(0.0, 1.0, by)))
 
 
 ## Makes sure the model has `clip`, borrowing it from another model if needed.
@@ -5404,6 +6119,8 @@ func elbow(side: String, at: Vector3, secs := 0.3) -> void:
 	var pole := _pivot.get_node_or_null(pre + "Elbow") as Node3D
 	if pole == null:
 		return
+	if secs < 0.03 and _ik.has(side) and is_instance_valid(_ik[side]):
+		_ik[side].set_meta("elbow_snap", true)
 	var tw := create_tween()
 	tw.tween_property(pole, "position", want, maxf(secs, 0.01)).set_trans(Tween.TRANS_SINE)
 
@@ -5420,6 +6137,8 @@ func elbow_to(side: String, at_world: Vector3) -> void:
 	var pole := _pivot.get_node_or_null(("Left" if side == "left" else "Right") + "Elbow") as Node3D
 	if pole != null:
 		pole.position = at
+	if _ik.has(side) and is_instance_valid(_ik[side]):
+		_ik[side].set_meta("elbow_snap", true)
 
 
 ## Puts their hands on things: each hand goes to its target (a Node3D, and
@@ -5571,8 +6290,13 @@ func _reach(side: String, target: Node3D, secs: float) -> void:
 			(old as Tween).kill()
 	if target == null:
 		if ik != null and ik.active:
+			# (eased: let go at one speed all the way, every arm in the game set off
+			# from still at a metre and a half a second. 29 December, the bot's, as
+			# Corin's hand comes out of his coat)
 			var off := create_tween()
-			off.tween_property(ik, "influence", 0.0, maxf(secs, 0.01))
+			var down := off.tween_property(ik, "influence", 0.0, maxf(secs, 0.01))
+			if arms_steady:
+				down.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			off.tween_callback(func() -> void: ik.active = false)
 			ik.set_meta("tween", off)
 		return
@@ -5586,6 +6310,7 @@ func _reach(side: String, target: Node3D, secs: float) -> void:
 			_skel.move_child(kt, 0)   # (before the hands: modifiers run in order)
 			if _skel.has_node("Posture"):
 				_skel.move_child(_skel.get_node("Posture"), 0)
+			settle_first()
 		ik = TwoBoneIK3D.new()
 		ik.name = pre + "Reach"
 		ik.setting_count = 1
@@ -5607,7 +6332,11 @@ func _reach(side: String, target: Node3D, secs: float) -> void:
 		if _elbow_want.has(side):
 			pole.position = _elbow_want[side]
 		_pivot.add_child(pole)
-		ik.set_pole_node(0, ik.get_path_to(pole))
+		var lies := Node3D.new()   # (where it's kept to: _aim_elbow)
+		lies.name = pre + "ElbowLies"
+		lies.position = pole.position
+		_pivot.add_child(lies)
+		ik.set_pole_node(0, ik.get_path_to(lies))
 		if pole_hinge:
 			# the back of the elbow is what turns to the hint, so the arm
 			# bends at its hinge (12 November: left free, the IK bent the
@@ -5616,7 +6345,27 @@ func _reach(side: String, target: Node3D, secs: float) -> void:
 			ik.set_pole_direction(0, SkeletonModifier3D.SECONDARY_DIRECTION_CUSTOM)
 			ik.set_pole_direction_vector(0, _elbow_back(pre))
 		_ik[side] = ik
-	ik.set_target_node(0, ik.get_path_to(target))
+	# (29 December, tests/pose_watch.gd: a hand that's on one thing and sent to
+	# another goes over to it. It was there in the next picture: Tilly's, from her
+	# card to her mouth, 8 cm. A pinch sees to its own.)
+	var had = ik.get_meta("target") if ik.has_meta("target") else null
+	if ik.has_meta("glide"):
+		var g0: Dictionary = ik.get_meta("glide")
+		if is_instance_valid(g0.node):
+			(g0.node as Node).queue_free()
+		ik.remove_meta("glide")
+	if go_over and ik.active and ik.influence > 0.25 and ik.has_meta("last") and not (had is Node and is_instance_valid(had) and had == target) \
+			and not _pinch_mark(target) and secs > 0.02:
+		var gn := Node3D.new()
+		gn.name = "ReachGlide"
+		_pivot.add_child(gn)
+		gn.position = (ik.get_meta("last") as Transform3D).origin
+		var gl := {"node": gn, "from": gn.position, "k": 0.0}
+		ik.set_meta("glide", gl)
+		create_tween().tween_method(func(k: float) -> void: gl["k"] = k, 0.0, 1.0, secs).set_trans(Tween.TRANS_SINE)
+		ik.set_target_node(0, ik.get_path_to(gn))
+	else:
+		ik.set_target_node(0, ik.get_path_to(target))
 	ik.set_meta("target", target)   # (followed if it's moved elsewhere: _keep_targets)
 	ik.active = true
 	var on := create_tween()
@@ -5681,6 +6430,7 @@ func _add_head_turn() -> void:
 	ht.neck = _skel.find_bone("Neck")
 	ht.head = _skel.find_bone("Head")
 	_skel.add_child(ht)
+	soften_last()
 
 
 ## Turns the head (the neck and head, as far as LOOK_YAW) to `point` and keeps
@@ -5842,7 +6592,7 @@ func _turn_head(sk: Skeleton3D, neck: int, head: int, delta := 0.016) -> void:
 	r = _spring(_head_pitch, pitch_t, _head_pitch_v, ls, clampf(delta, 0.0, 0.1))
 	_head_pitch = r[0]
 	_head_pitch_v = r[1]
-	var nod_p := _nod_pitch(clampf(delta, 0.0, 0.1))
+	var nod_p := _nod_pitch(clampf(delta, 0.0, 0.1)) + deg_to_rad(_speech_pitch)
 	if absf(_head_yaw) < 0.0005 and absf(_head_pitch) < 0.0005 and nod_p == 0.0:
 		return
 	var side := Vector3.UP.cross(fwd).normalized()   # their left (a turn about it by -pitch lifts the face)

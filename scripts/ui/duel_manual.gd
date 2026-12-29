@@ -68,7 +68,8 @@ static func sections() -> Array:
 			# (16 December: it was "A Totem fights the Totem standing across from
 			# it", which isn't the rule: it may strike any of theirs. What the
 			# slot across decides is whether it can reach their Life.)
-			"A Totem can strike any of your rival's Totems. It reaches your rival's Life only when the slot straight across from it is empty.",
+			"A Totem can strike any of your rival's Totems. Most reach your rival's Life only when the slot straight across from them is empty.",
+			"Some reach it anyway: a Burrower digs under whatever's in the way, two Winged side by side fly over it, and a blow that knocks a Totem out spills what's left of it onto its duellist's Life. The card says when a Totem can.",
 			"Nobody attacks on the first turn of the duel, and a Totem that's just been called can't attack until your next turn: it needs a moment to find its feet.",
 			"Unless something gives it the edge. A Totem with Swift on its card can attack the turn it's called (though never on the duel's first turn), and now and then a duel's own rule says the same.",
 		]},
@@ -123,7 +124,7 @@ static func sections() -> Array:
 	# (Rites are on the table in the Lantern Duel: Bulwark)
 	out.append({"title": "Rites", "body": [
 		"A Rite is cast once, from your hand, and answers at once. The Essence it costs is Essence you're not calling a Totem with, so cast it when the board asks for it, not because it's in your hand.",
-		"Bulwark, for one, throws a wall of stone round one of your Totems: the next hit it takes, the stone takes first, up to fifty of it.",
+		"Bulwark, for one, throws a wall of stone round one of your Totems: the wall takes the next fifty damage for it, however many blows that is.",
 	]})
 	if any_known(["ward_set", "ward_mine", "ward_spring"]):
 		out.append({"title": "Wards", "body": [

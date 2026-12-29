@@ -195,15 +195,24 @@ const LESSON := {
 			{"say": "A fire deck goes straight for your Totem the moment it can. So the wall goes up before it comes.", "focus": "foe:cinderpup"},
 			{"say": "(Tap Bulwark, then tap Brookfin.)", "who": "", "do": "card:bulwark"},
 			{"say": "(Tap Bulwark, then tap Brookfin.)", "who": "", "do": "target:brookfin"},
+			# (29 December, Gary: "When Bram says about the wall up in the battle he
+			# could highlight where is shows how much of your shield can be seen")
+			{"say": "There's your wall: the card calls it a shield. That number over Brookfin is how much of it's left, and the pale band along its bar shows the same.", "focus": "shield:brookfin"},
 			{"say": "(Tap End Turn.)", "who": "", "do": "end"},
 		],
 		[
+			{"say": "See the number now? The wall took forty for you, and there's ten of it left.", "focus": "shield:brookfin"},
 			{"say": "A Totem that's hurting, you finish. Leave it standing on ten and it still bites."},
 			{"say": "(Tap Brookfin, then Splash, then the Cinderpup.)", "who": "", "do": "totem:brookfin"},
 			{"say": "(Tap Brookfin, then Splash, then the Cinderpup.)", "who": "", "do": "move:0"},
 			{"say": "(Tap Brookfin, then Splash, then the Cinderpup.)", "who": "", "do": "target:cinderpup"},
 			# (6c: the rule the three places are for, said at the moment it's seen)
-			{"say": "Nothing stands across from Brookfin now. That's the way in: a Totem only reaches the duellist when the place straight across from it is empty.", "focus": "life"},
+			# (29 December, Gary: "Bram says about a totem only reaches the duelist
+			# but it's not true as some attacks can attack the duelist directly
+			# even if they have totems on the board": Burrow, and three on the wing.
+			# tests/rules_said_test.gd holds what he says to the engine)
+			{"say": "Nothing stands across from Brookfin now. That's the way in: with that place empty, a Totem can go straight for the duellist.", "focus": "life"},
+			{"say": "With a Totem standing there, most blows stop at it. Some Totems can go over it or under it, and their cards say so."},
 			{"say": "(Tap End Turn.)", "who": "", "do": "end"},
 		],
 		[
@@ -748,7 +757,7 @@ static func _nell() -> Array:
 									{"standing": {"nell": 1}, "why": "You told Nell what Tam made you promise, once she'd said she knew."},
 									{"if": "told_standing", "then": [], "else": [
 										{"set": "told_standing"},
-										{"say": "[i](What people think of you is kept in the menu, under Standing.)[/i]"},
+										{"say": "[i](What people think of you is kept in the menu: Standing, then People.)[/i]"},
 									]},
 								],
 								[{"who": "nell", "say": "Good. Then you keep it, love, and so shall I."}],
@@ -862,7 +871,7 @@ static func _tilly() -> Array:
 				# remember that" that follows something chosen: here, or Nell's)
 				{"if": "told_standing", "then": [], "else": [
 					{"set": "told_standing"},
-					{"say": "[i](What people think of you is kept in the menu, under Standing.)[/i]"},
+					{"say": "[i](What people think of you is kept in the menu: Standing, then People.)[/i]"},
 				]},
 				# (the game's own note says "Tilly will remember that"; the gods
 				# aren't mentioned here any more: they mean nothing to the
@@ -976,66 +985,37 @@ static func _corin_morning() -> Array:
 		{"scene": "corin_calls"},
 		{"who": "corin", "say": "Look who's finally down! I'd started to think Bram had locked you in the attic to spare you the Lantern Duel.",
 			"during": "bram_sets_off"},
-		{"ask": ["What's that letter tucked into your coat?", "You'd really leave Ashford?"],
-			"follow": {0: ["A notary. You.", [
-				{"who": "corin", "say": "They calculate the interest on the world, Sprout. They sit in warm rooms while the rest of Veyl freezes, deciding whose fields get watered and whose roofs get taken."},
-				{"who": "corin", "say": "It's better to hold the pen than the plough."},
-			]]},
+		# (29 December, Gary: "Player has option when do you go - I don't think
+		# he would just accept that news so easily rewrite that part and line it
+		# better with the story - same with when he's saying he wrote to them
+		# every month ... player should more be along the lines of why? Why
+		# didn't you tell me? Are you mad? Your selling your soul.? ... when you
+		# ask to read the letter he never gives you the letter and you never
+		# read anything - player says a notary you. But Corin never mentioned
+		# that". Rewritten with Archie, Kit and Arthur (their notes, and which of
+		# them won where: docs/critic/reviews/2026-12-29-corins-letter.md). What
+		# holds it up: Corin says Notary first; the hero is angry, and hurt that
+		# he wasn't told; the letter's put in his hands and read, a whole page of
+		# it, and the second sheet is what Corin won't give him, openly, till
+		# tonight; and what he can't say ("I knew what you'd ask me") he stops
+		# short of. His mam's note is still kept for the evening.
+		# "You'd really leave Ashford?" comes once he's said he's going.)
+		{"ask": ["What's that letter sticking out of your waistcoat?"],
 			# (8 November, Gary: "Let's settle the Lantern Duel" from the
 			# player, who knows he has no cards, made no sense before "I
 			# would, but I don't have a deck." Now the player only asks, and
 			# it's Corin who throws down the challenge.)
-			"leave": "You were serious about the Lantern Duel?", "then": [
-			[
-				{"set": "corin_letter"},
-				{"who": "corin", "say": "My way out of this mud-hole! A clerkship, from the Ironvault Notary Guild."},
-				# (22 December, Gary: "Think there should be more dialogue over
-				# corins letter". It stayed in his coat and he was on to "I put
-				# your name down" in the next box. Now it comes out, and it can
-				# be asked about while it's out: when he goes (the spring: the
-				# evening's "There's room on the cart when I go"), how he got it
-				# (twelve letters: by the evening the player knows what for),
-				# and to read it, which he doesn't quite allow: his thumb stays
-				# over the foot of the page, where the terms are, and the terms
-				# are his mam's note. Nothing here says so; "Why Ironvault,
-				# Corin? Really." does, that evening, and the thumb is
-				# remembered there. His bravado is as it was: what's new is
-				# what's under it.)
-				{"scene": "corin_letter_out"},
-				{"who": "corin", "say": "Look at that. Vellum. The House's own seal, in red. 'The Guild is pleased to offer.' Pleased, Sprout. To offer. Me."},
-				{"ask": ["When do you go?", "How did you get the Guild to take you?", "Can I read it?"],
-					"leave": "It's a fine letter, Corin.", "then": [
-					[
-						{"who": "corin", "say": "Spring. First cart out after the thaw."},
-						{"scene": "beat"},
-						{"who": "corin", "say": "Months yet. You'll be sick of the sight of me long before."},
-					],
-					[
-						{"who": "corin", "say": "I wrote to them. Once a month for a year, in my best hand. Eleven letters, and not a word back."},
-						{"who": "corin", "say": "The twelfth I wrote in a temper. That's the one they answered."},
-					],
-					[
-						{"set": "corin_thumb"},
-						{"scene": "corin_letter_keeps"},
-						{"who": "corin", "say": "That's the part worth reading. The rest is terms. Dull as ditch-water, terms."},
-						{"who": "player", "say": "[i](He never took his thumb off the foot of the page.)[/i]"},
-					],
-				]},
-				{"scene": "corin_glances"},
-				{"who": "corin", "say": "I put your name down for an apprenticeship too."},
-				# (16 December, the critic's 14: it's the plant for Corin's
-				# return, and nobody reacted to it. He has asked him something,
-				# in effect, so it's one answer of two.)
-				{"choice": ["Without asking me?", "I'm not leaving Ashford."], "then": [
-					[{"who": "corin", "say": "You'd have said no. You always say no. Then Bram says it again, in case you've changed your mind."}],
-					[{"who": "corin", "say": "No. You're not. That's why I wrote it for you."}],
-				]},
-				{"scene": "corin_letter_away"},
-			],
-			[
+			"leave": "You were serious about the Lantern Duel?", "then": [_corin_letter_talk()],
+			# (now that he's said it)
+			"follow": {0: ["You'd really leave Ashford?", [
 				{"who": "corin", "say": "The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit."},
-			],
-		]},
+			]]}},
+		# (29 December, the critic's 2: one tap on the other answer and the whole of
+		# it went by, his best friend leaving and not a word said)
+		{"if": "corin_letter", "then": [], "else": [
+			{"who": "corin", "say": "Deadly. But ask me about the letter first, or I'll burst.", "feel": "cocky"},
+			{"who": "player", "say": "What's that letter sticking out of your waistcoat?"},
+		] + _corin_letter_talk()},
 		# (said whether or not they asked: the questions can run out first)
 		# (16 December, the critic's 12, Gary's yes: the prize named where
 		# the challenge is made, so the first duel has a stake and Bram's
@@ -1068,6 +1048,79 @@ static func _corin_morning() -> Array:
 		{"who": "bram", "say": "Just remember what I taught you. It'll come back to you when you need it."},
 		{"say": "[i](Whenever a duel shows you something new, what Bram taught you about it over the years comes back to you. Everything you remember is kept in the menu, under How to Duel.)[/i]"},
 	] + _the_duel()
+
+
+## Corin's letter, that morning by the Lantern (29 December; _corin_morning).
+static func _corin_letter_talk() -> Array:
+	return [
+		{"set": "corin_letter"},
+		{"who": "corin", "say": "My way out of this mud-hole!", "feel": "cocky"},
+		{"scene": "corin_letter_out"},
+		{"who": "corin", "say": "Vellum. 'The Guild is pleased to offer.' Pleased, Sprout.", "feel": "glad"},
+		{"who": "corin", "say": "You're looking at a Notary. Well. A Notary's clerk, to start.", "feel": "cocky"},
+		{"who": "corin", "say": "Guild of Notaries, Ironvault. Board, a desk, and the coat's mine already.", "feel": "glad"},
+		{"who": "player", "say": "Ironvault.", "feel": "cross"},
+		{"who": "corin", "say": "You needn't say it like it's a smell.", "feel": "hurt"},
+		{"ask": ["Are you mad? You know what they do.", "Why didn't you tell me?", "Give it here. Let me read it."],
+			"leave": "When do you go?", "say_leave": true, "then": [
+			[
+				{"set": "corin_mad"},
+				{"who": "corin", "say": "I'd be copying deeds.", "feel": "plain"},
+				{"who": "player", "say": "And when they put a family out of their house, whose hand wrote the deed?", "feel": "cross"},
+				{"scene": "corin_letter_looks"},
+				{"who": "corin", "say": "I know what they do.", "feel": "hard"},
+				{"who": "player", "say": "Then why in all the gods' names would you go?", "feel": "cross"},
+				{"who": "corin", "say": "Because somebody gets the warm room, Sprout. I'd like it to be me, for once.", "feel": "hurt"},
+			],
+			[
+				{"who": "corin", "say": "I didn't think they'd have me. Once a month for a year I wrote, and eleven times, nothing.", "feel": "worried"},
+				{"who": "corin", "say": "The twelfth I wrote in a temper. That's the one they answered.", "feel": "sly"},
+				{"who": "player", "say": "A year. You come and find me when you've got a splinter.", "feel": "hurt"},
+				{"who": "corin", "say": "You're good with a needle.", "feel": "warm"},
+				{"who": "player", "say": "Corin.", "feel": "hard"},
+				{"scene": "corin_letter_looks"},
+				{"who": "corin", "say": "I knew what you'd ask me.", "feel": "sad"},
+				{"who": "player", "say": "What?"},
+				{"who": "corin", "say": "Don't ask it now.", "feel": "sad"},
+			],
+			[
+				{"set": "corin_sheet"},
+				{"who": "corin", "say": "Go on, then. Mind the seal.", "feel": "sly"},
+				{"scene": "corin_letter_read"},
+				{"who": "player", "say": "Where's the second sheet?", "feel": "hard"},
+				{"scene": "corin_letter_back"},
+				{"who": "corin", "say": "Terms. Dull as ditch-water, terms.", "feel": "sly"},
+				{"who": "player", "say": "Then bore me.", "feel": "hard"},
+				{"who": "corin", "say": "Tonight. Ask me tonight.", "feel": "worried"},
+			],
+		]},
+		{"who": "corin", "say": "Spring. First cart out after the thaw.", "feel": "plain"},
+		{"who": "player", "say": "You've picked the cart.", "feel": "hurt"},
+		{"who": "corin", "say": "Months yet. You'll be sick of the sight of me long before.", "feel": "warm"},
+		{"choice": ["You're selling them your soul for a warm coat.", "I'd not get sick of the sight of you."], "then": [
+			[
+				{"who": "corin", "say": "It's a good coat.", "feel": "warm"},
+				{"scene": "corin_letter_looks"},
+				{"who": "corin", "say": "...Leave it there, will you? Just for today.", "feel": "sad"},
+				{"scene": "corin_letter_away"},
+			],
+			[
+				{"who": "corin", "say": "No.", "feel": "hurt"},
+				# (he folds the letter; it takes him two goes)
+				{"scene": "corin_letter_two_goes"},
+				{"who": "corin", "say": "That's what I was afraid of.", "feel": "sad"},
+			],
+		]},
+		{"scene": "corin_glances"},
+		{"who": "corin", "say": "There's something else. I put your name down for an apprenticeship too.", "feel": "worried"},
+		# (16 December, the critic's 14: it's the plant for Corin's
+		# return, and nobody reacted to it. He has asked him something,
+		# in effect, so it's one answer of two.)
+		{"choice": ["Without asking me?", "I'm not leaving Ashford."], "then": [
+			[{"who": "corin", "say": "You'd have said no. You always say no. Then Bram says it again, in case you've changed your mind."}],
+			[{"who": "corin", "say": "No. You're not. That's why I wrote it for you."}],
+		]},
+	]
 
 
 ## The Lantern Duel itself (v7: the tutorial; Corin's rule is Showboat). It
@@ -1113,7 +1166,8 @@ static func _after_the_duel() -> Array:
 		# Bram's "Go on. Lose a game or two." the last thing said before the
 		# player is free: it was followed by a 43-word note)
 		{"if": "has_salamander", "then": [], "else": [
-			{"say": "[i](A deck is twelve cards. The Hearth Salamander takes the place of one of yours. Which?)[/i]"},
+			{"say": "[i](Bram's starter box holds twelve cards. A full deck is thirty, and you'll have one before long.)[/i]"},
+			{"say": "[i](The Hearth Salamander takes the place of one of these. Which?)[/i]"},
 			{"choice": ["An Essence Flask: two more Essence for one turn. (You have four.)", "A Healing Draught: mends one Totem fifty. (You have three.)", "A Bulwark: the stone wall, fifty. (You have three.)"], "then": [
 				[{"set": "sal_out_flask"}], [{"set": "sal_out_draught"}], [{"set": "sal_out_bulwark"}]]},
 			{"scene": "salamander_in"},
@@ -1123,7 +1177,8 @@ static func _after_the_duel() -> Array:
 			{"set": "told_skills"},
 			# (16 December, the critic's 29, and Gary's "showman today": the Deck
 			# page doesn't open until the shelter, so the choice is made here)
-			{"say": "[i](Every duellist has one skill. It works once a duel, by itself. You know two. Which will you duel with today? You can change it once the Deck page opens.)[/i]"},
+			{"say": "[i](Every duellist has one skill, and it works by itself, once a duel.)[/i]"},
+			{"say": "[i](You know two. Which will you duel with today?)[/i]"},
 			{"choice": ["Second Wind: the first time your Life falls to half or less, each of your Totems heals 30.", "Showman, Corin's: your first attack in a duel deals 20 more."], "then": [[{"scene": "skill_second_wind"}], [{"scene": "skill_showman"}]]},
 		]},
 		{"who": "bram", "say": "Now you've got a deck in your hands, you might find a few folk around the village willing to give you a friendly game."},
@@ -1164,13 +1219,27 @@ static func _corin_evening() -> Array:
 			# critic read the draft the same night (reviews/2026-12-16-night.md,
 			# part B) and its notes on the new lines are in: 6 to 11 there.)
 			{"if": "corin_letter", "then": [
-				{"ask": ["You were showing off for the crowd.", "Why Ironvault, Corin? Really.", "Remember the millpond?", "You put my name down for it."],
-					"leave": "I should find Bram.", "say_leave": true, "then": _corin_wall() + [_corin_two_desks()]},
+				# ("Ask me tonight": if he read the letter, he does. 29 December, the critic's 7)
+				{"if": "corin_sheet", "then": [
+					{"ask": ["You were showing off for the crowd.", "It's tonight. What's on the second sheet?", "Remember the millpond?", "You put my name down for it."],
+						"leave": "I should find Bram.", "say_leave": true, "then": _corin_wall() + [_corin_two_desks()]},
+				], "else": [
+					{"ask": ["You were showing off for the crowd.", "Why Ironvault, Corin? Really.", "Remember the millpond?", "You put my name down for it."],
+						"leave": "I should find Bram.", "say_leave": true, "then": _corin_wall() + [_corin_two_desks()]},
+				]},
 			], "else": [
 				{"ask": ["You were showing off for the crowd.", "Why Ironvault, Corin? Really.", "Remember the millpond?"],
 					"leave": "I should find Bram.", "say_leave": true, "then": _corin_wall()},
 			]},
 			{"who": "corin", "say": "Wait—"},
+			# (29 December: "Ask me tonight", and he wasn't asked. He'd said he
+			# would, so he does)
+			{"if": "corin_sheet", "then": [{"if": "corin_truth", "then": [], "else": [
+				{"who": "corin", "say": "You never asked. About the second sheet."},
+				{"who": "corin", "say": "Mam's note falls due in the spring. Two years clerking for the House and they write it off."},
+				{"who": "corin", "say": "That's all it says. Don't tell her. She thinks I want to go."},
+				{"set": "corin_truth"},
+			]}]},
 			# (27 December, the critic: gone straight to, his hand on the
 			# collar came from a sulk. So if he wasn't asked about the
 			# millpond he says it here, and the button's the thank-you)
@@ -1249,13 +1318,16 @@ static func _corin_wall() -> Array:
 			# the card stops
 			{"scene": "beat"},
 			{"who": "corin", "say": "Mam's note falls due in the spring. Two years clerking for the House and they write it off."},
-			# (22 December: if he asked to read the letter that morning, what
-			# Corin kept his thumb over is paid here, in one thought)
-			{"if": "corin_thumb", "then": [{"who": "player", "say": "[i](The foot of the page. That's what was under his thumb.)[/i]"}]},
-			{"who": "corin", "say": "That's the clerkship, Sprout. Not the warm rooms."},
+			# (29 December: if he read the letter that morning he's asked it in so many
+			# words, "What's on the second sheet?", as he was told to)
+			# ("the warm rooms" only if he's said so: he does if he was asked if
+			# he was mad)
+			{"if": "corin_mad", "then": [{"who": "corin", "say": "That's the clerkship, Sprout. Not the warm rooms."}],
+				"else": [{"who": "corin", "say": "That's the clerkship, Sprout. All of it."}]},
 			# (who gets told things. It comes before "Don't tell her", which
-			# keeps the last word, and it doesn't say the thing itself.)
-			{"who": "corin", "say": "You're the only one I've told. You usually are."},
+			# keeps the last word, and it doesn't say the thing itself. "Late, I
+			# know": he was asked that morning why he hadn't said.)
+			{"who": "corin", "say": "You're the only one I've told. Late, I know."},
 			{"who": "corin", "say": "Don't tell her. She thinks I want to go."},
 			{"set": "corin_truth"},
 		],
@@ -1448,6 +1520,14 @@ const FRIENDLY_LIFE := 70   # (60 until 17 December)
 
 ## The duel spec World hands to Main for the Lantern Duel and the friendly games.
 static func duel_spec(spec: Dictionary) -> Dictionary:
+	var out := _duel_spec(spec)
+	# (29 December: before sunset, the green by day. Hob's game, the rematch and
+	# Bram's second riddle are the evening's)
+	out["day"] = AshfordDay.phase() != "evening"
+	return out
+
+
+static func _duel_spec(spec: Dictionary) -> Dictionary:
 	var arena := "ashford" if DuelArt.arena("ashford") != null else "tidegrove"
 	var me := Game.player_name
 	var id := String(spec.get("id", ""))
@@ -1770,7 +1850,7 @@ const STALL_SAY := [
 ## Two Essence: a Shift, and Undertow's thirty through the empty place.
 const BRAM_RIDDLE := {
 	"id": "open_lane_ashford", "title": "An Open Lane",
-	"riddle": "Thirty Life to take, and a Cinderpup stands across from your Brookfin. A Totem reaches the duellist only when the place straight across from it is empty.",
+	"riddle": "Thirty Life to take, and a Cinderpup stands across from your Brookfin. Brookfin can reach the duellist only when the place straight across from it is empty.",
 	"hint": "Shift Brookfin to the empty place, for one Essence. It can still attack after.",
 	"lesson": "A Shift moves a Totem to another place on your side, for one Essence, and it can still attack after it moves.",
 	"life": [100, 30], "essence": 2,
@@ -2054,7 +2134,7 @@ const TILLY_HANDS := 0.85
 const TILLY_HEAD := 1.45
 ## Where the 3D Tilly holds her card out, in her own frame (y up, z ahead).
 const TILLY_HOLD := Vector3(0.0, 0.766, 0.269)
-const TILLY_HOLD_OUT := Vector3(0.0, 0.972, 0.361)
+const TILLY_HOLD_OUT := Vector3(0.0, 0.92, 0.335)
 ## How far off she stops to give it (m): near enough for both to have it at once.
 const TILLY_GIFT_GAP := 0.70
 
@@ -3525,7 +3605,7 @@ static func _first_deck(w: World) -> void:
 	if f is Figure3D:
 		(f as Figure3D).release()
 	await Cine.wait(w, 0.6)
-	await Cine.reveal(w, PLAYER_DECK, "YOUR FIRST DECK", "Bram's Spark deck · twelve cards")
+	await Cine.reveal(w, PLAYER_DECK, "YOUR FIRST DECK", "Bram's starter box · twelve cards of a full deck's thirty")
 	_give_first_deck()
 	# (21 December) the case for them on the player's right hip from now on:
 	# clipped there by him below when it's the case he was given
@@ -3697,6 +3777,10 @@ static func _tilly_gift(w: World) -> void:
 		v.glow_sprite(glow, Vector3.ZERO, Color(1.0, 0.72, 0.32), 0.45, 0.8).name = "CardGlow"
 		(tf as Figure3D).carry(glow, TILLY_HOLD)
 		AshfordP1.card_in_hers(tf as Figure3D, glow, AshfordP1.CARD_SHOWN, 0.2)
+		# (as when she shows it him: talking, the clip rolled her forearm round
+		# under it, 88 degrees further than one goes. 29 December, the bot)
+		(tf as Figure3D).steady("left", true, true)
+		(tf as Figure3D).steady("right", true, true)
 	else:
 		glow = v.glow_sprite(tilly, Vector3(0.0, TILLY_HANDS, 0.2), Color(1.0, 0.72, 0.32), 0.45, 0.8)
 	await Cine.path(w, "tilly", [stop], 3.4, "run")
@@ -3830,12 +3914,18 @@ static func _skill_ask(w: World, new_id: String) -> void:
 	if cur == new_id:
 		await w.hud.dialogue.say("", null, "[i](%s)[/i]" % learned)
 		return
-	var opts := ["%s: %s" % [DuelSkills.skill_name(cur), _lower_first(DuelSkills.text(cur))],
-		"%s%s: %s" % [DuelSkills.skill_name(new_id), (", %s's" % who) if who != "" else "", _lower_first(DuelSkills.text(new_id))]]
 	await w.hud.dialogue.say("", null, "[i](%s Which will you duel with?)[/i]" % learned)
-	var i := await w.hud.dialogue.choose(opts)
+	var i := await w.hud.dialogue.choose(skill_answers(cur, new_id))
 	if i == 1:
 		DuelSkills.choose(new_id)
+
+
+## The two answers, the skill he has and the new one (the words check puts every
+## pair of them on every screen).
+static func skill_answers(cur: String, new_id: String) -> Array:
+	var who := String(DuelSkills.SKILLS.get(new_id, {}).get("from", ""))
+	return ["%s: %s" % [DuelSkills.skill_name(cur), _lower_first(DuelSkills.text(cur))],
+		"%s%s: %s" % [DuelSkills.skill_name(new_id), (", %s's" % who) if who != "" else "", _lower_first(DuelSkills.text(new_id))]]
 
 
 static func _lower_first(t: String) -> String:
@@ -3867,7 +3957,7 @@ static func ask_swap(w: World, new_id: String, what: String) -> String:
 			opts.append("%s: %s. (You have %s.)" % [CARD_SAID[id][0], CARD_SAID[id][1], COUNT_SAID[mini(n, 12)]])
 	if ids.is_empty():
 		return "essence_flask"
-	await w.hud.dialogue.say("", null, "[i](A deck is twelve cards. %s takes the place of one of yours. Which?)[/i]" % what)
+	await w.hud.dialogue.say("", null, "[i](This deck holds twelve cards; a full one is thirty. %s takes the place of one of yours. Which?)[/i]" % what)
 	var i := await w.hud.dialogue.choose(opts)
 	w.hud.dialogue.close()
 	return String(ids[clampi(i, 0, ids.size() - 1)])
@@ -5941,7 +6031,7 @@ static func _dawn_hub(w: World, left: Dictionary) -> void:
 			await Cine.say(w, "bram", "It doesn't judge, and it doesn't fight. It just records who dies, who owes what, and who holds a Champion's mark.")
 		else:
 			await Cine.say(w, "bram", "Because a Champion's mark brings duels, armies, and gods to your doorstep. And Ashford doesn't even have a wall.")
-			await Cine.say(w, "bram", "They've kept you a secret for twenty years. That silence just ended."), "We can't stay here. I'm putting everyone in danger.", true)
+			await Cine.say(w, "bram", "And they never knew. Twenty years I kept it from them, and that thing's told all of Veyl before breakfast."), "We can't stay here. I'm putting everyone in danger.", true)
 	await Cine.say(w, "bram", "No. We can't. Come back inside. We have to pack.")
 	await Cine.say(w, "bram", "Not in daylight, though. That thing tore through every Ward I've laid on this valley in twenty years. Anything with the Sight could pick you out from the ridge right now.")
 	await Cine.say(w, "bram", "I need the day to put them back over the tunnel. We go after dark.")

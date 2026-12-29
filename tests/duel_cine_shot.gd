@@ -7,6 +7,9 @@ extends Node
 ##   ko       a knockout's close-up, at the crystal, the burst (slow motion)
 ##            and the dust
 ##   call     a tier-3 call's low hero shot, and an Ascension's
+##   play     (29 December) a card played from the hand: lifted out of it, burning
+##            away, gone, its card on its place on the field, the creature up
+##            off it; yours, then the rival's. Its film is a stub (stub_clips).
 ##   summon   a Summon with the black bars up
 ##   finish   the finishing blow: bars, slow motion, the colour drained
 ##   howl     (27 December) a duel won with the Blazehound standing
@@ -110,6 +113,8 @@ func _ready() -> void:
 		await _ko()
 	if "call" in parts:
 		await _call()
+	if "play" in parts:
+		await _play_card()
 	if "summon" in parts:
 		await _summon()
 	if "finish" in parts:
@@ -784,6 +789,33 @@ func _call() -> void:
 	await _wait(0.6)
 	await _shot("ascend_2_top")
 	await _wait(1.4)
+
+
+## (29 December) A card played, still by still.
+func _play_card() -> void:
+	for who in [[0, "mine", "cinderpup"], [1, "theirs", "brookfin"]]:
+		var pi: int = who[0]
+		await _board([null, null, null], [null, null, null])
+		var p = ds.game.players[pi]
+		var c := DuelCard.new(9970 + pi, String(who[2]), pi)
+		if pi == 0:
+			p.hand.append(c)
+			ds._layout_hand()
+			await _wait(0.5)
+			await _shot("play_%s_0_hand" % who[1])
+			ds.sel_card = c
+			p.hand.erase(c)
+		var t := ds.game._new_totem(c, pi, 1, 0)
+		p.slots[1] = t
+		ds.fx_call(t)
+		var clock := 0.0
+		for at in ([0.12, 0.3, 0.45, 0.6, 0.75, 0.95, 1.2, 1.45, 1.8, 2.6] if pi == 0 else [0.2, 0.6, 0.9, 1.1, 1.3, 1.5, 1.8, 2.2, 3.0]):
+			await _wait(at - clock)
+			clock = at
+			await _shot("play_%s_%03d" % [who[1], int(at * 100)])
+		await _wait(1.0)
+	if ds.fizzles != 2:
+		problems.append("play: %d cards burned away, not 2" % ds.fizzles)
 
 
 func _summon() -> void:

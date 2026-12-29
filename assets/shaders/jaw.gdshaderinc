@@ -31,6 +31,14 @@ uniform vec3 jaw_way = vec3(0.0, -1.0, 0.0);
 uniform float smile = 0.0;
 uniform float mouth_half = 0.024;
 uniform float mouth_size = 1.0;
+// The brows (29 December, Gary: the models to "look and act more real especially
+// with the dialogue bits"): brow_up lifts the two of them (or, below 0, brings
+// them down), brow_in tips them: over 0 the inner ends up, a worried face; under
+// it the inner ends down and together, a cross one. brow_y is how far over the
+// lips they are (Figure3D.EYES), in his metres as the smile's are.
+uniform float brow_up = 0.0;
+uniform float brow_in = 0.0;
+uniform float brow_y = 0.106;
 
 // The inside of the mouth (18 November, Gary's yes: "a proper jaw ... so
 // mouths really open"). The models have no inside to their mouths and no
@@ -92,6 +100,24 @@ vec3 lid_one(vec3 albedo, vec3 h, vec3 c) {
 	// the lashes along the edge: thickest in the middle, none at the corners
 	float lash = (1.0 - smoothstep(0.03, 0.13, abs(d.y - shut + 0.02))) * (1.0 - smoothstep(0.55, 0.95, abs(d.x))) * inside;
 	return vec3(upper, lash * smoothstep(0.0, 0.15, lids), lower);
+}
+
+// How much of this point is the eye itself (29 December): wet, so it takes a
+// catchlight, which is most of what makes a face look back at you. eye_k is 0
+// till the face is near enough for its frame to be kept (Figure3D._face_step).
+uniform float eye_k = 0.0;
+float eye_here(vec3 albedo, vec3 h) {
+	if (eye_k < 0.001) {
+		return 0.0;
+	}
+	vec2 a = vec2((h.x - lid_a.x) / lid_half.x, (h.y - lid_a.y) / lid_half.y);
+	vec2 b = vec2((h.x - lid_b.x) / lid_half.x, (h.y - lid_b.y) / lid_half.y);
+	float r = min(length(a), length(b));
+	if (r > 1.0 || h.z < lid_a.z - 0.03) {
+		return 0.0;
+	}
+	float eye = smoothstep(-0.2, -0.1, albedo.b - albedo.r) + (1.0 - smoothstep(0.08, 0.2, max(albedo.r, max(albedo.g, albedo.b))));
+	return clamp(eye, 0.0, 1.0) * (1.0 - smoothstep(0.75, 1.0, r)) * eye_k;
 }
 
 // How much of a lid lies over this point (0..1, for the normal and the shine).
@@ -163,9 +189,23 @@ vec3 mouth_shade(vec3 albedo, vec3 h) {
 vec3 jaw_move(vec3 v) {
 	vec3 p = v;
 
-	if (jaw_open > 0.001 || abs(smile) > 0.001) {
+	if (jaw_open > 0.001 || abs(smile) > 0.001 || abs(brow_up) + abs(brow_in) > 0.001) {
 		vec3 h = (jaw_frame * vec4(p, 1.0)).xyz;
 		float front = smoothstep(-0.08, -0.02, h.z);
+		if (abs(brow_up) + abs(brow_in) > 0.001) {
+			mat3 back = inverse(mat3(jaw_frame));
+			vec3 up = normalize(back[1]);
+			vec3 across = normalize(back[0]) * sign(h.x);
+			float ax = abs(h.x);
+			// (the eye under it stays: the band falls away quicker below the brow)
+			float dy = h.y - brow_y;
+			float band = exp(-pow(dy / (dy < 0.0 ? 0.0085 : 0.016), 2.0));
+			float span = 1.0 - smoothstep(0.05, 0.078, ax);
+			float inner = 1.0 - smoothstep(0.01, 0.042, ax);
+			float round_of = smoothstep(-0.12, -0.06, h.z);
+			float lift = brow_up * 0.0055 + brow_in * (inner * 0.0062 - (1.0 - inner) * 0.0022);
+			p += (up * lift * span + across * min(brow_in, 0.0) * 0.003 * inner * smoothstep(0.002, 0.01, ax)) * (band * round_of * mouth_size);
+		}
 		if (jaw_open > 0.001) {
 			// (18 November, later, for talk: parting the skin on the very line
 			// of the lips, with the opening drawn dark, was tried. These
@@ -268,6 +308,16 @@ float sweat_skin(vec3 albedo) {
 	float warm = smoothstep(0.035, 0.1, albedo.r - albedo.b);
 	float lum = dot(albedo, vec3(0.3, 0.59, 0.11));
 	return warm * smoothstep(0.1, 0.17, lum) * (1.0 - smoothstep(0.7, 0.85, lum));
+}
+
+// The skin of the face and the neck (not red hair, nor a brown coat), while the
+// face's frame is kept (eye_k).
+float face_skin(vec3 albedo, vec3 h) {
+	if (eye_k < 0.001) {
+		return 0.0;
+	}
+	float there = 1.0 - smoothstep(0.1, 0.17, length((h - vec3(0.0, 0.04, -0.06)) * vec3(1.0, 0.8, 1.0)));
+	return sweat_skin(albedo) * (1.0 - smoothstep(0.36, 0.46, albedo.r - albedo.b)) * there * eye_k;
 }
 
 // How wet the skin is at the point at h (0..1).

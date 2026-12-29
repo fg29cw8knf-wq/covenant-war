@@ -114,13 +114,70 @@ func _layout() -> void:
 	_panel.offset_right = _panel.offset_left + w / k
 	_panel.offset_top = -lift - 296.0 * k
 	_panel.offset_bottom = _panel.offset_top + 296.0
-	var cw := minf(w * 0.6, 820.0 * k)
-	var ch := _choices.get_combined_minimum_size().y
+	_lay_choices(m, k, mid, w, lift)
+
+
+## How wide the answers are before a long one makes them wider, and the least
+## clear space kept between them and the screen's edges (as drawn).
+const CHOICE_WIDE := 820.0
+const CHOICE_EDGE := 28.0
+const CHOICE_PX := 32
+const CHOICE_LEAST_PX := 26
+
+
+## The answers, over the box's right-hand side: as wide as the longest needs, up
+## to the box's own width, and past that they wrap; pushed in from the edges, and
+## a size smaller if there are so many that they'd go off the top.
+## (29 December, Gary: "When you are selecting second wind or showman the text
+## goes off screen so you can't read it all": a button is as wide as its words
+## whatever width it's given, so the two skills' ran on past the right of the
+## screen. tests/text_sweep_test opens every answer in the game at every size.)
+func _lay_choices(m: Vector4, k: float, mid: float, w: float, lift: float) -> void:
+	if _choices.get_child_count() == 0:
+		return
+	var room := size.y - m.y - CHOICE_EDGE - lift - 296.0 * k - 20.0
+	var fit := fit_answers(_choices, minf(w * 0.6, CHOICE_WIDE * k), w, room, k)
+	var cw := fit.x
+	k = fit.z
 	_choices.scale = Vector2(k, k)
-	_choices.offset_left = mid - cw * 0.5 + w * 0.22
-	_choices.offset_right = _choices.offset_left + cw / k
-	_choices.offset_top = -lift - 296.0 * k - 20.0 - ch * k
-	_choices.offset_bottom = _choices.offset_top + ch
+	var left := minf(mid - cw * 0.5 + w * 0.22, size.x * 0.5 - m.z - CHOICE_EDGE - cw)
+	left = maxf(left, -size.x * 0.5 + m.x + CHOICE_EDGE)
+	_choices.offset_left = left
+	_choices.offset_right = left + cw / k
+	_choices.offset_top = -lift - 296.0 * SafeArea.ui_scale() - 20.0 - fit.y * k
+	_choices.offset_bottom = _choices.offset_top + fit.y
+
+
+## Makes a column of answers fit `room` (as drawn) at text scale `k`: each as
+## wide as the longest needs, from `least` to `most` across, wrapped past that;
+## a size or two smaller if there are a lot of them; and drawn smaller still, all
+## together, if that isn't enough. Gives [how wide as drawn, how tall before
+## it's scaled, the scale]. The films' answers (CineOverlay) are laid by it too.
+static func fit_answers(box: VBoxContainer, least: float, most: float, room: float, k: float) -> Vector3:
+	var f := CardFace.font("bold")
+	var pad := 60.0
+	var gap := float(box.get_theme_constant("separation"))
+	var cw := least
+	var tall := 0.0
+	for px in [CHOICE_PX, 29, CHOICE_LEAST_PX]:
+		var need := 0.0
+		for c in box.get_children():
+			if c is Button and not c.is_queued_for_deletion():
+				need = maxf(need, f.get_string_size((c as Button).text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + pad)
+		cw = clampf(need * k, least, most)
+		tall = -gap
+		for c in box.get_children():
+			if not (c is Button) or c.is_queued_for_deletion():
+				continue
+			var b := c as Button
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.add_theme_font_size_override("font_size", px)
+			var th := f.get_multiline_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, cw / k - pad, px).y
+			b.custom_minimum_size = Vector2(0, maxf(UITheme.TOUCH, th + 34.0))
+			tall += b.custom_minimum_size.y + gap
+		if tall * k <= room:
+			return Vector3(cw, tall, k)
+	return Vector3(cw, tall, k * maxf(0.72, room / (tall * k)))
 
 
 ## An instruction to the player inside a line, in brackets (Gary's rule: the

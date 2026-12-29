@@ -38,6 +38,20 @@ const PEOPLE := {
 	"corvin": {"name": "Father Aubrey", "role": "A priest of the Sun Temple. Smiles a great deal.", "look": "side_corvin"},
 }
 
+## Ashford brought him up: where each of them starts, and what's said of it before he's
+## done anything (29 December, the critic's 3: "Bram, who brought him up, 'doesn't know
+## you yet'"). They're on the page from the first morning.
+const HOME := {
+	"bram": [6, "He brought you up. Ask him about it and he'll find a barrel to move."],
+	"corin": [2, "Your best friend. He'd say you were his."],
+	"tam": [2, "Used to carry you round the green on his shoulders."],
+	"nell": [2, "She was there the night you came."],
+	"hob": [2, "Has known you since you were no bigger than a cabbage."],
+	"tilly": [2, "Follows you about the green. She'd say you follow her."],
+	"ned": [2, "Has played you home from the green since you could walk."],
+	"maudie": [2, "There's always a loaf put by for you. She won't say who by."],
+}
+
 ## Old ids a person's standing was once kept under (Ned the fiddler was
 ## Seamus before Master Script v3), still read as theirs from old saves.
 const OLD_IDS := {"ned": ["seamus"]}
@@ -64,7 +78,7 @@ const FLAG_EFFECTS := [
 
 ## The player's standing with a god or a person.
 static func value(who: String) -> int:
-	var v := int(Game.standing.get(who, 0))
+	var v := int(Game.standing.get(who, 0)) + (int(HOME[who][0]) if HOME.has(who) else 0)
 	for old in OLD_IDS.get(who, []):
 		v += int(Game.standing.get(old, 0))
 	for e in FLAG_EFFECTS:
@@ -86,7 +100,7 @@ static func reasons(who: String) -> Array:
 		if (rw == who or (OLD_IDS.get(who, []) as Array).has(rw)) and String(r.get("why", "")) != "":
 			out.append(String(r.why))
 	if String(Game.profile.get("patron", "")) == who:
-		out.append("You swore yourself to %s." % Lore.GODS[who].name)
+		out.append("You swore yourself to %s." % Pantheon.god_name(who))
 	return out
 
 
@@ -112,12 +126,12 @@ static func effect_of(flag: String, v) -> Dictionary:
 
 
 static func is_god(who: String) -> bool:
-	return Lore.GODS.has(who)
+	return Lore.GODS.has(who) or Pantheon.has(who)
 
 
 static func display_name(who: String) -> String:
 	if is_god(who):
-		return Lore.GODS[who].name
+		return Pantheon.god_name(who)
 	return String(PEOPLE.get(who, {}).get("name", who.capitalize()))
 
 
@@ -137,6 +151,11 @@ static func level_name(who: String) -> String:
 	if v <= 5: return "Friendly"
 	if v <= 9: return "Trusted"
 	return "Devoted"
+
+
+## How it is between them before he's done anything to change it.
+static func knows(who: String) -> String:
+	return String(HOME[who][1]) if HOME.has(who) else "They don't know you yet."
 
 
 ## The people the player has met, in the order of PEOPLE.

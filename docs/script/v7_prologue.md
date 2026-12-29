@@ -833,10 +833,14 @@ down to the green."
 
 **[OBJECTIVE] (changed: Corin first)** Take the lantern crate down to the green.
 
-[GAME] At the door, the first time: (Tap ☰ at the top right to open the menu. It
-stops the game and saves it. On a computer: Esc. On a controller: Start.)
+[GAME] Before the door (29 December, Gary: "no mention about the pause/menu
+button"): the menu's button is ringed and he's asked to open it, once: (The menu
+stops the game and saves it, whenever you like. The gods are in there now; the people
+you meet, your cards and How to Duel fill up as you go.) Then the inn's door is lit and
+named: "The green's through the inn's front door. (Tap the door.)"
 
-[GAME] At the pole: **[BRAM]:** "Top hook's yours. It always has been." The three
+[GAME] At the pole: **[BRAM]:** "Top hook's yours, Sprout. No one's hung a light
+up there in two thousand years." The three
 lanterns are hung on the line (the things to do, below), then: "Good. Now go and be
 useful." / "Tam first. He's been carrying a letter round all day like it's hot." /
 "Nell's on the bench by the well, if you've time. Then Corin, and get the Lantern
@@ -858,38 +862,56 @@ the attic to spare you the Lantern Duel."
 
 ### Interactive dialogue hub: Corin
 
-**Q1:** "What's that letter tucked into your coat?"
-**[CORIN]:** "My way out of this mud-hole! A clerkship, from the Ironvault Notary
-Guild."
-_(22 December, Gary: "Think there should be more dialogue over corins letter".
-The letter comes out of his coat into both his hands, the House's red seal to
-the player.)_
-**[CORIN] (new):** "Look at that. Vellum. The House's own seal, in red. 'The Guild
-is pleased to offer.' Pleased, Sprout. To offer. Me."
-**Over the letter (new; any may go unasked):**
-"When do you go?" → **[CORIN]:** "Spring. First cart out after the thaw." _(beat)_
-**[CORIN]:** "Months yet. You'll be sick of the sight of me long before."
-"How did you get the Guild to take you?" → **[CORIN]:** "I wrote to them. Once a
-month for a year, in my best hand. Eleven letters, and not a word back."
-**[CORIN]:** "The twelfth I wrote in a temper. That's the one they answered."
-"Can I read it?" → _(He holds it out, and doesn't let go of it: his thumb lies
-over the foot of the page.)_ **[CORIN]:** "That's the part worth reading. The
-rest is terms. Dull as ditch-water, terms." **[INNER VOICE]:** "(He never took
-his thumb off the foot of the page.)" [GAME] sets `corin_thumb`.
-_(leave)_ "It's a fine letter, Corin."
-_(What's under his thumb is his mam's note: said that evening, "Why Ironvault,
-Corin? Really.", and remembered there if he was asked to let it be read.)_
-_(He glances at his mam at the bakery door, and back.)_ **[CORIN]:** "I put your
-name down for an apprenticeship too."
+**Q1:** "What's that letter sticking out of your waistcoat?" _(It can't be missed: ask
+about the duel first and Corin says "Deadly. But ask me about the letter first, or I'll
+burst.")_
+**[CORIN]:** "My way out of this mud-hole!" _(The letter comes out of his coat into
+his hand, the House's red seal to the player.)_
+_(29 December, written again. Gary: "I don't think he would just accept that news so
+easily". It's news to the hero, so he hears what it is first, and then he doesn't
+take it: he's hurt, he's angry, and he reads it for himself.)_
+**[CORIN]:** "Vellum. 'The Guild is pleased to offer.' Pleased, Sprout."
+**[CORIN]:** "You're looking at a Notary. Well. A Notary's clerk, to start."
+**[CORIN]:** "Guild of Notaries, Ironvault. Board, a desk, and the coat's mine already."
+**[PROTAGONIST]:** "Ironvault." **[CORIN]:** "You needn't say it like it's a smell."
+
+**Over the letter (any order, any may go unasked):**
+
+"Are you mad? You know what they do." → **[CORIN]:** "I'd be copying deeds."
+**[PROTAGONIST]:** "And when they put a family out of their house, whose hand wrote
+the deed?" _(He looks at the letter.)_ **[CORIN]:** "I know what they do."
+**[PROTAGONIST]:** "Then why in all the gods' names would you go?" **[CORIN]:**
+"Because somebody gets the warm room, Sprout. I'd like it to be me, for once."
+[GAME] sets `corin_mad`.
+
+"Why didn't you tell me?" → **[CORIN]:** "I didn't think they'd have me. Once a month
+for a year I wrote, and eleven times, nothing." / "The twelfth I wrote in a temper.
+That's the one they answered." **[PROTAGONIST]:** "A year. You come and find me when
+you've got a splinter." **[CORIN]:** "You're good with a needle." **[PROTAGONIST]:**
+"Corin." _(He looks at the letter.)_ **[CORIN]:** "I knew what you'd ask me."
+**[PROTAGONIST]:** "What?" **[CORIN]:** "Don't ask it now."
+
+"Give it here. Let me read it." → **[CORIN]:** "Go on, then. Mind the seal." _(He
+hands it over. The page is held up to the screen, and read: it stops at the foot, in
+the middle of the terms.)_ **[PROTAGONIST]:** "Where's the second sheet?" _(Corin
+takes it back.)_ **[CORIN]:** "Terms. Dull as ditch-water, terms." **[PROTAGONIST]:**
+"Then bore me." **[CORIN]:** "Tonight. Ask me tonight." [GAME] sets `corin_sheet`.
+
+_(leave, said aloud)_ "When do you go?" → **[CORIN]:** "Spring. First cart out after
+the thaw." **[PROTAGONIST]:** "You've picked the cart." **[CORIN]:** "Months yet.
+You'll be sick of the sight of me long before."
+
+**Choice:** "You're selling them your soul for a warm coat." → **[CORIN]:** "It's a
+good coat." _(He looks at the letter.)_ "...Leave it there, will you? Just for today."
+/ "I'd not get sick of the sight of you." → **[CORIN]:** "No." _(He folds the letter.
+It takes him two goes.)_ "That's what I was afraid of."
+
+_(He glances at his mam at the bakery door, and back.)_ **[CORIN]:** "There's
+something else. I put your name down for an apprenticeship too."
 **Choice (16 December, the critic's 14: the plant for Corin's return):** "Without
 asking me?" → **[CORIN]:** "You'd have said no. You always say no. Then Bram says it
 again, in case you've changed your mind." / "I'm not leaving Ashford." →
 **[CORIN]:** "No. You're not. That's why I wrote it for you."
-_(He folds the letter away into his coat again.)_
-↳ **Sub-node:** "A notary. You."
-**[CORIN]:** "They calculate the interest on the world, Sprout. They sit in warm
-rooms while the rest of Veyl freezes, deciding whose fields get watered and whose
-roofs get taken." / "It's better to hold the pen than the plough."
 
 **Q2:** "You'd really leave Ashford?"
 **[CORIN]:** "The Turning year starts at midnight. Every Seat in Veyl falls open.
@@ -958,8 +980,8 @@ box. The salamander out of the taproom hearth: twenty years asleep in my fire." 
 "One Totem's a lesson. Two's a duel." [GAME] (A deck is twelve cards. The Hearth
 Salamander takes the place of one of yours. Which?) An Essence Flask / a Healing
 Draught / a Bulwark.
-[GAME] (Every duellist has one skill. It works once a duel, by itself. You know
-two. Which will you duel with today? You can change it once the Deck page opens.)
+[GAME] (Every duellist has one skill, and it works by itself, once a duel.) / (You
+know two. Which will you duel with today?)
 Second Wind: the first time your Life falls to half or less, each of your Totems
 heals 30. / Showman, Corin's: your first attack in a duel deals 20 more.
 **[BRAM] (new, Gary's):** "Now you've got a deck in your hands, you might find a
@@ -1082,7 +1104,7 @@ it." / "I don't know, Tilly." → **[TILLY]:** "You do know. You're just not say
 **[INNER VOICE]** _(a thought, in brackets and italics; in "I")_: "(Anyone can wake
 a Spark with some life left in it. That one had none, and it woke for me anyway.)"
 / "(They always have. Bram taught me to laugh it off before anyone looked twice.)"
-[GAME] (What people think of you is kept in the menu, under Standing.)
+[GAME] (What people think of you is kept in the menu: Standing, then People.)
 **[TILLY] (talked to again):** "It's gone grey again. It always goes grey again."
 
 **Q1 (17 December: it read as a yearly lighting):** [Speak to Nell] "Waiting for the lanterns, Nell?"
@@ -1156,7 +1178,8 @@ ring, over its hook and down onto it, and it swings there on a cord of its own:
 the two ends first, then the middle one, which hangs lowest. Until then each
 was hung under the last on the one line, which was taken up a lantern's length
 between.)_ Before the third:
-**[BRAM]:** "Top hook's yours. It always has been."
+**[BRAM]:** "Top hook's yours, Sprout. No one's hung a light up there in two thousand
+years."
 _(He hauls all three to the top hook. Corin sets off across the green as they go up.)_
 [GAME] Hang the lanterns on the line. (1 of 3) ... Hang the last, and haul them
 up to the top hook. (3 of 3)
@@ -1307,13 +1330,13 @@ stake already. Under mine. I looked."
 crowd *beautifully*. There's a difference. You'll understand when you're famous."
 **[CORIN]:** "Every year. Me bowing like an idiot, and you at the rope, clapping
 first so the rest had to. Don't think I never saw."
-"Why Ironvault, Corin? Really." → _(The card stops.)_ **[CORIN]:** "Mam's note
+"Why Ironvault, Corin? Really." _(or, if he read the letter that morning, "It's
+tonight. What's on the second sheet?")_ → _(The card stops.)_ **[CORIN]:** "Mam's note
 falls due in the spring. Two years clerking for the House and they write it off."
-**[INNER VOICE] (22 December; only if he asked to read the letter that morning):**
-"(The foot of the page. That's what was under his thumb.)"
-**[CORIN]:** "That's the clerkship, Sprout. Not the warm rooms." **[CORIN]:**
-"You're the only one I've told. You usually are." **[CORIN]:** "Don't tell her.
-She thinks I want to go." [GAME] sets `corin_truth`.
+**[CORIN]:** "That's the clerkship, Sprout. Not the warm rooms." _(or, if he wasn't
+called mad for going that morning, "All of it.")_ **[CORIN]:** "You're the only one
+I've told. Late, I know." **[CORIN]:** "Don't tell her. She thinks I want to go."
+[GAME] sets `corin_truth`.
 "Remember the millpond?" → **[CORIN]:** "We were eight. I went through the ice and
 you came in after me without even taking your boots off. Bram tanned you for
 ruining them." **[CORIN]:** "All I remember is your hand. Black water, and then a
@@ -1328,6 +1351,10 @@ picture most of the winter. Then I looked at Bram, and wrote your name anyway."
 _(leave, said aloud)_ "I should find Bram."
 
 **[CORIN] (as the player goes):** "Wait—"
+**[CORIN] (29 December; only if he read the letter that morning and hasn't asked
+since):** "You never asked. About the second sheet." / "Mam's note falls due in the
+spring. Two years clerking for the House and they write it off." / "That's all it
+says. Don't tell her. She thinks I want to go."
 _(27 December: only if he wasn't asked about the millpond.)_ **[CORIN]:** "When we
 were eight I went through the ice, and you came in after me, boots and all. All I
 remember is your hand, not letting go. I never said thank you."
@@ -1601,8 +1628,8 @@ fight. It just records who dies, who owes what, and who holds a Champion's mark.
 
 **Q2:** "Why are they looking at me like that?"
 **[BRAM]:** "Because a Champion's mark brings duels, armies, and gods to your
-doorstep. And Ashford doesn't even have a wall. They've kept you a secret for
-twenty years. That silence just ended."
+doorstep. And Ashford doesn't even have a wall. And they never knew.
+Twenty years I kept it from them, and that thing's told all of Veyl before breakfast."
 
 **Option 3:** "We can't stay here. I'm putting everyone in danger." _(Progress)_
 **[BRAM]:** "No. We can't. Come back inside. We have to pack."
@@ -1914,7 +1941,8 @@ deck-boxes on the table.)_
 
 **[BRAM]:** "I lived by a deck once, up and down the kingdoms. I'm not proud of all of it. The one I gave
 you on the green was only a start. Now you need a hand you can trust when
-I'm not there to tell you what to do. Choose one. I'll teach you what matters."
+I'm not there to tell you what to do. Thirty cards in each: a proper deck. Choose one,
+and I'll teach you what matters."
 
 **[OBJECTIVE] (changed: four)** Choose your starting class deck – Scrivener,
 Mercenary, Ferryman or Mummer. [GAME] (Tap a box to see it. Tap again to choose.)

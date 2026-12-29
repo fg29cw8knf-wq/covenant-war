@@ -39,6 +39,11 @@ const OBJECTIVES := {
 	"green_crate": ["Take the lantern crate down to the green.", {"phone": "(Tap the ground to walk.)",
 		"tablet": "(Tap the ground, or drag, to walk.)", "computer": "(W A S D or the arrow keys to walk, or click the ground.)",
 		"controller": "(Left stick to walk.)"}],
+	# (29 December, Gary: nothing said to click the door, or named the menu)
+	"open_menu": ["Open the menu.", {"phone": "(Tap the three lines at the top right.)", "tablet": "(Tap the three lines at the top right.)",
+		"computer": "(Press Esc, or click the three lines at the top right.)", "controller": "(Press Start.)"}],
+	"inn_door": ["Go out by the front door.", {"phone": "(Tap the door.)", "tablet": "(Tap the door.)",
+		"computer": "(Click the door, or walk up to it and press E.)", "controller": "(Walk up to it and press A.)"}],
 	"mill_tam": ["Speak to Tam Hayes at the mill entrance.", {"phone": "(Tap the ground to walk.)",
 		"tablet": "(Tap the ground, or drag, to walk.)", "computer": "(W A S D or the arrow keys to walk, or click the ground.)",
 		"controller": "(Left stick to walk.)"}],

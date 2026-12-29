@@ -138,7 +138,8 @@ func _ready() -> void:
 	Game.shift_standing("corin", 2, "Test nudge.")
 	await get_tree().create_timer(0.6).timeout
 	await _shot("standing_toast")
-	if Standing.value("tilly") != 2 or Standing.value("solmaris") != -1 or Standing.value("corin") != 3:
+	# (Ashford starts out fond of him: Standing.HOME, 29 December)
+	if Standing.value("tilly") != 4 or Standing.value("solmaris") != -1 or Standing.value("corin") != 5:
 		problems.append("standing values wrong: tilly %d solmaris %d corin %d" % [Standing.value("tilly"), Standing.value("solmaris"), Standing.value("corin")])
 	if int(Game.profile.attributes.resolve) != int(Game.profile.base.resolve) + 2:
 		problems.append("the charm's +1 Resolve isn't counted")

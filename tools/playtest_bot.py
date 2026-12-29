@@ -58,7 +58,42 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # (besides script errors, which always count). `quick` False: left out by
 # --quick. `fps`: the run's --fixed-fps (game seconds a frame = 1/fps).
 
+# (29 December, Gary: "There are a lot of issues here the bit is suppose to be
+# finding and notifying you to fix. Redo the bot so it really covers everything
+# consult with the other ais how they think the bot could be made perfect".
+# Everything he'd found, the bot had played straight past, because it only
+# watched bodies. The first five below are what it was blind to: words, rules,
+# hanging things, faces, and somebody who's never played; and after everything
+# is played, tools/story_check.py reads what was shown, in order, for whatever
+# doesn't follow. Archie's rule, kept by each: `plant` puts faults in on purpose,
+# and a watcher that misses its own fails.)
 PARTS = [
+    dict(name="words", title="Every word on every screen: five screens, three text sizes, every answer, line, letter and menu page",
+         scene="text_sweep_test", args=["plant"], fps=60, timeout=900,
+         ok=r"TEXT SWEEP: ok", bad=[r"TEXT SWEEP: \d+ faults", r"^\s+FAULT "], outdir=False, record=False),
+    dict(name="rules_said", title="Every rule anyone teaches, held to the engine that plays the duels",
+         scene="rules_said_test", args=["plant"], fps=30, timeout=300,
+         ok=r"RULES SAID: ok", bad=[r"RULES SAID: \d+ faults", r"^\s+FAULT "], outdir=False, record=False),
+    dict(name="hangs", title="Everything that hangs has something it hangs from (the Great Lantern, the strings across the green)",
+         scene="hangs_test", args=["plant"], fps=30, timeout=600,
+         ok=r"HANGS: ok", bad=[r"HANGS: \d+ hang", r"^\s+FAULT "], outdir=False, record=False),
+    dict(name="talk_corin", title="How a talk's filmed: Corin, the morning (every face on the screen, clear of the words, big enough to read)",
+         scene="talk_look", args=["corin", "max=60", "order=0"], fps=20, timeout=900,
+         ok=r"TALK LOOK: ok", bad=[r"TALK LOOK: \d+ faults", r"^\s+FAULT "], record=False),
+    dict(name="talk_afternoon", title="How a talk's filmed: Bram, Tam, Tilly, Nell, Ned and Hob in the afternoon",
+         scene="talk_look", args=["bram", "ned", "hob", "nell", "max=20", "flags=corin_met,ash_won_lantern,ash_afternoon,ash_day"], fps=20, timeout=900,
+         ok=r"TALK LOOK: ok", bad=[r"TALK LOOK: \d+ faults", r"^\s+FAULT "], record=False),
+    dict(name="jerks", title="The morning's talk at sixty frames a second: nobody's hands, head or body jump as poses change, whichever question's asked first",
+         scene="p1_v7_test", args=["from=green", "pose", "read=90", "order=0", "stop=riddle there"], fps=60, timeout=2400,
+         ok=r"pose watch: \d+ frames, 0 jerks", bad=[r"^\s*JERK"], record=False),
+    dict(name="jerks_leave", title="The same, with the letter read first and \"When do you go?\" straight after",
+         scene="p1_v7_test", args=["from=green", "pose", "read=90", "order=0,2,leave,1", "stop=riddle there"], fps=60, timeout=2400,
+         ok=r"pose watch: \d+ frames, 0 jerks", bad=[r"^\s*JERK"], record=False),
+    dict(name="letter_late", title="The morning's talk with its last answer picked first: the letter comes up all the same",
+         # (29 December, the critic's 22: one tap on the other answer and the whole of
+         # Corin's news went by; every other run picks the first)
+         scene="p1_v7_test", args=["from=green", "qa", "body", "order=leave", "stop=riddle there"], fps=15, timeout=1200,
+         ok=r"P1 V7 TEST: ok", bad=[r"P1 V7 TEST: \d+ problems"], record=False),
     dict(name="opening", title="Opening: the notice, the opening movie, the title, New Game",
          scene="first_launch_test", args=[], fps=10, timeout=600,
          ok=r"FIRST LAUNCH: ok", bad=[r"FIRST LAUNCH: \d+ problems"], outdir=False),
@@ -101,10 +136,17 @@ PARTS = [
          scene="mark_wake_test", args=[], fps=10, timeout=1200,
          ok=r"mark_wake_test: PASS", bad=[r"mark_wake_test: FAIL"]),
     dict(name="prologue_day", title="Ashford, the Prologue's day: attic, mirror, taproom, the Lantern, Corin, Bram's deck, the Lantern Duel, the afternoon, the evening",
-         scene="p1_v7_test", args=["qa", "body", "mischief"], fps=8, timeout=5400,
+         scene="p1_v7_test", args=["qa", "body", "mischief", "newcomer"], fps=15, timeout=7200,
          ok=r"P1 V7 TEST: ok", bad=[r"P1 V7 TEST: \d+ problems"]),
+    # (29 December: at fifteen frames a second an elbow going to and fro every
+    # frame can't be seen, and Corin's did, by 15 cm, for as long as he had the
+    # letter out; his forearm turned right over and back every three seconds all
+    # evening. The whole day, then, at the rate it's played at)
+    dict(name="day_60", title="The whole of the Prologue's day at sixty frames a second: nobody's hands, elbows, head or body jump, shake or stop dead",
+         scene="p1_v7_test", args=["pose", "read=60"], fps=60, timeout=3600,
+         ok=r"pose watch: \d+ frames, 0 jerks", bad=[r"^\s*JERK"], record=False),
     dict(name="lantern_duel", title="The Lantern Duel on the real duel screen (Bram's lessons, gated)",
-         scene="lantern_tutorial_test", args=[], fps=0, timeout=1200,
+         scene="lantern_tutorial_test", args=["nofilm"], fps=0, timeout=1200,
          ok=r"PROBLEMS: none", bad=[r"PROBLEMS: \[", r"^TIMEOUT"]),
     # (28 December: people chapters early in Solhaven's square, and a morning on
     # the green at dusk, for the half second a saved game takes to fade up)
@@ -253,6 +295,10 @@ NOISE = [
     r"Orphan StringName",
     r"Pages in use exist at exit",
 ]
+# (the films' own player is built for the Mac and the iPhone; with their imports
+# borrowed on a Linux machine, the engine looks for it and says it isn't there)
+if sys.platform.startswith("linux"):
+    NOISE.append(r"native_video.*gdextension|GDExtension dynamic library not found")
 
 
 def run_part(part, out, godot, extra_env):
@@ -288,23 +334,38 @@ def run_part(part, out, godot, extra_env):
         if part.get("fps"):
             env["COVENANT_RECORD_FPS"] = str(part["fps"])
     log_path = os.path.join(logs, name + ".txt")
-    t0 = time.time()
     timed_out = False
     # (through `script`, so the output comes line by line: a run killed for
     # taking too long still leaves everything it printed up to then)
     shell = "timeout --signal=KILL %d %s" % (part["timeout"], " ".join(shlex.quote(c) for c in cmd))
     wrapped = ["script", "-q", "-e", "-c", shell, "/dev/null"] if shutil.which("script") else ["bash", "-c", shell]
-    with open(log_path, "w") as log:
-        log.write("$ " + " ".join(shlex.quote(c) for c in cmd) + "\n")
-        log.flush()
-        p = subprocess.run(wrapped, stdout=log, stderr=subprocess.STDOUT, cwd=REPO, env=env)
-    secs = time.time() - t0
-    code = p.returncode
-    if code == 137 or secs >= part["timeout"] - 1:
+    # (29 December: two parts said "Got stuck" that had been killed at 33 seconds
+    # and at seven minutes, the machine being out of memory. It's played again,
+    # and if it's killed again that's what's said)
+    killed = False
+    for go in (1, 2):
+        t0 = time.time()
+        with open(log_path, "w") as log:
+            log.write("$ " + " ".join(shlex.quote(c) for c in cmd) + "\n")
+            log.flush()
+            p = subprocess.run(wrapped, stdout=log, stderr=subprocess.STDOUT, cwd=REPO, env=env)
+        secs = time.time() - t0
+        code = p.returncode
+        killed = code in (137, -9) and secs < part["timeout"] - 5
+        if not killed:
+            break
+    if not killed and (code == 137 or secs >= part["timeout"] - 1):
         timed_out = True
     with open(log_path, errors="replace") as f:
         text = f.read().replace("\r\n", "\n").replace("\r", "\n")
-    return judge(part, text, secs, timed_out, code, rec)
+    r = judge(part, text, secs, timed_out, code, rec)
+    if killed:
+        r["result"] = "stuck"
+        r["notes"].append("the machine killed it, twice, after %d s (out of memory, most likely): not played, and not the game's fault. Run it on its own" % secs)
+    seed = re.search(r"^seed=(\d+)", text, re.M)
+    if seed and r["result"] != "pass":
+        r["notes"].append("the same run again, to the frame: add seed=%s" % seed.group(1))
+    return r
 
 
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
@@ -624,6 +685,24 @@ def report_md(results, out, started, total_secs):
         f.write("\n".join(w) + "\n")
 
 
+def story_part(rec, out):
+    """tools/story_check.py over every record of the run, as a part of its own."""
+    r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "story_check.py"), "--plant", rec], capture_output=True, text=True)
+    n = subprocess.run([sys.executable, os.path.join(REPO, "tools", "not_tried.py"), rec], capture_output=True, text=True)
+    os.makedirs(os.path.join(out, "logs"), exist_ok=True)
+    with open(os.path.join(out, "logs", "story.txt"), "w") as f:
+        f.write(r.stdout + r.stderr)
+    with open(os.path.join(out, "not_tried.txt"), "w") as f:
+        f.write(n.stdout + n.stderr)
+    faults = [ln.strip() for ln in r.stdout.splitlines() if ln.startswith("  FAULT")] + [ln for ln in r.stdout.splitlines() if ln.startswith("PLANTED and missed")]
+    if r.returncode not in (0, 1):
+        faults.append("story_check.py stopped: " + r.stderr[-200:])
+    head = n.stdout.splitlines()[0] if n.stdout else "NOT TRIED: couldn't be worked out"
+    print("[story] what was shown, read through for what doesn't follow: %s\n        %s (not_tried.txt)" % ("ok" if not faults else "%d faults" % len(faults), head), flush=True)
+    return dict(name="story", title="What the player was shown, read in order for what doesn't follow (words said before they're known, letters never shown, answers nobody answers, things that aren't so)",
+                result="pass" if not faults else "fail", secs=0, problems=faults, errors=[], qa={}, qa_examples={}, mischief=[], notes=[head], last_seen=None, rate=None)
+
+
 def git_rev():
     try:
         return subprocess.check_output(["git", "-C", REPO, "rev-parse", "--short", "HEAD"], text=True).strip()
@@ -692,6 +771,11 @@ def main():
             # write as it goes, so a long run can be read before it ends
             report_md(results, out, started, time.time() - t0)
             playthrough_md([q for q in parts if q["name"] in [x["name"] for x in results]], out, started)
+    # (29 December) the whole of what was shown read through for what doesn't
+    # follow, and what nobody tried said out loud
+    rec = os.path.join(out, "record")
+    if os.path.isdir(rec):
+        results.append(story_part(rec, out))
     total = time.time() - t0 if not a.write_only else total_was
     report_md(results, out, started, total)
     playthrough_md(parts, out, started)

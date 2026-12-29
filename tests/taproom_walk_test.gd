@@ -18,6 +18,7 @@ var problems: Array = []
 
 func _ready() -> void:
 	Game.new_game("Sprout", "")
+	Game.set_flag("p1_menu_shown")   # (the menu's lesson has its own look in p1_v7_test)
 	Game.set_flag("p1_stage", "taproom")
 	Game.set_flag("p1_ate")   # (the porridge's eaten: the crate is the one thing to do)
 	world = World.new().setup("ashford", "green")
@@ -40,10 +41,18 @@ func _process(d: float) -> void:
 	if world.hud.dialogue._choices.visible:
 		world.hud.dialogue._chosen.emit(0)
 	t += d
+	# (29 December: with the keys. The walk to the door is seen from over the foot of
+	# the stairs now, so there's no tapping what's under the camera)
+	var want := Vector3.ZERO
+	if phase == 2:
+		want = (e.root as Node3D).to_global(Vector3(0.45, 0, 2.2)) - world.player.global_position
+		if _local(world.player.global_position).z < 0.9:
+			want = (e.root as Node3D).to_global(Vector3(1.75, 0, 1.3)) - world.player.global_position   # (down past the table)
+	_keys_to(want)
 	match phase:
 		0:
 			# (the crate in arms: the objective is green_crate since 2 November)
-			if world.has_meta("p1_crate") and world.player.global_position.y < -20.0 and String(Game.flag("objective_key", "")) == "green_crate":
+			if world.has_meta("p1_crate") and world.player.global_position.y < -20.0 and String(Game.flag("objective_key", "")) in ["green_crate", "inn_door"]:
 				e = world.get_meta("village").get_meta("eve")
 				phase = 1
 				t = 0.0
@@ -70,7 +79,8 @@ func _process(d: float) -> void:
 				phase = 3
 				t = 0.0
 			elif t > 30.0:
-				_fail("no \"Wrong way\" from Bram at the stairs")
+				_fail("no \"Wrong way\" from Bram at the stairs (the player at %s, the stairs' foot at %s, the zone %s; the line up: %s)" % [
+					_local(world.player.global_position).snappedf(0.1), _local(e.stairs_foot).snappedf(0.1), str(e.get("stairs_zone")), world.hud.dialogue._text.text if world.hud.dialogue.visible else "none"])
 		3:
 			if t > 3.4:
 				# (as a player would, and as tests/ashford_test.gd does)
@@ -88,6 +98,7 @@ func _process(d: float) -> void:
 				print("the player reached the door in %.1f s (at %s, the stand at %s)" % [t, at.snapped(Vector3(0.01, 0.01, 0.01)), stand.snapped(Vector3(0.01, 0.01, 0.01))])
 				_finish()
 			elif t > 14.0:
+				print("  held: busy %s cine %s dialogue %s barking %s target %s keys %s pad %s" % [world.busy, world.cine, world.hud.dialogue.visible, world.hud.dialogue.barking(), world._move_target, Input.get_vector("move_left", "move_right", "move_up", "move_down"), world.hud.pad.vector])
 				_fail("the player never reached the door: at %s, the door at %s, the stand at %s (Bram at %s)" % [at, door, stand, _local(Cine.body(world, "bram").global_position)])
 
 
@@ -104,3 +115,19 @@ func _fail(what: String) -> void:
 func _finish() -> void:
 	print("TAPROOM WALK: %s" % ("ok" if problems.is_empty() else "%d problems" % problems.size()))
 	get_tree().quit(1 if problems.size() > 0 else 0)
+
+
+## The arrow keys held towards `to` (a way in the world), as the camera sees it.
+func _keys_to(to: Vector3) -> void:
+	for a in ["move_left", "move_right", "move_up", "move_down"]:
+		Input.action_release(a)
+	if to.length() < 0.05:
+		return
+	var b := world.cam.global_basis
+	var rt := Vector3(b.x.x, 0, b.x.z).normalized()
+	var fw := Vector3(-b.z.x, 0, -b.z.z).normalized()
+	var n := Vector3(to.x, 0, to.z).normalized()
+	if absf(n.dot(rt)) > 0.35:
+		Input.action_press("move_right" if n.dot(rt) > 0.0 else "move_left")
+	if absf(n.dot(fw)) > 0.35:
+		Input.action_press("move_up" if n.dot(fw) > 0.0 else "move_down")

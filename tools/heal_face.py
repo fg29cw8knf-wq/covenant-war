@@ -139,7 +139,7 @@ def islands(P, UV, I, tris):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("model")
-    ap.add_argument("--window", required=True)
+    ap.add_argument("--window", required=True)   # (write it --window=X0,...: a minus first)
     ap.add_argument("--grain", type=float, default=0.014)
     ap.add_argument("--patch", action="append", default=[])
     ap.add_argument("--seams", default="")

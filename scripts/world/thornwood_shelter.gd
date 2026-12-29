@@ -510,7 +510,7 @@ static func night(w: World) -> void:
 	# (17 December, the critic's Prologue 30: his way, and he gave it)
 	await Cine.say(w, "bram", "I lived by a deck once, up and down the kingdoms. I'm not proud of all of it.")
 	await Cine.say(w, "bram", "The one I gave you on the green was only a start. Now you need a hand you can trust when I'm not there to tell you what to do.")
-	await Cine.say(w, "bram", "Choose one. I'll teach you what matters.")
+	await Cine.say(w, "bram", "Thirty cards in each: a proper deck. Choose one, and I'll teach you what matters.")
 	w.hud.set_objective("Choose your starting class deck: Scrivener, Mercenary, Ferryman or Mummer.")
 	var deck := await _choose(w, boxes, ids, r.table)
 	w.hud.set_objective("")
