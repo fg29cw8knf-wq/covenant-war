@@ -72,6 +72,8 @@ func _initialize() -> void:
 	_whole_duels("light_fingers", "pickpocket", {})
 	_whole_duels("sunspire_mirror", "golden_oath", {"kept_back": [[], ["dawnmane"]]})
 	_clock()
+	_hounds_from_the_seventh()
+	_dawnmane_is_his_to_wake()
 	print("STORY RULES: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
 	quit(0 if fails == 0 else 1)
 
@@ -397,3 +399,66 @@ func _clock() -> void:
 	none.turn = 30
 	_check(none.clock_bonus() == 0, "no clock: no bonus")
 	_whole_duels("discipline", "ironstone", {"life_scale": 0.55, "story_rules": {"discipline": 1, "clock": {"from": 12, "step": 10}}})
+
+
+## (30 December, Gary's yes to easing them.) Dask's hounds hit as they're
+## called until the round his banner names, then 10 harder a round, and each
+## time it goes up it's said; neither side starts with a card more.
+func _hounds_from_the_seventh() -> void:
+	var spec: Dictionary = load("res://scripts/story/prologue.gd").road_duel_spec()
+	_check("From the seventh round on" in String(spec.rule[1]) and "10 harder for every round" in String(spec.rule[1]),
+		"Dask's banner still says the seventh round, and 10 a round")
+	var g := DuelGame.new()
+	g.setup(["tidegrove", "dask_hounds"], ["You", "Dask"], [DuelAI.new(), DuelAI.new()], [], 3)
+	g.story_rules = (spec.story_rules as Dictionary).duplicate()
+	g.gifts_from(spec, 0, true)
+	_check(g.extra_hand == [0, 0], "nobody starts Dask's duel with a card more (got %s)" % [g.extra_hand])
+	var got := []
+	for t in [1, 2, 11, 12, 13, 14, 15, 17]:
+		g.turn = t
+		got.append(g.run_to_ground_bonus(1))
+	_check(got == [0, 0, 0, 0, 10, 10, 20, 30], "his hounds build from the seventh round (got %s)" % [got])
+	_check(g.run_to_ground_bonus(0) == 0, "and only his")
+	var said := 0
+	for t in range(1, 18):
+		g.turn = t
+		var n := g.log_lines.size()
+		g._run_turn()
+		said += g.log_lines.size() - n
+	_check(said == 3, "each time they build is said, once a round (got %d by turn 17)" % said)
+
+
+## Dawnmane comes down when Aldric wakes it, at the mirror, and never free from
+## a full Favour; and the challenger has the two cards the banner gives them.
+func _dawnmane_is_his_to_wake() -> void:
+	var Duels = load("res://scripts/world/solhaven/duels.gd")
+	var spec: Dictionary = Duels.aldric_spec()
+	_check("the challenger starts with two cards more" in String(spec.rule[1]), "Aldric's banner still gives the challenger two cards")
+	var early := 0
+	var free := 0
+	var woken := 0
+	var hands := 0
+	for k in 60:
+		var g := DuelGame.new()
+		g.setup(["tidegrove" if k % 2 == 0 else "ironstone", "golden_oath"], ["You", "Aldric"], [DuelAI.new(), DuelAI.new()],
+			[Lore.new_profile("You"), spec.profiles[1]], 900 + k)
+		g.story_rules = (spec.story_rules as Dictionary).duplicate()
+		g.gifts_from(spec, 0, true)
+		if g.extra_hand == [2, 0]:
+			hands += 1
+		g.kept_back = (spec.kept_back as Array).duplicate(true)
+		g.run()
+		var mirror := false
+		for l in g.log_lines:
+			if "great mirror swings" in String(l):
+				mirror = true
+			if "Dawnmane" in String(l) and "Favour" in String(l):
+				free += 1
+			if "Dawnmane" in String(l) and not mirror:
+				early += 1
+		if g.rule_state.get("woken", false):
+			woken += 1
+	_check(hands == 60, "the challenger's two cards (got them in %d of 60)" % hands)
+	_check(free == 0, "Dawnmane never comes free (did %d times)" % free)
+	_check(early == 0, "nor before the mirror (did %d times)" % early)
+	_check(woken > 0, "and he does wake it (in %d of 60)" % woken)

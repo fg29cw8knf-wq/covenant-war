@@ -3714,6 +3714,7 @@ const HEAD_KNELT := Vector3(0.0, 1.1, -0.15)
 var _bram_lost := 0
 var _kneeling := false
 var _carry_on := false
+var _carry: Carry
 ## He went down on his knee, and came up off it (the tests read them).
 var knelt := false
 var rose := false
@@ -3993,15 +3994,37 @@ func _clutch(on_cut := false) -> void:
 		return
 	if _baby.global_position.distance_to(_bram_head()) > 1.0 or _baby.get_parent() != (_bram as Figure3D)._pivot:
 		return
-	var was := _baby.position
-	var tw := create_tween()
+	# (30 December: it moved the child itself, to where it had been. Shielding it
+	# from the Warg he's bowed over it by then, and the child is his chest's to
+	# carry (Carry), so the two fought: twice it went up out of his arm by 20 cm
+	# over half a second and dropped back in one frame, his hand after it. It's
+	# how far he has it drawn in now, `_hug`, wherever it's being carried)
+	if _hug_tw != null and _hug_tw.is_valid():
+		_hug_tw.kill()
+	if _hug == 0.0:
+		_hug_at = _baby.position
+	_hug_tw = create_tween()
 	if on_cut:
-		_baby.position = was + CLUTCH_BY
+		_hug_to(1.0)
 		clutched_on_cut += 1
 	else:
-		tw.tween_property(_baby, "position", was + CLUTCH_BY, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(CLUTCH_HOLD)
-	tw.tween_property(_baby, "position", was, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_hug_tw.tween_method(_hug_to, _hug, 1.0, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_hug_tw.tween_interval(CLUTCH_HOLD)
+	_hug_tw.tween_method(_hug_to, 1.0, 0.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+var _hug := 0.0                 # how far he has the child drawn in to him (_clutch), 0 to 1
+var _hug_at := Vector3.ZERO     # its place in his arm with it at 0, until his chest carries it
+var _hug_tw: Tween
+
+func _hug_to(v: float) -> void:
+	_hug = v
+	if not is_instance_valid(_baby):
+		return
+	if is_instance_valid(_carry):
+		_carry.nudge = CLUTCH_BY * v
+	else:
+		_baby.position = _hug_at + CLUTCH_BY * v
 const CHARGE_NTH := 2
 const CHARGE_AFTER := 0.1
 var _charges := 0
@@ -5982,6 +6005,8 @@ func _carry_child(fig: Figure3D) -> void:
 	cm.name = "Carry"
 	cm.bone = ci
 	cm.node = _baby
+	cm.nudge = CLUTCH_BY * _hug
+	_carry = cm
 	sk.add_child(cm)
 	var at := cm.get_index()
 	for c in sk.get_children():
@@ -18254,16 +18279,23 @@ class Carry:
 	var bone := -1
 	var node: Node3D
 	var held: Variant = null   # (Transform3D once taken)
+	var nudge := Vector3.ZERO  # (how far it's drawn in to him, in the frame it's kept in: _hug_to)
 
 	func _process_modification_with_delta(_delta: float) -> void:
 		var sk := get_skeleton()
 		if sk == null or bone < 0 or node == null or not is_instance_valid(node) or not node.is_inside_tree():
 			return
 		var at := sk.global_transform * sk.get_bone_global_pose(bone)
+		var own := node.get_parent() as Node3D
+		var by := own.global_basis * nudge if own != null else Vector3.ZERO
 		if held == null:
-			held = at.affine_inverse() * node.global_transform
+			var g := node.global_transform
+			g.origin -= by
+			held = at.affine_inverse() * g
 			return
-		node.global_transform = at * (held as Transform3D)
+		var to := at * (held as Transform3D)
+		to.origin += by
+		node.global_transform = to
 
 
 ## His feet on sloping ground (30 November, evening, Gary: "Brams foot goes

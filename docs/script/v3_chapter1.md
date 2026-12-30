@@ -464,7 +464,7 @@ _Ser Aldric walks into the circle and salutes the crowd, then you._
 
 **The Pale Herald (V):** The Sun Court's Trial, by the Covenant. If the Unsworn wins, they may challenge for any Seat in Veyl until the Turning closes. Begin.
 
-**DUEL · The Trial** · Ser Aldric Vane · The Golden Oath. _Duel rule: The Sunspire's Mirror. At half Life, the great mirror swings to Aldric's side and his Radiant cards cost one less for the rest of the duel._
+**DUEL · The Trial** · Ser Aldric Vane · The Golden Oath. _Duel rule: The Sunspire's Mirror. By the Court's custom, the challenger starts with two cards more. At half Life, the great mirror swings to Aldric's side, and his Radiant cards cost one less for the rest of the duel._
 
 **Aldric (his Sentinel blocks for the first time):** Hold, Sentinel.
 

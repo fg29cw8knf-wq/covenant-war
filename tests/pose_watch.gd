@@ -77,6 +77,10 @@ static func watch_under(root: Node) -> Node:
 
 
 var under: Node = null
+## What somebody carries, watched against their body as a hand is: [its name, the
+## thing, whose] (30 December: the child in Bram's coat went up out of his arm by
+## 20 cm and dropped back in a frame, twice, and only his elbow was noticed).
+var carried: Callable = Callable()
 var _found_at := -1000
 var _cam_under: Camera3D = null
 var _folk := {}
@@ -135,6 +139,10 @@ func _sample() -> void:
 		_cut_at = frames
 	_camera()
 	var ids := _people()
+	if carried.is_valid():
+		var held: Array = carried.call()
+		if held.size() == 3 and is_instance_valid(held[1]) and is_instance_valid(held[2]) and (held[1] as Node3D).is_visible_in_tree():
+			_one(held[0], "place in his arm", (held[2] as Figure3D)._pivot.global_transform.orthonormalized().affine_inverse() * (held[1] as Node3D).global_transform, Vector3.ZERO)
 	for id: String in ids:
 		var f = ids[id]
 		if not (f is Figure3D) or not (f as Figure3D).is_visible_in_tree() or (f as Figure3D)._skel == null:
@@ -170,6 +178,20 @@ func _trace() -> void:
 	var fig = _people().get(trace[0])
 	if not (fig is Figure3D) or (fig as Figure3D)._skel == null:
 		return
+	# (30 December: and what the arm's reaching for, in the body's frame: the
+	# mark, the hint for the elbow, where it's put, and how much of the reach is on)
+	var sd := "left" if trace[1].begins_with("Left") else "right"
+	var rk = (fig as Figure3D)._ik.get(sd)
+	var sp := trace[2].split("-")
+	if rk is TwoBoneIK3D and is_instance_valid(rk) and frames / 60.0 >= float(sp[0]) and frames / 60.0 <= float(sp[1]):
+		var pv := (fig as Figure3D)._pivot
+		var tn := (rk as Node).get_node_or_null((rk as TwoBoneIK3D).get_target_node(0)) as Node3D
+		var hn := pv.get_node_or_null(sd.capitalize() + "Elbow") as Node3D
+		var ln := pv.get_node_or_null(sd.capitalize() + "ElbowLies") as Node3D
+		print("  arm %.2f s reach %.2f on %s at %s; hint %s, put %s; way %s, round %.2f" % [frames / 60.0, (rk as TwoBoneIK3D).influence,
+			tn.name if tn != null else "nothing", (pv.global_transform.affine_inverse() * tn.global_position).snapped(Vector3.ONE * 0.001) if tn != null else Vector3.ZERO,
+			hn.position.snapped(Vector3.ONE * 0.001) if hn != null else Vector3.ZERO, ln.position.snapped(Vector3.ONE * 0.001) if ln != null else Vector3.ZERO,
+			(rk.get_meta("elbow_n", Vector3.ZERO) as Vector3).snapped(Vector3.ONE * 0.01), float(rk.get_meta("elbow_v", 0.0))])
 	var sk := (fig as Figure3D)._skel
 	for m in sk.get_children():
 		if m is SkeletonModifier3D and not m.has_meta("traced"):

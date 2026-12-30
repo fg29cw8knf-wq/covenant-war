@@ -146,6 +146,8 @@ func _ready() -> void:
 			_trace = s.substr(6).split(":")   # (which step of the body's working out moves a bone: pose_watch.gd)
 		elif s == "was":
 			Figure3D.as_signed_off(true)   # (everybody as they are in the White Sky: held against an older figure_3d.gd, seed and trace the same, nothing's to differ)
+			Figure3D.settle = false
+			Figure3D.go_over = false
 		elif s.begins_with("seed="):
 			_seed = int(s.substr(5))
 		elif s == "nocollar":

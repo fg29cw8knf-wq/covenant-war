@@ -22,7 +22,10 @@ game and the script, and the line here can go.
   calls, Tempering, two-stage Ascension, mid-duel Oaths).
 - Win-rate bands (3 Nov 2026): lessons 100%, early story 85-90%, normal
   70-80%, big moments and bosses 55-65% first try, optional challenges
-  40-60%, PvP 50%.
+  40-60%, PvP 50%. (30 Dec 2026, Gary's yes: Dask and Ser Aldric eased to it.
+  Dask starts with no more cards than you and his hounds build from the seventh
+  round; the challenger starts the Trial with two cards more, and Dawnmane only
+  comes down when Aldric wakes it.)
 - Winning makes magical energy that crystallises into a card; the loser's
   card is never taken. Duplicates are re-absorbed into upgrades. Cards also
   come from Shards (wins, daily Sigilfalls, side quests, spare copies, an

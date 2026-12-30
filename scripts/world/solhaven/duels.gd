@@ -25,7 +25,7 @@ const WREN_LIVES := {
 ## (4 December, the critic's fourth review, 17: her duel's clock, DuelGame.clock_bonus)
 const WREN_CLOCK := {"name": "Lanterns", "from": 14, "step": 10, "sound": "turn_rival",
 	"text": "Lanterns: from the fourteenth turn the Sun Guard's lanterns come down the alley each round, and every Totem hits 10 harder for each lantern."}
-const SUNSPIRE_MIRROR := ["The Sunspire's Mirror", "At half Life, the great mirror swings to Aldric's side and his Radiant cards cost one less for the rest of the duel."]
+const SUNSPIRE_MIRROR := ["The Sunspire's Mirror", "By the Court's custom, the challenger starts with two cards more. At half Life, the great mirror swings to Aldric's side, and his Radiant cards cost one less for the rest of the duel."]
 const TRIAL_OF_LIGHT := ["The Trial of Light", "The mirrors set the board. Win within three turns; a mistake resets it."]
 
 
@@ -140,7 +140,13 @@ static func aldric_spec() -> Dictionary:
 		"music": ["arena_solhaven"],
 		"story": true,
 		"retry": true,
-		"story_rules": {"sunspire_mirror": 1},
+		# (30 December, Gary's yes: a plain player won 39 in 100, against his rule
+		# of 55 to 65. A full Favour was sending Dawnmane down free, before the
+		# mirror in a third of Trials, which spoiled "I've never once had to wake
+		# you" as well: it's Aldric's to wake now, once. With that and the two
+		# cards, 57 in 100)
+		"story_rules": {"sunspire_mirror": 1, "wakes_his_own": 1},
+		"challenger_hand": 2,
 		"kept_back": [[], ["dawnmane"]],
 		"rule": SUNSPIRE_MIRROR,
 		"mirror_text": "The great mirror swings on its chains and puts the sun on Aldric's side of the Circle. His Radiant cards cost one less for the rest of the duel.",

@@ -463,6 +463,7 @@ func _take_turn() -> void:
 	if DuelRules.phases:
 		await _fx("fx_phase", [current, "dawn"])
 	await _clock_turn()
+	await _run_turn()
 	await _dawn_conditions(p)
 	if over:
 		return
@@ -1555,7 +1556,24 @@ func _restrict_targets(pi: int, t: DuelTotem, out: Array) -> Array:
 func run_to_ground_bonus(pi: int) -> int:
 	if not story_rules.has("run_to_ground") or int(story_rules.run_to_ground) != pi:
 		return 0
-	return 10 * maxi(0, (turn - 1) / 2)
+	# (30 December: "run_from", the round they start to build, and "run_every",
+	# how many rounds to each +10; a rule without them builds from the second
+	# round, every round, as it did)
+	var built := (turn + 1) / 2 - int(story_rules.get("run_from", 2)) + 1
+	var every := maxi(1, int(story_rules.get("run_every", 1)))
+	return 10 * ((built + every - 1) / every) if built > 0 else 0
+
+
+## The round they start to build and each one after it is said as it begins, as
+## a clock is (30 December: with nothing until the sixth, it has to be).
+func _run_turn() -> void:
+	if not story_rules.has("run_to_ground") or not story_rules.has("run_from") or turn % 2 == 0:
+		return
+	var side := int(story_rules.run_to_ground)
+	if run_to_ground_bonus(side) <= 0:
+		return
+	_log("%s hounds have the scent: their blows land %d harder now." % [whose(players[side].player_name, true), run_to_ground_bonus(side)], side)
+	await _fx("fx_rule", [side, "run_to_ground"])
 
 
 func _rule_run_to_ground(pi: int, out: Array) -> Array:
@@ -1747,7 +1765,8 @@ func _rule_sunspire_mirror_check(pi: int) -> void:
 	if not story_rules.has("sunspire_mirror") or int(story_rules.sunspire_mirror) != pi:
 		return
 	var p: DuelPlayer = players[pi]
-	if over or rule_state.get("mirror", false) or p.life <= 0 or p.life * 2 > p.max_life:
+	# ("mirror_at": the part of his Life it swings at, in hundredths; half without it)
+	if over or rule_state.get("mirror", false) or p.life <= 0 or p.life * 100 > p.max_life * int(story_rules.get("mirror_at", 50)):
 		return
 	rule_state["mirror"] = true
 	_log("The great mirror swings to %s side of the Circle. %s Radiant cards cost one less." % [whose(p.player_name, true), whose(p.player_name)], pi)
@@ -1881,6 +1900,9 @@ func gifts_from(spec: Dictionary, me: int, named: bool) -> void:
 			# hand: spec "godless_hand")
 			if not all:
 				extra_hand[rival] = int(spec.get("godless_hand", 0))
+		# (30 December: the Trial, "challenger_hand": the Court gives whoever
+		# challenges its Champion cards more in the opening hand)
+		extra_hand[me] = int(spec.get("challenger_hand", 0))
 		if players[me].patron() == "" and not named:
 			no_gift[me] = true
 
@@ -2352,6 +2374,12 @@ func favour_text(pi: int) -> String:
 func demigod_of(pi: int) -> String:
 	var el := favour_element(pi)
 	if el == "":
+		return ""
+	# (30 December: the Trial. Dawnmane is Aldric's to wake, once, when the
+	# mirror swings, and he says he's never had to; but a full Favour sent it
+	# down free as well, in half of all Trials, and before the mirror in a third.
+	# story_rules "wakes_his_own": the side whose god sends nobody)
+	if int(story_rules.get("wakes_his_own", -1)) == pi:
 		return ""
 	var g: String = (players[pi] as DuelPlayer).patron()
 	for id in DuelCards.CARDS:

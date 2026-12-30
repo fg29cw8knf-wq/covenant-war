@@ -11,7 +11,7 @@ const HOB_SPARKS := ["mossling", "mossling", "sparkkit", "sparkkit", "emberwisp"
 ## Dask's duel rule, as the duel's banner shows it.
 ## (Master Script v7: +2 Attack for every turn that passes, in the game's tens.)
 ## (17 December, the critic's Prologue 21: his extra card said, as Pip's is)
-const RUN_TO_GROUND := ["Run to Ground", "Dask starts with a card more than you. His hounds hit 10 harder for every round that passes."]
+const RUN_TO_GROUND := ["Run to Ground", "From the seventh round on, Dask's hounds hit 10 harder for every round that passes."]
 ## Bram's lesson's rule (DuelGame._rule_old_hand; 4 December, the critic's
 ## fourth review, 15).
 # (17 December, the afternoon review's 16a: a rival who starts with more than
@@ -162,7 +162,11 @@ static func road_duel_spec() -> Dictionary:
 		"profiles": [Game.profile, dask],
 		"ai": [false, true],
 		"difficulty": 0.5,
-		"godless_hand": 1,   # (17 December, the critic's afternoon 15: Dask has no god, so no Gift; a plain player's wins went from 6% to 14% without it, 3% with two cards more: DuelGame.gifts_from)
+		# (30 December, Gary's yes: a plain player won 18 in 100, against his rule
+		# of 55 to 65 for a big duel. Dask had a card more in his hand, for the
+		# Gift he hasn't got, and his hounds built from the second round. No card
+		# more now, and they build from the seventh: 57 in 100. Life never moved it:
+		# whoever takes the board early wins)
 		"arena": "ironstone",
 		"place_god": "-",   # (28 October: a road, nobody's ground)
 		"story": true,
@@ -173,7 +177,7 @@ static func road_duel_spec() -> Dictionary:
 		"tutorial": {"events": {"intro": [
 			{"say": "Every duel has its stakes. Some are played for pride. Some for coin. Some for a good deal worse.", "learn": "stakes"},
 		]}},
-		"story_rules": {"run_to_ground": 1},
+		"story_rules": {"run_to_ground": 1, "run_from": 7},
 		"rule": RUN_TO_GROUND,
 		"bark_on": {
 			"rival_kin": "My pack hunts together. Always has.",

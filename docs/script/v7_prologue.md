@@ -2101,8 +2101,9 @@ terrified but determined.)_
 
 **Encounter: The Bounty Hunter** · Dask (19) · _Special rule:_ **Run to Ground.**
 Dask's hound Totem gains +2 Attack for every turn that passes.
-[GAME] The game's damage runs in tens, so "+2 Attack" is +10 to the hound's blows
-for each turn that has passed (the banner says it in the game's numbers). Bram
+[GAME] The game's damage runs in tens, so "+2 Attack" is +10 to the hound's blows.
+Since 30 December 2026 it's for each round from the seventh on (Gary's yes to
+easing him), and the banner says so. Bram
 explains, once each, whatever is new on the table (conditions, a Ward sprung from
 the hand, an answer, a Loyal hound). **The first duel that gives experience**
 (Gary, 24 October: nothing before Dask gives any). Winning: the Resonance and any card it
