@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Covenant War: Throne of Ages</title>
+<meta name="description" content="A story-led 3D card-battle RPG for iPhone and Mac. The throne of the gods stands empty, seven gods want it, and their power is falling to earth as cards. Made by Gary Mannion.">
+<link rel="canonical" href="https://fg29cw8knf-wq.github.io/covenant-war/throne-of-ages/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Covenant War">
+<meta property="og:title" content="The Covenant War: Throne of Ages">
+<meta property="og:description" content="A story-led 3D card-battle RPG for iPhone and Mac. The throne of the gods stands empty, seven gods want it, and their power is falling to earth as cards. Made by Gary Mannion.">
+<meta property="og:url" content="https://fg29cw8knf-wq.github.io/covenant-war/throne-of-ages/">
+<meta property="og:image" content="https://fg29cw8knf-wq.github.io/covenant-war/throne-of-ages/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0918">
+<link rel="icon" href="img/icon.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink0:#0b0918;--ink1:#131026;--ink2:#1c1834;--line:rgba(227,189,102,.24);--soft:rgba(240,231,211,.09);--vel:#f0e7d3;--ash:#b1a9c6;--gilt:#e3bd66;--hi:#f7dfa0;--deep:#9b7532;--ice:#b9e2ff;--snow:#e8f4ff;--disp:"Cinzel","Trajan Pro","Palatino Linotype",Georgia,serif;--text:"Spectral","Iowan Old Style","Palatino Linotype",Georgia,serif;--max:1240px;--gut:max(5vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink0);color:var(--vel);font:300 17px/1.65 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--hi);text-underline-offset:3px;text-decoration-color:rgba(247,223,160,.4)}
+:focus-visible{outline:2px solid var(--hi);outline-offset:3px;border-radius:3px}
+h1,h2,h3,h4{margin:0;font-weight:600;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.h2{font-family:var(--disp);font-size:clamp(30px,4.2vw,50px);line-height:1.08;letter-spacing:-.01em;color:var(--vel)}
+.lede{font-size:clamp(17px,1.5vw,19px);color:var(--vel);max-width:62ch}
+.muted{color:var(--ash)}
+.rule{display:flex;align-items:center;gap:14px;margin-bottom:22px;color:var(--gilt)}
+.rule::before{content:"";width:44px;height:1px;background:linear-gradient(90deg,transparent,var(--gilt))}
+.rule svg{width:12px;height:12px;flex:none}
+.entry{padding:clamp(64px,9vw,128px) 0;border-top:1px solid var(--soft)}
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,64px);align-items:end;margin-bottom:clamp(30px,4vw,52px)}
+.head p{color:var(--ash)}
+@media(max-width:820px){.head{grid-template-columns:minmax(0,1fr)}}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 20px;border-radius:999px;font:600 13px/1 var(--disp);letter-spacing:.06em;text-decoration:none;border:1px solid var(--line);color:var(--vel);background:rgba(11,9,24,.5);cursor:pointer;transition:background .2s,border-color .2s}
+.btn:hover{border-color:var(--gilt);background:rgba(227,189,102,.12)}
+.btn.gold{background:linear-gradient(180deg,var(--hi),var(--gilt));color:#22180a;border-color:transparent}
+.btn.gold:hover{background:linear-gradient(180deg,#fff0c4,var(--hi))}
+.btn svg{width:14px;height:14px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--soft);background:transparent;color:var(--ash);font:500 14px var(--text);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--gilt);color:var(--hi);background:rgba(227,189,102,.1)}
+.el{display:inline-flex;align-items:center;gap:7px;font:600 11px/1 var(--disp);letter-spacing:.08em;color:var(--vel);padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
+.el::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.scroller{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:10px}
+.scroller>*{scroll-snap-align:start;flex:none}
+.arrows{display:flex;gap:8px}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--vel);cursor:pointer;font-size:18px}
+.arrows button:hover{border-color:var(--gilt)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:50;background:rgba(11,9,24,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--soft)}
+.nav .wrap{display:flex;align-items:center;gap:20px;min-height:62px}
+.brand{display:flex;flex:none;align-items:center;gap:10px;font:700 15px var(--disp);color:var(--vel);text-decoration:none;white-space:nowrap}
+.brand img{width:28px;height:28px;border-radius:6px}
+.links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-left:auto;padding-right:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.links a{flex:none;padding:8px 9px;font:500 14px var(--text);color:var(--ash);text-decoration:none;border-radius:8px}
+.links a:hover{color:var(--hi)}
+.nav .btn{min-height:38px;flex:none}
+@media(max-width:980px){.nav .btn{display:none}}
+@media(max-width:600px){.brand span{display:none}.links{margin-left:0}}
+</style>
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/icon.webp" alt=""><span>The Covenant War</span></a>
+    <div class="links">
+      <a href="#film">Films</a><a href="#white-sky">White Sky</a><a href="#story">Story</a><a href="#world">Veyl</a><a href="#gods">Gods</a><a href="#duel">Duels</a><a href="#totems">Totems</a><a href="#tripo">Made with Tripo</a><a href="#playable">Playable</a><a href="#log">What's new</a><a href="#studio">Studio</a><a href="#road">Roadmap</a>
+    </div>
+    <a class="btn gold" href="#contact">Get in touch</a>
+  </div>
+</nav>
+
+<style>
+.hero{position:relative;min-height:min(100svh,940px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.hero>.bg{position:absolute;inset:0;z-index:-2;background:url(img/hero.webp) 62% 40%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(11,9,24,.92) 0%,rgba(11,9,24,.62) 38%,rgba(11,9,24,0) 70%),linear-gradient(0deg,var(--ink0) 0%,rgba(11,9,24,.35) 30%,rgba(11,9,24,0) 55%)}
+.fall{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.fall i{position:absolute;top:-14%;width:var(--w);aspect-ratio:5/7;background:url(img/card_back.webp) center/cover;border-radius:5px;box-shadow:0 0 18px rgba(247,223,160,.45);opacity:.85;animation:fall var(--t) linear var(--d) infinite}
+@keyframes fall{from{transform:translate(0,0) rotate(var(--r))}to{transform:translate(var(--x),125svh) rotate(calc(var(--r) + 300deg))}}
+.hero .wrap{width:100%;padding-top:120px;padding-bottom:clamp(40px,6vw,72px)}
+.hero h1{font-family:var(--disp);font-weight:700;font-size:clamp(46px,8.4vw,112px);line-height:.98;letter-spacing:-.015em;background:linear-gradient(180deg,#fff6d8 10%,var(--hi) 45%,var(--gilt) 75%,var(--deep));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 24px rgba(0,0,0,.55));max-width:9.5ch}
+.hero .sub{font-family:var(--disp);font-weight:500;font-size:clamp(20px,2.6vw,32px);color:var(--vel);margin-top:10px;letter-spacing:.04em}
+.hero .lede{margin-top:22px;max-width:40ch;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.news{display:inline-flex;align-items:center;gap:10px;max-width:100%;margin-bottom:22px;padding:7px 14px 7px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(11,9,24,.62);color:var(--vel);font-size:15px;line-height:1.3;text-decoration:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.news b{flex:none;padding:4px 10px;border-radius:999px;background:linear-gradient(180deg,var(--hi),var(--gilt));color:#22180a;font:700 11px/1 var(--disp);letter-spacing:.08em}
+.news:hover{border-color:var(--gilt)}
+.news svg{width:12px;height:12px;flex:none;color:var(--hi)}
+.status{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:var(--ash);font-size:15px;max-width:760px}
+.status b{color:var(--hi);font-weight:500}
+.status span{display:inline-flex;align-items:center;gap:8px}
+.status span::before{content:"";width:6px;height:6px;transform:rotate(45deg);background:var(--gilt)}
+@media(max-width:700px){.hero>.bg{background-position:72% 30%}.hero::after{background:linear-gradient(0deg,var(--ink0) 8%,rgba(11,9,24,.78) 52%,rgba(11,9,24,.25) 100%)}}
+</style>
+<header class="hero" id="top">
+  <div class="bg" role="img" aria-label="The throne of the gods on its mountain above the clouds, painted for the game"></div>
+  <div class="fall" id="fall" aria-hidden="true"></div>
+  <div class="wrap">
+    <a class="news" href="#tripo"><b>NEW</b><span>The Blazehound, made again with Tripo: four pictures to a rigged model in 31 minutes</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1.5 8.5 6 4 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <h1>The Covenant War</h1>
+    <p class="sub">Throne of Ages</p>
+    <p class="lede">After two thousand years the throne of the gods is open again. Seven gods want it, and their power is falling to earth as cards. A story-led 3D card-battle RPG for iPhone and Mac.</p>
+    <div class="cta">
+      <a class="btn gold" href="https://www.youtube.com/watch?v=jp7W81_GVjw"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>Watch the opening film</a>
+      <a class="btn" href="https://www.youtube.com/watch?v=S4hKwS8lMiY"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>Watch a duel</a>
+      <a class="btn" href="#white-sky">See the first five minutes</a>
+    </div>
+    <p class="status"><span><b>Playable now:</b>&nbsp;the Prologue and Chapter One</span><span>iPhone and Mac</span><span>Free to play</span></p>
+  </div>
+</header>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--ink1),var(--ink0))}
+.figs div{padding:22px var(--gut) 20px;border-right:1px solid var(--soft)}
+.figs div:last-child{border-right:0}
+.figs b{display:block;font:700 clamp(28px,3vw,40px)/1 var(--disp);color:var(--hi)}
+.figs span{display:block;margin-top:8px;color:var(--ash);font-size:15px;line-height:1.35}
+</style>
+<section class="figs" aria-label="The game in numbers">
+  <div><b>179</b><span>cards designed for the duel</span></div>
+  <div><b>40</b><span>creatures modelled in 3D</span></div>
+  <div><b>27</b><span>characters in 3D</span></div>
+  <div><b>33</b><span>models made with Tripo</span></div>
+  <div><b>38</b><span>pieces of original music</span></div>
+  <div><b>87</b><span>lines of voiced dialogue</span></div>
+</section>
+
+<style>
+.films{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+.vid{position:relative;display:block;border-radius:14px;overflow:hidden;text-decoration:none;color:var(--vel);border:1px solid var(--line);background:var(--ink1)}
+.vid img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .6s}
+.vid:hover img{transform:scale(1.03)}
+.vid .over{position:absolute;inset:auto 0 0 0;padding:clamp(16px,2.4vw,28px);background:linear-gradient(0deg,rgba(11,9,24,.95),rgba(11,9,24,0))}
+.vid h3{font:600 clamp(20px,2.2vw,28px)/1.15 var(--disp)}
+.vid p{color:var(--ash);font-size:15px;margin-top:6px}
+.vid .play{position:absolute;top:50%;left:50%;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:rgba(11,9,24,.55);border:1px solid var(--hi);display:grid;place-items:center;backdrop-filter:blur(4px)}
+.vid .play svg{width:24px;height:24px;margin-left:4px;color:var(--hi)}
+.films .side{display:grid;gap:18px;align-content:start}
+.film-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--soft);border-radius:14px}
+.film-facts div{padding:16px;border-right:1px solid var(--soft)}
+.film-facts div:last-child{border-right:0}
+.film-facts b{display:block;font:700 26px/1 var(--disp);color:var(--hi)}
+.film-facts span{color:var(--ash);font-size:14px}
+.strip-head{display:flex;justify-content:space-between;align-items:end;margin:44px 0 16px;gap:16px}
+.strip-head h3{font:600 20px var(--disp)}
+.strip figure{margin:0;width:min(340px,78vw)}
+.strip img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--soft)}
+.strip figcaption{margin-top:8px;font-size:14px;color:var(--ash)}
+@media(max-width:820px){.films{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="entry" id="film" aria-labelledby="film-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="film-h">Three minutes before the first card</h2></div>
+      <p>The game opens on a film every time it starts: the throne above the clouds, the seven gods who want it, and the night their power breaks loose and falls on Veyl as cards. Skip it whenever you like. Both films are on YouTube.</p>
+    </div>
+    <div class="films">
+      <a class="vid" href="https://www.youtube.com/watch?v=jp7W81_GVjw">
+        <img src="img/shot_06.webp" alt="Solmaris looking up as the sky cracks, from the opening film" loading="lazy">
+        <span class="play" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg></span>
+        <span class="over"><h3>The Turning of the Age</h3><p>The opening film, narrated and scored for the game. Opens on YouTube.</p></span>
+      </a>
+      <div class="side">
+        <a class="vid" href="https://www.youtube.com/watch?v=S4hKwS8lMiY">
+          <img src="img/arena_emberforge.webp" alt="The Emberforge duel arena, a gold Circle among rivers of lava" loading="lazy">
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg></span>
+          <span class="over"><h3>A duel in 3D</h3><p>Nine Totems and a Summon, filmed in the game engine.</p></span>
+        </a>
+        <div class="film-facts"><div><b>3:14</b><span>running time</span></div><div><b>4K</b><span>resolution</span></div><div><b>60</b><span>frames a second</span></div></div>
+      </div>
+    </div>
+    <div class="strip-head"><h3>Stills from the opening film</h3><div class="arrows"><button type="button" data-go="strip" data-dir="-1" aria-label="Earlier stills">‹</button><button type="button" data-go="strip" data-dir="1" aria-label="Later stills">›</button></div></div>
+    <div class="scroller strip" id="strip"></div>
+  </div>
+</section>
+
+<style>
+.ws{position:relative;padding:clamp(70px,9vw,130px) 0;background:radial-gradient(120% 70% at 50% 0%,#1b2a44 0%,#0b1220 45%,#070a13 100%);color:var(--snow);border-top:1px solid rgba(185,226,255,.18);overflow:hidden}
+.ws .rule{color:var(--ice)}.ws .rule::before{background:linear-gradient(90deg,transparent,var(--ice))}
+.ws .h2{color:var(--snow)}
+.ws .head p{color:#a9bdd3}
+.ws-lead{position:relative;margin:0;border-radius:16px;overflow:hidden;border:1px solid rgba(185,226,255,.22);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.ws-lead img{width:100%;aspect-ratio:20/9;object-fit:cover}
+.ws-lead figcaption{position:absolute;left:0;right:0;bottom:0;padding:clamp(14px,2.4vw,28px);background:linear-gradient(0deg,rgba(7,10,19,.92),rgba(7,10,19,0));font-size:15px;color:#c6d8ea}
+.ws-lead figcaption b{display:block;font:600 clamp(18px,2vw,24px) var(--disp);color:var(--snow);margin-bottom:4px}
+.ws-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);margin-top:clamp(36px,5vw,64px)}
+.beats{list-style:none;margin:0;padding:0;counter-reset:b;display:grid;gap:20px}
+.beats li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
+.beats li::before{counter-increment:b;content:counter(b,upper-roman);width:44px;height:44px;border-radius:50%;border:1px solid rgba(185,226,255,.4);display:grid;place-items:center;font:600 14px var(--disp);color:var(--ice)}
+.beats b{display:block;font:600 18px var(--disp);color:var(--snow)}
+.beats p{color:#b4c6da;font-size:16px}
+.price{align-self:start;border-left:2px solid var(--ice);padding:6px 0 6px clamp(18px,2.4vw,30px)}
+.price q{display:block;font:italic 300 clamp(21px,2.1vw,27px)/1.45 var(--text);color:var(--snow);quotes:"“" "”"}
+.price cite{display:block;margin-top:14px;font-style:normal;color:#9db2c9;font-size:15px}
+.price .ans{margin-top:30px;font:600 clamp(22px,2.4vw,30px)/1.25 var(--disp);color:var(--ice)}
+.price .ans small{display:block;font:400 15px var(--text);color:#9db2c9;margin-top:8px;letter-spacing:0}
+.ws .strip-head h3{color:var(--snow)}
+.ws .arrows button{border-color:rgba(185,226,255,.3);color:var(--snow)}
+.shots figure{margin:0;width:min(460px,84vw)}
+.shots img{width:100%;aspect-ratio:20/9;object-fit:cover;border-radius:10px;border:1px solid rgba(185,226,255,.18)}
+.shots figcaption{margin-top:8px;font-size:14px;color:#a9bdd3}
+.orl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:clamp(40px,5vw,64px);align-items:stretch}
+.orl figure{margin:0;position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(185,226,255,.2)}
+.orl img{width:100%;height:100%;aspect-ratio:16/9;object-fit:cover}
+.orl figcaption{position:absolute;left:14px;bottom:12px;right:14px;font-size:14px;color:#d6e6f5;text-shadow:0 1px 8px #000}
+.orl .txt{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,56px);margin-top:10px}
+.orl h3{font:600 clamp(22px,2.4vw,30px)/1.15 var(--disp);color:var(--snow)}
+.orl p{color:#b4c6da}
+.note{margin-top:18px;font-size:14px;color:#8ea4bb}
+@media(max-width:820px){.ws-body,.orl,.orl .txt{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ws-lead figcaption{position:static;background:#0b1220}}
+</style>
+<section class="ws" id="white-sky" aria-labelledby="ws-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="ws-h">The first five minutes: the Night of the White Sky</h2></div>
+      <p>The game doesn't open on a menu. After the film it drops you twenty years into the past, into the Shardlands, in a storm of falling cards. You play Bram, the man who will raise you, and the first card is played a little over two minutes in.</p>
+    </div>
+    <figure class="ws-lead" id="ws-lead"></figure>
+    <div class="ws-body">
+      <ol class="beats">
+        <li><div><b>Walk out of the storm</b><p>Snow, dark glass spires and a sky that tears open over you. The walk is yours from the first second, with no menu between you and it.</p></div></li>
+        <li><div><b>A child in the snow</b><p>At the bottom of a crater of black ice, a baby in a bundle, with a mark on its neck. You pick it up.</p></div></li>
+        <li><div><b>The hooded figure and its pack</b><p>Something was sent for what fell that night. It stands on the rim with its hounds and raises its cards.</p></div></li>
+        <li><div><b>A duel you play, not watch</b><p>Three moves as Bram: call a Totem, strike, and sign the Last Page by holding it while his name is written in light.</p></div></li>
+        <li><div><b>First light</b><p>The walk out at dawn, the child's hand closing on a card, and twenty years later a young man wakes in an attic with the same mark glowing.</p></div></li>
+      </ol>
+      <blockquote class="price">
+        <q>The child's death was already written in my book. The Last Page could save him... but only by writing another name in its place.</q>
+        <cite>Morrowen, Keeper of the Dead, who narrates the story</cite>
+        <p class="ans">“Not yet. Not yet. Write it in my name, then.”<small>Bram, on his knee, before the player signs</small></p>
+      </blockquote>
+    </div>
+    <div class="strip-head"><h3>Stills from the game</h3><div class="arrows"><button type="button" data-go="shots" data-dir="-1" aria-label="Earlier stills">‹</button><button type="button" data-go="shots" data-dir="1" aria-label="Later stills">›</button></div></div>
+    <div class="scroller shots" id="shots"></div>
+    <p class="note">The stills above are frames from the game itself, from the December 2026 build. The two below are from Orlanthe's own film.</p>
+    <div class="orl">
+      <figure><img src="img/orlanthe_book.webp" alt="A great book opening in the night sky, threads of starlight falling from it" loading="lazy"><figcaption>The book opens over the Circle</figcaption></figure>
+      <figure><img src="img/summon_orlanthe_scene.webp" alt="Orlanthe in a pillar of white light, pages whirling round her on a rune circle" loading="lazy"><figcaption>Orlanthe, the Last Page, comes down</figcaption></figure>
+      <div class="txt">
+        <h3>Every Summon has its own film</h3>
+        <p>When a Demigod is called the first time, its film plays: a long cut the first time, a short one after, and none at all if you'd rather. Orlanthe's comes up out of the page's own light and goes back into it, so the duel never feels like it stopped.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.story{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+.story .text{display:grid;gap:18px;align-content:start}
+.story .text b{color:var(--hi);font-weight:500}
+.story blockquote{margin:12px 0 0;padding:24px 26px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,rgba(227,189,102,.08),transparent)}
+.story blockquote p{font:italic 300 20px/1.5 var(--text)}
+.story blockquote cite{display:block;margin-top:12px;color:var(--ash);font-style:normal;font-size:15px}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+.plates figure{margin:0}
+.plates figure:first-child{grid-column:1/-1}
+.plates img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:1px solid var(--soft)}
+.plates figcaption{font-size:14px;color:var(--ash);margin-top:6px}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--soft);border:1px solid var(--soft);border-radius:14px;overflow:hidden;margin-top:clamp(40px,5vw,60px)}
+.pillars div{background:var(--ink0);padding:22px}
+.pillars b{display:block;font:600 17px var(--disp);color:var(--hi);margin-bottom:8px}
+.pillars p{font-size:15px;color:var(--ash)}
+@media(max-width:900px){.story{grid-template-columns:minmax(0,1fr)}.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.pillars{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="entry" id="story" aria-labelledby="story-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="story-h">The Age has turned, and every Seat is open</h2></div>
+      <p>A long RPG in the spirit of Final Fantasy, told through card duels.</p>
+    </div>
+    <div class="story">
+      <div class="text">
+        <p>In the land of <b>Veyl</b>, the throne of the gods stands at the centre of the world, and every two thousand years the Age turns. Seven great gods each rule a kingdom through a mortal <b>Champion</b>, who keeps their Seat until someone takes it from them in a duel.</p>
+        <p>The gods' power doesn't stay in heaven. It leaks into the world and hardens into <b>Sigils</b>, cards that let whoever holds them call living creatures, the <b>Totems</b>, and fight in a god's name. When the Age turns, the sky breaks open and Sigils fall like rain.</p>
+        <p>You grew up in <b>Ashford</b>, a valley village on the Thornwood road, raised by <b>Bram Holloway</b>, who keeps the inn and doesn't talk about his past. You have a mark on your neck that nobody can explain. On the night of the Turning the sky over Ashford tears open, and at dawn the <b>Pale Herald</b> comes to the village green to name the seven Champions. Halfway through, it stops, turns, and names you.</p>
+        <p>An eighth Seat, bound to no god and open to anyone who can beat you. Before long there's a price on your head. From there the road runs east through the Thornwood to Solhaven, and on to every kingdom in Veyl.</p>
+        <blockquote><p>“Every soul in my book starts with a debt. Most spend a lifetime paying interest on a life they never asked for, trying to balance an account that was written before they were born.”</p><cite>Morrowen, the game's first words</cite></blockquote>
+      </div>
+      <div class="plates">
+        <figure><img src="img/shot_09a.webp" alt="Ashford at night as the Sigils fall" loading="lazy"><figcaption>Ashford, the night the Sigils fell</figcaption></figure>
+        <figure><img src="img/shot_09b.webp" alt="A glowing Sigil card landed in a wheat field" loading="lazy"><figcaption>A Sigil in the wheat</figcaption></figure>
+        <figure><img src="img/shot_08.webp" alt="The sky over the throne shattering into seven colours" loading="lazy"><figcaption>The Age turns</figcaption></figure>
+      </div>
+    </div>
+    <div class="pillars">
+      <div><b>Story first</b><p>Seven kingdoms, their gods and Champions, quests that matter, and no fetch quests. Every side story is about what someone owes.</p></div>
+      <div><b>Written for adults</b><p>Grown-up writing with real stakes. No blood and no gore, so anyone can play it.</p></div>
+      <div><b>Voiced</b><p>The narrator, Bram and the people who matter speak their lines in the cutscenes and duels.</p></div>
+      <div><b>Losing isn't the end</b><p>Lose a story duel and Morrowen takes it back: “No. That isn't how it went.” Then you try again.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.world{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.map{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.map img{width:100%;aspect-ratio:1672/941;object-fit:cover}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;cursor:pointer;color:#fff;font:600 12px var(--disp);letter-spacing:.04em;text-shadow:0 1px 6px #000,0 0 2px #000}
+.pin i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,var(--hi) 30%,rgba(227,189,102,.25) 34%,rgba(227,189,102,0) 70%);border:1px solid var(--hi);flex:none}
+.pin[aria-pressed=true] i{box-shadow:0 0 0 6px rgba(247,223,160,.25)}
+.pin span{white-space:nowrap}
+@media(max-width:700px){.pin span{display:none}}
+.place{border:1px solid var(--line);border-radius:16px;padding:24px;background:linear-gradient(180deg,var(--ink1),var(--ink0));display:grid;gap:12px}
+.place .tag{color:var(--gilt);font:600 12px var(--disp);letter-spacing:.08em}
+.place h3{font:700 28px var(--disp)}
+.place p{color:var(--ash);font-size:16px}
+.seat{display:flex;gap:12px;align-items:center;border-top:1px solid var(--soft);padding-top:14px}
+.seat img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+.seat small{display:block;color:var(--ash);font-size:13px}
+.seat b{font:600 16px var(--disp)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media(max-width:900px){.world{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="entry" id="world" aria-labelledby="world-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="world-h">Veyl, from Ashford to Umbravel</h2></div>
+      <p>Seven kingdoms, each a god's Dominion, around the throne at the centre. Chapter One ends on this map with six banners on it, and the choice of where to go first. Tap a place.</p>
+    </div>
+    <div class="world">
+      <div class="map" id="map"><img src="img/map.webp" alt="A painted map of Veyl: Ashford in the west, the throne in the middle, seven kingdoms around it" loading="lazy"></div>
+      <div><div class="place" id="place" aria-live="polite"></div><div class="chips" id="place-list" role="group" aria-label="Places in Veyl"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.gods{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.god-art{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.god-art img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top}
+.god-info{display:grid;gap:16px}
+.god-name{font:700 clamp(32px,3.6vw,46px)/1 var(--disp)}
+.god-title{font:italic 300 20px var(--text);color:var(--ash);margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fact{border:1px solid var(--soft);border-radius:12px;padding:12px 14px}
+.fact small{display:block;color:var(--ash);font-size:13px}
+.fact b{font:600 17px var(--disp)}
+.gift{border:1px solid var(--line);border-radius:12px;padding:16px;background:rgba(227,189,102,.06)}
+.gift small{color:var(--gilt);font:600 12px var(--disp);letter-spacing:.08em}
+.gift h4{font:600 20px var(--disp);margin:4px 0}
+.gift p{color:var(--ash);font-size:16px}
+.god-picks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.god-pick{padding:0;border:1px solid var(--soft);border-radius:10px;background:none;cursor:pointer;overflow:hidden;color:var(--ash);font:500 12px var(--text)}
+.god-pick img{width:100%;aspect-ratio:1;object-fit:cover;object-position:top}
+.god-pick span{display:block;padding:5px 2px}
+.god-pick[aria-pressed=true]{border-color:var(--gilt);color:var(--hi)}
+.lesser figure{margin:0;width:170px}.lesser img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid var(--soft)}.lesser figcaption{margin-top:8px;font-size:14px;color:var(--ash)}.lesser figcaption b{display:block;font:600 15px var(--disp);color:var(--vel)}
+.sworn{margin-top:clamp(28px,4vw,44px);padding:20px 24px;border:1px solid var(--soft);border-radius:14px;color:var(--ash)}
+.sworn b{color:var(--vel);font-weight:500}
+@media(max-width:900px){.gods{grid-template-columns:minmax(0,1fr)}.god-art img{aspect-ratio:16/11}}
+@media(max-width:520px){.god-picks{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<section class="entry" id="gods" aria-labelledby="gods-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="gods-h">The Seven, and the Champions who hold their Seats</h2></div>
+      <p>Every god has an element, a Champion, a kingdom with its own Law, and a Divine Gift its sworn duellists can call on once a duel. Hundreds of lesser gods back them, bargain with them, or wait for them to fall.</p>
+    </div>
+    <div class="gods">
+      <div class="god-art"><img id="god-img" src="img/god_solmaris.webp" alt="Solmaris, the Radiant Sovereign"></div>
+      <div class="god-info" id="god-info" aria-live="polite"></div>
+    </div>
+    <div class="lesser">
+      <div class="strip-head"><h3>Twelve of the gods behind them</h3><div class="arrows"><button type="button" data-go="lesser" data-dir="-1" aria-label="Earlier gods">‹</button><button type="button" data-go="lesser" data-dir="1" aria-label="Later gods">›</button></div></div>
+      <p class="muted" style="margin-bottom:16px">New in December. There are 38 gods in the game now. Its Standing page shows what each one wants, with a family tree of who's with whom and who's against them.</p>
+      <div class="scroller" id="lesser"></div>
+    </div>
+    <p class="sworn"><b>Sworn or Unsworn.</b> Swear to a god and their blessing adds 3 to one of your seven attributes: Might, Resolve, Swiftness, Cunning, Insight, Intellect or Presence. Stay Unsworn, as you start, and you get 1 added to every attribute instead.</p>
+  </div>
+</section>
+
+<style>
+.duel-shot{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+.duel-shot figure{margin:0;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.duel-shot img{width:100%;height:100%;aspect-ratio:16/9;object-fit:cover}
+.duel-shot .two{display:grid;gap:14px}
+.duel-shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;font-size:14px;color:#ece4d0;background:linear-gradient(0deg,rgba(11,9,24,.85),rgba(11,9,24,0))}
+.basics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--soft);border:1px solid var(--soft);border-radius:14px;overflow:hidden;margin-top:18px}
+.basics div{background:var(--ink0);padding:20px}
+.basics b{display:block;font:600 17px var(--disp);color:var(--hi);margin-bottom:6px}
+.basics p{font-size:15px;color:var(--ash)}
+.deep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:clamp(44px,5vw,70px)}
+.deep h3{font:600 24px var(--disp);margin-bottom:6px}
+.deep>div>p{color:var(--ash);margin-bottom:16px}
+.dl{display:grid;gap:0;margin:0}
+.dl div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--soft)}
+.dl dt{font:600 14px var(--disp);color:var(--vel)}
+.dl dd{margin:0;font-size:15px;color:var(--ash)}
+.elements{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.elb{min-height:44px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--vel);font:600 13px var(--disp);cursor:pointer}
+.elb.divine{border-style:dashed}
+.elements.focus .elb{opacity:.35}
+.elements.focus .elb[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--c)}
+.elements.focus .elb.is-strong{opacity:1;background:color-mix(in srgb,#5fd38a 22%,transparent);border-color:#5fd38a}
+.elements.focus .elb.is-weak{opacity:1;background:color-mix(in srgb,#ff6f6f 20%,transparent);border-color:#ff6f6f}
+.matchup{display:grid;gap:4px;margin-top:12px;padding:14px;border:1px solid var(--soft);border-radius:12px;font-size:15px;color:var(--ash)}
+.k-strong{color:#7fe0a3}.k-weak{color:#ff9393}
+.ladder{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;margin-top:22px}
+.rung{border:1px solid var(--line);border-radius:10px 10px 4px 4px;padding:10px 8px;min-height:calc(52px + var(--i) * 14px);background:linear-gradient(180deg,rgba(227,189,102,calc(.04 + var(--i) * .03)),transparent);display:flex;flex-direction:column;justify-content:flex-end}
+.rung small{color:var(--ash);font-size:12px}
+.rung b{font:600 14px var(--disp);color:var(--hi)}
+.rung span{font-size:12px;color:var(--ash)}
+@media(max-width:900px){.duel-shot,.deep{grid-template-columns:minmax(0,1fr)}.basics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.basics{grid-template-columns:minmax(0,1fr)}.ladder{grid-template-columns:repeat(4,minmax(0,1fr))}.dl div{grid-template-columns:minmax(0,1fr);gap:2px}.elements{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="entry" id="duel" aria-labelledby="duel-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="duel-h">Every card is a creature on the field</h2></div>
+      <p>Duels with the depth of Yu-Gi-Oh! Master Duel, fully 3D. Each Totem you call is a rigged model on the Circle, every attack is staged in three shots like a film, and the camera pushes in on the big hits. Bring your rival's Life to zero.</p>
+    </div>
+    <div class="duel-shot">
+      <figure><img src="img/ws_duel_start.webp" alt="In the game: Bram faces the hooded figure and its three hounds across the Circle, crystal spires and an aurora behind" loading="lazy"><figcaption>In the game: across the Circle, the hunter's pack waits on its rings</figcaption></figure>
+      <div class="two">
+        <figure><img src="img/ws_duel_choose.webp" alt="In the game: two glowing cards, the Unspent Hour and the Weft Serpent, in Bram's hand" loading="lazy"><figcaption>Two glowing cards: either can be called</figcaption></figure>
+        <figure><img src="img/ws_duel_strike.webp" alt="In the game: the Unspent Hour on Bram's ring and a ring of light closing on a hound" loading="lazy"><figcaption>The Unspent Hour marks its target</figcaption></figure>
+      </div>
+    </div>
+    <div class="basics">
+      <div><b>Three Totem slots a side</b><p>Call Totems into the Circle, then attack the rival's Totems or go straight for their Life.</p></div>
+      <div><b>Life</b><p>250 to start, plus 5 for every point in your seven attributes. Get theirs to zero to win.</p></div>
+      <div><b>Essence</b><p>Grows each turn and pays for calls, Rites, Wards and stronger moves.</p></div>
+      <div><b>Fate</b><p>A d20 roll on some moves decides how they land. Your attributes add to the roll.</p></div>
+      <div><b>Wards</b><p>Face-down traps that spring on the rival's turn, when they attack, call or cast.</p></div>
+      <div><b>Ascension</b><p>Basic Totems Ascend into stronger forms, like Cinderpup into Blazehound.</p></div>
+    </div>
+    <div class="deep">
+      <div>
+        <h3>What makes it deep</h3>
+        <p>Sixty-card decks, and a turn where you can call, Ascend, cast, set and attack in any order.</p>
+        <dl class="dl">
+          <div><dt>Stances</dt><dd>Strike to attack, Guard to turn aside half of every blow, or Rest to heal and bank Essence for next turn.</dd></div>
+          <div><dt>Counter Rites</dt><dd>Answer the rival on their own turn, and answer their answer. Replies stack up into chains.</dd></div>
+          <div><dt>Bonds</dt><dd>Sixteen pairings of Totems that fight better side by side.</dd></div>
+          <div><dt>Relics</dt><dd>Give a Totem a Relic and it keeps the bonus until it falls.</dd></div>
+          <div><dt>Conditions</dt><dd>Twenty-four conditions and six boons, each shown on the Totem it's on: a badge, a ring on the ground, an effect on its body, and a tap tells you what it does.</dd></div>
+          <div><dt>Laws</dt><dd>Some duels are fought under a Law that changes the rules. Under Ironvault's Ledger Law, Divine Gifts are forbidden.</dd></div>
+          <div><dt>A rule for every rival</dt><dd>Every story duel has one rule of its own that says something about the person across the Circle.</dd></div>
+          <div><dt>Oaths and Favour</dt><dd>Swear an Oath mid-duel for Favour from your god. Break it and it costs you Life.</dd></div>
+          <div><dt>Summons</dt><dd>Demigods called down from the sky, each with its own film and theme.</dd></div>
+          <div><dt>Taught by Bram</dt><dd>New rules are taught the moment you meet them, as a memory of Bram's voice, and never all at once.</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3>Sixteen elements</h3>
+        <p>Twelve core elements and four divine ones. A hit on a Totem that's weak to it does half as much again. Tap an element to see what it beats and what beats it.</p>
+        <div class="elements" id="elements"></div>
+        <div class="matchup" id="matchup" aria-live="polite"></div>
+        <h3 style="margin-top:36px">Seven tiers</h3>
+        <p>The rarer the tier, the fewer copies a deck can hold.</p>
+        <div class="ladder" id="ladder"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.bestiary{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.beast{border:1px solid var(--soft);border-radius:14px;padding:12px 12px 14px;background:radial-gradient(90% 70% at 50% 35%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%),var(--ink1);text-align:center}
+.beast img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
+.beast b{display:block;font:600 14px var(--disp);margin-top:8px}
+.beast small{display:inline-flex;align-items:center;gap:6px;color:var(--ash);font-size:13px}
+.beast small i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.beast[hidden]{display:none}
+.beast{position:relative}
+.beast em{position:absolute;top:8px;left:8px;padding:4px 7px;border-radius:999px;background:rgba(11,9,24,.78);border:1px solid var(--line);font:600 10px/1 var(--disp);font-style:normal;letter-spacing:.06em;color:var(--hi)}
+.calls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:clamp(40px,5vw,64px)}
+.calls figure{margin:0;position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.calls img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.calls figcaption{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;font-size:14px;color:#ece4d0;background:linear-gradient(0deg,rgba(11,9,24,.88),rgba(11,9,24,0))}
+.calls .txt{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,56px);margin-top:6px}
+.calls h3{font:600 24px/1.2 var(--disp)}
+.calls p{color:var(--ash)}
+@media(max-width:700px){.calls,.calls .txt{grid-template-columns:minmax(0,1fr)}}
+.count{margin-top:14px;color:var(--ash);font-size:15px}
+.summons{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:clamp(50px,6vw,80px);align-items:stretch}
+.sum-scene{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);min-height:320px}
+.sum-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sum-scene .cap{position:absolute;left:0;right:0;bottom:0;padding:clamp(16px,2.4vw,26px);background:linear-gradient(0deg,rgba(11,9,24,.94),rgba(11,9,24,0))}
+.sum-scene h3{font:700 clamp(26px,3vw,38px) var(--disp)}
+.sum-scene p{color:var(--ash);font-size:16px;max-width:46ch}
+.sum-side{display:grid;gap:14px;align-content:start}
+.sum-side h3{font:600 24px var(--disp)}
+.sum-card{border-radius:12px;overflow:hidden;border:1px solid var(--line);max-width:260px}
+@media(max-width:600px){.sum-card{max-width:180px}}
+.sum-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.rites{margin-top:clamp(40px,5vw,60px)}
+.rites figure{margin:0;width:150px}
+.rites img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:10px;border:1px solid var(--soft)}
+.rites figcaption{font-size:13px;color:var(--ash);margin-top:6px}
+@media(max-width:900px){.summons{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="entry" id="totems" aria-labelledby="totems-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="totems-h">A bestiary, already walking</h2></div>
+      <p>Every Totem starts as a card painting and becomes a rigged 3D model, with its own calls, attacks and glow when it strikes. These are the ones with their models in the game now. Thirteen are already <a href="#tripo">Tripo models at 4K</a>, and the rest are to be remade the same way.</p>
+    </div>
+    <div class="filter" id="filter" role="group" aria-label="Filter by element"></div>
+    <div class="bestiary" id="bestiary"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+
+    <div class="calls">
+      <figure><img src="img/call_cinderpup.webp" alt="A frame from Cinderpup's calling film: a small fox of embers crouched in a ring of fire under red maples" loading="lazy"><figcaption>Cinderpup's calling film</figcaption></figure>
+      <figure><img src="img/call_brookfin.webp" alt="A frame from Brookfin's calling film: a small blue river dragon rising out of a splash, fins spread" loading="lazy"><figcaption>Brookfin's calling film</figcaption></figure>
+      <div class="txt">
+        <h3>Totems get films of their own</h3>
+        <p>New in December. The first time you call a Totem its film plays, a long cut once and a short one after that, or none if you'd rather get on with the duel. Cinderpup and Brookfin have theirs now, each with its own theme.</p>
+      </div>
+    </div>
+
+    <div class="summons" aria-labelledby="sum-h">
+      <div class="sum-scene" id="sum-scene"></div>
+      <div class="sum-side">
+        <h3 id="sum-h">When a Demigod answers</h3>
+        <p class="muted">Summons are tier-six Demigods. When one is called, the sky over the Circle opens and it comes down into the duel, with its own film and its own theme.</p>
+        <div class="sum-tabs" id="sum-tabs" role="group" aria-label="Choose a Summon"></div>
+        <div class="sum-card" id="sum-card"></div>
+      </div>
+    </div>
+
+    <div class="rites">
+      <div class="strip-head"><h3>Rites and Wards</h3><div class="arrows"><button type="button" data-go="rite-strip" data-dir="-1" aria-label="Earlier cards">‹</button><button type="button" data-go="rite-strip" data-dir="1" aria-label="Later cards">›</button></div></div>
+      <p class="muted" style="margin-bottom:16px">Spells you cast on your turn, and traps you set for theirs. Every card has its own painting.</p>
+      <div class="scroller" id="rite-strip"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tp{position:relative;padding:clamp(70px,9vw,130px) 0;border-top:1px solid var(--line);background:radial-gradient(90% 40% at 82% 0%,rgba(233,123,45,.17) 0%,rgba(233,123,45,0) 72%),linear-gradient(180deg,#151022,var(--ink0) 55%);overflow:hidden}
+.backed{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:18px 22px;border:1px solid var(--gilt);border-radius:14px;background:linear-gradient(135deg,rgba(227,189,102,.17),rgba(227,189,102,.03))}
+.backed .seal{width:46px;height:46px;border-radius:50%;border:1px solid var(--hi);display:grid;place-items:center;color:var(--hi)}
+.backed .seal svg{width:18px;height:18px}
+.backed b{display:block;font:600 clamp(17px,1.8vw,21px)/1.25 var(--disp);color:var(--hi)}
+.backed p{color:var(--vel);font-size:16px;margin-top:4px}
+.tp-figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--soft);border:1px solid var(--soft);border-radius:14px;overflow:hidden;margin-top:18px}
+.tp-figs div{background:var(--ink0);padding:20px}
+.tp-figs b{display:block;font:700 clamp(30px,3.4vw,44px)/1 var(--disp);color:var(--hi)}
+.tp-figs span{display:block;margin-top:8px;color:var(--vel);font-size:15px;line-height:1.35}
+.tp-figs small{display:block;margin-top:4px;color:var(--ash);font-size:13px;line-height:1.4}
+.sub-h{font:600 clamp(22px,2.4vw,30px)/1.15 var(--disp);color:var(--vel)}
+.turn-lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(12px,4vw,64px);align-items:end;margin:clamp(56px,7vw,96px) 0 22px}
+.turn-lead p{color:var(--ash)}
+.turn{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:center}
+.stage{position:relative;border:1px solid var(--line);border-radius:18px;background:radial-gradient(64% 50% at 50% 58%,rgba(247,223,160,.17),rgba(247,223,160,0) 72%),radial-gradient(46% 9% at 50% 89%,rgba(0,0,0,.7),rgba(0,0,0,0) 72%),var(--ink1);overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.stage.drag{cursor:grabbing}
+.stage .fr{width:100%;aspect-ratio:1;background-repeat:no-repeat;background-size:100% 100%}
+.stage .hint{position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;font:600 12px var(--disp);letter-spacing:.08em;color:var(--ash);pointer-events:none}
+.turn-info{display:grid;gap:14px;align-content:start}
+.turn-info .tag{color:var(--gilt);font:600 12px var(--disp);letter-spacing:.08em}
+.turn-info h4{font:700 clamp(28px,3.2vw,40px)/1.05 var(--disp)}
+.turn-info .note{color:var(--ash);font-size:16px;min-height:3.2em}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:0;background:var(--soft);border:1px solid var(--soft);border-radius:12px;overflow:hidden}
+.spec div{background:var(--ink0);padding:12px 12px 11px}
+.spec dt{color:var(--ash);font-size:13px}
+.spec dd{margin:2px 0 0;font:600 17px var(--disp);color:var(--hi)}
+.picks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.pick{padding:0;border:1px solid var(--soft);border-radius:10px;background:var(--ink1);cursor:pointer;overflow:hidden;aspect-ratio:1}
+.pick img{width:100%;height:100%;object-fit:contain}
+.pick:hover{border-color:var(--line)}
+.pick[aria-pressed=true]{border-color:var(--gilt);background:rgba(227,189,102,.12)}
+.pipe{margin-top:clamp(56px,7vw,96px)}
+.pipe .lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,64px);align-items:end;margin-bottom:22px}
+.pipe .lead p{color:var(--ash)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:p}
+.steps li{counter-increment:p;border:1px solid var(--soft);border-radius:14px;background:var(--ink1);overflow:hidden}
+.steps img{width:100%;aspect-ratio:1;object-fit:cover;background:radial-gradient(60% 50% at 50% 60%,rgba(247,223,160,.14),rgba(247,223,160,0) 72%)}
+.steps .t{padding:14px 14px 16px}
+.steps b{display:block;font:600 16px/1.25 var(--disp);color:var(--vel)}
+.steps b::before{content:counter(p,upper-roman) " · ";color:var(--gilt)}
+.steps p{margin-top:6px;font-size:15px;line-height:1.5;color:var(--ash)}
+.arena{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);margin-top:clamp(56px,7vw,96px);align-items:center}
+.arena figure{margin:0}
+.arena .big{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.arena .big img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.arena .big figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;font-size:14px;color:#ece4d0;background:linear-gradient(0deg,rgba(11,9,24,.88),rgba(11,9,24,0))}
+.arena-side{display:grid;gap:14px}
+.arena-side p{color:var(--ash)}
+.pieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pieces figure{border:1px solid var(--soft);border-radius:12px;background:var(--ink1);padding:8px 8px 10px;text-align:center}
+.pieces img{width:100%;aspect-ratio:1;object-fit:contain}
+.pieces figcaption{font-size:13px;color:var(--ash);margin-top:4px}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,5vw,72px);margin-top:clamp(56px,7vw,96px);align-items:start}
+.plan .text{display:grid;gap:14px}
+.plan .text p{color:var(--ash)}
+.plan .set{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.plan .set span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font:600 12px var(--disp);letter-spacing:.05em;color:var(--vel)}
+.batches{list-style:none;margin:0;padding:0;counter-reset:b;border-top:1px solid var(--soft)}
+.batches li{counter-increment:b;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--soft)}
+.batches li::before{content:counter(b);font:600 14px var(--disp);color:var(--gilt)}
+.batches b{font:600 16px var(--disp);color:var(--vel)}
+.batches i{font:700 20px var(--disp);font-style:normal;color:var(--hi)}
+.batches u{grid-column:2/-1;display:block;height:3px;border-radius:2px;text-decoration:none;background:linear-gradient(90deg,var(--gilt),rgba(227,189,102,.15));width:calc(var(--n) / 29 * 100%)}
+.batches em{margin-left:10px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);font:500 13px/1 var(--text);font-style:normal;color:var(--hi);white-space:nowrap}
+.stand{border-left:2px solid var(--gilt);padding-left:16px;color:var(--vel)!important}
+.stand b{display:block;font:600 15px var(--disp);color:var(--hi);margin-bottom:2px}
+.tp-duel{position:relative;margin:18px 0;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.tp-duel img{width:100%;height:auto}
+.tp-duel figcaption{padding:14px 18px 16px;font-size:15px;color:var(--ash);background:var(--ink1)}
+.tp-duel figcaption b{display:block;font:600 clamp(17px,1.8vw,21px)/1.25 var(--disp);color:var(--hi);margin-bottom:4px}
+.steps time{display:block;margin-bottom:4px;font:600 13px var(--disp);letter-spacing:.06em;color:var(--gilt)}
+.clip-row{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);margin-top:clamp(28px,4vw,48px);align-items:center}
+.clip{margin:0}.clip video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;border:1px solid var(--line);background:var(--ink1)}
+.clip figcaption{margin-top:8px;font-size:14px;color:var(--ash)}
+.then{display:grid;gap:14px}.then>p{color:var(--ash)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pair figure{margin:0;border:1px solid var(--soft);border-radius:12px;background:var(--ink1);overflow:hidden}
+.pair img{width:100%;aspect-ratio:1/.8;object-fit:cover}
+.pair figcaption{padding:0 12px 12px;font-size:14px;line-height:1.4;color:var(--ash)}
+.pair b{display:block;font:600 14px var(--disp);color:var(--vel)}
+.more{margin-top:clamp(56px,7vw,96px);display:grid;gap:14px}
+.more>.muted{max-width:70ch}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:10px;background:var(--soft);border:1px solid var(--soft);border-radius:14px;overflow:hidden}
+.three div{background:var(--ink0);padding:22px}
+.three b{display:block;font:600 18px/1.25 var(--disp);color:var(--hi);margin-bottom:8px}
+.three p{font-size:16px;color:var(--ash)}
+@media(max-width:900px){.clip-row,.three{grid-template-columns:minmax(0,1fr)}}
+.batches li.extra::before{content:"+";}
+.batches li.extra b,.batches li.extra i{color:var(--ash)}
+.batches li.extra u{background:rgba(227,189,102,.25)}
+.after{margin-top:clamp(44px,6vw,72px);padding:clamp(22px,3vw,34px);border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,rgba(227,189,102,.08),transparent 60%);display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:20px 40px;align-items:center}
+.after p{color:var(--ash);margin-top:8px;max-width:64ch}
+.after .row{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:1000px){.steps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:10px}.steps li{flex:none;width:min(280px,76vw);scroll-snap-align:start}}
+@media(max-width:900px){.turn,.turn-lead,.arena,.plan,.pipe .lead,.after{grid-template-columns:minmax(0,1fr)}.turn-info .note{min-height:0}}
+@media(max-width:820px){.tp-figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.picks{grid-template-columns:repeat(4,minmax(0,1fr))}.spec{grid-template-columns:repeat(2,minmax(0,1fr))}.backed{grid-template-columns:minmax(0,1fr)}.backed .seal{display:none}}
+</style>
+<section class="tp" id="tripo" aria-labelledby="tripo-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="tripo-h">Made with Tripo: from a painting to the Circle</h2></div>
+      <p>The game's 3D starts as its card paintings. Tripo turns them into models with 4K textures, and they go into the game rigged and moving. That's how one person is building a cast that would normally need an art team. Every model in this section is Tripo's, from the game's own files.</p>
+    </div>
+
+    <div class="backed">
+      <span class="seal" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></span>
+      <div><b>Backed by Tripo's Mission TRIPOssible</b><p>Tripo's programme for creators is sponsoring a month of its Max plan, from 21 December 2026, so that every model in the game can be remade to the standard shown here.</p></div>
+    </div>
+    <figure class="tp-duel">
+      <img src="img/tp_duel.webp" width="1920" height="1080" alt="In the game: six Totems face each other across the Ashford Circle at night, three of fire and three of water, with lantern posts, flower fences and a flower cart round the ring and a hand of cards below" loading="lazy">
+      <figcaption><b>A duel in Ashford, drawn by the game</b>All six Totems are Tripo models. So are the lantern posts, the flower fences and the flower cart round the Circle. The board was set for the picture.</figcaption>
+    </figure>
+    <div class="tp-figs" aria-label="Tripo in the game, in numbers">
+      <div><b>33</b><span>Tripo models in the game</span><small>13 Totems, a Summon, 8 characters, 11 props and places</small></div>
+      <div><b>31</b><span>of them used in what's playable now</span><small>the Prologue and Chapter One. The other two wait for later chapters</small></div>
+      <div><b>4K</b><span>colour textures</span><small>with Tripo's normal and roughness-metal maps</small></div>
+      <div><b>31:29</b><span>from four pictures to a rigged model</span><small>the new Blazehound, 27 December, gaps between jobs included</small></div>
+    </div>
+
+    <div class="pipe">
+      <div class="lead">
+        <h3 class="sub-h">One Totem, start to finish: the new Blazehound</h3>
+        <p>The first Blazehound was made from pictures of it mid-lunge, so its rig was mid-lunge too, and it stood about with its legs spread. On 27 December it was made again from four views of it standing square, through Tripo's Studio MCP. It was in the game that afternoon.</p>
+      </div>
+      <ol class="steps" tabindex="0" aria-label="The steps from four pictures to the game">
+        <li><img src="img/tp_bh_views.webp" alt="Four pictures of the Blazehound standing square: front, back, left and right" loading="lazy"><div class="t"><time>02:37</time><b>Four views</b><p>Front, back, left and right. All four legs clear of each other, the same height in each, on plain grey.</p></div></li>
+        <li><img style="object-fit:contain" src="img/tp_bh_clay.webp" alt="The Blazehound's 3D model in plain grey, its mesh drawn over it in fine lines" loading="lazy"><div class="t"><time>02:40</time><b>Tripo Smart Mesh</b><p>One model from the four pictures in 2 minutes 10 seconds. 54,913 triangles as it is in the game, shown here without its paint.</p></div></li>
+        <li><img style="object-fit:contain" src="img/tp_bh_paint.webp" alt="The same model in full colour: charcoal fur, glowing cracks, a mane and tail of flame" loading="lazy"><div class="t"><b>4K textures</b><p>Tripo's colour at 4K, with normal and roughness-metal maps. In the game the flames get a glow of their own.</p></div></li>
+        <li><img style="object-fit:contain" src="img/tp_bh_pounce.webp" alt="The Blazehound at the top of a pounce, forelegs reaching" loading="lazy"><div class="t"><time>03:00</time><b>Tripo's rig, then its moves</b><p>A rig of 41 bones in 19 seconds. Then 32 moves were added to it, and its hips and facing were put right for the duel.</p></div></li>
+        <li><img src="img/tp_bh_game.webp" alt="In the game: the Blazehound in close-up on the Ashford Circle, flames up, about to strike" loading="lazy"><div class="t"><time>16:08</time><b>In the game</b><p>It pounces across the Circle for one attack and runs flat out for the other. When its side wins, it howls.</p></div></li>
+      </ol>
+    </div>
+
+    <div class="clip-row">
+      <figure class="clip"><video id="tp-clip" src="img/tp_blazehound.mp4" poster="img/tp_blazehound_poster.webp" muted loop playsinline controls preload="none" aria-label="A clip from the game: the Blazehound pounces on a Shellguard, runs at it with fire behind him, then howls"></video><figcaption>Filmed in the game: Flame Fang, Inferno Rush and the winner's howl, with the bars hidden for the blows</figcaption></figure>
+      <div class="then">
+        <h3 class="sub-h">What the first one taught</h3>
+        <div class="pair">
+          <figure><img src="img/tp_bh_old.webp" alt="The first Blazehound model, stretched out in mid-lunge" loading="lazy"><figcaption><b>November</b>Made from lunging pictures, rigged lunging</figcaption></figure>
+          <figure><img src="img/tp_bh_new.webp" alt="The new Blazehound model, standing square on four legs" loading="lazy"><figcaption><b>27 December</b>Made standing, so it can do anything</figcaption></figure>
+        </div>
+        <p>So that's the recipe for the rest: four matching views, everyone and everything standing at rest, Smart Mesh with the quads at the maximum, 4K, PBR, Tripo's rig, then the moves.</p>
+      </div>
+    </div>
+
+    <div class="turn-lead">
+      <h3 class="sub-h">Turn them round</h3>
+      <p>Sixteen of the 33, rendered all the way round from the game's own files. Drag the picture to turn it, or pick another.</p>
+    </div>
+    <div class="turn">
+      <div class="stage" id="t-stage" role="slider" tabindex="0" aria-label="Turn the model" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0" aria-valuetext="Front">
+        <div class="fr" id="t-fr"></div>
+        <p class="hint" id="t-hint">Drag to turn</p>
+      </div>
+      <div class="turn-info">
+        <div aria-live="polite" style="display:grid;gap:10px">
+          <p class="tag" id="t-kind"></p>
+          <h4 id="t-name"></h4>
+          <p class="note" id="t-note"></p>
+        </div>
+        <dl class="spec" id="t-spec"></dl>
+        <div class="picks" id="t-picks" role="group" aria-label="Choose a model"></div>
+      </div>
+    </div>
+
+    <div class="arena">
+      <figure class="big"><img src="img/arena_ashford.webp" alt="The Ashford arena painting: a ring of rune-carved stones on the village green at night, lanterns and bunting overhead, the river and the moon behind" loading="lazy"><figcaption>Ashford's arena, repainted at 4K in December 2026</figcaption></figure>
+      <div class="arena-side">
+        <h3 class="sub-h">The arenas are going 3D too</h3>
+        <p>Ashford's arena is the first. Fifteen Tripo pieces now stand round its Circle in 3D: lantern posts that light the ground at their feet, flower fences and a flower cart. The other arenas get their own pieces next.</p>
+        <div class="pieces">
+          <figure><img src="img/tp_piece_lantern_post.webp" alt="A wooden lantern post hung with a red lantern and bunting, as a 3D model" loading="lazy"><figcaption>Lantern post</figcaption></figure>
+          <figure><img src="img/tp_piece_fence_flowers.webp" alt="A rough timber fence with flowers growing at its foot, as a 3D model" loading="lazy"><figcaption>Flower fence</figcaption></figure>
+          <figure><img src="img/tp_piece_flower_cart.webp" alt="A white hand cart full of potted flowers, as a 3D model" loading="lazy"><figcaption>Flower cart</figcaption></figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="plan">
+      <div class="text">
+        <h3 class="sub-h">The Max month, in eight batches</h3>
+        <p>The month is planned down to the model: 126 of them, to bring every person, creature, building and prop in the Prologue and Chapter One up to one standard, with new 3D pieces for every duel arena.</p>
+        <p class="stand"><b>Where it stands, 30 December</b>Seven of the 126 are in the game. Bram, his sword and shield, the hero's card case and three pieces of Ashford's arena came first. The new Blazehound settled the recipe that the rest will follow.</p>
+        <div class="set" aria-label="Settings for every model"><span>Four views</span><span>Smart Mesh</span><span>Quads at the maximum</span><span>4K texture</span><span>PBR maps</span><span>Tripo's rig</span><span>GLB into Godot</span></div>
+      </div>
+      <ol class="batches">
+        <li style="--n:17"><b>The main people<em>Bram is in</em></b><i>17</i><u></u></li>
+        <li style="--n:29"><b>The creatures, and a warhorse<em>The Blazehound is in</em></b><i>29</i><u></u></li>
+        <li style="--n:22"><b>New pieces for the arenas, and three props<em>Five are in</em></b><i>22</i><u></u></li>
+        <li style="--n:24"><b>Buildings and big pieces</b><i>24</i><u></u></li>
+        <li style="--n:11"><b>Small things seen close up</b><i>11</i><u></u></li>
+        <li style="--n:5"><b>The five Summons</b><i>5</i><u></u></li>
+        <li style="--n:9"><b>Background people</b><i>9</i><u></u></li>
+        <li style="--n:9"><b>Creatures already at 4K, as Smart Mesh</b><i>9</i><u></u></li>
+        <li class="extra" style="--n:25"><b>If there's room: Chapter One's new people and places</b><i>25</i><u></u></li>
+      </ol>
+    </div>
+
+    <div class="more">
+      <h3 class="sub-h">What more support would do</h3>
+      <p class="muted">The making is the quick part now. The Blazehound was modelled and rigged by ten past three in the morning, and in the game at eight minutes past four that afternoon. What sits between those two times is what holds the other models up.</p>
+      <div class="three">
+        <div><b>More months, batch by batch</b><p>The four views, the finishing and the testing take longer than the generating. More time on the Max plan gives every batch all three.</p></div>
+        <div><b>Tripo's own engineers</b><p>Some shapes are hard: many arms, faces, fingers, a tail of fire, and 4K models on a phone. A working game is a good place to solve them.</p></div>
+        <div><b>A 3D artist for the finishing</b><p>Someone to clean up rigs and animate, so each model Tripo makes becomes a finished Totem sooner, in batches people can play.</p></div>
+      </div>
+    </div>
+
+    <div class="after">
+      <div>
+        <h3 class="sub-h">After that: six more kingdoms</h3>
+        <p>The Prologue and Chapter One are the start. Six kingdoms are still to build, each with a Champion, a court, an arena and Totems of its own. 54 Totem cards are designed so far and 40 have a model. With Tripo it's a job one person can lead.</p>
+      </div>
+      <div class="row"><a class="btn gold" href="https://www.youtube.com/watch?v=S4hKwS8lMiY"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>Watch the Tripo models duel</a><a class="btn" href="#log">See what's new</a></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.road{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.road li{position:relative;padding:0 0 26px 32px;border-left:1px solid var(--line);margin-left:7px}
+.road li:last-child{padding-bottom:0}
+.road li::before{content:"";position:absolute;left:-8px;top:4px;width:14px;height:14px;transform:rotate(45deg);background:var(--ink0);border:1px solid var(--gilt)}
+.road li.big::before{background:var(--gilt)}
+.road small{display:block;color:var(--gilt);font:600 12px var(--disp);letter-spacing:.08em}
+.road b{display:block;font:600 20px var(--disp);margin:2px 0 4px}
+.road p{color:var(--ash);font-size:16px}
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.frames figure{margin:0}
+.frames figure:first-child{grid-column:1/-1}
+.frames img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid var(--soft)}
+.frames figcaption{font-size:14px;color:var(--ash);margin-top:6px}
+@media(min-width:901px){.frames{position:sticky;top:86px}}
+.sides{margin-top:clamp(40px,5vw,60px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,4vw,56px);padding:clamp(22px,3vw,36px);border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,rgba(227,189,102,.07),transparent 60%)}
+.sides h3{font:600 24px var(--disp);margin-bottom:8px}
+.sides ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sides li{padding:12px 14px;border:1px solid var(--soft);border-radius:10px;font:600 15px var(--disp)}
+.sides li:last-child:nth-child(odd){grid-column:1/-1}
+.sides li span{display:block;font:300 14px var(--text);color:var(--ash);margin-top:2px}
+.people-h{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:clamp(44px,5vw,64px) 0 16px}
+.people-h h3{font:600 24px var(--disp)}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.person{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:14px;border:1px solid var(--soft);border-radius:12px;background:var(--ink1)}
+.person img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:top;border:1px solid var(--line)}
+.person b{font:600 15px var(--disp)}
+.person small{display:block;color:var(--gilt);font-size:13px}
+.person q{display:block;margin-top:6px;font:italic 300 14px/1.45 var(--text);color:var(--ash)}
+@media(max-width:900px){.play,.sides{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.sides ul{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="entry" id="playable" aria-labelledby="play-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="play-h">Playable now: the Prologue and Chapter One</h2></div>
+      <p>Built and running on iPhone and Mac: a walkable 3D village and city, conversations where you choose what to ask, and duels that teach the rules one at a time.</p>
+    </div>
+    <div class="play">
+      <ol class="road">
+        <li class="big"><small>Twenty years ago</small><b>The Night of the White Sky</b><p>The Shardlands in a storm of falling cards. You play Bram, carrying a child out of the white, and fight the duel that follows.</p></li>
+        <li><small>Morning to evening</small><b>Ashford</b><p>The attic, the taproom, the mill and the village green on the day of the lantern festival. Hang your own lanterns on the Great Lantern's line, mind Tam's bread stall, try Bram's one-turn riddle, and play friendly duels with Tam, Nell and Hob. Get to know the people you grew up with before everything changes.</p></li>
+        <li><small>Midnight to dawn</small><b>Lantern Night</b><p>The Turning year begins and the Sigils come down. At dawn the Pale Herald names the seven Champions on the green, and then names you.</p></li>
+        <li><small>The road east</small><b>The Thornwood</b><p>Bram's night lesson by the fire, a duel on the road with a young man who has staked every card he owns on bringing you in, and a choice about what happens to him.</p></li>
+        <li class="big"><small>Chapter One</small><b>The Sun's Court</b><p>Solhaven, its gate shut to refugees. A thief in the market with an offer, the Sun Court, the Trial of Light, and Ser Aldric, the Golden Knight, who has never lost a Trial. Four duels and a puzzle, about an hour.</p></li>
+        <li><small>The end of Chapter One</small><b>The map of Veyl</b><p>Dawn, the wagon out of the Golden Gate, and six banners on the map. “Pyreholt's nearest.”</p></li>
+      </ol>
+      <div class="frames">
+        <figure><img src="img/film_festival.webp" alt="Ashford's village green at night, the lantern pole hung with lights and bunting, villagers dancing" loading="lazy"><figcaption>Lantern Night in Ashford, from the Prologue's own film</figcaption></figure>
+        <figure><img src="img/film_corin.webp" alt="The hero and his friend Corin on the green at night" loading="lazy"><figcaption>You and Corin</figcaption></figure>
+        <figure><img src="img/film_tam.webp" alt="The hero facing Tam, the miller, at his bread stall" loading="lazy"><figcaption>Tam, at his bread stall</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="sides">
+      <div>
+        <h3>Five side stories in Solhaven</h3>
+        <p class="muted">Each is a small story about what someone owes, and changes something you'll see again. Their duels are sworn wagers, played once: win or lose, it stands. Morrowen keeps the record in her Ledger, a quest log written in her voice.</p>
+      </div>
+      <ul>
+        <li>The Price of Mercy<span>Healing, rationed by faith</span></li>
+        <li>The Second Unsworn<span>People start putting their faith in you</span></li>
+        <li>Pip's Errands<span>A child carrying a bank's paperwork</span></li>
+        <li>The Sundial's Scar<span>What the oldest steps remember</span></li>
+        <li>Hale's Orders<span>Someone paying for your good deed</span></li>
+      </ul>
+    </div>
+
+    <div class="people-h"><h3>Some of the people you'll meet</h3></div>
+    <div class="people" id="people"></div>
+  </div>
+</section>
+
+<style>
+.log{list-style:none;margin:0;padding:0;border-top:1px solid var(--soft)}
+.log li{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr);gap:8px clamp(18px,4vw,56px);padding:clamp(20px,2.6vw,30px) 0;border-bottom:1px solid var(--soft)}
+.log time{font:600 13px/1.4 var(--disp);letter-spacing:.06em;color:var(--gilt);padding-top:5px}
+.log b{display:block;font:600 clamp(19px,2vw,23px)/1.2 var(--disp);color:var(--vel)}
+.log p{margin-top:8px;color:var(--ash);max-width:70ch}
+.log .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.log .tags span{padding:4px 10px;border-radius:999px;border:1px solid var(--soft);font-size:13px;color:var(--ash)}
+.log li.key b{color:var(--hi)}
+@media(max-width:700px){.log li{grid-template-columns:minmax(0,1fr)}.log time{padding-top:0}}
+</style>
+<section class="entry" id="log" aria-labelledby="log-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="log-h">The Ledger, lately</h2></div>
+      <p>What went into the game in December 2026, newest first. The game is rebuilt for iPhone and Mac after every change.</p>
+    </div>
+    <ol class="log">
+      <li><time datetime="2026-12-30">30 December</time><div><b>Sixty-card decks</b><p>A full deck is sixty cards now, with up to four copies of the commoner ones. All nineteen of the game's decks were rebuilt for it, and the duels were tested again.</p><div class="tags"><span>Duel balance</span></div></div></li>
+      <li><time datetime="2026-12-29">29 December</time><div><b>Conversations filmed like scenes</b><p>Talks are cut between shots now, over a shoulder and in close, and people blink, frown and take a line to heart. Corin's letter is a new scene, and you get to read it. The day's duels on the green are played in daylight, twelve more gods have faces, and the Standing page has a family tree.</p><div class="tags"><span>The Prologue</span><span>Built from play-through notes</span></div></div></li>
+      <li><time datetime="2026-12-28">28 December</time><div><b>A smaller download</b><p>The game now comes in chapters. The first download is about 780 MB on the Mac and 675 MB on iPhone, a third of what it was, and it fetches the rest as you start. An update only fetches what's changed.</p><div class="tags"><span>iPhone</span><span>Mac</span></div></div></li>
+      <li class="key"><time datetime="2026-12-27">27 December</time><div><b>The Blazehound, made again with Tripo</b><p>Four pictures became a rigged Smart Mesh model in 31 minutes 29 seconds, and it was in the game the same day with 32 moves. It pounces, it runs with fire behind it, and it howls when its side wins. <a href="#tripo">See how it was made</a>.</p><div class="tags"><span>Made with Tripo</span><span>Tripo Studio MCP</span></div></div></li>
+      <li><time datetime="2026-12-23">23 December</time><div><b>Two cards, two different rescues</b><p>In Bram's duel in the snow, the card you choose now changes what you see. Call the Unspent Hour and it turns the Warg's leap back on itself, while the falling snow rises for a moment. Call the Weft Serpent and it meets the Warg with its blade and drives it back, leaving ruts in the snow.</p><div class="tags"><span>The Night of the White Sky</span><span>Built from play-through notes</span></div></div></li>
+      <li class="key"><time datetime="2026-12-21">21 December</time><div><b>Tripo backs the game</b><p>The Covenant War joins Tripo's Mission TRIPOssible programme, and a month on Tripo's Max plan begins: 126 models, in eight batches, to bring every person, creature and place in the game up to one standard. <a href="#tripo">See the models and the plan</a>.</p><div class="tags"><span>Made with Tripo</span></div></div></li>
+      <li><time datetime="2026-12-21">21 December</time><div><b>A smoother first launch</b><p>The game's shaders are now built into the iPhone and Mac versions ahead of time, 3,670 of them on the Mac, to cut the pauses the first time each scene is drawn. The Mac version now comes as a disk image.</p><div class="tags"><span>iPhone</span><span>Mac</span></div></div></li>
+      <li><time datetime="2026-12-20">20 December</time><div><b>Ashford's arena, Bram, and two new films</b><p>The Ashford arena is repainted at 4K, with fifteen Tripo pieces standing round its Circle in 3D. Bram has a new Smart Mesh body. His old sword and shield hang over the bar as a real model, and the hero wears his card case on his belt from the moment Bram hands him his first cards. Cinderpup and Brookfin each get a calling film with its own theme. Twenty more lines are voiced.</p><div class="tags"><span>Made with Tripo</span><span>87 voiced lines</span></div></div></li>
+      <li><time datetime="2026-12-18">16 to 18 December</time><div><b>A fuller day in Ashford</b><p>Ten new things to do between waking and lighting the lanterns: hang your own three lanterns on the Great Lantern's line and light them at sundown, mind Tam's bread stall while he dances, solve Bram's one-turn riddle on a barrel, cut your name under the past winners'. Friendly duels with Tam, Nell and Hob, each balanced over thousands of simulated games. And a longer evening with Corin on the mill-race wall.</p><div class="tags"><span>The Prologue</span><span>Duel balance</span></div></div></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.studio{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.studio .text{display:grid;gap:16px}
+.studio .made{font-size:15px;color:var(--ash);border-top:1px solid var(--soft);padding-top:16px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--soft);border:1px solid var(--soft);border-radius:14px;overflow:hidden}
+.stats div{background:var(--ink0);padding:20px}
+.stats b{display:block;font:700 clamp(30px,3.4vw,42px)/1 var(--disp);color:var(--hi)}
+.stats span{color:var(--ash);font-size:15px}
+@media(max-width:900px){.studio{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="entry" id="studio" aria-labelledby="studio-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="studio-h">Made by one person</h2></div>
+    </div>
+    <div class="studio">
+      <div class="text">
+        <p><b style="color:var(--hi);font-weight:500">Gary Mannion</b> is making The Covenant War on his own: the story and the script, the music, the voices, the 4K opening film and the Prologue's films, and the game itself, in Godot, with its card art turned into 3D creatures and characters by Tripo.</p>
+        <p>The aim is a card game that stands next to studio releases: duels with the depth of Yu-Gi-Oh!, the look of a modern 3D game, and a story people stay for. Builds are played through from the start by an automated playtest before they ship.</p>
+        <p>The game is free to play. Players can report anything that looks wrong straight to Gary, from inside the game.</p>
+        <p class="made">Built with Godot 4.7 · 3D with Tripo, backed by its Mission TRIPOssible programme · running on iPhone and Mac</p>
+      </div>
+      <div class="stats">
+        <div><b>179</b><span>cards designed for the duel</span></div>
+        <div><b>105</b><span>card paintings</span></div>
+        <div><b>40</b><span>creatures modelled in 3D</span></div>
+        <div><b>5</b><span>Summons in 3D, each with a theme</span></div>
+        <div><b>33</b><span>models made with Tripo</span></div>
+        <div><b>38</b><span>pieces of original music</span></div>
+        <div><b>87</b><span>lines of voiced dialogue</span></div>
+        <div><b>16</b><span>elements, 7 great gods</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.roadmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stage{border:1px solid var(--soft);border-radius:14px;padding:22px;background:var(--ink1)}
+.stage.now{border-color:var(--gilt);background:linear-gradient(180deg,rgba(227,189,102,.12),var(--ink1))}
+.stage small{color:var(--gilt);font:600 12px var(--disp);letter-spacing:.08em}
+.stage b{display:block;font:600 19px var(--disp);margin:6px 0 8px}
+.stage p{color:var(--ash);font-size:15px}
+@media(max-width:900px){.roadmap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.roadmap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="entry" id="road" aria-labelledby="road-h">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div><h2 class="h2" id="road-h">From Ashford to the throne</h2></div>
+    </div>
+    <div class="roadmap">
+      <div class="stage now"><small>Now</small><b>The Prologue and Chapter One</b><p>Playable on iPhone and Mac: the White Sky, Ashford, Lantern Night, the Thornwood road and Solhaven, with the full duel system. Every model in them is being remade at 4K with Tripo, a batch at a time.</p></div>
+      <div class="stage"><small>Next</small><b>The six kingdoms</b><p>Story mode across Veyl, starting with Pyreholt: challenge the Champions, take quests from the gods, and earn stronger cards.</p></div>
+      <div class="stage"><small>Then</small><b>The tournament and the Ascension</b><p>The Champions' tournament for the throne, then the Ascension, and the twists the Ledger has been keeping.</p></div>
+      <div class="stage"><small>After launch</small><b>PvP and god-run events</b><p>Ranked duels, events hosted by the gods, and one-of-a-kind cards won in tournaments.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.contact{position:relative;padding:clamp(70px,9vw,130px) 0;border-top:1px solid var(--line);background:linear-gradient(0deg,rgba(11,9,24,.94),rgba(11,9,24,.82)),url(img/shot_02.webp) center/cover;overflow:hidden}
+.ask{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.who{display:grid;gap:0;margin-top:26px}
+.who div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--soft)}
+.who b{font:600 15px var(--disp)}
+.who p{color:var(--ash);font-size:16px}
+.mail{border:1px solid var(--line);border-radius:16px;padding:26px;background:rgba(11,9,24,.7);display:grid;gap:14px}
+.mail small{color:var(--gilt);font:600 12px var(--disp);letter-spacing:.08em}
+.mail .addr{font:500 clamp(19px,2vw,23px) var(--text);overflow-wrap:anywhere}
+.mail .row{display:flex;flex-wrap:wrap;gap:10px}
+.mail ul{list-style:none;margin:6px 0 0;padding:14px 0 0;border-top:1px solid var(--soft);display:grid;gap:6px}
+.mail li{font-size:15px}
+@media(max-width:900px){.ask{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.who div{grid-template-columns:minmax(0,1fr);gap:4px}}
+footer{padding:30px 0;border-top:1px solid var(--soft);color:var(--ash);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+</style>
+<section class="contact" id="contact" aria-labelledby="contact-h">
+  <div class="wrap">
+    <div class="ask">
+      <div>
+        <div class="rule"><svg viewBox="0 0 12 12"><path d="M6 0 12 6 6 12 0 6z" fill="currentColor"/></svg></div>
+        <h2 class="h2" id="contact-h">Help finish the road to the throne</h2>
+        <p class="lede" style="margin-top:18px;color:var(--ash)">The Covenant War is looking for funding, a publisher and partners, to bring a small team in around Gary: a Godot developer, a 3D animator, voice actors, and PR for launch.</p>
+        <div class="who">
+          <div><b>Backed by</b><p>Tripo's Mission TRIPOssible programme, with a Max plan sponsorship from December 2026.</p></div>
+          <div><b>Funds and investors</b><p>A playable build, a costed budget and a roadmap are ready to share.</p></div>
+          <div><b>Publishers</b><p>Story-led, free to play on iPhone, with a Mac version, built to grow into PvP and live events.</p></div>
+          <div><b>Press and creators</b><p>Stills, the opening film and gameplay footage are ready, and Gary is happy to talk.</p></div>
+          <div><b>Players</b><p>Follow along on YouTube while the story comes together.</p></div>
+        </div>
+      </div>
+      <div class="mail">
+        <small>Email Gary</small>
+        <p class="addr" id="addr">garymannion@123mail.org</p>
+        <div class="row"><a class="btn gold" href="mailto:garymannion@123mail.org">Write an email</a><button class="btn" type="button" id="copy">Copy the address</button></div>
+        <ul>
+          <li><a href="https://www.youtube.com/watch?v=jp7W81_GVjw">The opening film on YouTube</a></li>
+          <li><a href="https://www.youtube.com/watch?v=S4hKwS8lMiY">The duel showcase on YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>The Covenant War: Throne of Ages · updated 30 December 2026</span><span>© 2026 Gary Mannion. All rights reserved.</span></div></footer>
+
+<script>
+{
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=(id)=>document.getElementById(id);
+
+/* falling Sigils over the hero */
+{
+  const n=innerWidth<700?6:11;let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+  $("fall").innerHTML=Array.from({length:n},(_,i)=>`<i style="left:${Math.round(8+r()*88)}%;--w:${Math.round(26+r()*34)}px;--t:${(9+r()*9).toFixed(1)}s;--d:${(-r()*16).toFixed(1)}s;--r:${Math.round(r()*80-40)}deg;--x:${Math.round(r()*160-110)}px"></i>`).join("");
+}
+
+/* scrollers' arrows */
+document.querySelectorAll("[data-go]").forEach((b)=>b.addEventListener("click",()=>{const s=$(b.dataset.go);s.scrollBy({left:Number(b.dataset.dir)*s.clientWidth*.85,behavior:reduce?"auto":"smooth"})}));
+document.querySelectorAll(".scroller").forEach((s)=>{s.tabIndex=0;s.addEventListener("keydown",(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();s.scrollBy({left:(e.key==="ArrowRight"?1:-1)*s.clientWidth*.85,behavior:reduce?"auto":"smooth"})}})});
+
+/* elements: the game's own colours and matchups */
+const EL={fire:{n:"Fire",c:"#e9552d",s:["frost","verdant"],w:["tide","earth"]},frost:{n:"Frost",c:"#7cc8f0",s:["wind","tide"],w:["fire","metal"]},tide:{n:"Tide",c:"#2f86dd",s:["fire","earth"],w:["frost","storm","venom"]},storm:{n:"Storm",c:"#f0bd24",s:["tide","metal"],w:["earth","wind"]},earth:{n:"Earth",c:"#b07843",s:["storm","fire"],w:["tide","verdant"]},wind:{n:"Wind",c:"#72c9a0",s:["storm","venom"],w:["frost","verdant"]},verdant:{n:"Verdant",c:"#3aa647",s:["earth","wind"],w:["fire","metal","venom"]},metal:{n:"Metal",c:"#9aa4b3",s:["frost","verdant"],w:["storm","mystic"]},venom:{n:"Venom",c:"#9a5bb3",s:["verdant","tide"],w:["wind","psychic","spirit"]},psychic:{n:"Psychic",c:"#e0569b",s:["mystic","venom"],w:["spirit"]},mystic:{n:"Mystic",c:"#5d63d9",s:["spirit","metal"],w:["psychic"]},spirit:{n:"Spirit",c:"#5fc4b2",s:["psychic","venom"],w:["mystic"]},radiant:{n:"Radiant",c:"#f2cf5b",s:["umbral"],w:["umbral"],d:1},umbral:{n:"Umbral",c:"#8b6cc0",s:["radiant"],w:["radiant"],d:1},astral:{n:"Astral",c:"#6a86f0",s:["void"],w:["void"],d:1},void:{n:"Void",c:"#8e8e9c",s:["astral"],w:["astral"],d:1}};
+const TIERS=["","Spark","Glimmer","Crystal","Relic","Legend","Demigod","Divine"];
+const el=(k)=>`<span class="el" style="--c:${EL[k].c}">${EL[k].n}</span>`;
+
+/* opening film stills */
+const SHOTS=[["02","The Throne of Veyl"],["05","The Radiant Sovereign on the throne"],["06","Solmaris"],["07a","Pyrrhane, the Burning Crown"],["07b","Vaelith, the Frost Queen"],["07c","Ixara, the Storm Herald"],["07d","Nocthra, the Veiled Mother"],["07e","Oriel, the Dreaming Eye"],["07f","Ulmeth, the Runeweaver"],["08","The Age turns"],["09a","The Sigilfall"],["09b","A Sigil in the wheat"],["10","A Totem answers its caller"],["11","Totems clash"],["12b","A card for the deck box"],["13","Ashford, Lantern Night"]];
+$("strip").innerHTML=SHOTS.map(([f,c])=>`<figure><img src="img/shot_${f}.webp" alt="${c}, a still from the opening film" loading="lazy"><figcaption>${c}</figcaption></figure>`).join("");
+
+/* the White Sky, in the game */
+const WS=[["ws_storm","The Shardlands, twenty years ago"],["ws_tear","The sky tears open over him"],["ws_child","The child in his arms, cards falling all round"],["ws_rim","Lightning, and the hooded figure on the rim"],["ws_duel_start","Across the Circle, the hooded figure and its pack"],["ws_warg","The Warg gathers itself to go for the child"],["ws_duel_choose","His last card, and the one he draws"],["ws_duel_strike","The Unspent Hour marks a hound"],["ws_knee","Down on one knee: “Shh, little one.”"],["ws_page","“Not yet. Not yet.”"],["ws_sign","His name, written across the Last Page in light"],["ws_call","The Last Page is called"],["ws_arrive","Orlanthe comes down"],["ws_blow","Orlanthe on the Circle"],["ws_name","The page with his name on it"],["ws_dawn","First light"],["ws_sprout","“Come on then, Sprout.”"]];
+const lead=WS[0];
+$("ws-lead").innerHTML=`<img src="img/ws_lead.webp" alt="In the game: Orlanthe, a hooded figure of white light holding a book, comes down in a column of light over the snow"><figcaption><b>Orlanthe, the Last Page, comes down into the duel</b>A frame from the game itself, not a painting</figcaption>`;
+$("shots").innerHTML=WS.map(([f,c])=>`<figure><img src="img/${f}.webp" alt="In the game: ${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join("");
+
+/* gods */
+const GODS=[{k:"solmaris",n:"Solmaris",t:"the Radiant Sovereign",e:"radiant",a:"Presence",g:"Dawn’s Mercy",gt:"Heals one of your hurt Totems and clears its conditions.",king:"Solhaven",ch:"Ser Aldric Vane",cp:"aldric"},{k:"pyrrhane",n:"Pyrrhane",t:"the Burning Crown",e:"fire",a:"Might",g:"Wrath",gt:"Your Totem deals 30 more damage this turn.",king:"Pyreholt",ch:"Warlord Vorn",cp:"vorn"},{k:"vaelith",n:"Vaelith",t:"the Frost Queen",e:"frost",a:"Resolve",g:"Stillness",gt:"Freezes the rival’s Totem in place.",king:"Hrimmark",ch:"King Eiran",cp:"eiran"},{k:"ixara",n:"Ixara",t:"the Storm Herald",e:"storm",a:"Swiftness",g:"Tempest",gt:"Speed and a surge of Essence for the turn.",king:"Stormreach",ch:"Captain Rook",cp:"rook"},{k:"nocthra",n:"Nocthra",t:"the Veiled Mother",e:"umbral",a:"Cunning",g:"Whisper",gt:"Look at the rival’s hand and throw away a card from it.",king:"Umbravel",ch:"Silk",cp:"silk"},{k:"oriel",n:"Oriel",t:"the Dreaming Eye",e:"psychic",a:"Insight",g:"Foresight",gt:"Draw cards and see what’s coming.",king:"Somnara",ch:"Sister Maelis",cp:"maelis"},{k:"aldrith",n:"Ulmeth",t:"the Runeweaver",e:"mystic",a:"Intellect",g:"Rune of Recall",gt:"Bring cards back from your discard pile to your hand.",king:"Glyphmere",ch:"Magister Tobias Crane",cp:"crane"}];
+function showGod(i){const g=GODS[i];$("god-img").src=`img/god_${g.k}.webp`;$("god-img").alt=`${g.n}, ${g.t}`;
+  $("god-info").innerHTML=`<div><h3 class="god-name">${g.n}</h3><p class="god-title">${g.t}</p></div><div>${el(g.e)}</div><div class="facts"><div class="fact"><small>Kingdom</small><b>${g.king}</b></div><div class="fact"><small>Blessing</small><b>+3 ${g.a}</b></div></div><div class="seat"><img src="img/champ_${g.cp}.webp" alt="${g.ch}"><div><small>Champion, holds the Seat of ${g.king}</small><b>${g.ch}</b></div></div><div class="gift"><small>Divine Gift</small><h4>${g.g}</h4><p>${g.gt}</p></div><div class="god-picks" role="group" aria-label="Choose a god">${GODS.map((x,j)=>`<button class="god-pick" type="button" data-god="${j}" aria-pressed="${j===i}"><img src="img/god_${x.k}.webp" alt="" loading="lazy"><span>${x.n}</span></button>`).join("")}</div>`;
+  $("god-info").querySelectorAll(".god-pick").forEach((b)=>b.addEventListener("click",()=>{showGod(Number(b.dataset.god));const nb=$("god-info").querySelector(`[data-god="${b.dataset.god}"]`);if(nb)nb.focus()}));}
+showGod(0);
+const LESSER=[["maerith","Maerith","the Tide Mother"],["khoros","Khoros","the Red Drum"],["aster","Aster","the Starwatcher"],["verdanthe","Verdanthe","the Rootmother"],["cael","Cael","the Oathbinder"],["vexa","Vexa","the Plague Saint"],["ondrel","Ondrel","the Drowned King"],["ysolde","Ysolde","the Unveiling Flame"],["hethrin","Hethrin","the Forgefather"],["lirael","Lirael","the Weaver of Winds"],["sephira","Sephira","the Tally"],["mirrin","Mirrin","the Keeper of Hours"]];
+$("lesser").innerHTML=LESSER.map(([k,n,d])=>`<figure><img src="img/lg_${k}.webp" alt="${n}, ${d}" loading="lazy"><figcaption><b>${n}</b>${d}</figcaption></figure>`).join("");
+
+/* map */
+const GOD_BY=Object.fromEntries(GODS.map((g)=>[g.king,g]));
+const PLACES=[{n:"Ashford",x:.10,y:.56,tag:"Where it starts",d:"A valley village with a mill and a little stone bridge, at the western end of the Thornwood road. You grew up in the attic over the taproom."},{n:"The Shardlands",x:.20,y:.30,tag:"Where the Sigils fall",d:"A storm-torn waste of grey rock and blue crystal above Ashford. Twenty years ago Bram walked out of it in a white storm, carrying a child."},{n:"The Thornwood",x:.30,y:.52,tag:"The road east",d:"An old forest of twisted thorn trees between Ashford and the plain. The road to Solhaven runs through it, and not everyone on it is friendly."},{n:"The Throne",x:.51,y:.33,tag:"The centre of Veyl",d:"A white spire in a ring of standing stones. The centre of Veyl belongs to whoever holds the throne."},{n:"Solhaven",x:.55,y:.64,tag:"Chapter One: the Sun Court",d:"A white city of gold domes, and the Sunspire with its great mirror above the wheat. Capital of the Age, its gate shut to everyone but pilgrims, and the first Seat you'll stand before."},{n:"Pyreholt",x:.22,y:.79,tag:"The forge kingdom",d:"A fortress built inside a dead volcano, its forges glowing through the ash badlands. The nearest kingdom to Solhaven."},{n:"Hrimmark",x:.55,y:.11,tag:"The far north",d:"A castle of blue ice on a frozen lake, behind forests heavy with snow."},{n:"Glyphmere",x:.27,y:.12,tag:"The scholars' kingdom",d:"A city of slender towers and libraries on a high mountain lake, runes glowing violet on its walls."},{n:"Somnara",x:.82,y:.14,tag:"The misty highlands",d:"Mirror-still lakes and a pale temple marked with a single painted eye, half lost in mist."},{n:"Stormreach",x:.86,y:.43,tag:"The sea power",d:"A harbour fortress on the east coast, full of tall-masted ships, with lightning forever over the water."},{n:"Umbravel",x:.85,y:.81,tag:"The last kingdom",d:"A black-spired palace in the violet marsh of the far south-east. Always the last kingdom you reach."}];
+$("map").insertAdjacentHTML("beforeend",PLACES.map((p,i)=>`<button class="pin" type="button" data-p="${i}" style="left:${p.x*100}%;top:${p.y*100}%" aria-pressed="false"><i></i><span>${p.n}</span></button>`).join(""));
+$("place-list").innerHTML=PLACES.map((p,i)=>`<button class="chip" type="button" data-p="${i}" aria-pressed="false">${p.n}</button>`).join("");
+function showPlace(i){const p=PLACES[i],g=GOD_BY[p.n];
+  $("place").innerHTML=`<span class="tag">${p.tag}</span><h3>${p.n}</h3><p>${p.d}</p>`+(g?`<div>${el(g.e)}</div><div class="seat"><img src="img/champ_${g.cp}.webp" alt="${g.ch}"><div><small>Seat of ${g.n}, ${g.t}</small><b>${g.ch}</b></div></div>`:"");
+  document.querySelectorAll("[data-p]").forEach((b)=>b.setAttribute("aria-pressed",String(Number(b.dataset.p)===i)));}
+document.querySelectorAll("[data-p]").forEach((b)=>b.addEventListener("click",()=>showPlace(Number(b.dataset.p))));
+showPlace(0);
+
+/* elements */
+$("elements").innerHTML=Object.entries(EL).map(([k,v])=>`<button class="elb${v.d?" divine":""}" type="button" data-el="${k}" style="--c:${v.c}" aria-pressed="false">${v.n}</button>`).join("");
+const names=(a)=>a.map((k)=>`<span style="color:${EL[k].c}">${EL[k].n}</span>`).join(", ");
+function showEl(k){const v=EL[k];$("elements").classList.add("focus");
+  $("elements").querySelectorAll(".elb").forEach((b)=>{const kk=b.dataset.el;b.setAttribute("aria-pressed",String(kk===k));b.classList.toggle("is-strong",kk!==k&&v.s.includes(kk));b.classList.toggle("is-weak",kk!==k&&v.w.includes(kk)&&!v.s.includes(kk))});
+  $("matchup").innerHTML=`<b style="color:${v.c}">${v.n}${v.d?" · divine":""}</b><span><span class="k-strong">Strong against:</span> ${names(v.s)}</span><span><span class="k-weak">Weak to:</span> ${names(v.w)}</span>`;}
+$("elements").querySelectorAll(".elb").forEach((b)=>b.addEventListener("click",()=>showEl(b.dataset.el)));
+showEl("fire");
+
+/* tiers: copies a deck can hold, as the deck builder allows */
+const COPIES=[0,4,4,2,1,1,1,1];
+$("ladder").innerHTML=TIERS.slice(1).map((t,i)=>`<div class="rung" style="--i:${i+1}"><small>Tier ${i+1}</small><b>${t}</b><span>${COPIES[i+1]} ${COPIES[i+1]===1?"copy":"copies"}</span></div>`).join("");
+
+/* totems */
+const BEASTS=[["cinderpup","Cinderpup","fire",1],["emberwisp","Emberwisp","fire",1],["hearth_salamander","Hearth Salamander","fire",1],["blazehound","Blazehound","fire",2],["ashen_drake","Ashen Drake","fire",3],["infernal_warg","Infernal Warg","fire",3],["sparkkit","Sparkkit","storm",1],["voltlynx","Voltlynx","storm",2],["thunder_ram","Thunder Ram","storm",2],["stormcaller","Stormcaller Heron","storm",3],["brookfin","Brookfin","tide",1],["shellguard","Shellguard","tide",1],["river_hound","River Hound","tide",1],["riptide_serpent","Riptide Serpent","tide",2],["deepmaw","Deepmaw Leviathan","tide",3],["mossling","Mossling","verdant",1],["bloomsprite","Bloomsprite","verdant",1],["thornwarden","Thornwarden","verdant",2],["elderbark","Elderbark","verdant",3],["pebblit","Pebblit","earth",1],["burrowmole","Burrowmole","earth",1],["boulderox","Boulderox","earth",2],["quarry_golem","Quarry Golem","earth",3],["brassback","Brassback","metal",1],["shieldhound","Shieldhound","metal",1],["ironhide","Ironhide Warbeetle","metal",2],["gilded_sentinel","Gilded Sentinel","metal",3],["dreamfox","Dreamfox","psychic",1],["somnowl","Somnowl","psychic",1],["veilfox","Veilfox","psychic",2],["thought_eater","Thought Eater","psychic",3],["blightrat","Blightrat","venom",1],["mirewidow","Mirewidow","venom",1],["plague_asp","Plague Asp","venom",2],["glyph_warden","Glyph Warden","mystic",4],["scrivener","The Scrivener","astral",3],["loomwarden","Loomwarden","astral",3],["unspent_hour","The Unspent Hour","astral",4],["weft_serpent","The Weft Serpent","astral",5]];
+/* the Totems whose models were made with Tripo, 4K colour with its own surface maps */
+const TRIPO=new Set(["cinderpup","blazehound","infernal_warg","brookfin","shellguard","river_hound","dreamfox","veilfox","glyph_warden","scrivener","loomwarden","unspent_hour","weft_serpent"]);
+$("bestiary").innerHTML=BEASTS.map(([k,n,e,t])=>`<div class="beast" data-e="${e}" data-t="${TRIPO.has(k)?1:0}" style="--c:${EL[e].c}">${TRIPO.has(k)?"<em>Tripo · 4K</em>":""}<img src="img/cr_${k}.webp" alt="${n}" loading="lazy"><b>${n}</b><small><i></i>${EL[e].n} · ${TIERS[t]}</small></div>`).join("");
+const used=[...new Set(BEASTS.map((b)=>b[2]))];
+$("filter").innerHTML=`<button class="chip" type="button" data-f="all" aria-pressed="true">All</button><button class="chip" type="button" data-f="tripo" aria-pressed="false">Made with Tripo</button>`+used.map((e)=>`<button class="chip" type="button" data-f="${e}" aria-pressed="false">${EL[e].n}</button>`).join("");
+function applyFilter(f){let n=0;$("bestiary").querySelectorAll(".beast").forEach((b)=>{const on=f==="all"||(f==="tripo"?b.dataset.t==="1":b.dataset.e===f);b.hidden=!on;if(on)n++});
+  $("filter").querySelectorAll(".chip").forEach((c)=>c.setAttribute("aria-pressed",String(c.dataset.f===f)));
+  $("count").textContent=f==="all"?`${n} Totems, across ${used.length} elements.`:f==="tripo"?`${n} Totems made with Tripo, each with 4K colour and its own surface maps.`:`${n} ${EL[f].n} ${n===1?"Totem":"Totems"}.`;}
+$("filter").querySelectorAll(".chip").forEach((c)=>c.addEventListener("click",()=>applyFilter(c.dataset.f)));
+applyFilter("all");
+
+
+/* made with Tripo: the game's own model files, 36 pictures round each, six by six on a sheet */
+const TP=[
+ {k:"blazehound",n:"Blazehound",kind:"Totem · Fire · Glimmer tier",tris:54913,bones:41,clips:32,tex:"4K",mesh:"Smart Mesh",note:"Made again on 27 December from four pictures. What a Cinderpup Ascends into. Its flames are part of the mesh and glow in the game."},
+ {k:"infernal_warg",n:"Infernal Warg",kind:"Totem · Fire · Crystal tier",tris:53740,bones:33,clips:8,tex:"4K",mesh:"Smart Mesh",note:"The top of Cinderpup's line. It hunts with the hooded figure's pack in the Night of the White Sky."},
+ {k:"cinderpup",n:"Cinderpup",kind:"Totem · Fire · Spark tier",tris:19528,bones:43,clips:7,tex:"4K",mesh:"Tripo",note:"One of the first Tripo models in the game, from October 2026. It has a calling film of its own."},
+ {k:"dreamfox",n:"Dreamfox",kind:"Totem · Psychic · Spark tier",tris:35547,bones:82,clips:11,tex:"4K",mesh:"Smart Mesh",note:"Remade as a Smart Mesh in November. It rears and springs when it strikes."},
+ {k:"veilfox",n:"Veilfox",kind:"Totem · Psychic · Glimmer tier",tris:43460,bones:89,clips:9,tex:"4K",mesh:"Smart Mesh",note:"The Dreamfox's Ascended form. It casts from its third eye and shields with its veil."},
+ {k:"brookfin",n:"Brookfin",kind:"Totem · Tide · Spark tier",tris:18141,bones:89,clips:11,tex:"4K",mesh:"Tripo",note:"A river dragon that walks, runs and swims, with a calling film of its own."},
+ {k:"river_hound",n:"River Hound",kind:"Totem · Tide · Spark tier",tris:19188,bones:52,clips:11,tex:"4K",mesh:"Tripo",note:"Tam the miller's Totem. He has called her down every morning for forty years."},
+ {k:"shellguard",n:"Shellguard",kind:"Totem · Tide · Spark tier",tris:19728,bones:38,clips:8,tex:"4K",mesh:"Tripo",note:"A guardian Totem with coral growing on its shell."},
+ {k:"weft_serpent",n:"The Weft Serpent",kind:"Totem · Astral · Legend tier",tris:18870,bones:25,clips:23,tex:"4K",mesh:"Tripo",note:"A serpent woven from thread. One of the two cards Bram can call in the game's first duel."},
+ {k:"loomwarden",n:"Loomwarden",kind:"Totem · Astral · Crystal tier",tris:19847,bones:28,clips:22,tex:"4K",mesh:"Tripo",note:"A many-armed weaver seated in its loom. It weaves, passes the shuttle and shields with thread."},
+ {k:"bram",n:"Bram Holloway",kind:"Person · the Prologue",tris:51667,bones:66,clips:27,tex:"4K",mesh:"Smart Mesh",note:"Keeps the inn, and raised you. Remade as a Smart Mesh on 20 December with Tripo's own rig."},
+ {k:"player_a",n:"You",kind:"Person · the hero",tris:54376,bones:66,clips:30,tex:"4K",mesh:"Smart Mesh",note:"The hero, with the mark on his neck. The first person in the game remade as a Smart Mesh."},
+ {k:"flower_cart",n:"Flower cart",kind:"Arena piece · Ashford",tris:47243,bones:0,clips:0,tex:"2K",mesh:"Smart Mesh",note:"Stands by the Circle of the Ashford arena. Made at 4K with PBR maps, kept at 2K in the game."},
+ {k:"lantern_post",n:"Lantern post",kind:"Arena piece · Ashford",tris:53816,bones:0,clips:0,tex:"2K",mesh:"Smart Mesh",note:"In the game its lantern is lit, and lights the grass at its foot."},
+ {k:"fence_flowers",n:"Flower fence",kind:"Arena piece · Ashford",tris:39147,bones:0,clips:0,tex:"2K",mesh:"Smart Mesh",note:"The low fences on the camera's side of the Ashford arena."},
+ {k:"sword_and_shield",n:"Bram's sword and shield",kind:"Prop · the taproom",tris:53752,bones:0,clips:0,tex:"2K",mesh:"Tripo",note:"They hang over the bar in the inn. Bram doesn't talk about his past."}
+];
+{
+  const N=36,stage=$("t-stage"),fr=$("t-fr"),num=(x)=>x.toLocaleString("en-GB");
+  let cur=-1,frame=0,ready=false,seen=false,dragAt=null,resumeAt=0,last=0,turned=false;
+  const paint=()=>{const f=((Math.round(frame)%N)+N)%N;if(ready)fr.style.backgroundPosition=`${(f%6)*20}% ${Math.floor(f/6)*20}%`;stage.setAttribute("aria-valuenow",String(f*10));stage.setAttribute("aria-valuetext",`${f*10} degrees round`)};
+  function pick(i){
+    if(i===cur)return;cur=i;frame=0;ready=false;const m=TP[i];
+    $("t-kind").textContent=m.kind+(m.mesh==="Smart Mesh"?" · Smart Mesh":"");$("t-name").textContent=m.n;$("t-note").textContent=m.note;
+    $("t-spec").innerHTML=`<div><dt>Triangles</dt><dd>${num(m.tris)}</dd></div><div><dt>Bones</dt><dd>${m.bones||"None"}</dd></div><div><dt>Clips</dt><dd>${m.clips||"None"}</dd></div><div><dt>Texture</dt><dd>${m.tex}</dd></div>`;
+    stage.setAttribute("aria-label",`Turn the model: ${m.n}`);
+    $("t-picks").querySelectorAll(".pick").forEach((b)=>b.setAttribute("aria-pressed",String(Number(b.dataset.m)===i)));
+    fr.style.backgroundSize="100% 100%";fr.style.backgroundPosition="0 0";fr.style.backgroundImage=`url(img/spin_${m.k}_t.webp)`;
+    if(seen)load(i);paint();
+  }
+  function load(i){const m=TP[i],im=new Image();im.onload=()=>{if(cur!==i)return;fr.style.backgroundImage=`url(${im.src})`;fr.style.backgroundSize="600% 600%";ready=true;paint()};im.src=`img/spin_${m.k}.webp`}
+  $("t-picks").innerHTML=TP.map((m,i)=>`<button class="pick" type="button" data-m="${i}" aria-pressed="false" aria-label="${m.n}" title="${m.n}"><img src="img/spin_${m.k}_t.webp" alt="" loading="lazy"></button>`).join("");
+  $("t-picks").querySelectorAll(".pick").forEach((b)=>b.addEventListener("click",()=>{pick(Number(b.dataset.m));resumeAt=0}));
+  pick(0);
+  /* the sheet is fetched only once the stage is near the screen; it turns by itself until it's touched */
+  const tick=(t)=>{if(seen&&ready&&!reduce&&dragAt===null&&t>resumeAt){frame+=Math.min(.1,(t-last)/1000)*7;paint()}last=t;if(seen)requestAnimationFrame(tick)};
+  if("IntersectionObserver" in window){new IntersectionObserver((es)=>{const on=es.some((e)=>e.isIntersecting);if(on&&!seen){seen=true;if(!ready)load(cur);last=performance.now();requestAnimationFrame(tick)}else if(!on)seen=false},{rootMargin:"300px 0px"}).observe(stage)}else{seen=true;load(cur);requestAnimationFrame(tick)}
+  stage.addEventListener("pointerdown",(e)=>{dragAt={x:e.clientX,f:frame};stage.classList.add("drag");try{stage.setPointerCapture(e.pointerId)}catch(_){}});
+  stage.addEventListener("pointermove",(e)=>{if(dragAt===null)return;frame=dragAt.f+(e.clientX-dragAt.x)/7;if(!turned&&Math.abs(e.clientX-dragAt.x)>10){turned=true;$("t-hint").hidden=true}paint()});
+  const drop=()=>{if(dragAt===null)return;dragAt=null;stage.classList.remove("drag");resumeAt=performance.now()+3500};
+  stage.addEventListener("pointerup",drop);stage.addEventListener("pointercancel",drop);
+  stage.addEventListener("keydown",(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();frame=Math.round(frame)+(e.key==="ArrowRight"?1:-1);resumeAt=performance.now()+6000;paint()}});
+}
+
+/* the clip: silent, and only while it's on the screen */
+{const v=$("tp-clip");if(v&&!reduce&&"IntersectionObserver" in window){let mine=true;v.addEventListener("pause",()=>{if(v.dataset.auto!=="1")mine=false;v.dataset.auto=""});new IntersectionObserver((es)=>es.forEach((e)=>{if(e.isIntersecting){if(mine)v.play().catch(()=>{})}else if(!v.paused){v.dataset.auto="1";v.pause()}}),{threshold:.45}).observe(v)}}
+
+/* summons */
+const SUMMONS=[{k:"orlanthe",n:"Orlanthe",t:"the Last Page",e:"astral",d:"She comes down in a pillar of white light with her pages whirling round her, and what she writes is final. The Summon of the Night of the White Sky.",scene:"img/summon_orlanthe_scene.webp"},{k:"pyraxis",n:"Pyraxis",t:"Heart of the Pyre",e:"fire",d:"A phoenix of living flame that rises out of the burning sky."},{k:"thalassa",n:"Thalassa",t:"the Deep Mother",e:"tide",d:"She comes down in a pillar of blue light, the sea folded round her like a gown."},{k:"grondmaw",n:"Grondmaw",t:"the Mountain’s Heart",e:"earth",d:"A giant of cracked stone with magma running through its seams."},{k:"somnara",n:"Somnyx",t:"the Dreaming Veil",e:"psychic",d:"A winged figure of dream-silk and moonlight, drifting down through a sky full of eyes."}];
+function showSum(i){const s=SUMMONS[i];
+  $("sum-scene").innerHTML=`<img src="${s.scene||`img/summon_${s.k}_scene.webp`}" alt="${s.n} coming down into the duel"><div class="cap"><div>${el(s.e)}</div><h3>${s.n}</h3><p><i>${s.t}.</i> ${s.d}</p></div>`;
+  $("sum-card").innerHTML=`<img src="img/summon_${s.k}.webp" alt="${s.n}'s card painting">`;
+  $("sum-tabs").querySelectorAll(".chip").forEach((c)=>c.setAttribute("aria-pressed",String(Number(c.dataset.s)===i)));}
+$("sum-tabs").innerHTML=SUMMONS.map((s,i)=>`<button class="chip" type="button" data-s="${i}" aria-pressed="false">${s.n}</button>`).join("");
+$("sum-tabs").querySelectorAll(".chip").forEach((c)=>c.addEventListener("click",()=>showSum(Number(c.dataset.s))));
+showSum(0);
+
+/* rites and wards */
+const RITES=[["firebrand","Firebrand","Rite","fire"],["thunderclap","Thunderclap","Rite","storm"],["tidal_surge","Tidal Surge","Rite","tide"],["frostbind","Frostbind","Rite","frost"],["stone_gaze","Stone Gaze","Rite","earth"],["gust_shove","Gust Shove","Rite","wind"],["puppet_rune","Puppet Rune","Rite","mystic"],["dread_howl","Dread Howl","Rite","spirit"],["healing_draught","Healing Draught","Rite",null],["rallying_light","Rallying Light","Rite",null],["crystal_vein","Crystal Vein","Rite",null],["counter_rune","Counter Rune","Ward","mystic"],["mirror_veil","Mirror Veil","Ward","psychic"],["iron_bastion","Iron Bastion","Ward","metal"],["riptide_snare","Riptide Snare","Ward","tide"],["poison_trap","Poison Trap","Ward","venom"],["vengeful_spirit","Vengeful Spirit","Ward","spirit"],["last_stand","Last Stand","Ward",null]];
+$("rite-strip").innerHTML=RITES.map(([k,n,kind,e])=>`<figure><img src="img/card_${k}.webp" alt="${n}, card painting" loading="lazy"><figcaption><b style="color:var(--vel);font-weight:500">${n}</b><br>${kind}${e?" · "+EL[e].n:""}</figcaption></figure>`).join("");
+
+/* people */
+const PEOPLE=[["ch_player","You","Grew up in the attic over the inn","I want to know what this mark is. All of it."],["ch_bram","Bram Holloway","Keeps the inn, raised you","A Pale Herald. Morrowen's own. Head down. Hand in your pocket."],["ch_corin","Corin","Your friend, always a card in his fingers","The Turning year starts at midnight. Every Seat in Veyl is up for grabs!"],["ch_tam","Tam Hayes","The miller","Forty years of mornings with that hound, Sprout. You'll get there."],["ch_nell","Nell Hayes","On her bench by the green","My knees gave up dancing years ago. My hands never did."],["ch_tilly","Tilly","Seven, with a moth card that won't wake","It flew! Why does it only fly for you?"],["ch_hob","Hob","Ashford farmer","Barley's in. Roof's patched. If the Age wants to end, it can end tonight."],["ch_dask","Dask","On the Thornwood road","I'm not going home to Mam without trying."],["ch_hale","Warden Hale","Keeps Solhaven's gate","A god's as strong as the people praying to her, and this is the year she needs every one."],["ch_wren","Wren","A thief in the market","Nobody sends me. I go where the money is, and you're carrying more of it than I've ever seen."],["ch_pip","Pip","At the fountain","I'm going to carry his shield one day. He doesn't know yet."],["champ_aldric","Ser Aldric Vane","Solmaris's Champion, the Golden Knight","Whatever you are, I'll fight you fairly. It's the only promise anyone can make in this circle."]];
+$("people").innerHTML=PEOPLE.map(([k,n,r,q])=>`<div class="person"><img src="img/${k}.webp" alt="${n}" loading="lazy"><div><b>${n}</b><small>${r}</small><q>${q}</q></div></div>`).join("");
+
+/* email */
+$("copy").addEventListener("click",async()=>{const b=$("copy");try{await navigator.clipboard.writeText($("addr").textContent.trim());b.textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($("addr"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent="Selected: press copy"}setTimeout(()=>{b.textContent="Copy the address"},2400)});
+}
+</script>
+</body>
+</html>
