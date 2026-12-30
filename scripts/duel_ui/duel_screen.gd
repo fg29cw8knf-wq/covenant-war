@@ -6406,7 +6406,7 @@ func fx_rule(pi: int, _rule_id: String) -> void:
 	# both sides': its name and what it does now, above the field, its sound,
 	# and the rival's "clock" remark the first time
 	if _rule_id == "clock" and game != null:
-		var c: Dictionary = game.story_rules.get("clock", {})
+		var c: Dictionary = game.clock_now() if game.clock_now() is Dictionary else {}
 		var line := "%s: every blow +%d" % [String(c.get("name", "The clock")), game.clock_bonus()]
 		sfx.play(String(c.get("sound", "turn_rival")))
 		DuelViews.float_text(fx_layer, Vector2(FIELD_CX, NOTE_ABOVE_Y), line, Color("ffd890"), 30, DuelReading.secs(1.6, line))

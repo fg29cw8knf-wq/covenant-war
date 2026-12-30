@@ -427,7 +427,7 @@ static func _draw_compact(ci: CanvasItem, rect: Rect2, id: String, d: Dictionary
 	else:
 		CardFace.orb(ci, _P(o, s, 206, 48), 30 * s, d.element)
 		var hp := str(opts.get("hp_left", int(d.hp)))
-		CardFace.text(ci, f("display_bold"), _P(o, s, 150, 280), hp, _fs(s, 46), Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, 84 * s, _fs(s, 7))
+		CardFace.text(ci, f("display_bold"), _P(o, s, 104, 280), hp, _fs(s, 46), Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, 130 * s, _fs(s, 7))
 		if int(d.get("stage", 0)) > 0:
 			CardFace.box(ci, _R(o, s, 18, 250, 70, 32), 16 * s, Color(0, 0, 0, 0.65), Color(GOLD, 0.8), maxf(1.0, 2 * s))
 			CardFace.text_in(ci, f("bold"), _R(o, s, 18, 250, 70, 32), ["", "II", "III"][clampi(int(d.stage), 0, 2)], _fs(s, 24), GOLD)

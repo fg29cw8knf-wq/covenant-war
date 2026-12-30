@@ -533,7 +533,7 @@ func refresh_profile() -> void:
 		attrs[a] = mini(Items.ATTRIBUTE_CAP, int(attrs.get(a, 0)) + int(bonus[a]))
 
 
-## True once the player has a full deck of their own to edit: Bram's 30-card
+## True once the player has a full deck of their own to edit: Bram's full
 ## deck from the cellar (the Prologue's deck choice). The Spark deck he hands
 ## over before the Lantern Duel doesn't count: it can't be changed.
 func has_deck() -> bool:
@@ -573,7 +573,7 @@ func unlock(feature: String) -> bool:
 
 
 ## Has the story opened this part of the pack yet? Anyone who has Bram's
-## 30-card deck, or is past Ashford (old saves too), has them all.
+## full deck, or is past Ashford (old saves too), has them all.
 func unlocked(feature: String) -> bool:
 	return bool(features.get(feature, false)) or bool(flag("bram_deck")) or bool(flag("beat_hunter")) or area != "ashford"
 
@@ -811,9 +811,43 @@ func load_data(data: Dictionary) -> bool:
 		for k in fresh:
 			if not v2.has(k):
 				v2[k] = fresh[k]
+	_fill_deck()
 	refresh_profile()
 	changed.emit()
 	return true
+
+
+## A save from before 30 December has a deck of thirty, and a full one's sixty
+## now: it's made up with the rest of the deck Bram gave them, theirs to keep,
+## whatever they'd changed in it left as it was. (Bram's starter box, twelve
+## cards, isn't a full deck and isn't touched: `starter` is only set once one of
+## his four is chosen.)
+func _fill_deck() -> void:
+	var mine: Array = v2.get("deck", [])
+	if not DuelCards.DECKS.has(starter) or mine.is_empty() or mine.size() >= DuelRules.deck_size:
+		return
+	var whole := DuelCards.card_list(starter)
+	for id in whole:
+		var want := whole.count(id)
+		if int(v2.collection.get(id, 0)) < want:
+			v2.collection[id] = want
+		v2.bonded[id] = true
+		if not v2.codex.has(id):
+			v2.codex[id] = "seen"
+	var out := mine.duplicate()
+	# (what the whole deck has more of than theirs, then anything of it, then
+	# anything they own, as many as a deck may hold)
+	var big := func(id: String) -> bool: return int(DuelCards.CARDS.get(id, {}).get("tier", 1)) >= 6
+	for id in whole:
+		if out.size() < DuelRules.deck_size and out.count(id) < whole.count(id) and not (big.call(id) and out.any(big)):
+			out.append(id)
+	for id in whole + v2.collection.keys():
+		var d: Dictionary = DuelCards.CARDS.get(id, {})
+		if d.is_empty() or big.call(id) or DuelCards.is_ascension(id):
+			continue
+		while out.size() < DuelRules.deck_size and out.count(id) < mini(int(v2.collection.get(id, 0)), int(DuelCards.TIER_MAX_COPIES[int(d.get("tier", 1))])):
+			out.append(id)
+	v2.deck = out if DuelCards.deck_problems(out).is_empty() else whole
 
 
 ## JSON turns every number into a float; turn whole numbers back into ints.

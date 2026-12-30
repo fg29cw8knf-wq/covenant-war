@@ -878,10 +878,9 @@ take it: he's hurt, he's angry, and he reads it for himself.)_
 **Over the letter (any order, any may go unasked):**
 
 "Are you mad? You know what they do." → **[CORIN]:** "I'd be copying deeds."
-**[PROTAGONIST]:** "And when they put a family out of their house, whose hand wrote
-the deed?" _(He looks at the letter.)_ **[CORIN]:** "I know what they do."
-**[PROTAGONIST]:** "Then why in all the gods' names would you go?" **[CORIN]:**
-"Because somebody gets the warm room, Sprout. I'd like it to be me, for once."
+**[PROTAGONIST]:** "They'll have Tam's mill off him, Corin. Will the next one be
+in your handwriting?" _(He looks at the letter.)_ **[CORIN]:** "I know what they do."
+**[PROTAGONIST]:** "Then why go?" **[CORIN]:** "Because somebody gets the warm room, Sprout. I'd like it to be me, for once."
 [GAME] sets `corin_mad`.
 
 "Why didn't you tell me?" → **[CORIN]:** "I didn't think they'd have me. Once a month
@@ -895,7 +894,8 @@ you've got a splinter." **[CORIN]:** "You're good with a needle." **[PROTAGONIST
 hands it over. The page is held up to the screen, and read: it stops at the foot, in
 the middle of the terms.)_ **[PROTAGONIST]:** "Where's the second sheet?" _(Corin
 takes it back.)_ **[CORIN]:** "Terms. Dull as ditch-water, terms." **[PROTAGONIST]:**
-"Then bore me." **[CORIN]:** "Tonight. Ask me tonight." [GAME] sets `corin_sheet`.
+"Then bore me." **[CORIN]:** "There's a line on it I'd sooner say than have you
+read. Ask me tonight." [GAME] sets `corin_sheet`.
 
 _(leave, said aloud)_ "When do you go?" → **[CORIN]:** "Spring. First cart out after
 the thaw." **[PROTAGONIST]:** "You've picked the cart." **[CORIN]:** "Months yet.
@@ -906,14 +906,14 @@ good coat." _(He looks at the letter.)_ "...Leave it there, will you? Just for t
 / "I'd not get sick of the sight of you." → **[CORIN]:** "No." _(He folds the letter.
 It takes him two goes.)_ "That's what I was afraid of."
 
-_(He glances at his mam at the bakery door, and back.)_ **[CORIN]:** "There's
-something else. I put your name down for an apprenticeship too."
+_(He glances at his mam at the bakery door, and back.)_ **[CORIN]:** "One more
+thing, and you can hit me for it. I put your name down as well."
 **Choice (16 December, the critic's 14: the plant for Corin's return):** "Without
 asking me?" → **[CORIN]:** "You'd have said no. You always say no. Then Bram says it
 again, in case you've changed your mind." / "I'm not leaving Ashford." →
 **[CORIN]:** "No. You're not. That's why I wrote it for you."
 
-**Q2:** "You'd really leave Ashford?"
+**Q2:** "What's so wrong with Ashford?"
 **[CORIN]:** "The Turning year starts at midnight. Every Seat in Veyl falls open.
 I'm not watching that from a village dying on credit."
 
@@ -923,7 +923,7 @@ Duel?" _(Progress)_
 **[CORIN] (also said if the questions run out first):** "Last Lantern Night before
 I'm off to the city, and I'm not going out on a win over Hob and his cabbage-patch
 Sparks." / "You and me, in front of the whole green. Winner lights the Great
-Lantern at midnight: first hand on it in two thousand years. Cards out, Sprout."
+Lantern at midnight: first hand on it since the last Age. Cards out, Sprout."
 _(16 December, the follow-up review's 1: the prize named where the challenge is
 made, and the Lantern lit only when an Age ends.)_
 **[PROTAGONIST]:** "With what? Bram's never let me have a deck." _(It was "I would,
@@ -1941,7 +1941,7 @@ deck-boxes on the table.)_
 
 **[BRAM]:** "I lived by a deck once, up and down the kingdoms. I'm not proud of all of it. The one I gave
 you on the green was only a start. Now you need a hand you can trust when
-I'm not there to tell you what to do. Thirty cards in each: a proper deck. Choose one,
+I'm not there to tell you what to do. Sixty cards in each: a proper deck. Choose one,
 and I'll teach you what matters."
 
 **[OBJECTIVE] (changed: four)** Choose your starting class deck – Scrivener,
@@ -1960,7 +1960,7 @@ I know what that thing on the green called you. I heard that word long before it
 **[BRAM] (when you choose):** "That one." _(He nods slowly.)_ "Yes. That suits you."
 
 [GAME] Deck and Codex open in the menu, and Bram walks the player round them, one
-gated line at a time (the game's existing tour: thirty cards, a card up close, the
+gated line at a time (the game's existing tour: sixty cards, a card up close, the
 Codex, the two bars under a card, what a spare copy is for).
 
 [LORE RULE: Bram's disclosure limits. He admits preparing the tunnel/shelter and

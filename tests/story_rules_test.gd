@@ -242,7 +242,7 @@ func _whole_duels(rule: String, deck: String, extra: Dictionary) -> void:
 		if not d.rule_state.is_empty():
 			fired += 1
 		var totals := d.card_totals()
-		if rule != "light_fingers" and rule != "sunspire_mirror" and totals[0] != 30:
+		if rule != "light_fingers" and rule != "sunspire_mirror" and totals[0] != DuelRules.deck_size:
 			errs += 1
 	_check(errs == 0, "%s: %d duels broke" % [rule, errs])
 	print("STORY RULES: 120 duels under %s: you %d, them %d; the rule came into play in %d" % [rule, won[0], won[1], fired])

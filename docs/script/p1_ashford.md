@@ -202,7 +202,7 @@ _Bram walks you round your pack. Each line lights up the one thing to tap and wa
 
 **Bram (the deck page):** That's the twelve you'll duel with tonight. Shuffled before every duel, and you draw from the top.
 
-**Bram:** Twelve's a beginner's deck. A proper one is thirty, and you build it yourself from what you find. Not tonight.
+**Bram:** Twelve's a beginner's deck. A proper one is sixty, and you build it yourself from what you find. Not tonight.
 
 **Bram:** Tap any card. It'll tell you everything about itself.
 

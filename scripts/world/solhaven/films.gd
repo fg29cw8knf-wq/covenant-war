@@ -1002,7 +1002,11 @@ static func _alley_after(w: World, me_at: Vector3, wren_at: Vector3, bram_at: Ve
 	var tw := w.create_tween()
 	tw.tween_property(seal, "global_position", me_at + Vector3(0.25, 1.05, -0.25), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(seal, "rotation", Vector3(TAU * 3.0, 0, 0), 0.55)
-	await _narrate(w, "She flicks you a wax seal: a coin crossed with a key. The same seal as on Tam's letter.")
+	# (30 December, on Gary's yes, the critic's 17: on Corin's as well, if he read it)
+	if bool(Game.flag("corin_sheet")):
+		await _narrate(w, "She flicks you a wax seal: a coin crossed with a key. The same seal as on Tam's letter, and on Corin's.")
+	else:
+		await _narrate(w, "She flicks you a wax seal: a coin crossed with a key. The same seal as on Tam's letter.")
 	seal.queue_free()
 	_ots(w, "player", "bram", -1.0, 30.0)
 	await Cine.say(w, "bram", "Ironvault.")
@@ -1829,7 +1833,7 @@ static func _the_writ(w: World, top: Vector3, me_at: Vector3) -> void:
 	_front(w, "aldric_roof", me_at, 30.0)
 	await Cine.wait(w, 0.8)
 	Cine.look(w, "aldric_roof", me_at)
-	await Cine.say(w, "aldric_roof", "He's gone without entering you. Unentered, you can be taken anywhere. He knows that.")
+	await Cine.say(w, "aldric_roof", "He's gone without entering you. Until your name's in that book, Ironvault can take you in the street. He knows that.")
 	await Cine.say(w, "aldric_roof", "A Champion of the Court can enter a name as well as a Hierarch can.")
 	# the seal: a gold disc stamped with the sun, on a strip of white silk
 	var writ := Node3D.new()

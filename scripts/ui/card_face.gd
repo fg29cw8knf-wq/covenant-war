@@ -75,6 +75,10 @@ static func text(ci: CanvasItem, f: Font, pos: Vector2, s: String, size: int, co
 		ocol: Color = Color(0, 0, 0, 0.85)) -> void:
 	if size < 1:
 		return
+	# draw_string trims what doesn't fit its width and says nothing: a small
+	# card gave Infernal Warg 20 Health for 200 (30 December). It shrinks now.
+	if width > 0.0:
+		size = fit_size(f, s, size, width)
 	if seen != null and col.a > 0.25:
 		_note_words(ci, f, pos, s, size, align, width)
 	if outline > 0:

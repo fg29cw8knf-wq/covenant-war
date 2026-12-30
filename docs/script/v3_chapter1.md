@@ -196,7 +196,7 @@ _(New, 24 October: why the Sun Court. Gary: a claim on the Throne is only true o
 
 **Bess (once a day):** There's a crier pays me to let him talk at my customers. Stand and hear him out, and there's a cache in it for you.
 
-**Bess (after the Trial):** The Unsworn, at my stall. Everything's dearer today, love. Fame has a price, and I've just set it.
+**Bess (after the Trial):** The Unsworn, at my stall. Everything's dearer today. Fame has a price, and I've just set it.
 
 
 ### C2 · Pip at the fountain
@@ -245,7 +245,8 @@ _(This starts The Sundial's Scar.)_
 
 **Narration:** The Seat roll, in gold leaf: seven kingdoms, and the Champion who holds each.
 
-**Narration:** Underneath, in fresh black ink: {name}, the Unsworn, challenger. Someone has scratched a small coin beside it, crossed with a key.
+**Narration (until Aldric's writ):** Underneath, in chalk: {name}, the Unsworn. Someone has scratched a small coin beside it, crossed with a key.
+**Narration (once he's entered):** Underneath, in fresh black ink: {name}, the Unsworn, challenger. Someone has scratched a small coin beside it, crossed with a key.
 
 
 ### C3 · Thief in the Market
@@ -299,7 +300,7 @@ and every Totem hits 10 harder for each lantern.
 
 **Wren:** Ten thousand crowns. Posted this morning in every black market from here to the Shards, for a blank Sigil and the hand that holds it. Sealed with this.
 
-**Narration:** She flicks you a wax seal: a coin crossed with a key. The same seal as on Tam's letter.
+**Narration:** She flicks you a wax seal: a coin crossed with a key. The same seal as on Tam's letter. _(If you read Corin's: "... as on Tam's letter, and on Corin's.")_
 
 **Bram:** Ironvault.
 
@@ -340,7 +341,7 @@ _(If she doesn't.) That night, she's asleep under the wagon. Turnip hasn't bitte
 
 **Wren (before the Trial):** One for free, and I don't do free. Aldric's deck has a Legend in it: Sunlance Seraph. And he keeps something bigger back for when he's losing. Everyone in Solhaven knows its name. Nobody's seen it, because nobody's ever had him losing.
 
-**Wren (after the Trial):** Half the city's seen your face now. Mind your pocket.
+**Wren (after the Trial):** Half the city's seen your face now. Check that pocket all you like. _(In place of the line above, not after it.)_
 
 
 ### C4 · The Sun Court
@@ -499,7 +500,7 @@ _(If you left the gate shut.) A single coin spins down from the stands and rings
 
 _(New, 24 October: the writ.)_
 
-**Aldric:** _(Looking at the empty box.)_ He's gone without entering you. Unentered, you can be taken anywhere. He knows that.
+**Aldric:** _(Looking at the empty box.)_ He's gone without entering you. Until your name's in that book, Ironvault can take you in the street. He knows that.
 
 **Aldric:** A Champion of the Court can enter a name as well as a Hierarch can.
 

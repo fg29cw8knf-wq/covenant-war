@@ -53,7 +53,7 @@ func _initialize() -> void:
 	_check(DuelRewards.eligible("doom_sigil", 12, gs.v2.codex), "a Relic seen from a Champion is")
 
 	# Attunement: three spare Cinderpups manifest a Blazehound
-	gs.v2.collection["cinderpup"] = 6     # 3 in the deck, 3 spare
+	gs.v2.collection["cinderpup"] = 7     # 4 in the deck, 3 spare
 	var before := int(gs.v2.collection.get("blazehound", 0))
 	_check(gs.spare_copies("cinderpup") == 3, "3 spare Cinderpups")
 	var got: String = gs.reabsorb("cinderpup", 3)
@@ -132,7 +132,7 @@ func _new_game_checks() -> void:
 	gs.learn("Your pack:1", "Your pack", "Bram", "A line.")
 	gs.new_game("Ash", "tidegrove", true)
 	gs.set_flag("bram_deck")
-	_check(gs.v2.deck.size() == 30 and gs.has_deck() and gs.learned("Your pack:1"), "Bram's deck replaces the Spark deck, lessons kept")
+	_check(gs.v2.deck.size() == DuelRules.deck_size and gs.has_deck() and gs.learned("Your pack:1"), "Bram's deck replaces the Spark deck, lessons kept")
 	_check(int(gs.v2.collection.get("travellers_pack", 0)) >= 1 and gs.unlocked("codex"), "the Spark cards stay in the collection")
 	# an old save in Ashford from before this change: no cards, Deck and Codex locked
 	var old: Dictionary = data.duplicate(true)
@@ -143,7 +143,33 @@ func _new_game_checks() -> void:
 	var gs3 = load("res://scripts/game/game_state.gd").new()
 	gs3.load_data(old)
 	_check(gs3.v2.deck.is_empty() and gs3.v2.collection.is_empty() and not gs3.unlocked("deck"), "an old Ashford save starts with no cards")
-	for g in [gs, gs2, gs3]:
+	# (30 December) a save with a deck of thirty in it comes up with sixty: legal,
+	# with everything the player had put in it still there, and theirs to keep
+	var gs4 = load("res://scripts/game/game_state.gd").new()
+	for starter in DuelCards.DECKS:
+		var thirty: Dictionary = data.duplicate(true)
+		var mine: Array = DuelCards.card_list(starter).slice(0, 26) + ["frostbind", "frostbind", "iron_brace", "war_paint"]
+		thirty.starter = starter
+		thirty.area = "solhaven"
+		thirty.flags = {"bram_deck": true}
+		thirty.v2.deck = mine
+		thirty.v2.collection = {}
+		for id in mine:
+			thirty.v2.collection[id] = int(thirty.v2.collection.get(id, 0)) + 1
+		gs4.load_data(JSON.parse_string(JSON.stringify(thirty)))
+		var kept := true
+		for id in mine:
+			kept = kept and gs4.v2.deck.count(id) >= mine.count(id) and int(gs4.v2.collection.get(id, 0)) >= gs4.v2.deck.count(id)
+		_check(gs4.v2.deck.size() == DuelRules.deck_size and DuelCards.deck_problems(gs4.v2.deck).is_empty() and kept,
+			"an old deck of thirty (%s) is made up to %d, legal, nothing of theirs gone: %d %s" % [starter, DuelRules.deck_size, gs4.v2.deck.size(), str(DuelCards.deck_problems(gs4.v2.deck))])
+		var now: Array = gs4.v2.deck.duplicate()
+		gs4.load_data(JSON.parse_string(JSON.stringify(gs4.save_data())))
+		_check(gs4.v2.deck == now, "and isn't touched again")
+	var spark: Dictionary = data.duplicate(true)
+	spark.area = "thornwood"   # (in the shelter, and no box chosen yet)
+	gs4.load_data(spark)
+	_check(gs4.v2.deck.size() == 12, "Bram's starter box is left at twelve")
+	for g in [gs, gs2, gs3, gs4]:
 		g.free()
 
 

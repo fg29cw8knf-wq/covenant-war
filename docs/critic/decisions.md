@@ -692,9 +692,10 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   notes). "Always has been" is out, and `docs/critic/facts.json` has the bot refuse it.
 - **A played card burns out of the hand, then its film, then the card on its place
   and the creature up off it** (the same notes), with a sound as it goes.
-- **A full deck is thirty** (asked again, 29 December: "Wasn't it 30"). Bram's box
-  starts at twelve and says so. Yu-Gi-Oh! plays forty to sixty, the Pokémon card
-  game sixty, Pokémon's phone game twenty.
+- **A full deck is sixty** (Gary, 30 December: "make it 60 cards in a deck to match the
+  other games"; it was thirty). Four of any Spark or Glimmer card, two of a Crystal,
+  one of anything rarer, one Summon. Bram's box still starts at twelve and says so. The
+  one-only cards are always in the top half, so a Summon's met as often as before.
 - **The Standing page is the gods first** (the same notes): those after the Throne,
   then the other gods and those who serve them, then the people, and a tree of who's
   with whom and against whom (`scripts/core/pantheon.gd`).
@@ -704,6 +705,10 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   Night of the White Sky is signed off, and keeps its faces as they were.
 - **The review of 29 December: done without waiting** (it finished his own notes, or put
   right a contradiction): 1 to 5, 7 to 10, 13 to 16, 20, and the letter's coat (6). **Waiting
-  for his yes, as they're a matter of taste:** 11, 12, 17, 18, 19, 21, and the coat on the
-  drum in the morning (6).
+  for his yes, as they're a matter of taste:** the coat on the drum in the morning (6). 11, 12,
+  17, 18, 19 and 21 are in (his yes, 30 December), and so are Kit's and Archie's three:
+  Tam's mill in the letter talk, the line on the second sheet he'd "sooner say than have you
+  read", and Aldric's "Until your name's in that book, Ironvault can take you in the street."
+- **The Night of the White Sky has the same steady arms as everywhere else** (his yes, 30
+  December). Its faces, and how one pose goes into the next, are as he signed them off.
 

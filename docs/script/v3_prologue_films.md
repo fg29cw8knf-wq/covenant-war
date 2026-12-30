@@ -304,7 +304,7 @@ _Bram unties the sack and sets the four boxes in a row on a log._
 
 _Choosing a deck opens the deck screen for the first time, and Bram walks you round it, one gated line at a time._
 
-**Bram (the deck screen):** Thirty cards. You build it yourself from what you find, and you change it whenever you like.
+**Bram (the deck screen):** Sixty cards. You build it yourself from what you find, and you change it whenever you like.
 
 **Bram (a card up close):** What it costs, what it is, what it does. Read before you play. Corin never did.
 
@@ -334,7 +334,7 @@ _(23 October, Gary: "when Bram gives you the deck of cards he should do a duel w
 
 _Bram sets the other three boxes back in the sack and keeps one out._
 
-**Bram (you chose Emberstorm):** Tidegrove, against yours. Fire hates water. Better you learn that from me by a fire than from a stranger on a road.
+**Bram (you chose Emberstorm):** Tidegrove, against yours. Fire hates water. Better you learn that from me in the dark than from a stranger on a road.
 
 **Bram (Tidegrove):** Veilwild, against yours. Poison in the water, and your Totems asleep while it works. You'd best see it coming once.
 
@@ -342,7 +342,7 @@ _Bram sets the other three boxes back in the sack and keeps one out._
 
 **Bram (Veilwild):** Emberstorm, against yours. Tricks need time. Emberstorm doesn't give you any.
 
-**Bram:** Sit down. Thirty cards you've never played, and the first stranger who tries you won't go easy. I will. A little.
+**Bram:** Sit down. Sixty cards you've never played, and the first stranger who tries you won't go easy. I will. A little.
 
 **DUEL · By the fire** · Bram · his pick. _It can be lost; the night goes on either way. Bram teaches each new thing once, the first time it's on the table (the list at the top of this script), and these as well:_
 
@@ -442,13 +442,13 @@ _You swear, and the air closes around the words like a lock: a ring of light rou
 
 **Dask (when you've beaten him):** No. _(He stares at the ring of light as it fades.)_ No, that was it. That was all of it.
 
-**Dask:** My mam's note is with Ironvault. Eleven years. You were the whole note.
+**Dask:** Eleven years Mam's been paying it. You were the whole note.
 
 _He unbuckles his deck box and sets it at your feet. The Shieldhound whines._
 
 **Dask:** Caldus Sterne wants that card. Do you understand? Everyone on this road's going to know your face.
 
-_The cards fan out on screen: DASK'S DECK, thirty cards of hounds, traps and poison, yours by the Covenant._
+_The cards fan out on screen: DASK'S DECK, sixty cards of hounds, traps and poison, yours by the Covenant._
 
 **The player's choice:** Keep your hound. / Go home, Dask.
 

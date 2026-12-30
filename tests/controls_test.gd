@@ -233,11 +233,18 @@ func _zooming() -> void:
 	var d0: float = look.call()
 	for i in 12:
 		await click(center_of(hud._zoom_in))
+	check("zooming in stops at the limit", is_equal_approx(zoom.call(), World.ZOOM_MAX))
+	# (30 December: it was looked at after the twelve clicks, and on a slow
+	# machine they took so long the camera had already arrived. All the way in
+	# at once now, and looked at as soon as it's moved, which is what a jump would show)
+	reset.call()
+	await secs(1.2)
+	world.zoom_by(1.0 / World.ZOOM_MAX)
+	await frames(2)   # (one frame's move: the first of these comes before the world's own)
 	var d_mid: float = look.call()
 	await secs(1.2)
 	var d_in: float = look.call()
-	check("zooming in stops at the limit", is_equal_approx(zoom.call(), World.ZOOM_MAX))
-	check("the camera glides in (not a jump)", d_mid > d_in + 0.5 and d_in < d0 - 3.0, "usual %.1f, just after %.1f, then %.1f" % [d0, d_mid, d_in])
+	check("the camera glides in (not a jump)", d_mid < d0 and d_mid > d_in + 0.5 and d_in < d0 - 3.0, "usual %.1f, just after %.1f, then %.1f" % [d0, d_mid, d_in])
 	for i in 12:
 		await click(center_of(hud._zoom_out))
 	await secs(1.2)

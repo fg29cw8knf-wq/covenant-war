@@ -79,6 +79,8 @@ func _run(d: String, mine: String, n: int, a: PackedStringArray, lives: Array) -
 				spec = Prologue.road_duel_spec()
 			"wren":
 				spec = _Duels.wren_spec()
+			"aldric":   # (30 December: the Trial, Dawnmane kept back as on the screen)
+				spec = _Duels.aldric_spec()
 			_:
 				spec = _Side.duel_spec(d)
 		var g := DuelGame.new()
@@ -121,6 +123,7 @@ func _run(d: String, mine: String, n: int, a: PackedStringArray, lives: Array) -
 		if plain:
 			g.comeback = false
 			g.arena_events = false
+		g.kept_back = (spec.get("kept_back", [[], []]) as Array).duplicate(true)
 		g.place_god = String(spec.get("place_god", DuelSynergy.place_god("", String(spec.get("arena", "")))))
 		await g.run()
 		turns.append(g.turn)

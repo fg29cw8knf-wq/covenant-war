@@ -3,7 +3,8 @@
   "never": [
     {"words": "always has been|has always been yours|as it always is", "near": "hook|lantern|light", "why": "the Great Lantern's top hook has been used once: this is the first time in two thousand years"},
     {"words": "only (ever )?reaches? the duellist (when|if)|totems? (can )?reach(es)? the duellist only", "why": "some blows pass a Totem: Burrow, and two Winged side by side"},
-    {"words": "deck is twelve|twelve cards (is|makes) a deck", "why": "a full deck is thirty; Bram's box starts at twelve"},
+    {"words": "deck is twelve|twelve cards (is|makes) a deck", "why": "a full deck is sixty; Bram's box starts at twelve"},
+    {"words": "(deck|one) is thirty|thirty cards|deck's thirty", "why": "a full deck is sixty (Gary, 30 December)"},
     {"words": "third winter|three winters since .*(came|found)", "why": "check against the Prologue's dates before it's said"}
   ],
   "asks": [

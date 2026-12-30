@@ -98,7 +98,7 @@ func _relics() -> void:
 	var pearl := _card("tide_pearl", 0)
 	g.players[0].hand.append(pearl)
 	_check(g.relic_problem(0, pearl, pup) != "", "one Relic each")
-	_check(g.players[0].total_card_count() == 30 + 3, "the Relic counts among its owner's cards (%d)" % g.players[0].total_card_count())
+	_check(g.players[0].total_card_count() == DuelRules.deck_size + 3, "the Relic counts among its owner's cards (%d)" % g.players[0].total_card_count())
 	# it falls: the Relic goes to the discard; a Spirit Lantern draws
 	var lantern := _card("spirit_lantern", 0)
 	var wisp := _put(g, 0, "emberwisp", 1)

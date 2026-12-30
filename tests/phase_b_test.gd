@@ -88,7 +88,7 @@ func _tributes() -> void:
 	_check(g.players[0].stats.tributes == 1, "one tribute counted")
 	_check(g.call_problem(0, seraph, 1, [wisp]) != "", "the seraph wants two")
 	_check(g.call_problem(0, seraph, 1, [wisp, kit]) == "" or g.call_cost(0, seraph) > g.players[0].essence, "two given, it can come: %s" % g.call_problem(0, seraph, 1, [wisp, kit]))
-	_check(g.players[0].total_card_count() == 30 + 5, "no card lost or doubled (%d, want 35: the deck and five made for the test)" % g.players[0].total_card_count())
+	_check(g.players[0].total_card_count() == DuelRules.deck_size + 5, "no card lost or doubled (%d, want %d: the deck and five made for the test)" % [g.players[0].total_card_count(), DuelRules.deck_size + 5])
 
 
 func _discard() -> void:

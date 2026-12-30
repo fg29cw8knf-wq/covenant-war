@@ -999,7 +999,7 @@ static func _corin_morning() -> Array:
 		# it, and the second sheet is what Corin won't give him, openly, till
 		# tonight; and what he can't say ("I knew what you'd ask me") he stops
 		# short of. His mam's note is still kept for the evening.
-		# "You'd really leave Ashford?" comes once he's said he's going.)
+		# "What's so wrong with Ashford?" comes once he's said he's going.)
 		{"ask": ["What's that letter sticking out of your waistcoat?"],
 			# (8 November, Gary: "Let's settle the Lantern Duel" from the
 			# player, who knows he has no cards, made no sense before "I
@@ -1007,7 +1007,7 @@ static func _corin_morning() -> Array:
 			# it's Corin who throws down the challenge.)
 			"leave": "You were serious about the Lantern Duel?", "then": [_corin_letter_talk()],
 			# (now that he's said it)
-			"follow": {0: ["You'd really leave Ashford?", [
+			"follow": {0: ["What's so wrong with Ashford?", [
 				{"who": "corin", "say": "The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit."},
 			]]}},
 		# (29 December, the critic's 2: one tap on the other answer and the whole of
@@ -1026,7 +1026,7 @@ static func _corin_morning() -> Array:
 		# the Great Lantern is lit only when an Age ends, and nothing on the
 		# page said so: this, Bram's last line that evening and the duel's
 		# own line all read as a yearly custom.)
-		{"who": "corin", "say": "You and me, in front of the whole green. Winner lights the Great Lantern at midnight: first hand on it in two thousand years. Cards out, Sprout."},
+		{"who": "corin", "say": "You and me, in front of the whole green. Winner lights the Great Lantern at midnight: first hand on it since the last Age. Cards out, Sprout."},
 		{"who": "player", "say": "With what? Bram's never let me have a deck."},   # (17j: it was "I would, but I don't have a deck.", news to nobody)
 		# a heavy hand lands on the player's shoulder: Bram, pulling a worn
 		# leather deck-box from his coat
@@ -1066,10 +1066,10 @@ static func _corin_letter_talk() -> Array:
 			[
 				{"set": "corin_mad"},
 				{"who": "corin", "say": "I'd be copying deeds.", "feel": "plain"},
-				{"who": "player", "say": "And when they put a family out of their house, whose hand wrote the deed?", "feel": "cross"},
+				{"who": "player", "say": "They'll have Tam's mill off him, Corin. Will the next one be in your handwriting?", "feel": "cross"},
 				{"scene": "corin_letter_looks"},
 				{"who": "corin", "say": "I know what they do.", "feel": "hard"},
-				{"who": "player", "say": "Then why in all the gods' names would you go?", "feel": "cross"},
+				{"who": "player", "say": "Then why go?", "feel": "cross"},
 				{"who": "corin", "say": "Because somebody gets the warm room, Sprout. I'd like it to be me, for once.", "feel": "hurt"},
 			],
 			[
@@ -1091,7 +1091,7 @@ static func _corin_letter_talk() -> Array:
 				{"scene": "corin_letter_back"},
 				{"who": "corin", "say": "Terms. Dull as ditch-water, terms.", "feel": "sly"},
 				{"who": "player", "say": "Then bore me.", "feel": "hard"},
-				{"who": "corin", "say": "Tonight. Ask me tonight.", "feel": "worried"},
+				{"who": "corin", "say": "There's a line on it I'd sooner say than have you read. Ask me tonight.", "feel": "worried"},
 			],
 		]},
 		{"who": "corin", "say": "Spring. First cart out after the thaw.", "feel": "plain"},
@@ -1112,7 +1112,7 @@ static func _corin_letter_talk() -> Array:
 			],
 		]},
 		{"scene": "corin_glances"},
-		{"who": "corin", "say": "There's something else. I put your name down for an apprenticeship too.", "feel": "worried"},
+		{"who": "corin", "say": "One more thing, and you can hit me for it. I put your name down as well.", "feel": "worried"},
 		# (16 December, the critic's 14: it's the plant for Corin's
 		# return, and nobody reacted to it. He has asked him something,
 		# in effect, so it's one answer of two.)
@@ -1166,7 +1166,7 @@ static func _after_the_duel() -> Array:
 		# Bram's "Go on. Lose a game or two." the last thing said before the
 		# player is free: it was followed by a 43-word note)
 		{"if": "has_salamander", "then": [], "else": [
-			{"say": "[i](Bram's starter box holds twelve cards. A full deck is thirty, and you'll have one before long.)[/i]"},
+			{"say": "[i](Bram's starter box holds twelve cards. A full deck is sixty, and you'll have one before long.)[/i]"},
 			{"say": "[i](The Hearth Salamander takes the place of one of these. Which?)[/i]"},
 			{"choice": ["An Essence Flask: two more Essence for one turn. (You have four.)", "A Healing Draught: mends one Totem fifty. (You have three.)", "A Bulwark: the stone wall, fifty. (You have three.)"], "then": [
 				[{"set": "sal_out_flask"}], [{"set": "sal_out_draught"}], [{"set": "sal_out_bulwark"}]]},
@@ -3605,7 +3605,7 @@ static func _first_deck(w: World) -> void:
 	if f is Figure3D:
 		(f as Figure3D).release()
 	await Cine.wait(w, 0.6)
-	await Cine.reveal(w, PLAYER_DECK, "YOUR FIRST DECK", "Bram's starter box · twelve cards of a full deck's thirty")
+	await Cine.reveal(w, PLAYER_DECK, "YOUR FIRST DECK", "Bram's starter box · twelve cards of a full deck's sixty")
 	_give_first_deck()
 	# (21 December) the case for them on the player's right hip from now on:
 	# clipped there by him below when it's the case he was given
@@ -3957,7 +3957,7 @@ static func ask_swap(w: World, new_id: String, what: String) -> String:
 			opts.append("%s: %s. (You have %s.)" % [CARD_SAID[id][0], CARD_SAID[id][1], COUNT_SAID[mini(n, 12)]])
 	if ids.is_empty():
 		return "essence_flask"
-	await w.hud.dialogue.say("", null, "[i](This deck holds twelve cards; a full one is thirty. %s takes the place of one of yours. Which?)[/i]" % what)
+	await w.hud.dialogue.say("", null, "[i](This deck holds twelve cards; a full one is sixty. %s takes the place of one of yours. Which?)[/i]" % what)
 	var i := await w.hud.dialogue.choose(opts)
 	w.hud.dialogue.close()
 	return String(ids[clampi(i, 0, ids.size() - 1)])

@@ -332,7 +332,9 @@ static func sections() -> Array:
 	if not pack_lines.is_empty():
 		var b := [
 			"Your pack holds everything you carry: open it from the corner of the screen, or from the menu.",
-			"DECK: the cards you duel with, shuffled before every duel. A beginner's deck is twelve cards; a proper one is thirty, built by you from what you find, and changed whenever you like.",
+			"DECK: the cards you duel with, shuffled before every duel. A beginner's deck is twelve cards; a proper one is sixty, built by you from what you find, and changed whenever you like.",
+			"A full deck can hold four of any Spark or Glimmer card, two of a Crystal, and one of anything rarer, with one Summon among them.",
+			"The cards you can only have one of are always somewhere in the top half of your deck.",
 			"Tap any card to read it: what it costs, its element, what every move does. Read before you play.",
 			"CODEX: every card you own, and every card anybody has played against you.",
 		]

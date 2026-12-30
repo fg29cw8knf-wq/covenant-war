@@ -58,12 +58,12 @@ const CLOCKS := {
 ## Mercenary to 46% for a Ferryman) Each wager's Life by the player's starting
 ## deck [the player's, the rival's], so every deck has the same chance, in the
 ## optional duels' band, with a middle count of 15 or so (tests/tail_sim,
-## 200 games a deck). A deck not listed: the deck's own "life" / "lives".
+## 200 games a deck; set again 30 December, with decks of sixty). A deck not listed: the deck's own "life" / "lives".
 const BY_DECK := {
-	"hale": {"emberstorm": [1.0, 0.3], "tidegrove": [0.5, 0.6], "ironstone": [0.37, 0.72], "veilwild": [0.8, 0.4]},
-	"mercy": {"emberstorm": [0.8, 0.5], "veilwild": [0.7, 0.55]},
-	"fen": {"emberstorm": [0.27, 0.33], "tidegrove": [0.43, 0.22], "ironstone": [0.19, 0.45], "veilwild": [0.75, 0.16]},
-	"pip": {"emberstorm": [0.28, 0.7], "tidegrove": [0.16, 0.85], "ironstone": [0.15, 0.85], "veilwild": [0.23, 0.76]},
+	"hale": {"emberstorm": [1.5, 0.16], "tidegrove": [0.5, 0.6], "ironstone": [0.37, 0.72], "veilwild": [1.5, 0.2]},
+	"mercy": {"emberstorm": [0.8, 0.5], "ironstone": [0.5, 0.7], "veilwild": [0.7, 0.55]},
+	"fen": {"emberstorm": [0.6, 0.2], "tidegrove": [0.43, 0.22], "ironstone": [0.22, 0.42], "veilwild": [0.75, 0.16]},
+	"pip": {"emberstorm": [1.0, 0.2], "tidegrove": [0.22, 0.72], "ironstone": [0.17, 0.82], "veilwild": [0.45, 0.48]},
 }
 
 ## The four wagers: what's sworn on each (v3's words), and who's across the
@@ -84,7 +84,7 @@ const WAGERS := {
 		"barks": {"rule": "By the book.", "rival_ko_own": "Next.", "clock": "Noon. We finish this by the book, and quickly."}},
 }
 
-## The opponents' decks: who they are, in cards (30 each, legal by DuelCards).
+## The opponents' decks: who they are, in cards (60 each, legal by DuelCards).
 ## "life": both sides' Life, scaled (3 December, the critic's third review, 21:
 ## a street or side duel about 15 to 20 turns with the computer on both sides,
 ## 8 to 10 of the player's own; tests/story_sim, 150 games: the Sergeant 40%
@@ -102,25 +102,27 @@ const WAGERS := {
 ## six of the Sergeant's ran past 25 turns, the Captain's to 48.)
 const DECKS := {
 	"dawn_watch": {"name": "The Dawn Watch", "patron": "solmaris", "level": 4, "attrs": {"resolve": 1}, "difficulty": 0.4, "life": 0.6,
-		"cards": {"shieldhound": 3, "brassback": 3, "ironhide": 2, "pebblit": 3, "boulderox": 2, "gilded_sentinel": 1,
-			"burrowmole": 2, "forge_edge": 2, "healing_draught": 2, "sanctify": 2, "blinding_flare": 2, "bulwark": 1,
-			"silence_rune": 1, "essence_flask": 1, "iron_bastion": 2, "counter_rune": 1}},
+		"cards": {"shieldhound": 4, "brassback": 4, "ironhide": 4, "pebblit": 4, "boulderox": 4, "gilded_sentinel": 2,
+			"burrowmole": 4, "forge_edge": 4, "healing_draught": 4, "sanctify": 4, "blinding_flare": 4, "bulwark": 2,
+			"silence_rune": 2, "essence_flask": 2, "iron_bastion": 4, "counter_rune": 2, "shellguard": 4,
+			"cleansing_bell": 2}},
 	"painted_hand": {"name": "The Painted Hand", "patron": "", "level": 4, "attrs": {"cunning": 2}, "difficulty": 0.55, "life": 0.3,
-		"cards": {"dreamfox": 3, "veilfox": 2, "somnowl": 2, "thought_eater": 1, "sparkkit": 3, "voltlynx": 2,
-			"thunder_ram": 2, "stormcaller": 1, "mirror_veil": 2, "counter_rune": 1, "ambush_snare": 1, "static_field": 2,
-			"confounding_chime": 2, "shadow_cloak": 1, "mind_fog": 1, "heart_lure": 1, "essence_flask": 2, "quicken": 1}},
+		"cards": {"dreamfox": 4, "veilfox": 4, "somnowl": 4, "thought_eater": 2, "sparkkit": 4, "voltlynx": 4,
+			"thunder_ram": 4, "stormcaller": 2, "mirror_veil": 4, "counter_rune": 2, "ambush_snare": 2,
+			"static_field": 4, "confounding_chime": 4, "shadow_cloak": 2, "mind_fog": 2, "heart_lure": 2,
+			"essence_flask": 4, "quicken": 2, "emberwisp": 4}},
 	# (4 December, the critic's fourth review, 17: Pip's was 67% to 76% for a
 	# plain player, over the optional duels' band; uneven Life ("lives":
 	# [the player's, his]) and a firmer hand bring him to 46%, tests/tail_sim)
 	"street_sparks": {"name": "Street Sparks", "patron": "", "level": 3, "attrs": {"swiftness": 1}, "difficulty": 0.6, "life": 0.4, "lives": [0.2, 0.8],
-		"cards": {"cinderpup": 2, "emberwisp": 2, "sparkkit": 2, "pebblit": 2, "brookfin": 2, "mossling": 2,
-			"bloomsprite": 2, "blightrat": 2, "war_paint": 2, "essence_flask": 2, "quicken": 2, "jagged_shards": 2,
-			"gust_shove": 1, "healing_draught": 1, "hunters_mark": 1, "travellers_pack": 1, "ambush_snare": 2}},
+		"cards": {"cinderpup": 4, "emberwisp": 4, "sparkkit": 4, "pebblit": 4, "brookfin": 4, "mossling": 4,
+			"bloomsprite": 4, "blightrat": 4, "war_paint": 4, "essence_flask": 4, "quicken": 4, "jagged_shards": 4,
+			"gust_shove": 2, "healing_draught": 2, "hunters_mark": 2, "travellers_pack": 2, "ambush_snare": 4}},
 	"sun_guard": {"name": "The Sun Guard", "patron": "solmaris", "level": 5, "attrs": {"resolve": 1}, "difficulty": 0.65, "life": 0.55,
-		"cards": {"shieldhound": 3, "brassback": 2, "ironhide": 2, "pebblit": 2, "boulderox": 2, "gilded_sentinel": 1,
-			"quarry_golem": 1, "burrowmole": 1, "bulwark": 2, "forge_edge": 2, "sanctify": 2, "cleansing_bell": 1,
-			"war_paint": 1, "healing_draught": 1, "crystal_vein": 1, "iron_bastion": 2, "last_stand": 1,
-			"counter_rune": 1, "ambush_snare": 1, "grondmaw": 1}},
+		"cards": {"shieldhound": 4, "brassback": 4, "ironhide": 4, "pebblit": 4, "boulderox": 4, "gilded_sentinel": 2,
+			"quarry_golem": 2, "burrowmole": 2, "bulwark": 4, "forge_edge": 4, "sanctify": 4, "cleansing_bell": 2,
+			"war_paint": 2, "healing_draught": 2, "crystal_vein": 2, "iron_bastion": 4, "last_stand": 1,
+			"counter_rune": 2, "ambush_snare": 2, "grondmaw": 1, "shellguard": 4}},
 }
 
 ## Everyone in the side stories who isn't one of the square's own NPCs: the

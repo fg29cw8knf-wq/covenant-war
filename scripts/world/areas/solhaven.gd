@@ -416,7 +416,7 @@ static func _bram_list() -> Array:
 static func _tamsin() -> Array:
 	return [
 		{"if": "c6_done", "then": [
-			{"say": "The Unsworn, at my stall. Everything's dearer today, love. Fame has a price, and I've just set it.", "who": "tamsin"},
+			{"say": "The Unsworn, at my stall. Everything's dearer today. Fame has a price, and I've just set it.", "who": "tamsin"},
 		], "else": [
 			{"say": "Sigil caches! Fresh out of the Shardlands, sealed and certified! Sealed, anyway.", "who": "tamsin"},
 			{"say": "Crowns for caches. Win, and you'll be back. Lose, and you'll be back sooner.", "who": "tamsin"},
@@ -495,7 +495,12 @@ static func _maren() -> Array:
 static func _board() -> Array:
 	return [
 		{"say": "The Seat roll, in gold leaf: seven kingdoms, and the Champion who holds each."},
-		{"say": "Underneath, in fresh black ink: {name}, the Unsworn, challenger. Someone has scratched a small coin beside it, crossed with a key."},
+		# (30 December, on Gary's yes, the critic's 18: the town's chalk, till the Court's ink)
+		{"if": "sun_writ", "then": [
+			{"say": "Underneath, in fresh black ink: {name}, the Unsworn, challenger. Someone has scratched a small coin beside it, crossed with a key."},
+		], "else": [
+			{"say": "Underneath, in chalk: {name}, the Unsworn. Someone has scratched a small coin beside it, crossed with a key."},
+		]},
 	]
 
 
@@ -504,10 +509,10 @@ static func _wren() -> Array:
 		{"if": "c7_done", "then": [
 			{"say": "Half the city's seen your face now. Mind your pocket.", "who": "wren"},
 		], "else": [
-			{"say": "You check that pocket every time someone passes. Stop it. It tells people where to look.", "who": "wren"},
 			{"if": "c6_done", "then": [
-				{"say": "Half the city's seen your face now. Mind your pocket.", "who": "wren"},
+				{"say": "Half the city's seen your face now. Check that pocket all you like.", "who": "wren"},
 			], "else": [
+				{"say": "You check that pocket every time someone passes. Stop it. It tells people where to look.", "who": "wren"},
 				{"say": "One for free, and I don't do free. Aldric's deck has a Legend in it: Sunlance Seraph.", "who": "wren"},
 				{"say": "And he keeps something bigger back for when he's losing. Everyone in Solhaven knows its name.", "who": "wren"},
 				{"say": "Nobody's seen it, because nobody's ever had him losing.", "who": "wren"},

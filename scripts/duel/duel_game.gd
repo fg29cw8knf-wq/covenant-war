@@ -252,6 +252,7 @@ func setup(decks: Array, names: Array, controllers: Array, profiles: Array = [],
 	players.clear()
 	comeback = DuelRules.comeback
 	arena_events = DuelRules.arena_events
+	full_decks = true
 	for k in synergy:
 		synergy[k] = DuelRules.synergy
 	for i in 2:
@@ -264,10 +265,12 @@ func setup(decks: Array, names: Array, controllers: Array, profiles: Array = [],
 		for id in ids:
 			p.deck.append(DuelCard.new(_next_uid, id, i))
 			_next_uid += 1
+		full_decks = full_decks and p.deck.size() >= DuelRules.deck_size
 		if i < stacked.size() and stacked[i]:
 			p.deck.reverse()   # cards are drawn from the back: the list's first card comes first
 		else:
 			_shuffle(p.deck)
+			_rarest_up(p)
 		players.append(p)
 		god_standing[i] = DuelSynergy.standing_for(p.profile)
 
@@ -344,6 +347,7 @@ func _setup_phase() -> void:
 			p.deck.append_array(p.hand)
 			p.hand.clear()
 			_shuffle(p.deck)
+			_rarest_up(p)
 	turn = 0
 	current = first_player
 	_changed()
@@ -1575,8 +1579,23 @@ func _rule_run_to_ground(pi: int, out: Array) -> Array:
 ## `step` harder for each time it has sounded, as Dask's hounds do. The
 ## Captain's is Noon, the yard's bell; the others' are their own
 ## (SolhavenSide.CLOCKS, Duels.WREN_CLOCK, Prologue.LESSON_CLOCK).
-func clock_bonus() -> int:
+##
+## (30 December, with decks of sixty) Any other duel between two full decks has
+## the Circle's own, from turn 40: with thirty cards a side a long duel ended
+## when the decks ran out, and with sixty one in forty went on to turn 60 and
+## was called a draw.
+const CIRCLE_CLOCK := {"name": "The Circle burns hotter", "from": 40, "step": 10, "sound": "bell_toll"}
+var full_decks := false
+
+func clock_now() -> Variant:
 	var c = story_rules.get("clock")
+	if c is Dictionary:
+		return c
+	return CIRCLE_CLOCK if full_decks and puzzle.is_empty() else null
+
+
+func clock_bonus() -> int:
+	var c = clock_now()
 	if not (c is Dictionary) or turn < int(c.get("from", 12)):
 		return 0
 	return int(c.get("step", 10)) * clock_rings()
@@ -1584,7 +1603,7 @@ func clock_bonus() -> int:
 
 ## How many times the clock has sounded by this turn (0 before it starts).
 func clock_rings() -> int:
-	var c = story_rules.get("clock")
+	var c = clock_now()
 	if not (c is Dictionary) or turn < int(c.get("from", 12)):
 		return 0
 	return 1 + (turn - int(c.get("from", 12))) / 2
@@ -1592,7 +1611,7 @@ func clock_rings() -> int:
 
 ## The clock sounding as a round begins (called at each turn's start).
 func _clock_turn() -> void:
-	var c = story_rules.get("clock")
+	var c = clock_now()
 	if not (c is Dictionary) or turn < int(c.get("from", 12)) or (turn - int(c.get("from", 12))) % 2 != 0:
 		return
 	_log("%s: every blow lands %d harder now." % [String(c.get("name", "The clock")), clock_bonus()], current)
@@ -4378,6 +4397,26 @@ func _draw(p: DuelPlayer, n: int) -> Array:
 		p.hand.append(c)
 		out.append(c)
 	return out
+
+
+## The cards a deck can only have one of (Relics and rarer, the Summon among
+## them) are always somewhere in the top half of a full deck (30 December, with
+## decks of sixty: shuffled anywhere in twice the cards, Ser Aldric's Seraph and
+## everybody's Summon were met in half as many duels as they had been in thirty).
+## The top's the end of the list.
+func _rarest_up(p: DuelPlayer) -> void:
+	if p.deck.size() < DuelRules.deck_size:
+		return
+	var half := p.deck.size() / 2
+	var one_only := func(c: DuelCard) -> bool: return int(DuelCards.TIER_MAX_COPIES[int(c.def.get("tier", 1))]) == 1
+	for i in half:
+		if one_only.call(p.deck[i]):
+			var j := rng.randi_range(half, p.deck.size() - 1)
+			while one_only.call(p.deck[j]):
+				j = rng.randi_range(half, p.deck.size() - 1)
+			var c = p.deck[i]
+			p.deck[i] = p.deck[j]
+			p.deck[j] = c
 
 
 func _shuffle(arr: Array) -> void:

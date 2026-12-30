@@ -65,7 +65,7 @@ static func _give(ids: Array) -> void:
 const BRAM_PICKS := {"emberstorm": "tidegrove", "tidegrove": "veilwild", "ironstone": "tidegrove", "veilwild": "emberstorm"}
 ## What he says of his pick, by the player's deck.
 const BRAM_PICK_LINES := {
-	"emberstorm": "Tidegrove, against yours. Fire hates water. Better you learn that from me by a fire than from a stranger on a road.",
+	"emberstorm": "Tidegrove, against yours. Fire hates water. Better you learn that from me in the dark than from a stranger on a road.",
 	"tidegrove": "Veilwild, against yours. Poison in the water, and your Totems asleep while it works. You'd best see it coming once.",
 	"ironstone": "Tidegrove, against yours. Water wears stone down. It only takes patience, and I've more of that than you.",
 	"veilwild": "Emberstorm, against yours. Tricks need time. Emberstorm doesn't give you any.",

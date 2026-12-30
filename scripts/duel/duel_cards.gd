@@ -1257,39 +1257,40 @@ const DECKS := {
 		"name": "Emberstorm", "elements": ["fire", "storm"], "mascot": "cinderpup",
 		"desc": "Fast Fire and Storm Totems that hit early, burn and gamble on Fate. Suits Might and Swiftness.",
 		"attributes": {"might": 2, "swiftness": 2},
-		"cards": {"cinderpup": 3, "blazehound": 2, "emberwisp": 3, "hearth_salamander": 2, "ashen_drake": 1,
-			"sparkkit": 3, "voltlynx": 2, "thunder_ram": 2, "stormcaller": 1,
-			"ember_collar": 1, "firebrand": 1, "thunderclap": 1, "rite_of_ashes": 1, "quicksilver_step": 1,
-			"forge_ground": 1, "kindled_banner": 1, "ambush_snare": 1, "infernal_warg": 1, "pyraxis": 1, "travellers_pack": 1},
+		"cards": {"cinderpup": 4, "blazehound": 4, "emberwisp": 4, "hearth_salamander": 4, "ashen_drake": 2, "sparkkit": 4,
+			"voltlynx": 4, "thunder_ram": 4, "stormcaller": 2, "ember_collar": 2, "firebrand": 2, "thunderclap": 2,
+			"rite_of_ashes": 2, "quicksilver_step": 2, "forge_ground": 2, "kindled_banner": 2, "ambush_snare": 2,
+			"infernal_warg": 2, "pyraxis": 1, "travellers_pack": 2, "static_field": 2, "quicken": 2,
+			"goading_ember": 2, "blinding_flare": 1},
 	},
 	"tidegrove": {
 		"name": "Tidegrove", "elements": ["tide", "verdant"], "mascot": "brookfin",
 		"desc": "Tough Tide and Verdant Totems that heal, guard and outlast. Suits Resolve and Insight.",
 		"attributes": {"resolve": 2, "insight": 2},
-		"cards": {"brookfin": 3, "riptide_serpent": 2, "deepmaw": 1, "shellguard": 2,
-			"mossling": 3, "thornwarden": 2, "bloomsprite": 3, "elderbark": 1,
-			"healing_draught": 1, "tidal_surge": 1, "rejuvenate": 1, "seekers_compass": 1, "second_dawn": 1,
-			"flooded_circle": 1, "thorn_hedge": 1,
-			"riptide_snare": 1, "vengeful_spirit": 1, "thalassa": 1, "travellers_pack": 1, "tide_pearl": 1, "undertow_glyph": 1},
+		"cards": {"brookfin": 4, "riptide_serpent": 4, "deepmaw": 2, "shellguard": 4, "mossling": 4, "thornwarden": 4,
+			"bloomsprite": 4, "elderbark": 2, "healing_draught": 4, "tidal_surge": 2, "rejuvenate": 2,
+			"seekers_compass": 2, "second_dawn": 2, "flooded_circle": 2, "thorn_hedge": 2, "riptide_snare": 2,
+			"vengeful_spirit": 2, "thalassa": 1, "travellers_pack": 2, "tide_pearl": 2, "undertow_glyph": 2,
+			"verdant_balm": 2, "strangling_roots": 2, "drowning_rain": 1},
 	},
 	"ironstone": {
 		"name": "Ironstone", "elements": ["earth", "metal"], "mascot": "pebblit",
 		"desc": "Heavy Earth and Metal Guardians that wall off your Life and grind the enemy down. Suits Might and Resolve.",
 		"attributes": {"might": 2, "resolve": 2},
-		"cards": {"pebblit": 3, "boulderox": 2, "burrowmole": 3, "quarry_golem": 1,
-			"brassback": 3, "ironhide": 2, "shieldhound": 3, "gilded_sentinel": 1,
-			"bulwark": 1, "forge_edge": 1, "rekindle": 1, "healing_draught": 1, "crystal_vein": 1, "shieldwall_call": 1, "iron_tithe": 1,
-			"iron_bastion": 2, "ironclad_behemoth": 1, "grondmaw": 1, "iron_brace": 1},
+		"cards": {"pebblit": 4, "boulderox": 4, "burrowmole": 4, "quarry_golem": 2, "brassback": 4, "ironhide": 4,
+			"shieldhound": 4, "gilded_sentinel": 2, "bulwark": 3, "forge_edge": 2, "rekindle": 2,
+			"healing_draught": 4, "crystal_vein": 2, "shieldwall_call": 2, "iron_tithe": 2, "iron_bastion": 4,
+			"ironclad_behemoth": 2, "grondmaw": 1, "iron_brace": 2, "shellguard": 4, "essence_flask": 2},
 	},
 	"veilwild": {
 		"name": "Veilwild", "elements": ["psychic", "venom"], "mascot": "dreamfox",
 		"desc": "Psychic and Venom tricksters: poison, sleep and face-down Wards. Suits Cunning and Insight.",
 		"attributes": {"cunning": 2, "insight": 2},
-		"cards": {"dreamfox": 3, "veilfox": 2, "somnowl": 2, "thought_eater": 1,
-			"blightrat": 3, "plague_asp": 2, "mirewidow": 3,
-			"mind_fog": 1, "toxic_mist": 1, "kindred_seek": 1, "siphon_rune": 1, "puppet_rune": 1, "shadow_veil": 1, "veilwild_mist": 1,
-			"mirror_veil": 2, "ninefold_fox": 1, "poison_trap": 1, "somnara": 1,
-			"whisper_of_pages": 1, "veil_charm": 1},
+		"cards": {"dreamfox": 4, "veilfox": 4, "somnowl": 4, "thought_eater": 2, "blightrat": 4, "plague_asp": 4,
+			"mirewidow": 4, "mind_fog": 2, "toxic_mist": 2, "kindred_seek": 2, "siphon_rune": 2, "puppet_rune": 2,
+			"shadow_veil": 2, "veilwild_mist": 2, "mirror_veil": 4, "ninefold_fox": 2, "poison_trap": 2,
+			"somnara": 1, "whisper_of_pages": 2, "veil_charm": 2, "emberwisp": 4, "healing_draught": 2,
+			"shadow_cloak": 1},
 	},
 }
 
@@ -1299,41 +1300,38 @@ const NPC_DECKS := {
 		"name": "Ironvault Hounds", "elements": ["metal", "earth", "venom"], "mascot": "shieldhound",
 		"desc": "Hunter Dask's pack: metal hounds, burrowers, poison and traps.",
 		"attributes": {"cunning": 1},
-		"cards": {"shieldhound": 3, "brassback": 3, "ironhide": 2, "burrowmole": 2, "pebblit": 3, "boulderox": 1,
-			"blightrat": 3, "plague_asp": 1,
-			"jagged_shards": 2, "hunters_mark": 1, "pack_howl": 1, "healing_draught": 1, "essence_flask": 1, "rune_break": 1,
-			"poison_trap": 2, "ambush_snare": 2, "iron_bastion": 1},
+		"cards": {"shieldhound": 4, "brassback": 4, "ironhide": 4, "burrowmole": 4, "pebblit": 4, "boulderox": 2,
+			"blightrat": 4, "plague_asp": 2, "jagged_shards": 4, "hunters_mark": 2, "pack_howl": 2,
+			"healing_draught": 2, "essence_flask": 4, "rune_break": 2, "poison_trap": 4, "ambush_snare": 4,
+			"iron_bastion": 2, "hunters_fang": 2, "corrosive_spit": 2, "forge_edge": 2},
 	},
 	# Chapter 1, Solhaven (Master Script v3)
 	"gate_watch": {
 		"name": "The Gate Watch", "elements": ["metal", "earth"], "mascot": "brassback",
 		"desc": "Warden Hale's Guardians: shells and shields that hold a gate, not take a field.",
 		"attributes": {"resolve": 2, "presence": 1},
-		"cards": {"brassback": 3, "ironhide": 2, "shieldhound": 3, "gilded_sentinel": 1, "shellguard": 2,
-			"pebblit": 3, "boulderox": 1, "quarry_golem": 1,
-			"bulwark": 2, "healing_draught": 2, "essence_flask": 2, "forge_edge": 1, "sanctify": 1, "lure_bell": 1,
-			"clarity_tonic": 1, "travellers_pack": 1, "crystal_vein": 1,
-			"iron_bastion": 2},
+		"cards": {"brassback": 4, "ironhide": 4, "shieldhound": 4, "gilded_sentinel": 2, "shellguard": 4, "pebblit": 4,
+			"boulderox": 2, "quarry_golem": 2, "bulwark": 4, "healing_draught": 4, "essence_flask": 4,
+			"forge_edge": 2, "sanctify": 2, "lure_bell": 2, "clarity_tonic": 2, "travellers_pack": 2,
+			"crystal_vein": 2, "iron_bastion": 4, "burrowmole": 4, "iron_brace": 2},
 	},
 	"pickpocket": {
 		"name": "Pickpocket", "elements": ["psychic", "venom", "storm"], "mascot": "dreamfox",
 		"desc": "Wren's deck: quick hands, tricks, poison and things that aren't where you left them.",
 		"attributes": {"cunning": 2, "swiftness": 2},
-		"cards": {"dreamfox": 3, "veilfox": 2, "blightrat": 3, "plague_asp": 1, "mirewidow": 2,
-			"sparkkit": 3, "voltlynx": 1, "emberwisp": 2, "somnowl": 1,
-			"mind_fog": 1, "shadow_cloak": 2, "quicken": 1, "corrosive_spit": 1, "confounding_chime": 1,
-			"essence_flask": 2, "hex_mark": 1,
-			"mirror_veil": 1, "poison_trap": 1, "ambush_snare": 1},
+		"cards": {"dreamfox": 4, "veilfox": 4, "blightrat": 4, "plague_asp": 2, "mirewidow": 4, "sparkkit": 4,
+			"voltlynx": 2, "emberwisp": 4, "somnowl": 2, "mind_fog": 2, "shadow_cloak": 4, "quicken": 2,
+			"corrosive_spit": 2, "confounding_chime": 2, "essence_flask": 4, "hex_mark": 2, "mirror_veil": 2,
+			"poison_trap": 2, "ambush_snare": 2, "gust_shove": 2, "memory_thread": 2, "static_field": 2},
 	},
 	"golden_oath": {
 		"name": "The Golden Oath", "elements": ["radiant", "metal", "fire"], "mascot": "gilded_sentinel",
 		"desc": "Ser Aldric Vane's deck: the Gilded Sentinel that lets nothing past, his house's Sunlance Seraph, and the sun at his back.",
 		"attributes": {"presence": 3, "resolve": 2},
-		"cards": {"gilded_sentinel": 1, "sunlance_seraph": 1, "brassback": 3, "ironhide": 2, "shieldhound": 3,
-			"pebblit": 2, "boulderox": 1, "hearth_salamander": 2, "cinderpup": 2, "blazehound": 1,
-			"sanctify": 2, "healing_draught": 2, "forge_edge": 1, "essence_flask": 2, "crystal_vein": 1,
-			"blinding_flare": 1,
-			"iron_bastion": 2, "last_stand": 1},
+		"cards": {"gilded_sentinel": 2, "sunlance_seraph": 1, "brassback": 4, "ironhide": 4, "shieldhound": 4,
+			"pebblit": 4, "boulderox": 2, "hearth_salamander": 4, "cinderpup": 4, "blazehound": 2, "sanctify": 4,
+			"healing_draught": 4, "forge_edge": 2, "essence_flask": 4, "crystal_vein": 2, "blinding_flare": 4,
+			"iron_bastion": 4, "last_stand": 1, "cleansing_bell": 2, "bulwark": 2},
 	},
 }
 
@@ -1436,7 +1434,9 @@ static func relic_text(d: Dictionary) -> String:
 	return "Give it to one of your Totems (one Relic each): %s. It stays until the Totem falls, then goes to your discard." % ", and ".join(parts)
 
 
-const TIER_MAX_COPIES := [0, 3, 3, 2, 1, 1, 1, 1]
+## (30 December, with decks of sixty: four of a card, as the Pokémon card game
+## has it; it was three, in decks of thirty)
+const TIER_MAX_COPIES := [0, 4, 4, 2, 1, 1, 1, 1]
 
 const KEYWORDS := {
 	"guardian": {"name": "Guardian", "text": "While it stands, enemies can't attack your Life directly."},
@@ -1558,8 +1558,8 @@ static func deck_problems(cards: Array) -> Array:
 			problems.append("%s needs %s in the deck." % [d.name, CARDS[d.ascends_from].name])
 	if big > 1:
 		problems.append("Only one Demigod or Divine card per deck.")
-	if basics < 6:
-		problems.append("A deck needs at least 6 Basic Totems.")
+	if basics < DuelRules.basics_least:
+		problems.append("A deck needs at least %d Basic Totems." % DuelRules.basics_least)
 	return problems
 
 

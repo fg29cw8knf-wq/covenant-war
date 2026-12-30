@@ -1,5 +1,5 @@
 extends Node
-## How long the pack's Deck tab takes to come up with a full 30-card deck
+## How long the pack's Deck tab takes to come up with a full deck of sixty
 ## (the campfire's "short stall", Still to Make item 29): a new game past the
 ## Prologue with Bram's deck, then the pack opened on Deck cold (nothing
 ## loaded), closed, and opened again after CardFace.warm_art had a second

@@ -108,6 +108,9 @@ var _miss_failed: Array = []
 ## as a player does who's made it before; and for every run, the instruction
 ## must be gone a little after each move ("hint_old": the two tweens of
 ## before, WhiteSky.hint_one_tween false, which "quick" must fail).
+var _pose_on := false
+var _try_on: Array = []   # ("on=settle,go_over": of what as_signed_off leaves off, these on after all)
+var _pose: Node = null
 var _quick := false
 var _hint_check := -1.0
 var _hint_left: Array = []
@@ -177,6 +180,14 @@ func _ready() -> void:
 	_ahead = args.has("ahead")
 	_serpent = args.has("serpent")
 	_quick = args.has("quick")
+	# (30 December: "pose" watches everybody's hands, elbows, heads and bodies, at
+	# --fixed-fps 60; "wasarms" with the arms as they were till Gary's yes that day)
+	Figure3D.arms_steady = not args.has("wasarms")
+	_pose_on = args.has("pose")
+	_try_on = []
+	for a4 in args:
+		if String(a4).begins_with("on="):
+			_try_on = Array(String(a4).substr(3).split(","))
 	WhiteSky.hint_one_tween = not args.has("hint_old")
 	_hurry = args.has("hurry")
 	_listen = args.has("listen")
@@ -305,13 +316,24 @@ func _ready() -> void:
 		if String(a2).begins_with("dither="):
 			_dither = float(String(a2).substr(7))
 	m = WhiteSky.new()
+	if _pose_on:
+		_pose = preload("res://tests/pose_watch.gd").watch_under(m)
+		for a5 in args:
+			if String(a5).begins_with("trace="):
+				_pose.trace = String(a5).substr(6).split(":")
 	_late = args.has("late")
 	m.prep_early = not _late
 	# ("nowarmout": the walk out's first things made as they're first wanted,
 	# as until 18 November, for the before)
 	m.warm_out = not args.has("nowarmout")
 	add_child(m)
-	m.finished.connect(func() -> void: _phase = "done")
+	if _try_on.has("settle"): Figure3D.settle = true
+	if _try_on.has("go_over"): Figure3D.go_over = true
+	if _try_on.has("ease_turns"): Figure3D.ease_turns = true
+	m.finished.connect(func() -> void:
+		_phase = "done"
+		if _pose != null:
+			print("pose watch: %d frames, %d jerks; watched %s" % [_pose.frames, _pose.found.size(), str(_pose.judged)]))
 	# ("pipes", 22 December: every frame a shader or pipeline is built in,
 	# with what was new in the picture, tests/pipe_watch.gd: what a Mac
 	# builds in play, and when, after the making-ahead)

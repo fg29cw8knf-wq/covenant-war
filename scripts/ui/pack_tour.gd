@@ -27,7 +27,7 @@ const FIRST_DECK := [
 	{"say": "Before you go losing it: everything you carry lives in your pack. Tap it, up in the corner.", "do": "menu"},
 	{"say": "Tap Deck.", "do": "tab:deck"},
 	{"say": "That's the twelve you'll duel with tonight. Shuffled before every duel, and you draw from the top.", "focus": "deck_grid"},
-	{"say": "Twelve's a beginner's deck. A proper one is thirty, and you build it yourself from what you find. Not tonight."},
+	{"say": "Twelve's a beginner's deck. A proper one is sixty, and you build it yourself from what you find. Not tonight."},
 	{"say": "Tap any card. It'll tell you everything about itself.", "do": "card"},
 	{"say": "What it costs, its element, what every move does. Read before you play. Corin never does.", "focus": "detail"},
 	{"say": "Close it.", "do": "close"},
@@ -40,7 +40,7 @@ const FIRST_DECK := [
 ## the first time it opens, just after the player chooses one of his old
 ## decks: one gated line at a time, and the light on each thing to tap.
 const CAMP_DECK := [
-	{"say": "Thirty cards. You build it yourself from what you find, and you change it whenever you like.", "focus": "deck_grid"},
+	{"say": "Sixty cards. You build it yourself from what you find, and you change it whenever you like.", "focus": "deck_grid"},
 	{"do": "card"},
 	{"say": "What it costs, what it is, what it does. Read before you play. Corin never did.", "focus": "detail"},
 	{"say": "Two bars under it. Resonance fills every time you duel with the card, towards a second copy. Attunement fills towards the card it grows into: its Ascension.", "focus": "detail"},

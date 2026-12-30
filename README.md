@@ -18,11 +18,55 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## A full deck is sixty (30 December)
+
+Gary: "make it 60 cards in a deck to match the other games". It was thirty.
+Handover: `docs/handover/2026-12-30.md`.
+
+- **The rule:** `DuelRules.deck_size` 60, at least 12 Basic Totems (`basics_least`), and up to four of any
+  Spark or Glimmer card, two of a Crystal, one of anything rarer (`DuelCards.TIER_MAX_COPIES`; it was
+  three, two and one), with one Summon. Bram's starter box is still twelve.
+- **All nineteen full decks** are what they were, doubled as far as four of a card goes, and filled out from
+  their own elements: the four starters, the four story rivals', the four side duels' and the seven ways'.
+- **The cards a deck can only have one of are always in its top half** (`DuelGame._rarest_up`), or a Summon would be met
+  in half as many duels as before. How to Duel says so.
+- **The Circle burns hotter from turn 40** (`DuelGame.CIRCLE_CLOCK`, between two full decks with no clock of their
+  own): every Totem on both sides hits 10 harder each round. Long duels used to end when thirty cards ran
+  out; with sixty, one in forty went to turn 60 and was called a draw.
+- **Saved games:** a deck of thirty is made up to sixty as the save's opened, nothing of the player's taken out
+  (`Game._fill_deck`; `tests/rewards_test` opens one of each).
+- **Win rates, the computer playing a beginner's side** (`tests/tail_sim`, thirty cards → sixty): Bram's lesson 59 → 57%,
+  Hale 80 → 70%, Wren 63 → 65%, the four side duels 44 to 49 → 43 to 57% (Wren's and the
+  side duels' Life set again by deck: `WREN_LIVES`, `BY_DECK`). The four starters against each other: 43 to 56% → 47 to 56%.
+  **Dask 6 → 18% and Ser Aldric 29 → 38%: both still well under Gary's own band for a big duel
+  (55 to 65% at the first try). Not changed: they're for him to say.** Dask's hounds hitting harder from the sixth round
+  and not the first would make him 45%; Aldric's Life hardly moves his.
+
+`tests/tail_sim` can play the Trial (`aldric`) too. `tests/deck_rate` and `duel_sim` read the decks as they are.
+
+**Found while looking at the new decks** (`tests/deck_page_look`, the Deck page drawn with each of the four):
+- **A small card cut its Health short**: Infernal Warg, 200, said 20 on the Deck page, and Deepmaw, 220, said 22.
+  `draw_string` trims to the width it's given without a word. The number has the room now, and `CardFace.text`
+  shrinks whatever's too wide, everywhere, and never trims it. `tests/card_numbers_test`, on the bot's list
+  (`card_numbers`), holds every card to it at every size.
+- **The voice sheet's numbers don't move any more.** `tools/vo_sheet.py` counted the lines off afresh each time, and
+  the to-do list, written from the sheet of 28 November, had come to point at other people's lines.
+  `docs/script/vo_numbers.csv` keeps every line's number: each has the one it had on 28 November again, a
+  reworded line keeps its own, and a new one takes the next (from 0701). The sheet marks the 19 lines that
+  aren't to be recorded (the game's own instructions, and lines with the player's name in them): 763 lines, 59 in,
+  **685 to record**. Eighteen were on no scene's list: `docs/script/vo_new_2026-12-30.md`.
+
+**Played through again** (`docs/critic/playthroughs/2026-12-30.md`): every part of the bot but eleven of its drawn
+sets of stills, which nothing here touches. It flags only the small hands and elbows it did on the 29th
+("Left, and small", below), and every early game is in its band (80 to 82%). Controls had failed now and
+then on "the camera glides in": it was looking after twelve clicks, by when a slow machine's camera had arrived.
+It looks as the camera starts to move now, and a planted jump fails it.
+
 ## Gary's play notes of 29 December, 02:40 (the 28 December build, from the attic)
 
 Thirteen notes from one sitting, on a build the playtest bot had passed. Each is
-below with what was wrong and where it's put right. **On the branch `gary-29-dec`,
-not on `main`: it waits for his yes.** Handover: `docs/handover/2026-12-29.md`.
+below with what was wrong and where it's put right. **On `main` since 30 December, on his
+yes.** Handover: `docs/handover/2026-12-29.md`.
 
 | His note | What it is now |
 |---|---|
@@ -35,7 +79,7 @@ not on `main`: it waits for his yes.** Handover: `docs/handover/2026-12-29.md`.
 | Bram could show where the wall is | His lesson lights the number and the pale band on that Totem's plate (`tutor_rect("shield:<id>")`) |
 | "A totem only reaches the duelist but it's not true" | "With a Totem in it, most blows stop at the Totem. A few get past to you anyway, and the card will always say so." `tests/rules_said_test` plays every rule Bram teaches in the real engine |
 | "It was the wind" needs context | "I only lost because of the WIND! It took the card clean out of my hand, everyone saw it!" |
-| "A deck is 12 cards? Wasn't it 30" | It's thirty. Bram's starter box is twelve and now says so |
+| "A deck is 12 cards? Wasn't it 30" | It was thirty, and it's sixty since the 30th (above). Bram's starter box is twelve and now says so |
 | Second Wind and Showman go off the screen | Answers are as wide as their words need, then wrap, then shrink (`DialogueBox.fit_answers`, the films' answers too). `tests/text_sweep_test` opens every answer, line, letter and menu page at five screen shapes and three text sizes: 4,590 of them |
 | "Redo the bot so it really covers everything" | "The playtest bot" below, under 29 December |
 | Models that "look and act more real especially with the dialogue bits" | Talks are filmed, and faces live: next |
@@ -57,8 +101,11 @@ and light gets into their skin (`skin_through`). A line can say how it's felt:
 `{"who": "corin", "say": "...", "feel": "hurt"}` (`Figure3D.FEELS`). `EYES` says where
 the eyes are on eighteen of the cast; the player's looks B, C and D aren't measured.
 
-**The Night of the White Sky has none of this, nor any of the next.** It's signed off:
-`Figure3D.as_signed_off(true)` for as long as it's up.
+**The Night of the White Sky has none of this, nor any of the next but the steady arms.** It's
+signed off: `Figure3D.as_signed_off(true)` for as long as it's up. Gary said yes to the arms on 30 December
+(`arms_steady`). They make little odds there: `white_sky_test ... pose` (and `wasarms`, the before)
+at sixty frames a second finds the same 70-odd sharp starts of Bram's arms either way, which come from one pose
+going into the next, and that he hasn't been asked about (`on=settle,go_over` tries it: 18).
 
 ### How bodies move
 

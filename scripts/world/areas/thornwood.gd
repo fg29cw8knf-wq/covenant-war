@@ -285,7 +285,7 @@ static func _road(w: World) -> void:
 	ring.queue_free()
 	Cine.look(w, "dask", w.player.global_position)
 	Cine.shot(w, dask_cam, dask_at + Vector3(0.3, 1.25, 0), 30.0)
-	await Cine.say(w, "dask", "My mam's note is with Ironvault. Eleven years. You were the whole note.")
+	await Cine.say(w, "dask", "Eleven years Mam's been paying it. You were the whole note.")
 	# he takes Krell's paper out of his coat and sets it at your feet, the card
 	# of the hound that came with it on top; the Shieldhound whines
 	var feet := w.player.global_position + (dask_at - w.player.global_position).normalized() * 0.7

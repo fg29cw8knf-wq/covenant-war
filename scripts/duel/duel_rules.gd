@@ -8,7 +8,8 @@ extends RefCounted
 # --- the board ---------------------------------------------------------------
 const SLOTS := 3                  # Totem slots per side
 static var ward_slots := 2        # 3 with Cunning 7+
-static var deck_size := 30
+static var deck_size := 60           # (30 December, Gary: "make it 60 cards in a deck to match the other games"; it was 30)
+static var basics_least := 12         # Basic Totems a full deck can't have fewer of
 static var start_hand := 5
 static var second_player_bonus_cards := 1
 static var hand_limit := 10

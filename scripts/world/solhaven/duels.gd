@@ -18,9 +18,9 @@ const HOLD_THE_GATE := ["Hold the Gate", "While Hale's Guardian stands, he never
 const LIGHT_FINGERS := ["Light Fingers", "Wren starts with two cards more than you, and once a duel she takes one of yours and plays it as her own."]
 ## (4 December, Gary's "put 17 in") her Life and the player's by the player's
 ## starting deck [the player's, hers], so each deck has her band's chance
-## (tests/tail_sim, 200 games a deck)
+## (tests/tail_sim, 200 games a deck; set again 30 December, with decks of sixty)
 const WREN_LIVES := {
-	"emberstorm": [0.45, 0.22], "tidegrove": [0.58, 0.18], "ironstone": [0.27, 0.35], "veilwild": [0.66, 0.12],
+	"emberstorm": [0.85, 0.14], "tidegrove": [1.0, 0.1], "ironstone": [0.34, 0.31], "veilwild": [1.0, 0.1],
 }
 ## (4 December, the critic's fourth review, 17: her duel's clock, DuelGame.clock_bonus)
 const WREN_CLOCK := {"name": "Lanterns", "from": 14, "step": 10, "sound": "turn_rival",

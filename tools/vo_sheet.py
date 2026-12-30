@@ -17,9 +17,14 @@ This reads the scripts and writes
 Record each line as its own file, named by its number on the sheet (0042.wav)
 or its id (c5ab712b.wav); then
     python3 tools/vo_master.py --lines <folder of recordings>
-levels each and puts it in place by the csv. The numbers follow the sheet of
-the day they were printed from: keep the csv that goes with a set of
-recordings (git has every version).
+levels each and puts it in place by the csv.
+
+A line's number never moves (30 December: they used to be counted off afresh
+each time, and Gary's to-do list, written on 28 November, had come to point at
+other people's lines). docs/script/vo_numbers.csv keeps them: every line, and
+every older wording of it, by speaker and id. A reworded line keeps its number,
+a new one takes the next (from 0701), and a number whose line has gone isn't
+used again.
 
 What it reads (and in what order):
     Cine.say(w, "<who>", "<words>")            a film's subtitle ("" is the narrator)
@@ -38,6 +43,7 @@ no id, and is listed with a note. {name} is the player's chosen name.
     python3 tools/vo_sheet.py --check    # only says what would change
 """
 import csv
+import difflib
 import hashlib
 import io
 import os
@@ -48,6 +54,12 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_MD = "docs/script/vo_lines.md"
 OUT_CSV = "docs/script/vo_lines.csv"
+NUMBERS = "docs/script/vo_numbers.csv"
+
+# On the screen and never spoken: the game talking to the player, not a person
+# (30 December). A thought in brackets is spoken, and isn't here.
+ON_SCREEN = {"edbb57a9", "b16e8a50", "3e67620e", "5dde6085", "136626e6", "57a90e28", "5689e34d", "aadf6bde",
+	"b1d9fccb", "c17523f0", "bac0f2d1", "97a2c82b"}
 
 # in the order the game plays them
 SOURCES = [
@@ -408,9 +420,61 @@ def gather():
 		if any(os.path.exists(os.path.join(ROOT, os.path.splitext(row["file"])[0] + "." + e)) for e in ("ogg", "mp3", "wav")):
 			row["note"] = "recorded already"
 		rows.append(row)
-	for n, r in enumerate(rows, 1):
-		r["no"] = "%04d" % n
+	for r in rows:
+		if r["id"] in ON_SCREEN:
+			r["note"] = (r["note"] + "; " if r["note"] else "") + "on the screen only: don't record"
+		elif "{name}" in r["words"] and "recorded already" not in r["note"]:
+			r["note"] += "; don't record"
+	number(rows)
 	return rows
+
+
+def key_of(r):
+	return (r["speaker"], r["id"] or normalise(r["words"]))
+
+
+def number(rows):
+	"""Gives each line the number it has always had, and a new one the next."""
+	path = os.path.join(ROOT, NUMBERS)
+	kept = {}
+	if os.path.exists(path):
+		for n in csv.DictReader(open(path)):
+			kept[(n["speaker"], n["id"])] = n["no"]
+	top = max([700] + [int(v) for v in kept.values()])
+	used = set()
+	for r in rows:
+		n = kept.get(key_of(r))
+		if n is not None and n not in used:
+			r["no"] = n
+			used.add(n)
+	# a new wording of a line that's gone takes over its number
+	old = list(csv.DictReader(open(os.path.join(ROOT, OUT_CSV)))) if os.path.exists(os.path.join(ROOT, OUT_CSV)) else []
+	free = [o for o in old if kept.get(key_of(o)) == o["no"] and o["no"] not in used]
+	pairs = []
+	for i, r in enumerate(rows):
+		if "no" not in r:
+			for o in free:
+				if o["speaker"] == r["speaker"] and o["area"] == r["area"]:
+					like = difflib.SequenceMatcher(None, o["words"].lower(), normalise(r["words"]).lower()).ratio()
+					if like >= 0.45:
+						pairs.append((like, i, o["no"]))
+	for like, i, n in sorted(pairs, reverse=True):
+		if "no" not in rows[i] and n not in used:
+			rows[i]["no"] = n
+			used.add(n)
+	for r in rows:
+		if "no" not in r:
+			top += 1
+			r["no"] = "%04d" % top
+	fresh = [(r["no"],) + key_of(r) for r in rows if kept.get(key_of(r)) != r["no"]]
+	if fresh and "--check" not in sys.argv:
+		for n, who, lid in fresh:
+			kept[(who, lid)] = n
+		o = io.StringIO()
+		w = csv.writer(o, lineterminator="\n")
+		w.writerow(["no", "speaker", "id"])
+		w.writerows(sorted([n, who, lid] for (who, lid), n in kept.items()))
+		open(path, "w").write(o.getvalue())
 
 
 def stamp():
@@ -423,15 +487,15 @@ def stamp():
 def write_md(rows):
 	o = io.StringIO()
 	o.write("# The lines, for recording\n\n")
-	o.write("Every line the game speaks, in the order it's played: %d lines, %d of them recorded already. "
+	o.write("Every line the game speaks, in the order it's played: %d lines, %d of them recorded already, and %d not to record "
+		"(the game's own instructions, and lines with the player's name in them). A line's number never moves, so they don't run in order. "
 		"A line marked \"to record, as <name>.wav\" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of %s; "
-		"run it again after the words change.\n\n" % (len(rows), sum(1 for r in rows if "recorded already" in r["note"]), stamp()))
+		"run it again after the words change.\n\n" % (len(rows), sum(1 for r in rows if "recorded already" in r["note"]), sum(1 for r in rows if "don't record" in r["note"]), stamp()))
 	o.write("**How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any "
 		"format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place "
 		"(`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it "
 		"ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on "
-		"screen with nobody speaking. `{name}` is whatever the player called themselves: say \"you\", or leave that "
-		"line out. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).\n\n")
+		"screen with nobody speaking. `{name}` is whatever the player called themselves, so those lines aren't recorded. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).\n\n")
 	last_where = last_scene = None
 	for r in rows:
 		if r["where"] != last_where:
@@ -475,9 +539,9 @@ def main():
 	for r in rows:
 		by_area[r["area"]] = by_area.get(r["area"], 0) + 1
 	speakers = sorted({r["speaker"] for r in rows})
-	print("%d lines (%s); %d recorded already; %d speakers: %s" % (
+	print("%d lines (%s); %d recorded already, %d not to record; %d speakers: %s" % (
 		len(rows), ", ".join("%s %d" % kv for kv in by_area.items()),
-		sum(1 for r in rows if "recorded already" in r["note"]), len(speakers), " ".join(speakers)))
+		sum(1 for r in rows if "recorded already" in r["note"]), sum(1 for r in rows if "don't record" in r["note"]), len(speakers), " ".join(speakers)))
 	unknown = sorted(s for s in speakers if s not in NAMES)
 	if unknown:
 		print("speakers with no name in NAMES (shown by their id):", " ".join(unknown))

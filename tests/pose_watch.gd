@@ -66,13 +66,58 @@ static func watch(world: World) -> Node:
 	return n
 
 
+## The same for a scene that isn't the world (the Night of the White Sky): anyone
+## under `root`, by their node's name.
+static func watch_under(root: Node) -> Node:
+	var n = load("res://tests/pose_watch.gd").new()
+	n.under = root
+	n.name = "PoseWatch"
+	root.add_child(n)
+	return n
+
+
+var under: Node = null
+var _found_at := -1000
+var _cam_under: Camera3D = null
+var _folk := {}
+
+
+func _people() -> Dictionary:
+	if w != null:
+		var ids := {"player": w.player_doll}
+		for n in w.npcs:
+			ids[String(n.def.id)] = n.doll
+		return ids
+	if frames - _found_at > 30:
+		_found_at = frames
+		_folk.clear()
+		for n in under.find_children("*", "Node3D", true, false):
+			if n is Figure3D:
+				_folk["%s" % (n as Figure3D)._model_name] = n
+	for k in _folk.keys():
+		if not is_instance_valid(_folk[k]):
+			_folk.erase(k)
+	return _folk
+
+
+func _camera_now() -> Camera3D:
+	if w != null:
+		return w.cam
+	var c := get_viewport().get_camera_3d()
+	if c == null and frames % 30 == 0 or not is_instance_valid(_cam_under):
+		for n in under.find_children("*", "Camera3D", true, false):
+			if (n as Camera3D).current:
+				_cam_under = n
+	return c if c != null else _cam_under
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().process_frame.connect(_sample)
 
 
 func _sample() -> void:
-	if not is_instance_valid(w) or w.cam == null or get_tree().paused:
+	if (under == null and not is_instance_valid(w)) or _camera_now() == null or get_tree().paused:
 		return
 	frames += 1
 	if trace.size() == 3:
@@ -82,16 +127,14 @@ func _sample() -> void:
 		_hist.clear()
 		_cam.clear()
 		return
-	var cam := w.cam.global_transform
+	var cam := _camera_now().global_transform
 	_cam.append(cam)
 	if _cam.size() > 4:
 		_cam.pop_front()
 	if _cam.size() >= 2 and (_cam[-1] as Transform3D).origin.distance_to((_cam[-2] as Transform3D).origin) > CAM_CUT:
 		_cut_at = frames
 	_camera()
-	var ids := {"player": w.player_doll}
-	for n in w.npcs:
-		ids[String(n.def.id)] = n.doll
+	var ids := _people()
 	for id: String in ids:
 		var f = ids[id]
 		if not (f is Figure3D) or not (f as Figure3D).is_visible_in_tree() or (f as Figure3D)._skel == null:
@@ -100,7 +143,7 @@ func _sample() -> void:
 		var fig := f as Figure3D
 		_easy[id] = fig.seat >= 0.0 or fig._clip == "jump"
 		var at := fig.global_position
-		if at.distance_to(cam.origin) > FAR or not w.cam.is_position_in_frustum(at + Vector3(0, 1.2, 0)):
+		if at.distance_to(cam.origin) > FAR or not _camera_now().is_position_in_frustum(at + Vector3(0, 1.2, 0)):
 			for k in _hist.keys():
 				if String(k).begins_with(id + ":"):
 					_hist.erase(k)
@@ -124,10 +167,7 @@ func _trace() -> void:
 	if _tr_said != "":
 		print("  trace %.2f s %s" % [frames / 60.0, _tr_said])
 	_tr_said = ""
-	var fig = w.player_doll if trace[0] == "player" else null
-	for n in w.npcs:
-		if String(n.def.id) == trace[0]:
-			fig = n.doll
+	var fig = _people().get(trace[0])
 	if not (fig is Figure3D) or (fig as Figure3D)._skel == null:
 		return
 	var sk := (fig as Figure3D)._skel
@@ -163,7 +203,10 @@ func _drawn(sk: Skeleton3D, fig: Figure3D) -> void:
 
 
 ## `t` now; judged on the frame before, once the one after it is known.
+var judged := {}   # how many frames each person was watched for (nobody watched is no pass)
 func _one(id: String, what: String, t: Transform3D, body: Vector3) -> void:
+	if what == "head":
+		judged[id] = int(judged.get(id, 0)) + 1
 	var key := id + ":" + what
 	var h: Array = _hist.get(key, [])
 	h.append([t.origin - body, t.basis.orthonormalized().get_rotation_quaternion(), frames])
@@ -204,6 +247,8 @@ func _one(id: String, what: String, t: Transform3D, body: Vector3) -> void:
 
 
 func _covered() -> bool:
+	if w == null:
+		return false
 	for c in w.hud._root.get_children():
 		if c is LetterView:
 			return true
@@ -241,10 +286,7 @@ func _say(what: String) -> void:
 	print(says)
 	# (what they were doing: the clip, how far in, and what's still settling)
 	var who := what.get_slice("'s ", 0)
-	var fig = w.player_doll if who == "player" else null
-	for n in w.npcs:
-		if String(n.def.id) == who:
-			fig = n.doll
+	var fig = _people().get(who)
 	if fig is Figure3D and (fig as Figure3D).anim != null:
 		var st = (fig as Figure3D)._skel.get_node_or_null("Settle")
 		var side := "left" if what.contains("left hand") else "right"

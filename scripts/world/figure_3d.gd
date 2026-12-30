@@ -2249,7 +2249,7 @@ static func as_signed_off(on: bool) -> void:
 	settle = not on
 	ease_turns = not on
 	go_over = not on
-	arms_steady = not on
+	# (`arms_steady` is left on: 30 December, Gary's yes to the snow having the same arms)
 	clear_down_in = 0.07 if on else 0.05
 	RenderingServer.global_shader_parameter_set("skin_through", 0.0 if on else 0.6)
 const BLINK_EVERY := Vector2(2.4, 6.0)

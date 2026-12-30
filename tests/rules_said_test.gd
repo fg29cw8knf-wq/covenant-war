@@ -29,7 +29,9 @@ func _ready() -> void:
 		["Nobody attacks on a duel's first turn", _first_turn()],
 		["Five to start, and one more every turn", "" if DuelRules.start_hand == 5 else "a hand is %d to start" % DuelRules.start_hand],
 		["does half as much again", "" if is_equal_approx(DuelRules.weakness_mult, 1.5) else "weakness is %.2f" % DuelRules.weakness_mult],
-		["thirty", "" if DuelRules.deck_size == 30 else "a deck is %d" % DuelRules.deck_size],
+		["a proper one is sixty", "" if DuelRules.deck_size == 60 else "a deck is %d" % DuelRules.deck_size],
+		["four of any Spark or Glimmer card, two of a Crystal, and one of anything rarer", "" if DuelCards.TIER_MAX_COPIES == [0, 4, 4, 2, 1, 1, 1, 1] else "a deck can hold %s" % str(DuelCards.TIER_MAX_COPIES)],
+		["The cards you can only have one of are always somewhere in the top half", _rarest_in_the_top_half()],
 		["Only a Guardian stops it", _guardian_stops_burrow()],
 	]
 	if "plant" in OS.get_cmdline_user_args():
@@ -51,6 +53,19 @@ func _ready() -> void:
 	for f in faults:
 		print("  FAULT ", f)
 	get_tree().quit()
+
+
+func _rarest_in_the_top_half() -> String:
+	for i in 60:
+		var d := DuelGame.new()
+		d.setup(["emberstorm", "tidegrove"], ["A", "B"], [DuelAI.new(1.0, 1), DuelAI.new(1.0, 2)], [], 100 + i)
+		for p in d.players:
+			if p.deck.size() != 60:
+				return "a deck came with %d cards" % p.deck.size()
+			for k in p.deck.size():
+				if int((p.deck[k] as DuelCard).def.get("tier", 1)) >= 4 and k < 30:
+					return "it was %d cards down" % (60 - k)
+	return ""
 
 
 func _stand(id: String, side: int, slot: int) -> DuelTotem:
