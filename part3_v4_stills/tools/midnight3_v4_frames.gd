@@ -269,6 +269,20 @@ func _run() -> void:
 			Cine.shot(w, pp + Vector3(-2.0, 1.3, -0.7), pp + Vector3(0.4, 1.12, -0.45), 36.0)
 			await _still("s02b")
 	_marks()
+	if _want("s03"):
+		# the two-shot for 3 and 6, from in front: Corin on Sprout's right (screen left)
+		Cine.place(w, "player", pp, FN)
+		Cine.place(w, "corin", cp, FN + Vector3(0.5, 0, 0))
+		Cine.place(w, "bram", bram_stall, bram_stall + Vector3(-1, 0, 0.3))
+		Cine.place(w, "tilly", Vector3(7, 0, -3), cc)
+		_face_up("corin")
+		_face_up("player")
+		_hand("player", "left", Vector3(0.16, 1.12, 0.3))
+		var dn3 := (FN - pp).normalized()
+		await _wait(0.8)
+		Cine.shot(w, pp + dn3 * 2.7 + Vector3(0.25, 1.35, 0), pp + Vector3(0.25, 1.3, 0), 38.0)
+		await _still("s03")
+		_marks()
 	if _want("s07"):
 		var g := cc + fd * 1.55 + al * 0.1
 		Cine.place(w, "tilly", g, cc)
@@ -297,6 +311,18 @@ func _run() -> void:
 		_tilly_up(on, bed, on + fd)
 		Cine.shot(w, camT, lookT, 40.0)
 		await _still("s09")
+	if _want("s11"):
+		_marks()
+		Cine.place(w, "player", pp, FN)
+		Cine.place(w, "corin", cp, FN + Vector3(0.5, 0, 0))
+		_face_up("corin")
+		_face_up("player")
+		_f("corin").jaw(0.5)
+		var dn11 := (FN - pp).normalized()
+		await _wait(0.8)
+		Cine.shot(w, pp + dn11 * 1.5 + Vector3(0.25, 1.55, 0), pp + Vector3(0.25, 1.6, 0), 30.0)
+		await _still("s11")
+		_f("corin").jaw(0.0)
 	# ------------------------------------------------ the sky torn
 	_marks()
 	v.tear_target = 1.0
@@ -522,6 +548,18 @@ func _run() -> void:
 		Cine.shot(w, camT, lookT, 40.0)
 		await _still("s25")
 	_marks_night()
+	if _want("s26"):
+		var c26 := Vector3(-3.0, 0, 5.9)
+		var p26 := Vector3(-3.4, 0, 5.2)
+		Cine.place(w, "player", p26, RUN())
+		Cine.place(w, "corin", c26, RUN() + Vector3(0, 0, 0.7))
+		_f("player").pose("run", 0.55, 0.0)
+		_f("corin").pose("run", 0.2, 0.0)
+		_f("corin").eyes_on(cc + Vector3(0, 2.6, 0))
+		await _wait(0.8)
+		Cine.shot(w, c26 + Vector3(1.7, 1.55, -0.5), c26 + Vector3(0, 1.55, 0), 32.0)
+		await _still("s26")
+		_marks_night()
 	if _want("s28"):
 		var s28 := Vector3(-3.6, 0, 5.6)
 		var c28 := s28 + Vector3(0.75, 0, 0.45)
@@ -536,7 +574,17 @@ func _run() -> void:
 		Cine.shot(w, Vector3(2.5, 1.7, 8.4), Vector3(-6.0, 1.1, 5.7), 50.0)
 		await _still("s28")
 	_marks_night()
-	if _want("s30") or _want("s33") or _want("s34") or _want("s37"):
+	if _want("s29"):
+		var p29 := Vector3(-4.6, 0, 6.3)
+		Cine.place(w, "player", p29, S33)
+		_f("player").pose("run", 0.55, 0.0)
+		Cine.place(w, "corin", Vector3(-1.0, 0, 4.4), cc)
+		_f("corin").pose("run", 0.3, 0.0)
+		await _wait(0.8)
+		Cine.shot(w, Vector3(-1.6, 1.5, 5.4), Vector3(-8.0, 1.1, 7.0), 44.0)
+		await _still("s29")
+		_marks_night()
+	if _want("s30") or _want("s31") or _want("s33") or _want("s34") or _want("s35") or _want("s36") or _want("s37"):
 		_tilly_up(on, bed, on + fd)
 		_lantern(L9, 0.7)
 		_reach_up(L9 + Vector3(0, -0.32, 0), 0.07)
@@ -562,6 +610,23 @@ func _run() -> void:
 		else:
 			await v.strike(SIG30, Ashford.SIGIL_COLS[1], 0.25)
 		await _wait(0.6)
+	if _want("s31"):
+		_marks_night()
+		_tilly_up(on, bed, on + fd)
+		_lantern(L9, 0.7)
+		var c31 := cc + fd * 1.45 - al * 0.2
+		Cine.place(w, "corin", c31, on)
+		Cine.place(w, "player", S33, cc)
+		await _wait(0.3)
+		var grip := on + fd * 0.75 + Vector3(0, bed + 0.55, 0)
+		_hand_to("corin", "right", grip)
+		_hand_to("tilly", "right", grip)
+		_f("tilly").eyes_on(Cine.head(w, "corin"))
+		_f("corin").eyes_on(Cine.head(w, "tilly"))
+		await _wait(0.8)
+		_tilly_up(on, bed, on + fd)
+		Cine.shot(w, cc + fd * 3.4 + al * 2.8 + Vector3(0, 1.7, 0), on + Vector3(0, bed + 0.2, 0) - al * 1.5, 46.0)
+		await _still("s31")
 	# the end: Corin and Tilly on the grass by the cart, her hand in his
 	_marks_night()
 	var lane_b := cc + fd * (Ashford.CART_PIN - 0.1) + al * 0.1
@@ -592,6 +657,22 @@ func _run() -> void:
 		Cine.shot(w, eye, aim, 40.0)
 		await _still("s34")
 		Cine.body(w, "player").visible = true
+	if _want("s35"):
+		Cine.place(w, "player", S33, cc)
+		_f("player").release(0.0)
+		var h35 := _hand("player", "left", Vector3(0.2, 1.05, 0.38))
+		_f("player").eyes_on(h35.global_position)
+		await _wait(0.8)
+		Cine.shot(w, Vector3(-3.2, 1.5, 7.9), S33 + Vector3(0, 1.3, 0), 42.0)
+		await _still("s35")
+	if _want("s36"):
+		Cine.place(w, "player", S33, cc)
+		_f("player").release(0.0)
+		_hand("player", "left", Vector3(0.12, 1.32, 0.62))
+		_f("player").eyes_on(cc + Vector3(0, 1.2, 0))
+		await _wait(0.8)
+		Cine.shot(w, S33 + Vector3(-1.5, 1.7, 0.9), Vector3(1.6, 1.3, -1.2), 40.0)
+		await _still("s36")
 	if _want("s37"):
 		Cine.place(w, "player", S33, cc)
 		_f("player").release(0.0)
