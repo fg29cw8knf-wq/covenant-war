@@ -105,7 +105,8 @@ const OWN_GAIT := {
 	# Gary's 2 November three: Warden Hale, the Sun Guard and Ironvault's
 	# second enforcer (her clips Hale's, fitted to her)
 	"hale": {"walk": 2.12, "run": 5.37, "sneak": 1.08},
-	"sun_guard": {"walk": 1.92, "run": 4.87, "sneak": 0.98},
+	# (30 December: his Smart Mesh body's legs are 6 % longer, his stride as much)
+	"sun_guard": {"walk": 2.04, "run": 5.17, "sneak": 1.07},
 	"enforcer": {"walk": 1.96, "run": 4.98},
 	# The Night of the White Sky (4 November): Bram in his heavy coat,
 	# twenty years ago, and the faceless hunter (WhiteSky.Hunter plays its
@@ -2039,7 +2040,11 @@ const MOUTHS := {
 	# it, the nose's tip 5.6 cm over it; and his face is 1.1 cm to his right
 	# of the bone's line, so the mouth is too. tests/face_sheet.tscn open)
 	"bram_coat": [Vector3(-0.011, 0.020, 0.126), 0.026, 1.0],
-	"corin": [Vector3(0.0, 0.027, 0.154), 0.03, 0.95],
+	# (30 December: his Smart Mesh head, on Tripo's own rig, the Head bone at the base of the
+	# skull: off his paint laid front on and his profile, ruled in centimetres from the bone, his
+	# lips meet 0.75 cm over it and 11.9 ahead, half a centimetre to his right of its line, the
+	# nose's tip 3.8 over and 14 ahead. The same for Krell and the Sun Guard below)
+	"corin": [Vector3(-0.005, 0.0075, 0.119), 0.029, 0.95],
 	"tilly": [Vector3(0.0, -0.003, 0.13), 0.019, 0.8],
 	"nell": [Vector3(0.0, -0.02, 0.157), 0.024, 0.95],
 	"tam": [Vector3(0.0, 0.064, 0.171), 0.024, 1.0],
@@ -2055,9 +2060,9 @@ const MOUTHS := {
 	"tobin": [Vector3(0.0, 0.031, 0.127), 0.017, 0.8],
 	"hale": [Vector3(0.0, -0.028, 0.139), 0.024, 1.0],
 	"ysa": [Vector3(0.0, 0.021, 0.129), 0.022, 0.95],
-	"krell": [Vector3(0.0, 0.025, 0.138), 0.023, 0.95],
+	"krell": [Vector3(0.0, -0.0070, 0.095), 0.024, 0.87],
 	"enforcer": [Vector3(0.0, 0.0, 0.139), 0.023, 0.95],
-	"sun_guard": [Vector3(0.0, 0.052, 0.173), 0.024, 1.0],
+	"sun_guard": [Vector3(-0.0065, -0.0087, 0.109), 0.023, 0.9],
 	"refugee": [Vector3(0.0, 0.004, 0.16), 0.023, 0.95],
 }
 
@@ -2192,8 +2197,10 @@ const EYES := {
 	# and the skin's own colour round them, for the lids)
 	"bram": [Vector3(-0.0370, 0.0885, 0.119), Vector3(0.0270, 0.0875, 0.119), Vector2(0.0135, 0.0050), 0.017, Color(0.50, 0.32, 0.22)],
 	"bram_coat": [Vector3(-0.0520, 0.0690, 0.102), Vector3(0.0120, 0.0675, 0.102), Vector2(0.0140, 0.0055), 0.015, Color(0.42, 0.25, 0.17)],
-	# (his right eye mended from his left, tools/mirror_face.py: it's there now)
-	"corin": [Vector3(-0.0360, 0.0892, 0.130), Vector3(0.0320, 0.0875, 0.130), Vector2(0.0125, 0.0050), 0.014, Color(0.52, 0.30, 0.23)],
+	# (30 December: his, Krell's and the Sun Guard's Smart Mesh faces, measured as their lips are)
+	"corin": [Vector3(-0.0388, 0.0694, 0.111), Vector3(0.0295, 0.0698, 0.111), Vector2(0.0120, 0.0050), 0.017, Color(0.58, 0.35, 0.28)],
+	"krell": [Vector3(-0.0367, 0.0582, 0.080), Vector3(0.0329, 0.0575, 0.080), Vector2(0.0125, 0.0055), 0.016, Color(0.48, 0.33, 0.28)],
+	"sun_guard": [Vector3(-0.0385, 0.0585, 0.099), Vector3(0.0275, 0.0585, 0.099), Vector2(0.0120, 0.0045), 0.014, Color(0.42, 0.28, 0.22)],
 	"tilly": [Vector3(-0.0360, 0.0515, 0.106), Vector3(0.0280, 0.0520, 0.106), Vector2(0.0140, 0.0078), 0.018, Color(0.62, 0.41, 0.30)],
 	"nell": [Vector3(-0.0350, 0.0470, 0.133), Vector3(0.0310, 0.0465, 0.133), Vector2(0.0130, 0.0055), 0.019, Color(0.42, 0.25, 0.17)],
 	"tam": [Vector3(-0.0420, 0.1305, 0.147), Vector3(0.0320, 0.1305, 0.147), Vector2(0.0140, 0.0050), 0.020, Color(0.70, 0.46, 0.36)],
@@ -2276,8 +2283,10 @@ const FEELS := {
 }
 ## Faces made smiling: how many times harder a look has to pull to take it off (Corin's,
 ## on the wall, takes 2.6: AshfordDay.corin_hold. 29 December, the critic's 8: he smiled
-## all through "Tonight. Ask me tonight.")
-const MADE_SMILING := {"corin": 4.0}
+## all through "Tonight. Ask me tonight.". 30 December: his Smart Mesh face was made with half
+## that smile: at 4.0 "You needn't say it like it's a smell" turned his mouth right down at the
+## corners)
+const MADE_SMILING := {"corin": 1.6}
 const FEEL_KEPT := 7.0       # a look's kept this long after its line began, or till the next (s)
 var _blink_t := -1.0         # how far into a blink (s); under 0, none
 var _blink_wait := 1.0

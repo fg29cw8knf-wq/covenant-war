@@ -1156,7 +1156,8 @@ const POCKET_ROT := Vector3(-0.2, 0.0, -1.45)
 ## December: they were on his left hip, where his arm hangs. Stood still, his
 ## forearm went right through them all day; round to the back of the hip, his
 ## hand swung through them as he walked. Here neither arm comes within 10 cm.)
-const HIP_BOXES := Vector3(0.0, 0.05, -0.155)
+## (30 December: the same place on his Smart Mesh body, whose hips' joint is 3.7 cm lower)
+const HIP_BOXES := Vector3(0.0, 0.087, -0.162)
 const HIP_BOXES_ROT := Vector3(0.0, PI, 0.0)
 ## Where his clerkship letter is, folded small, in the upper patch pocket on
 ## the right of his vest, in the Spine1 bone's own space (x to his left, y
@@ -1167,8 +1168,12 @@ const HIP_BOXES_ROT := Vector3(0.0, PI, 0.0)
 ## white sheet up by his collar. The pocket's top edge is at y 0.018, where
 ## the patch stands proud of the vest; tests/corin_letter_probe.tscn finds
 ## the pocket in his picture and measures the letter through his clips.)
-const COAT_LETTER := Vector3(-0.077, 0.006, 0.12)
-const COAT_LETTER_ROT := Vector3(0.3, 0.0, PI * 0.5)
+## (30 December: his Smart Mesh body. The upper of his vest's two patches runs from the
+## chest bone's height to 5.8 cm over it, 6.5 to 11.2 cm to his right, 6 mm proud of the vest,
+## and his chest turns away there 28 degrees; read off his skin laid front on. The patch is tied
+## to this bone, tools/pocket_weights.py, so the letter's in it whatever he does.)
+const COAT_LETTER := Vector3(-0.0885, 0.044, 0.1205)
+const COAT_LETTER_ROT := Vector3(0.15, -0.45, PI * 0.5)
 const COAT_LETTER_BONE := "Spine1"
 const COAT_LETTER_SCALE := 0.45
 

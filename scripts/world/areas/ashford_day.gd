@@ -2997,7 +2997,8 @@ const COLLAR_RIVER := 0.22
 const COLLAR_HOME := 31.45
 ## The grin he was made with goes off his face, till he puts it back on for
 ## "Course you will. I'm wonderful." (corin_grin; Figure3D.smile, below 0).
-const CORIN_SOBER := -2.6
+## (30 December: -2.6 on his old face, made with twice the smile of his Smart Mesh one)
+const CORIN_SOBER := -1.1
 ## The hero's collar's point as it's drawn (read in his bones' own pass: read
 ## outside it, a bone is where the clip alone has it).
 static var _drawn := {}

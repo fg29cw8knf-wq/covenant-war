@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kv53s68u00sl"
-path="res://.godot/imported/sun_guard_atlas.png-1506e001eb41617a9f10b695c892752a.ctex"
+path.bptc="res://.godot/imported/sun_guard_atlas.png-1506e001eb41617a9f10b695c892752a.bptc.ctex"
+path.astc="res://.godot/imported/sun_guard_atlas.png-1506e001eb41617a9f10b695c892752a.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/characters/sun_guard_atlas.png"
-dest_files=["res://.godot/imported/sun_guard_atlas.png-1506e001eb41617a9f10b695c892752a.ctex"]
+dest_files=["res://.godot/imported/sun_guard_atlas.png-1506e001eb41617a9f10b695c892752a.bptc.ctex", "res://.godot/imported/sun_guard_atlas.png-1506e001eb41617a9f10b695c892752a.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

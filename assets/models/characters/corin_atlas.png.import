@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c8s2lv58bkp13"
-path="res://.godot/imported/corin_atlas.png-0df984b447ffdf97928e19be13c1b61a.ctex"
+path.bptc="res://.godot/imported/corin_atlas.png-0df984b447ffdf97928e19be13c1b61a.bptc.ctex"
+path.astc="res://.godot/imported/corin_atlas.png-0df984b447ffdf97928e19be13c1b61a.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/characters/corin_atlas.png"
-dest_files=["res://.godot/imported/corin_atlas.png-0df984b447ffdf97928e19be13c1b61a.ctex"]
+dest_files=["res://.godot/imported/corin_atlas.png-0df984b447ffdf97928e19be13c1b61a.bptc.ctex", "res://.godot/imported/corin_atlas.png-0df984b447ffdf97928e19be13c1b61a.astc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -37,4 +39,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

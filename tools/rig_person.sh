@@ -24,6 +24,16 @@
 #                       --rig "--roll-fit" passes that to rig_character.py,
 #                       for a model whose hands at rest lie unlike the donor's)
 #
+#   python3 tools/tripo_bones.py krell_from_tripo.glb /tmp/krell.glb
+#   tools/rig_person.sh krell /tmp/krell.glb --name "Huntmaster Krell" --height 1.80 --keep-arms \
+#       --maps "--eye=-0.0333,1.6715 --eye=0.0365,1.6708"
+#                       (30 December: Corin, Krell and the Sun Guard, made and
+#                       rigged through Tripo's connector, whose own bone names
+#                       tools/tripo_bones.py turns into the game's first.
+#                       --keep-arms: clean_under_arms.py left out, for sleeves
+#                       that are more than one thing: it took Krell's stitched
+#                       bracers for stains and painted them over)
+#
 # Gary adds moves through ChatGPT; a person keeps the game's own whatever
 # the file brings (the story's clips are named and timed for it), so the
 # file's are dropped. The steps:
@@ -52,6 +62,7 @@ height=""
 eyes=""
 maps=""
 rig=""
+clean=1
 while [ $# -gt 0 ]; do
     case "$1" in
     --name) name="$2"; shift 2 ;;
@@ -59,6 +70,7 @@ while [ $# -gt 0 ]; do
     --eyes) eyes="$2"; shift 2 ;;
     --maps) maps="$2"; shift 2 ;;
     --rig) rig="$2"; shift 2 ;;
+    --keep-arms) clean=0; shift ;;
     *) echo "unknown option $1" >&2; exit 1 ;;
     esac
 done
@@ -93,7 +105,7 @@ if test -n "$eyes"; then
     # shellcheck disable=SC2086
     python3 tools/paint_eyeballs.py "$out" "$atlas" "$tmp/eyes.png" $eyes
 fi
-python3 tools/clean_under_arms.py "$out" "$tmp/eyes.png" "$tmp/clean.png"
+if [ "$clean" = 1 ]; then python3 tools/clean_under_arms.py "$out" "$tmp/eyes.png" "$tmp/clean.png"; fi
 test -f "$tmp/clean.png" || cp "$tmp/eyes.png" "$tmp/clean.png"
 cp "$tmp/clean.png" "$atlas"
 if test -f "${out%.glb}_normal.png" && test -f "${out%.glb}_mr.png"; then
