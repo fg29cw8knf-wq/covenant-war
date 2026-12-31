@@ -1,0 +1,6 @@
+// swapw.mjs in out x0,y0,z0,x1,y1,z1 To keep1,keep2,... : inside the box, any weight on a bone not in the keep list goes to bone To
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
+const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);const [,,a,o,bx,to,kp]=process.argv;const B=bx.split(',').map(Number),d=await io.read(a);const nm=d.getRoot().listSkins()[0].listJoints().map(j=>j.getName().replace('tripo::',''));const T=nm.indexOf(to),K=new Set([to,...kp.split(',')].map(x=>nm.indexOf(x)));let n=0;
+for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives()){const P=p.getAttribute('POSITION'),J=p.getAttribute('JOINTS_0'),W=p.getAttribute('WEIGHTS_0');
+ for(let i=0;i<P.getCount();i++){const q=P.getElement(i,[]);if(!q.every((v,k)=>v>=B[k]&&v<=B[k+3]))continue;const j=J.getElement(i,[]),w=W.getElement(i,[]);const M=new Map();let c=0;for(let k=0;k<4;k++){if(w[k]<=0)continue;const b=K.has(j[k])?j[k]:(c=1,T);M.set(b,(M.get(b)??0)+w[k])}if(!c)continue;n++;const s=[...M];while(s.length<4)s.push([0,0]);const t=s.reduce((x,y)=>x+y[1],0)||1;J.setElement(i,s.map(x=>x[0]));W.setElement(i,s.map(x=>x[1]/t))}}
+console.log('points moved',n);await io.write(o,d);
