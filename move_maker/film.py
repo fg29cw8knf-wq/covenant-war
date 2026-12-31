@@ -7,7 +7,7 @@ SECOND={'ashen_drake':'breath','emberwisp':'burst','lantern_moth':'burst','bloom
 seq=[('spawn',1),('attack',1),(SECOND.get(n,'slam'),1),('victory',1),('defeat',1)]
 shutil.copy(f'/home/claude/moves/out/{n}.glb',f'/home/claude/new/_mv_{n}.glb'); serve(); FP=24; f=0
 with sync_playwright() as p:
-    b,pg=page(p); inf=pg.evaluate('o=>setup(o)',{'w':S,'h':S,'fov':26,'env':.6,'key':2.8,'rim':2.2,'stage':1,'floor':4.6,'models':[{'url':f'/newm/_mv_{n}.glb','h':1.6}]})[0]; D=dict(inf['clips']); sz=inf['size']; far=max(sz); z=4.9*max(far/1.6,1)*(1.08 if n in('riptide_serpent','plague_asp') else 1); L=[]
+    b,pg=page(p); inf=pg.evaluate('o=>setup(o)',{'w':S,'h':S,'fov':26,'env':.6,'key':2.8,'rim':2.2,'stage':1,'floor':7 if n in('deepmaw','blightrat','hearth_salamander') else 4.6,'fogA':30 if n in('deepmaw','blightrat','hearth_salamander') else 9,'fogB':60 if n in('deepmaw','blightrat','hearth_salamander') else 20,'models':[{'url':f'/newm/_mv_{n}.glb','h':1.6}]})[0]; D=dict(inf['clips']); sz=inf['size']; far=max(sz); z=4.9*max(far/1.6,1)*(.80 if n in('deepmaw','blightrat','hearth_salamander') else 1)*(1.08 if n in('riptide_serpent','plague_asp') else 1); L=[]
     for c,r in seq:
         if c not in D: print('no',c); continue
         T=D[c]*r; m=int(T*FP)
