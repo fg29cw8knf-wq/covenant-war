@@ -22,12 +22,13 @@ window.setup=async(o)=>{
     for(let i=0;i<24;i++){const a=i*Math.PI/12;g.beginPath();g.lineWidth=2;g.moveTo(512+Math.cos(a)*286,512+Math.sin(a)*286);g.lineTo(512+Math.cos(a)*(i%2?292:300),512+Math.sin(a)*(i%2?292:300));g.stroke()}
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
     const fl=new THREE.Mesh(new THREE.CircleGeometry(o.floor??7,96),new THREE.MeshStandardMaterial({map:t,color:0x4a4466,roughness:.8,metalness:.05,envMapIntensity:.25}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl)}
+  if(o.plain){scene.background=new THREE.Color(0x8d93a3);k.castShadow=true;const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x7f8494,roughness:1,envMapIntensity:.5}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl);const gr=new THREE.GridHelper(12,24,0x5c6070,0x6d7282);gr.position.y=.002;scene.add(gr)}
   models=[];
   for(const m of o.models){
     const g=await new GLTFLoader().loadAsync(m.url);const root=new THREE.Group();const s=g.scene;root.add(s);
     const mix=new THREE.AnimationMixer(s);const clips=Object.fromEntries(g.animations.map(a=>[a.name,a]));
     const M={m,root,s,mix,clips,act:null};
-    s.traverse(x=>{if(x.isMesh){x.frustumCulled=false;x.castShadow=x.receiveShadow=!!o.stage;const mt=x.material;for(const q of ['map','normalMap','roughnessMap','emissiveMap'])if(mt[q])mt[q].anisotropy=8;mt.emissiveIntensity=m.glow??1.1;if(o.clay)x.material=new THREE.MeshStandardMaterial({color:0x9d958b,roughness:.8,side:2,envMapIntensity:.8});if(m.noMetal)mt.metalness=0}});
+    s.traverse(x=>{if(x.isMesh){x.frustumCulled=false;x.castShadow=x.receiveShadow=!!(o.stage||o.plain);const mt=x.material;for(const q of ['map','normalMap','roughnessMap','emissiveMap'])if(mt[q])mt[q].anisotropy=8;mt.emissiveIntensity=m.glow??1.1;if(o.clay)x.material=new THREE.MeshStandardMaterial({color:0x9d958b,roughness:.8,side:2,envMapIntensity:.8});if(m.noMetal)mt.metalness=0}});
     if(m.wire||m.bones){const add=[];s.traverse(x=>{if(x.isSkinnedMesh&&m.wire){const w=new THREE.SkinnedMesh(x.geometry,new THREE.MeshBasicMaterial({color:0x2b2540,wireframe:true,transparent:true,opacity:m.wire,depthTest:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));w.bind(x.skeleton,x.bindMatrix);w.frustumCulled=false;add.push([x.parent,w,x])}});add.forEach(([p,w,x])=>{w.position.copy(x.position);w.quaternion.copy(x.quaternion);w.scale.copy(x.scale);p.add(w)})}
     if(m.clip)play(M,m.clip,m.t??0);
     s.updateMatrixWorld(true);const bx=new THREE.Box3();s.traverse(x=>{if(x.isSkinnedMesh){x.computeBoundingBox();bx.union(x.boundingBox.clone().applyMatrix4(x.matrixWorld))}else if(x.isMesh)bx.expandByObject(x)});
