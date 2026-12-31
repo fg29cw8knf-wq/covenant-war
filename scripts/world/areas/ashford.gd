@@ -2162,6 +2162,8 @@ const MOTH_SIZE := 1.8
 ## warm light and a trail of sparks, turning to face the way it flies.
 class LanternMothFlight:
 	extends Node3D
+	const FLIGHT := "idle"
+	const FLIGHT_PACE := 1.7   # (the duel's moth hovers, big and slow; this one's hand-sized)
 	var model: Node3D
 	var _last := Vector3.ZERO
 	var _have_last := false
@@ -2180,7 +2182,14 @@ class LanternMothFlight:
 		# the model stands upright facing +Z: tip it forward into flight
 		model.rotation = Vector3(deg_to_rad(50.0), PI, 0.0)
 		add_child(model)
-		WingFlap.attach(model)
+		# (31 December: the new moth has moves of its own, its wings beating in
+		# all of them; one without still has them beaten for it)
+		var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if ap != null and ap.has_animation(FLIGHT):
+			ap.get_animation(FLIGHT).loop_mode = Animation.LOOP_LINEAR
+			ap.play(FLIGHT, -1.0, FLIGHT_PACE)
+		else:
+			WingFlap.attach(model)
 		var l := OmniLight3D.new()
 		l.light_color = Color(1.0, 0.74, 0.36)
 		l.light_energy = 2.4
@@ -2207,9 +2216,22 @@ class LanternMothFlight:
 		pm.scale_curve = sct
 		p.process_material = pm
 		var q := QuadMesh.new()
-		q.size = Vector2(0.035, 0.035)
+		q.size = Vector2(0.06, 0.06)
 		p.draw_pass_1 = q
 		var m := StandardMaterial3D.new()
+		# (31 December: round and soft; they were plain squares)
+		var dot := GradientTexture2D.new()
+		dot.fill = GradientTexture2D.FILL_RADIAL
+		dot.fill_from = Vector2(0.5, 0.5)
+		dot.fill_to = Vector2(1.0, 0.5)
+		var fade := Gradient.new()
+		fade.offsets = PackedFloat32Array([0.0, 0.25, 1.0])
+		fade.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.75), Color(1, 1, 1, 0)])
+		dot.gradient = fade
+		dot.width = 32
+		dot.height = 32
+		m.albedo_texture = dot
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED

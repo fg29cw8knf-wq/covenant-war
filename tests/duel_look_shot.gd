@@ -21,7 +21,7 @@ extends Node
 
 const ARENAS := ["emberforge", "tidegrove", "veilwild", "ironstone", "solhaven", "ashford"]
 var MINE := ["ironhide", "blazehound", "quarry_golem"]
-const THEIRS := ["elderbark", "gilded_sentinel", "pebblit"]
+var THEIRS := ["elderbark", "gilded_sentinel", "pebblit"]
 
 var out := "user://"
 var ds: DuelScreen
@@ -46,6 +46,8 @@ func _ready() -> void:
 			arenas = Array(a.substr(7).split(","))
 		elif a.begins_with("views="):
 			views = Array(a.substr(6).split(","))
+		elif a.begins_with("theirs="):
+			THEIRS = Array(a.substr(7).split(","))
 		elif a.begins_with("mine="):
 			MINE = Array(a.substr(5).split(","))
 	print("LOOK SHOT: level %d, look %s" % [DuelField3D.look_level(), DuelField3D.LOOK])

@@ -63,6 +63,7 @@ class Slot:
 	var anim: AnimationPlayer = null
 	var model_h := 1.0              # the model's natural size, for scaling
 	var model_floor := 0.0          # the model's lowest point (its feet)
+	var model_tall := 1.0           # how tall it stands, as a share of model_h (long or wide ones are under 1)
 	var lamp: OmniLight3D
 	var shadow: MeshInstance3D
 	var card_id := ""
@@ -1505,6 +1506,7 @@ func _load_model(s: Slot, id: String) -> void:
 	# wingspan (a moth) counts, or it would dwarf its neighbours.
 	s.model_h = maxf(0.01, maxf(aabb.size.y, maxf(aabb.size.z, aabb.size.x) * 0.8))
 	s.model_floor = aabb.position.y
+	s.model_tall = aabb.size.y / s.model_h
 	s.anim = _find_anim(inst)
 	if s.anim != null:
 		s.anim.playback_default_blend_time = 0.15
@@ -2626,8 +2628,35 @@ func summon_away(speed: float = 1.0) -> void:
 ## raised and swaying, both from his own clips). The rest play `attack`.
 ## (27 December, Gary's yes: the Blazehound paws the ground before his
 ## Inferno Rush, and gallops it: LEAP_CLIPS.)
+## (31 December: the 27 new creatures. The move not named here is its `attack`.)
 const MOVE_CLIPS := {"dreamfox": {"Psy Nip": "bite", "Hypnotic Gaze": "sleep_spell"},
-	"blazehound": {"Inferno Rush": "scratch_ground"}}
+	"blazehound": {"Inferno Rush": "scratch_ground"},
+	"ashen_drake": {"Scorch Breath": "breath", "Cinder Storm": "wing_storm"},
+	"bloomsprite": {"Petal Mend": "cast", "Pollen Burst": "burst"},
+	"boulderox": {"Landslide": "slam"},
+	"brassback": {"Clank": "slam"},
+	"burrowmole": {"Tunnel Ambush": "paw_ground"},
+	"deepmaw": {"Crushing Tide": "tail_lash", "Maelstrom": "surge"},
+	"elderbark": {"Ancient Grasp": "grasp"},
+	"emberwisp": {"Spark": "cast", "Kindle": "burst"},
+	"gilded_sentinel": {"Judgement": "judgement"},
+	"hearth_salamander": {"Fire Spit": "roar"},
+	"ironhide": {"Steel Wall": "fortress"},
+	"lantern_moth": {"Glimmer": "cast", "Dazzle": "burst"},
+	"mirewidow": {"Web Snare": "web_cast"},
+	"mossling": {"Vine Snare": "slam"},
+	"pebblit": {"Pebble Toss": "rock_toss"},
+	"plague_asp": {"Venom Surge": "surge"},
+	"quarry_golem": {"Slam": "slam", "Rockfall": "stomp"},
+	"riptide_serpent": {"Water Lash": "tail_lash", "Riptide": "surge"},
+	"shieldhound": {"Shield Bash": "slam"},
+	"somnowl": {"Night Screech": "roar"},
+	"sparkkit": {"Crackle": "shake"},
+	"stormcaller": {"Thunderhead": "lightning"},
+	"thornwarden": {"Wild Growth": "wild_growth"},
+	"thought_eater": {"Devour Thought": "mind_drain"},
+	"thunder_ram": {"Thunder Charge": "paw_ground"},
+	"voltlynx": {"Chain Lightning": "roar"}}
 
 
 ## A Totem with a cry of its own for a duel won: the clip, and its sound
@@ -2918,6 +2947,39 @@ func shot_close(land: Vector3, from: Vector3, side: int, on_life: bool = false) 
 	return [pos, look]
 
 
+## How high the top of a Totem is over its place, as it stands (m).
+func top_of(s: Slot) -> float:
+	if s == null or s.card_id == "":
+		return 2.0
+	return s.creature_h * (1.05 * s.model_tall if s.model != null else 1.0) + (0.35 if s.fly else 0.0)
+
+
+## (31 December: the 27 new creatures stand their full height where the old
+## ones were long and low, and most of them lost the top of their heads in the
+## close shot of an attack, behind the rival's hand of cards.) A shot [camera,
+## looking at, lens] made to have `top` in the picture, clear of that hand:
+## tilted up first, by no more than `tilt` degrees (what that loses is under
+## your own hand of cards), then its lens widened, by no more than HEAD_WIDEN.
+## A shot that has it in already is left as it is.
+const HEAD_ROOM := 0.8        # of the half-picture above the middle: the hand hangs over the rest
+const HEAD_WIDEN := 16.0
+func with_head_in(c: Array, top: Vector3, tilt := 0.0) -> Array:
+	if c.size() < 3:
+		return c
+	var way := (c[1] as Vector3) - (c[0] as Vector3)
+	var ahead := way.normalized()
+	var right := ahead.cross(Vector3.UP).normalized()
+	var to: Vector3 = top - (c[0] as Vector3)
+	if to.dot(ahead) < 0.4:
+		return c
+	var over := atan2(to.dot(right.cross(ahead)), to.dot(ahead)) - atan(HEAD_ROOM * tan(deg_to_rad(float(c[2])) * 0.5))
+	if over <= 0.0:
+		return c
+	ahead = ahead.rotated(right, minf(over, deg_to_rad(tilt)))
+	var need := rad_to_deg(atan(to.dot(right.cross(ahead)) / to.dot(ahead) / HEAD_ROOM)) * 2.0
+	return [c[0], (c[0] as Vector3) + ahead * way.length(), clampf(need, float(c[2]), float(c[2]) + HEAD_WIDEN)]
+
+
 ## The low hero shot of a Totem just called: from in front of it (its
 ## enemies' side), looking up; `k` 0 is the start down by the floor, 1 the
 ## top of its rise. [pos, look]
@@ -2927,6 +2989,9 @@ func shot_hero(side: int, slot: int, k: float, out_k: float = 1.0) -> Array:
 	var s: Slot = slots[side][slot]
 	var foot := foot_world(side, slot)
 	var h: float = s.creature_h if s.card_id != "" else 2.0
+	# (31 December: a long, low one, a Blightrat or a Salamander, was at the
+	# bottom of its own picture, under the hand of cards)
+	h = minf(h, top_of(s) / 0.9)
 	var d := ahead_of(side)
 	var right := d.cross(Vector3.UP).normalized()
 	var toward_mid := -signf(foot.x) if absf(foot.x) > 0.5 else 1.0
@@ -5408,6 +5473,8 @@ const LUNGE_HOP := 0.55
 const LUNGE_STAY := 0.16
 ## How long it's in the air to the blow, of `out_secs` (the rest is the gather).
 const LUNGE_FLIGHT := 0.55
+## The least share of the way that's a crossing, with a leap of its own to it.
+const LEAP_REACH := 0.5
 ## A Totem with a leap of its own for the crossing: the clip, and the part of
 ## it (seconds) that's in the air (27 December, the new Blazehound: its strike
 ## is over by the time it springs, and it stands square, so it crossed the
@@ -5421,9 +5488,20 @@ const LUNGE_FLIGHT := 0.55
 ## fire left burning behind its feet (_rush_fire), and `land`, the clip and
 ## the second it's played from as it arrives. (Kit's `dash` was tried: it's
 ## the pounce again, shorter.)
+## The new creatures' own leap (31 December): made with its time in the air in
+## the same place as the Blazehound's, so one line serves them all. No hop of
+## the game's own under it: their leaps are high enough to need none.
+const NEW_LEAP := {"": {"clip": "pounce", "from": 0.36, "to": 0.86, "hop": 0.0}}
 const LEAP_CLIPS := {"blazehound": {
 	"": {"clip": "pounce", "from": 0.36, "to": 0.86, "hop": 0.3},
-	"Inferno Rush": {"clip": "run", "from": 0.0, "to": 0.56, "hop": 0.0, "run": true, "land": ["attack", 0.34]}}}
+	"Inferno Rush": {"clip": "run", "from": 0.0, "to": 0.56, "hop": 0.0, "run": true, "land": ["attack", 0.34]}},
+	"ashen_drake": NEW_LEAP, "blightrat": NEW_LEAP, "bloomsprite": NEW_LEAP, "boulderox": NEW_LEAP,
+	"brassback": NEW_LEAP, "burrowmole": NEW_LEAP, "deepmaw": NEW_LEAP, "elderbark": NEW_LEAP,
+	"emberwisp": NEW_LEAP, "gilded_sentinel": NEW_LEAP, "hearth_salamander": NEW_LEAP, "ironhide": NEW_LEAP,
+	"lantern_moth": NEW_LEAP, "mirewidow": NEW_LEAP, "mossling": NEW_LEAP, "pebblit": NEW_LEAP,
+	"plague_asp": NEW_LEAP, "quarry_golem": NEW_LEAP, "riptide_serpent": NEW_LEAP, "shieldhound": NEW_LEAP,
+	"somnowl": NEW_LEAP, "sparkkit": NEW_LEAP, "stormcaller": NEW_LEAP, "thornwarden": NEW_LEAP,
+	"thought_eater": NEW_LEAP, "thunder_ram": NEW_LEAP, "voltlynx": NEW_LEAP}
 ## True while any Totem is away from its place on a lunge (the tests').
 var lunging := 0
 
@@ -5476,7 +5554,9 @@ func lunge(side: int, slot: int, to: Vector3, out_secs: float, back_secs: float,
 	var dir := way / dist
 	var go := maxf(0.3, dist - LUNGE_SHORT - s.creature_h * 0.28) * clampf(reach, 0.05, 1.0)
 	var hop := LUNGE_HOP * clampf(go / 3.0, 0.25, 1.0) * (0.4 if s.fly else 1.0)
-	var leap := leap_of(s, move)
+	# (31 December: only for a blow that crosses. A caster's lean into its blow
+	# keeps the clip it's casting with: a leap here cut the Drake's breath off.)
+	var leap := leap_of(s, move) if reach >= LEAP_REACH else {}
 	hop *= float(leap.get("hop", 1.0))
 	var rush := bool(leap.get("run", false))
 	var pull := LUNGE_PULL * clampf(reach * 1.4, 0.4, 1.0)

@@ -993,7 +993,9 @@ static func light(w: World, at: Vector3, col: Color, energy: float, rng := 6.0) 
 ## idle, facing +z: [how far out, up, forward (m)], and how big. (26 December:
 ## the glow was two balls at a guess, 9 cm in front of the Shieldhound's face
 ## and 6 cm over its eyes, and they stayed put when its head moved.)
-const BEAST_EYES := {"shieldhound": [Vector3(0.103, 0.84, 0.612), 0.05]}
+## The bone of its head comes last. (31 December: the new Shieldhound's, measured
+## the same way.)
+const BEAST_EYES := {"shieldhound": [Vector3(0.059, 0.952, 0.503), 0.026, "tripo__Head_2"]}
 
 
 ## The light in a creature's eyes: a glow laid over each one, on its head, so
@@ -1001,8 +1003,9 @@ const BEAST_EYES := {"shieldhound": [Vector3(0.103, 0.84, 0.612), 0.05]}
 ## light still falls in front of it).
 static func _beast_eyes(root: Node3D, model_id: String, eyes: Color) -> void:
 	var sk := root.find_child("Skeleton3D", true, false) as Skeleton3D
-	if sk == null or not BEAST_EYES.has(model_id) or sk.find_bone("Head") < 0:
+	if sk == null or not BEAST_EYES.has(model_id) or sk.find_bone(BEAST_EYES[model_id][2]) < 0:
 		return
+	var bone: String = BEAST_EYES[model_id][2]
 	var at: Vector3 = BEAST_EYES[model_id][0]
 	var big: float = BEAST_EYES[model_id][1]
 	var ap: AnimationPlayer = root.get_meta("anim") if root.has_meta("anim") else null
@@ -1012,9 +1015,9 @@ static func _beast_eyes(root: Node3D, model_id: String, eyes: Color) -> void:
 		ap.seek(0.0, true)
 	var head := BoneAttachment3D.new()
 	head.name = "Eyes"
-	head.bone_name = "Head"
+	head.bone_name = bone
 	sk.add_child(head)
-	var head_in_root := root.global_transform.affine_inverse() * sk.global_transform * sk.get_bone_global_pose(sk.find_bone("Head"))
+	var head_in_root := root.global_transform.affine_inverse() * sk.global_transform * sk.get_bone_global_pose(sk.find_bone(bone))
 	for sx in [-1.0, 1.0]:
 		var g := MeshInstance3D.new()
 		var sm := SphereMesh.new()

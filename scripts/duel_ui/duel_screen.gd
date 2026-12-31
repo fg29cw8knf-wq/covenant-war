@@ -1248,6 +1248,10 @@ static func set_attack_shots(on: bool) -> void:
 ## after blow. [camera, looking at, lens]
 const GATHER_OUT := 0.85         # of the hero shot's distance, for a Totem GATHER_H tall...
 const GATHER_H := 1.9
+const CROSS_TILT := 4.0           # degrees the shot of a crossing may look up to keep a striker's head in
+const CROSS_REAR := 1.25         # ...and at the top of its leap
+const GATHER_REAR := 1.22        # how high its head goes as it gathers, of its height standing
+const GATHER_TILT := 6.0          # degrees its close shot may look up to keep it in
 const GATHER_LENS := 36.0        # ...through this lens, 2 degrees wider for each step bigger
 const GATHER_KEY := 2.4          # the key light on it from beside the lens (a light's energy)
 
@@ -1267,6 +1271,9 @@ func _gather_shot(t: DuelTotem) -> Array:
 	var side_on: Array = [foot + out * 5.0 * big + f.ahead_of(t.owner) * 1.2 + Vector3(0, lerpf(0.6, h * 0.8, 0.45), 0),
 		foot + Vector3(0, h * 0.55, 0), 30.0]
 	var cands: Array = [one, two, side_on] if _stage_n % 2 == 0 else [two, one, side_on]
+	# (31 December: each with all of its head in, rearing up included)
+	var top := foot + Vector3(0, f.top_of(sl) * GATHER_REAR, 0)
+	cands = cands.map(func(c: Array) -> Array: return f.with_head_in(c, top, GATHER_TILT))
 	for c in cands:
 		if not f.blocked(c[0], c[1], [sl]) and not _lens_in_a_totem(c[0], sl):
 			return c
@@ -1429,9 +1436,12 @@ func _cross_place(att: DuelTotem, a3: Vector3, end3: Vector3, all: bool) -> Arra
 	if all:
 		var sh: Array = field.shot_behind(a3, a3, att.owner)
 		return [sh[0], sh[1], DuelField3D.SHOT_FOV_BEHIND]
-	if att.owner == me:
-		return field.crossing_shot(a3, end3, 44.0, STAGE_DROP)
-	return field.crossing_shot(end3, a3, 44.0, STAGE_DROP)
+	var c: Array = field.crossing_shot(a3, end3, 44.0, STAGE_DROP) if att.owner == me else field.crossing_shot(end3, a3, 44.0, STAGE_DROP)
+	# (31 December: with the striker's head in, where it stands and where it's
+	# struck from)
+	var tall := field.top_of(field.slots[att.owner][att.slot])
+	c = field.with_head_in(c, Vector3(a3.x, tall * GATHER_REAR, a3.z), CROSS_TILT)
+	return field.with_head_in(c, Vector3(lerpf(a3.x, end3.x, 0.5), tall * CROSS_REAR, lerpf(a3.z, end3.z, 0.5)), CROSS_TILT)
 
 
 ## The slow push in on that shot as the blow crosses, its eyes brought round
