@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlq86ds1scbns"
 path.s3tc="res://.godot/imported/sparkkit_normal.png-55dad07eb8cd21a92d1337dad9774edc.s3tc.ctex"
-path.etc2="res://.godot/imported/sparkkit_normal.png-55dad07eb8cd21a92d1337dad9774edc.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/creatures/sparkkit_normal.png"
-dest_files=["res://.godot/imported/sparkkit_normal.png-55dad07eb8cd21a92d1337dad9774edc.s3tc.ctex", "res://.godot/imported/sparkkit_normal.png-55dad07eb8cd21a92d1337dad9774edc.etc2.ctex"]
+dest_files=["res://.godot/imported/sparkkit_normal.png-55dad07eb8cd21a92d1337dad9774edc.s3tc.ctex"]
 
 [params]
 

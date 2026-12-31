@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://daw8qm0at6phk"
 path.s3tc="res://.godot/imported/somnowl_normal.png-f09c428f31f0819736a5aa901d824c91.s3tc.ctex"
-path.etc2="res://.godot/imported/somnowl_normal.png-f09c428f31f0819736a5aa901d824c91.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/creatures/somnowl_normal.png"
-dest_files=["res://.godot/imported/somnowl_normal.png-f09c428f31f0819736a5aa901d824c91.s3tc.ctex", "res://.godot/imported/somnowl_normal.png-f09c428f31f0819736a5aa901d824c91.etc2.ctex"]
+dest_files=["res://.godot/imported/somnowl_normal.png-f09c428f31f0819736a5aa901d824c91.s3tc.ctex"]
 
 [params]
 

@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bk6akar30jc7n"
 path.s3tc="res://.godot/imported/hearth_salamander_normal.png-936bd8c93d7148be25c28aa3eb95073c.s3tc.ctex"
-path.etc2="res://.godot/imported/hearth_salamander_normal.png-936bd8c93d7148be25c28aa3eb95073c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/creatures/hearth_salamander_normal.png"
-dest_files=["res://.godot/imported/hearth_salamander_normal.png-936bd8c93d7148be25c28aa3eb95073c.s3tc.ctex", "res://.godot/imported/hearth_salamander_normal.png-936bd8c93d7148be25c28aa3eb95073c.etc2.ctex"]
+dest_files=["res://.godot/imported/hearth_salamander_normal.png-936bd8c93d7148be25c28aa3eb95073c.s3tc.ctex"]
 
 [params]
 

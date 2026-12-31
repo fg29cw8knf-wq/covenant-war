@@ -2,22 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dsmj5f8lmrmw5"
-path="res://.godot/imported/pebblit_atlas.png-5c2d9ece64ac636bc2acc00dbb859039.ctex"
+uid="uid://cd7lppvmnm76v"
+path.bptc="res://.godot/imported/pebblit_atlas.png-5c2d9ece64ac636bc2acc00dbb859039.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/creatures/pebblit_atlas.png"
-dest_files=["res://.godot/imported/pebblit_atlas.png-5c2d9ece64ac636bc2acc00dbb859039.ctex"]
+dest_files=["res://.godot/imported/pebblit_atlas.png-5c2d9ece64ac636bc2acc00dbb859039.bptc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
-compress/lossy_quality=0.75
+compress/mode=2
+compress/high_quality=true
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

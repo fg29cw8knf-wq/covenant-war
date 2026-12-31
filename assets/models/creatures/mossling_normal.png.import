@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cd7ocachxh86s"
 path.s3tc="res://.godot/imported/mossling_normal.png-b5a7c090b406cb9308ad76577799fcd4.s3tc.ctex"
-path.etc2="res://.godot/imported/mossling_normal.png-b5a7c090b406cb9308ad76577799fcd4.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/creatures/mossling_normal.png"
-dest_files=["res://.godot/imported/mossling_normal.png-b5a7c090b406cb9308ad76577799fcd4.s3tc.ctex", "res://.godot/imported/mossling_normal.png-b5a7c090b406cb9308ad76577799fcd4.etc2.ctex"]
+dest_files=["res://.godot/imported/mossling_normal.png-b5a7c090b406cb9308ad76577799fcd4.s3tc.ctex"]
 
 [params]
 

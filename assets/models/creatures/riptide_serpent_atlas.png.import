@@ -2,22 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://543s3m52djgi"
-path="res://.godot/imported/riptide_serpent_atlas.png-6e104f504a496e5832161b6f3db81311.ctex"
+uid="uid://c7hii20hebt8s"
+path.bptc="res://.godot/imported/riptide_serpent_atlas.png-6e104f504a496e5832161b6f3db81311.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/creatures/riptide_serpent_atlas.png"
-dest_files=["res://.godot/imported/riptide_serpent_atlas.png-6e104f504a496e5832161b6f3db81311.ctex"]
+dest_files=["res://.godot/imported/riptide_serpent_atlas.png-6e104f504a496e5832161b6f3db81311.bptc.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
-compress/lossy_quality=0.75
+compress/mode=2
+compress/high_quality=true
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

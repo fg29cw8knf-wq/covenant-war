@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://1un34j11g6gi"
 path.s3tc="res://.godot/imported/brassback_normal.png-c76e2305117fe36c55792b45598f6acc.s3tc.ctex"
-path.etc2="res://.godot/imported/brassback_normal.png-c76e2305117fe36c55792b45598f6acc.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/creatures/brassback_normal.png"
-dest_files=["res://.godot/imported/brassback_normal.png-c76e2305117fe36c55792b45598f6acc.s3tc.ctex", "res://.godot/imported/brassback_normal.png-c76e2305117fe36c55792b45598f6acc.etc2.ctex"]
+dest_files=["res://.godot/imported/brassback_normal.png-c76e2305117fe36c55792b45598f6acc.s3tc.ctex"]
 
 [params]
 

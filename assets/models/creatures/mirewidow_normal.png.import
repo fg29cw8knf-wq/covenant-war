@@ -4,16 +4,15 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0m45xm55lqbk"
 path.s3tc="res://.godot/imported/mirewidow_normal.png-0b014d22339baf2a6ccd554e58a28080.s3tc.ctex"
-path.etc2="res://.godot/imported/mirewidow_normal.png-0b014d22339baf2a6ccd554e58a28080.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/creatures/mirewidow_normal.png"
-dest_files=["res://.godot/imported/mirewidow_normal.png-0b014d22339baf2a6ccd554e58a28080.s3tc.ctex", "res://.godot/imported/mirewidow_normal.png-0b014d22339baf2a6ccd554e58a28080.etc2.ctex"]
+dest_files=["res://.godot/imported/mirewidow_normal.png-0b014d22339baf2a6ccd554e58a28080.s3tc.ctex"]
 
 [params]
 
