@@ -3,20 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c378gglutfmyd"
-path="res://.godot/imported/ned_mr.png-672a162241586a6b0c1c8ac2a5ab9c4d.ctex"
-metadata={
-"vram_texture": false
-}
 
 [deps]
 
 source_file="res://assets/models/characters/ned_mr.png"
-dest_files=["res://.godot/imported/ned_mr.png-672a162241586a6b0c1c8ac2a5ab9c4d.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

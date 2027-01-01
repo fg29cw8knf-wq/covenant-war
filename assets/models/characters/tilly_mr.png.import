@@ -3,20 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqtx3jb7yr1nu"
-path="res://.godot/imported/tilly_mr.png-c3f8865bd1b0984e6908de1054715764.ctex"
-metadata={
-"vram_texture": false
-}
 
 [deps]
 
 source_file="res://assets/models/characters/tilly_mr.png"
-dest_files=["res://.godot/imported/tilly_mr.png-c3f8865bd1b0984e6908de1054715764.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

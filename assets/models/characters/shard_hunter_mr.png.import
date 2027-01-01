@@ -3,20 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhmwxfhcts5eo"
-path="res://.godot/imported/shard_hunter_mr.png-b5d2558e81932f021832d602df366b30.ctex"
-metadata={
-"vram_texture": false
-}
 
 [deps]
 
 source_file="res://assets/models/characters/shard_hunter_mr.png"
-dest_files=["res://.godot/imported/shard_hunter_mr.png-b5d2558e81932f021832d602df366b30.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

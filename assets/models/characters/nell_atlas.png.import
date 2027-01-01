@@ -3,20 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://wotrif5qx51v"
-path="res://.godot/imported/nell_atlas.png-838591f6d70c28335636a7d2e42770d2.ctex"
-metadata={
-"vram_texture": false
-}
 
 [deps]
 
 source_file="res://assets/models/characters/nell_atlas.png"
-dest_files=["res://.godot/imported/nell_atlas.png-838591f6d70c28335636a7d2e42770d2.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

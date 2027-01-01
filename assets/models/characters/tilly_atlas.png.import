@@ -3,20 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcu2hnhc6awwk"
-path="res://.godot/imported/tilly_atlas.png-e4087f5adbc525bf57170acb9d8f0bda.ctex"
-metadata={
-"vram_texture": false
-}
 
 [deps]
 
 source_file="res://assets/models/characters/tilly_atlas.png"
-dest_files=["res://.godot/imported/tilly_atlas.png-e4087f5adbc525bf57170acb9d8f0bda.ctex"]
 
 [params]
 
-compress/mode=1
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.85
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -15,3 +15,11 @@ from Kit's drawings, four views each.
 **Arms out is the right way to draw someone, but rest them at 58 degrees, not down**: brought right down, a shirt
 folds in on itself under the arm and stands open there when they cheer.
 Paths in these files are the workshop's (`/home/claude/render`), not the game's.
+
+## The pictures go in packed (1 January)
+
+A 4096 picture loaded as it is takes 89 MB of the phone's memory; packed
+(`compress/mode=2`, `compress/high_quality=true`, as Player A's) it takes 22.
+All eight came in unpacked at first: 1.4 GB for eight people. Every
+`<name>_atlas.png`, `_mr.png` and `_normal.png` must have both lines, and no
+old `path=` or `dest_files=` line in its `.import`, or Godot keeps the old one.
