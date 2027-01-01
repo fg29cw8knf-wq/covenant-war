@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cthn1kq1smts0"
-path.bptc="res://.godot/imported/ashen_drake_atlas.png-b46f5a4d755b9c4a693a084e5ce3ceb0.bptc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/ashen_drake_atlas.png"
-dest_files=["res://.godot/imported/ashen_drake_atlas.png-b46f5a4d755b9c4a693a084e5ce3ceb0.bptc.ctex"]
 
 [params]
 

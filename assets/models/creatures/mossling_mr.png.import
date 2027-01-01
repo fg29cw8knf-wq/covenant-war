@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1a7qtfx2kt5h"
-path.s3tc="res://.godot/imported/mossling_mr.png-f3ecdca83fb80da7f91c99a32b5ffe7f.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/mossling_mr.png"
-dest_files=["res://.godot/imported/mossling_mr.png-f3ecdca83fb80da7f91c99a32b5ffe7f.s3tc.ctex"]
 
 [params]
 

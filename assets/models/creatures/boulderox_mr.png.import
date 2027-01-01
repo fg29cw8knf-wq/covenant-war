@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1ygxe10ba184"
-path.s3tc="res://.godot/imported/boulderox_mr.png-a93476bad2da5bf03dcd96aa608dc6c0.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/boulderox_mr.png"
-dest_files=["res://.godot/imported/boulderox_mr.png-a93476bad2da5bf03dcd96aa608dc6c0.s3tc.ctex"]
 
 [params]
 

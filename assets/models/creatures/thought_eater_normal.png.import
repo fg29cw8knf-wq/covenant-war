@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfjyoa1jv5x30"
-path.s3tc="res://.godot/imported/thought_eater_normal.png-85977740b0330d1d9a87476329a1f35c.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/thought_eater_normal.png"
-dest_files=["res://.godot/imported/thought_eater_normal.png-85977740b0330d1d9a87476329a1f35c.s3tc.ctex"]
 
 [params]
 

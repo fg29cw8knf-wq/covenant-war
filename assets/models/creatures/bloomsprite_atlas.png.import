@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://by4q7c2xbci2n"
-path.bptc="res://.godot/imported/bloomsprite_atlas.png-1b0aae97978b62524401027608a8bc97.bptc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/bloomsprite_atlas.png"
-dest_files=["res://.godot/imported/bloomsprite_atlas.png-1b0aae97978b62524401027608a8bc97.bptc.ctex"]
 
 [params]
 

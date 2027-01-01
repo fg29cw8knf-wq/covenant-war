@@ -141,10 +141,19 @@ jobs:
             echo "::error::build/CovenantWar-iOS.zip is $size bytes, over GitHub's 2 GB limit for a release file: the one on the release stays"
             exit 1
           fi
-          gh release delete "$RELEASE" --yes --cleanup-tag || true
-          gh release create "$RELEASE" build/CovenantWar-iOS.zip --target "$GITHUB_SHA" --latest=${{ github.ref == 'refs/heads/main' }} \
-            --title "iPhone app (built $built)$TRIAL" \
-            --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7}. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. The first time it's opened it fetches the game's chapters (about 1.6 GB, so be on Wi-Fi) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+          title="iPhone app (built $built)$TRIAL"
+          notes="The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7}. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. The first time it's opened it fetches the game's chapters (about 2.5 GB, so be on Wi-Fi) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+          # (1 January 2027) the new one goes up before the old one comes off
+          # (tools/release_swap.sh): taking the release down first left nothing
+          # to download for five minutes on 31 December, when GitHub failed in
+          # between. The release's tag then moves to this commit.
+          if gh release view "$RELEASE" > /dev/null 2>&1; then
+            tools/release_swap.sh "$RELEASE" build/CovenantWar-iOS.zip
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$RELEASE" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+            gh release edit "$RELEASE" --latest=${{ github.ref == 'refs/heads/main' }} --title "$title" --notes "$notes"
+          else
+            gh release create "$RELEASE" build/CovenantWar-iOS.zip --target "$GITHUB_SHA" --latest=${{ github.ref == 'refs/heads/main' }} --title "$title" --notes "$notes"
+          fi
 
   # The same app built again on a Mac, its shaders baked in (tools/build_ios.sh),
   # put on the release in place of the Linux one when it's done. GitHub's Macs
@@ -278,7 +287,7 @@ jobs:
             # a too-big upload was refused: tools/release_swap.sh)
             if tools/release_swap.sh "$RELEASE" build/CovenantWar-iOS.zip; then
               gh release edit "$RELEASE" --title "iPhone app (built $built, shaders baked in)$TRIAL" \
-                --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. The first time it's opened it fetches the game's chapters (about 1.6 GB, so be on Wi-Fi) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
+                --notes "The Xcode project for the iPhone app, built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Unzip it on a Mac, open CovenantWar.xcodeproj, choose your Apple ID as the team and press Run. The first time it's opened it fetches the game's chapters (about 2.5 GB, so be on Wi-Fi) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/iphone.md"
             else
               echo "The baked app isn't on the release (above): the Linux build stays."
             fi

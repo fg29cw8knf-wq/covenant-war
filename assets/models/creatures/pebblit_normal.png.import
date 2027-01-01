@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnrr5sdrd1lhu"
-path.s3tc="res://.godot/imported/pebblit_normal.png-a6fc1fb8e1e2c379fd584efa8f58ebcc.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/pebblit_normal.png"
-dest_files=["res://.godot/imported/pebblit_normal.png-a6fc1fb8e1e2c379fd584efa8f58ebcc.s3tc.ctex"]
 
 [params]
 

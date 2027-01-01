@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bnidskoeqd27q"
-path.s3tc="res://.godot/imported/mirewidow_mr.png-3469130df947db78cde0bb003c710c2c.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/mirewidow_mr.png"
-dest_files=["res://.godot/imported/mirewidow_mr.png-3469130df947db78cde0bb003c710c2c.s3tc.ctex"]
 
 [params]
 

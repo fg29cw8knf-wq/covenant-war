@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://g7vktvokf6ra"
-path.s3tc="res://.godot/imported/bloomsprite_normal.png-adfb2ca5876bccb7f3b022f71d6b69b9.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/bloomsprite_normal.png"
-dest_files=["res://.godot/imported/bloomsprite_normal.png-adfb2ca5876bccb7f3b022f71d6b69b9.s3tc.ctex"]
 
 [params]
 

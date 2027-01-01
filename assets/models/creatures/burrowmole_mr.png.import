@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bid2e1lv0l4o5"
-path.s3tc="res://.godot/imported/burrowmole_mr.png-8d9e3041532e7a5ed1b28e3ae0db9ace.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/burrowmole_mr.png"
-dest_files=["res://.godot/imported/burrowmole_mr.png-8d9e3041532e7a5ed1b28e3ae0db9ace.s3tc.ctex"]
 
 [params]
 

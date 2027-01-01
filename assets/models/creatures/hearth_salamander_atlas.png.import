@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d35jg0vkmkes5"
-path.bptc="res://.godot/imported/hearth_salamander_atlas.png-976402e30083d2efa3e96eb9d4721949.bptc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/hearth_salamander_atlas.png"
-dest_files=["res://.godot/imported/hearth_salamander_atlas.png-976402e30083d2efa3e96eb9d4721949.bptc.ctex"]
 
 [params]
 

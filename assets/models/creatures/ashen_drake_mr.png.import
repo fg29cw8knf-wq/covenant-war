@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://davrkdss13bsw"
-path.s3tc="res://.godot/imported/ashen_drake_mr.png-51cc81dab31fd337a3b26515567984f0.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/ashen_drake_mr.png"
-dest_files=["res://.godot/imported/ashen_drake_mr.png-51cc81dab31fd337a3b26515567984f0.s3tc.ctex"]
 
 [params]
 

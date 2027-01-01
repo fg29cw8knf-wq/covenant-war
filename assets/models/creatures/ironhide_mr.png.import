@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnmkyobtr2o6m"
-path.s3tc="res://.godot/imported/ironhide_mr.png-d790d16be257945e14ba652c46f77f47.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/ironhide_mr.png"
-dest_files=["res://.godot/imported/ironhide_mr.png-d790d16be257945e14ba652c46f77f47.s3tc.ctex"]
 
 [params]
 

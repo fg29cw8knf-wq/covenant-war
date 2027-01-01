@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce0ooeis4r83q"
-path.bptc="res://.godot/imported/burrowmole_atlas.png-9869486dafc24759f340a5b652f942c4.bptc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/burrowmole_atlas.png"
-dest_files=["res://.godot/imported/burrowmole_atlas.png-9869486dafc24759f340a5b652f942c4.bptc.ctex"]
 
 [params]
 

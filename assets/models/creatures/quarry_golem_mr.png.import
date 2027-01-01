@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhjvrgpjym66i"
-path.s3tc="res://.godot/imported/quarry_golem_mr.png-6794ee39e9ed697a61faba3d9c3ad0e5.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/quarry_golem_mr.png"
-dest_files=["res://.godot/imported/quarry_golem_mr.png-6794ee39e9ed697a61faba3d9c3ad0e5.s3tc.ctex"]
 
 [params]
 

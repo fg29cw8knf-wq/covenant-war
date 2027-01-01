@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnen2mmelknmc"
-path.s3tc="res://.godot/imported/blightrat_mr.png-5d93d04a44087461936a2b52cb73cba0.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/blightrat_mr.png"
-dest_files=["res://.godot/imported/blightrat_mr.png-5d93d04a44087461936a2b52cb73cba0.s3tc.ctex"]
 
 [params]
 

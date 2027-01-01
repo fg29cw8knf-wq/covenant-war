@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://nelrwe0w0upq"
-path.s3tc="res://.godot/imported/deepmaw_mr.png-a4a1caff37db4d7dcd43507383d9c51c.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/deepmaw_mr.png"
-dest_files=["res://.godot/imported/deepmaw_mr.png-a4a1caff37db4d7dcd43507383d9c51c.s3tc.ctex"]
 
 [params]
 

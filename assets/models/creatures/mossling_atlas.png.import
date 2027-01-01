@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b3b2poktyvfuk"
-path.bptc="res://.godot/imported/mossling_atlas.png-d7d590eb5ed36bf1fcefdd8f0968ac80.bptc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/mossling_atlas.png"
-dest_files=["res://.godot/imported/mossling_atlas.png-d7d590eb5ed36bf1fcefdd8f0968ac80.bptc.ctex"]
 
 [params]
 

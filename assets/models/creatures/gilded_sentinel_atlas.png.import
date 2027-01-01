@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1us3apx05qr1"
-path.bptc="res://.godot/imported/gilded_sentinel_atlas.png-d12ac405d77388f6406ca24f7d970705.bptc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/gilded_sentinel_atlas.png"
-dest_files=["res://.godot/imported/gilded_sentinel_atlas.png-d12ac405d77388f6406ca24f7d970705.bptc.ctex"]
 
 [params]
 

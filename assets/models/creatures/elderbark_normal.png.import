@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://i0fsy27kbls1"
-path.s3tc="res://.godot/imported/elderbark_normal.png-8c7c0d45cd9afcb455705d6301fb7de8.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/elderbark_normal.png"
-dest_files=["res://.godot/imported/elderbark_normal.png-8c7c0d45cd9afcb455705d6301fb7de8.s3tc.ctex"]
 
 [params]
 

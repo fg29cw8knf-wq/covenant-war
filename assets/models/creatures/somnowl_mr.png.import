@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://pvfwgdgexqf2"
-path.s3tc="res://.godot/imported/somnowl_mr.png-1ba55ff56c26d4482741568d0da2ce03.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/somnowl_mr.png"
-dest_files=["res://.godot/imported/somnowl_mr.png-1ba55ff56c26d4482741568d0da2ce03.s3tc.ctex"]
 
 [params]
 

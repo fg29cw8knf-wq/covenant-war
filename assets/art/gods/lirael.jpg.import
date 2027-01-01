@@ -3,17 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://v8m581ny245j"
-path.bptc="res://.godot/imported/lirael.jpg-4f98106811c2da27f9d6800c0eadccc9.bptc.ctex"
-path.astc="res://.godot/imported/lirael.jpg-4f98106811c2da27f9d6800c0eadccc9.astc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/art/gods/lirael.jpg"
-dest_files=["res://.godot/imported/lirael.jpg-4f98106811c2da27f9d6800c0eadccc9.bptc.ctex", "res://.godot/imported/lirael.jpg-4f98106811c2da27f9d6800c0eadccc9.astc.ctex"]
 
 [params]
 

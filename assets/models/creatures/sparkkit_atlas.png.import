@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cim0xyevl16eh"
-path.bptc="res://.godot/imported/sparkkit_atlas.png-318af9a2a00925104c959f3221658ba0.bptc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/sparkkit_atlas.png"
-dest_files=["res://.godot/imported/sparkkit_atlas.png-318af9a2a00925104c959f3221658ba0.bptc.ctex"]
 
 [params]
 

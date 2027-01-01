@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cim0hncwme7ra"
-path.s3tc="res://.godot/imported/shieldhound_normal.png-d8cf6c4d2a107b91ab07ac7fb3feb41a.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/shieldhound_normal.png"
-dest_files=["res://.godot/imported/shieldhound_normal.png-d8cf6c4d2a107b91ab07ac7fb3feb41a.s3tc.ctex"]
 
 [params]
 

@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bol42uq2o8oat"
-path.s3tc="res://.godot/imported/plague_asp_mr.png-c8c71f69a1dba9a437f260daf3a54dcd.s3tc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/plague_asp_mr.png"
-dest_files=["res://.godot/imported/plague_asp_mr.png-c8c71f69a1dba9a437f260daf3a54dcd.s3tc.ctex"]
 
 [params]
 

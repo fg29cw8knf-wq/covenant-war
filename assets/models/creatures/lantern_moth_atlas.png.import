@@ -3,16 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbn6knl6h1m4t"
-path.bptc="res://.godot/imported/lantern_moth_atlas.png-46158cae3d7ce1e685d29e8e7df87480.bptc.ctex"
-metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
 
 [deps]
 
 source_file="res://assets/models/creatures/lantern_moth_atlas.png"
-dest_files=["res://.godot/imported/lantern_moth_atlas.png-46158cae3d7ce1e685d29e8e7df87480.bptc.ctex"]
 
 [params]
 

@@ -80,7 +80,7 @@ debugger that slows things down.
 
 Since 27 December the app comes without its chapters, so it stays under
 GitHub's limit (and Apple's, 4 GB) however big the game gets. The first time
-you open it, it fetches them by itself (about 1.6 GB, once): **be on Wi-Fi**,
+you open it, it fetches them by itself (about 2.5 GB, once): **be on Wi-Fi**,
 and keep the game open until it's done, as an iPhone stops the download when
 you leave the app. It carries on from where it was when you come back. After
 that it needs no connection, and a new build fetches only what's changed.

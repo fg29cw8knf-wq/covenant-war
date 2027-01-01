@@ -137,10 +137,19 @@ jobs:
             echo "::error::build/CovenantWar-Mac.zip is $size bytes, over GitHub's 2 GB limit for a release file: the one on the release stays"
             exit 1
           fi
-          gh release delete "$RELEASE" --yes --cleanup-tag || true
-          gh release create "$RELEASE" build/CovenantWar-Mac.zip --target "$GITHUB_SHA" --latest=false \
-            --title "Mac app (built $built)$TRIAL" \
-            --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7}, its shaders not baked in (it stutters the first time through while they're made): a baked one, CovenantWar-Mac.dmg, takes its place when the build on a Mac is done. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. The first time it's opened it fetches the game's chapters (about 1.6 GB) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+          title="Mac app (built $built)$TRIAL"
+          notes="The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7}, its shaders not baked in (it stutters the first time through while they're made): a baked one, CovenantWar-Mac.dmg, takes its place when the build on a Mac is done. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. The first time it's opened it fetches the game's chapters (about 2.5 GB) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+          # (1 January 2027) the new one goes up before the old one comes off
+          # (tools/release_swap.sh): taking the release down first left nothing
+          # to download for five minutes on 31 December, when GitHub failed in
+          # between. The release's tag then moves to this commit.
+          if gh release view "$RELEASE" > /dev/null 2>&1; then
+            tools/release_swap.sh "$RELEASE" build/CovenantWar-Mac.zip
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$RELEASE" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+            gh release edit "$RELEASE" --latest=false --title "$title" --notes "$notes"
+          else
+            gh release create "$RELEASE" build/CovenantWar-Mac.zip --target "$GITHUB_SHA" --latest=false --title "$title" --notes "$notes"
+          fi
 
   # The same app built again on a Mac, its shaders baked in (16 December,
   # Gary's Mac: 781 shaders built on a build's first launch, frames of up to
@@ -277,10 +286,10 @@ jobs:
             if tools/make_dmg.sh build/CovenantWar-Mac.zip build/CovenantWar-Mac.dmg && tools/release_swap.sh "$RELEASE" build/CovenantWar-Mac.dmg; then
               gh release delete-asset "$RELEASE" CovenantWar-Mac.zip --yes || true
               gh release edit "$RELEASE" --title "Mac app (built $built, shaders baked in)$TRIAL" \
-                --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.dmg, open it, drag The Covenant War onto the Applications folder beside it, and open it from Applications. The first time: System Settings > Privacy & Security > Open Anyway. The first time it's opened it fetches the game's chapters (about 1.6 GB) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+                --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.dmg, open it, drag The Covenant War onto the Applications folder beside it, and open it from Applications. The first time: System Settings > Privacy & Security > Open Anyway. The first time it's opened it fetches the game's chapters (about 2.5 GB) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
             elif tools/release_swap.sh "$RELEASE" build/CovenantWar-Mac.zip; then
               gh release edit "$RELEASE" --title "Mac app (built $built, shaders baked in)$TRIAL" \
-                --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. The first time it's opened it fetches the game's chapters (about 1.6 GB) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
+                --notes "The game for Mac (Apple silicon and Intel), built $built from ${GITHUB_SHA::7} on a Mac, $baked shaders baked in. Download CovenantWar-Mac.zip, unzip it and open The Covenant War. The first time: System Settings > Privacy & Security > Open Anyway. The first time it's opened it fetches the game's chapters (about 2.5 GB) while the opening film plays; after an update, only what's changed. Step by step: https://github.com/${{ github.repository }}/blob/main/docs/mac.md"
             else
               echo "The baked app isn't on the release (above): the Linux build stays."
             fi
