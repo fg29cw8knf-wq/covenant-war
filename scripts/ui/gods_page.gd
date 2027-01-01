@@ -125,7 +125,7 @@ static func _words(t: String, px: int, col: Color, font := "body") -> Label:
 
 ## Has the Pale Herald named him the Unsworn yet?
 static func you_claim() -> bool:
-	return LedgerEntries.check("pro_part=taproom,burning,cellar,that_day,reckoning,tunnel | pro_tunnel_done | arrived_thornwood | arrived_solhaven")
+	return LedgerEntries.check(LorePages.HERALD)
 
 
 # =================================================================== lists ===

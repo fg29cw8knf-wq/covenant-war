@@ -79,12 +79,21 @@ Anyone's row, gods or people, opens their story (`GodsPage.show_story`): their f
 who they stand with (each name a button to that one's story), Morrowen's own line on a person, and everything that's
 moved them, not the last thing alone. On the tree a tap still shows the ties, with "Their story" under the name.
 
-The words are `scripts/story/lore_pages.gd`: 61 pages, 124 paragraphs, about 3,100 words, from the script as the game
-plays it, the map's kingdoms and the world doc. A page grows: each paragraph has the story flag it waits for, so
+The words are `scripts/story/lore_pages.gd`: 61 pages, 153 paragraphs, about 3,800 words, from the game as it plays,
+the map's kingdoms and the world doc. A page grows: each paragraph has the story flag it waits for, so
 Corin's second sheet is there once he's owned up to it and not before, and "(There's more to know...)" says when
 something's still to come. Kept out, as `Pantheon` keeps them out: Pyreholt, Mirrin's count, what Solmaris hides,
 Kaethis, whose the hunter was. No god's face is described. `tests/gods_look.tscn` opens four of them on a Mac's
 shape and a phone's; `tests/lore_check.tscn` checks everyone has a page.
+
+The story critic read every page the same evening, not having seen them written
+(`docs/critic/reviews/2027-01-01-lore.md`). Its 23 musts are in: a paragraph shown before the game had said it (a
+line that's only said on one answer, a flag set whether the question was asked or not), four pages wrong the moment
+they could be read (the refugees, Ysa, Fen's mark, Tam's wheel), Pyreholt's and Vexa's secrets out of an unbuilt
+draft, and four gods given a "he" that `Pantheon` doesn't give them. Three were the menu's own: Morrowen's line
+showed before her Ledger had the person, and on the hill at the look back (a part of its own now) Tam's page, the
+Herald's and ten of the Ledger's conditions fell back to before it all (`look_back` added to each; Maud's "Nobody says
+good morning to her now" goes by Tam's fall, not the Herald). Its 17 on the voice wait for Gary.
 
 ### "Corins arm distorts when he takes letter out of his pocket"
 

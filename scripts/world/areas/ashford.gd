@@ -745,6 +745,7 @@ static func _nell() -> Array:
 					[
 						{"who": "nell", "say": "I'm waiting for Tam to come up from the mill. He thinks I don't know about the bank's letter.", "feel": "sad"},
 						{"who": "nell", "say": "A man's pride is a heavy thing to carry on festival night.", "feel": "sad"},
+						{"set": "nell_letter"},
 						# (16 December, the critic's 26: a real choice, once she's
 						# said she knows and he's promised Tam: tell her, or keep
 						# quiet. "Will remember that" follows it only if he speaks.)

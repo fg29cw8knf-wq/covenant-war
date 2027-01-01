@@ -33,10 +33,10 @@ const ACCOUNTS := [
 			["ash_evening", "Ashford hung its lanterns for the last night of the Age, and you won the Lantern Duel. When the sun went down, nobody in Ashford owed anybody anything for one evening. I let them have it."],
 		]]},
 	{"id": "a_note", "title": "The Note", "place": "Ashford", "kind": "story", "when": "tam_letter_seen | tam_told",
-		"open": "!pro_part=burning,cellar,reckoning,tunnel & !pro_tunnel_done & !arrived_thornwood",
+		"open": "!pro_part=burning,cellar,reckoning,tunnel,look_back & !pro_tunnel_done & !arrived_thornwood",
 		"parts": [[
 			["", "Tam Hayes couldn't read, so you read him Ironvault's letter: seventy crowns for seed-barley, grown to four hundred in three winters, due at midnight. You promised not to tell Nell until the festival was over."],
-			["pro_part=burning,cellar,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "Tam Hayes couldn't read, so you read him Ironvault's letter. The next evening he stood between Krell and the inn and challenged the debt, and Krell set the stakes. The note was settled with him. He came to me."],
+			["pro_part=burning,cellar,reckoning,tunnel,look_back | pro_tunnel_done | arrived_thornwood", "Tam Hayes couldn't read, so you read him Ironvault's letter. The next evening he stood between Krell and the inn and challenged the debt, and Krell set the stakes. The note was settled with him. He came to me."],
 		], [
 			# (17 December, the critic's Prologue 1)
 			["", ""],
@@ -62,12 +62,12 @@ const ACCOUNTS := [
 			["", "At midnight the sky tore open. You pulled Corin out from under a cart, and then one streak of white came down to you and no one else, and left a blank white card in your hand. The mark on your neck burned white."],
 		]]},
 	{"id": "p_herald", "title": "The Pale Herald", "place": "Ashford", "kind": "story",
-		"when": "pro_part=taproom,burning,cellar,that_day,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "open": "!ash_marked",
+		"when": "pro_part=taproom,burning,cellar,that_day,reckoning,tunnel,look_back | pro_tunnel_done | arrived_thornwood", "open": "!ash_marked",
 		"parts": [[
 			["", "At dawn my Herald counted the Champions of the seven Seats. Then the Covenant forged an eighth, for the holder of the Last Seal, and the Herald named you the Unsworn. Ashford stepped back from you, and Bram stepped forward."],
 		]]},
 	{"id": "p_burning", "title": "The Ashford Reckoning", "place": "Ashford", "kind": "story",
-		"when": "pro_part=cellar,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "open": "!ash_marked",
+		"when": "pro_part=cellar,reckoning,tunnel,look_back | pro_tunnel_done | arrived_thornwood", "open": "!ash_marked",
 		"parts": [[
 			["", "Krell came at dusk, hours early, holding the notes for twenty-one roofs, every one but the inn's, and offered to burn them all for one white card. Nobody pointed. Tam challenged the debt to buy you time, and Bram took you out through his tunnel."],
 			["pro_tunnel_done | arrived_thornwood", "Krell came at dusk, hours early, and offered to burn every note in Ashford for one white card. Nobody pointed. Tam challenged the debt and died for it, and Bram took you out through his tunnel. From the hill, Ashford was still standing. Corin stayed."],
@@ -152,7 +152,7 @@ const PEOPLE := [
 	{"id": "bram", "look": "bram", "place": "Ashford", "met": "met_bram | arrived_ashford | ash_started", "lines": [
 		["", "Bram. Kept the Crooked Lantern twenty years, and you in it."],
 		["nell_bram_night", "Bram. Came down the Shardlands road with you in his coat, and paid for an inn in gold. He has never said where the gold came from."],
-		["pro_part=that_day,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "Bram. Not who you thought he was. Twenty years of lies, and every one of them kept you alive."],
+		["pro_part=that_day,reckoning,tunnel,look_back | pro_tunnel_done | arrived_thornwood", "Bram. Not who you thought he was. Twenty years of lies, and every one of them kept you alive."],
 		# (17 December, the critic's Prologue 4: what was behind the provisions)
 		["bram_blanket", "Bram. Not who you thought he was. Twenty years of lies, and every one of them kept you alive. Kept a shelter under the Thornwood ready for twenty years, with a blanket in it for a cot."],
 	]},
@@ -163,15 +163,15 @@ const PEOPLE := [
 		# nothing said so. The look back stays silent: it's said here, in
 		# Morrowen's hand, after it. It was "...Challenged the debt for you.
 		# A terrible card player, Krell said. She was wrong.")
-		["pro_part=cellar,tunnel | pro_tunnel_done | arrived_thornwood", "Tam Hayes. Miller of Ashford. A terrible card player, Krell said. She was wrong. Seventy crowns borrowed. Paid in full."],
+		["pro_part=cellar,tunnel,look_back | pro_tunnel_done | arrived_thornwood", "Tam Hayes. Miller of Ashford. A terrible card player, Krell said. She was wrong. Seventy crowns borrowed. Paid in full."],
 		# (17 December, the critic's Prologue 5: the copper from his stall)
-		["pro_part=cellar,tunnel & tam_copper | pro_tunnel_done & tam_copper | arrived_thornwood & tam_copper", "Tam Hayes. Miller of Ashford. A terrible card player, Krell said. She was wrong. Seventy crowns borrowed. Paid in full. You still owe him a copper."],
+		["pro_part=cellar,tunnel,look_back & tam_copper | pro_tunnel_done & tam_copper | arrived_thornwood & tam_copper", "Tam Hayes. Miller of Ashford. A terrible card player, Krell said. She was wrong. Seventy crowns borrowed. Paid in full. You still owe him a copper."],
 	]},
 	{"id": "nell", "look": "elder", "place": "Ashford", "met": "met_nell | ash_nell", "lines": [
 		# (17 December, the critic's Prologue 32: "the first through the
 		# Crooked Lantern's door" was never said in the game)
 		["", "Nell Hayes. Tam's wife. Sits by the well, and misses very little."],
-		["pro_part=cellar,tunnel | pro_tunnel_done | arrived_thornwood", "Nell. I heard her from the hill, under the bell."],
+		["pro_part=cellar,tunnel,look_back | pro_tunnel_done | arrived_thornwood", "Nell. I heard her from the hill, under the bell."],
 	]},
 	{"id": "tilly", "look": "child", "place": "Ashford", "met": "met_tilly | ash_tilly_seen | ash_tilly | has_lantern_moth", "lines": [
 		["", "Tilly. Seven. Her Lantern Moth wouldn't wake for her."],
@@ -206,10 +206,10 @@ const PEOPLE := [
 		["", "Mr Hendry. Counted Ashford's roofs on Lantern Night: twenty-one."],
 		["hendry_gone", "Mr Hendry. Counted Ashford's roofs on Lantern Night: twenty-one. Wished you a happy one, and meant it."],
 	]},
-	{"id": "herald", "look": "herald", "place": "Ashford", "met": "pro_part=taproom,burning,cellar,that_day,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "lines": [
+	{"id": "herald", "look": "herald", "place": "Ashford", "met": "pro_part=taproom,burning,cellar,that_day,reckoning,tunnel,look_back | pro_tunnel_done | arrived_thornwood", "lines": [
 		["", "My Herald. It says what the Covenant gives it to say, and nothing else."],
 	]},
-	{"id": "krell", "look": "krell", "place": "Ashford", "met": "pro_part=cellar,reckoning,tunnel | pro_tunnel_done | arrived_thornwood", "lines": [
+	{"id": "krell", "look": "krell", "place": "Ashford", "met": "pro_part=cellar,reckoning,tunnel,look_back | pro_tunnel_done | arrived_thornwood", "lines": [
 		["", "Sabine Krell. Ironvault's Huntmaster. Never raises her voice. Wanted the white card, not a heap of ashes."],
 	]},
 	{"id": "dask", "look": "hunter", "place": "The Thornwood", "met": "beat_hunter", "lines": [

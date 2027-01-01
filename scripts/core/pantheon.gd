@@ -180,7 +180,8 @@ static func god_name(id: String) -> String:
 ## What they want; "after": what's said once Ashford has burned and Tam with it.
 static func wants(id: String) -> String:
 	var g: Dictionary = ALL[id]
-	if g.has("after") and GodsPage.you_claim():
+	# (1 January, the critic's lore 3: it went by the Herald, so it was said in the tunnel, a minute before Tam's fall is seen)
+	if g.has("after") and LedgerEntries.check(LorePages.AFTER):
 		return String(g.after)
 	return String(g.wants)
 
