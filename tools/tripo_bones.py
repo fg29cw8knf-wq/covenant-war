@@ -21,7 +21,7 @@ import numpy as np
 SIDE = {"L": "Left", "R": "Right"}
 BONE = {"BoneRoot": "Root", "Hip": "Hips", "Waist": "Spine", "Spine01": "Spine1", "Spine02": "Spine2",
         "NeckTwist01": "Neck", "Head": "Head"}
-RIDE = {"Pelvis": [("Hips", 1)], "NeckTwist02": [("Neck", .5), ("Head", .5)], "FacialBone": [("Head", 1)]}
+RIDE = {"Pelvis": [("Hips", 1)], "neutral_bone": [("Spine2", 1)], "NeckTwist02": [("Neck", .5), ("Head", .5)], "FacialBone": [("Head", 1)]}
 for s, S in SIDE.items():
     for a, b in (("Clavicle", "Shoulder"), ("Upperarm", "Arm"), ("Forearm", "ForeArm"), ("Hand", "Hand"),
                  ("Thigh", "UpLeg"), ("Calf", "Leg"), ("Foot", "Foot"), ("ToeBase", "ToeBase")):

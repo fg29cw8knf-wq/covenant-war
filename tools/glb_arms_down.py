@@ -20,7 +20,14 @@ pose with its own weights and written as its new shape, and the rig's rest
 and bind are the pose: nothing else in the file changes, the clips included
 (tools/rig_person.sh drops them anyway).
 
-    python3 tools/glb_arms_down.py <T-pose model.glb> <out.glb>
+    python3 tools/glb_arms_down.py <T-pose model.glb> <out.glb> [--shoulders 9] [--curl 0.6] [--out 40]
+--shoulders: first the collarbones turned down by this many degrees (1 January: with the arms
+brought down from a T, Tam's and Hob's shoulders stood up by their ears like a footballer's
+pads, and Dask's sleeves puffed over his waistcoat). --curl: the fingers, drawn stiff and
+spread, let fall into the loose curl of a hand at rest: that much of Figure3D.CURL, half the
+spread taken out of them, and the thumb let in a little. --out: how far out from straight down
+the arms rest (for clothes: brought right down, Tam's and Hob's shirts folded in on themselves
+under the arm, and stood open there when they cheered; half way down is half the fold).
 Then tools/rig_person.sh on <out.glb> as on the T-pose file.
 """
 import json
@@ -34,6 +41,9 @@ UPPER_OUT = 16.0     # degrees out from straight down
 ELBOW_BEND = 12.0    # degrees forward at the elbow
 TWIST_SHOULDER = 0.6  # of the turn bringing the palms to the thighs, the share the upper arm takes (the forearm the rest)
 KNUCKLES_IN = 0.3    # the line across the knuckles, index to little finger: forward, this much in to the body
+CURL = {"Index": (16.0, 26.0, 12.0), "Middle": (22.0, 32.0, 14.0), "Ring": (27.0, 36.0, 16.0), "Pinky": (31.0, 40.0, 18.0)}   # (Figure3D.CURL)
+TOGETHER = 0.5       # of the fingers' spread, taken out
+THUMB_IN = 0.3       # of the way from where the thumb points to where the first finger does
 NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 DT = {5126: np.float32, 5123: np.uint16, 5125: np.uint32, 5121: np.uint8}
 
@@ -85,6 +95,10 @@ def about(p, r):
 
 def main():
     src, out = sys.argv[1], sys.argv[2]
+    extra = sys.argv[3:]
+    drop = float(extra[extra.index("--shoulders") + 1]) if "--shoulders" in extra else 0.0
+    curl = float(extra[extra.index("--curl") + 1]) if "--curl" in extra else 0.0
+    upper_out = float(extra[extra.index("--out") + 1]) if "--out" in extra else UPPER_OUT
     b = open(src, "rb").read()
     cl, = struct.unpack("<I", b[12:16])
     j = json.loads(b[20:20 + cl])
@@ -162,8 +176,23 @@ def main():
     G2 = dict(G)
     for side, out_dir in (("Left", left), ("Right", -left)):
         arm, fore, hand = byname[side + "Arm"], byname[side + "ForeArm"], byname[side + "Hand"]
+
+        def move(k0, r):
+            t = about(G2[k0][:3, 3], r)
+            for k in subtree(k0):
+                if k in W:
+                    W[k] = t @ W[k]
+                    G2[k] = t @ G2[k]
+
+        if drop:
+            sh = byname[side + "Shoulder"]
+            c = G2[arm][:3, 3] - G2[sh][:3, 3]
+            a = math.radians(drop)
+            flat = c / np.linalg.norm(c)
+            move(sh, arc(flat, flat * math.cos(a) - up * math.sin(a)))
+            print("%s: shoulder let down %.0f deg (%.1f cm)" % (side, drop, 100 * np.dot(up, c - (G2[arm][:3, 3] - G2[sh][:3, 3]))))
         d0 = G2[fore][:3, 3] - G2[arm][:3, 3]
-        a = math.radians(UPPER_OUT)
+        a = math.radians(upper_out)
         d1 = out_dir * math.sin(a) - up * math.cos(a)
         r1 = arc(d0, d1)
         t1 = about(G2[arm][:3, 3], r1)
@@ -209,6 +238,29 @@ def main():
         ang2, ax2 = knuckle_turn(G2[hand][:3, 3] - G2[fore][:3, 3])
         turn_about(fore, ax2, ang2)
         print("%s: and %.0f deg in the forearm" % (side, math.degrees(ang2)))
+        if curl:
+            # (the palm's side: for the left hand, the line across the knuckles x the way the fingers go)
+            def tip(nm):
+                q = [byname[side + "Hand" + nm + str(n)] for n in (1, 2, 3)]
+                return q, (lambda v: v / np.linalg.norm(v))(G2[q[2]][:3, 3] - G2[q[0]][:3, 3])
+            mid = tip("Middle")[1]
+            kn = G2[byname[side + "HandPinky1"]][:3, 3] - G2[byname[side + "HandIndex1"]][:3, 3]
+            palm = np.cross(kn, mid) * (1.0 if side == "Left" else -1.0)
+            palm /= np.linalg.norm(palm)
+            for nm, deg in CURL.items():
+                q, f = tip(nm)
+                f1 = f - np.dot(f, palm) * palm
+                m1 = mid - np.dot(mid, palm) * palm
+                f1, m1 = f1 / np.linalg.norm(f1), m1 / np.linalg.norm(m1)
+                together = f1 * (1 - TOGETHER) + m1 * TOGETHER
+                move(q[0], arc(f1, together))
+                for k0, d in zip(q, deg):
+                    ax = np.cross(tip(nm)[1], palm)
+                    turn_about(k0, ax / np.linalg.norm(ax), math.radians(d * curl))
+            q, f = tip("Thumb")
+            g = tip("Index")[1]
+            move(q[0], arc(f, f * (1 - THUMB_IN) + g * THUMB_IN))
+            print("%s: fingers curled, palm faces %s" % (side, np.round(palm, 2)))
         print("%s: upper arm %s -> %s (%.0f deg), forearm bent %.0f deg" % (side, np.round(d0 / np.linalg.norm(d0), 2), np.round(d1, 2),
               math.degrees(math.acos(np.clip(np.dot(d0 / np.linalg.norm(d0), d1), -1, 1))), ELBOW_BEND))
 

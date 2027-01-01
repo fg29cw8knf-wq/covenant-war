@@ -71,21 +71,23 @@ const OWN_GAIT := {
 	# (26 November: his Smart Mesh body plays the same clips on hips 1.4 %
 	# lower, so each stride is that much shorter)
 	"player_a": {"walk": 1.69, "run": 4.27, "sneak": 0.86},
-	"player_b": {"walk": 1.66, "run": 4.22, "sneak": 0.85},
-	"player_c": {"walk": 1.62, "run": 4.10, "sneak": 0.83},
+	# (1 January: Dask, Wren and the six villagers made in Tripo from Kit's drawings, their strides
+	# read off the planted foot: tools/gait_pace.gd)
+	"player_b": {"walk": 1.63, "run": 4.28, "sneak": 0.82},
+	"player_c": {"walk": 1.72, "run": 4.42, "sneak": 0.83},
 	"player_d": {"walk": 1.75, "run": 4.44, "sneak": 0.90},
 	"corin": {"walk": 1.70, "run": 4.32},
 	# (21 December: his Smart Mesh body's hips 0.9 % higher, its stride as much longer)
 	"bram": {"walk": 1.70, "run": 4.34},
-	"hob": {"walk": 1.85, "run": 4.70, "sneak": 0.95},
+	"hob": {"walk": 1.72, "run": 4.50, "sneak": 0.85},
 	# Ned walks and runs on the player's clips, fitted to his height
-	"ned": {"walk": 1.67, "run": 4.23, "sneak": 0.85},
-	"tam": {"walk": 1.63, "run": 4.12},
+	"ned": {"walk": 1.70, "run": 4.42, "sneak": 0.83},
+	"tam": {"walk": 1.78, "run": 4.50},
 	# Kaethis, the Hand Before (8 November, Gary's Tripo3D model of Bram's god,
 	# rigged like Warden Hale; 2.30 m tall, so its long strides)
 	"kaethis": {"walk": 2.42, "run": 6.14, "sneak": 1.24},
-	"tilly": {"walk": 1.00, "run": 2.54},
-	"nell": {"walk": 1.11, "run": 2.81},
+	"tilly": {"walk": 1.18, "run": 3.05},
+	"nell": {"walk": 1.50, "run": 3.86},
 	# the crowd's looks (22 October: the farmer and the trader on Player B's
 	# clips, the merchant on Tam's 34-joint library)
 	"farmer": {"walk": 1.70, "run": 4.30, "sneak": 0.87},
@@ -99,7 +101,7 @@ const OWN_GAIT := {
 	"child_c": {"walk": 0.70, "run": 1.77},
 	# Gary's 27 October three: Corin's mam, Huntmaster Krell and the refugee
 	# woman (the travel-worn woman), each on her own 21 clips
-	"corin_mam": {"walk": 1.70, "run": 4.30},
+	"corin_mam": {"walk": 1.70, "run": 4.48},
 	"krell": {"walk": 1.56, "run": 3.95},
 	"refugee": {"walk": 1.58, "run": 4.00},
 	# Gary's 2 November three: Warden Hale, the Sun Guard and Ironvault's
@@ -1771,7 +1773,7 @@ func _seated_pose() -> Dictionary:
 ## (tools/stick_weights.py): where its foot is in that hand bone's own frame
 ## (from the model's bind pose: Nell's carved stick). stick_foot() gives it
 ## where it is now.
-const STICKS := {"nell": Vector3(-0.0625, -0.8806, -0.0928)}
+const STICKS := {"nell": Vector3(-0.0401, -0.8898, 0.0738)}
 
 
 ## Their walking stick stood upright with its foot on `foot` (world), the
@@ -2045,12 +2047,12 @@ const MOUTHS := {
 	# lips meet 0.75 cm over it and 11.9 ahead, half a centimetre to his right of its line, the
 	# nose's tip 3.8 over and 14 ahead. The same for Krell and the Sun Guard below)
 	"corin": [Vector3(-0.005, 0.0075, 0.119), 0.029, 0.95],
-	"tilly": [Vector3(0.0, -0.003, 0.13), 0.019, 0.8],
-	"nell": [Vector3(0.0, -0.02, 0.157), 0.024, 0.95],
-	"tam": [Vector3(0.0, 0.064, 0.171), 0.024, 1.0],
-	"ned": [Vector3(0.0, 0.066, 0.193), 0.028, 1.0],
-	"hob": [Vector3(0.0, 0.035, 0.17), 0.026, 1.0],
-	"corin_mam": [Vector3(0.0, 0.024, 0.156), 0.023, 0.95],
+	"tilly": [Vector3(-0.004, 0.0165, 0.096), 0.022, 0.72],
+	"nell": [Vector3(-0.004, -0.0155, 0.103), 0.026, 0.75],
+	"tam": [Vector3(0.0, -0.018, 0.134), 0.024, 1.0],
+	"ned": [Vector3(0.0, 0.015, 0.121), 0.028, 1.0],
+	"hob": [Vector3(-0.002, -0.0035, 0.128), 0.026, 1.0],
+	"corin_mam": [Vector3(-0.006, 0.002, 0.110), 0.025, 0.8],
 	"merchant": [Vector3(0.0, 0.035, 0.185), 0.024, 1.0],
 	"trader": [Vector3(0.0, 0.034, 0.17), 0.024, 1.0],
 	"farmer": [Vector3(0.0, 0.046, 0.156), 0.024, 1.0],
@@ -2064,6 +2066,9 @@ const MOUTHS := {
 	"enforcer": [Vector3(0.0, 0.0, 0.139), 0.023, 0.95],
 	"sun_guard": [Vector3(-0.0065, -0.0087, 0.109), 0.023, 0.9],
 	"refugee": [Vector3(0.0, 0.004, 0.16), 0.023, 0.95],
+	# (1 January: Dask and Wren, made in Tripo from Kit's drawings as the six villagers above were: they'd had no mouths to move)
+	"player_b": [Vector3(-0.0035, -0.0235, 0.103), 0.025, 0.9],
+	"player_c": [Vector3(-0.002, -0.004, 0.101), 0.025, 0.75],
 }
 
 
@@ -2201,12 +2206,12 @@ const EYES := {
 	"corin": [Vector3(-0.0388, 0.0694, 0.111), Vector3(0.0295, 0.0698, 0.111), Vector2(0.0120, 0.0050), 0.017, Color(0.58, 0.35, 0.28)],
 	"krell": [Vector3(-0.0367, 0.0582, 0.080), Vector3(0.0329, 0.0575, 0.080), Vector2(0.0125, 0.0055), 0.016, Color(0.48, 0.33, 0.28)],
 	"sun_guard": [Vector3(-0.0385, 0.0585, 0.099), Vector3(0.0275, 0.0585, 0.099), Vector2(0.0120, 0.0045), 0.014, Color(0.42, 0.28, 0.22)],
-	"tilly": [Vector3(-0.0360, 0.0515, 0.106), Vector3(0.0280, 0.0520, 0.106), Vector2(0.0140, 0.0078), 0.018, Color(0.62, 0.41, 0.30)],
-	"nell": [Vector3(-0.0350, 0.0470, 0.133), Vector3(0.0310, 0.0465, 0.133), Vector2(0.0130, 0.0055), 0.019, Color(0.42, 0.25, 0.17)],
-	"tam": [Vector3(-0.0420, 0.1305, 0.147), Vector3(0.0320, 0.1305, 0.147), Vector2(0.0140, 0.0050), 0.020, Color(0.70, 0.46, 0.36)],
-	"ned": [Vector3(-0.0220, 0.1430, 0.169), Vector3(0.0500, 0.1330, 0.169), Vector2(0.0135, 0.0060), 0.019, Color(0.49, 0.30, 0.24)],
-	"hob": [Vector3(-0.0430, 0.1050, 0.146), Vector3(0.0360, 0.1050, 0.146), Vector2(0.0140, 0.0050), 0.019, Color(0.38, 0.24, 0.17)],
-	"corin_mam": [Vector3(-0.0370, 0.0890, 0.132), Vector3(0.0300, 0.0885, 0.132), Vector2(0.0120, 0.0050), 0.017, Color(0.34, 0.24, 0.21)],
+	"tilly": [Vector3(-0.0357, 0.0638, 0.078), Vector3(0.0308, 0.0638, 0.078), Vector2(0.0139, 0.0080), 0.018, Color(0.80, 0.60, 0.48)],
+	"nell": [Vector3(-0.0364, 0.0450, 0.101), Vector3(0.0235, 0.0472, 0.100), Vector2(0.0117, 0.0044), 0.021, Color(0.60, 0.38, 0.26)],
+	"tam": [Vector3(-0.0431, 0.0502, 0.116), Vector3(0.0336, 0.0506, 0.116), Vector2(0.0157, 0.0052), 0.020, Color(0.78, 0.57, 0.46)],
+	"ned": [Vector3(-0.0350, 0.0874, 0.099), Vector3(0.0393, 0.0827, 0.099), Vector2(0.0130, 0.0050), 0.024, Color(0.68, 0.47, 0.37)],
+	"hob": [Vector3(-0.0384, 0.0678, 0.113), Vector3(0.0328, 0.0670, 0.113), Vector2(0.0144, 0.0055), 0.016, Color(0.55, 0.39, 0.29)],
+	"corin_mam": [Vector3(-0.0366, 0.0647, 0.103), Vector3(0.0281, 0.0647, 0.103), Vector2(0.0115, 0.0050), 0.018, Color(0.54, 0.43, 0.37)],
 	"merchant": [Vector3(-0.0430, 0.0975, 0.161), Vector3(0.0280, 0.0985, 0.161), Vector2(0.0135, 0.0055), 0.017, Color(0.38, 0.22, 0.12)],
 	"trader": [Vector3(-0.0350, 0.1075, 0.146), Vector3(0.0290, 0.1080, 0.146), Vector2(0.0130, 0.0050), 0.012, Color(0.58, 0.40, 0.30)],
 	"farmer": [Vector3(-0.0340, 0.1075, 0.132), Vector3(0.0290, 0.1080, 0.132), Vector2(0.0130, 0.0055), 0.014, Color(0.58, 0.38, 0.30)],
@@ -2216,6 +2221,8 @@ const EYES := {
 	"tobin": [Vector3(-0.0320, 0.0895, 0.103), Vector3(0.0330, 0.0900, 0.103), Vector2(0.0125, 0.0080), 0.017, Color(0.38, 0.21, 0.15)],
 	"hale": [Vector3(-0.0360, 0.0355, 0.115), Vector3(0.0260, 0.0350, 0.115), Vector2(0.0130, 0.0050), 0.013, Color(0.52, 0.33, 0.27)],
 	"ysa": [Vector3(-0.0340, 0.0830, 0.105), Vector3(0.0280, 0.0835, 0.105), Vector2(0.0130, 0.0075), 0.016, Color(0.50, 0.31, 0.21)],
+	"player_b": [Vector3(-0.0328, 0.0394, 0.095), Vector3(0.0263, 0.0394, 0.095), Vector2(0.0132, 0.0048), 0.012, Color(0.56, 0.38, 0.30)],
+	"player_c": [Vector3(-0.0354, 0.0623, 0.095), Vector3(0.0283, 0.0622, 0.094), Vector2(0.0154, 0.0063), 0.0155, Color(0.50, 0.31, 0.22)],
 }
 var _lids := 0.0
 var _lids_tw: Tween
@@ -4947,9 +4954,9 @@ func _apply_grip() -> void:
 const PINCH_FLESH := {
 	"": [0.0098, 0.0075, 0.0125, 0.75],
 	"corin": [0.0098, 0.0075, 0.0135, 0.75],
-	"tam": [0.0215, 0.024, 0.020, 0.9],
-	"hob": [0.018, 0.024, 0.020, 0.9],
-	"tilly": [0.0085, 0.0065, 0.0105, 1.1],
+	"tam": [0.0148, 0.0095, 0.0182, 0.75],
+	"hob": [0.0120, 0.0075, 0.0145, 0.75],
+	"tilly": [0.0056, 0.0042, 0.0067, 0.75],
 }
 const PINCH_OPEN := 0.022     # how far open the fingers and thumb come on (m each side)
 const REGRIP := 0.4           # how far open they come as a hold's shifted on it (of PINCH_OPEN)
