@@ -30,8 +30,11 @@ README has each note, what was wrong and what was done ("Gary's twelve play note
    change: look at both on the trial build.
 4. **A hand-rub for the broad-chested**: held out where it clears them their wrists can't bring the palms together.
    One hand over the other, crosswise, is how to do it. `tests/sit_rub_peek.tscn -- <dir> search` and `all`.
-5. `jerks` and `talk_corin` were still running when this was written: their results are in the chat, not here.
-6. Nothing here was seen on a real Mac or iPhone.
+5. Nothing here was seen on a real Mac or iPhone.
+
+The bot's parts run on this build: `sit_rub`, `pocket_reach`, `waking`, `prologue_day`, `lantern_duel`, `talk_corin`,
+`jerks`, `jerks_leave`, `letter_late`. Not run: the white sky, `talk_afternoon`, `day_60`, the evening's stills, the
+Thornwood and everything after it (nothing of theirs was touched, but the faces, the music and `NO_RUB` reach them).
 
 ## This workspace (Claude's cloud one), for whoever's next in it
 

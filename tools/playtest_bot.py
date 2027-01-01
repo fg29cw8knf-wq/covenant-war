@@ -89,7 +89,7 @@ PARTS = [
          scene="sit_rub_peek", args=["all"], fps=30, timeout=900,
          ok=r"SIT RUB ALL: ok", bad=[r"SIT RUB ALL: these"], record=False),
     dict(name="pocket_reach", title="Corin's letter out of his pocket: his forearm across his front, not through it",
-         scene="pocket_reach_peek", args=[], fps=30, timeout=300,
+         scene="pocket_reach_peek", args=[], fps=60, timeout=300,
          ok=r"POCKET REACH: ok", bad=[r"POCKET REACH: \d+ fault", r"^\s+FAULT "], record=False),
     dict(name="talk_corin", title="How a talk's filmed: Corin, the morning (every face on the screen, clear of the words, big enough to read)",
          scene="talk_look", args=["corin", "max=60", "order=0"], fps=20, timeout=900,

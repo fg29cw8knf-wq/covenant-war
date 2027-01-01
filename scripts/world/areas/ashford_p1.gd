@@ -7236,6 +7236,12 @@ const POCKETS := {
 }
 
 
+## How long a letter takes going back to a pocket across their chest, and a hand
+## coming off it there (s).
+const POCKET_BACK := 0.9
+const POCKET_OFF := 0.7
+
+
 static func _pocket_hand(f: Figure3D, l: Node3D, how: String, hand: String, secs: float, h = null) -> void:
 	if h == null:
 		h = (POCKETS.get(how, {}) as Dictionary).get(hand)
@@ -7403,8 +7409,14 @@ static func _letter_into(w: World, f: Figure3D, l: Node3D, hand: String, bone: S
 	if b >= 0:
 		var own := f._pivot.global_transform.affine_inverse() * f._skel.global_transform * f._skel.get_bone_global_pose(b)
 		var to := own * Transform3D(Basis.from_euler(rot).scaled_local(Vector3.ONE * size), at)
-		_pocket_hand(f, l, f._model_name, hand, 0.45)
-		await _sheet_to(w, f, l, to, 0.5).finished
+		# (1 January: across his chest to it, his elbow comes further than it did
+		# when it was tucked in by his side. In half a second it was moving at
+		# 1.7 m/s, and a frame's hitch in it showed: the bot's "from 1.7 m/s to a
+		# dead stop in one frame". Unhurried, as anyone pockets a letter they've
+		# been asked to leave be.)
+		var go := POCKET_BACK if (POCKETS.get(f._model_name, {}) as Dictionary).has(hand) else 0.5
+		_pocket_hand(f, l, f._model_name, hand, go - 0.05)
+		await _sheet_to(w, f, l, to, go).finished
 		if not is_instance_valid(f) or not is_instance_valid(l):
 			return
 	# (his fingers off it, then it's the pocket's: the other way round they went

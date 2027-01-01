@@ -17,6 +17,11 @@ const TOUCH = preload("res://tests/touch_check.gd")
 ## goes (degrees): more is a fault. (As it was: 9 cm and 13 degrees.)
 const DEEP := 0.03
 const OVER := 12.0
+## ... and his elbow losing more speed than this in one frame as it's put away
+## (m/s: tests/pose_watch.gd's LURCH, 21 mm a frame at sixty, is what the bot goes by).
+const STOP := 1.25
+## The hold he read it in until 1 January, which the pocket had too (`old`).
+const OLD_HOLD := [Vector2(0.0350, -0.0311), 0.750, 0.832, Vector3(0.113, -0.234, -0.252)]
 
 var out := "/tmp/pocket"
 var cam: Camera3D
@@ -25,6 +30,9 @@ var _due := ""
 var _worst := {}
 var faults: Array = []
 var _side := "left"
+var _track := false
+var _path: Array = []
+var _stage := ""
 var _last := {}
 
 
@@ -84,6 +92,8 @@ func _ready() -> void:
 	AshfordP1.attach(fig, AshfordP1.COAT_LETTER_BONE, l, AshfordP1.COAT_LETTER, AshfordP1.COAT_LETTER_ROT)
 	l.scale = Vector3.ONE * AshfordP1.COAT_LETTER_SCALE
 	fig._skel.skeleton_updated.connect(func() -> void:
+		if _track:
+			_path.append([fig._skel.global_transform * fig._skel.get_bone_global_pose(fig._skel.find_bone("LeftForeArm")).origin, _stage, get_process_delta_time()])
 		if _due != "":
 			_measure(_due)
 			_due = "")
@@ -116,7 +126,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if a.has("old"):
-		AshfordP1._fingers(fig, l, "left", AshfordP1.SHEETS["corin"]["left"], 0.45, false, false)
+		AshfordP1._fingers(fig, l, "left", OLD_HOLD, 0.45, false, false)
 	else:
 		AshfordP1._pocket_hand(fig, l, "corin", "left", 0.45)
 	# on his way to it, and there
@@ -157,6 +167,48 @@ func _ready() -> void:
 			await _wait(0.4)
 		get_tree().quit()
 		return
+	# ... and back into his pocket, as AshfordP1._letter_into has it, his elbow's
+	# speed written down every frame: it mustn't stop dead (the bot's pose watch,
+	# 1 January: "corin's left elbow: from 1.7 m/s to a dead stop in one frame")
+	_track = true
+	AshfordP1._sheet_off(fig, "right", 0.3)
+	var pb := fig._skel.find_bone(AshfordP1.COAT_LETTER_BONE)
+	var own := fig._pivot.global_transform.affine_inverse() * fig._skel.global_transform * fig._skel.get_bone_global_pose(pb)
+	var to := own * Transform3D(Basis.from_euler(AshfordP1.COAT_LETTER_ROT).scaled_local(Vector3.ONE * AshfordP1.COAT_LETTER_SCALE), AshfordP1.COAT_LETTER)
+	var go: float = 0.5 if a.has("old") else AshfordP1.POCKET_BACK
+	AshfordP1._pocket_hand(fig, l, "corin", "left", go - 0.05)
+	_mark("to the pocket")
+	await AshfordP1._sheet_to(null, fig, l, to, go).finished
+	_mark("lets go")
+	AshfordP1._sheet_off(fig, "left", AshfordP1.POCKET_OFF if a.has("old") == false else 0.7)
+	await _wait((AshfordP1.POCKET_OFF if a.has("old") == false else 0.7) + 0.05)
+	_mark("in his pocket")
+	AshfordP1.attach(fig, AshfordP1.COAT_LETTER_BONE, l, AshfordP1.COAT_LETTER, AshfordP1.COAT_LETTER_ROT)
+	l.scale = Vector3.ONE * AshfordP1.COAT_LETTER_SCALE
+	await _wait(0.6)
+	_track = false
+	var worst_stop := 0.0
+	var where := ""
+	for i in range(2, _path.size()):
+		var d0: float = (_path[i - 1][0] as Vector3).distance_to(_path[i - 2][0])
+		var d1: float = (_path[i][0] as Vector3).distance_to(_path[i - 1][0])
+		var fps := 1.0 / maxf(0.0001, float(_path[i][2]))
+		if (d0 - d1) * fps > worst_stop:
+			worst_stop = (d0 - d1) * fps
+			where = "%s: from %.2f to %.2f m/s in one frame" % [String(_path[i][1]), d0 * fps, d1 * fps]
+	if a.has("speeds"):
+		var row := ""
+		var last := ""
+		for i in range(1, _path.size()):
+			if String(_path[i][1]) != last:
+				last = String(_path[i][1])
+				row += "\n  [%s] " % last
+			row += "%.2f " % ((_path[i][0] as Vector3).distance_to(_path[i - 1][0]) / maxf(0.0001, float(_path[i][2])))
+		print("POCKET REACH speeds (m/s, a frame each):", row)
+	print("POCKET REACH away: his left elbow's sharpest slowing, ", where)
+	_worst["stop"] = [snappedf(worst_stop, 0.01), where]
+	if worst_stop > STOP:
+		faults.append("his left elbow stops short putting it away (%s)" % where)
 	for k in _worst:
 		print("POCKET REACH worst: ", k, " ", _worst[k])
 	if float(_worst.get("skin", [0.0])[0]) > DEEP * 100.0:
@@ -170,11 +222,15 @@ func _ready() -> void:
 	get_tree().quit()
 
 
+func _mark(stage: String) -> void:
+	_stage = stage
+
+
 func _wait(secs: float) -> void:
 	var t := 0.0
 	while t < secs:
 		await get_tree().process_frame
-		t += 1.0 / 30.0
+		t += get_process_delta_time()
 
 
 func _see(name: String, views: Array, drawn: bool) -> void:

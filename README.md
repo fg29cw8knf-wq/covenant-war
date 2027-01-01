@@ -93,6 +93,8 @@ his side and behind him. With his hand on his own chest that left his elbow one 
 his forearm inside his chest, and rolled 13 degrees further than a forearm turns. The pocket has its own hold
 (`AshfordP1.POCKETS`: elbow out ahead of his ribs, his forearm across his front): 0.0 cm, going and coming back. And as
 he holds it, since his new body of 30 December, 4.8 cm of the same forearm was in his ribs: 0.0 (`SHEETS.corin`).
+Going back to his pocket it takes 0.9 s, not half a second (`POCKET_BACK`): his elbow has further to come now, and at the
+old pace the bot's pose watch caught it stopping short ("from 1.7 m/s to a dead stop in one frame").
 `tests/pocket_reach_peek.tscn` (`old`: as it was; `search`, `search_hold`: how they were found).
 
 ### "When you click on the barrel beams arms go into his body"
@@ -112,7 +114,8 @@ both faults have a part of their own in `tools/playtest_bot.py` (`sit_rub`, `poc
 - Every script loads (`tests/compile_check.tscn`: 150).
 - The bot, on this build against the live one (`6d2fce9`): `sit_rub` and `pocket_reach` pass; the Lantern Duel and
   the story read-through pass; the Prologue's day plays to the end with no new fault, and Corin's hand in his own
-  chest at "My way out of this mud-hole!" is gone. (In this workspace the waking and the day end "Problems found" on
+  chest at "My way out of this mud-hole!" is gone. How Corin's talk is filmed: ok, 46 pictures. The morning's talk
+  at sixty frames a second, all three ways round (`jerks`, `jerks_leave`, `letter_late`): 0 jerks. (In this workspace the waking and the day end "Problems found" on
   both builds: six creatures' pictures don't load here.)
 - **Two that the new forearm watch found, as old as the scenes, and not mended yet:** the hero's right forearm is
   5.6 cm into his own side for 1.3 s as he takes the deck from Bram ("I always said: when you're ready"), and Bram's
