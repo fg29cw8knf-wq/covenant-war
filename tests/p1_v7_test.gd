@@ -94,6 +94,7 @@ var _pose = null
 var _order: Array = []
 var _asked := 0
 var _pick: PackedStringArray = []
+var _no_gate := false      # nogate: don't try the lane's gate before Corin's news (the filmed runs)
 var _mis_rounds := 0
 var _mis_tries := 0
 var _steer := Vector3.ZERO
@@ -136,6 +137,8 @@ func _ready() -> void:
 			DollArt.test_look = s.substr(5)   # the player as look B, C or D
 		elif s == "mischief":
 			_mischief = true
+		elif s == "nogate":
+			_no_gate = true
 		elif s.begins_with("from="):
 			_from = s.substr(5)
 		elif s.begins_with("order="):
@@ -300,6 +303,33 @@ func _the_rest(v: AshfordVillage) -> void:
 	await _until(func() -> bool: return Game.flag("corin_met"), 40.0, "Corin calling")
 	await _until(func() -> bool: return Game.flag("ash_won_lantern") and not world.busy, 600.0, "the Lantern Duel and Bram's lines")
 	await _shot("afternoon")
+	# (1 January 2027, Gary: the duel first, "then after the duel we can have
+	# the normal talk about the letter etc", and the critic's 12, "12 yes".)
+	# Corin's news waits at the merchant carts: the objective and the arrow
+	# send the player there, the lane to the mill waits for it, and so does
+	# his mam's "Off to the city, my Corin" at the bakery door.
+	_expect(not Game.flag("corin_letter"), "Corin's letter was told before the Lantern Duel")
+	_expect(String(Game.flag("objective", "")) == AshfordDay.CORIN_FIRST, "after the duel the objective is \"%s\"" % Game.flag("objective", ""))
+	_expect(world.hud.way.target != Vector3.INF, "the way to Corin at the carts isn't shown")
+	_expect(not AshfordDay.lane_wanted(), "the lane to the mill doesn't wait for Corin's news")
+	_expect(not world.has_meta("thing_maudie"), "Maudie's at her door with his news before he's told it")
+	await _until(func() -> bool:
+		var cb := Cine.body(world, "corin")
+		return cb != null and Vector2(cb.global_position.x - AshfordDay.CORIN_CARTS.x, cb.global_position.z - AshfordDay.CORIN_CARTS.z).length() < 0.8, 90.0, "Corin at the merchant carts")
+	if not _no_gate:
+		# at the lane's gate before he's been heard: a thought, and no mill
+		_teleport(AshfordDay.LANE_MOUTH)
+		await _secs(0.3)
+		_goal = func() -> Vector3: return AshfordDay.LANE
+		await _until(func() -> bool: return world.busy or AshfordDay.at_mill(world.player.global_position), 40.0, "the lane's gate, before Corin's news")
+		_goal = Callable()
+		await _until(func() -> bool: return not world.busy, 60.0, "the thought at the lane's gate")
+		_expect(not AshfordDay.at_mill(world.player.global_position) and not Game.flag("ash_tam"), "the lane took him to the mill before Corin's news")
+		await _shot("lane_waits")
+	await _talk_to("corin")
+	await _until(func() -> bool: return Game.flag("corin_letter") and not world.busy, 900.0, "Corin's letter at the carts")
+	await _shot("after_carts")
+	_expect("corin_rematch" not in duels, "the rematch was played unasked")
 	# (17 December) the things left about by the Lantern: Bram's riddle on the
 	# barrel by his stool, and the winners' names on the stake, his own cut
 	# under them
@@ -945,6 +975,10 @@ func _answer(dlg: DialogueBox) -> int:
 	# (26 December, `nocollar`: he leaves his collar undone at the glass, and
 	# Bram tells him to do it up at the bar)
 	if _nocollar and "collar" in first:
+		return 1
+	# (1 January 2027: Corin's rematch, offered at the end of his talk at the
+	# carts, isn't played here)
+	if first == "Lantern rules, then.":
 		return 1
 	var n := dlg._choices.get_child_count()
 	for i in n:

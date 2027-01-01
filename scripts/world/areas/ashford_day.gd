@@ -51,6 +51,12 @@ const TAM_TALKS := Vector3(-4.27, 0, -9.84)
 const SUNSET_SECS := 7.5
 ## The Objective lines (v7).
 const FESTIVAL := "Explore Ashford and help prepare for the festival.\nOptional: challenge villagers to friendly card duels."
+## Straight after the Lantern Duel, until Corin's told his news at the merchant
+## carts (1 January 2027, Gary: the duel first, "then after the duel we can have
+## the normal talk about the letter etc", and "12 yes": the critic's "after the
+## first duel, show where a free game is"). The arrow's on him, and the lane to
+## the mill waits for it (_corin_first).
+const CORIN_FIRST := "Find Corin by the merchant carts: he's bursting to tell you something. (Follow the arrow.)\nOptional: he'll give you a proper game there, whenever you like."
 ## Until Tam's been seen (29 October, Gary: "It's not clear for players how
 ## to get to Tam's mill"): where he is and the way there, and the way marked
 ## on the screen (WorldHUD.set_way: the signpost at the lane's mouth, then
@@ -84,6 +90,8 @@ static func day_objective() -> String:
 		"afternoon":
 			if jobs_done():
 				return SUN_GOING
+			if not Game.flag("corin_letter"):
+				return CORIN_FIRST
 			if lane_pointed():
 				return FESTIVAL_TAM
 			if not Game.flag("ash_tam"):
@@ -229,6 +237,14 @@ static func show_way(w: World) -> void:
 	if at_mill(p):
 		w.hud.set_way(null, null)
 		return
+	if phase() == "afternoon" and not Game.flag("corin_letter") and not jobs_done():
+		# (1 January: his news first, at the merchant carts)
+		var cb := Cine.body(w, "corin")
+		if cb != null and _flat(p, cb.global_position) > 3.0:
+			w.hud.set_way(w.cam, cb.global_position + Vector3(0, 0.2, 0), "Corin")
+		else:
+			w.hud.set_way(null, null)
+		return
 	if not lane_pointed():
 		# the afternoon's jobs done, or the evening with nobody down the lane
 		# (or nobody Bram has spoken of yet):
@@ -270,7 +286,7 @@ static func _to_spot(w: World, id: String) -> void:
 ## Someone still to see down at the mill (Tam, until he's been seen; Corin,
 ## in the evening, until he has).
 static func lane_wanted() -> bool:
-	return (phase() == "afternoon" and not Game.flag("ash_tam")) or (phase() == "evening" and not Game.flag("corin_pond"))
+	return (phase() == "afternoon" and not Game.flag("ash_tam") and bool(Game.flag("corin_letter"))) or (phase() == "evening" and not Game.flag("corin_pond"))
 
 
 ## Is the way to the mill pointed out: the Objective's words, the arrow, the
@@ -289,6 +305,27 @@ static func lane_pointed() -> bool:
 
 
 ## Back at the gate with nobody new to see: down to the mill again, or not.
+## At the lane's gate before Corin's been heard at the carts: a thought, and he
+## stays in the village (as the taproom's doors wait for the crate).
+const CORIN_FIRST_THOUGHT := "[i](Corin's at the merchant carts, grinning at me like he's swallowed a secret. Him first. The mill will keep.)[/i]"
+
+
+static func _corin_first(w: World) -> void:
+	w._move_target = null
+	var was_busy := w.busy
+	w.busy = true
+	if w.hud != null:
+		w.hud.set_controls_visible(false)
+	w.player.velocity = Vector3.ZERO
+	w.player_doll.walking = false
+	await w.run_steps([{"who": "player", "say": CORIN_FIRST_THOUGHT, "feel": "thinks"}], null)
+	if is_instance_valid(w) and w.hud != null:
+		w.hud.dialogue.close()
+		w.hud.set_controls_visible(true)
+	if is_instance_valid(w):
+		w.busy = was_busy
+
+
 static func _lane_go_again(w: World) -> bool:
 	w._move_target = null
 	Game.set_flag("lane_go", false)
@@ -506,7 +543,9 @@ static func _things(w: World, ph: String) -> void:
 	_thing(w, "riddle2", ph == "evening" and Game.flag("bram_riddle") and not Game.flag("bram_riddle2"), AshfordP1.meta(v, "p1_riddle"),
 		Vector3.INF, 1.3, 0.34, _riddle2)
 	# (the critic's Prologue 11: Maudie at her bakery door, the afternoon)
-	var maudie_on: bool = ph == "afternoon" and not Game.flag("maudie_door")
+	# (1 January 2027: once Corin's told his news at the carts. The duel comes
+	# first now, and "Off to the city, my Corin" was his to say)
+	var maudie_on: bool = ph == "afternoon" and not Game.flag("maudie_door") and bool(Game.flag("corin_letter"))
 	_thing(w, "maudie", maudie_on, _maudie_mark(w) if maudie_on else null,
 		Vector3.INF, 1.6, 0.3, _maudie_door)
 	# (the afternoon review's 6: at the stall after Corin's wall, minding it)
@@ -1011,6 +1050,9 @@ static func _watching(w: World) -> void:
 				w.set_meta("lane_armed", true)
 		elif w.get_meta("lane_armed", true):
 			w.set_meta("lane_armed", false)
+			if ph == "afternoon" and not Game.flag("corin_letter"):
+				await _corin_first(w)
+				continue
 			if lane_wanted() or await _lane_go_again(w):
 				await to_mill(w)
 			continue

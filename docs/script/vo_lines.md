@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 763 lines, 59 of them recorded already, and 19 not to record (the game's own instructions, and lines with the player's name in them). A line's number never moves, so they don't run in order. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2026-12-30 (0f27c45); run it again after the words change.
+Every line the game speaks, in the order it's played: 766 lines, 59 of them recorded already, and 19 not to record (the game's own instructions, and lines with the player's name in them). A line's number never moves, so they don't run in order. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2027-01-01 (6d5a08b); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves, so those lines aren't recorded. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -258,17 +258,24 @@ Every line the game speaks, in the order it's played: 763 lines, 59 of them reco
 | No. | Who | Line | Id |
 |---|---|---|---|
 | 0123 | Corin | Look who's finally down! I'd started to think Bram had locked you in the attic to spare you the Lantern Duel. | `cd49f216` |
-| 0128 | Corin | The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit. | `585cefba` |
-| 0835 | Corin | Deadly. But ask me about the letter first, or I'll burst. | `3b4a78a1` |
-| 0836 | Narrator | What's that letter sticking out of your waistcoat? | `58b92c9e` |
-| 0129 | Corin | Last Lantern Night before I'm off to the city, and I'm not going out on a win over Hob and his cabbage-patch Sparks. | `81523848` |
+| 0869 | Corin | I've had it out of Bram. He's giving you a deck of your own today. Finally. | `3a17c5cb` |
+| 0870 | Corin | So your first duel's mine. Me. Nobody else gets you first. | `5b22ff34` |
 | 0729 | Corin | You and me, in front of the whole green. Winner lights the Great Lantern at midnight: first hand on it since the last Age. Cards out, Sprout. | `9390273f` |
-| 0130 | Narrator | With what? Bram's never let me have a deck. | `0280aa05` |
+| 0130 | Narrator | A deck? Bram's never let me have a deck. | `96314e35` |
 | 0131 | Bram | You do now. | `758ed7f2` |
 | 0132 | Bram | I always said: when you're ready. I suppose the end of an Age is as good a time as any. Start with this lot. | `e4335481` |
 | 0133 | Bram | You know how this goes, Sprout. You've sat at my elbow through more duels than Corin's had hot dinners. | `467be746` |
 | 0134 | Bram | Just remember what I taught you. It'll come back to you when you need it. | `d64a5368` |
 | 0135 | Narrator | (Whenever a duel shows you something new, what Bram taught you about it over the years comes back to you. Everything you remember is kept in the menu, under How to Duel.) *(on the screen only: don't record)* | `136626e6` |
+
+### Corin carts
+
+| No. | Who | Line | Id |
+|---|---|---|---|
+| 0871 | Corin | Beaten by a deck you've owned an hour. Go on, then. Ask me why I'm still smiling. | `e8d7abf7` |
+| 0128 | Corin | The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit. | `585cefba` |
+| 0835 | Corin | Not yet, you don't. Ask me about the letter first, or I'll burst. | `930fe0be` |
+| 0836 | Narrator | What's that letter sticking out of your waistcoat? | `58b92c9e` |
 
 ### Corin letter talk
 
@@ -320,6 +327,7 @@ Every line the game speaks, in the order it's played: 763 lines, 59 of them reco
 | No. | Who | Line | Id |
 |---|---|---|---|
 | 0137 | Corin | All right, all right! Your year, Sprout. Signed cards by the merchant carts, everyone, while I'm still cheap! | `63a8b3e3` |
+| 0872 | Corin | And you. Carts, when Bram's done fussing. I've something to show you, and it won't keep. | `d978ad5e` |
 | 0138 | Bram | Not bad, Sprout. You've remembered more of what I taught you than I expected. | `9ee6ce66` |
 | 0730 | Bram | One more for the box. The salamander out of the taproom hearth: twenty years asleep in my fire. | `3a3b7056` |
 | 0731 | Bram | One Totem's a lesson. Two's a duel. | `419547f6` |

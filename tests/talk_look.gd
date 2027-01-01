@@ -122,6 +122,10 @@ func _one(id: String, n: Dictionary) -> void:
 			var c := dlg._choices.get_child_count()
 			var o := String(order[asked % order.size()]) if not order.is_empty() else "0"
 			asked += 1
+			# (1 January 2027: Corin's rematch, offered at the end of his talk at
+			# the carts, isn't played here: a duel is a run of its own)
+			if String((dlg._choices.get_child(0) as Button).text) == "Lantern rules, then.":
+				o = "leave"
 			dlg._chosen.emit(c - 1 if o == "leave" else mini(int(o), c - 1))
 			last = ""
 			await _secs(0.2)

@@ -852,6 +852,15 @@ Duel over with."
 
 _(Brought up to the game, 17 December: the afternoon review's 17.)_
 
+_(1 January 2027, Gary, on the critic's "too much talking before the first duel": "1
+lets have the duel first corin comes over and now says something along the lines of
+Brams finally giving you your first deck I want to be your first duel - then bram can
+say his bit about deck and how the learning will come up - then after the duel we can
+have the normal talk about the letter etc". The green's talk before the first card was
+27 to 47 boxes and five to seven answers. It's ten boxes and no answers now. Every word
+of Corin's letter is at the merchant carts after the duel: "The merchant carts: Corin's
+letter", below.)_
+
 _(Corin is twirling a brass-bound dueling card between his knuckles with flashy
 speed. He wears a crisp, new wool coat with iron-plated buttons. As he calls the
 player over, Bram gets up off his stool with a worn card box in his hand and
@@ -859,12 +868,114 @@ heads over.)_
 
 **[CORIN]:** "Look who's finally down! I'd started to think Bram had locked you in
 the attic to spare you the Lantern Duel."
+**[CORIN] (new, 1 January):** "I've had it out of Bram. He's giving you a deck of your
+own today. Finally."
+**[CORIN] (new, 1 January):** "So your first duel's mine. Me. Nobody else gets you
+first."
+**[CORIN]:** "You and me, in front of the whole green. Winner lights the Great
+Lantern at midnight: first hand on it since the last Age. Cards out, Sprout."
+_(16 December, the follow-up review's 1: the prize named where the challenge is
+made, and the Lantern lit only when an Age ends.)_
+**[PROTAGONIST] (changed, 1 January: Corin's told him now):** "A deck? Bram's never
+let me have a deck." _(It was "With what? Bram's never let me have a deck."; before
+that, "I would, but I don't have a deck.": news to nobody.)_
+_(A heavy hand lands on the protagonist's shoulder. Bram steps into the lantern
+light, pulling a worn leather deck-box from his coat.)_
+**[BRAM] (Gary's line, 24 October):** "You do now."
+_(His hand comes off the protagonist's shoulder; the worn deck-box comes out of
+his coat and he holds it out in both hands.)_
+**[BRAM] (Gary's line, 25 October; shortened):** "I always said: when you're ready.
+I suppose the end of an Age is as good a time as any. Start with this lot."
+_(The protagonist reaches out and takes it.)_
+[GAME] YOUR FIRST DECK: Bram's twelve Sparks fan out on screen.
+**[BRAM] (changed, 2 November, Gary's: no coaching offer):** "You know how this
+goes, Sprout. You've sat at my elbow through more duels than Corin's had hot
+dinners."
+**[BRAM]:** "Just remember what I taught you. It'll come back to you when you need
+it."
+[GAME] (Whenever a duel shows you something new, what Bram taught you about it
+over the years comes back to you. Everything you remember is kept in the menu,
+under How to Duel.)
 
-### Interactive dialogue hub: Corin
+_(Gone from the morning, 1 January: the hub ("What's that letter sticking out of your
+waistcoat?", "You were serious about the Lantern Duel?"), "Deadly. But ask me about the
+letter first, or I'll burst.", and "Last Lantern Night before I'm off to the city, and
+I'm not going out on a win over Hob and his cabbage-patch Sparks.": that last one told
+his news before he'd told it.)_
 
-**Q1:** "What's that letter sticking out of your waistcoat?" _(It can't be missed: ask
-about the duel first and Corin says "Deadly. But ask me about the letter first, or I'll
-burst.")_
+**Encounter: The Lantern Duel (Tutorial)** · Corin · _Special rule:_ **Showboat.**
+Corin plays flashy, sub-optimal moves to impress the crowd (his Cinderpup attacks
+the moment it can, whatever's in its way). [GAME] Every step is taught, gated, as
+**a memory of Bram** (2 November, Gary): a box headed A MEMORY OF BRAM with his
+face, the words what he taught over the years, not what he sees on the board
+(the hand, a Totem and its card panel, calling it, Essence, the first-turn rule,
+End Turn, a move, the target, a weakness, a Rite, Fate, a knockout, the Life).
+The first opens: "(Bram's voice comes back to you, from a hundred evenings at the
+taproom table.)" It can't be lost, and anything not remembered here comes back
+the first time it matters in any later duel, whoever is across the Circle: a
+Ward, a condition, the grounds, a chain, an empty deck.
+_(One tutorial line changed, so it doesn't clash with Tam's death later: "Out it
+goes, back into its card. Nobody bleeds inside a Circle unless the stakes say so,
+and in a friendly they don't.")_ [GAME] Afterwards: (Everything you remembered of
+Bram's teaching is kept in the menu, under How to Duel.)
+
+_(The Lantern Duel ends with a cheer from the village. Corin laughs, catching his
+breath and brushing off his new coat.)_
+
+**[CORIN]:** "All right, all right! Your year, Sprout. Signed cards by the merchant carts, everyone, while I'm still cheap!"
+**[CORIN] (new, 1 January; to the protagonist, lower):** "And you. Carts, when Bram's
+done fussing. I've something to show you, and it won't keep." _(Not said to a game
+saved after the old morning, where the letter's been told.)_
+
+_(Corin wades away into the bustling crowd.)_
+
+_(Corin walks off towards the festival preparations, still complaining jokingly
+about losing. Bram turns towards you, looking rather pleased.)_ **(new: Gary's
+lines, 24 October)**
+
+**[BRAM] (new, Gary's):** "Not bad, Sprout. You've remembered more of what I
+taught you than I expected."
+_(If the Hearth Salamander isn't in the box yet:)_ **[BRAM]:** "One more for the
+box. The salamander out of the taproom hearth: twenty years asleep in my fire." /
+"One Totem's a lesson. Two's a duel." [GAME] (A deck is twelve cards. The Hearth
+Salamander takes the place of one of yours. Which?) An Essence Flask / a Healing
+Draught / a Bulwark.
+[GAME] (Every duellist has one skill, and it works by itself, once a duel.) / (You
+know two. Which will you duel with today?)
+Second Wind: the first time your Life falls to half or less, each of your Totems
+heals 30. / Showman, Corin's: your first attack in a duel deals 20 more.
+**[BRAM] (new, Gary's):** "Now you've got a deck in your hands, you might find a
+few folk around the village willing to give you a friendly game." / "Tam's always
+up for a duel when the mill isn't keeping him busy. And don't underestimate old
+Nell. She's been playing cards since before I knew which end of a deck to hold." /
+"Tam'll be down at the mill this time of day. You can't miss the wheel."
+_(He gives you a knowing smile.)_
+**[BRAM] (new, Gary's):** "Go on. Lose a game or two. It's cheaper today than it'll ever be again."
+
+### The merchant carts: Corin's letter (1 January 2027)
+
+_(Gary: "then after the duel we can have the normal talk about the letter etc", and
+"12 yes": the critic's "after the first duel, show where a free game is".)_
+
+**[NEW OBJECTIVE]** Find Corin by the merchant carts: he's bursting to tell you
+something. (Follow the arrow.)
+**[OPTIONAL OBJECTIVE]** He'll give you a proper game there, whenever you like.
+
+[GAME] The arrow is on Corin. Until he's told his news the lane to Tam's mill waits:
+at its gate the protagonist thinks _(Corin's at the merchant carts, grinning at me like
+he's swallowed a secret. Him first. The mill will keep.)_ and stays in the village.
+Maudie isn't at her door with "Off to the city, my Corin" until he's said it himself.
+The riddle, the stake, the cellar, Mr Hendry, Tilly and Nell can all be seen first.
+
+_(The first time he's spoken to at the carts:)_
+**[CORIN] (new, 1 January):** "Beaten by a deck you've owned an hour. Go on, then. Ask
+me why I'm still smiling."
+
+#### Interactive dialogue hub: Corin
+
+**Q1:** "What's that letter sticking out of your waistcoat?" _(It can't be missed:
+take the way out first, "I'll leave you to your signing.", and Corin says "Not yet, you
+don't. Ask me about the letter first, or I'll burst.", and the protagonist asks it.)_
 **[CORIN]:** "My way out of this mud-hole!" _(The letter comes out of his coat into
 his hand, the House's red seal to the player.)_
 _(29 December, written again. Gary: "I don't think he would just accept that news so
@@ -917,87 +1028,16 @@ again, in case you've changed your mind." / "I'm not leaving Ashford." →
 **[CORIN]:** "The Turning year starts at midnight. Every Seat in Veyl falls open.
 I'm not watching that from a village dying on credit."
 
-**Leave (changed, 8 November, Gary: "Let's settle the Lantern Duel" made no sense
-from a player who knows he has no cards):** "You were serious about the Lantern
-Duel?" _(Progress)_
-**[CORIN] (also said if the questions run out first):** "Last Lantern Night before
-I'm off to the city, and I'm not going out on a win over Hob and his cabbage-patch
-Sparks." / "You and me, in front of the whole green. Winner lights the Great
-Lantern at midnight: first hand on it since the last Age. Cards out, Sprout."
-_(16 December, the follow-up review's 1: the prize named where the challenge is
-made, and the Lantern lit only when an Age ends.)_
-**[PROTAGONIST]:** "With what? Bram's never let me have a deck." _(It was "I would,
-but I don't have a deck.": news to nobody.)_
-_(A heavy hand lands on the protagonist's shoulder. Bram steps into the lantern
-light, pulling a worn leather deck-box from his coat.)_
-**[BRAM] (Gary's line, 24 October):** "You do now."
-_(His hand comes off the protagonist's shoulder; the worn deck-box comes out of
-his coat and he holds it out in both hands.)_
-**[BRAM] (Gary's line, 25 October; shortened):** "I always said: when you're ready.
-I suppose the end of an Age is as good a time as any. Start with this lot."
-_(The protagonist reaches out and takes it.)_
-[GAME] YOUR FIRST DECK: Bram's twelve Sparks fan out on screen.
-**[BRAM] (changed, 2 November, Gary's: no coaching offer):** "You know how this
-goes, Sprout. You've sat at my elbow through more duels than Corin's had hot
-dinners."
-**[BRAM]:** "Just remember what I taught you. It'll come back to you when you need
-it."
-[GAME] (Whenever a duel shows you something new, what Bram taught you about it
-over the years comes back to you. Everything you remember is kept in the menu,
-under How to Duel.)
+**Leave (new, 1 January; it was "You were serious about the Lantern Duel?" by the
+Lantern):** "I'll leave you to your signing."
 
-**Encounter: The Lantern Duel (Tutorial)** · Corin · _Special rule:_ **Showboat.**
-Corin plays flashy, sub-optimal moves to impress the crowd (his Cinderpup attacks
-the moment it can, whatever's in its way). [GAME] Every step is taught, gated, as
-**a memory of Bram** (2 November, Gary): a box headed A MEMORY OF BRAM with his
-face, the words what he taught over the years, not what he sees on the board
-(the hand, a Totem and its card panel, calling it, Essence, the first-turn rule,
-End Turn, a move, the target, a weakness, a Rite, Fate, a knockout, the Life).
-The first opens: "(Bram's voice comes back to you, from a hundred evenings at the
-taproom table.)" It can't be lost, and anything not remembered here comes back
-the first time it matters in any later duel, whoever is across the Circle: a
-Ward, a condition, the grounds, a chain, an empty deck.
-_(One tutorial line changed, so it doesn't clash with Tam's death later: "Out it
-goes, back into its card. Nobody bleeds inside a Circle unless the stakes say so,
-and in a friendly they don't.")_ [GAME] Afterwards: (Everything you remembered of
-Bram's teaching is kept in the menu, under How to Duel.)
+_(Then, and every time after:)_ **[CORIN]:** "Signed cards, a copper each. For you,
+two. You know why. Or best of three, here and now." "Lantern rules, then." / "I'll keep
+my coppers." (The rematch: forty Life each; as often as the player likes. Won: "Twice.
+In one day. That wind's following me about.", then "Stop counting. I have."; lost:
+"That's more like it. Tell Bram it was close. It wasn't, but tell him.")
 
-_(The Lantern Duel ends with a cheer from the village. Corin laughs, catching his
-breath and brushing off his new coat.)_
-
-**[CORIN]:** "All right, all right! Your year, Sprout. Signed cards by the merchant carts, everyone, while I'm still cheap!"
-
-_(Corin wades away into the bustling crowd.)_
-
-_(Corin walks off towards the festival preparations, still complaining jokingly
-about losing. Bram turns towards you, looking rather pleased.)_ **(new: Gary's
-lines, 24 October)**
-
-**[BRAM] (new, Gary's):** "Not bad, Sprout. You've remembered more of what I
-taught you than I expected."
-_(If the Hearth Salamander isn't in the box yet:)_ **[BRAM]:** "One more for the
-box. The salamander out of the taproom hearth: twenty years asleep in my fire." /
-"One Totem's a lesson. Two's a duel." [GAME] (A deck is twelve cards. The Hearth
-Salamander takes the place of one of yours. Which?) An Essence Flask / a Healing
-Draught / a Bulwark.
-[GAME] (Every duellist has one skill, and it works by itself, once a duel.) / (You
-know two. Which will you duel with today?)
-Second Wind: the first time your Life falls to half or less, each of your Totems
-heals 30. / Showman, Corin's: your first attack in a duel deals 20 more.
-**[BRAM] (new, Gary's):** "Now you've got a deck in your hands, you might find a
-few folk around the village willing to give you a friendly game." / "Tam's always
-up for a duel when the mill isn't keeping him busy. And don't underestimate old
-Nell. She's been playing cards since before I knew which end of a deck to hold." /
-"Tam'll be down at the mill this time of day. You can't miss the wheel."
-_(He gives you a knowing smile.)_
-**[BRAM] (new, Gary's):** "Go on. Lose a game or two. It's cheaper today than it'll ever be again."
-
-[GAME] Afterwards Corin is by the merchant carts: "Signed cards, a copper each.
-For you, two. You know why. Or best of three, here and now." "Lantern rules,
-then." / "I'll keep my coppers." (The rematch: forty Life each; as often as the
-player likes. Won: "Twice. In one day. That wind's following me about.", then
-"Stop counting. I have."; lost: "That's more like it. Tell Bram it was close. It
-wasn't, but tell him.")
+_(Once the letter's told, the objective is the afternoon's own:)_
 
 **[NEW OBJECTIVE] (Gary's)** Explore Ashford and help prepare for the festival.
 **[OPTIONAL OBJECTIVE] (Gary's)** Challenge villagers to friendly card duels.

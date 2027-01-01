@@ -969,6 +969,10 @@ static func _corin() -> Array:
 	return [
 		{"if": "ash_evening", "then": _corin_evening(), "else": [
 			{"if": "ash_won_lantern", "then": [
+				# (1 January 2027, Gary's "1 lets have the duel first ... then after
+				# the duel we can have the normal talk about the letter etc": his
+				# news is told here, at the carts, the first time he's spoken to)
+				{"if": "corin_letter", "then": [], "else": _corin_carts()},
 				{"who": "corin", "say": "Signed cards, a copper each. For you, two. You know why. Or best of three, here and now.", "feel": "sly"},   # (9a: "for it" was a stake nobody paid)
 				{"choice": ["Lantern rules, then.", "I'll keep my coppers."], "then": [_corin_rematch(), []]},
 			], "else": [
@@ -981,6 +985,14 @@ static func _corin() -> Array:
 	]
 
 
+## (1 January 2027, Gary, on the critic's "is there too much talking at the
+## beginning": "1 lets have the duel first corin comes over and now says
+## something along the lines of Brams finally giving you your first deck I want
+## to be your first duel - then bram can say his bit about deck and how the
+## learning will come up - then after the duel we can have the normal talk about
+## the letter etc".) The green's talk before the first card was 27 to 47 boxes
+## and five to seven answers; it's six boxes and none now. Corin's news, every
+## word of it, is at the merchant carts after the duel (_corin_carts).
 static func _corin_morning() -> Array:
 	return [
 		{"set": "corin_met"},
@@ -988,49 +1000,14 @@ static func _corin_morning() -> Array:
 		{"scene": "corin_calls"},
 		{"who": "corin", "say": "Look who's finally down! I'd started to think Bram had locked you in the attic to spare you the Lantern Duel.", "feel": "glad",
 			"during": "bram_sets_off"},
-		# (29 December, Gary: "Player has option when do you go - I don't think
-		# he would just accept that news so easily rewrite that part and line it
-		# better with the story - same with when he's saying he wrote to them
-		# every month ... player should more be along the lines of why? Why
-		# didn't you tell me? Are you mad? Your selling your soul.? ... when you
-		# ask to read the letter he never gives you the letter and you never
-		# read anything - player says a notary you. But Corin never mentioned
-		# that". Rewritten with Archie, Kit and Arthur (their notes, and which of
-		# them won where: docs/critic/reviews/2026-12-29-corins-letter.md). What
-		# holds it up: Corin says Notary first; the hero is angry, and hurt that
-		# he wasn't told; the letter's put in his hands and read, a whole page of
-		# it, and the second sheet is what Corin won't give him, openly, till
-		# tonight; and what he can't say ("I knew what you'd ask me") he stops
-		# short of. His mam's note is still kept for the evening.
-		# "What's so wrong with Ashford?" comes once he's said he's going.)
-		{"ask": ["What's that letter sticking out of your waistcoat?"],
-			# (8 November, Gary: "Let's settle the Lantern Duel" from the
-			# player, who knows he has no cards, made no sense before "I
-			# would, but I don't have a deck." Now the player only asks, and
-			# it's Corin who throws down the challenge.)
-			"leave": "You were serious about the Lantern Duel?", "then": [_corin_letter_talk()],
-			# (now that he's said it)
-			"follow": {0: ["What's so wrong with Ashford?", [
-				{"who": "corin", "say": "The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit.", "feel": "hard"},
-			]]}},
-		# (29 December, the critic's 2: one tap on the other answer and the whole of
-		# it went by, his best friend leaving and not a word said)
-		{"if": "corin_letter", "then": [], "else": [
-			{"who": "corin", "say": "Deadly. But ask me about the letter first, or I'll burst.", "feel": "cocky"},
-			{"who": "player", "say": "What's that letter sticking out of your waistcoat?", "feel": "asks"},
-		] + _corin_letter_talk()},
-		# (said whether or not they asked: the questions can run out first)
+		{"who": "corin", "say": "I've had it out of Bram. He's giving you a deck of your own today. Finally.", "feel": "glad"},
+		{"who": "corin", "say": "So your first duel's mine. Me. Nobody else gets you first.", "feel": "cocky"},
 		# (16 December, the critic's 12, Gary's yes: the prize named where
 		# the challenge is made, so the first duel has a stake and Bram's
-		# "Winner lights the Lantern" that evening has been heard before. Two
-		# boxes: it was 35 words in one.)
-		{"who": "corin", "say": "Last Lantern Night before I'm off to the city, and I'm not going out on a win over Hob and his cabbage-patch Sparks.", "feel": "cocky"},
-		# (16 December, late: the follow-up review's 1, Gary's yes. He'd said
-		# the Great Lantern is lit only when an Age ends, and nothing on the
-		# page said so: this, Bram's last line that evening and the duel's
-		# own line all read as a yearly custom.)
+		# "Winner lights the Lantern" that evening has been heard before; and,
+		# late that day, that the Great Lantern is lit only when an Age ends)
 		{"who": "corin", "say": "You and me, in front of the whole green. Winner lights the Great Lantern at midnight: first hand on it since the last Age. Cards out, Sprout.", "feel": "glad"},
-		{"who": "player", "say": "With what? Bram's never let me have a deck.", "feel": "asks"},   # (17j: it was "I would, but I don't have a deck.", news to nobody)
+		{"who": "player", "say": "A deck? Bram's never let me have a deck.", "feel": "asks"},   # (it was "With what? Bram's never let me have a deck.": Corin's told him now)
 		# a heavy hand lands on the player's shoulder: Bram, pulling a worn
 		# leather deck-box from his coat
 		{"scene": "bram_comes"},
@@ -1053,7 +1030,45 @@ static func _corin_morning() -> Array:
 	] + _the_duel()
 
 
-## Corin's letter, that morning by the Lantern (29 December; _corin_morning).
+## Corin at the merchant carts, the first time he's spoken to after the Lantern
+## Duel: his letter (_corin_letter_talk, as it was by the Lantern: 29 December),
+## and what's so wrong with Ashford once he's said he's going. Then his signed
+## cards and the rematch, as ever (_corin).
+## (29 December, Gary: "Player has option when do you go - I don't think
+## he would just accept that news so easily rewrite that part and line it
+## better with the story - same with when he's saying he wrote to them
+## every month ... player should more be along the lines of why? Why
+## didn't you tell me? Are you mad? Your selling your soul.? ... when you
+## ask to read the letter he never gives you the letter and you never
+## read anything - player says a notary you. But Corin never mentioned
+## that". Rewritten with Archie, Kit and Arthur (their notes, and which of
+## them won where: docs/critic/reviews/2026-12-29-corins-letter.md). What
+## holds it up: Corin says Notary first; the hero is angry, and hurt that
+## he wasn't told; the letter's put in his hands and read, a whole page of
+## it, and the second sheet is what Corin won't give him, openly, till
+## tonight; and what he can't say ("I knew what you'd ask me") he stops
+## short of. His mam's note is still kept for the evening.)
+static func _corin_carts() -> Array:
+	return [
+		{"who": "corin", "say": "Beaten by a deck you've owned an hour. Go on, then. Ask me why I'm still smiling.", "feel": "cocky"},
+		{"ask": ["What's that letter sticking out of your waistcoat?"],
+			"leave": "I'll leave you to your signing.", "then": [_corin_letter_talk()],
+			# (now that he's said it)
+			"follow": {0: ["What's so wrong with Ashford?", [
+				{"who": "corin", "say": "The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit.", "feel": "hard"},
+			]]}},
+		# (29 December, the critic's 2: one tap on the other answer and the whole of
+		# it went by, his best friend leaving and not a word said)
+		{"if": "corin_letter", "then": [], "else": [
+			{"who": "corin", "say": "Not yet, you don't. Ask me about the letter first, or I'll burst.", "feel": "cocky"},
+			{"who": "player", "say": "What's that letter sticking out of your waistcoat?", "feel": "asks"},
+		] + _corin_letter_talk()},
+		{"scene": "day_objective"},
+	]
+
+
+## Corin's letter (29 December), told at the merchant carts after the Lantern
+## Duel since 1 January (_corin_carts; it was that morning by the Lantern).
 static func _corin_letter_talk() -> Array:
 	return [
 		{"set": "corin_letter"},
@@ -1149,6 +1164,12 @@ static func _after_the_duel() -> Array:
 		{"scene": "box_away"},
 		{"scene": "after_lantern"},
 		{"who": "corin", "say": "All right, all right! Your year, Sprout. Signed cards by the merchant carts, everyone, while I'm still cheap!", "feel": "cocky"},
+		# (1 January 2027: his news is told at the carts now, after the duel, and
+		# this is what sends the player there. Not said to a game saved after
+		# the old morning, where it's been told)
+		{"if": "corin_letter", "then": [], "else": [
+			{"who": "corin", "say": "And you. Carts, when Bram's done fussing. I've something to show you, and it won't keep.", "feel": "sly"},
+		]},
 		{"scene": "corin_off"},
 		# (16 December, the critic's 26: no "Corin will remember that" here:
 		# the duel couldn't be lost. Standing is explained at the first one
@@ -2427,6 +2448,24 @@ const GIVE_UNDER := 0.065
 ## where the two hands would have it.
 const CASE_YAW := Vector2(0.435, 0.725)
 const CASE_ELBOW := Vector3(0.243, -0.349, -0.162)
+## His elbow while his hand's out under it at Bram's and as he takes it, before
+## it's brought in to him (looked for, tests/deck_take_peek.gd, in the morning as
+## it's played). Until 1 January 2027 CASE_ELBOW had the reach too: by his ribs
+## and behind them with his hand two feet ahead, and his forearm was 8 cm inside
+## his own side for a second and three quarters (the bot's watch on forearms, new
+## that day). Further out and it's clear of him, but turned further over than a
+## forearm goes easily to have the palm up (27 December's fault, the other way):
+## here it's 3.5 cm at most, a sleeve against a shirt, and 21 degrees past easy.
+## Twenty-four places were tried; nowhere has both at nought.
+const CASE_ELBOW_TAKE := Vector3(0.30, -0.35, 0.0)
+## (the tests': an elbow to try in CASE_ELBOW_TAKE's place, the way in's start in
+## CASE_WAY_IN's, and his fingers' way in in CASE_YAW's. tests/deck_take_peek.gd)
+static var case_try: Array = []
+static func _case_yaw() -> Vector2:
+	return case_try[2] if case_try.size() > 2 else CASE_YAW
+## ... and where his hand's way in under it starts from: out to that side of him,
+## and ahead (of his own height).
+const CASE_WAY_IN := Vector2(0.27, 0.3)
 const CASE_HOLD := Vector3(0.079, -0.025, 0.0)
 const GIVE_AWAY := Vector3(-0.17, 0.004, -0.05)
 
@@ -3324,7 +3363,7 @@ static func _first_deck(w: World) -> void:
 		# (27 December: palm up once it's off his leg, not as it leaves it)
 		w.get_tree().create_timer(0.22, false).timeout.connect(func() -> void:
 			if is_instance_valid(me) and is_instance_valid(grip):
-				me.palm(cs, Vector3.UP, 0.3, 1.0, true, ways.call(CASE_YAW.x) if easy else Vector3.BACK)
+				me.palm(cs, Vector3.UP, 0.3, 1.0, true, ways.call(_case_yaw().x) if easy else Vector3.BACK)
 				if not one:
 					me.palm(os, Vector3.UP, 0.3, 1.0, true, Vector3.BACK))
 		# the elbows out to the sides and a touch forward, at the ribs, for as
@@ -3333,7 +3372,8 @@ static func _first_deck(w: World) -> void:
 		# in front of the belly, the elbows' usual hint, out and back, bent
 		# them back past the flanks and the forearms ran in through the sides
 		# of the body to the hands); _drop_box gives them back
-		me.elbow(cs, Vector3(0.46 * sx, me._shoulder - 0.38, 0.14) if not easy else CASE_ELBOW * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.4)
+		var case_elbow: Vector3 = case_try[0] if case_try.size() > 0 else CASE_ELBOW_TAKE
+		me.elbow(cs, Vector3(0.46 * sx, me._shoulder - 0.38, 0.14) if not easy else case_elbow * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.4)
 		if not one:
 			me.elbow(os, BOX_RIGHT_ELBOW * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.4)
 		# in from below and in front, so the hands don't come through his
@@ -3346,7 +3386,8 @@ static func _first_deck(w: World) -> void:
 		if easy:
 			# (out in front of that side of him first, and round to it: straight
 			# from his side his forearm went in at his waist and out at his front)
-			way_l.position = Vector3(0.27 * sx * me.stature(), grip.position.y - 0.1, 0.3 * me.stature()) - grip.position
+			var way_from: Vector2 = case_try[1] if case_try.size() > 1 else CASE_WAY_IN
+			way_l.position = Vector3(way_from.x * sx * me.stature(), grip.position.y - 0.1, way_from.y * me.stature()) - grip.position
 		both_reach.call(way_l, null if one else way_r, 0.3)
 		# (a finger's width under it, when his hand's on top of it and not below)
 		var on_top: bool = f is Figure3D and (f as Figure3D).pinching("right") == box
@@ -3400,7 +3441,7 @@ static func _first_deck(w: World) -> void:
 			# (set down on their palm, both of them on it; and his fingers up off it)
 			box.reparent(w)
 			me.take_from_under(box, null, cs, size.y * 0.5 + CASE_HELD_BOTTOM, 0.3)
-			me._in_hands["turn"] = turn_mine + (sx * CASE_YAW.x if easy else 0.0)
+			me._in_hands["turn"] = turn_mine + (sx * _case_yaw().x if easy else 0.0)
 			me._in_hands["ahead"] = CASE_HELD_AHEAD
 			await Cine.wait(w, 0.32)
 			if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(box):
@@ -3409,7 +3450,7 @@ static func _first_deck(w: World) -> void:
 			if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(box):
 				return
 		elif held_case:
-			me.attach(box, "palm", cs, size.y * 0.5 + CASE_HELD_BOTTOM, turn_mine + (sx * CASE_YAW.x if easy else 0.0), 0.0, CASE_HELD_AHEAD)
+			me.attach(box, "palm", cs, size.y * 0.5 + CASE_HELD_BOTTOM, turn_mine + (sx * _case_yaw().x if easy else 0.0), 0.0, CASE_HELD_AHEAD)
 		else:
 			me.attach(box, "palm", cs, _box_lift(me, size, back, 0.0), turn_mine, 0.0, -back, -a_take * sx)
 		# (the right hand under the box's other half, wherever the left palm
@@ -3433,8 +3474,11 @@ static func _first_deck(w: World) -> void:
 		var bring := w.create_tween()
 		bring.tween_property(grip, "position", hold, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		if easy:
+			# (his elbow in to his ribs again as it comes in to him: CASE_ELBOW_TAKE)
+			if case_elbow != CASE_ELBOW:
+				me.elbow(cs, CASE_ELBOW * Vector3(sx, 1, 1) + Vector3(0, me._shoulder, 0), 0.5)
 			bring.parallel().tween_method(func(u: float) -> void:
-				var yaw := lerpf(CASE_YAW.x, CASE_YAW.y, u)
+				var yaw := lerpf(_case_yaw().x, _case_yaw().y, u)
 				me.palm(cs, Vector3.UP, 0.02, 1.0, true, ways.call(yaw))
 				me.attach(box, "palm", cs, size.y * 0.5 + CASE_HELD_BOTTOM, turn_mine + sx * yaw, 0.0, CASE_HELD_AHEAD), 0.0, 1.0, 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		# (and settling to its tip on the hand, BOX_FIT `tilt`, as it comes:

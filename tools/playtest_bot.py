@@ -91,19 +91,30 @@ PARTS = [
     dict(name="pocket_reach", title="Corin's letter out of his pocket: his forearm across his front, not through it",
          scene="pocket_reach_peek", args=[], fps=60, timeout=300,
          ok=r"POCKET REACH: ok", bad=[r"POCKET REACH: \d+ fault", r"^\s+FAULT "], record=False),
-    dict(name="talk_corin", title="How a talk's filmed: Corin, the morning (every face on the screen, clear of the words, big enough to read)",
+    # (1 January 2027, the forearm watch's own finding: 8 cm of the hero's forearm
+    # in his side as he took the deck from Bram)
+    dict(name="deck_take", title="Bram's deck taken: the hero's forearm clear of his own side, and no further over than an arm goes",
+         scene="deck_take_peek", args=["quiet"], fps=30, timeout=600,
+         ok=r"DECK TAKE: ok", bad=[r"DECK TAKE: (his|Bram)"], record=False, outdir=False),
+    dict(name="talk_corin", title="How a talk's filmed: Corin, the morning, his challenge and Bram's deck (every face on the screen, clear of the words, big enough to read)",
          scene="talk_look", args=["corin", "max=60", "order=0"], fps=20, timeout=900,
+         ok=r"TALK LOOK: ok", bad=[r"TALK LOOK: \d+ faults", r"^\s+FAULT "], record=False),
+    # (1 January 2027, Gary: the duel first, "then after the duel we can have the
+    # normal talk about the letter etc": Corin's letter is told at the merchant
+    # carts, and it's filmed there as any talk is)
+    dict(name="talk_carts", title="How a talk's filmed: Corin at the merchant carts after the Lantern Duel, his letter and all",
+         scene="talk_look", args=["corin", "max=70", "order=0", "flags=corin_met,first_deck,ash_won_lantern,ash_afternoon,ash_day"], fps=20, timeout=900,
          ok=r"TALK LOOK: ok", bad=[r"TALK LOOK: \d+ faults", r"^\s+FAULT "], record=False),
     dict(name="talk_afternoon", title="How a talk's filmed: Bram, Tam, Tilly, Nell, Ned and Hob in the afternoon",
          scene="talk_look", args=["bram", "ned", "hob", "nell", "max=20", "flags=corin_met,ash_won_lantern,ash_afternoon,ash_day"], fps=20, timeout=900,
          ok=r"TALK LOOK: ok", bad=[r"TALK LOOK: \d+ faults", r"^\s+FAULT "], record=False),
-    dict(name="jerks", title="The morning's talk at sixty frames a second: nobody's hands, head or body jump as poses change, whichever question's asked first",
+    dict(name="jerks", title="The challenge, the Lantern Duel and Corin's letter at the carts at sixty frames a second: nobody's hands, head or body jump as poses change, whichever question's asked first",
          scene="p1_v7_test", args=["from=green", "pose", "read=90", "order=0", "stop=riddle there"], fps=60, timeout=2400,
          ok=r"pose watch: \d+ frames, 0 jerks", bad=[r"^\s*JERK"], record=False),
     dict(name="jerks_leave", title="The same, with the letter read first and \"When do you go?\" straight after",
          scene="p1_v7_test", args=["from=green", "pose", "read=90", "order=0,2,leave,1", "stop=riddle there"], fps=60, timeout=2400,
          ok=r"pose watch: \d+ frames, 0 jerks", bad=[r"^\s*JERK"], record=False),
-    dict(name="letter_late", title="The morning's talk with its last answer picked first: the letter comes up all the same",
+    dict(name="letter_late", title="Corin's talk at the carts with its last answer picked first: the letter comes up all the same",
          # (29 December, the critic's 22: one tap on the other answer and the whole of
          # Corin's news went by; every other run picks the first)
          scene="p1_v7_test", args=["from=green", "qa", "body", "order=leave", "stop=riddle there"], fps=15, timeout=1200,

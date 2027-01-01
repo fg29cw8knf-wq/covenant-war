@@ -18,6 +18,56 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## The duel first (1 January 2027, late)
+
+Gary, answering the critic's numbered list (`docs/critic/reviews/2027-01-01.md`): "1 lets have the duel first corin
+comes over and now says something along the lines of Brams finally giving you your first deck I want to be your first
+duel - then bram can say his bit about deck and how the learning will come up - then after the duel we can have the
+normal talk about the letter etc - 12 yes". On the branch `duel-first`, on top of `play-notes-1-jan` (not on `main`).
+None of the critic's other suggestions is built.
+
+**Before the duel.** On the green Corin says four things and the hero one, and Bram's lines follow as they were
+(`Ashford._corin_morning`): "Look who's finally down!..." (as it was), "I've had it out of Bram. He's giving you a deck
+of your own today. Finally.", "So your first duel's mine. Me. Nobody else gets you first.", "You and me, in front of
+the whole green. Winner lights the Great Lantern at midnight..." (as it was), and the hero's "A deck? Bram's never let
+me have a deck." (it was "With what?..."). The hub, "Deadly. But ask me about the letter first, or I'll burst." and
+"Last Lantern Night before I'm off to the city..." are gone from the morning: the last told his news before he'd told
+it. From the third lantern to the die it was 27 to 47 boxes and five to seven answers; it's ten boxes and no answers.
+
+**After it.** Corin's letter is told at the merchant carts, every word of it as it was by the Lantern
+(`Ashford._corin_carts`, which plays `_corin_letter_talk`; `_corin` plays it the first time he's spoken to there, then
+his signed cards and the rematch as ever). What sends the player there:
+
+- a line of Corin's as he goes, "And you. Carts, when Bram's done fussing. I've something to show you, and it won't
+  keep." (`_after_the_duel`; not said to a game saved after the old morning);
+- the objective, `AshfordDay.CORIN_FIRST`: "Find Corin by the merchant carts: he's bursting to tell you something.
+  (Follow the arrow.)" and, the critic's 12, "Optional: he'll give you a proper game there, whenever you like.";
+- the arrow, on Corin (`AshfordDay.show_way`);
+- the lane to Tam's mill, which waits (`lane_wanted`): at its gate he thinks "(Corin's at the merchant carts, grinning
+  at me like he's swallowed a secret. Him first. The mill will keep.)" and stays in the village (`_corin_first`). Tam's
+  talk leans on the news ("They'll have Tam's mill off him, Corin"), and the evening on the wall is built on it.
+
+Maudie's "Off to the city, my Corin" at the bakery door waits for it too (`_things`): it was his to say. The riddle,
+the stake, the cellar, Mr Hendry, Tilly and Nell can all be done first; none of them speaks of his going.
+
+A game saved after the old morning has `corin_letter` set already, and goes on as it did: no line about the carts, no
+hold on the lane, the rematch offered at once.
+
+**A glitch mended on the way (the deck taken from Bram).** The forearm watch made this morning found it in every run:
+the hero's right forearm 8 cm inside his own side for a second and three quarters as his hand goes out under the case
+and takes it. His elbow was held by his ribs and behind them (`CASE_ELBOW`, 27 December, when the fault was the other
+way: the forearm turned 79 degrees further over than one goes). The reach and the take have an elbow of their own now,
+`CASE_ELBOW_TAKE`, out and level with him, and it goes back to his ribs as he brings the case in. 3.5 cm at most, a
+sleeve against a shirt, and 21 degrees past easy for the second and a half it lasts; twenty-four places were tried in
+the morning as it's played (`tests/deck_take_peek.tscn`; `elbow=0.243,-0.349,-0.162` plays the old one), and nowhere
+has both at nought. The bot's part is `deck_take`. Measured, not seen: no still of it was drawn here.
+
+**Checks.** `tests/p1_v7_test.gd` plays the new order (after the duel: the letter not yet told, the objective, the
+arrow, the lane waiting at its gate, Maudie's door not yet there; then the carts). The bot's `jerks`, `jerks_leave` and
+`letter_late` take in the carts talk (they stop at the riddle, as before); `talk_carts` is new, the carts talk as it's
+filmed (43 pictures, no faults; three of the hero's short lines are heard over Corin's face, a cart being where the
+camera would stand). Voice sheet: 0869 to 0872 are new, 0130 and 0835 reworded, 0129 gone; nothing recorded is touched.
+
 ## Gary's twelve play notes of 1 January 2027 (the live build, `6d2fce9`)
 
 All twelve, on the branch `play-notes-1-jan` (not on `main`: nothing is live until Gary says). The critic's answer to

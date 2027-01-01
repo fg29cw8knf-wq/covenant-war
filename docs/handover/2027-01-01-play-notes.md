@@ -24,7 +24,8 @@ README has each note, what was wrong and what was done ("Gary's twelve play note
    critic's second review of the day, of the story pages (`docs/critic/reviews/2027-01-01-lore.md`): its 23 musts are
    in; 24 to 40, on the voice, and its two questions (is Ulmeth "he"; should Vexa's sign be on her page) are his.
 2. **The two the new forearm watch found** (as old as their scenes): the hero's right forearm 5.6 cm into his side
-   for 1.3 s taking the deck from Bram (`Ashford._first_deck`, the `easy` one-hand hold, `CASE_ELBOW`), and Bram's
+   for 1.3 s taking the deck from Bram (`Ashford._first_deck`, the `easy` one-hand hold, `CASE_ELBOW`) **(mended the
+   same night, on `duel-first`: `CASE_ELBOW_TAKE`, `docs/handover/2027-01-01-duel-first.md`)**, and Bram's
    4.2 cm for a tenth of a second at "Keep your collar up". Mend both with `tests/touch_check.gd` reading
    `"right fore"`, as `tests/pocket_reach_peek.gd` does.
 3. **The collar close up**: a nick or two on his left lapel where the wing's tip was (`tools/collar_flaps.py`,
