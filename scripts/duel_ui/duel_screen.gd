@@ -6423,6 +6423,12 @@ func fx_rule(pi: int, _rule_id: String) -> void:
 		if game.clock_rings() == 1:
 			story_bark("clock")
 		return
+	# (30 December) Dask's hounds, each round from the one they start to build in
+	if _rule_id == "run_to_ground" and game != null:
+		var said := "The hounds have the scent: their blows +%d" % game.run_to_ground_bonus(pi)
+		sfx.play("cry_hound", 1.0, -3.0)
+		DuelViews.float_text(fx_layer, Vector2(FIELD_CX, NOTE_ABOVE_Y), said, Color("ffd890"), 30, DuelReading.secs(1.6, said))
+		return
 	if pi == rival:
 		story_bark("rule")
 
@@ -7089,11 +7095,47 @@ class Banner:
 			_pulse += delta
 			queue_redraw()
 
+	## The words under the title, in as many lines as they need at their own size
+	## (30 December: a rule of two sentences was squeezed small on to one). It
+	## breaks after a sentence if that leaves both lines room, else at the word
+	## that makes them most alike.
+	const SUB_WIDE := 1480.0
+	static func sub_lines(words: String, px: int) -> Array:
+		var f := CardFace.font("bold")
+		var wide := func(x: String) -> float: return f.get_string_size(x, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		var out: Array = []
+		for whole in words.split("\n", false):
+			var left := String(whole)
+			while float(wide.call(left)) > SUB_WIDE:
+				var parts := left.split(" ")
+				var rows := ceili(float(wide.call(left)) / SUB_WIDE)
+				var want: float = float(wide.call(left)) / rows
+				var at := -1
+				var best := INF
+				for i in range(1, parts.size()):
+					var first := " ".join(parts.slice(0, i))
+					var w: float = wide.call(first)
+					if w > SUB_WIDE:
+						break
+					var off := absf(w - want) - (want * 0.45 if first.ends_with(".") else 0.0)
+					if off < best and float(wide.call(" ".join(parts.slice(i)))) <= SUB_WIDE * (rows - 1):
+						best = off
+						at = i
+				if at < 1:
+					break
+				out.append(" ".join(parts.slice(0, at)))
+				left = " ".join(parts.slice(at))
+			out.append(left)
+		return out
+
 	func _draw() -> void:
 		var tin := clampf(t / maxf(0.01, in_frac), 0.0, 1.0)
 		var tout := clampf((t - (1.0 - out_frac)) / maxf(0.01, out_frac), 0.0, 1.0)
 		var e_in := 1.0 - pow(1.0 - tin, 3.0)
-		var h := ((200.0 if sub != "" else 180.0) + (60.0 if footer != "" else 0.0)) * e_in * (1.0 - tout)
+		var sub_px := 30 if footer != "" else 28
+		var lines := sub_lines(sub, sub_px) if sub != "" else []
+		var more := 40.0 * maxi(0, lines.size() - 1)
+		var h := ((200.0 if sub != "" else 180.0) + (60.0 if footer != "" else 0.0) + more) * e_in * (1.0 - tout)
 		if h < 1.0:
 			return
 		var x0 := -edge - 40.0
@@ -7120,15 +7162,15 @@ class Banner:
 		var fnt := CardFace.font("display_bold")
 		var fs := CardFace.fit_size(fnt, text, size_px, 1400)
 		var k := 1.0 + 0.22 * (1.0 - e_in)
-		var y := fs * 0.34 - (16.0 if sub != "" else 0.0)
+		var y := fs * 0.34 - (16.0 if sub != "" else 0.0) - more * 0.5
 		draw_set_transform(Vector2(960 + slide, 0), 0.0, Vector2(k, k))
 		CardFace.text(self, fnt, Vector2(-900, y), text, fs, Color(col.lightened(0.3), a), HORIZONTAL_ALIGNMENT_CENTER, 1800, maxi(6, fs / 9), Color(0, 0, 0, 0.85 * a))
-		if sub != "":
-			CardFace.text(self, CardFace.font("bold"), Vector2(-900, y + 48), sub, 30 if footer != "" else 28, Color(1, 1, 1, 0.85 * a), HORIZONTAL_ALIGNMENT_CENTER, 1800, 4)
+		for i in lines.size():
+			CardFace.text(self, CardFace.font("bold"), Vector2(-900, y + 48 + 40.0 * i), String(lines[i]), sub_px, Color(1, 1, 1, 0.85 * a), HORIZONTAL_ALIGNMENT_CENTER, 1800, 4)
 		if footer != "" and tout <= 0.0:
 			# "TAP TO CONTINUE", breathing, once the words are in
 			var fa := clampf((t - 0.3) / 0.15, 0.0, 1.0) * (0.55 + 0.3 * sin(_pulse * 3.2))
-			CardFace.text(self, CardFace.font("bold"), Vector2(-900, y + 96), footer, 22, Color(UITheme.GOLD, fa), HORIZONTAL_ALIGNMENT_CENTER, 1800, 3)
+			CardFace.text(self, CardFace.font("bold"), Vector2(-900, y + 96 + more), footer, 22, Color(UITheme.GOLD, fa), HORIZONTAL_ALIGNMENT_CENTER, 1800, 3)
 		draw_set_transform(Vector2.ZERO)
 		if god != "" and DuelArt.god(god) != null and a > 0.05:
 			var tw_px := fnt.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x

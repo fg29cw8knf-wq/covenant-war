@@ -109,7 +109,8 @@ var _miss_failed: Array = []
 ## must be gone a little after each move ("hint_old": the two tweens of
 ## before, WhiteSky.hint_one_tween false, which "quick" must fail).
 var _pose_on := false
-var _try_on: Array = []   # ("on=settle,go_over": of what as_signed_off leaves off, these on after all)
+var _try_on: Array = []   # ("on=ease_turns": what as_signed_off leaves off, on after all; "off=settle,go_over": as it was till 30 December)
+var _try_off: Array = []
 var _pose: Node = null
 var _quick := false
 var _hint_check := -1.0
@@ -188,6 +189,8 @@ func _ready() -> void:
 	for a4 in args:
 		if String(a4).begins_with("on="):
 			_try_on = Array(String(a4).substr(3).split(","))
+		if String(a4).begins_with("off="):
+			_try_off = Array(String(a4).substr(4).split(","))
 	WhiteSky.hint_one_tween = not args.has("hint_old")
 	_hurry = args.has("hurry")
 	_listen = args.has("listen")
@@ -318,6 +321,7 @@ func _ready() -> void:
 	m = WhiteSky.new()
 	if _pose_on:
 		_pose = preload("res://tests/pose_watch.gd").watch_under(m)
+		_pose.carried = func() -> Array: return ["the child", m._baby, m._bram] if m._carry_on or m._hug > 0.0 else []
 		for a5 in args:
 			if String(a5).begins_with("trace="):
 				_pose.trace = String(a5).substr(6).split(":")
@@ -327,8 +331,8 @@ func _ready() -> void:
 	# as until 18 November, for the before)
 	m.warm_out = not args.has("nowarmout")
 	add_child(m)
-	if _try_on.has("settle"): Figure3D.settle = true
-	if _try_on.has("go_over"): Figure3D.go_over = true
+	if _try_off.has("settle"): Figure3D.settle = false
+	if _try_off.has("go_over"): Figure3D.go_over = false
 	if _try_on.has("ease_turns"): Figure3D.ease_turns = true
 	m.finished.connect(func() -> void:
 		_phase = "done"

@@ -18,6 +18,11 @@ extends Node
 ##   grid=<p>,<r>;...  each pair in turn (a line each), for a search
 ##   diff=<x>          the rival's strength
 ##   noclock           the duel's clock left out
+##   rule=<name>,<n>   a number in the spec's story_rules, set or added (run_from, run_every, mirror_at)
+##   hand=<p>,<r>      cards more (or fewer) in each opening hand, in place of the spec's
+##   first=<0|1>       who goes first (0 the player), in place of the roll
+##   nogift            the rival without his god's Gift
+##   noground          no god's ground under them
 const ALL := ["lesson", "wren", "mercy", "fen", "pip", "hale"]
 const STARTERS := ["emberstorm", "tidegrove", "ironstone", "veilwild"]
 const LONG := 25
@@ -105,6 +110,9 @@ func _run(d: String, mine: String, n: int, a: PackedStringArray, lives: Array) -
 				g.life_scales = [float(two[0]), float(two[1])]
 			if String(x) == "noclock":
 				g.story_rules.erase("clock")
+			if String(x).begins_with("rule="):
+				var rn := String(x).trim_prefix("rule=").split(",")
+				g.story_rules[rn[0]] = int(rn[1])
 			# (17 December: the rival's Life, times this, on top of the spec's)
 			if String(x).begins_with("playerx="):
 				var kp := float(String(x).trim_prefix("playerx="))
@@ -125,6 +133,16 @@ func _run(d: String, mine: String, n: int, a: PackedStringArray, lives: Array) -
 			g.arena_events = false
 		g.kept_back = (spec.get("kept_back", [[], []]) as Array).duplicate(true)
 		g.place_god = String(spec.get("place_god", DuelSynergy.place_god("", String(spec.get("arena", "")))))
+		for x in a:
+			if String(x).begins_with("hand="):
+				var hc := String(x).trim_prefix("hand=").split(",")
+				g.extra_hand = [int(hc[0]), int(hc[1])]
+			if String(x).begins_with("first="):
+				g.first_forced = int(String(x).trim_prefix("first="))
+		if a.has("nogift"):
+			g.no_gift[1] = true
+		if a.has("noground"):
+			g.place_god = "-"
 		await g.run()
 		turns.append(g.turn)
 		if g.winner == 0:

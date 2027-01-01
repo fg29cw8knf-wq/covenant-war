@@ -2248,15 +2248,14 @@ static var arms_steady := true
 
 
 ## Everybody as they were before 29 December, while `on`: nobody blinks, frowns or
-## nods, no light gets into their skin, and one pose goes into the next the old
-## way. The Night of the White Sky keeps them so (Gary signed it off as it was, and
-## it isn't to change).
+## nods, no light gets into their skin, and they turn round the old way. The Night
+## of the White Sky keeps them so (Gary signed it off as it was). Its arms aren't
+## kept: on 30 December he said yes to `arms_steady` there, and then to one pose
+## going into the next as it does everywhere else (`settle`, `go_over`): Bram's arms
+## started sharply 64 times in it, and do 8 now, five of them blows landing on him.
 static func as_signed_off(on: bool) -> void:
 	face_life = not on
-	settle = not on
 	ease_turns = not on
-	go_over = not on
-	# (`arms_steady` is left on: 30 December, Gary's yes to the snow having the same arms)
 	clear_down_in = 0.07 if on else 0.05
 	RenderingServer.global_shader_parameter_set("skin_through", 0.0 if on else 0.6)
 const BLINK_EVERY := Vector2(2.4, 6.0)

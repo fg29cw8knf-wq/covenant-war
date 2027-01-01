@@ -124,6 +124,9 @@ PARTS = [
          # out's first things, the duel's models drawn as they stand)
          scene="white_sky_test", args=["4", "mischief", "ahead"], fps=10, timeout=1800,
          ok=r"white_sky_test: PASS", bad=[r"white_sky_test: FAIL"]),
+    dict(name="white_sky_60", title="The Night of the White Sky at sixty frames a second: nobody's arms shake, and the child stays in his arm",
+         scene="white_sky_test", args=["pose"], fps=60, timeout=1800,
+         ok=r"white_sky_test: PASS", bad=[r"white_sky_test: FAIL", r"^JERK: .*shaking", r"^JERK: the child"]),
     dict(name="white_sky_serpent", title="The Night of the White Sky with the Weft Serpent picked (Bram's duel, the other card)",
          # (22 December: the first move's other card, which the part above
          # never takes; its call is "Serpent. Hold them off." since Gary's

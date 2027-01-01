@@ -18,6 +18,40 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Dask, Ser Aldric, and the child in Bram's arm (30 December, afternoon)
+
+Gary: "yes on both", to easing the two duels and to softening Bram's arms in the snow.
+**On the branch `ease-dask-aldric-snow`, for him to play before it goes live.**
+
+- **Dask: 18 → 57%** (`tests/tail_sim`, the computer playing a beginner's side, 300 games a deck: Emberstorm 60, Tidegrove 46,
+  Ironstone 60, Veilwild 62). He started with a card more, and his hounds hit 10 harder a round from the second round. No card
+  more now, and they build from the **seventh** (`story_rules.run_from`). From the sixth, as he'd been offered,
+  it was 44 with the card and 52 without. Each time they build it's said over the field, with a hound's voice
+  (`DuelGame._run_turn`, `DuelScreen.fx_rule`).
+- **Ser Aldric: 39 → 56%** (58, 49, 60, 59). A full Favour brings a god's Demigod down free, and Solmaris's is Dawnmane:
+  the card he keeps back for when he's losing, and says he's never once had to wake. It came down free in half of
+  all Trials, and before the mirror in a third. It's his to wake now, once (`story_rules.wakes_his_own`). And by
+  the Court's custom the challenger starts with two cards more (`challenger_hand`), which the banner says.
+- **What didn't move either:** both sides' Life, up or down by a third or more, and how well Aldric plays. Whoever takes the board early
+  wins, and Life only says how long it takes. His god's healing, his home ground and who goes first are worth
+  two or three in a hundred.
+- Real players come out a few points over the computer's beginner, so both should land in Gary's 55 to 65. **Tidegrove lags in both**, most
+  against Dask.
+- `tests/tail_sim` tries all of it without touching the game: `rule=<name>,<n>`, `hand=<p>,<r>`, `first=<0|1>`, `nogift`, `noground`.
+  `tests/story_rules_test` holds both duels to what their banners say.
+
+A rule too long for one line of the banner takes two now (`DuelScreen.Banner.sub_lines`); Aldric's had been squeezed small.
+`tests/rule_banner_look` draws both, and the hounds' warning.
+
+**The snow.** One pose goes into the next there as it does everywhere else now (`settle` and `go_over` stay on
+in `Figure3D.as_signed_off`): Bram's arms started sharply 64 times and do 8, five of them blows landing on him.
+Faces and turns are as signed off. Shot for shot it's the same acting; taking the child up runs a fifth to a third of a second later, as he
+eases down on to his knee where he used to snap. **Softening it turned up a fault that had been there all along:**
+shielding the child from the Warg, `_clutch` moved it to where it had been while `Carry` kept it to his chest, so it went
+up out of his arm by 20 cm and dropped back in one frame, twice, with his elbow after it. `_clutch` says how far
+it's drawn in now (`_hug`), and `Carry` does the moving. The bot plays the snow at sixty frames a second as well
+(`white_sky_60`) and watches the child as it does a hand; the old way fails it by 22 cm.
+
 ## A full deck is sixty (30 December)
 
 Gary: "make it 60 cards in a deck to match the other games". It was thirty.
@@ -39,8 +73,7 @@ Handover: `docs/handover/2026-12-30.md`.
   Hale 80 → 70%, Wren 63 → 65%, the four side duels 44 to 49 → 43 to 57% (Wren's and the
   side duels' Life set again by deck: `WREN_LIVES`, `BY_DECK`). The four starters against each other: 43 to 56% → 47 to 56%.
   **Dask 6 → 18% and Ser Aldric 29 → 38%: both still well under Gary's own band for a big duel
-  (55 to 65% at the first try). Not changed: they're for him to say.** Dask's hounds hitting harder from the sixth round
-  and not the first would make him 45%; Aldric's Life hardly moves his.
+  (55 to 65% at the first try). Put right that afternoon, above.**
 
 `tests/tail_sim` can play the Trial (`aldric`) too. `tests/deck_rate` and `duel_sim` read the decks as they are.
 
@@ -101,11 +134,10 @@ and light gets into their skin (`skin_through`). A line can say how it's felt:
 `{"who": "corin", "say": "...", "feel": "hurt"}` (`Figure3D.FEELS`). `EYES` says where
 the eyes are on eighteen of the cast; the player's looks B, C and D aren't measured.
 
-**The Night of the White Sky has none of this, nor any of the next but the steady arms.** It's
-signed off: `Figure3D.as_signed_off(true)` for as long as it's up. Gary said yes to the arms on 30 December
-(`arms_steady`). They make little odds there: `white_sky_test ... pose` (and `wasarms`, the before)
-at sixty frames a second finds the same 70-odd sharp starts of Bram's arms either way, which come from one pose
-going into the next, and that he hasn't been asked about (`on=settle,go_over` tries it: 18).
+**The Night of the White Sky has none of this, and of the next only the arms.** It's
+signed off: `Figure3D.as_signed_off(true)` for as long as it's up. Gary said yes to the steady arms there, and
+then to one pose going into the next, on 30 December (above). `white_sky_test ... pose` watches it at sixty
+frames a second; `wasarms` and `off=settle,go_over` are the befores.
 
 ### How bodies move
 
