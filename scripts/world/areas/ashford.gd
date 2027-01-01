@@ -439,8 +439,8 @@ static func _bram() -> Array:
 		{"if": "cellar_marks", "then": [
 			{"if": "cellar_asked", "then": [], "else": [
 				{"set": "cellar_asked"},
-				{"who": "player", "say": "There are marks cut behind the barrel."},
-				{"who": "bram", "say": "Twenty-two. I know how many. Put the barrel back."},
+				{"who": "player", "say": "There are marks cut behind the barrel.", "feel": "asks"},
+				{"who": "bram", "say": "Twenty-two. I know how many. Put the barrel back.", "feel": "hard"},
 				# (17 December, the critic's 6: a held breath, his eyes on the sky)
 				{"scene": "bram_sky"},
 			]},
@@ -452,19 +452,19 @@ static func _bram() -> Array:
 				{"who": "bram", "say": "Tam, Sprout. The mill. Down the lane, past the sign. Go on."},
 			], "else": [
 				{"if": "!ash_tilly", "then": [
-					{"who": "bram", "say": "Tilly's been sat by the well with a face like a wet week. Go and see what's wrong."},
+					{"who": "bram", "say": "Tilly's been sat by the well with a face like a wet week. Go and see what's wrong.", "feel": "warm"},
 				], "else": [
 					{"if": "!ash_nell", "then": [
-						{"who": "bram", "say": "Nell's on her bench by the well. Sit with her a minute. She'll not ask twice."},
+						{"who": "bram", "say": "Nell's on her bench by the well. Sit with her a minute. She'll not ask twice.", "feel": "warm"},
 					], "else": [
 						# the afternoon's jobs done: the sun goes down
 						# (17 December, the critic's 6: "then" said between two jobs: his
 						# three lanterns are still to light, and he says so, twelve
 						# seconds before "You hung them. You light them.")
 						{"if": "p1_hung", "then": [
-							{"who": "bram", "say": "That's the jobs done, all but one. Look at that sky. Last sunset of the Age."},
+							{"who": "bram", "say": "That's the jobs done, all but one. Look at that sky. Last sunset of the Age.", "feel": "thinks"},
 						], "else": [
-							{"who": "bram", "say": "That's the jobs done, then. Look at that sky. Last sunset of the Age."},
+							{"who": "bram", "say": "That's the jobs done, then. Look at that sky. Last sunset of the Age.", "feel": "thinks"},
 						]},
 						{"scene": "sunset"},
 					]},
@@ -481,10 +481,10 @@ static func _bram_evening() -> Array:
 		{"theme": ["bram_theme"]},
 		{"if": "bram_lantern", "then": [], "else": [
 			{"set": "bram_lantern"},
-			{"who": "bram", "say": "Look at them."},
+			{"who": "bram", "say": "Look at them.", "feel": "fond"},
 			{"scene": "beat_bram"},
-			{"who": "bram", "say": "Every roof on this green is written down in Sterne's book, and not one soul here is thinking about it tonight."},
-			{"who": "bram", "say": "That's what a festival's for. One night a year when nobody owes anybody anything."},
+			{"who": "bram", "say": "Every roof on this green is written down in Sterne's book, and not one soul here is thinking about it tonight.", "feel": "sad"},
+			{"who": "bram", "say": "That's what a festival's for. One night a year when nobody owes anybody anything.", "feel": "warm"},
 		]},
 		# (8 November, Gary: "You can miss talk with Corin by talking to Bram
 		# first in the evening. I don't want that to be possible: if you talk
@@ -504,18 +504,18 @@ static func _bram_evening() -> Array:
 			{"if": "ned_verse", "then": [_bram_hub(true)], "else": [_bram_hub(false)]},
 		], "else": [
 			{"if": "bram_sent_corin", "then": [
-				{"who": "bram", "say": "He's still down at the mill race, Sprout. Go on. Midnight'll keep."},
+				{"who": "bram", "say": "He's still down at the mill race, Sprout. Go on. Midnight'll keep.", "feel": "warm"},
 			], "else": [
 				{"set": "bram_sent_corin"},
 				# (17 December, the critic's 14: untrue once the hero lit them himself,
 				# Bram beside him. Corin, three years the winner, watched him light
 				# the winner's lanterns and went without a word.)
 				{"if": "p1_lit", "then": [
-					{"who": "bram", "say": "Corin came by while you had the taper. Watched you light all three and went off without a word. He's down by the mill, sat on the race wall on his own."},
+					{"who": "bram", "say": "Corin came by while you had the taper. Watched you light all three and went off without a word. He's down by the mill, sat on the race wall on his own.", "feel": "thinks"},
 				], "else": [
-					{"who": "bram", "say": "Corin came looking for you while they were lighting the lanterns. Wouldn't say what for. He's gone off down by the mill, sat on the race wall on his own."},
+					{"who": "bram", "say": "Corin came looking for you while they were lighting the lanterns. Wouldn't say what for. He's gone off down by the mill, sat on the race wall on his own.", "feel": "thinks"},
 				]},
-				{"who": "bram", "say": "Go and find him, Sprout. He's leaving soon enough, and he'll not come looking twice."},   # (16 December, 17s: "too proud" was his word for Tam that morning)
+				{"who": "bram", "say": "Go and find him, Sprout. He's leaving soon enough, and he'll not come looking twice.", "feel": "fond"},   # (16 December, 17s: "too proud" was his word for Tam that morning)
 			]},
 			{"scene": "day_objective"},   # (Corin first now, and whatever else is left: AshfordDay.day_objective)
 		]},
@@ -537,19 +537,21 @@ static func _bram_hub(verse: bool) -> Dictionary:
 
 ## Bram's answers at his stool (_bram_hub), the first three questions'.
 const BRAM_HUB_ANSWERS := [
-	[{"who": "bram", "say": "I'm old, Sprout. Old men go quiet at parties. It's not a mood. It's a hobby."}],
+	[{"who": "bram", "say": "I'm old, Sprout. Old men go quiet at parties. It's not a mood. It's a hobby.", "feel": "sly"}],
 	[
-		{"who": "bram", "say": "Habit."},
+		{"who": "bram", "say": "Habit.", "feel": "hard"},
 		{"scene": "bram_stars"},
-		{"who": "bram", "say": "The Shards had a bad night two weeks back. I like to know where the weather is."},
+		{"who": "bram", "say": "The Shards had a bad night two weeks back. I like to know where the weather is.", "feel": "worried"},
 	],
 	[
-		{"who": "bram", "say": "I paid Aurex Sterne in full the week I came down off the Shards. Four thousand gold crowns, signed and sealed on a single page, before the son took the desk."},
-		{"who": "bram", "say": "Gold I bled for. Some debts you pay off in coin, Sprout. Some you carry around in your ribs until your knees give out."},
+		{"who": "bram", "say": "I paid Aurex Sterne in full the week I came down off the Shards. Four thousand gold crowns, signed and sealed on a single page, before the son took the desk.", "feel": "hard"},
+		{"who": "bram", "say": "Gold I bled for. Some debts you pay off in coin, Sprout. Some you carry around in your ribs until your knees give out.", "feel": "sad"},
+		# (1 January: it's on his page in the menu once he's said it, LorePages)
+		{"set": "bram_roof"},
 	],
 ]
 const BRAM_MIDNIGHT := [
-	{"who": "bram", "say": "So it is. Go on, then. Winner lights the Lantern. Nobody living's seen it lit. Make it a good one."},
+	{"who": "bram", "say": "So it is. Go on, then. Winner lights the Lantern. Nobody living's seen it lit. Make it a good one.", "feel": "warm"},
 	{"set": "ash_lantern_duel"},
 	{"scene": "midnight"},
 ]
@@ -564,7 +566,7 @@ static func _tam() -> Array:
 	return [
 		{"if": "ash_evening", "then": _tam_evening(), "else": [
 			{"if": "ash_tam", "then": [
-				{"who": "tam", "say": "Back again? She's still keen if you are."},
+				{"who": "tam", "say": "Back again? She's still keen if you are.", "feel": "warm"},
 				{"choice": ["Deal me in.", "Later, Tam."], "then": [_tam_game(), []]},
 			], "else": _tam_mill()},
 		]},
@@ -575,12 +577,12 @@ static func _tam_mill() -> Array:
 	return [
 		# (2 November: Tam's own music at the mill, Gary's tam_mill when it's in)
 		{"theme": ["tam_mill"]},
-		{"who": "tam", "say": "Ah, Sprout. Mind your boots, there's flour on everything. Wind's coming straight through the boards today."},
-		{"who": "tam", "say": "I was just... checking the alignment on the lower stone. Making sure we get a fine grind for the festival loaves before the sun drops."},
+		{"who": "tam", "say": "Ah, Sprout. Mind your boots, there's flour on everything. Wind's coming straight through the boards today.", "feel": "warm"},
+		{"who": "tam", "say": "I was just... checking the alignment on the lower stone. Making sure we get a fine grind for the festival loaves before the sun drops.", "feel": "worried"},
 		{"ask": ["Is that a notice from Ironvault, Tam?", "Has the wheel been running slow, Tam?", "Bram says you're always up for a game."],
 			"follow": {0: ["Why haven't you asked Nell to help you read this?", [
-				{"who": "tam", "say": "Nell's carried enough. Twenty years she's carried it, since the night the sky went white."},
-				{"who": "tam", "say": "If she knows the mill is gone at midnight, she won't dance on the green tonight. I just want her to have one warm evening before the bailiffs come."},
+				{"who": "tam", "say": "Nell's carried enough. Twenty years she's carried it, since the night the sky went white.", "feel": "sad"},
+				{"who": "tam", "say": "If she knows the mill is gone at midnight, she won't dance on the green tonight. I just want her to have one warm evening before the bailiffs come.", "feel": "hurt"},
 			]],
 				# (17 December, the critic's Prologue 1: the one time the player
 				# works beside Tam)
@@ -592,39 +594,39 @@ static func _tam_mill() -> Array:
 			"leave_until": ["tam_letter_seen", "Later, Tam."], "then": [
 			[
 				{"set": "tam_letter_seen"},
-				{"who": "tam", "say": "Aye. Handed it to me without a word. You know how it is for me with the ink, Sprout."},
+				{"who": "tam", "say": "Aye. Handed it to me without a word. You know how it is for me with the ink, Sprout.", "feel": "sad"},
 				{"scene": "tam_letter_out"},
-				{"who": "tam", "say": "Can you... tell me what the House has written down under my name?"},
+				{"who": "tam", "say": "Can you... tell me what the House has written down under my name?", "feel": "worried"},
 				# the letter on screen, to read (a tap puts it down)
 				{"scene": "tam_letter_read"},
-				{"who": "player", "say": "It says four hundred crowns by midnight, Tam. Or the wheel and the water go to Ironvault."},
+				{"who": "player", "say": "It says four hundred crowns by midnight, Tam. Or the wheel and the water go to Ironvault.", "feel": "worried"},
 				{"scene": "letter_back"},
-				{"who": "tam", "say": "Four hundred? I took seventy. For seed."},
-				{"who": "tam", "say": "How in the Seven Courts does seventy turn into four hundred in three winters?"},
+				{"who": "tam", "say": "Four hundred? I took seventy. For seed.", "feel": "shock"},
+				{"who": "tam", "say": "How in the Seven Courts does seventy turn into four hundred in three winters?", "feel": "cross"},
 				{"scene": "tam_folds"},
 				{"set": "tam_told"},
 			],
 			[
-				{"who": "tam", "say": "The stream's been running cold and dark ever since the Sigilfall up in the Shardlands two weeks back."},
-				{"who": "tam", "say": "Waterwheel grinds slow when the river magic goes sour."},
+				{"who": "tam", "say": "The stream's been running cold and dark ever since the Sigilfall up in the Shardlands two weeks back.", "feel": "worried"},
+				{"who": "tam", "say": "Waterwheel grinds slow when the river magic goes sour.", "feel": "sad"},
 			],
 			[
 				# he looks at the letter in his hand, then folds it away
 				{"scene": "tam_deck_out"},
-				{"who": "tam", "say": "Aye. Go on, then. Take my mind off it."},
-				{"who": "tam", "say": "Mind my River Hound. She bites the hand that calls her, some mornings."},
+				{"who": "tam", "say": "Aye. Go on, then. Take my mind off it.", "feel": "warm"},
+				{"who": "tam", "say": "Mind my River Hound. She bites the hand that calls her, some mornings.", "feel": "sly"},
 				{"choice": ["Deal me in.", "Later, Tam."], "then": [_tam_game(), []]},
 			],
 		]},
 		{"if": "tam_letter_seen", "then": [
-			{"who": "tam", "say": "Thank you, Sprout. You're a good lad."},
-			{"who": "tam", "say": "Go on back up to the green. I hear you put Corin on his backside. He'll be telling everyone it was the wind."},
+			{"who": "tam", "say": "Thank you, Sprout. You're a good lad.", "feel": "fond"},
+			{"who": "tam", "say": "Go on back up to the green. I hear you put Corin on his backside. He'll be telling everyone it was the wind.", "feel": "glad"},
 			{"set": "ash_tam"},
 			{"theme": "back"},
 			{"note": "[i](Tam's letter has gone into Morrowen's Ledger, with every account you open from now on. Open the menu and choose Ledger.)[/i]"},
 		], "else": [
 			# (left before the letter: he's still there to come back to)
-			{"who": "tam", "say": "Aye. Go on, then. I'll be here."},
+			{"who": "tam", "say": "Aye. Go on, then. I'll be here.", "feel": "warm"},
 			{"theme": "back"},
 		]},
 	]
@@ -636,7 +638,7 @@ static func _tam_mill() -> Array:
 static func _tam_game() -> Array:
 	return [
 		{"duel": {"v1": true, "id": "tam_friendly", "name": "Tam"},
-			"win": [{"set": "beat_tam"}, {"who": "tam", "say": "Ha! Bram's been teaching you more than sums down there."},
+			"win": [{"set": "beat_tam"}, {"who": "tam", "say": "Ha! Bram's been teaching you more than sums down there.", "feel": "glad"},
 				{"if": "told_loyal_hound", "then": [], "else": [
 					{"set": "told_loyal_hound"},
 					# (17 December, the afternoon review's 2: one box, the buttons
@@ -649,22 +651,22 @@ static func _tam_game() -> Array:
 				], "else": []}]}],
 			# (18 December, the evening review's 7: won on the clock, both decks
 			# out, his joke against himself; won by blows, the Hound's line)
-			"lose": [{"if": "duel_end_clock", "then": [{"who": "tam", "say": "Slow gets there, Sprout. Ask my wheel."}],
-				"else": [{"who": "tam", "say": "Forty years of mornings with that hound, Sprout. You'll get there."}]}]},
+			"lose": [{"if": "duel_end_clock", "then": [{"who": "tam", "say": "Slow gets there, Sprout. Ask my wheel.", "feel": "sly"}],
+				"else": [{"who": "tam", "say": "Forty years of mornings with that hound, Sprout. You'll get there.", "feel": "warm"}]}]},
 	]
 
 
 static func _tam_evening() -> Array:
 	return [
 		{"if": "tam_dances", "then": [
-			{"who": "tam", "say": "Not now, Sprout. I'm concentrating."},
+			{"who": "tam", "say": "Not now, Sprout. I'm concentrating.", "feel": "thinks"},
 		], "else": [
 			{"if": "tam_bread", "then": [], "else": [
 				{"set": "tam_bread"},
 				{"scene": "tam_bread"},
-				{"who": "tam", "say": "Here. First loaf off the stone. Don't tell Maudie, she thinks it's hers."},
-				{"who": "tam", "say": "I used to carry you round this green on my shoulders, festival nights. You'd pull my ears to steer. Left for the cider, right for the cakes."},
-				{"who": "tam", "say": "Bram never let me take you near the fiddler. Said you'd get ideas."},
+				{"who": "tam", "say": "Here. First loaf off the stone. Don't tell Maudie, she thinks it's hers.", "feel": "sly"},
+				{"who": "tam", "say": "I used to carry you round this green on my shoulders, festival nights. You'd pull my ears to steer. Left for the cider, right for the cakes.", "feel": "fond"},
+				{"who": "tam", "say": "Bram never let me take you near the fiddler. Said you'd get ideas.", "feel": "sly"},
 				{"scene": "tam_bread_away"},
 			]},
 			{"if": "nell_waiting", "then": [
@@ -672,10 +674,10 @@ static func _tam_evening() -> Array:
 					"leave": "Thanks for the bread.", "then": [
 					_tam_letter_no(),
 					[
-						{"who": "tam", "say": "She said that?"},
+						{"who": "tam", "say": "She said that?", "feel": "fond"},
 						# he wipes his hands on his apron, twice
 						{"scene": "tam_deck_out"},
-						{"who": "tam", "say": "Hold the stall."},
+						{"who": "tam", "say": "Hold the stall.", "feel": "glad"},
 						{"scene": "tam_to_nell"},
 						# (17 December: and he holds it. Three come for a loaf,
 						# a press each, Maudie last; then he claps first.)
@@ -686,7 +688,7 @@ static func _tam_evening() -> Array:
 				{"ask": ["About the letter, Tam..."], "leave": "Thanks for the bread.", "then": [_tam_letter_no()]},
 			]},
 			{"if": "!tam_dances", "then": [
-				{"who": "tam", "say": "Go on. Enjoy it. Nights like this are what the rest of the year's for."},
+				{"who": "tam", "say": "Go on. Enjoy it. Nights like this are what the rest of the year's for.", "feel": "warm"},
 			]},
 		]},
 	]
@@ -694,9 +696,9 @@ static func _tam_evening() -> Array:
 
 static func _tam_letter_no() -> Array:
 	return [
-		{"who": "tam", "say": "Not tonight. You promised."},
+		{"who": "tam", "say": "Not tonight. You promised.", "feel": "worried"},
 		{"scene": "beat_tam"},
-		{"who": "tam", "say": "Look at her. Not tonight."},
+		{"who": "tam", "say": "Look at her. Not tonight.", "feel": "fond"},
 	]
 
 
@@ -712,20 +714,20 @@ static func _nell() -> Array:
 			# hour early, that what's coming due is Bram's.)
 			{"if": "tam_dances", "then": [{"if": "corin_button", "then": [
 				{"if": "nell_warned", "then": [
-					{"who": "nell", "say": "Go on, love. Mind what I said."},
+					{"who": "nell", "say": "Go on, love. Mind what I said.", "feel": "warm"},
 				], "else": [
-					{"who": "nell", "say": "Stay near Bram tonight. I don't know why I'm saying it. Old women get notions."},
+					{"who": "nell", "say": "Stay near Bram tonight. I don't know why I'm saying it. Old women get notions.", "feel": "worried"},
 					{"set": "nell_warned"},
 				]},
 			], "else": [
-				{"who": "nell", "say": "Hush. He's nearly in time."},
+				{"who": "nell", "say": "Hush. He's nearly in time.", "feel": "sly"},
 			]}], "else": [
-				{"who": "nell", "say": "Forty years married, and that man still pretends he can't dance. Tell him my knees have one more in them for a night like this, and I've no intention of waiting long."},
+				{"who": "nell", "say": "Forty years married, and that man still pretends he can't dance. Tell him my knees have one more in them for a night like this, and I've no intention of waiting long.", "feel": "fond"},
 				{"set": "nell_waiting"},
 			]},
 		], "else": [
 			{"if": "ash_nell", "then": [
-				{"who": "nell", "say": "Bench is still here. So am I."},
+				{"who": "nell", "say": "Bench is still here. So am I.", "feel": "warm"},
 				{"choice": ["Deal me in.", "Later, Nell."], "then": [_nell_game(), []]},
 			], "else": [
 				# (2 November: Nell's own music, Gary's nell_waltz when it's in)
@@ -733,16 +735,16 @@ static func _nell() -> Array:
 				{"scene": "nell_face"},
 				{"ask": ["Waiting for the lanterns, Nell?", "Bram says not to underestimate you."],   # (it read as a yearly lighting: the night review's 5)
 					"follow": {0: ["You were here the night Bram came, weren't you?", [   # (17 December, the critic's Prologue 16: the hero's want)
-						{"who": "nell", "say": "I was. He walked in off the Shards with you tucked inside his coat."},
-						{"who": "nell", "say": "The sky was burning white, and he paid for the inn with gold that smelled of ash. I've never asked him where he found you."},
+						{"who": "nell", "say": "I was. He walked in off the Shards with you tucked inside his coat.", "feel": "fond"},
+						{"who": "nell", "say": "The sky was burning white, and he paid for the inn with gold that smelled of ash. I've never asked him where he found you.", "feel": "thinks"},
 						# (17 December, the critic's Prologue 32: the Ledger's "The
 						# Night Bram Came" waits for her memory to be heard)
 						{"set": "nell_bram_night"},
 					]]},
 					"leave": "Step away from the well.", "then": [
 					[
-						{"who": "nell", "say": "I'm waiting for Tam to come up from the mill. He thinks I don't know about the bank's letter."},
-						{"who": "nell", "say": "A man's pride is a heavy thing to carry on festival night."},
+						{"who": "nell", "say": "I'm waiting for Tam to come up from the mill. He thinks I don't know about the bank's letter.", "feel": "sad"},
+						{"who": "nell", "say": "A man's pride is a heavy thing to carry on festival night.", "feel": "sad"},
 						# (16 December, the critic's 26: a real choice, once she's
 						# said she knows and he's promised Tam: tell her, or keep
 						# quiet. "Will remember that" follows it only if he speaks.)
@@ -750,24 +752,24 @@ static func _nell() -> Array:
 							# (17 December, yesterday evening's 7: she asks first, so
 							# the choice answers something; and saying nothing gets
 							# an answer, so both ways show something)
-							{"who": "nell", "say": "He'll have made you promise something, I expect."},
+							{"who": "nell", "say": "He'll have made you promise something, I expect.", "feel": "sly"},
 							{"choice": ["He made me promise not to tell you.", "(Say nothing.)"], "then": [
 								[
-									{"who": "nell", "say": "Then you've kept it, love. I knew before he did."},
+									{"who": "nell", "say": "Then you've kept it, love. I knew before he did.", "feel": "warm"},
 									{"standing": {"nell": 1}, "why": "You told Nell what Tam made you promise, once she'd said she knew."},
 									{"if": "told_standing", "then": [], "else": [
 										{"set": "told_standing"},
 										{"say": "[i](What people think of you is kept in the menu: Standing, then People.)[/i]"},
 									]},
 								],
-								[{"who": "nell", "say": "Good. Then you keep it, love, and so shall I."}],
+								[{"who": "nell", "say": "Good. Then you keep it, love, and so shall I.", "feel": "warm"}],
 							]},
 						], "else": []},
 					],
 					[
-						{"who": "nell", "say": "My knees gave up dancing years ago. My hands never did."},
+						{"who": "nell", "say": "My knees gave up dancing years ago. My hands never did.", "feel": "sly"},
 						{"scene": "nell_pats"},
-						{"who": "nell", "say": "Sit down, love. Let's see what that old fox has been teaching you in his cellar."},
+						{"who": "nell", "say": "Sit down, love. Let's see what that old fox has been teaching you in his cellar.", "feel": "sly"},
 						{"choice": ["Deal me in.", "Later, Nell."], "then": [_nell_game(), []]},
 					],
 				]},
@@ -784,7 +786,7 @@ static func _nell_game() -> Array:
 	return [
 		{"scene": "nell_sit"},
 		{"duel": {"v1": true, "id": "nell_friendly", "name": "Nell Hayes"},
-			"win": [{"set": "beat_nell"}, {"who": "nell", "say": "Hm. Tam owes me a ribbon. I told him you would."},
+			"win": [{"set": "beat_nell"}, {"who": "nell", "say": "Hm. Tam owes me a ribbon. I told him you would.", "feel": "glad"},
 				{"if": "told_old_wards", "then": [], "else": [
 					{"set": "told_old_wards"},
 					{"scene": "skill_ask:old_wards"},
@@ -793,7 +795,7 @@ static func _nell_game() -> Array:
 					{"set": "told_ground"},
 					{"say": "[i](You've learned about the gods' grace: every card answers to a god. On its god's ground, or when that god is Pleased with you, it's Graced; on its rival's, or when it's Displeased with you, Shunned. It's in How to Duel, in the menu.)[/i]"},
 				], "else": []}]}],
-			"lose": [{"who": "nell", "say": "There. Now you know what a long life's for."}]},
+			"lose": [{"who": "nell", "say": "There. Now you know what a long life's for.", "feel": "cocky"}]},
 		{"scene": "nell_stand"},
 	]
 
@@ -808,9 +810,9 @@ static func _tilly() -> Array:
 				# (the afternoon review's 3: he promised nothing if he asked "Are you
 				# sure, Tilly?")
 				{"if": "tilly_unsure", "then": [
-					{"who": "tilly", "say": "I'm still coming to visit it. Every day."},
+					{"who": "tilly", "say": "I'm still coming to visit it. Every day.", "feel": "hard"},
 				], "else": [
-					{"who": "tilly", "say": "Every day. You promised."},
+					{"who": "tilly", "say": "Every day. You promised.", "feel": "hard"},
 				]},
 			], "else": [
 				{"set": "tilly_thanks"},
@@ -819,32 +821,32 @@ static func _tilly() -> Array:
 				# she comes at a run, the moth card held up in both hands; it's grey again
 				{"scene": "tilly_gift"},
 				# (1 November, Gary: "it flew! I told everyone" needed rewriting)
-				{"who": "tilly", "say": "It flew for you this afternoon! I told everyone, and nobody believed me."},
-				{"who": "tilly", "say": "So I tried and tried to make it fly again, and it wouldn't. Not even a flutter."},
-				{"who": "tilly", "say": "Father says a Spark goes grey for good if it's kept away from the one it likes. So."},
+				{"who": "tilly", "say": "It flew for you this afternoon! I told everyone, and nobody believed me.", "feel": "glad"},
+				{"who": "tilly", "say": "So I tried and tried to make it fly again, and it wouldn't. Not even a flutter.", "feel": "sad"},
+				{"who": "tilly", "say": "Father says a Spark goes grey for good if it's kept away from the one it likes. So.", "feel": "sad"},
 				# she holds the card out, arms straight, not looking at it
-				{"who": "tilly", "say": "You keep it. I'll come and visit it.", "during": "tilly_hands_over", "at": "You keep it"},
+				{"who": "tilly", "say": "You keep it. I'll come and visit it.", "feel": "hurt", "during": "tilly_hands_over", "at": "You keep it"},
 				{"scene": "tilly_card"},
 				{"choice": ["I'll look after it.", "Are you sure, Tilly?"], "then": [
-					[{"who": "tilly", "say": "Every day. You promised. Everyone heard."}],
-					[{"who": "tilly", "say": "No. Take it quick before I'm sure."}, {"set": "tilly_unsure"}],
+					[{"who": "tilly", "say": "Every day. You promised. Everyone heard.", "feel": "hard"}],
+					[{"who": "tilly", "say": "No. Take it quick before I'm sure.", "feel": "hurt"}, {"set": "tilly_unsure"}],
 				]},
 				{"scene": "tilly_deck"},
 				{"theme": "back"},
 			]},
 		], "else": [
 			{"if": "ash_tilly", "then": [
-				{"who": "tilly", "say": "It's gone grey again. It always goes grey again."},
+				{"who": "tilly", "say": "It's gone grey again. It always goes grey again.", "feel": "sad"},
 			], "else": [
 				{"theme": ["tilly_moth"]},
 				{"scene": "tilly_face"},
 				# (17 December, the critic's Prologue 18: a choice of one isn't a
 				# question he's asked; he says it as he crouches to her)
-				{"who": "player", "say": "What's the matter with your moth, Tilly?"},
-				{"who": "tilly", "say": "It won't wake up. Father bought it from a merchant last winter, but the wings just stay flat."},
-				{"who": "tilly", "say": "Even Tam couldn't wake it, and he calls down a River Hound every morning!"},
+				{"who": "player", "say": "What's the matter with your moth, Tilly?", "feel": "warm"},
+				{"who": "tilly", "say": "It won't wake up. Father bought it from a merchant last winter, but the wings just stay flat.", "feel": "sad"},
+				{"who": "tilly", "say": "Even Tam couldn't wake it, and he calls down a River Hound every morning!", "feel": "worried"},
 				{"scene": "moth_for_tilly"},
-				{"who": "tilly", "say": "It flew! Why does it only fly for you?"},
+				{"who": "tilly", "say": "It flew! Why does it only fly for you?", "feel": "shock"},
 				# (1 November, Gary: a thought, not speech: in brackets and
 				# italics; "You don't know. Anyone in Ashford..." read as
 				# "you don't know anyone in Ashford")
@@ -860,13 +862,13 @@ static func _tilly() -> Array:
 				# her reply, and for what he said: both answers had the same
 				# note, for a reason that wasn't the choice)
 				{"choice": ["It was only asleep, Tilly.", "I don't know, Tilly."], "then": [
-					[{"who": "tilly", "say": "It was not asleep. I shook it."},
+					[{"who": "tilly", "say": "It was not asleep. I shook it.", "feel": "cross"},
 						{"standing": {"tilly": 1}, "why": "You told Tilly her moth was only asleep. She didn't believe you."}],
-					[{"who": "tilly", "say": "You do know. You're just not saying."},
+					[{"who": "tilly", "say": "You do know. You're just not saying.", "feel": "cross"},
 						{"standing": {"tilly": 1}, "why": "You told Tilly you didn't know. She didn't believe that either."}],
 				]},
-				{"who": "player", "say": "[i](Anyone can wake a Spark with some life left in it. That one had none, and it woke for me anyway.)[/i]"},
-				{"who": "player", "say": "[i](They always have. Bram taught me to laugh it off before anyone looked twice.)[/i]"},
+				{"who": "player", "say": "[i](Anyone can wake a Spark with some life left in it. That one had none, and it woke for me anyway.)[/i]", "feel": "worried"},
+				{"who": "player", "say": "[i](They always have. Bram taught me to laugh it off before anyone looked twice.)[/i]", "feel": "thinks"},
 				# (the critic's 10 and 26: Standing explained at the first "will
 				# remember that" that follows something chosen: here, or Nell's)
 				{"if": "told_standing", "then": [], "else": [
@@ -887,8 +889,8 @@ static func _tilly() -> Array:
 ## Ned the fiddler.
 static func _ned() -> Array:
 	return [
-		{"who": "ned", "say": "This reel's as old as the Age, they say. Somebody stood on this green and played it the last time the sky changed hands."},
-		{"who": "ned", "say": "I do wonder how his night went."},
+		{"who": "ned", "say": "This reel's as old as the Age, they say. Somebody stood on this green and played it the last time the sky changed hands.", "feel": "warm"},
+		{"who": "ned", "say": "I do wonder how his night went.", "feel": "sly"},
 		# (17 December, the critic's Prologue 6, Gary's "add all": in the
 		# evening his two lines lead somewhere: the verse nobody sings)
 		{"if": "ash_evening", "then": [
@@ -904,8 +906,8 @@ static func _ned() -> Array:
 ## Spark cards fanned in one big hand.
 static func _hob() -> Array:
 	return [
-		{"who": "hob", "say": "Barley's in. Roof's patched. If the Age wants to end, it can end tonight."},
-		{"who": "hob", "say": "Ploughed these three up with the cabbages. Can't think why."},
+		{"who": "hob", "say": "Barley's in. Roof's patched. If the Age wants to end, it can end tonight.", "feel": "cocky"},
+		{"who": "hob", "say": "Ploughed these three up with the cabbages. Can't think why.", "feel": "sly"},
 		# (16 December, the story critic's 20, Gary's "implement all": an
 		# evening game with the three he ploughed up, all out at once. It's
 		# the one place before midnight to play Tilly's Lantern Moth, and
@@ -913,7 +915,7 @@ static func _hob() -> Array:
 		# Corin named him that morning: "Hob and his cabbage-patch Sparks".)
 		{"if": "ash_evening", "then": [
 			{"if": "ash_lantern_duel", "then": [], "else": [
-				{"who": "hob", "say": "Corin won't play me any more. Says my Sparks smell of cabbage. They do."},
+				{"who": "hob", "say": "Corin won't play me any more. Says my Sparks smell of cabbage. They do.", "feel": "sly"},
 				{"choice": ["Deal me in.", "Later, Hob."], "then": [_hob_game(), []]},
 			]},
 		], "else": []},
@@ -927,9 +929,9 @@ static func _hob_game() -> Array:
 			# (17 December, yesterday evening's 11d: the moth only if it's in the
 			# deck: his game doesn't wait for Tilly's gift)
 			"win": [{"set": "beat_hob"}, {"if": "has_lantern_moth",
-				"then": [{"who": "hob", "say": "Beaten by the innkeeper's boy and a moth. Don't tell Corin."}],
-				"else": [{"who": "hob", "say": "Beaten by the innkeeper's boy. Don't tell Corin."}]}],
-			"lose": [{"who": "hob", "say": "There. Cabbage wins."}]},
+				"then": [{"who": "hob", "say": "Beaten by the innkeeper's boy and a moth. Don't tell Corin.", "feel": "hurt"}],
+				"else": [{"who": "hob", "say": "Beaten by the innkeeper's boy. Don't tell Corin.", "feel": "hurt"}]}],
+			"lose": [{"who": "hob", "say": "There. Cabbage wins.", "feel": "cocky"}]},
 	]
 
 
@@ -949,9 +951,9 @@ static func _corin_rematch() -> Array:
 			# where a third defeat was "Twice."; and "There he is." read as
 			# pointing at Bram, the next name said)
 			"win": [{"if": "beat_corin_again",
-				"then": [{"who": "corin", "say": "Stop counting. I have."}],
-				"else": [{"set": "beat_corin_again"}, {"who": "corin", "say": "Twice. In one day. That wind's following me about."}]}],
-			"lose": [{"who": "corin", "say": "That's more like it. Tell Bram it was close. It wasn't, but tell him."}]},
+				"then": [{"who": "corin", "say": "Stop counting. I have.", "feel": "hurt"}],
+				"else": [{"set": "beat_corin_again"}, {"who": "corin", "say": "Twice. In one day. That wind's following me about.", "feel": "cross"}]}],
+			"lose": [{"who": "corin", "say": "That's more like it. Tell Bram it was close. It wasn't, but tell him.", "feel": "cocky"}]},
 	]
 
 
@@ -966,12 +968,12 @@ static func _corin() -> Array:
 	return [
 		{"if": "ash_evening", "then": _corin_evening(), "else": [
 			{"if": "ash_won_lantern", "then": [
-				{"who": "corin", "say": "Signed cards, a copper each. For you, two. You know why. Or best of three, here and now."},   # (9a: "for it" was a stake nobody paid)
+				{"who": "corin", "say": "Signed cards, a copper each. For you, two. You know why. Or best of three, here and now.", "feel": "sly"},   # (9a: "for it" was a stake nobody paid)
 				{"choice": ["Lantern rules, then.", "I'll keep my coppers."], "then": [_corin_rematch(), []]},
 			], "else": [
 				{"if": "first_deck", "then": [
 					# (back after leaving the duel part-way)
-					{"who": "corin", "say": "Deck in hand and everything. Come on, before you think better of it."},
+					{"who": "corin", "say": "Deck in hand and everything. Come on, before you think better of it.", "feel": "cocky"},
 				] + _the_duel(), "else": _corin_morning()},
 			]},
 		]},
@@ -983,7 +985,7 @@ static func _corin_morning() -> Array:
 		{"set": "corin_met"},
 		# he comes over twirling a brass-bound card between his knuckles
 		{"scene": "corin_calls"},
-		{"who": "corin", "say": "Look who's finally down! I'd started to think Bram had locked you in the attic to spare you the Lantern Duel.",
+		{"who": "corin", "say": "Look who's finally down! I'd started to think Bram had locked you in the attic to spare you the Lantern Duel.", "feel": "glad",
 			"during": "bram_sets_off"},
 		# (29 December, Gary: "Player has option when do you go - I don't think
 		# he would just accept that news so easily rewrite that part and line it
@@ -1008,26 +1010,26 @@ static func _corin_morning() -> Array:
 			"leave": "You were serious about the Lantern Duel?", "then": [_corin_letter_talk()],
 			# (now that he's said it)
 			"follow": {0: ["What's so wrong with Ashford?", [
-				{"who": "corin", "say": "The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit."},
+				{"who": "corin", "say": "The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit.", "feel": "hard"},
 			]]}},
 		# (29 December, the critic's 2: one tap on the other answer and the whole of
 		# it went by, his best friend leaving and not a word said)
 		{"if": "corin_letter", "then": [], "else": [
 			{"who": "corin", "say": "Deadly. But ask me about the letter first, or I'll burst.", "feel": "cocky"},
-			{"who": "player", "say": "What's that letter sticking out of your waistcoat?"},
+			{"who": "player", "say": "What's that letter sticking out of your waistcoat?", "feel": "asks"},
 		] + _corin_letter_talk()},
 		# (said whether or not they asked: the questions can run out first)
 		# (16 December, the critic's 12, Gary's yes: the prize named where
 		# the challenge is made, so the first duel has a stake and Bram's
 		# "Winner lights the Lantern" that evening has been heard before. Two
 		# boxes: it was 35 words in one.)
-		{"who": "corin", "say": "Last Lantern Night before I'm off to the city, and I'm not going out on a win over Hob and his cabbage-patch Sparks."},
+		{"who": "corin", "say": "Last Lantern Night before I'm off to the city, and I'm not going out on a win over Hob and his cabbage-patch Sparks.", "feel": "cocky"},
 		# (16 December, late: the follow-up review's 1, Gary's yes. He'd said
 		# the Great Lantern is lit only when an Age ends, and nothing on the
 		# page said so: this, Bram's last line that evening and the duel's
 		# own line all read as a yearly custom.)
-		{"who": "corin", "say": "You and me, in front of the whole green. Winner lights the Great Lantern at midnight: first hand on it since the last Age. Cards out, Sprout."},
-		{"who": "player", "say": "With what? Bram's never let me have a deck."},   # (17j: it was "I would, but I don't have a deck.", news to nobody)
+		{"who": "corin", "say": "You and me, in front of the whole green. Winner lights the Great Lantern at midnight: first hand on it since the last Age. Cards out, Sprout.", "feel": "glad"},
+		{"who": "player", "say": "With what? Bram's never let me have a deck.", "feel": "asks"},   # (17j: it was "I would, but I don't have a deck.", news to nobody)
 		# a heavy hand lands on the player's shoulder: Bram, pulling a worn
 		# leather deck-box from his coat
 		{"scene": "bram_comes"},
@@ -1035,17 +1037,17 @@ static func _corin_morning() -> Array:
 		# over, the player reaches out and takes it, and the next line starts
 		# "You've seen enough duels"; and a line of Gary's as he gives it)
 		{"theme": ["bram_theme"]},
-		{"who": "bram", "say": "You do now."},
+		{"who": "bram", "say": "You do now.", "feel": "warm"},
 		{"scene": "box_out"},
-		{"who": "bram", "say": "I always said: when you're ready. I suppose the end of an Age is as good a time as any. Start with this lot."},
+		{"who": "bram", "say": "I always said: when you're ready. I suppose the end of an Age is as good a time as any. Start with this lot.", "feel": "fond"},
 		# the player takes it: YOUR FIRST DECK
 		{"scene": "first_deck"},
 		# (2 November, Gary: no coaching offer; "all the years I've been
 		# teaching you about duels, you know how to do them, just remember
 		# what I taught you", and what he taught comes back in the duel
 		# itself as memories of him, DuelTutor)
-		{"who": "bram", "say": "You know how this goes, Sprout. You've sat at my elbow through more duels than Corin's had hot dinners."},
-		{"who": "bram", "say": "Just remember what I taught you. It'll come back to you when you need it."},
+		{"who": "bram", "say": "You know how this goes, Sprout. You've sat at my elbow through more duels than Corin's had hot dinners.", "feel": "sly"},
+		{"who": "bram", "say": "Just remember what I taught you. It'll come back to you when you need it.", "feel": "warm"},
 		{"say": "[i](Whenever a duel shows you something new, what Bram taught you about it over the years comes back to you. Everything you remember is kept in the menu, under How to Duel.)[/i]"},
 	] + _the_duel()
 
@@ -1080,7 +1082,7 @@ static func _corin_letter_talk() -> Array:
 				{"who": "player", "say": "Corin.", "feel": "hard"},
 				{"scene": "corin_letter_looks"},
 				{"who": "corin", "say": "I knew what you'd ask me.", "feel": "sad"},
-				{"who": "player", "say": "What?"},
+				{"who": "player", "say": "What?", "feel": "shock"},
 				{"who": "corin", "say": "Don't ask it now.", "feel": "sad"},
 			],
 			[
@@ -1117,8 +1119,8 @@ static func _corin_letter_talk() -> Array:
 		# return, and nobody reacted to it. He has asked him something,
 		# in effect, so it's one answer of two.)
 		{"choice": ["Without asking me?", "I'm not leaving Ashford."], "then": [
-			[{"who": "corin", "say": "You'd have said no. You always say no. Then Bram says it again, in case you've changed your mind."}],
-			[{"who": "corin", "say": "No. You're not. That's why I wrote it for you."}],
+			[{"who": "corin", "say": "You'd have said no. You always say no. Then Bram says it again, in case you've changed your mind.", "feel": "sly"}],
+			[{"who": "corin", "say": "No. You're not. That's why I wrote it for you.", "feel": "fond"}],
 		]},
 	]
 
@@ -1145,19 +1147,19 @@ static func _after_the_duel() -> Array:
 		{"set": "ash_won_lantern"},
 		{"scene": "box_away"},
 		{"scene": "after_lantern"},
-		{"who": "corin", "say": "All right, all right! Your year, Sprout. Signed cards by the merchant carts, everyone, while I'm still cheap!"},
+		{"who": "corin", "say": "All right, all right! Your year, Sprout. Signed cards by the merchant carts, everyone, while I'm still cheap!", "feel": "cocky"},
 		{"scene": "corin_off"},
 		# (16 December, the critic's 26: no "Corin will remember that" here:
 		# the duel couldn't be lost. Standing is explained at the first one
 		# that follows a choice: Tilly's answer, or Nell's)
 		{"scene": "bram_pleased"},
-		{"who": "bram", "say": "Not bad, Sprout. You've remembered more of what I taught you than I expected."},
+		{"who": "bram", "say": "Not bad, Sprout. You've remembered more of what I taught you than I expected.", "feel": "warm"},
 		# (16 December, the critic's 1, Gary's yes and "hearth": a second
 		# Totem, out of the inn's own fire; and 31, which card it replaces is
 		# the first thing the player decides about a deck)
 		{"if": "has_salamander", "then": [], "else": [
-			{"who": "bram", "say": "One more for the box. The salamander out of the taproom hearth: twenty years asleep in my fire."},
-			{"who": "bram", "say": "One Totem's a lesson. Two's a duel."},
+			{"who": "bram", "say": "One more for the box. The salamander out of the taproom hearth: twenty years asleep in my fire.", "feel": "fond"},
+			{"who": "bram", "say": "One Totem's a lesson. Two's a duel.", "feel": "sly"},
 			{"scene": "salamander"},
 		]},
 		# (17 December, yesterday evening's 6, Gary's "yes to all": the two
@@ -1181,13 +1183,13 @@ static func _after_the_duel() -> Array:
 			{"say": "[i](You know two. Which will you duel with today?)[/i]"},
 			{"choice": ["Second Wind: the first time your Life falls to half or less, each of your Totems heals 30.", "Showman, Corin's: your first attack in a duel deals 20 more."], "then": [[{"scene": "skill_second_wind"}], [{"scene": "skill_showman"}]]},
 		]},
-		{"who": "bram", "say": "Now you've got a deck in your hands, you might find a few folk around the village willing to give you a friendly game."},
-		{"who": "bram", "say": "Tam's always up for a duel when the mill isn't keeping him busy. And don't underestimate old Nell. She's been playing cards since before I knew which end of a deck to hold."},
+		{"who": "bram", "say": "Now you've got a deck in your hands, you might find a few folk around the village willing to give you a friendly game.", "feel": "warm"},
+		{"who": "bram", "say": "Tam's always up for a duel when the mill isn't keeping him busy. And don't underestimate old Nell. She's been playing cards since before I knew which end of a deck to hold.", "feel": "sly"},
 		# 29 October (Gary: "It's not clear for players how to get to Tam's
 		# mill"): where the mill is, in Bram's words
 		{"who": "bram", "say": "Tam'll be down at the mill this time of day. You can't miss the wheel."},
 		{"scene": "bram_smile"},
-		{"who": "bram", "say": "Go on. Lose a game or two. It's cheaper today than it'll ever be again."},
+		{"who": "bram", "say": "Go on. Lose a game or two. It's cheaper today than it'll ever be again.", "feel": "sly"},
 		{"scene": "afternoon"},
 	]
 
@@ -1198,15 +1200,15 @@ static func _after_the_duel() -> Array:
 static func _corin_evening() -> Array:
 	return [
 		{"if": "corin_pond", "then": [
-			{"who": "corin", "say": "Go on. Bram'll be looking for you."},
+			{"who": "corin", "say": "Go on. Bram'll be looking for you.", "feel": "fond"},
 		], "else": [
 			{"set": "corin_pond"},
-			{"who": "corin", "say": "Don't. I'm not sulking. I'm resting my pride."},
-			{"who": "corin", "say": "You know the worst bit? You didn't even look surprised when you won."},
+			{"who": "corin", "say": "Don't. I'm not sulking. I'm resting my pride.", "feel": "hurt"},
+			{"who": "corin", "say": "You know the worst bit? You didn't even look surprised when you won.", "feel": "hurt"},
 			# (17 December, the critic's 5: every other thing done that day is
 			# answered, and this is the one he'd most want answered. Corin's
 			# vanity pays it: he went and looked.)
-			{"if": "name_cut", "then": [{"who": "corin", "say": "And your name's on the stake already. Under mine. I looked."}]},
+			{"if": "name_cut", "then": [{"who": "corin", "say": "And your name's on the stake already. Under mine. I looked.", "feel": "fond"}]},
 			# (16 December, late, Gary: "the evening scene with corin i want
 			# that to hit more emotionally really show there freindship, bond
 			# and secret love for each other". Every line the critic marked to
@@ -1231,28 +1233,28 @@ static func _corin_evening() -> Array:
 				{"ask": ["You were showing off for the crowd.", "Why Ironvault, Corin? Really.", "Remember the millpond?"],
 					"leave": "I should find Bram.", "say_leave": true, "then": _corin_wall()},
 			]},
-			{"who": "corin", "say": "Wait—"},
+			{"who": "corin", "say": "Wait—", "feel": "worried"},
 			# (29 December: "Ask me tonight", and he wasn't asked. He'd said he
 			# would, so he does)
 			{"if": "corin_sheet", "then": [{"if": "corin_truth", "then": [], "else": [
-				{"who": "corin", "say": "You never asked. About the second sheet."},
-				{"who": "corin", "say": "Mam's note falls due in the spring. Two years clerking for the House and they write it off."},
-				{"who": "corin", "say": "That's all it says. Don't tell her. She thinks I want to go."},
+				{"who": "corin", "say": "You never asked. About the second sheet.", "feel": "hurt"},
+				{"who": "corin", "say": "Mam's note falls due in the spring. Two years clerking for the House and they write it off.", "feel": "sad"},
+				{"who": "corin", "say": "That's all it says. Don't tell her. She thinks I want to go.", "feel": "sad"},
 				{"set": "corin_truth"},
 			]}]},
 			# (27 December, the critic: gone straight to, his hand on the
 			# collar came from a sulk. So if he wasn't asked about the
 			# millpond he says it here, and the button's the thank-you)
-			{"if": "!corin_ice", "then": [{"who": "corin", "say": "When we were eight I went through the ice, and you came in after me, boots and all. All I remember is your hand, not letting go. I never said thank you."}]},
+			{"if": "!corin_ice", "then": [{"who": "corin", "say": "When we were eight I went through the ice, and you came in after me, boots and all. All I remember is your hand, not letting go. I never said thank you.", "feel": "fond"}]},
 			{"scene": "corin_button"},
-			{"who": "corin", "say": "Here. Best button in Ashford. When I'm rich and horrible in the city, you can sell it and buy a cow."},
-			{"who": "player", "say": "That's off your new coat."},
+			{"who": "corin", "say": "Here. Best button in Ashford. When I'm rich and horrible in the city, you can sell it and buy a cow.", "feel": "cocky"},
+			{"who": "player", "say": "That's off your new coat.", "feel": "fond"},
 			# (the critic's read of the new scene, that night: a line here had
 			# him tell the hero to keep it in his boot. The button lives in the
 			# hero's coat pocket: Corin sees it in his hand on the hill at
 			# midnight, "Sell it, I said. Don't you dare sell it.", and it
 			# comes out of that pocket in his return. So he stops at "four".)
-			{"who": "corin", "say": "It's got five. It only needs four."},
+			{"who": "corin", "say": "It's got five. It only needs four.", "feel": "sly"},
 			{"scene": "beat"},
 			# (27 December. Gary's yes to Corin noticing the collar, and then:
 			# "I want the underlying romance and love between them to be real
@@ -1266,31 +1268,31 @@ static func _corin_evening() -> Array:
 			# gets to the word, and the cart is what Corin says instead of it.
 			# He doesn't know about the mark his hand is on: he has only
 			# noticed, all their lives, that there's something.)
-			{"who": "corin", "say": "Hold still. You're crooked."},
+			{"who": "corin", "say": "Hold still. You're crooked.", "feel": "fond"},
 			{"scene": "corin_collar"},
 			{"if": "collar_up", "then": [
-				{"who": "corin", "say": "Done up to the chin, every day I've known you. You'll have noticed I never ask."},
+				{"who": "corin", "say": "Done up to the chin, every day I've known you. You'll have noticed I never ask.", "feel": "fond"},
 			], "else": [
-				{"who": "corin", "say": "Twenty years old, and you still can't keep a collar flat."},
+				{"who": "corin", "say": "Twenty years old, and you still can't keep a collar flat.", "feel": "fond"},
 			]},
 			{"scene": "corin_hold"},
-			{"who": "player", "say": "[i](The collar was straight. His hand wasn't letting go.)[/i]"},
+			{"who": "player", "say": "[i](The collar was straight. His hand wasn't letting go.)[/i]", "feel": "fond"},
 			{"scene": "corin_collar_off"},
-			{"who": "player", "say": "[i](I could have said it then. So could he.)[/i]"},
-			{"who": "corin", "say": "There's room on the cart when I go. I'm only saying it so I've said it."},
+			{"who": "player", "say": "[i](I could have said it then. So could he.)[/i]", "feel": "sad"},
+			{"who": "corin", "say": "There's room on the cart when I go. I'm only saying it so I've said it.", "feel": "hurt"},
 			# (17 December, yesterday evening's 11f: "Corin will remember that."
 			# after either answer: the README said there was a note, and there
 			# was none)
 			{"choice": ["I'll miss you, you know.", "You'll hate the city."], "then": [
-				[{"scene": "corin_grin"}, {"who": "corin", "say": "Course you will. I'm wonderful."}, {"scene": "beat"}, {"who": "corin", "say": "...Me too. Shut up."},
+				[{"scene": "corin_grin"}, {"who": "corin", "say": "Course you will. I'm wonderful.", "feel": "cocky"}, {"scene": "beat"}, {"who": "corin", "say": "...Me too. Shut up.", "feel": "fond"},
 					{"standing": {"corin": 1}, "why": "You told Corin you'd miss him."}],
 				# ("Go on. Before I say something" is this answer's only: after
 				# "...Me too. Shut up." he has said it, and that's the ending)
 				[
 					{"scene": "corin_grin"},
-					{"who": "corin", "say": "I'll hate it in a warm room, with dinner. You'll hate it here, in the cold, with Bram."},
+					{"who": "corin", "say": "I'll hate it in a warm room, with dinner. You'll hate it here, in the cold, with Bram.", "feel": "sad"},
 					{"scene": "beat"},
-					{"who": "corin", "say": "Go on. Before I say something we'd both have to pretend I didn't."},
+					{"who": "corin", "say": "Go on. Before I say something we'd both have to pretend I didn't.", "feel": "hurt"},
 					{"standing": {"corin": 1}, "why": "You told Corin he'd hate the city."},
 				],
 			]},
@@ -1301,7 +1303,7 @@ static func _corin_evening() -> Array:
 			{"choice": ["(Get up.)"], "then": [[]]},
 			{"scene": "wall_up"},
 			{"if": "wall_sat_long", "then": [
-				{"who": "player", "say": "[i](I turned the button over in my pocket, and sat there longer than I'd any reason to.)[/i]"},
+				{"who": "player", "say": "[i](I turned the button over in my pocket, and sat there longer than I'd any reason to.)[/i]", "feel": "sad"},
 			]},
 		]},
 	]
@@ -1311,34 +1313,34 @@ static func _corin_evening() -> Array:
 static func _corin_wall() -> Array:
 	return [
 		[
-			{"who": "corin", "say": "I was showing off for the crowd [i]beautifully[/i]. There's a difference. You'll understand when you're famous."},
-			{"who": "corin", "say": "Every year. Me bowing like an idiot, and you at the rope, clapping first so the rest had to. Don't think I never saw."},
+			{"who": "corin", "say": "I was showing off for the crowd [i]beautifully[/i]. There's a difference. You'll understand when you're famous.", "feel": "cocky"},
+			{"who": "corin", "say": "Every year. Me bowing like an idiot, and you at the rope, clapping first so the rest had to. Don't think I never saw.", "feel": "fond"},
 		],
 		[
 			# the card stops
 			{"scene": "beat"},
-			{"who": "corin", "say": "Mam's note falls due in the spring. Two years clerking for the House and they write it off."},
+			{"who": "corin", "say": "Mam's note falls due in the spring. Two years clerking for the House and they write it off.", "feel": "sad"},
 			# (29 December: if he read the letter that morning he's asked it in so many
 			# words, "What's on the second sheet?", as he was told to)
 			# ("the warm rooms" only if he's said so: he does if he was asked if
 			# he was mad)
-			{"if": "corin_mad", "then": [{"who": "corin", "say": "That's the clerkship, Sprout. Not the warm rooms."}],
-				"else": [{"who": "corin", "say": "That's the clerkship, Sprout. All of it."}]},
+			{"if": "corin_mad", "then": [{"who": "corin", "say": "That's the clerkship, Sprout. Not the warm rooms.", "feel": "hurt"}],
+				"else": [{"who": "corin", "say": "That's the clerkship, Sprout. All of it.", "feel": "hurt"}]},
 			# (who gets told things. It comes before "Don't tell her", which
 			# keeps the last word, and it doesn't say the thing itself. "Late, I
 			# know": he was asked that morning why he hadn't said.)
-			{"who": "corin", "say": "You're the only one I've told. Late, I know."},
-			{"who": "corin", "say": "Don't tell her. She thinks I want to go."},
+			{"who": "corin", "say": "You're the only one I've told. Late, I know.", "feel": "hurt"},
+			{"who": "corin", "say": "Don't tell her. She thinks I want to go.", "feel": "sad"},
 			{"set": "corin_truth"},
 		],
 		[
-			{"who": "corin", "say": "We were eight. I went through the ice and you came in after me without even taking your boots off. Bram tanned you for ruining them."},
-			{"who": "corin", "say": "All I remember is your hand. Black water, and then a hand, and it wasn't letting go."},
-			{"who": "player", "say": "I'd do it again."},
-			{"who": "corin", "say": "I know you would. Boots and all."},
-			{"who": "corin", "say": "Never said thank you. So. There."},
+			{"who": "corin", "say": "We were eight. I went through the ice and you came in after me without even taking your boots off. Bram tanned you for ruining them.", "feel": "fond"},
+			{"who": "corin", "say": "All I remember is your hand. Black water, and then a hand, and it wasn't letting go.", "feel": "fond"},
+			{"who": "player", "say": "I'd do it again.", "feel": "fond"},
+			{"who": "corin", "say": "I know you would. Boots and all.", "feel": "fond"},
+			{"who": "corin", "say": "Never said thank you. So. There.", "feel": "hurt"},
 			{"scene": "beat"},
-			{"who": "corin", "say": "Don't go on about it."},
+			{"who": "corin", "say": "Don't go on about it.", "feel": "sly"},
 			{"set": "corin_ice"},
 		],
 	]
@@ -1348,9 +1350,9 @@ static func _corin_wall() -> Array:
 static func _corin_two_desks() -> Array:
 	return [
 		{"scene": "beat"},
-		{"who": "corin", "say": "I had a picture of it. Two desks. You doing the sums, because you can. Me doing the talking, because you can't."},
-		{"who": "corin", "say": "I looked at that picture most of the winter. Then I looked at Bram, and wrote your name anyway."},
-		{"who": "player", "say": "[i](I'd have been good at the sums.)[/i]"},
+		{"who": "corin", "say": "I had a picture of it. Two desks. You doing the sums, because you can. Me doing the talking, because you can't.", "feel": "fond"},
+		{"who": "corin", "say": "I looked at that picture most of the winter. Then I looked at Bram, and wrote your name anyway.", "feel": "sad"},
+		{"who": "player", "say": "[i](I'd have been good at the sums.)[/i]", "feel": "sad"},
 	]
 
 
@@ -1638,15 +1640,15 @@ static func _rematch_spec(me: String, arena: String) -> Dictionary:
 ## 1. Tam's wheel: "Can I help with it?", once he's said it grinds slow.
 const TAM_WHEEL_ASK := "Can I help with it?"
 const TAM_WHEEL := [
-	{"who": "tam", "say": "You can watch. She does this every morning."},
+	{"who": "tam", "say": "You can watch. She does this every morning.", "feel": "warm"},
 	{"scene": "tam_wheel"},
-	{"who": "tam", "say": "Not enough on her own. Not since the Shards went bad."},
+	{"who": "tam", "say": "Not enough on her own. Not since the Shards went bad.", "feel": "worried"},
 	{"scene": "tam_wheel_push"},
-	{"who": "tam", "say": "There. Hear that? That's a mill that's paying."},
+	{"who": "tam", "say": "There. Hear that? That's a mill that's paying.", "feel": "glad"},
 	{"scene": "pause"},
-	{"who": "tam", "say": "Till midnight, anyway."},
+	{"who": "tam", "say": "Till midnight, anyway.", "feel": "sad"},
 	{"scene": "tam_wheel_boot"},
-	{"who": "tam", "say": "She likes you. She doesn't like anybody."},
+	{"who": "tam", "say": "She likes you. She doesn't like anybody.", "feel": "glad"},
 	{"standing": {"tam": 1}, "why": "You got Tam's wheel turning with him."},
 	{"set": "tam_wheel"},
 	{"scene": "tam_wheel_end"},
@@ -1656,9 +1658,9 @@ const TAM_HOUND_KNOWS := "There she is. She knows you now."
 
 ## 2. The basket at the cellar hatch, on That Day (AshfordNight).
 const BASKET := [
-	{"who": "player", "say": "[i](Maudie's. I can tell by the crust.)[/i]"},
-	{"who": "player", "say": "[i](Dirt still on it. One of Hob's nine.)[/i]"},
-	{"who": "bram", "say": "Nobody saw anybody. Understand?"},
+	{"who": "player", "say": "[i](Maudie's. I can tell by the crust.)[/i]", "feel": "warm"},
+	{"who": "player", "say": "[i](Dirt still on it. One of Hob's nine.)[/i]", "feel": "sly"},
+	{"who": "bram", "say": "Nobody saw anybody. Understand?", "feel": "hard"},
 	{"say": "[i](Hob's Burrowmole is with your cards. You'll see it when the Deck page opens.)[/i]"},
 ]
 
@@ -1714,26 +1716,26 @@ const OVERHEARD := [
 
 ## 5. Tam's copper: the stall's first customer drops it on the board, and
 ## That Day it's found at the satchel (AshfordNight).
-const COPPER_FOUND := {"who": "player", "say": "[i](Tam's copper, from the stall. I meant to give it him after the dancing.)[/i]"}
+const COPPER_FOUND := {"who": "player", "say": "[i](Tam's copper, from the stall. I meant to give it him after the dancing.)[/i]", "feel": "sad"}
 
 ## 6. Ned's last verse (Gary's "add all": the world may have known).
 const NED_VERSE_ASK := ["Does it have words?", "How does the last verse go?"]
-const NED_WORDS := {"who": "ned", "say": "It did. Nobody sings the last verse now. My gran wouldn't have it sung on a night like this."}
+const NED_WORDS := {"who": "ned", "say": "It did. Nobody sings the last verse now. My gran wouldn't have it sung on a night like this.", "feel": "worried"}
 const NED_VERSE := [
 	{"scene": "ned_stops"},
 	# (the build check's 11: on two lines, as verse)
-	{"who": "ned", "say": "Seven at the table when the old sky's done,\nand a chair at the bottom for the one who owes none."},
+	{"who": "ned", "say": "Seven at the table when the old sky's done,\nand a chair at the bottom for the one who owes none.", "feel": "thinks"},
 	{"scene": "pause"},
-	{"who": "ned", "say": "Bad luck, she said. Never said for who."},
+	{"who": "ned", "say": "Bad luck, she said. Never said for who.", "feel": "worried"},
 	{"set": "ned_verse"},
 	{"scene": "ned_plays"},
 ]
 ## At Bram's stool, once the verse is heard.
 const BRAM_VERSE_ASK := "Ned's reel has a last verse."
 const BRAM_VERSE := [
-	{"who": "bram", "say": "I know it."},
+	{"who": "bram", "say": "I know it.", "feel": "hard"},
 	{"scene": "pause"},
-	{"who": "bram", "say": "Don't ask him to sing it."},
+	{"who": "bram", "say": "Don't ask him to sing it.", "feel": "hard"},
 ]
 
 ## 7. Mr Hendry, the House's clerk, counting roofs outside the rose cottage just south-east of the inn, on the way to the green,
@@ -1741,44 +1743,44 @@ const BRAM_VERSE := [
 ## lighting and goes after it (Gary's "2 b", 18 December: the return's "I was
 ## gone before the bell" clears him; AshfordDay._hendry, hendry_goes).
 const HENDRY := [
-	{"who": "hendry", "say": "Twenty-one. I make it twenty-one roofs. Is that right?"},
+	{"who": "hendry", "say": "Twenty-one. I make it twenty-one roofs. Is that right?", "feel": "worried"},
 	{"choice": ["Twenty-two. You've missed the inn.", "Twenty-one's right."], "then": [
 		[
 			{"set": "hendry_inn"},
-			{"who": "hendry", "say": "The inn's paid. I'm not to count it."},
+			{"who": "hendry", "say": "The inn's paid. I'm not to count it.", "feel": "thinks"},
 			{"scene": "pause"},
-			{"who": "hendry", "say": "Lucky inn."},
+			{"who": "hendry", "say": "Lucky inn.", "feel": "sad"},
 			# (18 December, the evening review's 2: a breath, then he
 			# remembers his manners; his name stepped on his aside)
 			{"scene": "pause"},
 		],
 		[
-			{"who": "hendry", "say": "Thank you. Nobody else would say."},
+			{"who": "hendry", "say": "Thank you. Nobody else would say.", "feel": "warm"},
 		],
 	]},
 	# (17 December, the build check's 6: his name and his master)
-	{"who": "hendry", "say": "Hendry, clerk to the House. I'm to count by daylight and be over the pass by dark."},
+	{"who": "hendry", "say": "Hendry, clerk to the House. I'm to count by daylight and be over the pass by dark.", "feel": "worried"},
 	{"scene": "pause"},
-	{"who": "hendry", "say": "They told me Ashford would be quiet."},
+	{"who": "hendry", "say": "They told me Ashford would be quiet.", "feel": "worried"},
 	{"standing": {"hendry": 1}, "why": "You helped Mr Hendry count Ashford's roofs."},
 	{"set": "hendry_met"},
 ]
 ## After the lighting, once the player has the green again, passing with his
 ## chair: he stayed to see the lanterns lit (Gary's "2 b").
 const HENDRY_GOES := [
-	{"who": "hendry", "say": "Happy Lantern Night."},
+	{"who": "hendry", "say": "Happy Lantern Night.", "feel": "warm"},
 	{"scene": "pause"},
-	{"who": "hendry", "say": "I mean it."},
+	{"who": "hendry", "say": "I mean it.", "feel": "sad"},
 ]
 
 ## 9. Bram's second riddle, on the barrel after sundown, once the first is solved.
 const RIDDLE2_BEFORE := [
-	{"who": "player", "say": "[i](Another riddle on the barrel. He's never left two in a day.)[/i]"},
+	{"who": "player", "say": "[i](Another riddle on the barrel. He's never left two in a day.)[/i]", "feel": "thinks"},
 ]
 const RIDDLE2_MISSES := ["The moth's not for show, Sprout.", "Call her first. She pays her way."]
 const RIDDLE2_WON := [
 	{"set": "bram_riddle2"},
-	{"who": "bram", "say": "Last festival of the Age. No sense saving it."},
+	{"who": "bram", "say": "Last festival of the Age. No sense saving it.", "feel": "warm"},
 ]
 ## Bram's riddle board for it (and the title screen's "She Pays Her Way",
 ## DuelPuzzles): a Riptide Snare face down takes back the first Totem
@@ -1797,52 +1799,52 @@ const BRAM_RIDDLE2 := {
 ## 11. Maudie at the bakery door in the afternoon (Gary's "add all": she
 ## doesn't know why he's going, which keeps Corin's "She thinks I want to
 ## go." true; the afternoon review's question 1 still Gary's to answer).
-const MAUDIE_DOOR := {"who": "maudie", "say": "Off to the city, my Corin. Warm rooms and a desk. I'll not stand in his way."}
+const MAUDIE_DOOR := {"who": "maudie", "say": "Off to the city, my Corin. Warm rooms and a desk. I'll not stand in his way.", "feel": "sad"}
 ## Maudie at the stall after Corin's wall, if spoken to (the afternoon
 ## review's 6; Gary: she doesn't know why he's going): brisk and proud, not
 ## sad. She believes it.
-const MAUDIE_AFTER_WALL := {"who": "maudie", "say": "Found you, did he? Good. I've told him: go, and don't you dare look back."}
+const MAUDIE_AFTER_WALL := {"who": "maudie", "say": "Found you, did he? Good. I've told him: go, and don't you dare look back.", "feel": "hard"}
 
 
 ## The words of the things left about the green (17 December; AshfordDay
 ## plays them: _riddle, _names, cellar_barrel, hold_stall).
 const RIDDLE_BEFORE := [
-	{"who": "player", "say": "[i](Three cards on the barrel by his stool, laid out like the end of a game. He's left me one every festival. One turn wins it.)[/i]"},
+	{"who": "player", "say": "[i](Three cards on the barrel by his stool, laid out like the end of a game. He's left me one every festival. One turn wins it.)[/i]", "feel": "thinks"},
 ]
 ## What Bram says over the riddle's board when a try doesn't win it: the
 ## first miss, then every one after.
 const RIDDLE_MISSES := ["Not quite. It doesn't have to stand where I put it.", "Shift it, Sprout. One Essence, and it can still strike after."]
 ## Corin on the wall, if they're still sat there twelve seconds on (AshfordDay._wall_nudge).
-const WALL_NUDGE_SAY := {"who": "corin", "say": "They can't light it without you, you know."}
+const WALL_NUDGE_SAY := {"who": "corin", "say": "They can't light it without you, you know.", "feel": "fond"}
 ## What Corin's button is, said when the player is back on the green from the wall (AshfordDay._watching).
 const BUTTON_NOTE := "[i](Corin's button has gone into your Items. Things people give you are kept in the menu, under Items.)[/i]"
 const RIDDLE_WON := [
 	{"set": "bram_riddle"},
-	{"who": "bram", "say": "The open place. Took me a winter to see that, the first time."},
+	{"who": "bram", "say": "The open place. Took me a winter to see that, the first time.", "feel": "warm"},
 	{"say": "[i](More of Bram's Riddles are on the title screen: each is one turn to win.)[/i]"},
 ]
 const NAMES_READ := [
-	{"who": "player", "say": "[i](Every winner's name, cut in with a knife. Hob, the year it rained. Then Corin. Corin. Corin. Not one of them is Bram's.)[/i]"},   # (17 December, the critic's 4: as the board reads, top to bottom)
+	{"who": "player", "say": "[i](Every winner's name, cut in with a knife. Hob, the year it rained. Then Corin. Corin. Corin. Not one of them is Bram's.)[/i]", "feel": "warm"},   # (17 December, the critic's 4: as the board reads, top to bottom)
 	{"choice": ["Cut my name under them.", "Leave it."], "then": [[{"set": "name_cutting"}], []]},
 ]
 const NAMES_CUT := [
-	{"who": "player", "say": "[i]({name}. Under Corin's three.)[/i]"},
+	{"who": "player", "say": "[i]({name}. Under Corin's three.)[/i]", "feel": "fond"},
 ]
 const CELLAR_SEEN := [
-	{"who": "player", "say": "[i](Knife cuts in the timber behind it, small and neat, in rows. Twenty-two. I've moved this barrel a hundred times and never once looked.)[/i]"},
+	{"who": "player", "say": "[i](Knife cuts in the timber behind it, small and neat, in rows. Twenty-two. I've moved this barrel a hundred times and never once looked.)[/i]", "feel": "worried"},
 ]
 ## Bram in the cellar on the night, if the player found the marks by daylight (the critic's 19).
-const MARKS_COUNTED := {"who": "bram", "say": "You counted them yesterday."}
+const MARKS_COUNTED := {"who": "bram", "say": "You counted them yesterday.", "feel": "hard"}
 ## Maudie, after the clap, taking the stall from him (the critic's 9).
 const MAUDIE_MINDS := [
-	{"who": "maudie", "say": "Go on. I'll mind it."},
-	{"who": "maudie", "say": "And if you see my Corin, he's not too grand yet to carry a tray."},
+	{"who": "maudie", "say": "Go on. I'll mind it.", "feel": "warm"},
+	{"who": "maudie", "say": "And if you see my Corin, he's not too grand yet to carry a tray.", "feel": "sly"},
 ]
 ## The three who come to Tam's stall for a loaf, in order.
 const STALL_SAY := [
-	{"who": "villager", "say": "Two, Sprout. One's for the bailiffs, if they've the nerve."},   # (17 December, the critic's 8: "love" is Nell's word)
-	{"who": "child", "say": "Is Tam dancing? Tam can't dance."},
-	{"who": "maudie", "say": "That's my loaf he gave you. I can tell by the crust."},
+	{"who": "villager", "say": "Two, Sprout. One's for the bailiffs, if they've the nerve.", "feel": "sly"},   # (17 December, the critic's 8: "love" is Nell's word)
+	{"who": "child", "say": "Is Tam dancing? Tam can't dance.", "feel": "glad"},
+	{"who": "maudie", "say": "That's my loaf he gave you. I can tell by the crust.", "feel": "sly"},
 ]
 
 ## The riddle Bram leaves on the barrel by his stool (see duel_spec): the

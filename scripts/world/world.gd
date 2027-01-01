@@ -60,6 +60,9 @@ var _follows_ground := false   # (the area's FOLLOW_GROUND: the player walks on 
 ## road, not jogging (18 December, the evening review's 11).
 var pace := 1.0
 var _talk_target = null    # npc dict to talk to on arrival
+## The npc (its dict) he's talking with now, or null (1 January: the green's
+## children are at their own game for as long as he is: AshfordLife.playing)
+var talking_with = null
 var _near = null           # npc dict in range
 var _focus := Vector3.ZERO
 var _stuck_time := 0.0
@@ -1119,7 +1122,9 @@ func _talk(n: Dictionary) -> void:
 		PlayRecord.note("talk", str(n.def.get("name", n.def.get("id", ""))))
 	# (29 December: filmed as a scene is, over their shoulders and close: TalkCam)
 	var filmed := TalkCam.begin(self, n)
+	talking_with = n
 	await run_steps(n.def.talk, n)
+	talking_with = null
 	if filmed != null:
 		filmed.end()
 	# (the critic's 17: a note given during the talk, {"note": ...}, said now
@@ -1149,14 +1154,27 @@ func run_steps(steps: Array, npc) -> void:
 			var talker = _figure_of(who)
 			# (a thought, or a word in brackets, isn't said: no talking
 			# hands for it, as there's no mouth, DialogueBox.is_said)
-			if talker is Figure3D and DialogueBox.is_said(line):
+			var said := DialogueBox.is_said(line)
+			# (29 December: how it's felt, {"say": ..., "feel": "hurt"}: Figure3D.FEELS)
+			var how := String(st.get("feel", TalkCam.sense(line)))
+			if talker is Figure3D and said:
 				(talker as Figure3D).talking = true
-				# (29 December: how it's felt, {"say": ..., "feel": "hurt"}: Figure3D.FEELS)
-				(talker as Figure3D).feel(String(st.get("feel", TalkCam.sense(line))))
+				(talker as Figure3D).feel(how)
+			elif talker is Figure3D and how != "":
+				# (1 January, Gary: "players face doesn't really seem to show emotion":
+				# nearly all the hero has is thoughts, and a thought left his face as it
+				# was. It's felt, if it isn't said: his face, not his mouth.)
+				(talker as Figure3D).feel(how)
+			# ... and whoever it's said to hears it: it shows on them too
+			# ({"hears": "hurt"}: the look itself, where it isn't the usual answer)
+			if said:
+				_heard(who, how, st, npc)
 			if st.has("during"):
 				_during(String(st.during), DialogueBox.reach_secs(line, String(st.get("at", ""))))
 			# a recording of the line (VoiceLines) plays with it and moves it on
 			var secs := VoiceLines.play(self, who, String(st.say), String(st.get("vo", "")))
+			if secs > 0.0:
+				Music.under_voice(secs)   # (1 January: the music gives way to a voice)
 			await hud.dialogue.say(_speaker(who), _portrait(who), line, secs)
 			if secs > 0.0:
 				VoiceLines.stop(self)
@@ -1171,6 +1189,8 @@ func run_steps(steps: Array, npc) -> void:
 				director.call("?")
 			_plate_for(npc)
 			var i := await hud.dialogue.choose(st.choice)
+			if i >= 0 and i < (st.choice as Array).size():
+				await _player_says(_fmt(String(st.choice[i])), npc)
 			var branches: Array = st.get("then", [])
 			if i < branches.size():
 				await run_steps(branches[i], npc)
@@ -1247,6 +1267,39 @@ func _plate_for(npc) -> void:
 ## as a number or a string). It can be left unasked like any other.
 ## "ends": [i, ...] are questions that end the talk once answered (a second
 ## way on besides the leave line: Bram's "It's nearly midnight.").
+## What a line does to the face of whoever it's said to: the hero's, when it's
+## said to him; theirs, when he says it (Figure3D.hears).
+func _heard(who: String, how: String, st: Dictionary, npc) -> void:
+	var to = null
+	if who == "player":
+		to = npc.doll if npc is Dictionary and (npc as Dictionary).has("doll") else null
+	elif who != "narrator" and who != "":
+		to = player_doll
+	if not (to is Figure3D) or to == _figure_of(who):
+		return
+	if st.has("hears"):
+		(to as Figure3D).hears(String(st.hears), true)
+	else:
+		(to as Figure3D).hears(how)
+
+
+## The hero asks, or answers: the words he's picked, said (his mouth, and how
+## it's felt), for a moment before they're answered. Nothing for a choice that
+## isn't speech ("(Say nothing.)").
+const ASK_BEAT := 0.4
+func _player_says(text: String, npc) -> void:
+	if not (player_doll is Figure3D) or not DialogueBox.is_said(text) or not is_inside_tree():
+		return
+	var pf := player_doll as Figure3D
+	var how := TalkCam.sense(text)
+	pf.feel(how if how != "" else "plain")
+	_heard("player", how, {}, npc)
+	# (his mouth, for about as long as the words take; it runs on into the start of
+	# the answer, as a question's end does)
+	pf.talk_mouth(true, clampf(text.length() * 0.03, 0.45, 1.1))
+	await get_tree().create_timer(ASK_BEAT, false).timeout
+
+
 func _ask(st: Dictionary, npc) -> void:
 	var qs: Array = (st.ask as Array).duplicate()
 	var branches: Array = (st.get("then", []) as Array).duplicate()
@@ -1270,6 +1323,7 @@ func _ask(st: Dictionary, npc) -> void:
 		if k >= left.size():
 			return   # the leave line
 		var q: int = left[k]
+		await _player_says(String(options[k]), npc)
 		left.remove_at(k)
 		if q < branches.size():
 			await run_steps(branches[q], npc)

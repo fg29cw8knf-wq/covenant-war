@@ -199,7 +199,10 @@ vec3 jaw_move(vec3 v) {
 			float ax = abs(h.x);
 			// (the eye under it stays: the band falls away quicker below the brow)
 			float dy = h.y - brow_y;
-			float band = exp(-pow(dy / (dy < 0.0 ? 0.0085 : 0.016), 2.0));
+			// (squares written out: pow() of a number below zero is nothing at all on
+			// some graphics cards, and every point under the brows went with it)
+			float bq = dy / (dy < 0.0 ? 0.0085 : 0.016);
+			float band = exp(-bq * bq);
 			float span = 1.0 - smoothstep(0.05, 0.078, ax);
 			float inner = 1.0 - smoothstep(0.01, 0.042, ax);
 			float round_of = smoothstep(-0.12, -0.06, h.z);
@@ -225,8 +228,10 @@ vec3 jaw_move(vec3 v) {
 			vec3 up = normalize(back[1]);
 			vec3 out_of = normalize(back[2]);
 			float ax = abs(h.x);
-			float corner = exp(-pow((ax - mouth_half) / 0.011, 2.0)) * exp(-pow(h.y / 0.011, 2.0));
-			float cheek = exp(-pow((ax - mouth_half * 1.4) / 0.02, 2.0)) * exp(-pow((h.y - 0.022) / 0.018, 2.0));
+			vec2 cq = vec2((ax - mouth_half) / 0.011, h.y / 0.011);
+			vec2 kq = vec2((ax - mouth_half * 1.4) / 0.02, (h.y - 0.022) / 0.018);
+			float corner = exp(-dot(cq, cq));
+			float cheek = exp(-dot(kq, kq));
 			p += (up * 0.0048 + across * 0.0032 - out_of * 0.002) * (corner * front * smile * mouth_size);
 			p += (up * 0.0022 + out_of * 0.0012) * (cheek * front * smile * mouth_size);
 		}

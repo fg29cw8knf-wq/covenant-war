@@ -13,6 +13,16 @@ extends VBoxContainer
 ## and beside it who they are, what they want, and how they stand with you. The
 ## names there can be tapped too, so it can be walked from one to the next.
 ## The words and the ties are Pantheon's.
+##
+## (1 January 2027, Gary: "Under standing. You should be able to click to read
+## the background and story of each character for those who are interested in
+## lore".) Anybody's row, in either list, opens their story (show_story): their
+## face, who they are, their page as the story has it so far (LorePages: it
+## grows as more is told), what a god wants and who they stand with (each name
+## a button to that one's story), and everything that's moved them for or
+## against him, not the last thing alone. On the tree a tap still shows who
+## stands with whom, with "Their story" under the name. Back goes to where it
+## was opened from.
 
 const KIN := Color("ffd873")
 const FRIEND := Color("7fc4ff")
@@ -22,6 +32,10 @@ const TIE_COL := {"kin": KIN, "friend": FRIEND, "foe": FOE}
 ## Which view it opens on, and who's chosen (kept while the game runs).
 static var view := "tree"
 static var chosen := ""       # (nobody, to begin with: every face lit, and a line saying what a tap does)
+
+## Whose story is open, and the view it was opened from.
+static var story_of := ""
+static var story_from := "people"
 
 var _views := {}
 var _body: Control
@@ -70,7 +84,26 @@ func show_view(key: String) -> void:
 	match key:
 		"gods": _body.add_child(_scroll(_list()))
 		"people": _body.add_child(_scroll(_people()))
+		"story": _body.add_child(_story_view())
 		_: _body.add_child(_tree_view())
+
+
+## Somebody's story, over whichever view it was asked from.
+func show_story(id: String) -> void:
+	if not can_read(id):
+		return
+	if view != "story":
+		story_from = view
+	story_of = id
+	Sfx.prop("ui_tap", -6.0)
+	show_view("story")
+
+
+## Has this one a story he may read? (A god the story hasn't named yet hasn't.)
+static func can_read(id: String) -> bool:
+	if not LorePages.has(id):
+		return false
+	return Pantheon.known(id) if Pantheon.has(id) else Standing.PEOPLE.has(id)
 
 
 func _scroll(inner: Control) -> ScrollContainer:
@@ -101,7 +134,7 @@ func _list() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	v.add_child(UITheme.label("AFTER THE THRONE", 34, UITheme.GOLD, "display_bold"))
-	v.add_child(_words(Pantheon.RANKS.throne[1] + " What you say and do moves them, and they remember.", 24, UITheme.TEXT_DIM))
+	v.add_child(_words(Pantheon.RANKS.throne[1] + " What you say and do moves them, and they remember. (Tap any of them to read their story.)", 24, UITheme.TEXT_DIM))
 	for id in Pantheon.of_rank("throne"):
 		v.add_child(_row(id))
 	if you_claim():
@@ -126,7 +159,7 @@ func _people() -> Control:
 	v.add_theme_constant_override("separation", 10)
 	v.add_child(UITheme.label("PEOPLE", 34, UITheme.GOLD, "display_bold"))
 	var met := Standing.people_met()
-	v.add_child(_words("Nobody yet. The people you meet will appear here." if met.is_empty() else "How the people you've met feel about you, and why.", 24, UITheme.TEXT_DIM))
+	v.add_child(_words("Nobody yet. The people you meet will appear here." if met.is_empty() else "How the people you've met feel about you, and why. (Tap anyone to read their story.)", 24, UITheme.TEXT_DIM))
 	for p in met:
 		v.add_child(_row(p))
 	return v
@@ -138,20 +171,156 @@ func _gap(h: float) -> Control:
 	return c
 
 
-## A row of the list; a god's opens the tree on them.
+## A row of the list; it opens their story. (Until 1 January a god's opened the
+## tree on them, and a person's did nothing: the tree's a button on the story now.)
 func _row(who: String) -> Control:
 	var r := PauseMenu.StandingRow.new()
 	r.who = who
 	r.custom_minimum_size = Vector2(0, 112)
-	if Pantheon.has(who):
+	if can_read(who):
+		r.story = true
 		r.gui_input.connect(func(e: InputEvent) -> void:
 			if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not (r.get_parent().get_parent() as ScrollContainer).get_v_scroll_bar().has_meta("dragging"):
 				if r.get_global_rect().has_point(r.get_global_mouse_position()) and r.has_meta("down_at") and (r.get_meta("down_at") as Vector2).distance_to(r.get_global_mouse_position()) < 14.0:
-					chosen = who
-					show_view("tree")
+					show_story(who)
 			elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 				r.set_meta("down_at", r.get_global_mouse_position()))
 	return r
+
+
+# =================================================================== story ===
+
+## Somebody's story: their face and how they stand with him down the left, and
+## the page down the right, to be scrolled.
+func _story_view() -> Control:
+	var id := story_of
+	if not can_read(id):
+		story_of = ""
+		view = story_from if story_from != "story" else "people"
+		return _scroll(_people()) if view == "people" else (_scroll(_list()) if view == "gods" else _tree_view())
+	var god := Pantheon.has(id)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 26)
+	hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	# ---- who they are
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(440, 0)
+	left.add_theme_constant_override("separation", 10)
+	hb.add_child(left)
+	var back := UITheme.button("‹  Back", false, 200)
+	back.custom_minimum_size = Vector2(200, 72)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	back.add_theme_font_size_override("font_size", 26)
+	back.pressed.connect(func() -> void:
+		Sfx.prop("ui_tap", -6.0)
+		if god and story_from == "tree":
+			chosen = id
+		show_view(story_from if story_from != "story" else "people"))
+	left.add_child(back)
+	var face := Portrait.new()
+	face.who = id
+	face.custom_minimum_size = Vector2(0, 250)
+	left.add_child(face)
+	left.add_child(_words(Standing.display_name(id), 44, UITheme.GOLD, "display_bold"))
+	if god:
+		var t := Pantheon.title(id)
+		left.add_child(_words(t.substr(0, 1).to_upper() + t.substr(1), 26, UITheme.TEXT))
+		var g: Dictionary = Pantheon.ALL[id]
+		var bits: Array = [Lore.element_name(Pantheon.element(id)), String(Pantheon.RANKS[g.rank][0])]
+		if g.house != "":
+			bits.append(Pantheon.house_name(g.house))
+		left.add_child(_words("  ·  ".join(bits), 22, Lore.color(Pantheon.element(id), 0)))
+	else:
+		left.add_child(_words(String(Standing.PEOPLE[id].role), 24, UITheme.TEXT))
+	var m := Meter.new()
+	m.who = id
+	m.custom_minimum_size = Vector2(0, 74)
+	left.add_child(m)
+	if god:
+		var on_tree := UITheme.button("On the family tree", false, 0)
+		on_tree.custom_minimum_size = Vector2(0, 64)
+		on_tree.add_theme_font_size_override("font_size", 24)
+		on_tree.pressed.connect(func() -> void:
+			chosen = id
+			Sfx.prop("ui_tap", -6.0)
+			show_view("tree"))
+		left.add_child(on_tree)
+	# ---- their page
+	var sc := ScrollContainer.new()
+	sc.name = "StoryScroll"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	hb.add_child(sc)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 16)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(v)
+	v.add_child(_words("THEIR STORY", 30, UITheme.GOLD, "display_bold"))
+	for para: String in LorePages.page(id):
+		v.add_child(_words(para, 27, UITheme.TEXT))
+	if LorePages.more(id):
+		v.add_child(_words("(There's more to know. It'll be written here as you find it out.)", 23, UITheme.TEXT_DIM))
+	if god:
+		v.add_child(_gap(4))
+		v.add_child(_words("WHAT THEY WANT", 26, UITheme.GOLD, "display_bold"))
+		v.add_child(_words(Pantheon.wants(id), 27, UITheme.TEXT))
+		for k in [["kin", "Kin"], ["friend", "Stands with"], ["foe", "Stands against"]]:
+			var who := Pantheon.ties(id, k[0])
+			if who.is_empty():
+				continue
+			v.add_child(_words(k[1], 24, TIE_COL[k[0]], "display_bold"))
+			var flow := HFlowContainer.new()
+			flow.add_theme_constant_override("h_separation", 8)
+			flow.add_theme_constant_override("v_separation", 8)
+			v.add_child(flow)
+			for o: String in who:
+				var b := UITheme.button(Pantheon.god_name(o), false, 0)
+				b.custom_minimum_size = Vector2(0, 62)
+				b.add_theme_font_size_override("font_size", 24)
+				b.add_theme_color_override("font_color", TIE_COL[k[0]])
+				var word := Pantheon.kin_word(id, o)
+				if k[0] == "kin" and word != "":
+					b.text = "%s: %s" % [word, Pantheon.god_name(o)]
+				b.pressed.connect(func() -> void: show_story(o))
+				flow.add_child(b)
+	else:
+		var said := LorePages.ledger_line(id)
+		if said != "":
+			v.add_child(_gap(4))
+			v.add_child(_words("IN MORROWEN'S LEDGER", 26, UITheme.GOLD, "display_bold"))
+			v.add_child(_words(said, 27, Color(UITheme.TEXT, 0.86)))
+	v.add_child(_gap(4))
+	v.add_child(_words("BETWEEN YOU", 26, UITheme.GOLD, "display_bold"))
+	var why := Standing.reasons(id)
+	if not god and Standing.HOME.has(id):
+		why.push_front(Standing.knows(id))
+	if why.is_empty():
+		v.add_child(_words("Nothing you've done has moved them yet." if god else Standing.knows(id), 25, UITheme.TEXT_DIM))
+	for w: String in why:
+		v.add_child(_words("·  " + w, 25, UITheme.TEXT))
+	v.add_child(_gap(20))
+	return hb
+
+
+## Somebody's face, large: a god's painting or sign, a person's picture.
+class Portrait:
+	extends Control
+	var who := ""
+
+	func _init() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		mouse_filter = Control.MOUSE_FILTER_PASS
+
+	func _draw() -> void:
+		var rad := size.y * 0.47
+		var c := Vector2(rad + 6.0, size.y * 0.5)
+		if Pantheon.has(who):
+			GodsPage.medallion(self, c, rad, who)
+			return
+		var look := who if DollArt.has_portrait(who) else String(Standing.PEOPLE.get(who, {}).get("look", who))
+		DuelArt.rounded(self, Rect2(c - Vector2(rad, rad), Vector2(rad, rad) * 2.0), rad, DollArt.portrait(look))
+		draw_arc(c, rad, 0, TAU, 64, Color(UITheme.GOLD, 0.8), 3.0, true)
 
 
 # ==================================================================== tree ===
@@ -217,6 +386,12 @@ func _fill_side() -> void:
 	_side.add_child(_words(Pantheon.god_name(id), 42, UITheme.GOLD, "display_bold"))
 	var t := Pantheon.title(id)
 	_side.add_child(_words(t.substr(0, 1).to_upper() + t.substr(1), 26, UITheme.TEXT))
+	if can_read(id):
+		var tale := UITheme.button("Their story  ›", true, 0)
+		tale.custom_minimum_size = Vector2(0, 64)
+		tale.add_theme_font_size_override("font_size", 25)
+		tale.pressed.connect(func() -> void: show_story(id))
+		_side.add_child(tale)
 	# (how they stand with you, first: a phone shows this much of it)
 	var m := Meter.new()
 	m.who = id

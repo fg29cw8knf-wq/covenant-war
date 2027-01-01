@@ -97,6 +97,7 @@ static func say(w: World, who: String, text: String, hold := -1.0, timed := fals
 	if not timed:
 		var secs := VoiceLines.play(w, who, text, vo)
 		if secs > 0.0:
+			Music.under_voice(secs)   # (1 January: the music gives way to a voice)
 			hold = secs
 			timed = true
 			voiced = true

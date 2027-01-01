@@ -271,12 +271,26 @@ func _lens(over: bool, d: float) -> void:
 
 ## How a line's felt when nothing says so: by how it ends.
 static func sense(line: String) -> String:
-	var l := line.strip_edges().trim_suffix("'").trim_suffix("\"")
+	var l := line.strip_edges()
+	# (1 January: a thought's read too, out of its brackets: it's felt, if it isn't said)
+	var thought := false
+	for wrap: Array in [["[i]", "[/i]"], ["(", ")"], ["[i]", "[/i]"]]:
+		if l.begins_with(String(wrap[0])) and l.ends_with(String(wrap[1])):
+			l = l.substr(String(wrap[0]).length(), l.length() - String(wrap[0]).length() - String(wrap[1]).length()).strip_edges()
+			thought = true
+	l = l.trim_suffix("'").trim_suffix("\"")
 	if l.ends_with("?"):
-		return "asks"
+		return "thinks" if thought else "asks"
 	if l.ends_with("!"):
-		return "loud"
-	return ""
+		return "shock" if thought else "loud"
+	# (a few words that are never said any other way; everything else is the line's own
+	# to say: {"feel": ...})
+	var low := " " + l.to_lower() + " "
+	for cue: Array in [[" thank you", "warm"], [" thanks", "warm"], ["i'm sorry", "sad"], [" i am sorry", "sad"], ["well done", "warm"],
+			["be careful", "worried"], ["promise me", "worried"], ["forgive me", "sad"]]:
+		if low.contains(String(cue[0])):
+			return String(cue[1])
+	return "thinks" if thought and l.ends_with("...") else ""
 
 
 func _glide(from: Vector3, at: Vector3, to: Vector3, fov: float) -> void:

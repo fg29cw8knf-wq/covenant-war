@@ -93,6 +93,15 @@ BAND_OVER = 0.013     # how far the cloth under it goes up behind it, short of t
 BAND_STEP = 3.0
 BAND_ROUND = 117.0
 BAND_ROWS = (0.0, 0.12, 0.3, 0.5, 0.7, 0.9, 1.0)
+# (1 January 2027) a yoke: under its foot, from YOKE_FROM degrees round his front
+# (all of it by YOKE_FULL), the band can go on down and out over his shoulders, each
+# row [down, out] (m) from the foot, and the last turned in under.
+# (made, looked at and not kept: with his wings turned to his waistcoat's lapels
+# there's nothing under the foot to cover, and a flared yoke looked like a ruff)
+YOKE = ()
+PATCHES_OFF = True
+YOKE_FROM = 28.0
+YOKE_FULL = 46.0
 BAND_HIGH = (0.024, 0.040)   # at his front, and from 60 degrees round
 BAND_OFF = 0.0050     # off the skin
 BAND_MIN = 0.0032
@@ -215,6 +224,15 @@ def build(name):
     wn /= np.maximum(np.linalg.norm(wn, axis=1, keepdims=True), 1e-9)
     tri = wid[idx]                                  # triangles, welded corners
     ok = (tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 0] != tri[:, 2])
+    # (1 January 2027: his open collar's wings and his shirt's front edges aren't
+    # drawn once this is done up, tools/collar_cloth.py. So they're no part of what
+    # it's cut from or let into, and what they were lying on is: the skin under
+    # the shirt's fronts, in their shadow, and the strip of shirt beside it. Not
+    # his waistcoat, which the closed shirt goes in under.)
+    import collar_flaps
+    open_shirt = collar_flaps.find(name)
+    ok &= ~open_shirt["flap"]                      # (whatever of them is taken away: none, as it's settled)
+    skin |= open_shirt["beneath"] & (mx > 0.4) & ok
 
     ax = np.array([tune["axis"][0], 0.0, tune["axis"][1]])
     rel = wpos - ax
@@ -700,11 +718,32 @@ def build(name):
         R = np.maximum(gaussian_filter(R, (1.5, 1.0), mode="nearest"), least)
     R = np.minimum(R, np.maximum(Rmax, Rs + 0.0008))
     nb0 = len(P)
-    nR = len(rows)
+    nR = len(rows) + len(YOKE)
     bdP, bdJ, bdW, bdU, bdS = [], [], [], [], []
     for i, a in enumerate(degs):
         dr = np.array([np.sin(np.radians(a)), 0.0, np.cos(np.radians(a))])
+        yk = float(np.clip((abs(a) - YOKE_FROM) / (YOKE_FULL - YOKE_FROM), 0.0, 1.0))
+        yk = yk * yk * (3.0 - 2.0 * yk)
         for r in range(nR):
+            if r >= len(rows):
+                # a row of the yoke: down and out from the foot (and at his front,
+                # where there's none, folded away just behind the foot)
+                down, outw = YOKE[r - len(rows)]
+                foot = np.array([ax[0], Y[i, len(rows) - 1], ax[2]]) + dr * R[i, len(rows) - 1]
+                bdP.append(foot + (np.array([0.0, -down, 0.0]) + dr * outw) * yk - dr * 0.004 * (1.0 - yk) - np.array([0.0, 0.002 * (r - len(rows) + 1), 0.0]) * (1.0 - yk))
+                key2 = min(hitJ.keys(), key=lambda q: abs(q[0] - i) * 2 + abs(q[1] - (len(rows) - 1)))
+                tv, bc = hitJ[key2]
+                accw = {}
+                for vv0, f in zip(tv, bc):
+                    for jn, wt in zip(wj[vv0], ww[vv0]):
+                        accw[int(jn)] = accw.get(int(jn), 0.0) + float(wt) * max(f, 0.0)
+                t4 = sorted(accw.items(), key=lambda e: -e[1])[:4]
+                tot = sum(e[1] for e in t4) or 1.0
+                bdJ.append([e[0] for e in t4] + [0] * (4 - len(t4)))
+                bdW.append([e[1] / tot for e in t4] + [0.0] * (4 - len(t4)))
+                bdU.append(tops_y[i] - Y[i, len(rows) - 1] + down * yk)
+                bdS.append(0.93 if r < nR - 1 else 0.8)
+                continue
             bdP.append(np.array([ax[0], Y[i, r], ax[2]]) + dr * R[i, r])
             # bones: the skin's under it (the nearest row's or column's that met any)
             key2 = min(hitJ.keys(), key=lambda q: abs(q[0] - i) * 2 + abs(q[1] - r))
@@ -718,7 +757,7 @@ def build(name):
             bdJ.append([e[0] for e in t4] + [0] * (4 - len(t4)))
             bdW.append([e[1] / tot for e in t4] + [0.0] * (4 - len(t4)))
             bdU.append(tops_y[i] - Y[i, r])
-            bdS.append(0.86 if r == nR - 1 else 1.0)
+            bdS.append(1.0)
     bdT = []
     for i in range(len(degs) - 1):
         for r in range(nR - 1):
@@ -776,6 +815,11 @@ def build(name):
         part += ((qx - qn) / np.maximum(qx, 1e-6) >= 0.36) & (qh >= 8) & (qh <= 27) & (qx > 0.45)
     part /= len(ws)
     pink = ok & (skin | (part > 0.15)) & ~region & (c[:, 1] > 1.30) & (c[:, 1] < 1.445) & (np.abs(c[:, 0]) < 0.1) & (c[:, 2] > 0.015)
+    # (1 January 2027: done up, his open shirt is drawn as his waistcoat's lapels,
+    # most of these flecks with it (tools/collar_flaps.py): a patch of linen over
+    # one of those would be a white fleck on a dark lapel. The rest keep theirs.)
+    if PATCHES_OFF:
+        pink &= ~open_shirt["turned"]
     pk = tri[pink]
     if len(pk):
         pv = np.unique(pk.ravel())

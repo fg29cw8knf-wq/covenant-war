@@ -85,9 +85,18 @@ var _web_test = null            # keeps the ?musictest hook's callback alive
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# (the music's own bus, for the dip under a voice: made here, so there's no
+	# bus layout file to keep in step)
+	if AudioServer.get_bus_index(BUS) < 0 and not OS.has_feature("web"):
+		AudioServer.add_bus()
+		var bi := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(bi, BUS)
+		AudioServer.set_bus_send(bi, "Master")
 	for i in 2:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = -60.0
+		if AudioServer.get_bus_index(BUS) >= 0:
+			p.bus = BUS
 		add_child(p)
 		_players.append(p)
 	_sting = AudioStreamPlayer.new()
@@ -131,9 +140,58 @@ func _web_playing(i: int) -> bool:
 	return bool(_web.playing(i))
 
 
-## The loudness music plays at, from the player's settings.
+## (1 January 2027, Gary: "Back round music from attic onwards is a bit loud".)
+## Every piece played at one setting, and they aren't one loudness: measured
+## (ffmpeg's ebur128), the village's festival tune is the loudest thing in the
+## story after the snow's duel, -13.8 LUFS and never letting up (it rises and
+## falls by 1.8 where the snow's walk does by 8.8), and it's what plays from the
+## attic to sundown, under every talk. So each piece has a trim here that sits
+## it where a bed under talk sits, about -18: the village's most, the talk
+## themes and the places after Ashford by what they measure, the duel themes a
+## little. The snow's two (signed off) and the title's are as they were.
+## A new piece: measure it, and give it what brings it to about -18.
+##   ffmpeg -i <piece> -af ebur128 -f null -
+const TRIM_DB := {
+	"ashford_festival": -4.5,
+	"bram_theme": -3.0, "tam_mill": -3.5, "nell_waltz": -3.0, "tilly_moth": -3.5, "corin_evening": -2.5,
+	"dawn_after": -3.5, "thornwood": -3.5, "solhaven_town": -3.0, "solhaven_dawn": -3.0, "river_farewell": -3.0,
+	"ashford_burns": -2.0, "dask": -2.0,
+	"duel_main": -1.5, "duel_alt": -1.5,
+}
+## And under a voice (a recorded line: Bram's, Morrowen's) the music gives way
+## by this much for as long as it's speaking, and comes back after: on a bus of
+## its own, so it's apart from every fade, dip and held chord above.
+const VOICE_DIP := 4.0
+const BUS := "Music"
+var _voice_left := 0.0
+var _dip_now := 0.0
+
+
+func trim_db(track: String) -> float:
+	return float(TRIM_DB.get(track, 0.0))
+
+
+## The loudness music plays at, from the player's settings, and the piece's own trim.
 func level_db() -> float:
-	return linear_to_db(maxf(0.001, float(Game.settings.get("music", 0.8)))) - 8.0
+	return linear_to_db(maxf(0.001, float(Game.settings.get("music", 0.8)))) - 8.0 + trim_db(current)
+
+
+## A voice is speaking for `secs`: the music under it (VOICE_DIP), till it's done.
+func under_voice(secs: float) -> void:
+	_voice_left = maxf(_voice_left, secs)
+
+
+func _process(delta: float) -> void:
+	if _voice_left <= 0.0 and _dip_now <= 0.0:
+		return
+	_voice_left = maxf(0.0, _voice_left - delta)
+	# (down in a third of a second, so the first word's clear; back over a second)
+	_dip_now = move_toward(_dip_now, VOICE_DIP if _voice_left > 0.0 else 0.0, delta * (12.0 if _voice_left > 0.0 else 4.0))
+	var i := AudioServer.get_bus_index(BUS)
+	if i >= 0:
+		AudioServer.set_bus_volume_db(i, -_dip_now)
+	elif _web != null and _web_playing(_active):
+		_web.level(_active, level_db() - _dip_now)
 
 
 ## Applies a changed music volume to what's playing now.
@@ -311,14 +369,14 @@ func stinger(track: String, duck: bool = true) -> bool:
 		# the same dip as below, done by the page's player once the piece starts
 		var ducked := _active if duck and _web_playing(_active) else -1
 		var hold := maxf(0.5, float(_web_tracks[track]) - 0.6)
-		_web.sting(track, level_db() + 2.0, ducked, level_db() - 14.0, 0.2, hold, level_db(), 0.8)
+		_web.sting(track, level_db() - trim_db(current) + 2.0, ducked, level_db() - 14.0, 0.2, hold, level_db(), 0.8)
 		return true
 	var s: AudioStream = load(path_for(track))
 	_set_loop(s, false)
 	if _sting_tw != null and _sting_tw.is_valid():
 		_sting_tw.kill()   # (a piece on its way out: this one takes the player)
 	_sting.stream = s
-	_sting.volume_db = level_db() + 2.0
+	_sting.volume_db = level_db() - trim_db(current) + 2.0   # (a stinger's its own piece: not the trim of what it plays over)
 	_sting.play()
 	# on its own (nothing under it: the victory piece, the Marking) or over
 	# the music (a Summon's)

@@ -31,7 +31,13 @@ const MODELS := {"bram": "bram", "corin": "corin", "player": "player_a", "player
 	# own (the box and the Ledger showed a blank): Wren and Dask wear Player C
 	# and B (Figure3D.MODELS), Pip the boy's (child_b). (Not Tamsin: the
 	# merchant she stands in is a bearded man, and she's a woman.)
-	"wren": "player_c", "dask": "player_b", "pip": "child_b"}
+	"wren": "player_c", "dask": "player_b", "pip": "child_b",
+	# (1 January 2027, Gary: the hero with his collar done up "doesn't match his
+	# picture": his picture with it done up, which the box shows while it's worn,
+	# DollArt.portrait)
+	"player_collar": "player_a"}
+## Whose picture is taken with their collar done up (CollarUp).
+const COLLAR_UP := ["player_collar"]
 ## A child's head is smaller: the camera comes in closer so it fills the
 ## frame like everyone else's (and stands back for Tam's, big and capped).
 const CLOSER := {"tilly": 0.88, "tam": 1.08, "gate_warden": 1.08, "hale": 1.04}
@@ -42,7 +48,7 @@ const CLOSER := {"tilly": 0.88, "tam": 1.08, "gate_warden": 1.08, "hale": 1.04}
 ## is at the base of the skull, 6.6 cm higher than the fitted one he had: his
 ## camera comes down 1.6 cm where it went up 5, so his face sits where it did.)
 ## (31 December: Corin's and the Sun Guard's too: his 1.8 cm lower, the guard's 5.4.)
-const RAISE := {"player": -0.016, "player_a": -0.016, "player_b": 0.05, "player_c": 0.05, "player_d": 0.05, "corin": 0.032,
+const RAISE := {"player": -0.016, "player_a": -0.016, "player_collar": -0.016, "player_b": 0.05, "player_c": 0.05, "player_d": 0.05, "corin": 0.032,
 	"tam": 0.08, "tilly": 0.06, "nell": 0.05, "bram": 0.05, "hob": 0.05, "ned": 0.05,
 	"hale": 0.045, "gate_warden": 0.006, "wren": 0.05, "dask": 0.05}
 const OUT := "res://assets/art/characters/"
@@ -97,9 +103,22 @@ func _render(id: String) -> void:
 	if not ResourceLoader.exists(path):
 		push_warning("no model for " + id)
 		return
-	var model: Node3D = load(path).instantiate()
-	Figure3D.dress_normal_map(model, String(MODELS.get(id, id)))
-	add_child(model)
+	var model: Node3D = null
+	var fig: Figure3D = null
+	if COLLAR_UP.has(id):
+		# (as the game dresses him: the cloth is put on a figure of him, not on the bare model)
+		Figure3D.idle_glance = false
+		fig = Figure3D.new().setup(String(MODELS[id])) as Figure3D
+		fig.looking = false
+		add_child(fig)
+		for i in 3:
+			await get_tree().process_frame
+		CollarUp.put(fig, 1.0)
+		model = fig.model
+	else:
+		model = load(path).instantiate()
+		Figure3D.dress_normal_map(model, String(MODELS.get(id, id)))
+		add_child(model)
 	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if ap != null:
 		var clip := "idle" if ap.has_animation("idle") else ""
@@ -126,5 +145,8 @@ func _render(id: String) -> void:
 	img.resize(SIZE, SIZE, Image.INTERPOLATE_LANCZOS)
 	img.save_png(ProjectSettings.globalize_path(OUT + id + "_portrait.png"))
 	print("PORTRAIT ", id, " head at ", head)
-	model.queue_free()
+	if fig != null:
+		fig.queue_free()
+	else:
+		model.queue_free()
 	await get_tree().process_frame

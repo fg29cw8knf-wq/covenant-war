@@ -103,6 +103,10 @@ static var test_look := ""
 ## look's portrait has been rendered, else player_portrait.png (look A's).
 static func portrait(id: String) -> Texture2D:
 	if id == "player":
+		# (1 January 2027, Gary: done up, he "doesn't match his picture". His picture
+		# with his collar done up, for as long as it's worn: CollarUp)
+		if CollarUp.worn() and player_look() == "a" and has_portrait("player_collar"):
+			return portrait("player_collar")
 		var l := "player_" + player_look()
 		if has_portrait(l):
 			return portrait(l)

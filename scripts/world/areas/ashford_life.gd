@@ -162,7 +162,7 @@ static func _desync(w: World) -> void:
 static func _free(w: World, id: String) -> bool:
 	if w.hud == null or w.hud.menu_open():
 		return false
-	if (w.cine or w.busy) and not (w.has_meta("life_through_cine") and THROUGH_CINE.has(id)):
+	if (w.cine or w.busy) and not (w.has_meta("life_through_cine") and THROUGH_CINE.has(id)) and not (KIDS.has(id) and playing(w)):
 		return false
 	var b := Cine.body(w, id)
 	var f = Cine.fig(w, id)
@@ -256,10 +256,176 @@ static func _corin(w: World, rng: RandomNumberGenerator) -> float:
 	return rng.randf_range(4.0, 6.0)
 
 
+# ------------------------------------------------- the children's own game ---
+## (1 January 2027, Gary: "You have the kids standing around watching Corin and
+## the player while they talk they should be doing there own thing and paying no
+## attention". When Corin came over they lined up behind him, a stride apart,
+## turned to the two of them and stood there for the whole of the talk, letter
+## and all: nobody on the green moved while a talk or a scene had the camera.)
+## While the player's talking to somebody, and from the moment Corin calls out
+## to him until the Lantern Duel, the children are off at a game of their own:
+## tag, at a run, a few strides beyond the two who are talking, on the side away
+## from the camera so they're never between it and a face; chasing one another,
+## hopping, crowing at one another, and not once looking round.
+const PLAY_OFF := 6.5        # from the talkers' middle to the middle of the game (m)
+const PLAY_R := 2.1          # how far the game ranges
+const PLAY_CLEAR := 4.2      # nobody in it comes nearer either talker than this
+## (the tests') how many times a child has run, hopped or crowed in the game,
+## and how many times one has been turned to look at a talker during it (none)
+static var played := 0
+static var play_stares := 0
+
+
+## Are the children at their own game now? (A talk; or Corin's scene, from his
+## call, AshfordP1.corin_calls, for as long as that scene has the player.)
+static func playing(w: World) -> bool:
+	if w.talking_with != null:
+		return true
+	if w.has_meta("kids_play"):
+		if w.cine or w.busy:
+			return true
+		w.remove_meta("kids_play")
+	if w.has_meta("kids_play_spot"):
+		w.remove_meta("kids_play_spot")
+	return false
+
+
+## The two who are talking: [the player's place, the other's], or [] if nobody is.
+static func _talkers(w: World) -> Array:
+	var other: Node3D = null
+	if w.talking_with != null and w.talking_with is Dictionary and (w.talking_with as Dictionary).has("body"):
+		other = (w.talking_with as Dictionary).body as Node3D
+	if other == null and w.has_meta("kids_play"):
+		other = Cine.body(w, "corin")
+	if other == null or w.player == null or not is_instance_valid(other):
+		return []
+	return [w.player.global_position, other.global_position]
+
+
+static func _near_talkers(p: Vector3, pair: Array, r: float) -> bool:
+	for q: Vector3 in pair:
+		if Vector2(p.x - q.x, p.z - q.z).length() < r:
+			return true
+	return false
+
+
+## Where the game is: beyond the two of them as the camera sees them and a little
+## to one side, on open ground. Kept while they stay where they are.
+static func _play_spot(w: World, pair: Array) -> Vector3:
+	var mid: Vector3 = ((pair[0] as Vector3) + (pair[1] as Vector3)) * 0.5
+	if w.has_meta("kids_play_spot"):
+		var had: Array = w.get_meta("kids_play_spot")
+		if (had[0] as Vector3).distance_to(mid) < 1.5:
+			return had[1]
+	var away := mid - (w.cam.global_position if w.cam != null else mid + Vector3(0, 0, 6))
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.5 else Vector3(0, 0, -1)
+	var best := mid + away * PLAY_OFF
+	var found := false
+	for turn: float in [0.6, -0.6, 0.0, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, PI]:
+		for off: float in [PLAY_OFF, PLAY_OFF + 1.5, PLAY_OFF - 1.2]:
+			var at := mid + away.rotated(Vector3.UP, turn) * off
+			at = Cine.off_blockers(w, at, 0.8)
+			at.y = Cine.ground(w, at)
+			if Vector2(at.x, at.z).length() < LANTERN_FOOT + PLAY_R * 0.6 or _near_talkers(at, pair, PLAY_CLEAR + 0.6):
+				continue
+			# (open ground all the way from the talkers to it and across it: not the
+			# far side of a house or a fence)
+			var ok := _clear_run(w, mid + (at - mid).normalized() * 1.2, at, 0.3)
+			for a: float in [0.0, TAU / 3.0, 2.0 * TAU / 3.0]:
+				ok = ok and _clear_run(w, at, at + Vector3(cos(a), 0, sin(a)) * PLAY_R, KID_BODY_R)
+			if ok:
+				best = at
+				found = true
+				break
+		if found:
+			break
+	w.set_meta("kids_play_spot", [mid, best])
+	return best
+
+
+## Somewhere in the game to run to, round `round_at`: clear of the talkers, the
+## Lantern's foot, the player and anything solid. Vector3.INF if six tries find none.
+static func _play_to(w: World, id: String, spot: Vector3, round_at: Vector3, rng: RandomNumberGenerator, pair: Array) -> Vector3:
+	var b := Cine.body(w, id)
+	for tries in 6:
+		var a := rng.randf_range(0.0, TAU)
+		var d := rng.randf_range(0.7, PLAY_R)
+		var to := round_at + Vector3(cos(a) * d, 0.0, sin(a) * d)
+		if Vector2(to.x - spot.x, to.z - spot.z).length() > PLAY_R + 0.4:
+			to = spot + (to - spot).normalized() * PLAY_R
+		to = Cine.off_blockers(w, to, 0.4)
+		if Vector2(to.x, to.z).length() <= LANTERN_FOOT or _near_talkers(to, pair, PLAY_CLEAR) or _on_player(w, to, KID_BODY_R):
+			continue
+		if Vector2(to.x - b.global_position.x, to.z - b.global_position.z).length() < 0.6:
+			continue
+		if _clear_run(w, b.global_position, to, KID_BODY_R) and not _crosses_talkers(b.global_position, to, pair):
+			return to
+	return Vector3.INF
+
+
+## Would a run from `a` to `b` pass within a stride or two of either talker?
+static func _crosses_talkers(a: Vector3, b: Vector3, pair: Array) -> bool:
+	for q: Vector3 in pair:
+		var n := _nearest_on(a, b, q)
+		if Vector2(n.x - q.x, n.z - q.z).length() < 1.8:
+			return true
+	return false
+
+
+## One turn of the game for a child; how long till their next (s).
+static func _kid_plays(w: World, id: String, rng: RandomNumberGenerator, pair: Array) -> float:
+	var b := Cine.body(w, id)
+	var spot := _play_spot(w, pair)
+	var mates: Array = []
+	for k: String in KIDS:
+		var kb := Cine.body(w, k)
+		if k != id and kb != null:
+			mates.append(kb)
+	var mate: Node3D = mates[rng.randi_range(0, mates.size() - 1)] if not mates.is_empty() else null
+	var mate_at: Vector3 = mate.global_position if mate != null else spot
+	var here := b.global_position
+	played += 1
+	if Vector2(here.x - spot.x, here.z - spot.z).length() > PLAY_R + 0.8:
+		# not there yet: off to it at a run, round the two of them, not between them
+		var to := _play_to(w, id, spot, spot, rng, pair)
+		if to == Vector3.INF or _crosses_talkers(here, to, pair):
+			# (the straight way's past the talkers, or shut: a step away from them first)
+			var out := here - ((pair[0] as Vector3) + (pair[1] as Vector3)) * 0.5
+			out.y = 0.0
+			var step := here + (out.normalized() if out.length() > 0.1 else Vector3(1, 0, 0)).rotated(Vector3.UP, rng.randf_range(-0.5, 0.5)) * 1.6
+			step = Cine.off_blockers(w, step, 0.4)
+			if not _on_player(w, step, KID_BODY_R) and Vector2(step.x, step.z).length() > LANTERN_FOOT and _clear_run(w, here, step, KID_BODY_R):
+				_walk(w, id, step, 2.4, "run", spot)
+			else:
+				Cine.look(w, id, spot)
+			return rng.randf_range(0.4, 0.8)
+		_walk(w, id, to, rng.randf_range(2.8, 3.5), "run", mate_at)
+		return rng.randf_range(0.3, 0.9)
+	var r := rng.randf()
+	if r < 0.55:
+		# tag: after one of the others, or away from them
+		var to := _play_to(w, id, spot, mate_at if rng.randf() < 0.6 else spot, rng, pair)
+		if to != Vector3.INF:
+			_walk(w, id, to, rng.randf_range(2.6, 3.4), "run", mate_at)
+			return rng.randf_range(0.4, 1.2)
+	if r < 0.8:
+		Cine.look(w, id, mate_at)
+		Cine.hop(w, id, 0.2)
+		return rng.randf_range(0.7, 1.4)
+	Cine.look(w, id, mate_at)
+	Cine.act(w, id, "cheer")
+	return rng.randf_range(1.4, 2.2)
+
+
 ## A child darting about, jumping, cheering, watching (and hardly ever
 ## still for long: see the note at the top).
 static func _kid(w: World, id: String, rng: RandomNumberGenerator) -> float:
 	var b := Cine.body(w, id)
+	if playing(w):
+		var pair := _talkers(w)
+		if not pair.is_empty():
+			return _kid_plays(w, id, rng, pair)
 	# (pulled up short at the Lantern's foot, giving way to somebody: out of it first)
 	var off := Vector3(b.global_position.x, 0.0, b.global_position.z)
 	if off.length() < LANTERN_FOOT and off.length() > 0.5 and absf(b.global_position.y - Cine.ground(w, b.global_position)) < 1.0:

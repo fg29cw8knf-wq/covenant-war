@@ -40,6 +40,13 @@ const ARMS := preload("res://tests/arm_limits.gd")
 const NEAR := 3.2          # from the camera (m)
 const DEEP := 0.008
 const OWN := 0.015
+## (1 January 2027, Gary: "Corins arm distorts when he takes letter out of his
+## pocket", "When you click on the barrel beams arms go into his body". The first
+## was 12.8 cm of Corin's forearm through his chest and the second 11 cm of each
+## of Bram's through his belly, and neither hand was in anything: the watch had
+## hands only. A forearm in its own body now too, from FORE: at rest on a thigh
+## several of them brush their own side by 2 cm.)
+const FORE := 0.04
 const GROSS := 0.03
 const LASTS := 0.25        # s
 const GROSS_LASTS := 0.1
@@ -224,6 +231,7 @@ func _look() -> void:
 					continue
 				if o == fig:
 					_judge(fig, side, o, TOUCH.read(fig, side, o, ["legs", "body", "head"], 4), OWN, cam, at)
+					_judge(fig, side, o, TOUCH.read(fig, side + " fore", o, ["body", "head"], 4), FORE, cam, at, true)
 				elif TOUCH.near(o, at) < 0.22:
 					_judge(fig, side, o, TOUCH.read(fig, side, o, ["left", "right", "left arm", "right arm", "body", "head", "legs"], 2), DEEP, cam, at)
 	for k: String in found.keys():
@@ -366,8 +374,8 @@ func _who(f: Figure3D) -> String:
 	return f._model_name
 
 
-func _judge(f: Figure3D, side: String, o: Figure3D, h: Dictionary, most: float, cam: Camera3D, at: Vector3) -> void:
-	if _trace != "" and _who(f) in _trace.split(",") and float(h.deep) > _least:
+func _judge(f: Figure3D, side: String, o: Figure3D, h: Dictionary, most: float, cam: Camera3D, at: Vector3, fore := false) -> void:
+	if not fore and _trace != "" and _who(f) in _trace.split(",") and float(h.deep) > _least:
 		var he = f._skel.get_node_or_null("HandEase")
 		print("  trace f%d %s %s %.1f cm (%s in %s) %s; held %.1f deg, ka %.2f kt %.2f k %.2f ws %.2f; need %s" % [_frame, _who(f), side, float(h.deep) * 100.0, h.part, ("" if o == f else _who(o) + "'s ") + String(h["in"]), _doing(f, side),
 			rad_to_deg(float(f._clear_held[side])), he.ka[side] if he else -1.0, he.kt[side] if he else -1.0, he.k[side] if he else -1.0, he.ws[side] if he else -1.0, _need.get([f, side], "?")])
@@ -375,7 +383,7 @@ func _judge(f: Figure3D, side: String, o: Figure3D, h: Dictionary, most: float, 
 		return
 	if o == f and _hidden(f, at, cam):
 		return
-	var key := "%s's %s hand in %s" % [_who(f), side, "their own body" if o == f else _who(o)]
+	var key := "%s's %s %s in %s" % [_who(f), side, "forearm" if fore else "hand", "their own body" if o == f else _who(o)]
 	if not found.has(key):
 		found[key] = {"start": _frame, "t": _t, "last": _frame, "t2": _t, "worst": 0.0, "in": "", "far": cam.global_position.distance_to(at), "ctx": qa._context(), "told": false}
 	var e: Dictionary = found[key]
@@ -394,7 +402,7 @@ func _judge(f: Figure3D, side: String, o: Figure3D, h: Dictionary, most: float, 
 	if not e.told and ((secs >= LASTS and int(e.looks) >= 3) or (float(e.worst) >= GROSS and (secs >= GROSS_LASTS or _flash(key, float(e.t))))):
 		e.told = true
 		_picture(cam, at, _who(f))
-		qa._note("hands", "%s's %s hand (%s) is %.1f cm inside %s's %s (%s)" % [_who(f), side, h.part, float(h.deep) * 100.0, "their own" if o == f else _who(o), h["in"], _doing(f, side)])
+		qa._note("hands", "%s's %s %s (%s) is %.1f cm inside %s's %s (%s)" % [_who(f), side, "forearm" if fore else "hand", h.part, float(h.deep) * 100.0, "their own" if o == f else _who(o), h["in"], _doing(f, side)])
 
 
 ## Whether a hand's round the far side of them, where the picture hasn't got it

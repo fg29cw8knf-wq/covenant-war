@@ -2264,22 +2264,42 @@ const BLINK_DOWN := 0.07
 const BLINK_SHUT := 0.035
 const BLINK_UP := 0.13
 const FACE_NEAR := 16.0      # nobody further from the camera than this has their face moved (m)
-## How a line's felt: [brows up, brows in (over 0 worried, under 0 cross), smile, eyes narrowed].
+## How a line's felt: [brows up, brows in (over 0 worried, under 0 cross), smile, eyes narrowed,
+## the chin down (degrees; under 0, up), the head tipped to one side (degrees), the jaw let drop].
+## (1 January 2027, Gary: "Try and show emotion on all characters faces". The brows and the
+## corners of a mouth move four or five millimetres, and across a green that's nothing: what's
+## read from there is how a head's held. So every feeling has the head's part in it as well:
+## down for grief and for a glare, back for a shock, cocked for a question.)
 const FEELS := {
-	"warm": [0.25, 0.15, 0.55, 0.0],
-	"glad": [0.5, 0.0, 0.85, 0.0],
-	"sly": [0.35, -0.25, 0.6, 0.18],
-	"cocky": [0.5, -0.15, 0.7, 0.08],
-	"hurt": [0.1, 0.9, -0.6, 0.06],
-	"sad": [-0.05, 0.75, -0.8, 0.12],
-	"worried": [0.3, 1.0, -0.4, 0.0],
-	"cross": [-0.35, -0.9, -0.5, 0.14],
-	"hard": [-0.25, -0.55, -0.35, 0.16],
-	"shock": [1.0, 0.35, -0.3, 0.0],
-	"asks": [0.6, 0.2, 0.0, 0.0],
-	"loud": [0.5, -0.1, 0.2, 0.0],
-	"plain": [0.0, 0.0, 0.0, 0.0],
+	"warm": [0.3, 0.15, 0.6, 0.04, 1.0, 3.5, 0.0],
+	"glad": [0.55, 0.0, 0.9, 0.06, -2.5, 2.0, 0.0],
+	"sly": [0.35, -0.3, 0.6, 0.2, 2.0, -5.0, 0.0],
+	"cocky": [0.55, -0.15, 0.75, 0.08, -4.0, 3.0, 0.0],
+	"hurt": [0.15, 1.0, -0.7, 0.08, 4.5, 2.5, 0.0],
+	"sad": [-0.05, 0.85, -0.85, 0.14, 7.0, 1.5, 0.0],
+	"worried": [0.35, 1.0, -0.45, 0.0, 2.0, 4.0, 0.0],
+	"cross": [-0.4, -1.0, -0.55, 0.16, 3.5, 0.0, 0.0],
+	"hard": [-0.3, -0.6, -0.4, 0.18, 2.5, 0.0, 0.0],
+	"shock": [1.0, 0.4, -0.3, 0.0, -4.5, 0.0, 0.22],
+	"asks": [0.65, 0.2, 0.0, 0.0, 0.5, 5.0, 0.0],
+	"loud": [0.55, -0.1, 0.2, 0.0, -3.0, 0.0, 0.0],
+	# (listening, and turning it over)
+	"thinks": [-0.1, 0.35, -0.15, 0.1, 3.0, -3.0, 0.0],
+	# (fond, and not saying so: Corin and the hero, all day)
+	"fond": [0.2, 0.45, 0.4, 0.06, 2.0, 4.5, 0.0],
+	"plain": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
 }
+## What's seen on someone listening, for what's said to them with that feeling (theirs to
+## answer it with, milder: HEARD_K): `hears()`. A line can say otherwise: {"hears": "hurt"}.
+const HEARS := {"warm": "warm", "glad": "warm", "sly": "asks", "cocky": "warm", "hurt": "worried", "sad": "sad",
+	"worried": "worried", "cross": "worried", "hard": "thinks", "shock": "shock", "asks": "thinks", "loud": "asks",
+	"thinks": "thinks", "fond": "fond", "plain": "plain", "": "plain"}
+const HEARD_K := 0.75
+## A face with few points in it moves less of itself for the same pull: how many times
+## harder its brows and the corners of its mouth are drawn (the hero's has a third of the
+## points Corin's has, 2,031 against 5,881, and three quarters of the size: at 1.0 not one
+## of his looks could be told from another. tests/hero_look_peek.tscn)
+const FACE_PULL := {"player_a": [2.1, 1.7]}
 ## Faces made smiling: how many times harder a look has to pull to take it off (Corin's,
 ## on the wall, takes 2.6: AshfordDay.corin_hold. 29 December, the critic's 8: he smiled
 ## all through "Tonight. Ask me tonight.". 30 December: his Smart Mesh face was made with half
@@ -2297,6 +2317,12 @@ var _brow_v := Vector2.ZERO
 var _brow_by_hand := false
 var _feel: Array = FEELS.plain
 var _feel_k := 0.0           # how much of it's come up
+var _feel_gain := 1.0        # how strongly it's worn (their own: 1; something heard: HEARD_K)
+var _feel_pitch := 0.0       # the head's part of it, as it is now (degrees: chin down, and tipped)
+var _feel_tilt := 0.0
+var _feel_jaw := 0.0
+var feels := 0               # how many looks they've been given (the tests')
+var feel_now := ""           # the last one
 var _feel_smile := 0.0       # what of the smile is its
 var _narrow := 0.0
 var _beat := 0.0             # the words' weight, smoothed (the brows' and the head's)
@@ -2314,14 +2340,26 @@ func brows(up: float, worry: float, _secs := 0.3) -> void:
 	_brow_push()
 
 
-## How they feel what they're saying now ("" or "plain": nothing).
-func feel(how: String) -> void:
+## How they feel what they're saying now ("" or "plain": nothing). `gain`: how strongly.
+func feel(how: String, gain := 1.0) -> void:
 	var to: Array = FEELS.get(how, FEELS.plain)
 	if to != _feel and to != FEELS.plain:
 		_feel_k = minf(_feel_k, 0.35)   # (from one look to the next, by way of neither)
 	if to != FEELS.plain:
 		_feel = to
+		_feel_gain = gain
+		feels += 1
+		feel_now = how
 	_feel_left = FEEL_KEPT if to != FEELS.plain else 0.0
+
+
+## What shows on them as they hear a line felt that way (`heard`, or the look itself if
+## the line names one for them: `as_is`).
+func hears(heard: String, as_is := false) -> void:
+	var how := heard if as_is else String(HEARS.get(heard, "plain"))
+	if how == "plain" or how == "":
+		return
+	feel(how, HEARD_K)
 
 var _feel_left := 0.0
 
@@ -2331,11 +2369,17 @@ func _brow_push() -> void:
 	if EYES.has(_model_name):
 		var e: Array = EYES[_model_name]
 		y = (((e[0] as Vector3).y + (e[1] as Vector3).y) * 0.5 - (MOUTHS[_model_name] as Array)[0].y) / _mouth_size() + (float(e[3]) if e.size() > 3 else 0.0158) / _mouth_size()
+	var pull := float((FACE_PULL.get(_model_name, [1.0, 1.0]) as Array)[0])
 	for pair: Array in _jaw_mats:
 		var m := pair[1] as ShaderMaterial
-		m.set_shader_parameter("brow_up", _brow.x)
-		m.set_shader_parameter("brow_in", _brow.y)
+		m.set_shader_parameter("brow_up", _brow.x * pull)
+		m.set_shader_parameter("brow_in", _brow.y * pull)
 		m.set_shader_parameter("brow_y", y)
+
+
+## Which side their head tips to (each of them their own, always the same).
+func _tilt_side() -> float:
+	return -1.0 if (_model_name.hash() & 1) == 1 else 1.0
 
 
 ## Near enough for their eyes to be seen (m, of the camera): wet, with the light
@@ -2366,6 +2410,10 @@ func _face_step(delta: float) -> void:
 	if not _face_near():
 		if _eye_live:
 			_eye_wet(false)
+		# (too far off for a face: the head's part of a look eases away with it)
+		_feel_pitch = move_toward(_feel_pitch, 0.0, delta * 12.0)
+		_feel_tilt = move_toward(_feel_tilt, 0.0, delta * 12.0)
+		_feel_jaw = 0.0
 		return
 	_eye_wet(get_viewport().get_camera_3d().global_position.distance_squared_to(bone_pos("Head")) < EYE_NEAR * EYE_NEAR)
 	delta = minf(delta, 0.05)
@@ -2377,8 +2425,14 @@ func _face_step(delta: float) -> void:
 	_beat = b[0]
 	_beat_v = b[1]
 	_speech_pitch = _beat * SPEECH_NOD if on or _beat > 0.01 else 0.0
+	var fk := _feel_k * _feel_gain
+	# (the head's part: eased, slower than the brows, as a head is)
+	var ease_h := 1.0 - exp(-delta * 5.0)
+	_feel_pitch = lerpf(_feel_pitch, (float(_feel[4]) if _feel.size() > 4 else 0.0) * fk, ease_h)
+	_feel_tilt = lerpf(_feel_tilt, (float(_feel[5]) if _feel.size() > 5 else 0.0) * fk * _tilt_side(), ease_h)
+	_feel_jaw = move_toward(_feel_jaw, (float(_feel[6]) if _feel.size() > 6 else 0.0) * fk, delta * 1.6)
 	if not _brow_by_hand:
-		_brow_to = Vector2(float(_feel[0]) * _feel_k + _beat * 0.7, float(_feel[1]) * _feel_k)
+		_brow_to = Vector2(float(_feel[0]) * fk + _beat * 0.7, float(_feel[1]) * fk)
 	var bx := _spring(_brow.x, _brow_to.x, _brow_v.x, 0.12, delta)
 	var by := _spring(_brow.y, _brow_to.y, _brow_v.y, 0.2, delta)
 	var was := _brow
@@ -2390,14 +2444,14 @@ func _face_step(delta: float) -> void:
 		_own_skin()
 		_brow_push()
 	# (their smile's a scene's to set: this has it only when nobody else does)
-	var sm := float(_feel[2]) * _feel_k
+	var sm := float(_feel[2]) * fk
 	if sm < 0.0:
 		sm *= float(MADE_SMILING.get(_model_name, 1.0))
 	if is_equal_approx(_smile, _feel_smile) and not is_equal_approx(sm, _feel_smile):
 		smile(sm)
 		_feel_smile = _smile
 	# ---- the lids
-	_narrow = move_toward(_narrow, float(_feel[3]) * _feel_k, delta * 1.2)
+	_narrow = move_toward(_narrow, float(_feel[3]) * fk, delta * 1.2)
 	if (_lids_tw != null and _lids_tw.is_valid() and _lids_tw.is_running()) or _lids_held:
 		_blink_t = -1.0
 		return
@@ -2694,7 +2748,7 @@ func jaw_now() -> float:
 
 func _set_jaw() -> void:
 	_set_hands()
-	if (_jaw <= 0.0 and is_zero_approx(_smile) and _lids <= 0.0 and _sweat <= 0.0 and _drip < 0.0 and _brow == Vector2.ZERO and not _eye_live) or _skel == null:
+	if (_jaw <= 0.0 and _feel_jaw <= 0.0 and is_zero_approx(_smile) and _lids <= 0.0 and _sweat <= 0.0 and _drip < 0.0 and _brow == Vector2.ZERO and not _eye_live) or _skel == null:
 		return
 	var hb := _skel.find_bone("Head")
 	if hb < 0:
@@ -2715,8 +2769,8 @@ func _set_jaw() -> void:
 		var m := pair[1] as ShaderMaterial
 		m.set_shader_parameter("jaw_frame", grow * at.affine_inverse() * mi.global_transform)
 		m.set_shader_parameter("jaw_way", mi.global_transform.basis.inverse() * way)
-		m.set_shader_parameter("jaw_open", _jaw)
-		m.set_shader_parameter("smile", _smile)
+		m.set_shader_parameter("jaw_open", maxf(_jaw, _feel_jaw))
+		m.set_shader_parameter("smile", _smile * float((FACE_PULL.get(_model_name, [1.0, 1.0]) as Array)[1]))
 
 
 ## Their mouth moving as they talk (Gary's yes, 18 November): opening and
@@ -4161,6 +4215,24 @@ const RUB_UP := 0.035
 const RUB_GAP := 0.016
 const RUB_SLIDE := 0.022
 const RUB_HZ := 1.6
+## (1 January 2027, Gary: "When you click on the barrel beams arms go into his
+## body". The riddle's picture is the first close one of him sat on his stool,
+## and a third of the time he was rubbing his hands: half way down the lap of a
+## broad man with a belly is hard up against it, so his forearms had nowhere to
+## go but through his sides. By his skin, 8 to 11 cm of each forearm inside
+## him, where his hands at rest on his thighs brush him by 2. Held out in front
+## of him where they clear him (tests/sit_rub_peek.tscn `search`), his wrists
+## can't bring his palms together: he looked to be warming them at a fire that
+## wasn't there. And it wasn't only him: the move was made on 3 December for
+## the bodies of the day, and of the 23 who can sit now it put 5 cm and more of
+## a forearm through nine others, the hero and Corin among them, 6.9 and 10.1.)
+## So these don't rub their hands: sat, they lean back and cross their ankles,
+## their hands on their thighs. The rest do it within 2.2 cm of themselves.
+## `tests/sit_rub_peek.tscn -- <dir> all` measures everyone and says who's to
+## be added here, or can come off: run it when somebody has a new body.
+const NO_RUB := ["bram", "bram_coat", "corin", "enforcer", "hale", "hob", "krell", "player_a", "sun_guard", "trader", "ysa"]
+## (the tests': [how far down the lap, how far up over it, the elbows out, and back], or empty)
+static var rub_try: Array = []
 ## (false: the before)
 static var sit_rest := true
 
@@ -4256,7 +4328,8 @@ func _rest_hand(side: String, w: float) -> void:
 			var hip_mid := (pose.origin + _skel.get_bone_global_pose(oul).origin) * 0.5
 			var knee_mid := (_skel.get_bone_global_pose(lg).origin + _skel.get_bone_global_pose(olg).origin) * 0.5
 			var fwd_lap := (knee_mid - hip_mid).normalized()
-			var mid := hip_mid.lerp(knee_mid, RUB_ALONG) + up_t * (top + RUB_UP)
+			var rb_own: Array = rub_try if rub_try.size() >= 2 else [RUB_ALONG, RUB_UP]
+			var mid := hip_mid.lerp(knee_mid, float(rb_own[0])) + up_t * (top + float(rb_own[1]))
 			var f_r := (fwd_lap + up_t * 0.3).normalized()
 			var slide := sin(_t * RUB_HZ * TAU + (0.0 if side == "left" else PI)) * RUB_SLIDE
 			var at := mid + out_t * RUB_GAP * stature() / 1.75 + f_r * slide
@@ -4269,6 +4342,8 @@ func _rest_hand(side: String, w: float) -> void:
 	# the arm brought there, the elbow out and back
 	var own := (_skel.global_transform.basis.inverse() * (global_transform.basis * Basis(Vector3.UP, _yaw))).orthonormalized()
 	var eb: Vector2 = REST_ELBOW.get(_model_name, Vector2(0.7, -0.7))
+	if rub > 0.002 and rub_try.size() >= 4:
+		eb = eb.lerp(Vector2(float(rub_try[2]), float(rub_try[3])), rub)
 	var hint := own * Vector3(eb.x if side == "left" else -eb.x, -0.2, eb.y)
 	var wrist := palm - f_t * REST_PALM * stature() / 1.75
 	var w_now := _skel.get_bone_global_pose(h).origin
@@ -6600,8 +6675,9 @@ func _turn_head(sk: Skeleton3D, neck: int, head: int, delta := 0.016) -> void:
 	r = _spring(_head_pitch, pitch_t, _head_pitch_v, ls, clampf(delta, 0.0, 0.1))
 	_head_pitch = r[0]
 	_head_pitch_v = r[1]
-	var nod_p := _nod_pitch(clampf(delta, 0.0, 0.1)) + deg_to_rad(_speech_pitch)
-	if absf(_head_yaw) < 0.0005 and absf(_head_pitch) < 0.0005 and nod_p == 0.0:
+	var nod_p := _nod_pitch(clampf(delta, 0.0, 0.1)) + deg_to_rad(_speech_pitch + _feel_pitch)
+	var tip := deg_to_rad(_feel_tilt)
+	if absf(_head_yaw) < 0.0005 and absf(_head_pitch) < 0.0005 and nod_p == 0.0 and absf(tip) < 0.0005:
 		return
 	var side := Vector3.UP.cross(fwd).normalized()   # their left (a turn about it by -pitch lifts the face)
 	var b := sx.basis.orthonormalized()
@@ -6612,6 +6688,8 @@ func _turn_head(sk: Skeleton3D, neck: int, head: int, delta := 0.016) -> void:
 			continue
 		var k: float = part[1] if neck >= 0 else 1.0
 		var turn := Basis(Vector3.UP, _head_yaw * k) * Basis(side, -(_head_pitch - nod_p) * k)
+		if absf(tip) >= 0.0005:
+			turn = turn * Basis(fwd, tip * k)   # (tipped to one side, with how it's felt)
 		var g := sk.get_bone_global_pose(i)
 		sk.set_bone_global_pose(i, Transform3D(bi * turn * b * g.basis, g.origin))
 
@@ -6877,7 +6955,7 @@ func _sit_life_step(dt: float) -> void:
 		if _sit_t <= 0.0:
 			if _sit_move == "":
 				var moves := ["lean", "ankles"]
-				if _rest_wanted("left") and _rest_wanted("right"):
+				if _rest_wanted("left") and _rest_wanted("right") and not NO_RUB.has(_model_name):
 					moves.append("rub")
 				_sit_move = moves[randi() % moves.size()]
 				_ankle_side = "Left" if randf() < 0.5 else "Right"

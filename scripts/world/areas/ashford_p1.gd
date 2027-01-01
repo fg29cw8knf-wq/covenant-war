@@ -1083,6 +1083,7 @@ static func undress(w: World) -> void:
 		w.remove_meta("p1_crowd")
 	w.remove_meta("life_through_cine")
 	w.remove_meta("corin_coming")
+	w.remove_meta("kids_play")
 	for k in KIDS:
 		Cine.despawn(w, String(k[0]))
 	for d in DANCERS:
@@ -1979,7 +1980,7 @@ const ATTIC := [
 ## At the glass, once the name's written in the frost (v7, Q0; Gary, 24
 ## October: written, not remembered, so it doesn't sound like amnesia).
 const NAMED := [
-	{"who": "player", "say": "[i]{name}. Same as every winter. Bram still calls me Sprout.[/i]"},
+	{"who": "player", "say": "[i]{name}. Same as every winter. Bram still calls me Sprout.[/i]", "feel": "fond"},
 ]
 ## The first thing at the glass, with the mark in it (16 December, the story
 ## critic's 8, Gary's "fix": the film had just shown the mark white on his
@@ -1988,13 +1989,13 @@ const NAMED := [
 ## today ... is dropped by the man it happened to." And it never
 ## has before: Gary's answer the same evening.)
 const MARK_BURNED := [
-	{"who": "player", "say": "[i]Cold as ever, now. A minute ago it had me out of bed like a brand.[/i]"},
+	{"who": "player", "say": "[i]Cold as ever, now. A minute ago it had me out of bed like a brand.[/i]", "feel": "worried"},
 	# (Gary, 16 December, asked whether it had ever burned before: "no it hasn't")
 	# (17 December, yesterday evening's 11a: "Twenty years" three times in six
 	# boxes; 21 December, the critic's 7, Gary's yes: no "once", as Attic-2's
 	# "He's never once told me..." comes four boxes later in the same voice.
 	# Its recording is his 17-13 take with "once" cut out until he re-takes it)
-	{"who": "player", "say": "[i]All my life, and it's never done that.[/i]"},
+	{"who": "player", "say": "[i]All my life, and it's never done that.[/i]", "feel": "worried"},
 ]
 ## The reflection hub (v7): both questions can be asked; stepping away moves on.
 const REFLECTION := [
@@ -2020,9 +2021,9 @@ const REFLECTION := [
 			{"scene": "attic_collar_up"},
 			# (17 December, the critic's Prologue 13: the choice is an action now, so
 			# no "Because")
-			{"who": "player", "say": "[i]Every morning since I could manage the buttons, Bram's had me do this. \"Folk ask questions about marks,\" he says.[/i]"},
+			{"who": "player", "say": "[i]Every morning since I could manage the buttons, Bram's had me do this. \"Folk ask questions about marks,\" he says.[/i]", "feel": "thinks"},
 			{"scene": "attic_collar_settle"},
-			{"who": "player", "say": "[i]He's never once told me what the answer is. I stopped asking about the time I stopped growing.[/i]"},
+			{"who": "player", "say": "[i]He's never once told me what the answer is. I stopped asking about the time I stopped growing.[/i]", "feel": "hurt"},
 		],
 		# (12 November, Gary: "The mirror's crater answer should add something
 		# new, since the player has just lived it." It used to tell the crater
@@ -2038,17 +2039,17 @@ const REFLECTION := [
 			# over that, the last of them on the bed; then back to the glass
 			# for whatever's left to ask: look_round, look_back)
 			{"scene": "attic_look_round"},
-			{"who": "player", "say": "[i]Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat.[/i]"},
-			{"who": "player", "say": "[i]Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving.[/i]"},
+			{"who": "player", "say": "[i]Twenty years. Bram tells it in one breath: he found me in the snow, out in the Shardlands, and carried me home inside his coat.[/i]", "feel": "thinks"},
+			{"who": "player", "say": "[i]Ask what he was doing out there, or what else was there that night, and he finds a barrel that needs moving.[/i]", "feel": "sly"},
 			{"scene": "attic_look_bed"},
 			# (28 November, Gary's recording, 0021: "unexplained gold")
-			{"who": "player", "say": "[i]He bought this inn with unexplained gold, gave me a bed, and taught me to keep my head down.[/i]"},
+			{"who": "player", "say": "[i]He bought this inn with unexplained gold, gave me a bed, and taught me to keep my head down.[/i]", "feel": "thinks"},
 			{"scene": "attic_look_back"},
 		],
 	]},
 ]
 const BRAM_CALLS := [
-	{"who": "bram", "say": "You coming down, Sprout? The draught blew out the lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass."},
+	{"who": "bram", "say": "You coming down, Sprout? The draught blew out the lamp, the porridge is getting cold, and Ironvault's bailiffs don't wait for the sun to clear the pass.", "feel": "loud"},
 ]
 ## The taproom (v7): Bram behind the counter with a rag; his hub; the crate
 ## from the corner. Corin's duel comes first (Gary, 24 October), so Tam is
@@ -2060,13 +2061,13 @@ const TAPROOM := [
 	{"if": "p1_shutter", "then": [
 		# (17 December, the critic's Prologue 14: dry, and he's noticed the boy
 		# is different today; "The mark woke me." answers it)
-		{"who": "bram", "say": "Shutter's latched. First time this winter."},
+		{"who": "bram", "say": "Shutter's latched. First time this winter.", "feel": "thinks"},
 		# (17 December, the build check's 3: the question waits for the
 		# player's answer, "The mark woke me. It was burning.")
-		{"who": "bram", "say": "You sickening for something?"},
+		{"who": "bram", "say": "You sickening for something?", "feel": "worried"},
 	], "else": [
-		{"who": "bram", "say": "You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today."},
-		{"who": "bram", "say": "Eat something first. I'm not having you walking down to the green on an empty stomach."},
+		{"who": "bram", "say": "You left the shutter unlatched again, Sprout. Cold air costs firewood, wood costs coin, and coin is the one thing nobody in Ashford has enough of today.", "feel": "hard"},
+		{"who": "bram", "say": "Eat something first. I'm not having you walking down to the green on an empty stomach.", "feel": "warm"},
 	]},
 	# (16 December, the critic's 8, Gary's "fix": a first thing to say that's
 	# the hero's own. He tells Bram the mark burned; the rag stops; two
@@ -2078,37 +2079,37 @@ const TAPROOM := [
 		"leave": "I'll get the lanterns down to the green.", "then": [
 		[
 			{"scene": "rag_stops"},
-			{"who": "bram", "say": "Was it."},
+			{"who": "bram", "say": "Was it.", "feel": "hard"},
 			{"scene": "rag_goes_on"},
 			# (17 December, yesterday evening's 11b: to a player who did it up at
 			# the glass a minute ago, "Do your collar up." was wrong)
 			{"if": "collar_done", "then": [
-				{"who": "bram", "say": "Keep your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving."},
+				{"who": "bram", "say": "Keep your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.", "feel": "hard"},
 			], "else": [
-				{"who": "bram", "say": "Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving."},
+				{"who": "bram", "say": "Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.", "feel": "hard"},
 				# (26 December: told to, he does: the same hands, at the bar)
 				{"scene": "bar_collar_up"},
 			]},
 		],
 		[
-			{"who": "bram", "say": "They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley."},
-			{"who": "bram", "say": "They hold paper on every roof in Ashford but this one."},
+			{"who": "bram", "say": "They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley.", "feel": "hard"},
+			{"who": "bram", "say": "They hold paper on every roof in Ashford but this one.", "feel": "hard"},
 		],
 		[
-			{"who": "bram", "say": "Tam's down there right now counting flour sacks he hasn't even ground yet."},
-			{"who": "bram", "say": "Poor bastard can't read the letter in his own pocket, and he's too proud to ask Nell."},
+			{"who": "bram", "say": "Tam's down there right now counting flour sacks he hasn't even ground yet.", "feel": "worried"},
+			{"who": "bram", "say": "Poor bastard can't read the letter in his own pocket, and he's too proud to ask Nell.", "feel": "sad"},
 			# (16 December, the critic's 18: why Bram, his friend of twenty
 			# years, hasn't read it for him)
-			{"who": "bram", "say": "He'd not show it to me: I'm the one man here who owes them nothing."},
-			{"who": "bram", "say": "Look in on him once Corin's had his duel. He won't ask, so you'll have to."},
+			{"who": "bram", "say": "He'd not show it to me: I'm the one man here who owes them nothing.", "feel": "thinks"},
+			{"who": "bram", "say": "Look in on him once Corin's had his duel. He won't ask, so you'll have to.", "feel": "worried"},
 		],
 		# (19: the inn's roof is asked about at his stool in the evening now,
 		# Ashford._bram_evening)
 	], "follow": {1: ["Is Sterne really as dangerous as people say?", [
 		# (17 December, the critic's Prologue 15: in winters, as Tam's letter
 		# counts it an hour later)
-		{"who": "bram", "say": "Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair."},
-		{"who": "bram", "say": "Three winters on, it's cost you the roof."},
+		{"who": "bram", "say": "Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair.", "feel": "hard"},
+		{"who": "bram", "say": "Three winters on, it's cost you the roof.", "feel": "hard"},
 	]]}},
 	{"who": "bram", "say": "Finish your porridge. Then the lantern crate, from the corner: take it down to the green."},   # (17d: porridge has no crumbs)
 ]
@@ -2129,18 +2130,18 @@ const DOORS_FIRST := "Not through there, Sprout. The crate. Corner by the door."
 ## reminds you where to go"). Bram calls them back, they turn round, and he
 ## says where the crate goes.
 const LANE_TOO_SOON := [
-	{"who": "bram", "say": "Oi! Not that way, Sprout. Tam's mill can wait."},
+	{"who": "bram", "say": "Oi! Not that way, Sprout. Tam's mill can wait.", "feel": "loud"},
 	{"who": "bram", "say": "Lanterns first. The green: the big pole in the middle of it. Then you can go where you like."},
 ]
 ## (29 December, Gary: "always has been needs to be changed as things first time
 ## in 2000 years they have done this": it's the Great Lantern's own pole, and
 ## the Great Lantern is only for the end of an Age.)
-const AT_GREEN := [{"who": "bram", "say": "Top hook's yours, Sprout. No one's hung a light up there in two thousand years."}]
+const AT_GREEN := [{"who": "bram", "say": "Top hook's yours, Sprout. No one's hung a light up there in two thousand years.", "feel": "warm"}]
 ## At sundown, by the line (17 December, the night review's 21).
-const LIGHT_THEM := [{"who": "bram", "say": "You hung them. You light them."}]
+const LIGHT_THEM := [{"who": "bram", "say": "You hung them. You light them.", "feel": "warm"}]
 const HUNG := [
-	{"who": "bram", "say": "Good. Now go and be useful."},
-	{"who": "bram", "say": "Tam first. He's been carrying a letter round all day like it's hot."},
+	{"who": "bram", "say": "Good. Now go and be useful.", "feel": "warm"},
+	{"who": "bram", "say": "Tam first. He's been carrying a letter round all day like it's hot.", "feel": "worried"},
 	{"who": "bram", "say": "Nell's on the bench by the well, if you've time. Then Corin, and get the Lantern Duel over with."},
 	{"say": "[center][i]He glances up at the stars the way he'd watch a stranger's hands.[/i][/center]", "during": "bram_stars"},
 	{"who": "bram", "say": "Go on."},
@@ -3657,6 +3658,7 @@ static func _dream(w: World, ov: CineOverlay) -> void:
 	var line: Dictionary = ATTIC[0]
 	var secs := VoiceLines.play(w, String(line.who), String(line.say), String(line.get("vo", "")))
 	if secs > 0.0:
+		Music.under_voice(secs)
 		var start := maxf(secs - VoiceLines.TAIL - DREAM_WHITE, 0.5)
 		w.get_tree().create_timer(start, false).timeout.connect(func() -> void:
 			if is_instance_valid(ov):
@@ -5186,7 +5188,7 @@ static func _eat(w: World, e: Dictionary) -> void:
 const BOWL_IN := 0.15
 const EAT_STAND := 0.16
 ## Bram, once the bowl's empty.
-const ATE := [{"who": "bram", "say": "That's more like it. Now the crate."}]
+const ATE := [{"who": "bram", "say": "That's more like it. Now the crate.", "feel": "warm"}]
 ## The spoon: a stick of a spoon SPOON_LEN long, held near its handle's end
 ## between his thumb and his first fingers, one hold from the bowl to his lips
 ## (Figure3D.pinch): how far round the handle the thumb is from its top and how
@@ -7119,8 +7121,12 @@ const SHEETS := {
 	"tam": {"at": [0.422, 0.201], "turn": Vector3(-0.35, -0.6, 0.0), "size": 1.0,
 		"left": [Vector2(0.0373, -0.0271), 0.538, 0.482, Vector3(0.209, -0.321, 0.033)],
 		"right": [Vector2(-0.0480, -0.0114), 1.4, 0.238, Vector3(0.1, -0.324, 0.210)]},
+	# (1 January: his left elbow was in by his side and behind him, and since his new
+	# body of 30 December that's 4.8 cm of his forearm inside his ribs as he holds it.
+	# Out and down, clear of him, and his wrist no longer 8 degrees further back than
+	# a wrist goes: tests/pocket_reach_peek.tscn `search_hold`.)
 	"corin": {"at": [0.426, 0.18], "turn": Vector3(-0.35, -0.6, 0.0), "size": 1.0,
-		"left": [Vector2(0.0350, -0.0311), 0.750, 0.832, Vector3(0.113, -0.234, -0.252)],
+		"left": [Vector2(0.0350, -0.0311), 0.750, 0.832, Vector3(0.4, -0.4, 0.05)],
 		"right": [Vector2(-0.0403, -0.0246), 0.298, 0.473, Vector3(0.410, -0.550, -0.192)]},
 }
 ## Held out by the one and taken by the other, each with their right hand:
@@ -7210,6 +7216,33 @@ static func _fingers(f: Figure3D, l: Node3D, hand: String, h: Array, secs: float
 		Vector3(0, 0, -turned * (-1.0 if under else 1.0)), secs, h[2], thick)
 	var el: Vector3 = h[3]
 	f.elbow(hand, Vector3(el.x * sx, f._shoulder + el.y * f.stature(), el.z), secs)
+
+
+## A hand to a letter in the pocket across their chest from it (and taking it
+## back there): its own hold, POCKETS, found with the letter in the pocket (where
+## the fingertips press as the hold has them; the way they point, the hand's lean
+## and the elbow its own). (1 January 2027, Gary: "Corins arm distorts when he
+## takes letter out of his pocket". It had the hold he reads it in, whose elbow
+## for Corin's left is in by his side and behind him: right for a letter held out
+## in front of him, and with his hand on his own chest the only place that left
+## his elbow was inside it. Measured: his elbow 12 cm behind the middle of his
+## chest, the middle of his forearm 2 cm from it, his sleeve drawn through his
+## ribs after it, and his forearm rolled 13 degrees further than an arm turns.
+## Now his elbow's out ahead of his ribs on its own side, 29 cm from the middle of
+## him, his forearm across his front, no joint past where an arm goes.
+## tests/pocket_reach_peek.tscn: `search` found it, `old` is how it was.)
+const POCKETS := {
+	"corin": {"left": [Vector2(0.0350, -0.0311), 1.35, 0.3, Vector3(0.2, -0.1, 0.2)]},
+}
+
+
+static func _pocket_hand(f: Figure3D, l: Node3D, how: String, hand: String, secs: float, h = null) -> void:
+	if h == null:
+		h = (POCKETS.get(how, {}) as Dictionary).get(hand)
+	if h == null:
+		_sheet_hand(f, l, how, POCKET_SIDE, hand, secs)
+	else:
+		_fingers(f, l, hand, h as Array, secs, false, false)
 
 
 ## A sheet to where a hold has it, in their own frame.
@@ -7350,7 +7383,7 @@ static func tam_letter_out(w: World) -> void:
 const POCKET_SIDE := -1.0
 static func _letter_out_of(w: World, f: Figure3D, l: Node3D, hand: String, secs := 0.45) -> void:
 	var side := _cam_side(w, f)
-	_sheet_hand(f, l, f._model_name, POCKET_SIDE, hand, secs)
+	_pocket_hand(f, l, f._model_name, hand, secs)
 	await Cine.wait(w, secs + 0.01)
 	if not is_instance_valid(f) or not is_instance_valid(l):
 		return
@@ -7370,7 +7403,7 @@ static func _letter_into(w: World, f: Figure3D, l: Node3D, hand: String, bone: S
 	if b >= 0:
 		var own := f._pivot.global_transform.affine_inverse() * f._skel.global_transform * f._skel.get_bone_global_pose(b)
 		var to := own * Transform3D(Basis.from_euler(rot).scaled_local(Vector3.ONE * size), at)
-		_sheet_hand(f, l, f._model_name, POCKET_SIDE, hand, 0.45)
+		_pocket_hand(f, l, f._model_name, hand, 0.45)
 		await _sheet_to(w, f, l, to, 0.5).finished
 		if not is_instance_valid(f) or not is_instance_valid(l):
 			return
@@ -8227,7 +8260,7 @@ static func _corin_comes(w: World, cb: Node3D, from: Vector3, meet: Vector3) -> 
 
 
 ## Corin calls out and comes over to the player at the Lantern (the
-## children round him gather to watch): the two of them face to face, from
+## children he was holding court to go off to play): the two of them face to face, from
 ## the side. If he's already on his way (corin_sets_off) that walk carries
 ## on from wherever he's got to: no second walk, and the camera glides round
 ## to the two of them rather than cutting, so it's one walk seen through.
@@ -8256,21 +8289,12 @@ static func corin_calls(w: World) -> void:
 	dn = dn.normalized() if dn.length() > 0.01 else Vector3.BACK
 	var to := stand + dn * 1.6
 	to.y = village(w).height(to.x, to.z)
-	# the children gather behind him to watch, out of everyone's way
-	var aside := dn.cross(Vector3.UP)
-	for i in KIDS.size():
-		var id := String(KIDS[i][0])
-		var kb := Cine.body(w, id)
-		if kb == null:
-			continue
-		var at := stand - dn * 1.9 + aside * (float(i) - 1.0) * 1.15 - dn * absf(float(i) - 1.0) * 0.3
-		# (off anything solid there: with Corin met nearer the crate, the
-		# third child's place behind him fell on Nell's bench, and a walk
-		# that ends on a thing goes straight through it; 8 November,
-		# p1_v7_test)
-		at = Cine.off_blockers(w, at, 0.4)
-		at.y = village(w).height(at.x, at.z)
-		_walk_then_look(w, id, at, to)
+	# (1 January, Gary: "You have the kids standing around watching Corin and the
+	# player while they talk they should be doing there own thing and paying no
+	# attention". They lined up behind him here and stood looking at the two of
+	# them till the duel. Now he leaves them and they go off to a game of their
+	# own, and keep at it through the talk: AshfordLife.playing)
+	w.set_meta("kids_play", true)
 	var far := Vector2(stand.x - c.x, stand.z - c.z).length() > 0.25
 	if far:
 		# v7: he comes over to them at the Lantern, twirling his card, and

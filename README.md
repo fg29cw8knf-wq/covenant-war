@@ -18,6 +18,110 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Gary's twelve play notes of 1 January 2027 (the live build, `6d2fce9`)
+
+All twelve, on the branch `play-notes-1-jan` (not on `main`: nothing is live until Gary says). The critic's answer to
+the eleventh is `docs/critic/reviews/2027-01-01.md`; none of what it suggests is built.
+
+### "Players face now has brown marks over it"
+
+His freckles, painted on 26 November: two or three dark texels each, fine from the green and blotches now that a talk
+is filmed close. Faded to 18% of what they were (`tools/soften_freckles.py`, against the atlas of `cde9874` from
+before they were painted; 7,740 texels). The scar through his eyebrow is untouched. Say the word and they go altogether.
+
+### "When he does up the collar it doesn't look right looks like the shirt is magically appearing" / "half his neck is a different colour" / "Player looks really weird with the shirt inside and it doesn't match his picture"
+
+One fault. Doing up his collar laid a flat grey-lilac cloth inside his shirt, and his shirt was still open over it, its
+collar's wings lying flat on his shoulders: a second shirt inside the first, and next to his skin a different colour.
+
+- **The cloth is his own shirt's.** `collar_up.gdshader` draws it from two swatches of his own sleeve in his own
+  picture (`tools/collar_cloth.py` finds them: the biggest upright rectangles of plain linen, turned over at each edge
+  so they tile), with its own weave, stitched placket, hem and buttons kept.
+- **His open collar becomes his waistcoat's lapels.** As the cloth reaches each part of his open collar and shirt
+  fronts, that part is drawn in his waistcoat's cloth (`character_nm.gdshader`: `flap_tex`, a picture laid out as his
+  atlas is, each texel with when it turns; `tools/collar_flaps.py` finds the wings by casting rays). Nothing is cut away:
+  taking them off left holes either side of his neck, because there is nothing of him under them. The skin of his chest
+  in the opening turns with it, so no pink shows at the cloth's edge. His model and its picture aren't changed
+  (`wet_hair.gd` goes by its vertex numbers).
+- **His picture matches.** `player_collar_portrait.png` is him done up (`tools/render_portraits.gd`), and
+  `DollArt.portrait("player")` gives it whenever `CollarUp.worn()`.
+
+Left, close up: a nick or two on his left lapel where the wing's tip was. `tests/hero_look_peek.tscn -- <dir> collar
+doing views=front,three,other,chest` draws him.
+
+### "Back round music from attic onwards is a bit loud"
+
+Every piece played at one level, and they aren't mastered alike: the festival's is 2 dB hotter than a voice (-13.8 LUFS
+to -16), and it never lets up. Each piece has its own trim now (`Music.TRIM_DB`: the festival -4.5, the talk themes
+-2.5 to -3.5, the road and Solhaven -3 to -3.5, the duels -1.5; the snow and the title as they were), the music has a
+bus of its own, and it dips 4 dB more under a recorded voice and comes back after (`Music.under_voice`).
+
+### "Corins face shows emotions well but players face doesn't really seem to show emotion" / "Try and show emotion on all characters faces"
+
+Two things. His face is coarser than Corin's (2,031 points to 5,881), so the same brows and smile barely moved it:
+his are pulled 2.1 and 1.7 times as far (`Figure3D.FACE_PULL`). And almost everything he says is a thought, and a
+thought never touched his face: it does now (no mouth), and his picked answers are said (`World._player_says`).
+
+For everyone: a feeling is the head as well as the face (`FEELS`: chin, a tip of the head, the jaw), there are two more
+(`thinks`, `fond`), whoever's listening answers what's said (`HEARS`, at three quarters), and 221 of the Prologue
+day's 229 lines say how they're felt. `tests/hero_look_peek.tscn -- <dir> feels` draws every one of them.
+(`jaw.gdshaderinc`: `pow()` of a negative is undefined; on some drivers everything under the brows went with it.)
+
+### "You have the kids standing around watching Corin and the player while they talk"
+
+`corin_calls` lined the three of them up behind Corin, and nobody on the green moves while a scene has it. They play
+tag now, past the pair from the camera, on open ground, never across the two of them and never looking at them
+(`AshfordLife._kid_plays`), for as long as the talk lasts.
+
+### "Under standing. You should be able to click to read the background and story of each character"
+
+Anyone's row, gods or people, opens their story (`GodsPage.show_story`): their face, who they are, what a god wants and
+who they stand with (each name a button to that one's story), Morrowen's own line on a person, and everything that's
+moved them, not the last thing alone. On the tree a tap still shows the ties, with "Their story" under the name.
+
+The words are `scripts/story/lore_pages.gd`: 61 pages, 124 paragraphs, about 3,100 words, from the script as the game
+plays it, the map's kingdoms and the world doc. A page grows: each paragraph has the story flag it waits for, so
+Corin's second sheet is there once he's owned up to it and not before, and "(There's more to know...)" says when
+something's still to come. Kept out, as `Pantheon` keeps them out: Pyreholt, Mirrin's count, what Solmaris hides,
+Kaethis, whose the hunter was. No god's face is described. `tests/gods_look.tscn` opens four of them on a Mac's
+shape and a phone's; `tests/lore_check.tscn` checks everyone has a page.
+
+### "Corins arm distorts when he takes letter out of his pocket"
+
+His left hand goes across him to the pocket on his right, and it went with the elbow of the hold he reads it in: in by
+his side and behind him. With his hand on his own chest that left his elbow one place to be. By his skin: 12.8 cm of
+his forearm inside his chest, and rolled 13 degrees further than a forearm turns. The pocket has its own hold
+(`AshfordP1.POCKETS`: elbow out ahead of his ribs, his forearm across his front): 0.0 cm, going and coming back. And as
+he holds it, since his new body of 30 December, 4.8 cm of the same forearm was in his ribs: 0.0 (`SHEETS.corin`).
+`tests/pocket_reach_peek.tscn` (`old`: as it was; `search`, `search_hold`: how they were found).
+
+### "When you click on the barrel beams arms go into his body"
+
+The riddle's picture is the first close one of Bram on his stool, and a third of the time he was rubbing his hands:
+half way down the lap of a broad man is hard up against his belly, and 8 to 11 cm of each forearm went through his
+sides. He doesn't rub them now (`Figure3D.NO_RUB`); nor do nine others it did the same to, the hero and Corin among
+them (the move was made for the bodies of 3 December). `tests/sit_rub_peek.tscn -- <dir> all` measures everyone.
+
+### Why the bot missed the last two
+
+It watched hands against bodies, by the skin, and never a forearm. It does now (`tests/hands_watch.gd`, `FORE`), and
+both faults have a part of their own in `tools/playtest_bot.py` (`sit_rub`, `pocket_reach`).
+
+### Checked, and what the check found
+
+- Every script loads (`tests/compile_check.tscn`: 150).
+- The bot, on this build against the live one (`6d2fce9`): `sit_rub` and `pocket_reach` pass; the Lantern Duel and
+  the story read-through pass; the Prologue's day plays to the end with no new fault, and Corin's hand in his own
+  chest at "My way out of this mud-hole!" is gone. (In this workspace the waking and the day end "Problems found" on
+  both builds: six creatures' pictures don't load here.)
+- **Two that the new forearm watch found, as old as the scenes, and not mended yet:** the hero's right forearm is
+  5.6 cm into his own side for 1.3 s as he takes the deck from Bram ("I always said: when you're ready"), and Bram's
+  is 4.2 cm into his for a tenth of a second at "Keep your collar up".
+- Not tried on a Mac or an iPhone. The faces, the children's game, the music's levels and the collar were judged
+  from stills and numbers here, with no graphics card: they want Gary's eye on the trial builds.
+- Left for later: the critic's numbered suggestions (all waiting for a yes), a nick or two on his left lapel close
+  up, and a hand-rub for the broad-chested that clears them.
+
 ## Dask, Ser Aldric, and the child in Bram's arm (30 December, afternoon)
 
 Gary: "yes on both", to easing the two duels and to softening Bram's arms in the snow.

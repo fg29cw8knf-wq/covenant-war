@@ -24,6 +24,14 @@ extends RefCounted
 ## all made on a bare neck), and it isn't done up again after.
 
 const SHADER := "res://assets/shaders/collar_up.gdshader"
+## (1 January 2027: his own shirt's cloth for it, and his open collar and shirt
+## fronts taken away as it closes: tools/collar_cloth.py)
+const Cloth := preload("res://scripts/world/collar_cloth_data.gd")
+## (false: the flat linen, laid inside his open shirt: the tests' before)
+static var own_cloth := true
+static var _flap_tex := {}
+const INSIDE := "res://assets/shaders/collar_inside.gdshader"
+static var _inside: Shader
 const FLAG := "collar_up"
 const NODE := "CollarUp"
 
@@ -140,6 +148,7 @@ static func on(fig: Figure3D) -> MeshInstance3D:
 	if wp.size() == 3:
 		m.set_shader_parameter("wipe", Vector3(float(wp[0]), float(wp[1]), float(wp[2])))
 	m.set_shader_parameter("lead", LEAD)
+	_wear_his_shirt(fig, m)
 	piece.material_override = m
 	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	piece.layers = src.layers
@@ -162,6 +171,99 @@ static func amount(fig: Figure3D) -> float:
 	return float(sk.get_meta("amount", 0.0)) if sk != null else 0.0
 
 
+## The cloth's material given his own shirt to be drawn from: his atlas, its
+## shine and its normal map as his skin's material has them, and the two pieces
+## of plain shirt in it (Cloth's swatches). Nothing if there's none to be had:
+## it's drawn as linen, as it was.
+static func _wear_his_shirt(fig: Figure3D, m: ShaderMaterial) -> void:
+	if not own_cloth or not Cloth.MODELS.has(fig._model_name):
+		return
+	var c: Dictionary = Cloth.MODELS[fig._model_name]
+	var sw: Array = c.get("swatch", [])
+	var sm: Array = c.get("swatch_m", [])
+	var means: Array = c.get("swatch_mean", [])
+	if sw.size() < 2 or sm.size() < 2:
+		return
+	fig._own_skin()
+	var skin: ShaderMaterial = null
+	for pair: Array in fig._jaw_mats:
+		if pair[1] is ShaderMaterial and (pair[1] as ShaderMaterial).get_shader_parameter("albedo_tex") != null:
+			skin = pair[1] as ShaderMaterial
+			break
+	if skin == null:
+		return
+	m.set_shader_parameter("albedo_tex", skin.get_shader_parameter("albedo_tex"))
+	m.set_shader_parameter("mr_tex", skin.get_shader_parameter("mr_tex"))
+	var nt = skin.get_shader_parameter("normal_tex")
+	m.set_shader_parameter("has_normal", nt != null)
+	if nt != null:
+		m.set_shader_parameter("normal_tex", nt)
+	for k: String in ["roughness_k", "normal_strength", "sign_t", "sign_b"]:
+		var v = skin.get_shader_parameter(k)
+		if v != null:
+			m.set_shader_parameter(k, v)
+	m.set_shader_parameter("swatch_a", Vector4(sw[0][0], sw[0][1], sw[0][2], sw[0][3]))
+	m.set_shader_parameter("swatch_b", Vector4(sw[1][0], sw[1][1], sw[1][2], sw[1][3]))
+	m.set_shader_parameter("swatch_a_m", Vector2(sm[0][0], sm[0][1]))
+	m.set_shader_parameter("swatch_b_m", Vector2(sm[1][0], sm[1][1]))
+	if means.size() > 1:
+		m.set_shader_parameter("swatch_b_mean", Vector3(means[1][0], means[1][1], means[1][2]))
+	m.set_shader_parameter("has_cloth", true)
+
+
+## The picture of his open collar and shirt fronts (Cloth's "flap"), made once.
+static func flap_picture(model_name: String) -> ImageTexture:
+	if _flap_tex.has(model_name):
+		return _flap_tex[model_name]
+	var tex: ImageTexture = null
+	if Cloth.MODELS.has(model_name):
+		var n: int = Cloth.FLAP_SIZE
+		var raw := Marshalls.base64_to_raw(String((Cloth.MODELS[model_name] as Dictionary).get("flap", "")))
+		var bytes := raw.decompress(n * n, FileAccess.COMPRESSION_DEFLATE) if raw.size() > 0 else PackedByteArray()
+		if bytes.size() == n * n:
+			tex = ImageTexture.create_from_image(Image.create_from_data(n, n, false, Image.FORMAT_R8, bytes))
+	_flap_tex[model_name] = tex
+	return tex
+
+
+## His open collar's wings and shirt fronts, gone as far as the cloth's come
+## (`k`, CollarUp's amount; 0: all there, as modelled).
+static func _open_shirt(fig: Figure3D, k: float) -> void:
+	if not own_cloth or not Cloth.MODELS.has(fig._model_name):
+		return
+	var tex := flap_picture(fig._model_name)
+	if tex == null:
+		return
+	fig._own_skin()
+	var when := k * (1.0 + LEAD) if k > 0.0005 else -1.0
+	for pair: Array in fig._jaw_mats:
+		var sm := pair[1] as ShaderMaterial
+		if sm == null:
+			continue
+		if when >= 0.0 and sm.get_shader_parameter("flap_tex") == null:
+			sm.set_shader_parameter("flap_tex", tex)
+			var c: Dictionary = Cloth.MODELS[fig._model_name]
+			var wr: Array = c.get("waist", [])
+			var ws: Array = c.get("waist_scale", [])
+			if wr.size() == 4 and ws.size() == 2:
+				sm.set_shader_parameter("flap_waist", Vector4(wr[0], wr[1], wr[2], wr[3]))
+				sm.set_shader_parameter("flap_scale", Vector2(ws[0], ws[1]))
+		sm.set_shader_parameter("flap_when", when)
+		# (and his inside drawn dark while any of it's gone: collar_inside.gdshader)
+		if when >= 0.0:
+			var inside := sm.next_pass as ShaderMaterial
+			if inside == null:
+				if _inside == null:
+					_inside = load(INSIDE)
+				inside = ShaderMaterial.new()
+				inside.shader = _inside
+				inside.set_shader_parameter("flap_tex", tex)
+				sm.next_pass = inside
+			inside.set_shader_parameter("flap_when", when)
+		elif sm.next_pass != null and sm.next_pass is ShaderMaterial and (sm.next_pass as ShaderMaterial).shader == _inside:
+			sm.next_pass = null
+
+
 ## Sets it, at once.
 static func put(fig: Figure3D, k: float) -> void:
 	var piece := on(fig)
@@ -171,6 +273,7 @@ static func put(fig: Figure3D, k: float) -> void:
 	piece.set_meta("amount", k)
 	piece.visible = k > 0.0005
 	(piece.material_override as ShaderMaterial).set_shader_parameter("amount", k)
+	_open_shirt(fig, k)
 
 
 ## Drawn across over `secs` (to `to`: 1 done up, 0 undone), from where it is.

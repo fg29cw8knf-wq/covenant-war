@@ -1482,6 +1482,8 @@ class Meter:
 class StandingRow:
 	extends Control
 	var who := ""
+	## It opens their story when it's tapped (GodsPage._row): a mark at its end says so.
+	var story := false
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_PASS
@@ -1517,7 +1519,7 @@ class StandingRow:
 		if you:
 			last = "Knelt to nobody, and named by the Covenant itself. Every god alive has heard of it."
 		# (kept clear of the meter, cut at a word)
-		var room := size.x - x - (0.0 if you else minf(520.0, size.x * 0.32) + 54.0)
+		var room := size.x - x - (0.0 if you else minf(520.0, size.x * 0.32) + (90.0 if story else 54.0))
 		var bf := CardFace.font("body")
 		if bf.get_string_size(last, HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x > room:
 			while last.contains(" ") and bf.get_string_size(last + "...", HORIZONTAL_ALIGNMENT_LEFT, -1, 21).x > room:
@@ -1529,7 +1531,7 @@ class StandingRow:
 		# the meter
 		var v := Standing.value(who)
 		var mw := minf(520.0, size.x * 0.32)
-		var mr := Rect2(Vector2(size.x - mw - 30, h * 0.5 - 8), Vector2(mw, 16))
+		var mr := Rect2(Vector2(size.x - mw - (66.0 if story else 30.0), h * 0.5 - 8), Vector2(mw, 16))
 		CardFace.box(self, mr, 8, Color(1, 1, 1, 0.08))
 		var mid := mr.position.x + mr.size.x * 0.5
 		var k := float(v) / 10.0
@@ -1539,6 +1541,8 @@ class StandingRow:
 			var w := mr.size.x * 0.5 * -k
 			CardFace.box(self, Rect2(Vector2(mid - w, mr.position.y), Vector2(w, mr.size.y)), 8, Color("e0606a"))
 		draw_line(Vector2(mid, mr.position.y - 6), Vector2(mid, mr.end.y + 6), Color(1, 1, 1, 0.5), 2.0)
+		if story:
+			CardFace.text(self, CardFace.font("display_bold"), Vector2(size.x - 26.0, h * 0.5 + 16.0), "›", 44, Color(UITheme.GOLD, 0.85))
 		var word := Standing.level_name(who)
 		CardFace.text(self, CardFace.font("display_bold"), Vector2(mr.position.x, mr.position.y - 14), word, 26,
 			UITheme.GOLD if v > 1 else (Color("ff8a80") if v < -1 else UITheme.TEXT), HORIZONTAL_ALIGNMENT_CENTER, mr.size.x)

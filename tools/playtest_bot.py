@@ -80,6 +80,17 @@ PARTS = [
     dict(name="hangs", title="Everything that hangs has something it hangs from (the Great Lantern, the strings across the green)",
          scene="hangs_test", args=["plant"], fps=30, timeout=600,
          ok=r"HANGS: ok", bad=[r"HANGS: \d+ hang", r"^\s+FAULT "], outdir=False, record=False),
+    # (1 January 2027, Gary: "Corins arm distorts when he takes letter out of his
+    # pocket", "When you click on the barrel beams arms go into his body". The bot
+    # watches hands against bodies, by the skin, and never a forearm: both were a
+    # forearm through a chest. These two measure what was wrong, so it can't come
+    # back unseen; the watch itself has forearms now as well, tests/hands_watch.gd.)
+    dict(name="sit_rub", title="Everyone who can sit: nobody rubs their hands through their own body",
+         scene="sit_rub_peek", args=["all"], fps=30, timeout=900,
+         ok=r"SIT RUB ALL: ok", bad=[r"SIT RUB ALL: these"], record=False),
+    dict(name="pocket_reach", title="Corin's letter out of his pocket: his forearm across his front, not through it",
+         scene="pocket_reach_peek", args=[], fps=30, timeout=300,
+         ok=r"POCKET REACH: ok", bad=[r"POCKET REACH: \d+ fault", r"^\s+FAULT "], record=False),
     dict(name="talk_corin", title="How a talk's filmed: Corin, the morning (every face on the screen, clear of the words, big enough to read)",
          scene="talk_look", args=["corin", "max=60", "order=0"], fps=20, timeout=900,
          ok=r"TALK LOOK: ok", bad=[r"TALK LOOK: \d+ faults", r"^\s+FAULT "], record=False),

@@ -29,6 +29,21 @@ uniform float sign_b = -1.0;
 // of the White Sky's, signed off as it was: Figure3D.as_signed_off).
 global uniform float skin_through;
 
+// His shirt done up (1 January 2027, CollarUp): once the closing cloth has
+// reached them, the shirt's two open front edges aren't drawn, and his collar's
+// wings, which lie on his waistcoat and are all the shoulder he has under them,
+// are drawn as his waistcoat's cloth: its lapels. flap_tex is laid out as the
+// atlas is (tools/collar_cloth.py): 0 where there's no flap; 1 to 127 it goes, at
+// (value - 1) / 126; 128 to 254 it turns, at (value - 128) / 126. flap_when is how
+// far the cloth has come (under 0, the default: nothing changes, and the picture
+// isn't read). flap_waist is a clean piece of his waistcoat in the atlas (u, v,
+// wide, high) and flap_scale how many times the atlas goes across it: a texel of
+// his is one size all over him, so his own UVs, scaled, lay it at its true size.
+uniform sampler2D flap_tex : hint_default_black, filter_nearest, repeat_disable;
+uniform float flap_when = -1.0;
+uniform vec4 flap_waist = vec4(0.0, 0.0, 0.05, 0.05);
+uniform vec2 flap_scale = vec2(20.0, 20.0);
+
 void vertex() {
 	mouth_h = jaw_h(VERTEX);
 	wet_hair_k = wet_hair(VERTEX_ID, VERTEX, NORMAL);
@@ -37,12 +52,25 @@ void vertex() {
 }
 
 void fragment() {
-	vec4 a = texture(albedo_tex, UV);
+	// (where his pictures are read: his own UVs, but for a wing turned to waistcoat)
+	vec2 suv = UV;
+	if (flap_when >= 0.0) {
+		float flap = texture(flap_tex, UV).r * 255.0;
+		if (flap > 127.5) {
+			if ((flap - 128.0) / 126.0 <= flap_when) {
+				vec2 t = mod(UV * flap_scale, 2.0);
+				suv = flap_waist.xy + mix(t, 2.0 - t, step(1.0, t)) * flap_waist.zw;
+			}
+		} else if (flap > 0.5 && (flap - 1.0) / 126.0 <= flap_when) {
+			discard;
+		}
+	}
+	vec4 a = texture(albedo_tex, suv);
 	// (2 December, night: the lids drawn over the eyes, shut in his sleep; skin
 	// there, not the eye's shine, nor its bulge in the normal map)
 	float lid = lid_cover(a.rgb, mouth_h);
 	ALBEDO = lid_shade(mouth_shade(a.rgb, mouth_h), mouth_h);
-	vec4 mr = texture(mr_tex, UV);
+	vec4 mr = texture(mr_tex, suv);
 	METALLIC = mr.b * metallic_k * (1.0 - lid);
 	ROUGHNESS = mix(mr.g * roughness_k, 0.62, lid);
 	// (29 December: the wet of the eye, and the light that gets into skin and
@@ -58,8 +86,8 @@ void fragment() {
 	// iPhone and the Mac)
 	highp vec3 dp1 = dFdx(VERTEX);
 	highp vec3 dp2 = dFdy(VERTEX);
-	highp vec2 duv1 = dFdx(UV);
-	highp vec2 duv2 = dFdy(UV);
+	highp vec2 duv1 = dFdx(suv);
+	highp vec2 duv2 = dFdy(suv);
 	highp float det = duv1.x * duv2.y - duv2.x * duv1.y;
 	highp vec3 t = (dp1 * duv2.y - dp2 * duv1.y) * sign(det);
 	highp vec3 b = (dp2 * duv1.x - dp1 * duv2.x) * sign(det);
@@ -68,7 +96,7 @@ void fragment() {
 	if (det != 0.0 && dot(t, t) > 1e-24 && dot(b, b) > 1e-24) {
 		// x and y from the map, z rebuilt (as StandardMaterial3D does: a
 		// normal map imported for the GPU may keep only two channels)
-		vec3 nm = vec3(texture(normal_tex, UV).rg * 2.0 - 1.0, 0.0);
+		vec3 nm = vec3(texture(normal_tex, suv).rg * 2.0 - 1.0, 0.0);
 		nm.z = sqrt(max(0.0, 1.0 - dot(nm.xy, nm.xy)));
 		nm.xy *= normal_strength * (1.0 - lid);
 		NORMAL = normalize(normalize(t) * sign_t * nm.x + normalize(b) * sign_b * nm.y + n * nm.z);
