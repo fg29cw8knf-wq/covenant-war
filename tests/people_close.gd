@@ -46,6 +46,10 @@ func _run() -> void:
 	if a[0] == "up":   # (`up` before the names: arms over their heads, for the armholes)
 		a.pop_front()
 		poses = [["cheer", 36], ["cheer", 20]]
+	var bust: bool = a[0] == "bust"   # (`bust` before the names: head and shoulders, one each, to show someone)
+	if bust:
+		a.pop_front()
+		poses = [["idle", 30]]
 	for id: String in a:
 		var f := Figure3D.new().setup(id) as Figure3D
 		add_child(f)
@@ -56,11 +60,13 @@ func _run() -> void:
 			f.act(String(p[0]), 1.0, 0.0)
 			for i in int(p[1]):
 				await get_tree().process_frame
-			for v: Array in [["front", 0.0], ["side", 65.0], ["back", 180.0]]:
+			for v: Array in ([["bust", 14.0]] if bust else [["front", 0.0], ["side", 65.0], ["back", 180.0]]):
 				var d := Vector3(sin(deg_to_rad(v[1])), 0.06, cos(deg_to_rad(v[1])))
 				var at := f.global_position + Vector3(0, h * 0.78, 0)
-				cam.look_at_from_position(at + d * h * 1.25, at)
-				await _still("%s/%s_%s_%s.png" % [out, id, p[0] if poses.size() > 2 else "up%d" % p[1], v[0]])
+				if bust:
+					at = f.global_position + Vector3(0, h * 0.93, 0)
+				cam.look_at_from_position(at + d * h * (1.02 if bust else 1.25), at)
+				await _still("%s/%s_%s_%s.png" % [out, id, p[0] if poses.size() != 2 else "up%d" % p[1], v[0]])
 		f.queue_free()
 		await get_tree().process_frame
 	RenderingServer.render_loop_enabled = true
