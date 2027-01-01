@@ -8,6 +8,7 @@ extends Node
 ##   only=a,b       just those parts on (ao bounce haze floor skin lit probe grade)
 ##   day            by day, an arena that has one (ashford)
 ##   phone          as an iPhone on Smooth builds it (level 1: no bounce, no haze)
+##   clean          the field alone, without the plates, buttons and cards
 ##   arenas=a,b     just those arenas (default all six)
 ##   views=a,b      just those views (home brass fur gold third low left right back)
 ##   mine=a,b,c     other Totems on your side (18 November: the Tripo three
@@ -196,6 +197,6 @@ func _shot(name: String) -> void:
 	RenderingServer.render_loop_enabled = true
 	for i in 6:
 		await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, name])
+	(ds.field.vp if "clean" in OS.get_cmdline_user_args() else get_viewport()).get_texture().get_image().save_png("%s/%s.png" % [out, name])
 	RenderingServer.render_loop_enabled = false
 	print("LOOK SHOT: saved %s" % name)
