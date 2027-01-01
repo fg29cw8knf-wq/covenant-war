@@ -212,15 +212,15 @@ func _build() -> void:
 	_mat_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_mat.material_override = _mat_material
 	world.add_child(_mat)
+	# (1 January 2027) a round wall, where it was a flat one behind the rival: a
+	# shot to the side saw it stop, and one from the rival's side had nothing
 	_back = MeshInstance3D.new()
-	var bq := QuadMesh.new()
-	bq.size = Vector2(90, 13.5)
-	_back.mesh = bq
+	_back.mesh = _round_wall()
 	_back_material = StandardMaterial3D.new()
 	_back_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_back_material.albedo_color = Color(0.8, 0.8, 0.9)
 	_back.material_override = _back_material
-	_back.position = Vector3(0, 5.6, -16.0)
+	_back.position = Vector3(0, 5.6, BACK_Z)
 	world.add_child(_back)
 	for side in 2:
 		slots[side] = {}
@@ -239,6 +239,40 @@ func _build() -> void:
 	dress_stage()
 	look_on()   # (18 November: the look pass, below)
 	_place_camera()
+
+
+## The country round the arena: a round wall 13.5 m high, its far side where the
+## flat one stood (16 m behind the middle), its near side behind the player's
+## camera at its furthest back; the painting once round it, its middle at the far side.
+const BACK_R := 17.25
+const BACK_Z := 1.25
+const BACK_H := 13.5
+const BACK_MIDDLE := 0.5675      # (round_backdrop.py: where the strip's middle fell)
+static func _round_wall() -> ArrayMesh:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var ix := PackedInt32Array()
+	var segs := 96
+	for i in segs + 1:
+		var k := float(i) / segs - 0.5      # -0.5 and 0.5 behind the player, 0 behind the rival
+		var d := Vector3(sin(k * TAU), 0.0, -cos(k * TAU))
+		for top in 2:
+			v.append(d * BACK_R + Vector3(0, BACK_H * (0.5 if top == 1 else -0.5), 0))
+			n.append(-d)
+			uv.append(Vector2(BACK_MIDDLE + k, 0.0 if top == 1 else 1.0))
+		if i < segs:
+			var a := i * 2
+			ix.append_array([a, a + 1, a + 2, a + 2, a + 1, a + 3])
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = ix
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
 
 
 var _mat: MeshInstance3D
@@ -337,6 +371,7 @@ func change_arena(p_arena: String, held: bool, dur: float = 1.3) -> void:
 	var tw := create_tween().set_parallel(true)
 	var temp := []
 	if p_arena != arena_name:
+		_pieces_turn(p_arena, tw, dur)
 		var mt := DuelArt.mat(skin_of(p_arena))
 		if mt != null:
 			var top := MeshInstance3D.new()
@@ -364,7 +399,8 @@ func change_arena(p_arena: String, held: bool, dur: float = 1.3) -> void:
 			b2.albedo_texture = bk
 			b2.albedo_color = Color(0.8, 0.8, 0.9, 0)
 			front.material_override = b2
-			front.position = _back.position + Vector3(0, 0, 0.05)
+			front.position = _back.position
+			front.scale = Vector3(0.997, 1.0, 0.997)   # (just inside it, all round)
 			world.add_child(front)
 			tw.tween_property(b2, "albedo_color:a", 1.0, dur)
 			temp.append(front)
@@ -573,6 +609,7 @@ func _process(delta: float) -> void:
 		(_motes_node.mesh as QuadMesh).material.albedo_color = Color(_mote_col, 0.9)
 	if _embers != null and _embers.mesh != null:
 		(_embers.mesh as QuadMesh).material.albedo_color = Color(_mote_col.lightened(0.2), 1.0)
+	_piece_flicker()
 	# (5 November) the shafts of light sway, slowly, each at its own pace
 	for i in _shafts.size():
 		var sh: Node3D = _shafts[i]
@@ -3967,17 +4004,137 @@ const ARENA_PIECES := {"ashford": [
 	["fence_flowers", 142.0, 7.4, 4.0, 0.98, true],
 	["fence_flowers", -166.0, 7.6, 2.0, 0.95, true],
 	["fence_flowers", 166.0, 7.6, -5.0, 1.02, true],
+],
+## (1 January 2027) The other five: three each, drawn by Kit from four sides
+## and made in Tripo. The tall ones (arches, trees, spires, pillars) on the far
+## side and the flanks, past the painting's own walls; on the camera's side only
+## what's lower than a Totem's knee from there, as Ashford's.
+"emberforge": [
+	["emberforge_rune_monolith", -15.0, 7.3, 4.0, 1.0, true],
+	["emberforge_rune_monolith", 16.5, 7.25, -5.0, 0.96, true],
+	["emberforge_rock_spire", -33.0, 8.7, 10.0, 1.0, true],
+	["emberforge_rock_spire", 35.0, 8.6, -14.0, 1.08, true],
+	["emberforge_rock_spire", 2.0, 9.6, 6.0, 1.15, true],
+	["emberforge_brazier", -44.0, 6.75, 0.0, 1.0],
+	["emberforge_brazier", 45.0, 6.7, 30.0, 1.03],
+	["emberforge_rune_monolith", -63.0, 7.5, 6.0, 0.92, true],
+	["emberforge_rune_monolith", 64.0, 7.5, -4.0, 0.95, true],
+	["emberforge_rock_spire", -84.0, 8.3, 24.0, 0.86, true],
+	["emberforge_rock_spire", 86.0, 8.3, -20.0, 0.9, true],
+	["emberforge_brazier", -129.0, 6.9, 60.0, 0.86],
+	["emberforge_brazier", 129.7, 6.7, -40.0, 0.86],
+	# behind the player's camera (13 m out, under it and at its back): the
+	# rival's side looks at these, and nothing of them is ever in the player's way
+	["emberforge_rune_monolith", -170.0, 12.9, 0.0, 1.05, true],
+	["emberforge_rune_monolith", 171.0, 12.9, 0.0, 1.0, true],
+	["emberforge_rock_spire", -157.0, 13.6, 20.0, 1.05, true],
+	["emberforge_rock_spire", 155.0, 13.5, -10.0, 1.0, true],
+],
+"tidegrove": [
+	["tidegrove_root_arch", 0.0, 7.9, 0.0, 1.0, true],
+	["tidegrove_ancient_tree", -33.0, 8.5, 20.0, 1.0, true],
+	["tidegrove_ancient_tree", 34.0, 8.4, -75.0, 0.94, true],
+	["tidegrove_mossy_rock", -52.0, 7.1, 40.0, 1.0, true],
+	["tidegrove_mossy_rock", 55.0, 7.0, -110.0, 0.86, true],
+	["tidegrove_ancient_tree", -78.0, 8.9, 140.0, 0.86, true],
+	["tidegrove_ancient_tree", 79.0, 8.9, 60.0, 0.9, true],
+	["tidegrove_mossy_rock", -108.0, 7.3, 170.0, 0.72, true],
+	["tidegrove_mossy_rock", 110.0, 7.4, 15.0, 0.78, true],
+	["tidegrove_mossy_rock", -146.0, 7.7, 80.0, 0.62, true],
+	["tidegrove_mossy_rock", 148.0, 7.7, -60.0, 0.58, true],
+	["tidegrove_root_arch", 180.0, 13.2, 0.0, 1.0, true],
+	["tidegrove_ancient_tree", -157.0, 13.6, 110.0, 1.05, true],
+	["tidegrove_ancient_tree", 156.0, 13.5, -30.0, 1.0, true],
+],
+"veilwild": [
+	["veilwild_ruined_arch", 0.0, 8.0, 0.0, 1.0, true],
+	["veilwild_broken_pillar", -24.0, 7.2, 8.0, 1.0, true],
+	["veilwild_broken_pillar", 27.0, 7.3, -12.0, 0.94, true],
+	["veilwild_dead_tree", -41.0, 8.7, 6.0, 1.0, true],
+	["veilwild_dead_tree", 44.0, 8.6, -170.0, 0.93, true],
+	["veilwild_glowing_mushrooms", -60.0, 7.0, 12.0, 1.0, true],
+	["veilwild_glowing_mushrooms", 62.0, 6.95, -100.0, 0.88, true],
+	["veilwild_broken_pillar", -80.0, 7.5, 5.0, 0.95, true],
+	["veilwild_dead_tree", 84.0, 8.8, 30.0, 0.88, true],
+	["veilwild_glowing_mushrooms", -116.0, 7.2, 160.0, 0.7, true],
+	["veilwild_glowing_mushrooms", 113.0, 7.3, 50.0, 0.76, true],
+	["veilwild_glowing_mushrooms", -150.0, 7.7, -40.0, 0.56, true],
+	["veilwild_glowing_mushrooms", 152.0, 7.7, 100.0, 0.6, true],
+	["veilwild_ruined_arch", 180.0, 13.2, 0.0, 1.0, true],
+	["veilwild_broken_pillar", 168.0, 12.9, 0.0, 1.0, true],
+	["veilwild_dead_tree", -159.0, 13.5, 0.0, 1.05, true],
+	["veilwild_dead_tree", 155.0, 13.7, 175.0, 1.0, true],
+],
+"ironstone": [
+	["ironstone_carved_pillar", -13.0, 7.3, 0.0, 1.0, true],
+	["ironstone_carved_pillar", 13.0, 7.3, 0.0, 1.0, true],
+	["ironstone_mine_scaffold", -31.0, 8.7, 6.0, 1.0, true],
+	["ironstone_mine_scaffold", 34.0, 8.8, -14.0, 0.95, true],
+	["ironstone_fire_bowl", -45.0, 6.8, 0.0, 1.0],
+	["ironstone_fire_bowl", 46.0, 6.8, 45.0, 1.0],
+	["ironstone_carved_pillar", -63.0, 7.5, 0.0, 0.96, true],
+	["ironstone_carved_pillar", 63.0, 7.5, 0.0, 0.96, true],
+	["ironstone_mine_scaffold", -86.0, 8.9, -10.0, 0.9, true],
+	["ironstone_mine_scaffold", 88.0, 8.9, 12.0, 0.88, true],
+	["ironstone_fire_bowl", -126.0, 7.0, 20.0, 0.8, true],
+	["ironstone_fire_bowl", 128.0, 7.0, -30.0, 0.8, true],
+	["ironstone_carved_pillar", -171.0, 12.9, 0.0, 1.0, true],
+	["ironstone_carved_pillar", 171.0, 12.9, 0.0, 1.0, true],
+	["ironstone_mine_scaffold", -158.0, 13.7, 10.0, 1.0, true],
+	["ironstone_mine_scaffold", 156.0, 13.6, -12.0, 0.96, true],
+],
+"solhaven": [
+	["solhaven_marble_arch", 0.0, 8.0, 0.0, 1.0, true],
+	["solhaven_banner_pillar", -22.5, 7.2, 0.0, 1.0, true],
+	["solhaven_banner_pillar", 22.5, 7.2, 0.0, 1.0, true],
+	["solhaven_sun_spire", -35.0, 8.5, 0.0, 1.0, true],
+	["solhaven_sun_spire", 35.0, 8.5, 0.0, 1.0, true],
+	["solhaven_banner_pillar", -50.0, 7.3, 0.0, 0.97, true],
+	["solhaven_banner_pillar", 50.0, 7.3, 0.0, 0.97, true],
+	["solhaven_sun_spire", -66.0, 8.4, 0.0, 0.92, true],
+	["solhaven_sun_spire", 66.0, 8.4, 0.0, 0.92, true],
+	["solhaven_banner_pillar", -83.0, 7.6, 0.0, 0.93, true],
+	["solhaven_banner_pillar", 83.0, 7.6, 0.0, 0.93, true],
+	["solhaven_marble_arch", 180.0, 13.3, 0.0, 1.0, true],
+	["solhaven_banner_pillar", -167.0, 12.9, 0.0, 1.0, true],
+	["solhaven_banner_pillar", 167.0, 12.9, 0.0, 1.0, true],
+	["solhaven_sun_spire", -156.0, 13.7, 0.0, 1.0, true],
+	["solhaven_sun_spire", 156.0, 13.7, 0.0, 1.0, true],
 ]}
 ## The ground under a piece past the painting's edge: a piece of its lawn,
 ## darkened to the night at the Circle's edge, round and ragged at its edge
 ## (made from mat_ashford.jpg), and how wide (m) under each kind.
-const PIECE_GROUND := {"ashford": "res://assets/art/mats/ground_ashford_patch.png", "ashford_day": "res://assets/art/mats/ground_ashford_day_patch.png"}
-const PIECE_GROUND_SIZE := {"fence_flowers": 2.7, "flower_cart": 2.5}
-const PIECE_DIR := "res://assets/models/ashford/"
+const PIECE_GROUND := {"ashford": "res://assets/art/mats/ground_ashford_patch.png", "ashford_day": "res://assets/art/mats/ground_ashford_day_patch.png",
+	"emberforge": "res://assets/art/mats/ground_emberforge_patch.png", "tidegrove": "res://assets/art/mats/ground_tidegrove_patch.png",
+	"veilwild": "res://assets/art/mats/ground_veilwild_patch.png", "ironstone": "res://assets/art/mats/ground_ironstone_patch.png",
+	"solhaven": "res://assets/art/mats/ground_solhaven_patch.png"}
+const PIECE_GROUND_SIZE := {"fence_flowers": 2.7, "flower_cart": 2.5, "emberforge_rune_monolith": 2.6, "emberforge_rock_spire": 4.4,
+	"tidegrove_ancient_tree": 5.6, "tidegrove_mossy_rock": 2.9, "tidegrove_root_arch": 6.2, "veilwild_ruined_arch": 5.4,
+	"veilwild_glowing_mushrooms": 2.5, "veilwild_broken_pillar": 2.5, "veilwild_dead_tree": 4.6, "ironstone_mine_scaffold": 4.4,
+	"ironstone_carved_pillar": 2.4, "ironstone_fire_bowl": 2.2, "solhaven_banner_pillar": 2.4, "solhaven_sun_spire": 2.8, "solhaven_marble_arch": 5.4}
+## Where the models are: an arena's own first, then the village's.
+const PIECE_DIRS := ["res://assets/models/arenas/", "res://assets/models/ashford/"]
 ## Metres to one of the model's units (each was made about a unit across or
 ## high): a post 2.5 m high, a fence 1.75 m long and 1.1 high, a cart 1.5 m
 ## long and a metre high.
-const PIECE_SCALE := {"lantern_post": 2.5, "fence_flowers": 1.75, "flower_cart": 1.5}
+## (1 January: the rest are a unit high, but the root arch, a unit wide)
+const PIECE_SCALE := {"lantern_post": 2.5, "fence_flowers": 1.75, "flower_cart": 1.5,
+	"emberforge_rune_monolith": 3.2, "emberforge_brazier": 1.55, "emberforge_rock_spire": 4.0,
+	"tidegrove_ancient_tree": 3.5, "tidegrove_mossy_rock": 1.7, "tidegrove_root_arch": 4.6,
+	"veilwild_ruined_arch": 4.0, "veilwild_glowing_mushrooms": 1.5, "veilwild_broken_pillar": 2.9, "veilwild_dead_tree": 3.9,
+	"ironstone_mine_scaffold": 4.6, "ironstone_carved_pillar": 3.0, "ironstone_fire_bowl": 1.45,
+	"solhaven_banner_pillar": 3.2, "solhaven_sun_spire": 4.4, "solhaven_marble_arch": 4.0}
+## What shines on a piece (its <piece>_glow.png, tools/arena_glow.py): how
+## bright, over the bloom's threshold for fire, well under it for a glow.
+const PIECE_SHINE := {"emberforge_rune_monolith": 2.2, "emberforge_brazier": 2.6, "emberforge_rock_spire": 1.6,
+	"ironstone_fire_bowl": 2.6, "veilwild_glowing_mushrooms": 0.9, "veilwild_broken_pillar": 2.6}
+## The light a piece throws: [where on the model (its units), its colour, how
+## bright, how far (m), and true if it flickers].
+const PIECE_LIGHT := {"lantern_post": [PIECE_LAMP, PIECE_LAMP_COL, PIECE_LAMP_ENERGY, PIECE_LAMP_RANGE, false],
+	"emberforge_brazier": [Vector3(0, 1.12, 0), Color(1.0, 0.5, 0.18), 2.0, 4.6, true],
+	"ironstone_fire_bowl": [Vector3(0, 1.14, 0), Color(1.0, 0.58, 0.24), 1.9, 4.6, true],
+	"veilwild_glowing_mushrooms": [Vector3(0, 0.62, 0.3), Color(0.72, 0.45, 1.0), 1.1, 3.2, false],
+	"veilwild_broken_pillar": [Vector3(0.155, 0.66, 0.0), Color(1.0, 0.76, 0.42), 1.2, 3.8, false]}
 ## The post's paper lantern, in the model's units (found by its red paint).
 const PIECE_LAMP := Vector3(-0.24, 0.66, 0.01)
 const PIECE_LAMP_COL := Color(1.0, 0.6, 0.3)
@@ -4022,6 +4179,9 @@ func _arena_pieces() -> void:
 	if _pieces != null:
 		_pieces.queue_free()
 		_pieces = null
+	_piece_fires = []
+	if _pieces_of != arena_name:
+		_piece_mats.clear()   # (1 January: an arena left behind gives its pictures' memory back)
 	_pieces_of = arena_name
 	var list: Array = ARENA_PIECES.get(arena_name, [])
 	if list.is_empty():
@@ -4029,12 +4189,14 @@ func _arena_pieces() -> void:
 	_pieces = Node3D.new()
 	_pieces.name = "ArenaPieces"
 	world.add_child(_pieces)
+	var rise := _pieces_rise and is_inside_tree()
+	_pieces_rise = false
 	var sunny := skin_of(arena_name) != arena_name      # (the posts' lanterns are lit at sundown)
 	var lit := drama_level() >= 1 and not sunny
 	for e in list:
 		var kind := String(e[0])
-		var path := PIECE_DIR + kind + ".glb"
-		if not ResourceLoader.exists(path):
+		var path := _piece_path(kind, ".glb")
+		if path == "":
 			continue
 		var inst: Node3D = (load(path) as PackedScene).instantiate()
 		var a := deg_to_rad(float(e[1]))
@@ -4048,6 +4210,9 @@ func _arena_pieces() -> void:
 		holder.scale = Vector3.ONE * float(PIECE_SCALE.get(kind, 1.0)) * float(e[4])
 		holder.add_child(inst)
 		_pieces.add_child(holder)
+		if rise:   # up out of the new ground, the far ones first
+			holder.position.y = -PIECE_RISE
+			create_tween().tween_property(holder, "position:y", 0.0, 0.9).set_delay(0.25 * absf(wrapf(a, -PI, PI)) / PI).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if e.size() > 5 and bool(e[5]) and PIECE_GROUND.has(arena_name) and ResourceLoader.exists(PIECE_GROUND[arena_name]):
 			_pieces.add_child(_piece_ground(at, holder.rotation.y, float(PIECE_GROUND_SIZE.get(kind, 2.5)) * float(e[4])))
 		for mi: MeshInstance3D in inst.find_children("*", "MeshInstance3D", true, false):
@@ -4056,17 +4221,62 @@ func _arena_pieces() -> void:
 				var m := mi.get_active_material(si)
 				if m is StandardMaterial3D:
 					mi.set_surface_override_material(si, _piece_mat(m as StandardMaterial3D, "" if sunny else kind, lit))
-		if kind == "lantern_post":
-			if lit:
-				var lamp := OmniLight3D.new()
-				lamp.light_color = PIECE_LAMP_COL
-				lamp.light_energy = PIECE_LAMP_ENERGY
-				lamp.omni_range = PIECE_LAMP_RANGE
-				lamp.omni_attenuation = 1.6
-				lamp.shadow_enabled = false
-				lamp.light_volumetric_fog_energy = 0.4
-				_pieces.add_child(lamp)
-				lamp.global_position = holder.to_global(PIECE_LAMP)
+		if PIECE_LIGHT.has(kind) and lit:
+			var pl: Array = PIECE_LIGHT[kind]
+			var lamp := OmniLight3D.new()
+			lamp.light_color = pl[1]
+			lamp.light_energy = float(pl[2])
+			lamp.omni_range = float(pl[3])
+			lamp.omni_attenuation = 1.6
+			lamp.shadow_enabled = false
+			lamp.light_volumetric_fog_energy = 0.4
+			_pieces.add_child(lamp)
+			lamp.position = at + holder.basis * (pl[0] as Vector3)
+			if bool(pl[4]):
+				_piece_fires.append([lamp, float(pl[2]), at.x * 1.7 + at.z * 0.9])
+
+
+## A Terrain Rite's turn (1 January): the old ground's pieces sink as it goes,
+## the new one's are read in off the disc meanwhile (in the background: three
+## models at once would hold the picture still), and setup() raises them.
+const PIECE_RISE := 5.0      # (m: the tallest's height and a little)
+var _pieces_rise := false
+func _pieces_turn(to: String, tw: Tween, dur: float) -> void:
+	_pieces_rise = true
+	var asked := {}
+	for e: Array in ARENA_PIECES.get(to, []):
+		if not asked.has(e[0]):
+			asked[e[0]] = true
+			var path := _piece_path(String(e[0]), ".glb")
+			if path != "" and not ResourceLoader.has_cached(path):
+				ResourceLoader.load_threaded_request(path)
+	if _pieces == null:
+		return
+	for n in _pieces.get_children():
+		if n is OmniLight3D:
+			_piece_fires = []
+			tw.tween_property(n, "light_energy", 0.0, dur * 0.6)
+		elif String(n.name).begins_with("Ground"):
+			(n as Node3D).visible = false
+		else:
+			tw.tween_property(n, "position:y", -PIECE_RISE, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+## A piece's file, in whichever folder has it ("" if neither).
+static func _piece_path(kind: String, ext: String) -> String:
+	for d: String in PIECE_DIRS:
+		if ResourceLoader.exists(d + kind + ext):
+			return d + kind + ext
+	return ""
+
+
+## The braziers' and fire bowls' light breathes as coals do (1 January): two
+## slow waves and a quick small one, each fire on its own count.
+var _piece_fires := []      # [light, its own brightness, where in the count it is]
+func _piece_flicker() -> void:
+	for f: Array in _piece_fires:
+		var k: float = float(f[2])
+		(f[0] as OmniLight3D).light_energy = float(f[1]) * (1.0 + 0.12 * sin(_t * 2.3 + k) + 0.08 * sin(_t * 5.1 + k * 2.0) + 0.05 * sin(_t * 13.7 + k * 3.0))
 
 
 ## A piece's material as made, dissolving as the camera comes near
@@ -4083,13 +4293,13 @@ static func _piece_mat(src: StandardMaterial3D, kind := "", lit := true) -> Stan
 	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
 	m.distance_fade_min_distance = PIECE_FADE.x
 	m.distance_fade_max_distance = PIECE_FADE.y
-	var gp := PIECE_DIR + kind + "_glow.png"
-	if kind != "" and ResourceLoader.exists(gp):
+	var gp := _piece_path(kind, "_glow.png") if kind != "" else ""
+	if gp != "":
 		m.emission_enabled = true
-		m.emission = PIECE_LAMP_COL
+		m.emission = Color.WHITE if PIECE_SHINE.has(kind) else PIECE_LAMP_COL   # (the new ones' glow is in its own colours)
 		m.emission_texture = load(gp)
 		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-		m.emission_energy_multiplier = PIECE_GLOW if lit else PIECE_GLOW * 0.6
+		m.emission_energy_multiplier = float(PIECE_SHINE.get(kind, PIECE_GLOW)) * (1.0 if lit else 0.6)
 	_piece_mats[key] = m
 	return m
 

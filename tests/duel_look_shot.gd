@@ -9,7 +9,7 @@ extends Node
 ##   day            by day, an arena that has one (ashford)
 ##   phone          as an iPhone on Smooth builds it (level 1: no bounce, no haze)
 ##   arenas=a,b     just those arenas (default all six)
-##   views=a,b      just those views (home brass fur gold third)
+##   views=a,b      just those views (home brass fur gold third low left right back)
 ##   mine=a,b,c     other Totems on your side (18 November: the Tripo three
 ##                  with their maker's maps back); `third` is close on your third
 ## Forward+ through software Vulkan (lavapipe), which the look is for:
@@ -84,6 +84,12 @@ func _ready() -> void:
 			if String(v[0]) in views:
 				var sh: Array = f.shot_hero(int(v[1]), int(v[2]), 0.75)
 				f.cam_shot(sh[0], sh[1], 0.01, DuelField3D.SHOT_FOV_HERO, true)
+				await _shot("%s_%s" % [arena, v[0]])
+		# (1 January) what stands round the Circle, as the low shots see it
+		for v in [["low", Vector3(0, 2.3, 8.0), Vector3(0, 1.5, -6)], ["left", Vector3(4.4, 2.6, -0.3), Vector3(-8, 1.2, -1.2)],
+				["right", Vector3(-4.4, 2.6, -0.3), Vector3(8, 1.2, -1.2)], ["back", Vector3(0, 2.6, -6.2), Vector3(0, 0.9, 8)]]:
+			if String(v[0]) in views:
+				f.cam_shot(v[1], v[2], 0.01, 46.0, true)
 				await _shot("%s_%s" % [arena, v[0]])
 		f.cam_home(0.01)
 	print("LOOK SHOT: problems %s" % ("none" if problems.is_empty() else str(problems)))

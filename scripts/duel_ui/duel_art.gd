@@ -95,9 +95,11 @@ static func mat(name: String) -> Texture2D:
 	return _load("res://assets/art/mats/mat_" + name, ["jpg", "webp", "png"])
 
 
-## The scenery behind the far edge of the 3D field.
+## The scenery round the 3D field (1 January: made to go right round, its ends
+## meeting: tools/round_backdrop.py; the strip it's made from if it's missing).
 static func backdrop(name: String) -> Texture2D:
-	return _load("res://assets/art/mats/back_" + name, ["jpg", "webp", "png"])
+	var t := _load("res://assets/art/mats/round_" + name, ["jpg", "webp", "png"])
+	return t if t != null else _load("res://assets/art/mats/back_" + name, ["jpg", "webp", "png"])
 
 
 static func card_back() -> Texture2D:

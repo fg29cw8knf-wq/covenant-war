@@ -79,7 +79,7 @@ out_dir = os.path.dirname(os.path.abspath(a.out))
 imgs = []
 for im in j["images"]:
     v = j["bufferViews"][im["bufferView"]]; d = binc[v["byteOffset"]:v["byteOffset"]+v["byteLength"]]
-    img = Image.open(io.BytesIO(d)); nm = im.get("name", "")
+    img = Image.open(io.BytesIO(d)); nm = im.get("name", "").lower()   # (1 January: Tripo writes "Normal" now)
     kind = "normal" if "normal" in nm else ("mr" if "_rm" in nm or "metallic" in nm else "atlas")
     sz = a.size if kind == "atlas" else a.size // 2
     if img.width > sz: img = img.resize((sz, sz), Image.LANCZOS)
