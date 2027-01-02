@@ -3656,6 +3656,10 @@ static func _dream(w: World, ov: CineOverlay) -> void:
 	if not is_instance_valid(w) or not w.is_inside_tree():
 		return
 	var line: Dictionary = ATTIC[0]
+	# (1 January 2027, the critic's G5: in the bot's reading copy of the day
+	# this looked like her line said twice. It's what plays when the snow
+	# doesn't: in a test, that is)
+	PlayRecord.note("stand-in", "", "The next line stands in for the Night of the White Sky, which this run doesn't play. In the game the snow is played here and the line is said over it, not over the attic.")
 	var secs := VoiceLines.play(w, String(line.who), String(line.say), String(line.get("vo", "")))
 	if secs > 0.0:
 		Music.under_voice(secs)
@@ -5993,9 +5997,11 @@ static func _lane_turned_back(w: World) -> void:
 	back = p + toward * 2.6
 	back.y = village(w).height(back.x, back.z)
 	Cine.look(w, "bram", p)
+	w.staged_walk = true   # (his legs are the walk's: World.staged_walk, 1 January 2027)
 	await Cine.path(w, "player", [back], 1.4)
 	if not is_instance_valid(w):
 		return
+	w.staged_walk = false
 	var bb := Cine.body(w, "bram")
 	if bb != null:
 		Cine.look(w, "player", bb.global_position)

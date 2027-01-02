@@ -47,7 +47,7 @@ const PEOPLE := {
 		[TOLD, "Twenty years he told you he found you in the snow. 'That's true. It just isn't all of it.' The collar, the cellar, keeping your head down: none of it was manners. It was so nobody would ever come looking for you."],
 		[TOLD, "'Innkeeping was a coat I put on. So's the name. But keeping you safe... that was the truest thing I've ever done.'"],
 		["ash_tilly | has_lantern_moth", "Dead cards wake for you. They always have. It was Bram who taught you to laugh it off before anyone looked twice."],
-		["first_deck", "He never let you have a deck of your own until the last Lantern Night of the Age. 'I always said: when you're ready.' Twelve old Sparks, out of a worn box from inside his coat."],
+		["first_deck", "He never let you have a deck of your own until the last Lantern Night of the Age. 'I always said: when you're ready.' Twelve old Sparks, out of a worn box from his apron pocket."],
 		["nell_bram_night", "Nell was there the night he came, with the sky burning white behind him. The gold he paid for the inn with smelled of ash, she says. She has never asked him where he found you."],
 		["bram_roof", "He paid Aurex Sterne for the inn in full the week he came down off the Shards: four thousand gold crowns, signed and sealed on a single page, before the son took the desk. 'Gold I bled for. Some debts you pay off in coin, Sprout. Some you carry around in your ribs until your knees give out.'"],
 		["bram_deck", "'I lived by a deck once, up and down the kingdoms. I'm not proud of all of it.' In a shelter under the Thornwood he set four worn deck-boxes on the table and let you choose one."],

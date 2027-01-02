@@ -63,6 +63,13 @@ var _talk_target = null    # npc dict to talk to on arrival
 ## The npc (its dict) he's talking with now, or null (1 January: the green's
 ## children are at their own game for as long as he is: AshfordLife.playing)
 var talking_with = null
+## A walk the story gives him with the camera still his own (Cine.path outside a
+## scene): his legs are the walk's for as long as it lasts. (1 January 2027, the
+## bot's "player moves without walking": turned back at the mill lane he slid
+## his three paces stood still, _move having put his legs down every frame.
+## AshfordDay._corin_first, and AshfordP1._lane_turned_back, whose slide was as
+## old as it is and had never been walked into by the bot.)
+var staged_walk := false
 var _near = null           # npc dict in range
 var _focus := Vector3.ZERO
 var _stuck_time := 0.0
@@ -867,7 +874,7 @@ func _move(delta: float) -> void:
 	# still: his feet go with him. 28 December)
 	if not busy and delta > 0.0 and covering < 0.12:
 		covering = minf(Vector2(player.global_position.x - was.x, player.global_position.z - was.z).length() / delta, 1.4)
-	if not cine:   # a cutscene walks the player itself
+	if not cine and not staged_walk:   # a cutscene walks the player itself, and so does a staged walk
 		# (his legs go for as long as he does: held up along a wall he went on at
 		# a third of a metre a second stood still, sliding. 28 December)
 		var stepping := covering > (0.12 if dir.length() > 0.1 else 0.4)
@@ -1123,7 +1130,10 @@ func _talk(n: Dictionary) -> void:
 	# (29 December: filmed as a scene is, over their shoulders and close: TalkCam)
 	var filmed := TalkCam.begin(self, n)
 	talking_with = n
+	hud.talk_begins()
 	await run_steps(n.def.talk, n)
+	if is_instance_valid(hud):
+		hud.talk_ends()
 	talking_with = null
 	if filmed != null:
 		filmed.end()

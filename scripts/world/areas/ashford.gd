@@ -449,7 +449,15 @@ static func _bram() -> Array:
 			{"if": "!ash_tam", "then": [
 				# (17 December, the critic's Prologue 17: a reminder's shorter than
 				# the first telling)
-				{"who": "bram", "say": "Tam, Sprout. The mill. Down the lane, past the sign. Go on."},
+				# (1 January 2027, the critic's 2 that night: until Corin's told his
+				# news the lane waits, AshfordDay.lane_wanted, and Bram was sending
+				# him down it. The critic's line, in the other's shape; Gary's to
+				# change, as every new line of that night is)
+				{"if": "corin_letter", "then": [
+					{"who": "bram", "say": "Tam, Sprout. The mill. Down the lane, past the sign. Go on."},
+				], "else": [
+					{"who": "bram", "say": "Corin, Sprout. The carts. He's fit to burst. Tam'll keep.", "feel": "sly"},
+				]},
 			], "else": [
 				{"if": "!ash_tilly", "then": [
 					{"who": "bram", "say": "Tilly's been sat by the well with a face like a wet week. Go and see what's wrong.", "feel": "warm"},
@@ -913,7 +921,8 @@ static func _hob() -> Array:
 		# evening game with the three he ploughed up, all out at once. It's
 		# the one place before midnight to play Tilly's Lantern Moth, and
 		# the first full board. No card, no experience, as Tam's and Nell's.
-		# Corin named him that morning: "Hob and his cabbage-patch Sparks".)
+		# (Until 1 January Corin named him that morning, "Hob and his
+		# cabbage-patch Sparks": that line went when the duel came first.))
 		{"if": "ash_evening", "then": [
 			{"if": "ash_lantern_duel", "then": [], "else": [
 				{"who": "hob", "say": "Corin won't play me any more. Says my Sparks smell of cabbage. They do.", "feel": "sly"},
@@ -990,8 +999,9 @@ static func _corin() -> Array:
 ## something along the lines of Brams finally giving you your first deck I want
 ## to be your first duel - then bram can say his bit about deck and how the
 ## learning will come up - then after the duel we can have the normal talk about
-## the letter etc".) The green's talk before the first card was 27 to 47 boxes
-## and five to seven answers; it's six boxes and none now. Corin's news, every
+## the letter etc".) From the third lantern to the die it was 27 to 47 boxes and
+## five to seven answers; it's fourteen and none now (ten here on the green, and
+## the duel screen's four, which the 27 to 47 counted too). Corin's news, every
 ## word of it, is at the merchant carts after the duel (_corin_carts).
 static func _corin_morning() -> Array:
 	return [
@@ -1000,8 +1010,10 @@ static func _corin_morning() -> Array:
 		{"scene": "corin_calls"},
 		{"who": "corin", "say": "Look who's finally down! I'd started to think Bram had locked you in the attic to spare you the Lantern Duel.", "feel": "glad",
 			"during": "bram_sets_off"},
-		{"who": "corin", "say": "I've had it out of Bram. He's giving you a deck of your own today. Finally.", "feel": "glad"},
-		{"who": "corin", "say": "So your first duel's mine. Me. Nobody else gets you first.", "feel": "cocky"},
+		# (the critic's read that night, its 5: "About time." was "Finally.", with
+		# "finally down" in the box before; and "mine. Me." was one word twice)
+		{"who": "corin", "say": "I've had it out of Bram. He's giving you a deck of your own today. About time.", "feel": "glad"},
+		{"who": "corin", "say": "So your first duel's mine. Nobody else gets you first.", "feel": "cocky"},
 		# (16 December, the critic's 12, Gary's yes: the prize named where
 		# the challenge is made, so the first duel has a stake and Bram's
 		# "Winner lights the Lantern" that evening has been heard before; and,
@@ -1050,7 +1062,9 @@ static func _corin_morning() -> Array:
 ## short of. His mam's note is still kept for the evening.)
 static func _corin_carts() -> Array:
 	return [
-		{"who": "corin", "say": "Beaten by a deck you've owned an hour. Go on, then. Ask me why I'm still smiling.", "feel": "cocky"},
+		# (its 5 again: "Go on, then." was here too, four boxes before "Go on,
+		# then. Mind the seal.")
+		{"who": "corin", "say": "Beaten by a deck you've owned an hour. Ask me why I'm still smiling.", "feel": "cocky"},
 		{"ask": ["What's that letter sticking out of your waistcoat?"],
 			"leave": "I'll leave you to your signing.", "then": [_corin_letter_talk()],
 			# (now that he's said it)
@@ -1062,7 +1076,13 @@ static func _corin_carts() -> Array:
 		{"if": "corin_letter", "then": [], "else": [
 			{"who": "corin", "say": "Not yet, you don't. Ask me about the letter first, or I'll burst.", "feel": "cocky"},
 			{"who": "player", "say": "What's that letter sticking out of your waistcoat?", "feel": "asks"},
-		] + _corin_letter_talk()},
+		] + _corin_letter_talk() + [
+			# (1 January, the critic's G1, as old as the way out: taken first,
+			# "What's so wrong with Ashford?" was never offered at all)
+			{"ask": ["What's so wrong with Ashford?"], "leave": "I'll leave you to your signing.", "then": [[
+				{"who": "corin", "say": "The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit.", "feel": "hard"},
+			]]},
+		]},
 		{"scene": "day_objective"},
 	]
 
@@ -1342,15 +1362,16 @@ static func _corin_wall() -> Array:
 			# the card stops
 			{"scene": "beat"},
 			{"who": "corin", "say": "Mam's note falls due in the spring. Two years clerking for the House and they write it off.", "feel": "sad"},
-			# (29 December: if he read the letter that morning he's asked it in so many
-			# words, "What's on the second sheet?", as he was told to)
+			# (29 December: if he read the letter that day, at the carts since 1
+			# January, he's asked it in so many words, "What's on the second
+			# sheet?", as he was told to)
 			# ("the warm rooms" only if he's said so: he does if he was asked if
 			# he was mad)
 			{"if": "corin_mad", "then": [{"who": "corin", "say": "That's the clerkship, Sprout. Not the warm rooms.", "feel": "hurt"}],
 				"else": [{"who": "corin", "say": "That's the clerkship, Sprout. All of it.", "feel": "hurt"}]},
 			# (who gets told things. It comes before "Don't tell her", which
 			# keeps the last word, and it doesn't say the thing itself. "Late, I
-			# know": he was asked that morning why he hadn't said.)
+			# know": he was asked that day, at the carts, why he hadn't said.)
 			{"who": "corin", "say": "You're the only one I've told. Late, I know.", "feel": "hurt"},
 			{"who": "corin", "say": "Don't tell her. She thinks I want to go.", "feel": "sad"},
 			{"set": "corin_truth"},

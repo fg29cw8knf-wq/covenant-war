@@ -61,6 +61,7 @@ var _eyes = null         # newcomer: tests/watch/player_watch.gd
 var _frame := 0
 var _wait := 0
 var _last_line := ""
+var _said := ""            # every line the talk box has shown, one to a line
 var _done := false
 var _keys := false
 var _uses := {}
@@ -317,15 +318,24 @@ func _the_rest(v: AshfordVillage) -> void:
 		var cb := Cine.body(world, "corin")
 		return cb != null and Vector2(cb.global_position.x - AshfordDay.CORIN_CARTS.x, cb.global_position.z - AshfordDay.CORIN_CARTS.z).length() < 0.8, 90.0, "Corin at the merchant carts")
 	if not _no_gate:
-		# at the lane's gate before he's been heard: a thought, and no mill
+		# at the lane's mouth before he's been heard: a thought, once, and a few
+		# steps back towards the green (the critic's 3 and G2 that night)
 		_teleport(AshfordDay.LANE_MOUTH)
-		await _secs(0.3)
+		await _until(func() -> bool: return world.busy or bool(Game.flag(AshfordDay.CORIN_FIRST_TOLD)), 20.0, "the thought at the lane's mouth")
+		await _until(func() -> bool: return not world.busy, 60.0, "the thought at the lane's mouth, said")
+		_expect(bool(Game.flag(AshfordDay.CORIN_FIRST_TOLD)), "nothing was said at the lane's mouth before Corin's news")
+		# ... and on to its gate all the same: turned round there, and no mill
 		_goal = func() -> Vector3: return AshfordDay.LANE
 		await _until(func() -> bool: return world.busy or AshfordDay.at_mill(world.player.global_position), 40.0, "the lane's gate, before Corin's news")
 		_goal = Callable()
-		await _until(func() -> bool: return not world.busy, 60.0, "the thought at the lane's gate")
+		await _until(func() -> bool: return not world.busy, 60.0, "turned round at the lane's gate")
 		_expect(not AshfordDay.at_mill(world.player.global_position) and not Game.flag("ash_tam"), "the lane took him to the mill before Corin's news")
 		await _shot("lane_waits")
+		# Bram on his stool says Corin, not Tam (the critic's 2)
+		await _talk_to("bram")
+		await _until(func() -> bool: return not world.busy, 120.0, "Bram on his stool, before Corin's news")
+		_expect("Corin, Sprout" in _said, "Bram on his stool doesn't send him to Corin before the letter's told")
+		_expect(not ("Tam, Sprout. The mill." in _said), "Bram sent him down a lane that's shut")
 	await _talk_to("corin")
 	await _until(func() -> bool: return Game.flag("corin_letter") and not world.busy, 900.0, "Corin's letter at the carts")
 	await _shot("after_carts")
@@ -808,6 +818,7 @@ func _process(delta: float) -> void:
 			var t := dlg._text.text
 			if t != _last_line:
 				_last_line = t
+				_said += t + "\n"
 				print("  ", (dlg._name.text + ": ") if dlg._name.text != "" else "", t.left(100))
 				_shot("line")
 		if _wait > read + 1:

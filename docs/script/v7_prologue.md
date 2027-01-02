@@ -837,14 +837,14 @@ down to the green."
 button"): the menu's button is ringed and he's asked to open it, once: (The menu
 stops the game and saves it, whenever you like. The gods are in there now; the people
 you meet, your cards and How to Duel fill up as you go.) Then the inn's door is lit and
-named: "The green's through the inn's front door. (Tap the door.)"
+named: "Go out by the front door. (Tap the door.)"
 
 [GAME] At the pole: **[BRAM]:** "Top hook's yours, Sprout. No one's hung a light
 up there in two thousand years." The three
-lanterns are hung on the line (the things to do, below), then: "Good. Now go and be
-useful." / "Tam first. He's been carrying a letter round all day like it's hot." /
-"Nell's on the bench by the well, if you've time. Then Corin, and get the Lantern
-Duel over with."
+lanterns are hung on the line (the things to do, below), and Corin calls. _(Taken out,
+1 January 2027: "Good. Now go and be useful." / "Tam first..." / "...Then Corin, and get
+the Lantern Duel over with." The game never said them, and they sent the player to Tam
+before Corin.)_
 
 ---
 
@@ -857,21 +857,24 @@ lets have the duel first corin comes over and now says something along the lines
 Brams finally giving you your first deck I want to be your first duel - then bram can
 say his bit about deck and how the learning will come up - then after the duel we can
 have the normal talk about the letter etc". The green's talk before the first card was
-27 to 47 boxes and five to seven answers. It's ten boxes and no answers now. Every word
+27 to 47 boxes and five to seven answers, from the third lantern to the die. It's
+fourteen and no answers now: ten on the green and the duel screen's four. Every word
 of Corin's letter is at the merchant carts after the duel: "The merchant carts: Corin's
 letter", below.)_
 
 _(Corin is twirling a brass-bound dueling card between his knuckles with flashy
-speed. He wears a crisp, new wool coat with iron-plated buttons. As he calls the
+speed. He wears a new waistcoat with iron-plated buttons, a letter sticking out of its
+pocket. As he calls the
 player over, Bram gets up off his stool with a worn card box in his hand and
 heads over.)_
 
 **[CORIN]:** "Look who's finally down! I'd started to think Bram had locked you in
 the attic to spare you the Lantern Duel."
 **[CORIN] (new, 1 January):** "I've had it out of Bram. He's giving you a deck of your
-own today. Finally."
-**[CORIN] (new, 1 January):** "So your first duel's mine. Me. Nobody else gets you
-first."
+own today. About time." _(It was "Finally.", with "finally down" in the box before: the
+critic's read that night.)_
+**[CORIN] (new, 1 January):** "So your first duel's mine. Nobody else gets you first."
+_(It was "mine. Me.")_
 **[CORIN]:** "You and me, in front of the whole green. Winner lights the Great
 Lantern at midnight: first hand on it since the last Age. Cards out, Sprout."
 _(16 December, the follow-up review's 1: the prize named where the challenge is
@@ -880,10 +883,10 @@ made, and the Lantern lit only when an Age ends.)_
 let me have a deck." _(It was "With what? Bram's never let me have a deck."; before
 that, "I would, but I don't have a deck.": news to nobody.)_
 _(A heavy hand lands on the protagonist's shoulder. Bram steps into the lantern
-light, pulling a worn leather deck-box from his coat.)_
+light, a worn leather deck-box in his apron pocket.)_
 **[BRAM] (Gary's line, 24 October):** "You do now."
 _(His hand comes off the protagonist's shoulder; the worn deck-box comes out of
-his coat and he holds it out in both hands.)_
+his apron pocket and he holds it out.)_
 **[BRAM] (Gary's line, 25 October; shortened):** "I always said: when you're ready.
 I suppose the end of an Age is as good a time as any. Start with this lot."
 _(The protagonist reaches out and takes it.)_
@@ -937,8 +940,9 @@ lines, 24 October)**
 taught you than I expected."
 _(If the Hearth Salamander isn't in the box yet:)_ **[BRAM]:** "One more for the
 box. The salamander out of the taproom hearth: twenty years asleep in my fire." /
-"One Totem's a lesson. Two's a duel." [GAME] (A deck is twelve cards. The Hearth
-Salamander takes the place of one of yours. Which?) An Essence Flask / a Healing
+"One Totem's a lesson. Two's a duel." [GAME] (Bram's starter box holds twelve cards. A
+full deck is sixty, and you'll have one before long.) / (The Hearth Salamander takes
+the place of one of these. Which?) An Essence Flask / a Healing
 Draught / a Bulwark.
 [GAME] (Every duellist has one skill, and it works by itself, once a duel.) / (You
 know two. Which will you duel with today?)
@@ -957,26 +961,37 @@ _(He gives you a knowing smile.)_
 _(Gary: "then after the duel we can have the normal talk about the letter etc", and
 "12 yes": the critic's "after the first duel, show where a free game is".)_
 
-**[NEW OBJECTIVE]** Find Corin by the merchant carts: he's bursting to tell you
-something. (Follow the arrow.)
-**[OPTIONAL OBJECTIVE]** He'll give you a proper game there, whenever you like.
+**[NEW OBJECTIVE]** Corin first, by the merchant carts: he's bursting to tell you
+something. (Follow the arrow.) Then Tam, at his mill.
+**[OPTIONAL OBJECTIVE]** Corin will give you a proper game there, once he's said his
+piece.
+_(The critic's read that night: Bram's last three boxes send him to Tam, so the
+objective names both, in order; and the game isn't offered until the letter's told.)_
 
-[GAME] The arrow is on Corin. Until he's told his news the lane to Tam's mill waits:
-at its gate the protagonist thinks _(Corin's at the merchant carts, grinning at me like
-he's swallowed a secret. Him first. The mill will keep.)_ and stays in the village.
-Maudie isn't at her door with "Off to the city, my Corin" until he's said it himself.
-The riddle, the stake, the cellar, Mr Hendry, Tilly and Nell can all be seen first.
+[GAME] The arrow is on Corin. Until he's told his news the lane to Tam's mill waits.
+At its mouth, by the signpost, the protagonist stops, comes a few steps back and thinks
+_(Corin said it won't keep. The mill will. Him first.)_, once. After that it's
+_(Corin first.)_ in passing, and he isn't stopped; if he walks on to the gate he's
+turned round there. Maudie isn't at her door with "Off to the city, my Corin" until
+he's said it himself. The riddle, the stake, the cellar, Mr Hendry, Tilly and Nell can
+all be seen first.
+
+**[BRAM] (on his stool, before Corin's told; new, 1 January, the critic's line):**
+"Corin, Sprout. The carts. He's fit to burst. Tam'll keep." _(After it, as before:
+"Tam, Sprout. The mill. Down the lane, past the sign. Go on.")_
 
 _(The first time he's spoken to at the carts:)_
-**[CORIN] (new, 1 January):** "Beaten by a deck you've owned an hour. Go on, then. Ask
-me why I'm still smiling."
+**[CORIN] (new, 1 January):** "Beaten by a deck you've owned an hour. Ask me why I'm
+still smiling." _(It had "Go on, then." in it, four boxes before "Go on, then. Mind the
+seal.")_
 
 #### Interactive dialogue hub: Corin
 
 **Q1:** "What's that letter sticking out of your waistcoat?" _(It can't be missed:
 take the way out first, "I'll leave you to your signing.", and Corin says "Not yet, you
-don't. Ask me about the letter first, or I'll burst.", and the protagonist asks it.)_
-**[CORIN]:** "My way out of this mud-hole!" _(The letter comes out of his coat into
+don't. Ask me about the letter first, or I'll burst.", and the protagonist asks it.
+"What's so wrong with Ashford?" is offered after it that way round too.)_
+**[CORIN]:** "My way out of this mud-hole!" _(The letter comes out of his waistcoat's pocket into
 his hand, the House's red seal to the player.)_
 _(29 December, written again. Gary: "I don't think he would just accept that news so
 easily". It's news to the hero, so he hears what it is first, and then he doesn't
@@ -1300,8 +1315,8 @@ _(She holds the card out, arms straight, not looking at it.)_
 **Choice:** "I'll look after it." / "Are you sure, Tilly?"
 **[TILLY] (look after it):** "Every day. You promised. Everyone heard."
 **[TILLY] (are you sure):** "No. Take it quick before I'm sure."
-[GAME] NEW SIGIL: Tilly's Lantern Moth. (A deck is twelve cards. Tilly's Lantern
-Moth takes the place of one of yours. Which?) Each button says what its card does.
+[GAME] NEW SIGIL: Tilly's Lantern Moth. (This deck holds twelve cards; a full one is
+sixty. Tilly's Lantern Moth takes the place of one of yours. Which?) Each button says what its card does.
 _(17 December, the afternoon review: the deck's question after her answer, not
 between her words and it.)_
 **[TILLY] (talked to again):** "Every day. You promised." _(if he asked whether she
@@ -2751,8 +2766,9 @@ and in `docs/critic/decisions.md`; the recording sheet (`vo_lines.md`) has
 every line. In short:
 
 - **After the Lantern Duel** the two choices come together and each button says
-  what its card or skill does: "(A deck is twelve cards. The Hearth Salamander
-  takes the place of one of yours. Which?)" with "An Essence Flask: two more
+  what its card or skill does: "(Bram's starter box holds twelve cards. A full deck
+  is sixty, and you'll have one before long.)" / "(The Hearth Salamander takes the
+  place of one of these. Which?)" with "An Essence Flask: two more
   Essence for one turn. (You have four.)" and so on; then "(Every duellist has
   one skill. It works once a duel, by itself. You know two. Which will you duel
   with today? You can change it once the Deck page opens.)" with "Second Wind:

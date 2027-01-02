@@ -41,6 +41,9 @@ var way: WayMarker
 
 ## When each person last had a "will remember that" (ms), so one moment gives one.
 var _toasted := {}
+## ... and who's had one in the talk that's going on now (one a talk).
+var _toasted_talk := {}
+var _in_talk := false
 
 func _ready() -> void:
 	layer = 10
@@ -180,10 +183,16 @@ func _ready() -> void:
 	# "Tilly will remember that."
 	# (3 December, the critic's 10: one toast a moment, however many ways the
 	# moment moved them: Tilly's showed twice, for the line and the flag)
+	# (1 January 2027, the critic's G1 of that morning and G4 of that night:
+	# four seconds by the clock isn't a moment when there are boxes to read in
+	# it. Tilly's still showed twice, two thoughts and a note apart. One a talk
+	# for each person as well: talk_begins, talk_ends, from World._talk.)
 	Game.standing_changed.connect(func(who: String, by: int, _why: String) -> void:
 		var now := Time.get_ticks_msec()
-		if by != 0 and now - int(_toasted.get(who, -100000)) > 4000:
+		if by != 0 and now - int(_toasted.get(who, -100000)) > 4000 and not _toasted_talk.has(who):
 			_toasted[who] = now
+			if _in_talk:
+				_toasted_talk[who] = true
 			toast("%s will remember that." % Standing.display_name(who)))
 	# "New in your pack: Deck and Codex"
 	Game.feature_unlocked.connect(_on_feature_unlocked)
@@ -310,6 +319,17 @@ func _on_shards(amount: int, _why: String) -> void:
 
 func _on_crowns(amount: int, _why: String) -> void:
 	toast("+%d crown%s" % [amount, "" if amount == 1 else "s"])
+
+
+## A talk begins and ends (World._talk): one "will remember that" a person in it.
+func talk_begins() -> void:
+	_in_talk = true
+	_toasted_talk.clear()
+
+
+func talk_ends() -> void:
+	_in_talk = false
+	_toasted_talk.clear()
 
 
 func toast(text: String) -> void:

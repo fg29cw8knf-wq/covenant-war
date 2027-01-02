@@ -715,3 +715,37 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
 - **The Night of the White Sky has the same steady arms as everywhere else** (his yes, 30
   December). Its faces, and how one pose goes into the next, are as he signed them off.
 
+- **Everybody's face shows what they feel, the hero's too** (Gary, 1 January 2027, his twelve
+  play notes on the live build: "players face doesn't really seem to show emotion", "Try and
+  show emotion on all characters faces"). Every line of the day says how it's felt, thoughts
+  reach his face, and whoever's listening answers.
+- **The children get on with their own thing** (the same notes: "they should be doing there
+  own thing and paying no attention"). They play tag while Corin and the hero talk.
+- **Everyone on the Standing page has a story to read** (the same notes: "click to read the
+  background and story of each character for those who are interested in lore").
+  `scripts/story/lore_pages.gd`: only what the player's been told, and it grows as he's told
+  more. `reviews/2027-01-01-lore.md`: its 23 musts are in; 24 to 40, on the voice, and its
+  two questions wait for his yes.
+- **The duel comes first** (Gary, 1 January, of `reviews/2027-01-01.md`: "1 lets have the duel
+  first corin comes over and now says something along the lines of Brams finally giving you
+  your first deck I want to be your first duel - then bram can say his bit about deck and how
+  the learning will come up - then after the duel we can have the normal talk about the letter
+  etc"). On the green Corin claims the first duel, Bram's lines are as they were, and the
+  Lantern Duel follows. Nothing is to go back in front of it.
+- **Corin's letter is told at the merchant carts, after the duel** (the same message), every
+  word as it was. The objective, the arrow, a line of Corin's, Bram on his stool and a hold
+  on the mill lane send the player there first; Maudie's "Off to the city, my Corin" waits
+  for it.
+- **After the first duel the game shows where a free game is** (the same message: "12 yes").
+  The objective names Corin's game at the carts.
+- **What goes in before the first duel has to improve the game** (the same message: "something
+  that actually improves the game not grinding in the game for the sake of it"). No fetch
+  jobs, no practice fights, nothing he can't walk past.
+- **The review of 1 January, night (`reviews/2027-01-01-duel-first.md`): done without waiting**
+  (each put right a contradiction in what had just been built, or trimmed a line he hadn't
+  seen yet): 1, 2, 3 and 5, and its glitches G1 to G8. **Waiting for his yes:** 4 (Corin's
+  line between the letter and his signed cards), 6 (the first tap on the duel screen sooner),
+  7 (Bram's card box on the bar), 8 (the eye in the fire), 9 (the children's game), 10 (the
+  banker talk to the evening), and what Lantern Night is for. Of the morning's review
+  (`reviews/2027-01-01.md`) 1 and 12 are his yes; 2 fell with 1; 3 its author withdrew; 4 and
+  5 are the night's 6 and 10; 6 to 11 wait.

@@ -627,6 +627,8 @@ def fmt_event(e):
         return "- `%s` [HINT] %s" % (t, text)
     if k == "toast":
         return "- `%s` [TOAST] %s" % (t, text)
+    if k == "stand-in":
+        return "- `%s` [NOT IN THE GAME] %s" % (t, text)
     if k == "place":
         return "- `%s` [PLACE NAME] %s" % (t, text)
     if k == "letter":

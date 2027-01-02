@@ -56,7 +56,10 @@ const FESTIVAL := "Explore Ashford and help prepare for the festival.\nOptional:
 ## the normal talk about the letter etc", and "12 yes": the critic's "after the
 ## first duel, show where a free game is"). The arrow's on him, and the lane to
 ## the mill waits for it (_corin_first).
-const CORIN_FIRST := "Find Corin by the merchant carts: he's bursting to tell you something. (Follow the arrow.)\nOptional: he'll give you a proper game there, whenever you like."
+## (The critic's read that night, its 1: Bram's last three boxes send him to Tam,
+## so the objective owns up to both, in order; and "whenever you like" wasn't so,
+## the game's offered once the letter's told.)
+const CORIN_FIRST := "Corin first, by the merchant carts: he's bursting to tell you something. (Follow the arrow.)\nThen Tam, at his mill.\nOptional: Corin will give you a proper game there, once he's said his piece."
 ## Until Tam's been seen (29 October, Gary: "It's not clear for players how
 ## to get to Tam's mill"): where he is and the way there, and the way marked
 ## on the screen (WorldHUD.set_way: the signpost at the lane's mouth, then
@@ -305,12 +308,25 @@ static func lane_pointed() -> bool:
 
 
 ## Back at the gate with nobody new to see: down to the mill again, or not.
-## At the lane's gate before Corin's been heard at the carts: a thought, and he
-## stays in the village (as the taproom's doors wait for the crate).
-const CORIN_FIRST_THOUGHT := "[i](Corin's at the merchant carts, grinning at me like he's swallowed a secret. Him first. The mill will keep.)[/i]"
+## The lane to the mill before Corin's been heard at the carts (1 January 2027).
+## The critic's read that night, its 3 and G2: he was let walk the whole lane to
+## its gate and then sent all the way back, and the thought stopped him in full
+## every time he tried it (four times in the bot's run). Now it's at the lane's
+## mouth, by the signpost, as Bram's call is in the morning (AshfordP1.
+## _toward_lane); said once as a box, a few steps back towards the green; and
+## after that two words in passing that don't stop him. The gate itself still
+## turns him round if he walks on to it: past it the village has no ground.
+const CORIN_FIRST_THOUGHT := "[i](Corin said it won't keep. The mill will. Him first.)[/i]"
+const CORIN_FIRST_AGAIN := "[i](Corin first.)[/i]"
+const CORIN_FIRST_TOLD := "corin_first_told"
 
 
-static func _corin_first(w: World) -> void:
+static func _corin_first(w: World, at_gate := false) -> void:
+	var first: bool = not Game.flag(CORIN_FIRST_TOLD)
+	Game.set_flag(CORIN_FIRST_TOLD)
+	if not first and not at_gate:
+		w.hud.dialogue.bark(w._speaker("player"), w._portrait("player"), CORIN_FIRST_AGAIN)
+		return
 	w._move_target = null
 	var was_busy := w.busy
 	w.busy = true
@@ -318,12 +334,29 @@ static func _corin_first(w: World) -> void:
 		w.hud.set_controls_visible(false)
 	w.player.velocity = Vector3.ZERO
 	w.player_doll.walking = false
-	await w.run_steps([{"who": "player", "say": CORIN_FIRST_THOUGHT, "feel": "thinks"}], null)
-	if is_instance_valid(w) and w.hud != null:
-		w.hud.dialogue.close()
+	# a few steps back the way he came, towards the green
+	var p := w.player.global_position
+	var back := p + Vector3(-p.x, 0.0, -p.z).normalized() * 2.6
+	back.y = village(w).height(back.x, back.z)
+	w.staged_walk = true
+	await Cine.path(w, "player", [back], 1.4)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	w.staged_walk = false
+	var cb := Cine.body(w, "corin")
+	if cb != null:
+		Cine.look(w, "player", cb.global_position)
+	if first:
+		await w.run_steps([{"who": "player", "say": CORIN_FIRST_THOUGHT, "feel": "thinks"}], null)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
+		if w.hud != null:
+			w.hud.dialogue.close()
+	elif w.hud != null:
+		w.hud.dialogue.bark(w._speaker("player"), w._portrait("player"), CORIN_FIRST_AGAIN)
+	if w.hud != null:
 		w.hud.set_controls_visible(true)
-	if is_instance_valid(w):
-		w.busy = was_busy
+	w.busy = was_busy
 
 
 static func _lane_go_again(w: World) -> bool:
@@ -1040,6 +1073,15 @@ static func _watching(w: World) -> void:
 			if not Game.flag("corin_met") and w._npc_by_id("corin") != null:
 				w._talk(w._npc_by_id("corin"))
 			continue
+		# (1 January 2027: the lane waits for Corin's news, and says so at its
+		# mouth, not at its gate: _corin_first)
+		if ph == "afternoon" and not Game.flag("corin_letter"):
+			if not AshfordP1._toward_lane(p):
+				w.set_meta("corin_first_armed", true)
+			elif w.get_meta("corin_first_armed", true) and _flat(p, LANE) >= LANE_R:
+				w.set_meta("corin_first_armed", false)
+				await _corin_first(w)
+				continue
 		# the gate: once through it they're on their way down; back from the
 		# mill they must walk off from it before it can take them again, and
 		# with nobody new to see down there it asks first (27 October, Gary:
@@ -1051,7 +1093,7 @@ static func _watching(w: World) -> void:
 		elif w.get_meta("lane_armed", true):
 			w.set_meta("lane_armed", false)
 			if ph == "afternoon" and not Game.flag("corin_letter"):
-				await _corin_first(w)
+				await _corin_first(w, true)
 				continue
 			if lane_wanted() or await _lane_go_again(w):
 				await to_mill(w)

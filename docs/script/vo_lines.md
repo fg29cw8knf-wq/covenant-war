@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 766 lines, 59 of them recorded already, and 19 not to record (the game's own instructions, and lines with the player's name in them). A line's number never moves, so they don't run in order. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2027-01-01 (6d5a08b); run it again after the words change.
+Every line the game speaks, in the order it's played: 767 lines, 59 of them recorded already, and 19 not to record (the game's own instructions, and lines with the player's name in them). A line's number never moves, so they don't run in order. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2027-01-01 (9f46fb9); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves, so those lines aren't recorded. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -82,6 +82,7 @@ Every line the game speaks, in the order it's played: 766 lines, 59 of them reco
 | 0749 | Narrator | There are marks cut behind the barrel. | `83ac87dd` |
 | 0750 | Bram | Twenty-two. I know how many. Put the barrel back. | `480c141c` |
 | 0045 | Bram | Tam, Sprout. The mill. Down the lane, past the sign. Go on. | `c49d5611` |
+| 0873 | Bram | Corin, Sprout. The carts. He's fit to burst. Tam'll keep. | `bd918904` |
 | 0046 | Bram | Tilly's been sat by the well with a face like a wet week. Go and see what's wrong. | `ad8cf963` |
 | 0047 | Bram | Nell's on her bench by the well. Sit with her a minute. She'll not ask twice. | `0b24ee7d` |
 | 0761 | Bram | That's the jobs done, all but one. Look at that sky. Last sunset of the Age. | `b66f8626` |
@@ -258,8 +259,8 @@ Every line the game speaks, in the order it's played: 766 lines, 59 of them reco
 | No. | Who | Line | Id |
 |---|---|---|---|
 | 0123 | Corin | Look who's finally down! I'd started to think Bram had locked you in the attic to spare you the Lantern Duel. | `cd49f216` |
-| 0869 | Corin | I've had it out of Bram. He's giving you a deck of your own today. Finally. | `3a17c5cb` |
-| 0870 | Corin | So your first duel's mine. Me. Nobody else gets you first. | `5b22ff34` |
+| 0869 | Corin | I've had it out of Bram. He's giving you a deck of your own today. About time. | `c9b1618b` |
+| 0870 | Corin | So your first duel's mine. Nobody else gets you first. | `70601d29` |
 | 0729 | Corin | You and me, in front of the whole green. Winner lights the Great Lantern at midnight: first hand on it since the last Age. Cards out, Sprout. | `9390273f` |
 | 0130 | Narrator | A deck? Bram's never let me have a deck. | `96314e35` |
 | 0131 | Bram | You do now. | `758ed7f2` |
@@ -272,8 +273,8 @@ Every line the game speaks, in the order it's played: 766 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0871 | Corin | Beaten by a deck you've owned an hour. Go on, then. Ask me why I'm still smiling. | `e8d7abf7` |
-| 0128 | Corin | The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit. | `585cefba` |
+| 0871 | Corin | Beaten by a deck you've owned an hour. Ask me why I'm still smiling. | `16812690` |
+| 0128 | Corin | The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit. *(said in 2 places: one recording)* | `585cefba` |
 | 0835 | Corin | Not yet, you don't. Ask me about the letter first, or I'll burst. | `930fe0be` |
 | 0836 | Narrator | What's that letter sticking out of your waistcoat? | `58b92c9e` |
 

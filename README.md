@@ -28,11 +28,13 @@ None of the critic's other suggestions is built.
 
 **Before the duel.** On the green Corin says four things and the hero one, and Bram's lines follow as they were
 (`Ashford._corin_morning`): "Look who's finally down!..." (as it was), "I've had it out of Bram. He's giving you a deck
-of your own today. Finally.", "So your first duel's mine. Me. Nobody else gets you first.", "You and me, in front of
+of your own today. About time.", "So your first duel's mine. Nobody else gets you first.", "You and me, in front of
 the whole green. Winner lights the Great Lantern at midnight..." (as it was), and the hero's "A deck? Bram's never let
 me have a deck." (it was "With what?..."). The hub, "Deadly. But ask me about the letter first, or I'll burst." and
 "Last Lantern Night before I'm off to the city..." are gone from the morning: the last told his news before he'd told
-it. From the third lantern to the die it was 27 to 47 boxes and five to seven answers; it's ten boxes and no answers.
+it. From the third lantern to the die it was 27 to 47 boxes and five to seven answers; it's fourteen and no answers
+(ten on the green, and the duel screen's four, which the old count had in it too). Waking to the first card was about
+7½ to 11¾ minutes by the critic's estimate, and is about 6 to 8½.
 
 **After it.** Corin's letter is told at the merchant carts, every word of it as it was by the Lantern
 (`Ashford._corin_carts`, which plays `_corin_letter_talk`; `_corin` plays it the first time he's spoken to there, then
@@ -40,12 +42,16 @@ his signed cards and the rematch as ever). What sends the player there:
 
 - a line of Corin's as he goes, "And you. Carts, when Bram's done fussing. I've something to show you, and it won't
   keep." (`_after_the_duel`; not said to a game saved after the old morning);
-- the objective, `AshfordDay.CORIN_FIRST`: "Find Corin by the merchant carts: he's bursting to tell you something.
-  (Follow the arrow.)" and, the critic's 12, "Optional: he'll give you a proper game there, whenever you like.";
+- the objective, `AshfordDay.CORIN_FIRST`: "Corin first, by the merchant carts: he's bursting to tell you something.
+  (Follow the arrow.)", "Then Tam, at his mill." and, the critic's 12, "Optional: Corin will give you a proper game
+  there, once he's said his piece.";
 - the arrow, on Corin (`AshfordDay.show_way`);
-- the lane to Tam's mill, which waits (`lane_wanted`): at its gate he thinks "(Corin's at the merchant carts, grinning
-  at me like he's swallowed a secret. Him first. The mill will keep.)" and stays in the village (`_corin_first`). Tam's
-  talk leans on the news ("They'll have Tam's mill off him, Corin"), and the evening on the wall is built on it.
+- Bram on his stool: "Corin, Sprout. The carts. He's fit to burst. Tam'll keep." until the letter's told (`_bram`);
+- the lane to Tam's mill, which waits (`lane_wanted`). At its mouth he stops, comes a few steps back and thinks
+  "(Corin said it won't keep. The mill will. Him first.)", once; after that it's "(Corin first.)" in passing and he
+  isn't stopped, and the gate turns him round if he walks on to it (`_corin_first`). The hold is a choice about the
+  day's order, not a need: nothing in Tam's scene leans on the letter. It's there so the spine of the day isn't found
+  fourth, and the evening on the wall is built on it.
 
 Maudie's "Off to the city, my Corin" at the bakery door waits for it too (`_things`): it was his to say. The riddle,
 the stake, the cellar, Mr Hendry, Tilly and Nell can all be done first; none of them speaks of his going.
@@ -62,8 +68,25 @@ sleeve against a shirt, and 21 degrees past easy for the second and a half it la
 the morning as it's played (`tests/deck_take_peek.tscn`; `elbow=0.243,-0.349,-0.162` plays the old one), and nowhere
 has both at nought. The bot's part is `deck_take`. Measured, not seen: no still of it was drawn here.
 
+**The critic's read of it that night** (`docs/critic/reviews/2027-01-01-duel-first.md`): it works, and the letter
+lands better after a win. Four of its numbered points were faults in what had just been built, so they were mended
+before Gary saw it: the objective naming Corin and then Tam, and no longer promising a game "whenever you like" (its
+1); Bram on his stool sending the player down a lane that was shut (2); the hold moved from the lane's gate to its
+mouth, said once and shortened (3); and three trims to the new lines (5). So were its glitches: "What's so wrong with
+Ashford?" never offered if the way out was taken first; "Tilly will remember that." shown twice (one a talk for each
+person now, `WorldHUD.talk_begins`); Morrowen's line in the bot's reading copy of the day, which is the test's stand-in
+for the snow and says so now; the master script behind the game in five places; Bram's story page taking his box from
+his coat; and `docs/critic/decisions.md` with nothing for the day. One more, found by the bot in the mended build:
+turned back at the lane he moved his three paces without walking, because a walk given to him outside a scene had its
+legs put down every frame (`World.staged_walk` now; the morning's turn-back by Bram had the same slide and had never
+been walked into). **Waiting for Gary's yes, none built:** its 4 (a
+line of Corin's between the letter and his signed cards), 6 (the first tap on the duel screen sooner), 7 (Bram's card
+box on the bar: "Hands."), 8 (the eye in the fire), 9 (the children's game), 10 (the banker talk moved to the
+evening), and its question: what is Lantern Night for?
+
 **Checks.** `tests/p1_v7_test.gd` plays the new order (after the duel: the letter not yet told, the objective, the
-arrow, the lane waiting at its gate, Maudie's door not yet there; then the carts). The bot's `jerks`, `jerks_leave` and
+arrow, the lane waiting at its mouth and its gate, Bram's line on his stool, Maudie's door not yet there; then the
+carts). The bot's `jerks`, `jerks_leave` and
 `letter_late` take in the carts talk (they stop at the riddle, as before); `talk_carts` is new, the carts talk as it's
 filmed (43 pictures, no faults; three of the hero's short lines are heard over Corin's face, a cart being where the
 camera would stand). Voice sheet: 0869 to 0872 are new, 0130 and 0835 reworded, 0129 gone; nothing recorded is touched.
