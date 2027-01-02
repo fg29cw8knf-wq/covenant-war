@@ -1,15 +1,82 @@
 {
-  "about": "What's true in the story, for tools/story_check.py (29 December 2026). `never`: words that can't be said (a pattern) and why. `hero_knows`: things the player's own character may bring up before anyone has said them. `asks`: when the player's character asks for something, what has to happen, and how soon (in things shown). `not_talk`: answers that open something else and need no reply (the crier's advert).",
-  "never": [
-    {"words": "always has been|has always been yours|as it always is", "near": "hook|lantern|light", "why": "the Great Lantern's top hook has been used once: this is the first time in two thousand years"},
-    {"words": "only (ever )?reaches? the duellist (when|if)|totems? (can )?reach(es)? the duellist only", "why": "some blows pass a Totem: Burrow, and two Winged side by side"},
-    {"words": "deck is twelve|twelve cards (is|makes) a deck", "why": "a full deck is sixty; Bram's box starts at twelve"},
-    {"words": "(deck|one) is thirty|thirty cards|deck's thirty", "why": "a full deck is sixty (Gary, 30 December)"},
-    {"words": "third winter|three winters since .*(came|found)", "why": "check against the Prologue's dates before it's said"}
-  ],
-  "asks": [
-    {"hero": "let me read it|read me the letter|show me the letter|what does it say\\?", "then": "letter", "within": 8, "why": "the player asked to read it and was never shown it"}
-  ],
-  "not_talk": ["Hear him out."],
-  "hero_knows": ["bram", "corin", "tam", "tilly", "nell", "hob", "ned", "maudie", "ashford", "sprout", "ironvault", "solmaris", "lantern", "porridge", "attic", "taproom", "mill", "millwheel", "cellar", "barrel", "sigil", "totem", "ward", "rite", "essence", "duel", "splinter", "needle", "cabbage", "moth", "collar", "festival", "midnight", "deed"]
+ "about": "What's true in the story, for tools/story_check.py (29 December 2026). `never`: words that can't be said (a pattern) and why. `hero_knows`: things the player's own character may bring up before anyone has said them. `asks`: when the player's character asks for something, what has to happen, and how soon (in things shown). `not_talk`: answers that open something else and need no reply (the crier's advert).",
+ "never": [
+  {
+   "words": "always has been|has always been yours|as it always is",
+   "near": "hook|lantern|light",
+   "why": "the Great Lantern's top hook has been used once: this is the first time in two thousand years"
+  },
+  {
+   "words": "only (ever )?reaches? the duellist (when|if)|totems? (can )?reach(es)? the duellist only",
+   "why": "some blows pass a Totem: Burrow, and two Winged side by side"
+  },
+  {
+   "words": "deck is twelve|twelve cards (is|makes) a deck",
+   "why": "a full deck is sixty; Bram's box starts at twelve"
+  },
+  {
+   "words": "(deck|one) is thirty|thirty cards|deck's thirty",
+   "why": "a full deck is sixty (Gary, 30 December)"
+  },
+  {
+   "words": "third winter|three winters since .*(came|found)",
+   "why": "check against the Prologue's dates before it's said"
+  },
+  {
+   "words": "lanterns? (is |are |was |were |gets? |goes? up )?(hung |lit |up )?for (the dead|the departed|those we('ve)? lost|luck|good luck|a god's favour|her favour|ellowen's favour|the gods)",
+   "why": "Lantern Night sees the new year in, and is bigger tonight because an Age goes out with it; a lantern isn't hung for anybody (Gary, 2 January 2027)"
+  },
+  {
+   "words": "(last time|when) (the great lantern|it) was lit|lit (the great lantern|it) (last|before)|remembers? (the great lantern|it) lit",
+   "near": "lantern",
+   "why": "the Great Lantern is lit only when an Age ends: nobody living has seen it lit"
+  }
+ ],
+ "asks": [
+  {
+   "hero": "let me read it|read me the letter|show me the letter|what does it say\\?",
+   "then": "letter",
+   "within": 8,
+   "why": "the player asked to read it and was never shown it"
+  }
+ ],
+ "not_talk": [
+  "Hear him out."
+ ],
+ "hero_knows": [
+  "bram",
+  "corin",
+  "tam",
+  "tilly",
+  "nell",
+  "hob",
+  "ned",
+  "maudie",
+  "ashford",
+  "sprout",
+  "ironvault",
+  "solmaris",
+  "lantern",
+  "porridge",
+  "attic",
+  "taproom",
+  "mill",
+  "millwheel",
+  "cellar",
+  "barrel",
+  "sigil",
+  "totem",
+  "ward",
+  "rite",
+  "essence",
+  "duel",
+  "splinter",
+  "needle",
+  "cabbage",
+  "moth",
+  "collar",
+  "festival",
+  "midnight",
+  "deed"
+ ]
 }

@@ -208,7 +208,7 @@ static func combo_text(d: Dictionary) -> String:
 ## (Not offered to swear to; Standing still keeps how they feel.)
 const LESSER_GODS := {
 	"ellowen": {"name": "Ellowen", "title": "the Lantern Keeper", "element": "spirit",
-		"about": "Keeper of lanterns, roads home and the dead who walk them. Ashford's Lantern Festival is hers."},
+		"about": "Keeper of lanterns, roads home and the dead who walk them. Ashford's Lantern Night is hers."},
 	"orrun": {"name": "Orrun", "title": "the Stone Warden", "element": "earth",
 		"about": "The old god of quarries, cairns and boundary stones. Miners leave him the first stone they cut."},
 }

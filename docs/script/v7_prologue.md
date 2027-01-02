@@ -841,8 +841,9 @@ fire". Bram blamed the draught for the lamp when he called up the stairs.)_
 
 **Bram's card box.** _(The worn deck-box is on the counter by Bram's elbow, lit.
 Tapped: the protagonist goes to it.)_
-**[PROTAGONIST] (thought):** "(Bram's card box, down off its shelf. It's never down
-off its shelf.)"
+**[PROTAGONIST] (thought):** "(Bram's card box, down off its shelf at breakfast. It
+never comes down before dark.)" _(It was "It's never down off its shelf.": untrue
+beside "a hundred evenings at the taproom table". The critic's read that day, G1.)_
 _(His hand goes out over the counter towards it.)_
 **[BRAM]:** "Hands."
 _(It comes back. The box is gone from the counter once he's out of the door: it's in
@@ -894,14 +895,16 @@ Brams finally giving you your first deck I want to be your first duel - then bra
 say his bit about deck and how the learning will come up - then after the duel we can
 have the normal talk about the letter etc". The green's talk before the first card was
 27 to 47 boxes and five to seven answers, from the third lantern to the die. It's
-fourteen and no answers now: ten on the green and the duel screen's four. Every word
+fourteen and no answers that night: ten on the green and the duel screen's four.
+Since 2 January it's eleven (nine on the green and the duel screen's two; twelve for a
+boy who reached for the box at breakfast and hears "Hands." again). Every word
 of Corin's letter is at the merchant carts after the duel: "The merchant carts: Corin's
 letter", below.)_
 
 _(Corin is twirling a brass-bound dueling card between his knuckles with flashy
 speed. He wears a new waistcoat with iron-plated buttons, a letter sticking out of its
 pocket. As he calls the
-player over, Bram gets up off his stool with a worn card box in his hand and
+player over, Bram gets up off his stool, the worn card box in his apron pocket, and
 heads over.)_
 
 **[CORIN]:** "Look who's finally down! I'd started to think Bram had locked you in
@@ -953,7 +956,9 @@ explains him before a card's been seen.)_ _(The first tap comes sooner, 2 Januar
 2027: Bram's voice note and the die, and then the first thing said with the board up
 is what the game is: "Your Totems do the fighting. Bring the other duellist's Life
 down to nothing and you've won." The line about Sigils waits until his first Totem is
-down.)_ [GAME] Every step is taught, gated, as
+down and he's been told what it cost: "That cost one Essence...", then "Those cards are
+Sigils, Sprout...". "Start with your Totem, always." no longer adds "It's what does the
+fighting.": it's been said two boxes before.)_ [GAME] Every step is taught, gated, as
 **a memory of Bram** (2 November, Gary): a box headed A MEMORY OF BRAM with his
 face, the words what he taught over the years, not what he sees on the board
 (the hand, a Totem and its card panel, calling it, Essence, the first-turn rule,
@@ -3121,8 +3126,8 @@ to change. None of them has to be done.
   banner is "The Lantern Duel" / "A short game, for the green: ten Life each." The note
   on the green before the duel is gone; after it, once, "(Everything you remembered of
   Bram's teaching is kept in the menu, under How to Duel.)"
-- **2. Bram's card box on the counter.** "(Bram's card box, down off its shelf. It's
-  never down off its shelf.)" / **[BRAM]:** "Hands." And on the green, to a boy who
+- **2. Bram's card box on the counter.** "(Bram's card box, down off its shelf at
+  breakfast. It never comes down before dark.)" / **[BRAM]:** "Hands." And on the green, to a boy who
   reached for it, "Hands." again as the box is held out.
 - **3. The eye in the fire.** The coals shift by themselves as the room's handed over;
   tapped, one eye opens in them and shuts. "(Something in the coals opened one eye at
@@ -3139,4 +3144,4 @@ to change. None of them has to be done.
   goes out with it. The Great Lantern is lit only when an Age ends, as before. A
   lantern isn't hung for anybody. (Ellowen's story page: "Every year the village hangs
   lanterns on it to see the new year in. Its Great Lantern is lit only when an Age
-  ends."; the duel screen's note on whose ground the green is; the villagers, above.)
+  ends."; the villagers, above.)

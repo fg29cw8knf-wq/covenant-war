@@ -155,7 +155,10 @@ const LESSON := {
 		[
 			{"say": "Your Totems do the fighting. Bring the other duellist's Life down to nothing and you've won.", "focus": "life"},
 			{"say": "That's your hand. Five to start, and one more every turn after this.", "focus": "hand"},
-			{"say": "Start with your Totem, always. It's what does the fighting.\n(Tap Brookfin.)", "do": "card:brookfin"},
+			# (2 January 2027, that day's review, G3: it was "Start with your Totem,
+			# always. It's what does the fighting.", two boxes after "Your Totems do
+			# the fighting", once the die had stopped standing between them)
+			{"say": "Start with your Totem, always.\n(Tap Brookfin.)", "do": "card:brookfin"},
 			# (16 December, the critic's 9, Gary's "fix": it was one box, "That's
 			# a card up close: its cost, what it is, what its moves do. Look at
 			# any card like that before you play it.", pointing at a card with a
@@ -164,9 +167,12 @@ const LESSON := {
 			{"say": "The big number's its Health. When that's gone, so is the Totem.", "focus": "detail"},
 			{"say": "Two moves. The first is free; the second costs Essence and hits harder. Read any card like this before you play it.", "focus": "detail"},
 			{"say": "(Tap the glowing space to call Brookfin into the Circle.)", "who": "", "do": "slot:1"},
-			{"say": "Those cards are Sigils, Sprout: the gods' magic, leaking into the world a drop at a time and setting hard where it lands. Sparks are the smallest kind. That's the gods on a quiet day."},
 			# (9: "You get one more every turn" read as plus one or as one bigger)
 			{"say": "That cost one Essence. Each turn you start with one more than the turn before, up to ten. What you don't spend is gone when your turn ends, so spend it.", "focus": "essence"},
+			# (2 January 2027, that day's review, G2: after the Essence line, not
+			# before it. Stood between the tap and "That cost one Essence.", it left
+			# "That" pointing at nothing.)
+			{"say": "Those cards are Sigils, Sprout: the gods' magic, leaking into the world a drop at a time and setting hard where it lands. Sparks are the smallest kind. That's the gods on a quiet day."},
 			# (16 December, Gary: "Bram says no one attacks on first turn but it
 			# says cinderpub does so needs to make a note no one attacked unless
 			# they have an advantage that lets them". It was "Nobody attacks on
@@ -566,7 +572,26 @@ static func _bram_hub(verse: bool) -> Dictionary:
 	# Sterne once they have: there are never more answers on the screen than
 	# there were. A follow-up's number is the list's length when it joins it.)
 	var follow := {2: [BRAM_BAILIFFS_ASK, BRAM_BAILIFFS], qs.size(): [BRAM_STERNE_ASK, BRAM_STERNE]}
-	return {"ask": qs, "ends": [qs.size() - 1], "leave": "I'll have a last look round.", "then": branches, "follow": follow}
+	# (each where the one that opened it stood, not under "It's nearly
+	# midnight.": that day's review, 3)
+	return {"ask": qs, "ends": [qs.size() - 1], "leave": "I'll have a last look round.", "then": branches, "follow": follow, "follow_in_place": true}
+
+
+## Bram's answers at his stool (_bram_hub), the first three questions'.
+const BRAM_HUB_ANSWERS := [
+	[{"who": "bram", "say": "I'm old, Sprout. Old men go quiet at parties. It's not a mood. It's a hobby.", "feel": "sly"}],
+	[
+		{"who": "bram", "say": "Habit.", "feel": "hard"},
+		{"scene": "bram_stars"},
+		{"who": "bram", "say": "The Shards had a bad night two weeks back. I like to know where the weather is.", "feel": "worried"},
+	],
+	[
+		{"who": "bram", "say": "I paid Aurex Sterne in full the week I came down off the Shards. Four thousand gold crowns, signed and sealed on a single page, before the son took the desk.", "feel": "hard"},
+		{"who": "bram", "say": "Gold I bled for. Some debts you pay off in coin, Sprout. Some you carry around in your ribs until your knees give out.", "feel": "sad"},
+		# (1 January: it's on his page in the menu once he's said it, LorePages)
+		{"set": "bram_roof"},
+	],
+]
 
 
 ## The bailiffs and Sterne, asked at Bram's stool in the evening (_bram_hub).
@@ -585,23 +610,6 @@ const BRAM_STERNE := [
 	# counts it)
 	{"who": "bram", "say": "Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair.", "feel": "hard"},
 	{"who": "bram", "say": "Three winters on, it's cost you the roof.", "feel": "hard"},
-]
-
-
-## Bram's answers at his stool (_bram_hub), the first three questions'.
-const BRAM_HUB_ANSWERS := [
-	[{"who": "bram", "say": "I'm old, Sprout. Old men go quiet at parties. It's not a mood. It's a hobby.", "feel": "sly"}],
-	[
-		{"who": "bram", "say": "Habit.", "feel": "hard"},
-		{"scene": "bram_stars"},
-		{"who": "bram", "say": "The Shards had a bad night two weeks back. I like to know where the weather is.", "feel": "worried"},
-	],
-	[
-		{"who": "bram", "say": "I paid Aurex Sterne in full the week I came down off the Shards. Four thousand gold crowns, signed and sealed on a single page, before the son took the desk.", "feel": "hard"},
-		{"who": "bram", "say": "Gold I bled for. Some debts you pay off in coin, Sprout. Some you carry around in your ribs until your knees give out.", "feel": "sad"},
-		# (1 January: it's on his page in the menu once he's said it, LorePages)
-		{"set": "bram_roof"},
-	],
 ]
 const BRAM_MIDNIGHT := [
 	{"who": "bram", "say": "So it is. Go on, then. Winner lights the Lantern. Nobody living's seen it lit. Make it a good one.", "feel": "warm"},
@@ -1014,11 +1022,11 @@ static func _corin_rematch() -> Array:
 
 ## Master Script v7, "The Lantern Pole (Corin & Bram)": Corin calls the
 ## player over the moment the crate's down; as he does, Bram gets up off his
-## stool with a worn card box in his hand and heads over. Corin's hub (his
-## letter, and what a Notary does; walking away from Ashford); then "I would,
-## but I don't have a deck", Bram's hand on the player's shoulder, his offer
-## to talk them through it, the deck, and the Lantern Duel. Afterwards he's
-## by the merchant carts; in the evening, on the mill-race wall.
+## stool, the worn card box in his apron pocket, and heads over. Corin claims
+## the first duel (_corin_morning); "A deck? Bram's never let me have a deck.",
+## Bram's hand on the player's shoulder, "You do now.", the deck, and the
+## Lantern Duel. Afterwards he's by the merchant carts, where his letter's told
+## (_corin_carts); in the evening, on the mill-race wall.
 static func _corin() -> Array:
 	return [
 		{"if": "ash_evening", "then": _corin_evening(), "else": [
@@ -1053,9 +1061,11 @@ static func _corin() -> Array:
 ## to be your first duel - then bram can say his bit about deck and how the
 ## learning will come up - then after the duel we can have the normal talk about
 ## the letter etc".) From the third lantern to the die it was 27 to 47 boxes and
-## five to seven answers; it's fourteen and none now (ten here on the green, and
-## the duel screen's four, which the 27 to 47 counted too). Corin's news, every
-## word of it, is at the merchant carts after the duel (_corin_carts).
+## five to seven answers; that night it was fourteen and none (ten here on the
+## green, and the duel screen's four, which the 27 to 47 counted too), and since
+## 2 January it's eleven: nine here and the duel screen's two, twelve for a boy
+## who reached for the box at breakfast ("Hands."). Corin's news, every word of
+## it, is at the merchant carts after the duel (_corin_carts).
 static func _corin_morning() -> Array:
 	return [
 		{"set": "corin_met"},

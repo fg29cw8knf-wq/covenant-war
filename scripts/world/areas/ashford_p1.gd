@@ -2111,6 +2111,16 @@ const TAPROOM := [
 ## "(Tap the three lines ...) (It stops the game, and saves it.)" in passing
 ## at the door.
 const MENU_DONE := [{"say": "[i](The menu stops the game and saves it, whenever you like. The gods are in there now; the people you meet, your cards and How to Duel fill up as you go.)[/i]"}]
+## The two things to find in the taproom before the crate (2 January 2027; here,
+## with the room's other words, so the voice sheet has them where they're heard:
+## _box_hands and _fire_eye play them).
+## (That day's review, G1: the box's thought was "It's never down off its
+## shelf.", three minutes before Bram's "You've sat at my elbow through more
+## duels than Corin's had hot dinners." and the duel's "a hundred evenings at the
+## taproom table". It's down most nights. What's odd is the hour.)
+const BOX_THOUGHT := [{"who": "player", "say": "[i](Bram's card box, down off its shelf at breakfast. It never comes down before dark.)[/i]", "feel": "thinks"}]
+const BOX_HANDS := [{"who": "bram", "say": "Hands.", "feel": "hard"}]
+const FIRE_THOUGHT := [{"who": "player", "say": "[i](Something in the coals opened one eye at me, and shut it. Bram would say it's the draught.)[/i]", "feel": "shock"}]
 ## If the player dawdles on the way (said in passing; they keep walking).
 const DAWDLE := "The green. Big pole, middle of it. You've walked there every day of your life."
 ## If they head back up the stairs with the crate (Gary, 19 October).
@@ -2133,13 +2143,9 @@ const LANE_TOO_SOON := [
 const AT_GREEN := [{"who": "bram", "say": "Top hook's yours, Sprout. No one's hung a light up there in two thousand years.", "feel": "warm"}]
 ## At sundown, by the line (17 December, the night review's 21).
 const LIGHT_THEM := [{"who": "bram", "say": "You hung them. You light them.", "feel": "warm"}]
-const HUNG := [
-	{"who": "bram", "say": "Good. Now go and be useful.", "feel": "warm"},
-	{"who": "bram", "say": "Tam first. He's been carrying a letter round all day like it's hot.", "feel": "worried"},
-	{"who": "bram", "say": "Nell's on the bench by the well, if you've time. Then Corin, and get the Lantern Duel over with."},
-	{"say": "[center][i]He glances up at the stars the way he'd watch a stranger's hands.[/i][/center]", "during": "bram_stars"},
-	{"who": "bram", "say": "Go on."},
-]
+## (2 January 2027, that day's review, G7: HUNG is gone. Nothing had played it
+## since the lanterns were hung by hand, and its lines, which sent the player to
+## Tam before Corin, were still on the voice sheet to be recorded: 0039 to 0041.)
 
 ## How long the dream of the white sky plays before the player wakes (s),
 ## with nothing spoken over it: about 2 s of the night sky through the attic
@@ -4962,12 +4968,9 @@ static func _taproom(w: World) -> void:
 const BAR_BOX_AT := Vector3(InnRooms.BAR_X - 0.06, 1.13, -0.78)
 const BAR_BOX_YAW := 0.35
 const BAR_BOX_STAND := Vector3(InnRooms.BAR_X + 0.425 + 0.24, 0, -0.78)
-const BOX_THOUGHT := [{"who": "player", "say": "[i](Bram's card box, down off its shelf. It's never down off its shelf.)[/i]", "feel": "thinks"}]
-const BOX_HANDS := [{"who": "bram", "say": "Hands.", "feel": "hard"}]
 ## The fire (the critic's 8): where the picture looks at it from as its coals
-## shift (the room's own frame), and what he makes of what he saw.
+## shift (the room's own frame).
 const FIRE_GLANCE_FROM := Vector3(1.5, 1.35, 1.7)
-const FIRE_THOUGHT := [{"who": "player", "say": "[i](Something in the coals opened one eye at me, and shut it. Bram would say it's the draught.)[/i]", "feel": "shock"}]
 ## (the tests') How often the fire's stirred, the box been reached for and the
 ## eye been seen, this run; and how far his hand got towards the box (m).
 static var fire_stirs := 0
@@ -4983,8 +4986,11 @@ static var finds_on := true
 static func _fire_stirs(w: World, e: Dictionary, fire: HearthEye) -> void:
 	var root: Node3D = e.root
 	var at := fire.to_global(HearthEye.BED[0] + Vector3(0, 0.12, 0))
-	Cine.move(w, root.to_global(FIRE_GLANCE_FROM), at, 0.6, 40.0)
-	await Cine.wait(w, 0.65)
+	# (a cut, as the room's own picture has always cut in here. Glided round to
+	# it, the picture stayed on Bram for the moment his hand leaves the rag,
+	# which isn't a thing to watch: the bot's day at sixty frames a second)
+	Cine.shot(w, root.to_global(FIRE_GLANCE_FROM), at, 40.0)
+	await Cine.wait(w, 0.45)
 	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(fire):
 		return
 	fire.stir()
@@ -5005,6 +5011,9 @@ static func _box_hands(w: World, e: Dictionary, box: Node3D) -> void:
 	w.hud.set_controls_visible(false)
 	coach(w).objective("")
 	var stand := root.to_global(BAR_BOX_STAND)
+	# (Bram's eye on him from the moment he heads for it: he's turned to him
+	# long before the word)
+	Cine.look(w, "bram", stand)
 	if Vector2(w.player.global_position.x - stand.x, w.player.global_position.z - stand.z).length() > 0.1:
 		await Cine.path(w, "player", [stand], 1.0)
 	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(box):
@@ -5034,14 +5043,15 @@ static func _box_hands(w: World, e: Dictionary, box: Node3D) -> void:
 		await Cine.wait(w, 0.6)
 	box_reaches += 1
 	PlayRecord.note("seen", "", "His hand goes out over the counter towards Bram's card box.")
-	Cine.look(w, "bram", w.player.global_position)
 	await w.run_steps(BOX_HANDS, null)
 	w.hud.dialogue.close()
 	# ... and back, a deal quicker than it went out
 	if mark != null and is_instance_valid(mark) and pf is Figure3D:
 		var me2 := pf as Figure3D
 		var back := w.create_tween()
-		back.tween_property(mark, "position", Vector3(-0.25, mark.position.y, 0.08), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		# (quick, but a hand that starts from still: set off at full speed it was
+		# a jerk at sixty frames a second, the bot's day_60)
+		back.tween_property(mark, "position", Vector3(-0.25, mark.position.y, 0.08), 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await back.finished
 		if is_instance_valid(me2):
 			me2._reach("right", null, 0.35)
@@ -6224,6 +6234,63 @@ const KIDS_WRONG := [["Another child", "Ha! Moss burns."], ["A child", "You're m
 static var kids_ask := true
 static var kids_asked := 0
 static var kids_picked := ""
+static var kids_called_from_afar := 0
+
+
+## A child's run from `from` to `to`, over open ground all the way: straight if
+## it can be, else round whatever's between by the shortest way through one
+## turning place (a stall and the well stand between where they play and the
+## street: the first of these runs went straight through them), and round the
+## Great Lantern's foot on any leg that would cross it. [] if no way's clear.
+## How far apart the turning places tried are, and how far out past the two
+## ends they're looked for (m).
+const KIDS_TURN_GRID := 1.2
+const KIDS_TURN_OUT := 4.0
+static func _kids_way(w: World, from: Vector3, to: Vector3) -> Array:
+	var along := to - from
+	along.y = 0.0
+	if along.length() < 0.3:
+		return [to]
+	var straight := _kids_legs(w, from, [to])
+	if not straight.is_empty():
+		return straight
+	var best: Array = []
+	var best_len := INF
+	var x := minf(from.x, to.x) - KIDS_TURN_OUT
+	while x <= maxf(from.x, to.x) + KIDS_TURN_OUT:
+		var z := minf(from.z, to.z) - KIDS_TURN_OUT
+		while z <= maxf(from.z, to.z) + KIDS_TURN_OUT:
+			var via := Vector3(x, 0.0, z)
+			var far := Vector2(via.x - from.x, via.z - from.z).length() + Vector2(to.x - via.x, to.z - via.z).length()
+			# (not worth trying if it's no shorter than the best found; nor one
+			# that's on something, or at the Lantern's foot)
+			if far < best_len and Vector2(x, z).length() > AshfordLife.LANTERN_FOOT + 0.4 \
+					and Cine.off_blockers(w, via, 0.5).distance_to(via) < 0.05:
+				via.y = Cine.ground(w, via)
+				var way := _kids_legs(w, from, [via, to])
+				if not way.is_empty():
+					best = way
+					best_len = far
+			z += KIDS_TURN_GRID
+		x += KIDS_TURN_GRID
+	return best
+
+
+## The stretches of a run from `from` through `stops`, each taken round the
+## Lantern's foot if it has to be; [] if anything solid stands in any of them.
+static func _kids_legs(w: World, from: Vector3, stops: Array) -> Array:
+	var way: Array = []
+	var at := from
+	for stop: Vector3 in stops:
+		var leg: Array = round_lantern(w, at, stop)
+		if leg.is_empty():
+			leg = [stop]
+		for p: Vector3 in leg:
+			if not AshfordLife._clear_run(w, at, p, AshfordLife.KID_BODY_R + 0.12):
+				return []
+			way.append(p)
+			at = p
+	return way
 
 
 static func _kids_card(w: World) -> void:
@@ -6237,8 +6304,8 @@ static func _kids_card(w: World) -> void:
 	w._move_target = null
 	w.hud.set_controls_visible(false)
 	var homes := {KIDS_ASKER: gb.global_position, KIDS_OTHER: ob.global_position}
-	for b: Node3D in [gb, ob]:
-		b.set_meta("life_busy", true)
+	# (theirs to move for now, not the green's: AshfordLife._free)
+	w.set_meta("kids_asking", true)
 	var p := w.player.global_position
 	var from := gb.global_position - p
 	from.y = 0.0
@@ -6257,12 +6324,21 @@ static func _kids_card(w: World) -> void:
 		(gf as Figure3D).talk_mouth(true, clampf(KIDS_ASK.length() / 15.0, 0.7, 4.0))
 	w.hud.dialogue.bark("A child", null, KIDS_ASK)
 	kids_asked += 1
-	Cine.path(w, KIDS_OTHER, [stop2], 3.0, "run")
-	var run := [false]
+	# (round the Lantern's foot if it's in the way; and only over open ground:
+	# if a stall or a cart stands between, they call it from where they are)
+	var way := _kids_way(w, gb.global_position, stop)
+	var way2 := _kids_way(w, ob.global_position, stop2)
+	var run := [way.is_empty()]
+	if not way2.is_empty() and not way.is_empty():
+		Cine.path(w, KIDS_OTHER, way2, 3.0, "run")
 	var runs := func() -> void:
-		await Cine.path(w, KIDS_ASKER, [stop], 3.4, "run")
+		await Cine.path(w, KIDS_ASKER, way, 3.4, "run")
 		run[0] = true
-	runs.call()
+	if not way.is_empty():
+		runs.call()
+	else:
+		kids_called_from_afar += 1
+		Cine.hop(w, KIDS_ASKER, 0.2)
 	var t := 0.0
 	while is_instance_valid(w) and w.is_inside_tree() and not run[0] and t < 6.0:
 		await w.get_tree().process_frame
@@ -6304,11 +6380,13 @@ static func _kids_card(w: World) -> void:
 			await w.hud.dialogue.bark(String(lines[k][0]), null, String(lines[k][1]))
 			if k == 0 and is_instance_valid(w) and w.is_inside_tree():
 				for id: String in homes:
-					Cine.path(w, id, [homes[id]], 3.0, "run")
+					var kb := Cine.body(w, id)
+					var back := _kids_way(w, kb.global_position, homes[id]) if kb != null else []
+					if not back.is_empty():
+						Cine.path(w, id, back, 3.0, "run")
 		await w.get_tree().create_timer(2.5, false).timeout
-		for b: Node3D in [gb, ob]:
-			if is_instance_valid(b):
-				b.remove_meta("life_busy")
+		if is_instance_valid(w):
+			w.remove_meta("kids_asking")
 	said.call()
 	Cine.look(w, "player", Vector3(0.0, w.player.global_position.y, 0.0))
 	controls_on(w)

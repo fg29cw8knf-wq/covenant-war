@@ -35,8 +35,8 @@ once: "(Everything you remembered of Bram's teaching is kept in the menu, under 
 
 **2. Bram's card box on the counter: "Hands."** (`AshfordP1._box_hands`, `BAR_BOX_AT`). The case he gives on the green
 is on the counter by his elbow at breakfast, lit. Tapped: the hero goes to it, thinks "(Bram's card box, down off its
-shelf. It's never down off its shelf.)", his hand goes up and out over the counter's edge, Bram says "Hands.", and it
-comes back. On the green, to a boy who reached for it, Bram says "Hands." again as he holds the box out after "You do
+shelf at breakfast. It never comes down before dark.)", his hand goes up and out over the counter's edge, Bram says
+"Hands.", and it comes back. On the green, to a boy who reached for it, Bram says "Hands." again as he holds the box out after "You do
 now." (`p1_box_hands`; same word, and this time it means hold them out). The box is off the counter once the inn's
 door has shut behind him: it's in his apron pocket.
 
@@ -45,7 +45,8 @@ Salamander Bram gives after the duel, "twenty years asleep in my fire", is aslee
 its own model, 58 cm long, its skin gone as black and dry as the coals and what's hot on it banked to a smoulder (its
 glow map), sunk in a bed of broken charcoal over embers. As the room's handed to the player the picture goes to the
 hearth for two seconds and the coals shift by themselves (from the counter the hearth is off the side of the room's
-picture, and they'd shift for nobody); then the fire is lit to tap. Tapped: he goes and looks, the picture goes down
+picture, and they'd shift for nobody; a cut, as the room's own picture has always cut in there); then the fire is lit
+to tap. Tapped: he goes and looks, the picture goes down
 into the coals, one gold eye opens, its slit finds him, and it shuts. "(Something in the coals opened one eye at me,
 and shut it. Bram would say it's the draught.)" After the duel, to a boy who looked (`p1_fire_eye`): "It opened an eye
 at me this morning." / Bram: "Did it." / "One Totem's a lesson. Two's a duel." The eye is a lit almond set on the
@@ -57,7 +58,9 @@ to the green with the crate one of the children round Corin runs over, the boy s
 Cinderpup's out. Which one?" Two cards come up, Brookfin and Mossling, "(Tap the card she should play.)". Brookfin:
 "That's cheating. He's Bram's." / "Water puts fire out. I knew that." Mossling: "Ha! Moss burns." / "You're meant to
 be good at this.", and in the afternoon her "Never." to "Innkeeper's lad beat Corin." becomes "Never. He told me to
-play the moss." (`kids_moss`, `Ashford.OVERHEARD`). It's his feet again the moment he's picked; what they say is said
+play the moss." (`kids_moss`, `Ashford.OVERHEARD`). Her run is over open ground: a stall and the well stand between
+where they play and the street, and the first run went straight through them, so it goes round by the shortest clear
+way (`_kids_way`), and if there's none she calls it from where she stands. It's his feet again the moment he's picked; what they say is said
 as he walks on. Text only, as the children are.
 
 **5. The bailiffs and Sterne are asked about in the evening** (`AshfordP1.TAPROOM`, `Ashford._bram_hub`). Breakfast
@@ -70,8 +73,26 @@ going out on a loss to Bram's old Sparks.", between the letter and his signed ca
 
 **7. What Lantern Night is for.** The lanterns see the new year in, every year; this one is bigger because an Age
 goes out with it. Said by two villagers in passing from the afternoon on ("Lanterns up to see the new year in, same as
-ever." / "Same lanterns. Bigger night." / "It's not every new year an Age goes out with it."), on Ellowen's story page
-and on the duel screen's note about whose ground the green is. A lantern isn't hung for anybody.
+ever." / "Same lanterns. Bigger night." / "It's not every new year an Age goes out with it.") and on Ellowen's story
+page. A lantern isn't hung for anybody. (`DuelScreen._ground_whose` has the words too, and nothing shows it: the
+grounds lesson uses `_ground_short`. The critic's 10, a title card that says the year, is the place everyone would
+read it, and waits for Gary.)
+
+**The critic's read of it** (`docs/critic/reviews/2027-01-02-seven.md`): six of the seven do what they were for and
+none should come out; the seventh, what Lantern Night is for, is true everywhere and said to almost nobody. From the
+third lantern to the die is eleven boxes (twelve with "Hands."); waking to the first card of the duel about 5.6 to 8.2
+minutes (it was 5.9 to 8.4), and the first card on screen is the children's, at about 3 to 5½. Its faults G1 to G13
+are mended (the box's thought, which wasn't true; the lesson's Essence box before its Sigils box and "does the
+fighting" said once; three lines on the voice sheet that nothing plays, `AshfordP1.HUNG`, gone; the sheet in the order
+things are heard; "Lantern Festival" on two cards now Lantern Night; the story check holding the game to the lantern
+ruling, `docs/critic/facts.json`), and so is its 3: at Bram's stool each new question takes the place of the one that
+opened it (`follow_in_place`). Its other eleven and three questions wait for Gary.
+
+**Two of mine the bot found.** The day at sixty frames a second (`day_60`): the hero's hand snatched back from the box
+at full speed from a standing start (eased now), and, with the picture gliding round to the hearth, Bram's hand
+leaving his rag was on show for a third of a second, which it never had been (a cut now). What's left in that run is
+older than today and not mended: Bram's hand as the wiping stops, the hero's left hand at the porridge, Tilly's hands
+in three places, Nell's elbow, one of Corin's at the carts, and a camera hop in the evening.
 
 **Checks.** `tests/p1_v7_test.gd` finds the box and the fire, answers the children and checks each is answered on the
 green (`nofinds`: walks past both, and neither is; `moss`: tells her the moss). `tests/hearth_eye_peek.tscn` draws the
@@ -93,8 +114,9 @@ of your own today. About time.", "So your first duel's mine. Nobody else gets yo
 the whole green. Winner lights the Great Lantern at midnight..." (as it was), and the hero's "A deck? Bram's never let
 me have a deck." (it was "With what?..."). The hub, "Deadly. But ask me about the letter first, or I'll burst." and
 "Last Lantern Night before I'm off to the city..." are gone from the morning: the last told his news before he'd told
-it. From the third lantern to the die it was 27 to 47 boxes and five to seven answers; it's fourteen and no answers
-(ten on the green, and the duel screen's four, which the old count had in it too). Waking to the first card was about
+it. From the third lantern to the die it was 27 to 47 boxes and five to seven answers; that night it was fourteen and
+no answers (ten on the green, and the duel screen's four, which the old count had in it too), and since 2 January it's
+eleven (nine and the duel screen's two; twelve for a boy who reached for the box). Waking to the first card was about
 7½ to 11¾ minutes by the critic's estimate, and is about 6 to 8½.
 
 **After it.** Corin's letter is told at the merchant carts, every word of it as it was by the Lantern

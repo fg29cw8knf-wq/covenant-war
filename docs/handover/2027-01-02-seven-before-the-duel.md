@@ -20,15 +20,16 @@ change.**
 | 4 (9) | The children's question on the way on to the green: two cards, one tap, and what they say to it; "He told me to play the moss." in the afternoon | `AshfordP1._kids_card`, `scripts/ui/card_pick.gd`, `Cine.pick_card`; `Ashford.OVERHEARD` (`kids_moss`) |
 | 5 (10) | The bailiffs and Sterne asked about at Bram's stool in the evening, under "Every roof but ours."; two questions at breakfast | `AshfordP1.TAPROOM`, `Ashford._bram_hub`, `BRAM_BAILIFFS`, `BRAM_STERNE` |
 | 6 (4) | Corin's line between the letter and his signed cards | `Ashford._corin` |
-| 7 | What Lantern Night is for: it sees the new year in, and it's bigger tonight because an Age goes out with it | `Ashford.OVERHEARD` ("new_year"), `LorePages` (Ellowen), `DuelScreen._ground_whose` |
+| 7 | What Lantern Night is for: it sees the new year in, and it's bigger tonight because an Age goes out with it | `Ashford.OVERHEARD` ("new_year"), `LorePages` (Ellowen). (`DuelScreen._ground_whose` has the words and nothing shows it) |
 
 ## The new words
 
 - The duel: "Your Totems do the fighting. Bring the other duellist's Life down to nothing and you've won." (first,
   with the board up). Banner: "The Lantern Duel" / "A short game, for the green: ten Life each." After it, once:
   "(Everything you remembered of Bram's teaching is kept in the menu, under How to Duel.)"
-- The box: "(Bram's card box, down off its shelf. It's never down off its shelf.)" / Bram: "Hands." (twice: at the
-  counter, and on the green).
+- The box: "(Bram's card box, down off its shelf at breakfast. It never comes down before dark.)" / Bram: "Hands."
+  (twice: at the counter, and on the green). It was "It's never down off its shelf." until the critic's read: untrue
+  beside "a hundred evenings at the taproom table".
 - The fire: "(Something in the coals opened one eye at me, and shut it. Bram would say it's the draught.)" / "It
   opened an eye at me this morning." / Bram: "Did it."
 - The children: "Sprout! His Cinderpup's out. Which one?" / "(Tap the card she should play.)" / "That's cheating.
@@ -63,7 +64,7 @@ and measured (hands, bodies, the order of things); the look of them is for the M
 
 ## Things to know
 
-- **The coals shift with a two-second glance at the hearth** as Bram's talk ends and before the room is the
+- **The coals shift with a two-second cut to the hearth** as Bram's talk ends and before the room is the
   player's. Without it they'd shift off the side of the picture: the hearth is out of the room's shot from the
   counter, and on a straight walk to the crate it only just comes into it. Everyone sees the glance; only a player who
   taps the fire gets the eye.
@@ -76,7 +77,54 @@ and measured (hands, bodies, the order of things); the look of them is for the M
   (marked assume-unchanged in git, not committed), and two new class names were added to the class cache by hand.
   The build machines make both themselves.
 
+## The critic's read
+
+`docs/critic/reviews/2027-01-02-seven.md`. Six of the seven do what they were for; none should come out; Lantern
+Night's meaning is true everywhere and said to almost nobody. Third lantern to the die: eleven boxes (twelve with
+"Hands."). Waking to the first card of the duel: about 5.6 to 8.2 minutes (5.9 to 8.4 the night before). The first
+card on screen is the children's, at about 3 to 5½ minutes.
+
+- **Done without waiting** (faults in what had just been built, or documents behind the game): G1 (the box's
+  thought made true), G2 and G3 (the lesson's Essence box before its Sigils box; "does the fighting" once), G4 (the
+  duel screen's note, which nothing shows, off the three documents that counted it), G5 and G6 (the count and the
+  box's pocket in the script and the code's notes), G7 (`AshfordP1.HUNG` and its three lines off the voice sheet), G8
+  (the sheet in the order things are heard), G9, G10 (`docs/critic/facts.json`: two things that can't be said about
+  the lanterns), G11 ("Lantern Festival" on Ellowen's and the Lantern Moth's cards is Lantern Night), G12 (the still
+  of the cut to the hearth taken with the boy at the counter), G13, and its 3 (at Bram's stool a new question takes
+  the place of the one that opened it: `follow_in_place` in `World._ask`).
+- **Waiting for Gary's yes, none built:** 1 (drop "They hold paper on every roof in Ashford but this one." at the
+  stool), 2 (the bailiffs question: "This morning you said the bailiffs don't wait for the sun."), 4 and 5 ("Hands."
+  on the green: a take of its own, and his hands up on the word), 6 (does the boy know what's in the fire? A: "(Bram's
+  salamander opened one eye at me, and shut it. All my life, and it's never done that either.)"; B: keep the line and
+  hide the animal until the eye opens), 7 ("Did it." given a picture: the card stops half out of his apron, his eyes
+  go to the boy's collar and back), 8 (a bigger shift of the coals, if it can't be seen with the sound off), 9 (his
+  Cinderpup shown above her two cards), 10 (the title card: "The last day of the year, and of the Age."), 11 (the note
+  after the duel: "(Bram's teaching is in the menu now, under How to Duel.)"), 12 (the hearth afterwards: a hollow the
+  shape of what's gone), and three questions: does the boy know there's a salamander in the fire; is it winter on the
+  green (every word says so, and the code has fireflies); and on a phone with the sound off, can he see the coals
+  shift and tell what the box is.
+
 ## Checks
 
-See the README ("Seven things before the first duel") and the section at the end of this file, filled in when the
-bot's run and the critic's read are back.
+On the final code: compile check (152 scripts); lore check (61 pages, 0 problems); the bot's `prologue_day` ("P1 V7
+TEST: ok": the box and the fire found, each answered on the green, the children answered), the same walked past both
+(`nofinds`: no "Hands.", no "Did it.") and with the moss told (`moss`); `evening_order` (the roof, the bailiffs,
+Sterne, in their order and each in its parent's place); `lantern_duel` (no problems, won on turn 7); `words` (6,000
+looked at); `rules_said`; `talk_corin`; `talk_carts` (44 pictures); `deck_take`; `letter_late`; `saved_games`;
+`jerks` (0); the story check. Hands: two, both old (Bram's forearm 4 cm for a tenth of a second at "Keep your collar
+up"; the hero's thumb 1 cm in Corin's hand on the wall).
+
+**`day_60`, the whole day at sixty frames a second, is not clean.** Two of its jerks were today's and are mended
+(the hero's hand snatched back from the box; Bram's hand leaving the rag, on show while the picture glided to the
+hearth: it's a cut now). The morning replayed at sixty after that has one left, the hero's left hand at his porridge,
+which is there without today's work too (`before`, a new setting of `tests/p1_v7_test.gd`, plays the morning without
+the box, the fire and the children). The rest of that run is older than today and was not mended: Bram's hands as the
+wiping stops (hidden by the cut to the room, as it always was), Tilly's hands at three lines, the hero's elbow at
+"You keep it. I'll come and visit it.", Nell's elbow at the loaf, one of Corin's at the carts, and a camera hop of 8
+cm in the evening. They want a sitting of their own.
+
+Seen once in one run, not chased: ten triangles of the hero's head stretched for most of a second after Bram's
+riddle; the hero hidden by the well for a moment during a note at Nell's bench.
+
+In this workspace the bot's parts end "Problems found" on creature pictures that don't load here; results are read
+from each part's log.

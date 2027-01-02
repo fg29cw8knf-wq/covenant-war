@@ -1343,7 +1343,14 @@ func _ask(st: Dictionary, npc) -> void:
 		if f is Array and (f as Array).size() >= 2:
 			qs.append(f[0])
 			branches.append(f[1])
-			left.append(qs.size() - 1)
+			# ("follow_in_place", 2 January 2027: the question an answer opens
+			# takes the place in the list of the one that opened it. Added at the
+			# end, at Bram's stool it sat under "It's nearly midnight.", the one
+			# that ends the evening.)
+			if bool(st.get("follow_in_place", false)):
+				left.insert(mini(k, left.size()), qs.size() - 1)
+			else:
+				left.append(qs.size() - 1)
 	# (3 December, the critic's 12: when the questions run out, a leave line
 	# that's a promise ("say_leave") is still said: Tam's thanks lean on it)
 	if leave != "" and bool(st.get("say_leave", false)) and is_inside_tree() \

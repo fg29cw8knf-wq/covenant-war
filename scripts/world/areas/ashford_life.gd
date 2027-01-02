@@ -170,6 +170,8 @@ static func _free(w: World, id: String) -> bool:
 		return false
 	if id == "corin" and w.has_meta("corin_coming"):
 		return false   # (on his way over to the player: AshfordP1.corin_sets_off)
+	if w.has_meta("kids_asking") and (id == AshfordP1.KIDS_ASKER or id == AshfordP1.KIDS_OTHER):
+		return false   # (run over to the player with their question: AshfordP1._kids_card, 2 January 2027)
 	if AshfordDay.at_mill(b.global_position):
 		return false
 	if w._talk_target != null and w._npc_by_id(id) == w._talk_target:

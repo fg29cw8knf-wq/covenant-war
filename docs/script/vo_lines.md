@@ -1,6 +1,6 @@
 # The lines, for recording
 
-Every line the game speaks, in the order it's played: 773 lines, 59 of them recorded already, and 19 not to record (the game's own instructions, and lines with the player's name in them). A line's number never moves, so they don't run in order. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2027-01-02 (4770532); run it again after the words change.
+Every line the game speaks, in the order it's played: 768 lines, 59 of them recorded already, and 19 not to record (the game's own instructions, and lines with the player's name in them). A line's number never moves, so they don't run in order. A line marked "to record, as <name>.wav" is looked for by that name. Written by `tools/vo_sheet.py` from the scripts as of 2027-01-02 (63f4e76); run it again after the words change.
 
 **How to record.** One file a line, named by its number here (`0042.wav`) or its id (`c5ab712b.wav`): any format. Then `python3 tools/vo_master.py --lines <folder>` levels them and puts each in its place (`assets/audio/vo/<area>/<speaker>/<id>.ogg`). A line with a recording plays it and moves on by itself when it ends; a tap skips it. A line without one waits for a tap, as now. Narrator lines are the words in italics on screen with nobody speaking. `{name}` is whatever the player called themselves, so those lines aren't recorded. Who to voice is Gary's call: everyone, or the cutscenes first (the films' lines are marked by scene).
 
@@ -53,23 +53,13 @@ Every line the game speaks, in the order it's played: 773 lines, 59 of them reco
 | 0029 | Bram | Look in on him once Corin's had his duel. He won't ask, so you'll have to. *(recorded already)* | `c970c105` |
 | 0034 | Bram | Finish your porridge. Then the lantern crate, from the corner: take it down to the green. *(recorded already)* | `a05d43a2` |
 | 0035 | Narrator | (The menu stops the game and saves it, whenever you like. The gods are in there now; the people you meet, your cards and How to Duel fill up as you go.) *(on the screen only: don't record)* | `edbb57a9` |
+| 0874 | Narrator | (Bram's card box, down off its shelf at breakfast. It never comes down before dark.) | `a46e8029` |
+| 0875 | Bram | Hands. *(said in 2 places: one recording)* | `089fe371` |
+| 0876 | Narrator | (Something in the coals opened one eye at me, and shut it. Bram would say it's the draught.) | `69a0a751` |
 | 0036 | Bram | Oi! Not that way, Sprout. Tam's mill can wait. | `51aa516a` |
 | 0037 | Bram | Lanterns first. The green: the big pole in the middle of it. Then you can go where you like. | `1d7e5bda` |
 | 0038 | Bram | Top hook's yours, Sprout. No one's hung a light up there in two thousand years. | `cf781489` |
 | 0748 | Bram | You hung them. You light them. | `d57bc2ff` |
-| 0039 | Bram | Good. Now go and be useful. | `4bbb52a1` |
-| 0040 | Bram | Tam first. He's been carrying a letter round all day like it's hot. | `1b832fce` |
-| 0041 | Bram | Nell's on the bench by the well, if you've time. Then Corin, and get the Lantern Duel over with. | `e08df0f2` |
-| 0042 | Narrator | He glances up at the stars the way he'd watch a stranger's hands. | `f613fec0` |
-| 0043 | Bram | Go on. | `c78e14b7` |
-
-### The taproom
-
-| No. | Who | Line | Id |
-|---|---|---|---|
-| 0874 | Narrator | (Bram's card box, down off its shelf. It's never down off its shelf.) | `f262b9e3` |
-| 0875 | Bram | Hands. *(said in 2 places: one recording)* | `089fe371` |
-| 0876 | Narrator | (Something in the coals opened one eye at me, and shut it. Bram would say it's the draught.) | `69a0a751` |
 
 ### Eat
 
@@ -108,15 +98,15 @@ Every line the game speaks, in the order it's played: 773 lines, 59 of them reco
 
 | No. | Who | Line | Id |
 |---|---|---|---|
-| 0025 | Bram | They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley. *(recorded already)* | `56e857d3` |
-| 0026 | Bram | They hold paper on every roof in Ashford but this one. *(recorded already)* | `2b6367fa` |
-| 0032 | Bram | Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair. *(recorded already)* | `1a6523e7` |
-| 0033 | Bram | Three winters on, it's cost you the roof. *(recorded already)* | `28d82deb` |
 | 0052 | Bram | I'm old, Sprout. Old men go quiet at parties. It's not a mood. It's a hobby. | `2a0c5621` |
 | 0053 | Bram | Habit. | `553b5059` |
 | 0054 | Bram | The Shards had a bad night two weeks back. I like to know where the weather is. | `c2fbd7f6` |
 | 0030 | Bram | I paid Aurex Sterne in full the week I came down off the Shards. Four thousand gold crowns, signed and sealed on a single page, before the son took the desk. | `450a5de3` |
 | 0031 | Bram | Gold I bled for. Some debts you pay off in coin, Sprout. Some you carry around in your ribs until your knees give out. | `e9280b07` |
+| 0025 | Bram | They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley. *(recorded already)* | `56e857d3` |
+| 0026 | Bram | They hold paper on every roof in Ashford but this one. *(recorded already)* | `2b6367fa` |
+| 0032 | Bram | Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair. *(recorded already)* | `1a6523e7` |
+| 0033 | Bram | Three winters on, it's cost you the roof. *(recorded already)* | `28d82deb` |
 | 0055 | Bram | So it is. Go on, then. Winner lights the Lantern. Nobody living's seen it lit. Make it a good one. | `a4a2ae25` |
 
 ### Talking to Tam

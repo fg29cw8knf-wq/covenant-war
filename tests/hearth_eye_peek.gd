@@ -249,14 +249,25 @@ func _room() -> void:
 		(me as Figure3D).snap_face(box.global_position - me.global_position)
 	await _wait(0.4)
 	await see.call("0_counter", ["box", "room"])
-	me.global_position = root.to_global(HearthEye.STAND)
-	if me is Figure3D:
-		(me as Figure3D).snap_face(he.head() - me.global_position)
-	await _wait(0.3)
-	await see.call("a_asleep", ["room", "near", "close", "glance"])
+	# the cut to the hearth as the coals shift, as the player gets it: the boy's
+	# at the counter then, not stood in front of it (the critic's G12, 2 January)
+	me.global_position = root.to_global(Vector3(InnRooms.BAR_X + 0.85, 0, 0.35))
+	await _wait(0.2)
+	await see.call("a_asleep", ["glance"])
 	he.stir()
 	await _wait(0.25)
 	await see.call("b_stir", ["glance"])
+	# (the sparks cleared: they only move on frames that are drawn, and would
+	# hang in every still after this)
+	if he._sparks != null:
+		he._sparks.emitting = false
+		he._sparks.restart()
+		he._sparks.emitting = false
+	me.global_position = root.to_global(HearthEye.STAND)
+	if me is Figure3D:
+		(me as Figure3D).snap_face(he.head() - me.global_position)
+	await _wait(1.2)
+	await see.call("a_asleep", ["room", "near", "close"])
 	await _wait(1.0)
 	await he.open(me.global_position + Vector3(0, 1.5, 0))
 	if not he.open_now or (he._eye != null and he._eye.scale.y < 0.9):

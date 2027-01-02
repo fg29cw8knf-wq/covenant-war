@@ -743,12 +743,10 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   jobs, no practice fights, nothing he can't walk past.
 - **The review of 1 January, night (`reviews/2027-01-01-duel-first.md`): done without waiting**
   (each put right a contradiction in what had just been built, or trimmed a line he hadn't
-  seen yet): 1, 2, 3 and 5, and its glitches G1 to G8. **Waiting for his yes:** 4 (Corin's
-  line between the letter and his signed cards), 6 (the first tap on the duel screen sooner),
-  7 (Bram's card box on the bar), 8 (the eye in the fire), 9 (the children's game), 10 (the
-  banker talk to the evening), and what Lantern Night is for. Of the morning's review
+  seen yet): 1, 2, 3 and 5, and its glitches G1 to G8. Its 4, 6, 7, 8, 9 and 10 and what
+  Lantern Night is for got his yes the next morning (the next entry). Of the morning's review
   (`reviews/2027-01-01.md`) 1 and 12 are his yes; 2 fell with 1; 3 its author withdrew; 4 and
-  5 are the night's 6 and 10; 6 to 11 wait.
+  5 are the night's 6 and 10; 8 (the story pages) is built; 6, 7, 9, 10 and 11 wait.
 - **All seven things before the first duel are in** (Gary, 2 January 2027, 07:05, of the list
   of seven he was sent at midnight: "On the what can come Before the first duel yes for 1-7").
   In that list's order, with the night review's numbers: 1 the first tap on the duel screen
@@ -769,3 +767,16 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   porridge can each be walked past; the children's question takes one tap. A boy who walked
   past the box never hears "Hands." on the green, and one who never looked in the fire gets
   no "Did it."
+- **The review of 2 January (`reviews/2027-01-02-seven.md`): done without waiting**, each a
+  fault in what had just been built or a document behind the game: G1 (the box's thought was
+  untrue beside "a hundred evenings at the taproom table": "(Bram's card box, down off its
+  shelf at breakfast. It never comes down before dark.)", still his to change), G2 and G3
+  (the lesson's Essence box before its Sigils box; "does the fighting" once), G4 to G13, and
+  its 3 (at Bram's stool a question takes the place of the one that opened it, not the
+  place under "It's nearly midnight."). **Waiting for his yes:** 1 (drop "They hold paper on
+  every roof in Ashford but this one." at the stool, said three times by then), 2 (the
+  bailiffs question reworded), 4 and 5 ("Hands." on the green: its own take, and his hands
+  up on the word), 6 (does the boy know what's in the fire: A or B), 7 ("Did it." given a
+  picture), 8 (a bigger shift of the coals), 9 (his Cinderpup shown above her two cards), 10
+  (the title card: "The last day of the year, and of the Age."), 11 (the note after the duel,
+  shorter), 12 (the hearth afterwards), and its three questions.

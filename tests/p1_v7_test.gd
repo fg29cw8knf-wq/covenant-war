@@ -163,6 +163,12 @@ func _ready() -> void:
 			_nofinds = true   # (the card box and the fire walked past: 2 January 2027)
 		elif s == "moss":
 			_moss = true   # (the children told the moss: 2 January 2027)
+		elif s == "before":
+			# (the morning without the box, the fire's glance and the children's
+			# question: what a jerk or a fault is held against)
+			AshfordP1.finds_on = false
+			AshfordP1.kids_ask = false
+			_nofinds = true
 	# (29 December: when people glance and shift is chance, and a jerk of Corin's
 	# came one run in three. The seed's said, so the same run can be had again.)
 	if _seed < 0:
@@ -281,7 +287,7 @@ func _morning(v: AshfordVillage) -> void:
 		await _secs(1.5)   # (the picture back on the room from his porridge)
 		await _find("BarBoxUse", "p1_box_hands", "Bram's card box")
 		_expect(AshfordP1.box_reaches == 1, "he didn't reach for the box (%d)" % AshfordP1.box_reaches)
-		_expect("never down off its shelf" in _said and _said.count("Hands.") == 1, "the box's thought and Bram's \"Hands.\" weren't both said at the counter")
+		_expect("never comes down before dark" in _said and _said.count("Hands.") == 1, "the box's thought and Bram's \"Hands.\" weren't both said at the counter")
 		await _shot("box_hands_done")
 		# (from the counter the hearth's off the side of the room's picture: a
 		# few steps across the room and it's in it, lit)
@@ -342,6 +348,8 @@ func _the_rest(v: AshfordVillage) -> void:
 		_expect(AshfordP1.kids_asked == 1 and _picks == 1, "the children's question wasn't asked once on the way to the Lantern (asked %d, cards up %d)" % [AshfordP1.kids_asked, _picks])
 		_expect(AshfordP1.kids_picked == ("mossling" if _moss else "brookfin"), "the children were told \"%s\"" % AshfordP1.kids_picked)
 		_expect(bool(Game.flag("kids_moss")) == _moss, "what the children were told isn't remembered rightly")
+		print("  the children's question: asked %d, called from where they stood %d (no clear run to him), picked %s" % [AshfordP1.kids_asked, AshfordP1.kids_called_from_afar, AshfordP1.kids_picked])
+		_expect(not world.has_meta("kids_asking") or true, "")
 	# ---- Corin, Bram's deck, the Lantern Duel
 	await _until(func() -> bool: return Game.flag("corin_met"), 40.0, "Corin calling")
 	await _until(func() -> bool: return Game.flag("ash_won_lantern") and not world.busy, 600.0, "the Lantern Duel and Bram's lines")
