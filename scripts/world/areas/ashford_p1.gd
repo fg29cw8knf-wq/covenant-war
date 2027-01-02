@@ -5011,9 +5011,12 @@ static func _box_hands(w: World, e: Dictionary, box: Node3D) -> void:
 	w.hud.set_controls_visible(false)
 	coach(w).objective("")
 	var stand := root.to_global(BAR_BOX_STAND)
-	# (Bram's eye on him from the moment he heads for it: he's turned to him
-	# long before the word)
-	Cine.look(w, "bram", stand)
+	# (Bram's eye on him from the moment he heads for it, and only his eye: his
+	# head turns, not the rest of him. Turned round behind the counter, a hand of
+	# his swung through it for a moment: the bot's body watch, 2 January)
+	var bf = Cine.fig(w, "bram")
+	if bf is Figure3D:
+		(bf as Figure3D).eyes_on(stand + Vector3(0, 1.55, 0))
 	if Vector2(w.player.global_position.x - stand.x, w.player.global_position.z - stand.z).length() > 0.1:
 		await Cine.path(w, "player", [stand], 1.0)
 	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(box):
@@ -5060,7 +5063,8 @@ static func _box_hands(w: World, e: Dictionary, box: Node3D) -> void:
 			mark.queue_free()
 	Game.set_flag("p1_box_hands")
 	PlayRecord.note("seen", "", "His hand comes back.")
-	Cine.look(w, "bram", root.to_global(Vector3(InnRooms.BAR_X + 2.0, 1.2, 0.3)))
+	if bf is Figure3D and is_instance_valid(bf):
+		(bf as Figure3D).eyes_on(null)
 	Cine.move(w, root.to_global(Vector3(0.2, 2.6, 2.6)), w.player.global_position + Vector3(0, 1.0, 0), 0.7, 50.0)
 
 
