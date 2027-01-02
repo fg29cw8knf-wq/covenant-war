@@ -18,13 +18,74 @@ Built with **Godot 4.7** for iPhone, iPad, Mac, PC and the web.
 | `assets/sfx/` | Sound effects (`cry_<kind>.wav`, `cry_<summon>.wav`: the creatures' stand-in voices, `tools/make_cries.py`; `step_<ground>.wav`: footsteps, recordings fitted by `tools/fit_recorded_sounds.py` (water: `tools/make_steps.py`); `crate_*`, `box_*`, `door_open`, `gate_open`: knocks and doors, the same tool; `SOURCES.md`: where each recording came from; `amb_<name>.ogg`: each place's bed of sound, `tools/make_ambience.py`; Gary's own recordings, levelled by `tools/sfx_master.py`). |
 | `docs/` | Art prompts and design notes. The full story and world guide lives in the project's Claude doc. |
 
+## Seven things before the first duel (2 January 2027)
+
+Gary, 07:05, of the list of seven sent to him at midnight: "On the what can come Before the first duel yes for 1-7
+the lanterns are seeing in the new year but bigger because it's the changing of the age". All seven are on the branch
+`duel-first` (not on `main`). His yes was to the things; the words of the new lines are his to change. Nothing here
+has to be done: the box, the fire and the porridge can be walked past, and the children's question takes one tap.
+
+**1. The first tap on the duel screen sooner** (`Ashford.LESSON`). The duel opened on four boxes before anything
+could be pressed. Now it's Bram's voice note and the die, and the first thing said once the board's up is what the
+game is: "Your Totems do the fighting. Bring the other duellist's Life down to nothing and you've won." The line about
+Sigils comes after his first Totem is down, where there's one to point at. The rule banner says what's true of this
+duel and nothing else (`LESSON_RULE`: "The Lantern Duel", "A short game, for the green: ten Life each."). The note that
+stood on the green before it, "(Whenever a duel shows you something new...)", is gone; after Bram's "Not bad, Sprout",
+once: "(Everything you remembered of Bram's teaching is kept in the menu, under How to Duel.)"
+
+**2. Bram's card box on the counter: "Hands."** (`AshfordP1._box_hands`, `BAR_BOX_AT`). The case he gives on the green
+is on the counter by his elbow at breakfast, lit. Tapped: the hero goes to it, thinks "(Bram's card box, down off its
+shelf. It's never down off its shelf.)", his hand goes up and out over the counter's edge, Bram says "Hands.", and it
+comes back. On the green, to a boy who reached for it, Bram says "Hands." again as he holds the box out after "You do
+now." (`p1_box_hands`; same word, and this time it means hold them out). The box is off the counter once the inn's
+door has shut behind him: it's in his apron pocket.
+
+**3. The eye in the fire** (`scripts/world/hearth_eye.gd`, `AshfordP1._fire_stirs`, `_fire_eye`). The Hearth
+Salamander Bram gives after the duel, "twenty years asleep in my fire", is asleep in the taproom's fire that morning:
+its own model, 58 cm long, its skin gone as black and dry as the coals and what's hot on it banked to a smoulder (its
+glow map), sunk in a bed of broken charcoal over embers. As the room's handed to the player the picture goes to the
+hearth for two seconds and the coals shift by themselves (from the counter the hearth is off the side of the room's
+picture, and they'd shift for nobody); then the fire is lit to tap. Tapped: he goes and looks, the picture goes down
+into the coals, one gold eye opens, its slit finds him, and it shuts. "(Something in the coals opened one eye at me,
+and shut it. Bram would say it's the draught.)" After the duel, to a boy who looked (`p1_fire_eye`): "It opened an eye
+at me this morning." / Bram: "Did it." / "One Totem's a lesson. Two's a duel." The eye is a lit almond set on the
+model's own eye (measured off its mesh: the skin there hangs on the head bone, so it goes with the head as it
+breathes). The fire leaves itself be when the picture's nowhere near (the room's under the village all day).
+
+**4. The children's question** (`AshfordP1._kids_card`, `scripts/ui/card_pick.gd`, `Cine.pick_card`). As he comes on
+to the green with the crate one of the children round Corin runs over, the boy she's playing behind her: "Sprout! His
+Cinderpup's out. Which one?" Two cards come up, Brookfin and Mossling, "(Tap the card she should play.)". Brookfin:
+"That's cheating. He's Bram's." / "Water puts fire out. I knew that." Mossling: "Ha! Moss burns." / "You're meant to
+be good at this.", and in the afternoon her "Never." to "Innkeeper's lad beat Corin." becomes "Never. He told me to
+play the moss." (`kids_moss`, `Ashford.OVERHEARD`). It's his feet again the moment he's picked; what they say is said
+as he walks on. Text only, as the children are.
+
+**5. The bailiffs and Sterne are asked about in the evening** (`AshfordP1.TAPROOM`, `Ashford._bram_hub`). Breakfast
+has two questions, "The mark woke me. It was burning." and "Is Tam going to lose the mill tonight?". At Bram's stool
+in the evening "Ironvault's bailiffs were on the road early today." comes up once "Every roof but ours." has been
+asked, and "Is Sterne really as dangerous as people say?" once that has. His answers are the recorded ones.
+
+**6. Corin's line after the letter** (`Ashford._corin`): "Last Lantern Night before I'm off to the city, and I'm not
+going out on a loss to Bram's old Sparks.", between the letter and his signed cards.
+
+**7. What Lantern Night is for.** The lanterns see the new year in, every year; this one is bigger because an Age
+goes out with it. Said by two villagers in passing from the afternoon on ("Lanterns up to see the new year in, same as
+ever." / "Same lanterns. Bigger night." / "It's not every new year an Age goes out with it."), on Ellowen's story page
+and on the duel screen's note about whose ground the green is. A lantern isn't hung for anybody.
+
+**Checks.** `tests/p1_v7_test.gd` finds the box and the fire, answers the children and checks each is answered on the
+green (`nofinds`: walks past both, and neither is; `moss`: tells her the moss). `tests/hearth_eye_peek.tscn` draws the
+hearth, the glance, the counter with the box on it and the eye open; `tests/card_pick_peek.tscn` the two cards. On
+this machine the Salamander's pictures had to be put right by hand to load (their `.import` files are short here, as
+the newer creatures' are); nothing of that is in the repository.
+
 ## The duel first (1 January 2027, late)
 
 Gary, answering the critic's numbered list (`docs/critic/reviews/2027-01-01.md`): "1 lets have the duel first corin
 comes over and now says something along the lines of Brams finally giving you your first deck I want to be your first
 duel - then bram can say his bit about deck and how the learning will come up - then after the duel we can have the
 normal talk about the letter etc - 12 yes". On the branch `duel-first`, on top of `play-notes-1-jan` (not on `main`).
-None of the critic's other suggestions is built.
+(The critic's other suggestions that he said yes to the next morning are in the section above.)
 
 **Before the duel.** On the green Corin says four things and the hero one, and Bram's lines follow as they were
 (`Ashford._corin_morning`): "Look who's finally down!..." (as it was), "I've had it out of Bram. He's giving you a deck
@@ -79,10 +140,8 @@ for the snow and says so now; the master script behind the game in five places; 
 his coat; and `docs/critic/decisions.md` with nothing for the day. One more, found by the bot in the mended build:
 turned back at the lane he moved his three paces without walking, because a walk given to him outside a scene had its
 legs put down every frame (`World.staged_walk` now; the morning's turn-back by Bram had the same slide and had never
-been walked into). **Waiting for Gary's yes, none built:** its 4 (a
-line of Corin's between the letter and his signed cards), 6 (the first tap on the duel screen sooner), 7 (Bram's card
-box on the bar: "Hands."), 8 (the eye in the fire), 9 (the children's game), 10 (the banker talk moved to the
-evening), and its question: what is Lantern Night for?
+been walked into). Its 4, 6, 7, 8, 9 and 10 and its question about Lantern Night waited for
+Gary, and he said yes to all of them the next morning: the section above.
 
 **Checks.** `tests/p1_v7_test.gd` plays the new order (after the duel: the letter not yet told, the objective, the
 arrow, the lane waiting at its mouth and its gate, Bram's line on his stool, Maudie's door not yet there; then the

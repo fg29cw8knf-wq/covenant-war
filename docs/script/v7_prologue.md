@@ -806,17 +806,11 @@ wants moving."
 _(No thought of the hero's after it: the player gets there first. The mirror said
 he'd find a barrel that needs moving.)_
 
-**Q2:** "Ironvault's bailiffs are on the road early today."
-**[BRAM]:** "They're always early when a note falls due. Caldus Sterne doesn't let
-his clerks sleep when there's interest compounding in the valley." / "They hold
-paper on every roof in Ashford but this one."
-↳ **Sub-node:** "Is Sterne really as dangerous as people say?"
-**[BRAM] (17 December, the critic's Prologue 15: in winters, as Tam's letter counts
-it an hour later):** "Sterne doesn't raise a sword. He takes off his reading
-glasses, looks at your page, and names a price that sounds fair." / "Three winters
-on, it's cost you the roof."
+_(2 January 2027, Gary's "yes for 1-7": the bailiffs and Sterne are asked about at
+Bram's stool in the evening now, "Bram, by the Great Lantern", below. Two questions
+at breakfast, and four boxes off the longest road to the first duel.)_
 
-**Q3:** "Is Tam going to lose the mill tonight?"
+**Q2:** "Is Tam going to lose the mill tonight?"
 **[BRAM]:** "Tam's down there right now counting flour sacks he hasn't even ground
 yet." / "Poor bastard can't read the letter in his own pocket, and he's too proud
 to ask Nell." / "He'd not show it to me: I'm the one man here who owes them
@@ -830,6 +824,29 @@ at his stool in the evening now: "Every roof but ours.", below. 16 December.)_
 **Leave:** "I'll get the lanterns down to the green." _(Progress)_
 **[BRAM]:** "Finish your porridge. Then the lantern crate, from the corner: take it
 down to the green."
+
+### Two things to find in the taproom (new, 2 January 2027)
+
+_(Gary, 2 January: "On the what can come Before the first duel yes for 1-7". Neither
+has to be done; each is answered on the green if it is.)_
+
+**The fire.** _(As the room's handed to the player the picture goes to the hearth: the
+coals shift by themselves, a flare, a few sparks. Then the fire is lit to tap. Tapped:
+he goes and looks. Down in the coals, something the size of a cat and the colour of
+them. One gold eye opens, finds him, and shuts.)_
+**[PROTAGONIST] (thought):** "(Something in the coals opened one eye at me, and shut
+it. Bram would say it's the draught.)"
+_(It's the Hearth Salamander Bram gives him after the duel, "twenty years asleep in my
+fire". Bram blamed the draught for the lamp when he called up the stairs.)_
+
+**Bram's card box.** _(The worn deck-box is on the counter by Bram's elbow, lit.
+Tapped: the protagonist goes to it.)_
+**[PROTAGONIST] (thought):** "(Bram's card box, down off its shelf. It's never down
+off its shelf.)"
+_(His hand goes out over the counter towards it.)_
+**[BRAM]:** "Hands."
+_(It comes back. The box is gone from the counter once he's out of the door: it's in
+Bram's apron pocket on the green.)_
 
 **[OBJECTIVE] (changed: Corin first)** Take the lantern crate down to the green.
 
@@ -845,6 +862,25 @@ lanterns are hung on the line (the things to do, below), and Corin calls. _(Take
 1 January 2027: "Good. Now go and be useful." / "Tam first..." / "...Then Corin, and get
 the Lantern Duel over with." The game never said them, and they sent the player to Tam
 before Corin.)_
+
+### The children's question (new, 2 January 2027)
+
+_(Gary's "yes for 1-7". As the protagonist comes on to the green with the crate, one of
+the children round Corin runs over to him, the boy she's playing a stride behind her.
+Text only, as the children are.)_
+**[A CHILD]:** "Sprout! His Cinderpup's out. Which one?"
+[GAME] Two cards come up, Brookfin and Mossling: "His Cinderpup's out. Which one?" /
+(Tap the card she should play.)
+_(Brookfin)_ **[ANOTHER CHILD]:** "That's cheating. He's Bram's." **[A CHILD]:** "Water
+puts fire out. I knew that."
+_(Mossling)_ **[ANOTHER CHILD]:** "Ha! Moss burns." **[A CHILD]:** "You're meant to be
+good at this."
+_(It's his feet again as soon as he's picked; they say it as he walks on, and run back
+to their game. The only card anyone's asked to choose before the Lantern Duel, in a
+village where everybody plays and the one boy with no deck is the one they ask. In the
+duel Corin grumbles "Water. Course you'd bring water." and Bram points it out: "Water
+puts fire out." If he told her the moss, it's remembered in the afternoon: the things
+overheard, below.)_
 
 ---
 
@@ -887,6 +923,8 @@ light, a worn leather deck-box in his apron pocket.)_
 **[BRAM] (Gary's line, 24 October):** "You do now."
 _(His hand comes off the protagonist's shoulder; the worn deck-box comes out of
 his apron pocket and he holds it out.)_
+_(If the protagonist reached for the box on the counter at breakfast: 2 January 2027)_
+**[BRAM]:** "Hands." _(The same word. This time it means hold them out.)_
 **[BRAM] (Gary's line, 25 October; shortened):** "I always said: when you're ready.
 I suppose the end of an Age is as good a time as any. Start with this lot."
 _(The protagonist reaches out and takes it.)_
@@ -896,9 +934,10 @@ goes, Sprout. You've sat at my elbow through more duels than Corin's had hot
 dinners."
 **[BRAM]:** "Just remember what I taught you. It'll come back to you when you need
 it."
-[GAME] (Whenever a duel shows you something new, what Bram taught you about it
-over the years comes back to you. Everything you remember is kept in the menu,
-under How to Duel.)
+_(Taken off the green, 2 January 2027, Gary's "yes for 1-7": the note "(Whenever a duel
+shows you something new, what Bram taught you about it over the years comes back to you.
+Everything you remember is kept in the menu, under How to Duel.)". The duel says it by
+doing it, and where it's kept is said once, after the duel.)_
 
 _(Gone from the morning, 1 January: the hub ("What's that letter sticking out of your
 waistcoat?", "You were serious about the Lantern Duel?"), "Deadly. But ask me about the
@@ -906,9 +945,15 @@ letter first, or I'll burst.", and "Last Lantern Night before I'm off to the cit
 I'm not going out on a win over Hob and his cabbage-patch Sparks.": that last one told
 his news before he'd told it.)_
 
-**Encounter: The Lantern Duel (Tutorial)** · Corin · _Special rule:_ **Showboat.**
-Corin plays flashy, sub-optimal moves to impress the crowd (his Cinderpup attacks
-the moment it can, whatever's in its way). [GAME] Every step is taught, gated, as
+**Encounter: The Lantern Duel (Tutorial)** · Corin · _Its banner (2 January 2027):_
+**The Lantern Duel.** "A short game, for the green: ten Life each." _(It was
+"Showboat": Corin still plays flashy, sub-optimal moves to impress the crowd, his
+Cinderpup attacking the moment it can, whatever's in its way; the banner no longer
+explains him before a card's been seen.)_ _(The first tap comes sooner, 2 January
+2027: Bram's voice note and the die, and then the first thing said with the board up
+is what the game is: "Your Totems do the fighting. Bring the other duellist's Life
+down to nothing and you've won." The line about Sigils waits until his first Totem is
+down.)_ [GAME] Every step is taught, gated, as
 **a memory of Bram** (2 November, Gary): a box headed A MEMORY OF BRAM with his
 face, the words what he taught over the years, not what he sees on the board
 (the hand, a Totem and its card panel, calling it, Essence, the first-turn rule,
@@ -939,8 +984,12 @@ lines, 24 October)**
 **[BRAM] (new, Gary's):** "Not bad, Sprout. You've remembered more of what I
 taught you than I expected."
 _(If the Hearth Salamander isn't in the box yet:)_ **[BRAM]:** "One more for the
-box. The salamander out of the taproom hearth: twenty years asleep in my fire." /
-"One Totem's a lesson. Two's a duel." [GAME] (Bram's starter box holds twelve cards. A
+box. The salamander out of the taproom hearth: twenty years asleep in my fire."
+_(If he looked in the fire that morning: 2 January 2027)_ **[PROTAGONIST]:** "It opened
+an eye at me this morning." **[BRAM]:** "Did it." _("Was it." again, on purpose: twice
+the boy reports something waking, and twice he gets two words and a change of
+subject.)_
+**[BRAM]:** "One Totem's a lesson. Two's a duel." [GAME] (Bram's starter box holds twelve cards. A
 full deck is sixty, and you'll have one before long.) / (The Hearth Salamander takes
 the place of one of these. Which?) An Essence Flask / a Healing
 Draught / a Bulwark.
@@ -1045,6 +1094,11 @@ I'm not watching that from a village dying on credit."
 
 **Leave (new, 1 January; it was "You were serious about the Lantern Duel?" by the
 Lantern):** "I'll leave you to your signing."
+
+**[CORIN] (2 January 2027, Gary's "yes for 1-7"; once, as the letter talk ends):** "Last
+Lantern Night before I'm off to the city, and I'm not going out on a loss to Bram's old
+Sparks." _(The line the morning lost, turned round by the duel: it carries the letter
+into his offer of another game.)_
 
 _(Then, and every time after:)_ **[CORIN]:** "Signed cards, a copper each. For you,
 two. You know why. Or best of three, here and now." "Lantern rules, then." / "I'll keep
@@ -1489,6 +1543,16 @@ had a bad night two weeks back. I like to know where the weather is."
 down off the Shards. Four thousand gold crowns, signed and sealed on a single
 page, before the son took the desk." **[BRAM]:** "Gold I bled for. Some debts you
 pay off in coin, Sprout. Some you carry around in your ribs until your knees give out."
+↳ _(2 January 2027, Gary's "yes for 1-7": from breakfast. It comes up once "Every roof
+but ours." has been asked.)_ "Ironvault's bailiffs were on the road early today." →
+**[BRAM]:** "They're always early when a note falls due. Caldus Sterne doesn't let his
+clerks sleep when there's interest compounding in the valley." **[BRAM]:** "They hold
+paper on every roof in Ashford but this one."
+↳ _(and once that has:)_ "Is Sterne really as dangerous as people say?" → **[BRAM]
+(17 December, the critic's Prologue 15: in winters, as Tam's letter counts it):**
+"Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page,
+and names a price that sounds fair." **[BRAM]:** "Three winters on, it's cost you the
+roof."
 "It's nearly midnight." _(Progress)_ → **[BRAM]:** "So it is. Go on, then. Winner
 lights the Lantern. Nobody living's seen it lit. Make it a good one."
 
@@ -2845,6 +2909,12 @@ used here. Every line below is in the game; none is recorded yet.
   say." / "Who says?" / "Everyone."; in the evening, Bram watching the sky, the
   name cut under Corin's, "Who clapped first?", and "Forty years, and he still
   can't find the beat." / "She doesn't mind." Text only, not on the voice sheet.
+  (2 January 2027, Gary: "the lanterns are seeing in the new year but bigger because
+  it's the changing of the age". From the afternoon on, two villagers: "Lanterns up to
+  see the new year in, same as ever." / "Same lanterns. Bigger night." / "It's not every
+  new year an Age goes out with it." And the children's "Innkeeper's lad beat Corin.
+  With Bram's old Sparks." / "Never." / "Corin says it was the wind." becomes, to a
+  player who told her the moss that morning, "Never. He told me to play the moss.")
 - **4. The cot blanket (Bram's shelter, after the provisions).** **[INNER
   VOICE]:** "(A cot blanket, folded small, and a tin cup no bigger than my fist.
   Older than anything else on these shelves.)" **[BRAM]** _(at the pot, not
@@ -3039,3 +3109,34 @@ The build check's 1 to 4, and the evening review's 1, 2, 5, 7, 9, 10, 12 and 13.
   Day's opening, the camera easing in; the apron alone on its peg a moment
   longer; Bram's eyes on the coat first, then up to the protagonist.
 
+## Changes, 2 January 2027 (Gary: "On the what can come Before the first duel yes for 1-7 the lanterns are seeing in the new year but bigger because it's the changing of the age")
+
+His yes to the list of seven he was sent on the night of 1 January, from the critic's
+review of the duel coming first. The things are his yes; the new lines' words are his
+to change. None of them has to be done.
+
+- **1. The first tap on the duel screen sooner.** Bram's voice note, the die, and then
+  "Your Totems do the fighting. Bring the other duellist's Life down to nothing and
+  you've won." with the board up; the Sigils line after the first Totem's down. The
+  banner is "The Lantern Duel" / "A short game, for the green: ten Life each." The note
+  on the green before the duel is gone; after it, once, "(Everything you remembered of
+  Bram's teaching is kept in the menu, under How to Duel.)"
+- **2. Bram's card box on the counter.** "(Bram's card box, down off its shelf. It's
+  never down off its shelf.)" / **[BRAM]:** "Hands." And on the green, to a boy who
+  reached for it, "Hands." again as the box is held out.
+- **3. The eye in the fire.** The coals shift by themselves as the room's handed over;
+  tapped, one eye opens in them and shuts. "(Something in the coals opened one eye at
+  me, and shut it. Bram would say it's the draught.)" After the duel, to a boy who
+  looked: "It opened an eye at me this morning." / **[BRAM]:** "Did it."
+- **4. The children's question.** "Sprout! His Cinderpup's out. Which one?", Brookfin
+  or Mossling, and what they say to each. "He told me to play the moss." in the
+  afternoon.
+- **5. The bailiffs and Sterne** are asked about at Bram's stool in the evening, under
+  "Every roof but ours."; breakfast has two questions.
+- **6. Corin, after the letter:** "Last Lantern Night before I'm off to the city, and
+  I'm not going out on a loss to Bram's old Sparks."
+- **7. Lantern Night sees the new year in**, every year; bigger tonight because an Age
+  goes out with it. The Great Lantern is lit only when an Age ends, as before. A
+  lantern isn't hung for anybody. (Ellowen's story page: "Every year the village hangs
+  lanterns on it to see the new year in. Its Great Lantern is lit only when an Age
+  ends."; the duel screen's note on whose ground the green is; the villagers, above.)

@@ -82,6 +82,9 @@ var _pending: Array = []  # [frame, who, problem]: inside something, unless they
 ## (solids too long for the small things' check), checked for the player
 var _mischief := false
 var _nocollar := false
+var _nofinds := false
+var _moss := false
+var _picks := 0
 ## (29 December) from=green: begins with the crate in his arms on the green, for
 ## the lanterns, Corin and the Lantern Duel's talk by themselves; from=evening: with
 ## Corin at the mill, for the wall, the button and the collar; from=nell: her bench
@@ -156,6 +159,10 @@ func _ready() -> void:
 			_seed = int(s.substr(5))
 		elif s == "nocollar":
 			_nocollar = true   # (the collar left undone at the glass: Bram has him do it up)
+		elif s == "nofinds":
+			_nofinds = true   # (the card box and the fire walked past: 2 January 2027)
+		elif s == "moss":
+			_moss = true   # (the children told the moss: 2 January 2027)
 	# (29 December: when people glance and shift is chance, and a jerk of Corin's
 	# came one run in three. The seed's said, so the same run can be had again.)
 	if _seed < 0:
@@ -260,6 +267,35 @@ func _morning(v: AshfordVillage) -> void:
 	await _until(func() -> bool: return _objective() == "take_crate", 400.0, "Take the lantern crate")
 	await _shot("taproom_crate")
 	var e: Dictionary = InnRooms.eve(v)
+	# (2 January 2027, Gary's "yes for 1-7") Bram's card box on the counter, and
+	# what's in the fire: both there to be found, and found ("nofinds": walked
+	# past, and nothing's said of either on the green)
+	_expect(e.has("bar_box") and is_instance_valid(e.bar_box), "Bram's card box isn't on the counter at breakfast")
+	_expect(e.has("hearth_eye") and is_instance_valid(e.hearth_eye) and (e.hearth_eye as HearthEye)._eye != null, "there's nothing asleep in the taproom's fire (or it has no eye to open)")
+	_expect(world.get_node_or_null("BarBoxUse") != null, "the card box on the counter can't be tapped")
+	# (the coals shifted by themselves as the room was handed to him, the
+	# picture on the hearth for it, and the fire's been lit to tap since)
+	_expect(AshfordP1.fire_stirs == 1 and _heard("fire_flare"), "the coals didn't shift by themselves as he was turned loose (%d)" % AshfordP1.fire_stirs)
+	_expect(world.get_node_or_null("FireUse") != null, "the fire can't be tapped")
+	if not _nofinds:
+		await _secs(1.5)   # (the picture back on the room from his porridge)
+		await _find("BarBoxUse", "p1_box_hands", "Bram's card box")
+		_expect(AshfordP1.box_reaches == 1, "he didn't reach for the box (%d)" % AshfordP1.box_reaches)
+		_expect("never down off its shelf" in _said and _said.count("Hands.") == 1, "the box's thought and Bram's \"Hands.\" weren't both said at the counter")
+		await _shot("box_hands_done")
+		# (from the counter the hearth's off the side of the room's picture: a
+		# few steps across the room and it's in it, lit)
+		_goal = func() -> Vector3: return (e.root as Node3D).to_global(Vector3(2.3, 0, 1.0))
+		await _until(func() -> bool:
+			var fu = world.get_node_or_null("FireUse")
+			return fu == null or (not world.cam.is_position_behind(fu.target.global_position)
+				and get_viewport().get_visible_rect().grow(-40.0).has_point(world.cam.unproject_position(fu.target.global_position))), 40.0, "the fire in the picture as he crosses the room")
+		_goal = Callable()
+		await _find("FireUse", "p1_fire_eye", "the eye in the fire")
+		_expect(AshfordP1.fire_stirs == 1, "the coals shifted more than the once (%d)" % AshfordP1.fire_stirs)
+		_expect(AshfordP1.eyes_seen == 1 and not (e.hearth_eye as HearthEye).open_now, "the eye in the fire didn't open and shut again")
+		_expect("opened one eye at me" in _said, "nothing's thought about the eye in the fire")
+		await _shot("fire_eye_done")
 	await _go(func() -> Vector3: return (e.crate as Node3D).global_position, "the taproom")
 	# (29 December, Gary: nothing said to click the door, or named the menu.
 	# The menu's taught by opening it: the button's there, lit, the words say
@@ -300,10 +336,29 @@ func _the_rest(v: AshfordVillage) -> void:
 	await _until(func() -> bool: return Game.flag("ash_started"), 300.0, "the crate down at the Lantern")
 	_goal = Callable()
 	_expect(_heard("crate_set"), "the crate was set down without a sound")
+	# (2 January 2027, Gary's "yes for 1-7") the children's question on the way
+	# on to the green: asked once, two cards, and the one pressed is the one picked
+	if _from != "green":
+		_expect(AshfordP1.kids_asked == 1 and _picks == 1, "the children's question wasn't asked once on the way to the Lantern (asked %d, cards up %d)" % [AshfordP1.kids_asked, _picks])
+		_expect(AshfordP1.kids_picked == ("mossling" if _moss else "brookfin"), "the children were told \"%s\"" % AshfordP1.kids_picked)
+		_expect(bool(Game.flag("kids_moss")) == _moss, "what the children were told isn't remembered rightly")
 	# ---- Corin, Bram's deck, the Lantern Duel
 	await _until(func() -> bool: return Game.flag("corin_met"), 40.0, "Corin calling")
 	await _until(func() -> bool: return Game.flag("ash_won_lantern") and not world.busy, 600.0, "the Lantern Duel and Bram's lines")
 	await _shot("afternoon")
+	# (2 January 2027, Gary's "yes for 1-7") what he found at breakfast is
+	# answered on the green: "Hands." again as the box is held out, and the
+	# eye in the fire owned up to when the Salamander's given; and neither, to
+	# a boy who walked past both
+	if _from != "green":
+		if _nofinds:
+			_expect(_said.count("Hands.") == 0, "\"Hands.\" was said to a boy who never reached for the box")
+			_expect(not ("Did it." in _said), "the eye in the fire was answered to a boy who never looked")
+		else:
+			_expect(_said.count("Hands.") == 2, "\"Hands.\" wasn't said again as the box was held out (%d in all)" % _said.count("Hands."))
+			_expect("It opened an eye at me this morning." in _said and "Did it." in _said, "the eye in the fire wasn't answered when the Salamander was given")
+	# (the lesson's first tap's sooner, and what was learnt is pointed to after)
+	_expect("under How to Duel" in _said or Game.flag("told_how_to_duel"), "nothing says where the duel's teaching is kept")
 	# (1 January 2027, Gary: the duel first, "then after the duel we can have
 	# the normal talk about the letter etc", and the critic's 12, "12 yes".)
 	# Corin's news waits at the merchant carts: the objective and the arrow
@@ -830,7 +885,9 @@ func _process(delta: float) -> void:
 	for u in world.get_children():
 		# (the top of the attic stairs waits its turn: the shutter first, so
 		# the latching is played every run)
-		if u is AshfordP1.Use and (u.name == "GoDown" or u.only_free):
+		# (2 January 2027: nor the card box on the counter and the fire, which
+		# the morning goes to one at a time, _find)
+		if u is AshfordP1.Use and (u.name == "GoDown" or u.only_free or String(u.name) in ["BarBoxUse", "FireUse"]):
 			continue
 		if u is AshfordP1.Use and not _uses.has(u.get_instance_id()):
 			_uses[u.get_instance_id()] = true
@@ -845,6 +902,10 @@ func _process(delta: float) -> void:
 				if c is DeckReveal and not c.has_meta("seen"):
 					c.set_meta("seen", true)
 					_reveal(c)
+				# (2 January 2027: the children's two cards)
+				if c is CardPick and not c.has_meta("seen"):
+					c.set_meta("seen", true)
+					_pick_card(c)
 	# (17 December: the meter at Tam's wheel, as the night's cart: push,
 	# push, then let go in the gold)
 	for q in Cine.overlay(world).find_children("*", "CartHeave", true, false):
@@ -1005,6 +1066,24 @@ func _answer(dlg: DialogueBox) -> int:
 	return 0
 
 
+## One of the morning's finds: tapped until it's used, and its scene seen out.
+func _find(use_name: String, flag: String, what: String) -> void:
+	var taps := [0]
+	await _until(func() -> bool:
+		if Game.flag(flag):
+			return true
+		var u = world.get_node_or_null(use_name)
+		if u != null and not u._done and Time.get_ticks_msec() - int(u._armed) > 400 and not hud.dialogue.visible and _frame % 24 == 0:
+			taps[0] += 1
+			if taps[0] == 1:
+				_expect(not world.cam.is_position_behind(u.target.global_position)
+					and get_viewport().get_visible_rect().has_point(world.cam.unproject_position(u.target.global_position)), what + " can't be seen to be tapped")
+				_shot("find_" + flag)
+			hud.tapped.emit(world.cam.unproject_position(u.target.global_position))
+		return false, 150.0, what)
+	await _until(func() -> bool: return _objective() in ["take_crate", "crate_or_eat"], 60.0, what + ", and the room his again")
+
+
 func _use(u) -> void:
 	await _secs(0.8)
 	if not is_instance_valid(u):
@@ -1031,6 +1110,26 @@ func _use(u) -> void:
 			return
 		hud.tapped.emit(world.cam.unproject_position(u.target.global_position))
 		await _secs(0.8)
+
+
+## The children's question: a press on the card chosen ("moss": the wrong one).
+func _pick_card(c: CardPick) -> void:
+	_picks += 1
+	await _secs(1.2)
+	if not is_instance_valid(c):
+		return
+	await _shot("card_pick")
+	_expect(c.cards.size() == 2 and c.title != "" and c.subtitle != "", "the children's cards came up without both cards, the question and what to do")
+	var i := 1 if _moss else 0
+	var r := c.card_rect(i)
+	_expect(Rect2(Vector2.ZERO, c.size).encloses(r) and r.size.x > 120.0, "a card of the children's is off the screen or too small to tap: %s" % r)
+	_expect(not c.card_rect(0).intersects(c.card_rect(1)), "the children's two cards lie over each other")
+	for k in 6:
+		if not is_instance_valid(c) or c.chosen >= 0:
+			break
+		await _click(c.get_global_rect().position + r.get_center())
+		await _secs(0.3)
+	_expect(not is_instance_valid(c) or c.chosen == i, "a press on a card of the children's didn't pick it")
 
 
 func _reveal(r: DeckReveal) -> void:

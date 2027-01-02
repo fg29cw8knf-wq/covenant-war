@@ -265,7 +265,7 @@ const GODS := {
 	],
 	"ellowen": [
 		["", "The Lantern Keeper: the god of lanterns, roads home, and the dead who walk them. She isn't afraid of the dead."],
-		["", "The green at Ashford is her ground. Its Great Lantern is lit only when an Age ends."],
+		["", "The green at Ashford is her ground. Every year the village hangs lanterns on it to see the new year in. Its Great Lantern is lit only when an Age ends."],
 	],
 	"orrun": [
 		["", "The Stone Warden: the old god of quarries, cairns and boundary stones. Slow, silent, and as honest as a wall."],

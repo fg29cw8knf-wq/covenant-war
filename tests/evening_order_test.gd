@@ -23,6 +23,12 @@ var problems: Array = []
 var said: Array = []
 var offered: Array = []
 var want := ""       # the answer to pick when it's offered ("" the first)
+var first: Array = []        # answers to pick before `want`, in this order, as each comes up
+var asked: Array = []        # every answer picked that was wanted, in order
+var first_seen := {}         # answer -> the round of choices it was first offered in ("asked:<answer>": the round it was picked)
+var _round := 0
+const Ashford_BAILIFFS := "Ironvault's bailiffs were on the road early today."
+const Ashford_STERNE := "Is Sterne really as dangerous as people say?"
 var _last := ""
 
 
@@ -93,13 +99,22 @@ func _ready() -> void:
 	said.clear()
 	offered.clear()
 	want = "It's nearly midnight."
+	# (2 January 2027, Gary's "yes for 1-7": the bailiffs and Sterne, asked about
+	# here now and not at breakfast. Each comes up once the one before it's been
+	# asked: the roof, then the bailiffs, then Sterne.)
+	first = ["Every roof but ours.", Ashford_BAILIFFS, Ashford_STERNE]
 	world.busy = false
 	var go := func() -> void: await world._talk(bram)
 	go.call()
 	var t := 0.0
-	while t < 60.0 and not Game.flag("ash_lantern_duel"):
+	while t < 90.0 and not Game.flag("ash_lantern_duel"):
 		await get_tree().process_frame
 		t += get_process_delta_time()
+	_expect(asked == ["Every roof but ours.", Ashford_BAILIFFS, Ashford_STERNE, "It's nearly midnight."], "the evening's questions weren't asked in their order: %s" % [asked])
+	_expect(first_seen.get(Ashford_BAILIFFS, -1) > first_seen.get("asked:Every roof but ours.", 99), "the bailiffs were offered before the roof was asked about")
+	_expect(first_seen.get(Ashford_STERNE, -1) > first_seen.get("asked:" + Ashford_BAILIFFS, 99), "Sterne was offered before the bailiffs were asked about")
+	for line: String in ["They're always early when a note falls due.", "They hold paper on every roof in Ashford but this one.", "Sterne doesn't raise a sword.", "Three winters on, it's cost you the roof."]:
+		_expect(said.any(func(x: String) -> bool: return x.contains(line)), "Bram's \"%s\" wasn't said in the evening" % line)
 	_expect(offered.has("It's nearly midnight."), "\"It's nearly midnight.\" not offered after Corin")
 	_expect(Game.flag("ash_lantern_duel"), "\"It's nearly midnight.\" didn't start midnight after Corin")
 	print("EVENING ORDER: ", "ok" if problems.is_empty() else "%d problems: %s" % [problems.size(), "; ".join(problems)])
@@ -133,7 +148,21 @@ func _process(_d: float) -> void:
 			for o in opts:
 				offered.append(o)
 			print("    [", " | ".join(opts), "]")
-		var k := opts.find(want) if want != "" else -1
+		_round += 1
+		for o: String in opts:
+			if not first_seen.has(o):
+				first_seen[o] = _round
+		var k := -1
+		# (whatever's to be asked first, in its order, as it comes up)
+		for f: String in first:
+			if not asked.has(f):
+				k = opts.find(f)
+				break
+		if k < 0:
+			k = opts.find(want) if want != "" else -1
+		if k >= 0:
+			asked.append(opts[k])
+			first_seen["asked:" + String(opts[k])] = _round
 		# the wanted answer, else the leave line (the last), so a hub ends
 		dlg._chosen.emit(k if k >= 0 else opts.size() - 1)
 	elif dlg._waiting:

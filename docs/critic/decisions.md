@@ -749,3 +749,23 @@ before (13 to 35) is a yes; 4 and 5 stay turned down; 3 with his condition.
   banker talk to the evening), and what Lantern Night is for. Of the morning's review
   (`reviews/2027-01-01.md`) 1 and 12 are his yes; 2 fell with 1; 3 its author withdrew; 4 and
   5 are the night's 6 and 10; 6 to 11 wait.
+- **All seven things before the first duel are in** (Gary, 2 January 2027, 07:05, of the list
+  of seven he was sent at midnight: "On the what can come Before the first duel yes for 1-7").
+  In that list's order, with the night review's numbers: 1 the first tap on the duel screen
+  sooner (its 6); 2 Bram's card box on the counter and "Hands.", said again as the box is held
+  out (7); 3 the eye in the fire, owned up to when the Salamander's given (8); 4 the children's
+  question, "His Cinderpup's out. Which one?" (9); 5 the bailiffs and Sterne asked about at
+  Bram's stool in the evening, not at breakfast (10); 6 Corin's line after the letter, "Last
+  Lantern Night before I'm off to the city, and I'm not going out on a loss to Bram's old
+  Sparks." (4); 7 what Lantern Night is for. His yes was to the things; **the words of the new
+  lines are still his to change.**
+- **Lantern Night sees the new year in** (the same message: "the lanterns are seeing in the
+  new year but bigger because it's the changing of the age"). It comes every year; this one is
+  bigger because an Age goes out with it. The Great Lantern is lit only when an Age ends, as
+  before. So **a lantern isn't hung for anybody**: the night review's idea of naming who the
+  third lantern is for is dead, and nothing is to say the lanterns are for the dead, for luck
+  or for a god's favour.
+- **Nothing that was added before the duel has to be done.** The card box, the fire and the
+  porridge can each be walked past; the children's question takes one tap. A boy who walked
+  past the box never hears "Hands." on the green, and one who never looked in the fire gets
+  no "Did it."

@@ -2075,7 +2075,10 @@ const TAPROOM := [
 	# there would be: "Ask what he was doing out there ... and he finds a
 	# barrel that needs moving." No thought of the hero's after it: the
 	# player gets there first.)
-	{"ask": ["The mark woke me. It was burning.", "Ironvault's bailiffs are on the road early today.", "Is Tam going to lose the mill tonight?"],
+	# (2 January 2027, Gary's "yes for 1-7": the bailiffs and Sterne are asked
+	# about at his stool in the evening now, Ashford._bram_hub. Four boxes off
+	# the longest road to the first duel.)
+	{"ask": ["The mark woke me. It was burning.", "Is Tam going to lose the mill tonight?"],
 		"leave": "I'll get the lanterns down to the green.", "then": [
 		[
 			{"scene": "rag_stops"},
@@ -2092,10 +2095,6 @@ const TAPROOM := [
 			]},
 		],
 		[
-			{"who": "bram", "say": "They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley.", "feel": "hard"},
-			{"who": "bram", "say": "They hold paper on every roof in Ashford but this one.", "feel": "hard"},
-		],
-		[
 			{"who": "bram", "say": "Tam's down there right now counting flour sacks he hasn't even ground yet.", "feel": "worried"},
 			{"who": "bram", "say": "Poor bastard can't read the letter in his own pocket, and he's too proud to ask Nell.", "feel": "sad"},
 			# (16 December, the critic's 18: why Bram, his friend of twenty
@@ -2105,12 +2104,7 @@ const TAPROOM := [
 		],
 		# (19: the inn's roof is asked about at his stool in the evening now,
 		# Ashford._bram_evening)
-	], "follow": {1: ["Is Sterne really as dangerous as people say?", [
-		# (17 December, the critic's Prologue 15: in winters, as Tam's letter
-		# counts it an hour later)
-		{"who": "bram", "say": "Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair.", "feel": "hard"},
-		{"who": "bram", "say": "Three winters on, it's cost you the roof.", "feel": "hard"},
-	]]}},
+	]},
 	{"who": "bram", "say": "Finish your porridge. Then the lantern crate, from the corner: take it down to the green."},   # (17d: porridge has no crumbs)
 ]
 ## Once the menu's been opened and shut (menu_lesson, 29 December). It was
@@ -4704,6 +4698,28 @@ static func _taproom(w: World) -> void:
 		sp.add_child(sb)
 		_spoon_stands(sp)
 		e["porridge"] = bowl
+	# (2 January 2027, Gary's "yes for 1-7".) What's asleep in the fire, twenty
+	# years before Bram says so (HearthEye); and his card box, down off its
+	# shelf and on the counter by his elbow, the morning he means to give it
+	var fire: HearthEye = e.get("hearth_eye", null)
+	if fire == null or not is_instance_valid(fire):
+		fire = HearthEye.make(v)
+		root.add_child(fire)
+		e["hearth_eye"] = fire
+		for b in HearthEye.BLOCKS:
+			(e.blocks as Array).append(b)
+	var bar_box: Node3D = e.get("bar_box", null)
+	if bar_box == null or not is_instance_valid(bar_box):
+		# (the box he holds out on the green, made by the green's own script:
+		# it has no class name, and this file's loaded by it, so by its path)
+		var green = load("res://scripts/world/areas/ashford.gd")
+		bar_box = green._card_box()
+		bar_box.name = "BarBox"
+		root.add_child(bar_box)
+		e["bar_box"] = bar_box
+		var box_high: Vector3 = green.box_size(bar_box)
+		bar_box.position = BAR_BOX_AT + Vector3(0, box_high.y * 0.5, 0)
+		bar_box.rotation = Vector3(0, BAR_BOX_YAW, 0)
 	# Bram in the walkway behind the counter, the player a step off its front
 	# (25 October: he stood inside the counter, his back in the shelves)
 	var bram_at: Vector3 = e.bar_behind
@@ -4738,6 +4754,15 @@ static func _taproom(w: World) -> void:
 	if bf is Figure3D:
 		(bf as Figure3D).look_toward(w.player.global_position, w.cam)
 		_back_off_bar(w, bf as Figure3D, "left", (e.bar_top as Vector3).y if e.has("bar_top") else root.global_position.y + 1.13)
+	# (2 January 2027, Gary's "yes for 1-7"; the critic's 8: "as he goes for
+	# the crate, the coals in the taproom hearth shift by themselves". From
+	# the counter the hearth's off the side of the room's picture, and they'd
+	# shift for nobody: so the picture goes to it for the moment they do,
+	# before the room's his)
+	if not Game.flag("p1_fire_eye") and is_instance_valid(fire) and finds_on:
+		await _fire_stirs(w, e, fire)
+		if not is_instance_valid(w) or not w.is_inside_tree():
+			return
 	# the crate from the corner: walk to it and take it; or the porridge
 	# first, from the bar (2 November, Gary: "should have option to eat the
 	# porridge on the side and have character eat if they want"): the bowl
@@ -4762,6 +4787,44 @@ static func _taproom(w: World) -> void:
 	var eat := [false]
 	var bowl_use: Use = null
 	var bowl_glow: Node3D = null
+	# (2 January 2027) the two things to find on the way to it: the card box on
+	# the counter, and the fire, whose coals have just shifted by themselves
+	# (_fire_stirs, below)
+	var found := [""]
+	var finds := {}     # name -> [its Use, its glow]
+	if not Game.flag("p1_box_hands") and finds_on:
+		var bg := light_up(v, bar_box, Vector3(0, 0.02, 0), 0.26)
+		var bu := Use.new()
+		bu.name = "BarBoxUse"
+		bu.w = w
+		bu.target = bar_box
+		bu.reach = 1.0
+		bu.stand = root.to_global(BAR_BOX_STAND)
+		bu.glow = bg
+		w.add_child(bu)
+		bu.used.connect(func() -> void: found[0] = "box")
+		finds["box"] = [bu, bg]
+	if not Game.flag("p1_fire_eye") and is_instance_valid(fire) and finds_on:
+		var fm := Node3D.new()
+		fm.name = "FireMark"
+		fire.add_child(fm)
+		fm.position = HearthEye.BED[0] + Vector3(-0.08, 0.18, 0.0)
+		var fg := light_up(v, fm, Vector3.ZERO, 0.42)
+		var fu := Use.new()
+		fu.name = "FireUse"
+		fu.w = w
+		fu.target = fm
+		fu.reach = HearthEye.REACH
+		fu.stand = root.to_global(HearthEye.STAND)
+		fu.glow = fg
+		w.add_child(fu)
+		fu.used.connect(func() -> void: found[0] = "fire")
+		finds["fire"] = [fu, fg, fm]
+	var drop := func(which: String) -> void:
+		for n in finds.get(which, []):
+			if is_instance_valid(n):
+				(n as Node).queue_free()
+		finds.erase(which)
 	if not Game.flag("p1_ate"):
 		var bowl: Node3D = e.porridge
 		bowl_glow = light_up(v, bowl, Vector3(0, 0.05, 0), 0.3)
@@ -4775,9 +4838,23 @@ static func _taproom(w: World) -> void:
 		bowl_use.used.connect(func() -> void: eat[0] = true)
 	while true:
 		await walk_room(w, e, root.to_global(Vector3(0.2, 2.6, 2.6)), func(p: Vector3) -> bool:
-			return eat[0] or Vector2(p.x - corner.x, p.z - corner.z).length() < 1.15, "", stray)
+			return eat[0] or found[0] != "" or Vector2(p.x - corner.x, p.z - corner.z).length() < 1.15, "", stray)
 		if not is_instance_valid(w) or not w.is_inside_tree():
 			return
+		if found[0] != "":
+			var which: String = found[0]
+			found[0] = ""
+			drop.call(which)
+			if which == "box":
+				await _box_hands(w, e, bar_box)
+			else:
+				await _fire_eye(w, e, fire)
+			if not is_instance_valid(w) or not w.is_inside_tree():
+				return
+			controls_on(w)
+			w.hud._menu_btn.visible = false
+			coach(w).objective("take_crate" if Game.flag("p1_ate") else "crate_or_eat")
+			continue
 		if not eat[0]:
 			break
 		eat[0] = false
@@ -4793,6 +4870,10 @@ static func _taproom(w: World) -> void:
 		bowl_use.queue_free()
 	if is_instance_valid(bowl_glow):
 		bowl_glow.queue_free()
+	# (the crate's in his arms from here: the box and the fire are for a boy
+	# with his hands free)
+	for which: String in finds.keys():
+		drop.call(which)
 	await use(w, cr, "take_crate", 0.0, Vector3.INF, 0.55)
 	await _take_crate(w, cr, e)
 	# (29 December, Gary: "Before leaving the inn it gives no indication you
@@ -4868,6 +4949,145 @@ static func _taproom(w: World) -> void:
 	await Cine.fade(w, 1.0, 0.7)
 	Sfx.prop("door_close", -3.0)   # (shut behind you, in the black: it's shut when the street comes up; 26 November)
 	door.rotation.y = 0.0
+	# (and the card box off the counter: it's in his apron pocket on the green)
+	if is_instance_valid(bar_box):
+		bar_box.queue_free()
+	e.erase("bar_box")
+
+
+## Bram's card box on the counter (2 January 2027, Gary's "yes for 1-7"; the
+## critic's 7): where its foot is in the room (the counter's top is at 1.13:
+## by Bram's elbow, north of where he wipes, his side of the middle) and how
+## it's turned; where the player stands to it, and how far his hand gets.
+const BAR_BOX_AT := Vector3(InnRooms.BAR_X - 0.06, 1.13, -0.78)
+const BAR_BOX_YAW := 0.35
+const BAR_BOX_STAND := Vector3(InnRooms.BAR_X + 0.425 + 0.24, 0, -0.78)
+const BOX_THOUGHT := [{"who": "player", "say": "[i](Bram's card box, down off its shelf. It's never down off its shelf.)[/i]", "feel": "thinks"}]
+const BOX_HANDS := [{"who": "bram", "say": "Hands.", "feel": "hard"}]
+## The fire (the critic's 8): where the picture looks at it from as its coals
+## shift (the room's own frame), and what he makes of what he saw.
+const FIRE_GLANCE_FROM := Vector3(1.5, 1.35, 1.7)
+const FIRE_THOUGHT := [{"who": "player", "say": "[i](Something in the coals opened one eye at me, and shut it. Bram would say it's the draught.)[/i]", "feel": "shock"}]
+## (the tests') How often the fire's stirred, the box been reached for and the
+## eye been seen, this run; and how far his hand got towards the box (m).
+static var fire_stirs := 0
+static var box_reaches := 0
+static var eyes_seen := 0
+## false: neither's there to be found, and the coals don't shift (the tests'
+## before).
+static var finds_on := true
+
+
+## The coals shift by themselves, and the picture's on the hearth as they do:
+## a settle, a flare, a few sparks, and it's the room again. He looks round at it.
+static func _fire_stirs(w: World, e: Dictionary, fire: HearthEye) -> void:
+	var root: Node3D = e.root
+	var at := fire.to_global(HearthEye.BED[0] + Vector3(0, 0.12, 0))
+	Cine.move(w, root.to_global(FIRE_GLANCE_FROM), at, 0.6, 40.0)
+	await Cine.wait(w, 0.65)
+	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(fire):
+		return
+	fire.stir()
+	fire_stirs += 1
+	PlayRecord.note("seen", "", "The picture goes to the taproom's hearth: the coals shift by themselves, a flare, a few sparks. (Then the fire is lit to tap.)")
+	Cine.look(w, "player", at)
+	await Cine.wait(w, 1.25)
+
+
+## He reaches for the box; one word from Bram, and his hand comes back. The
+## word's said again on the green, when the box is held out to him
+## (Ashford._corin_morning, "p1_box_hands").
+static func _box_hands(w: World, e: Dictionary, box: Node3D) -> void:
+	var root: Node3D = e.root
+	var pf = w.player_doll
+	w.busy = true
+	w.cine = true
+	w.hud.set_controls_visible(false)
+	coach(w).objective("")
+	var stand := root.to_global(BAR_BOX_STAND)
+	if Vector2(w.player.global_position.x - stand.x, w.player.global_position.z - stand.z).length() > 0.1:
+		await Cine.path(w, "player", [stand], 1.0)
+	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(box):
+		return
+	var at_box: Vector3 = box.global_position
+	Cine.look(w, "player", at_box)
+	# from the room's south side: his back and shoulder near, the box on the
+	# oak beyond his hand, Bram behind it
+	Cine.move(w, root.to_global(Vector3(InnRooms.BAR_X + 1.75, 1.55, 0.55)), root.to_global(Vector3(InnRooms.BAR_X + 0.05, 1.2, -0.6)), 0.8, 38.0)
+	await Cine.wait(w, 0.5)
+	await w.run_steps(BOX_THOUGHT, null)
+	w.hud.dialogue.close()
+	# his hand up by his ribs, and out over the counter's edge towards it (up
+	# first: straight from his side it'd come up through the oak, as it did to
+	# the spoon, 28 December); it never gets there
+	var mark: Node3D = null
+	if pf is Figure3D and e.has("bar_top"):
+		var me := pf as Figure3D
+		var high := me.to_own(Vector3(0, (e.bar_top as Vector3).y + 0.14, 0)).y
+		mark = me.carry(Node3D.new(), Vector3(-0.25, high, 0.08))
+		me._reach("right", mark, 0.35)
+		await Cine.wait(w, 0.38)
+		var out := w.create_tween()
+		out.tween_property(mark, "position", Vector3(-0.17, high, 0.36), 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		await Cine.wait(w, 0.42)
+	else:
+		await Cine.wait(w, 0.6)
+	box_reaches += 1
+	PlayRecord.note("seen", "", "His hand goes out over the counter towards Bram's card box.")
+	Cine.look(w, "bram", w.player.global_position)
+	await w.run_steps(BOX_HANDS, null)
+	w.hud.dialogue.close()
+	# ... and back, a deal quicker than it went out
+	if mark != null and is_instance_valid(mark) and pf is Figure3D:
+		var me2 := pf as Figure3D
+		var back := w.create_tween()
+		back.tween_property(mark, "position", Vector3(-0.25, mark.position.y, 0.08), 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await back.finished
+		if is_instance_valid(me2):
+			me2._reach("right", null, 0.35)
+		await Cine.wait(w, 0.4)
+		if is_instance_valid(mark):
+			mark.queue_free()
+	Game.set_flag("p1_box_hands")
+	PlayRecord.note("seen", "", "His hand comes back.")
+	Cine.look(w, "bram", root.to_global(Vector3(InnRooms.BAR_X + 2.0, 1.2, 0.3)))
+	Cine.move(w, root.to_global(Vector3(0.2, 2.6, 2.6)), w.player.global_position + Vector3(0, 1.0, 0), 0.7, 50.0)
+
+
+## He goes and looks in the fire, and something in it looks back: one eye in
+## the coals opens, finds him, and shuts. Nobody says what it is until Bram
+## gives it him after the duel ("twenty years asleep in my fire";
+## Ashford._after_the_duel, "p1_fire_eye").
+static func _fire_eye(w: World, e: Dictionary, fire: HearthEye) -> void:
+	var root: Node3D = e.root
+	w.busy = true
+	w.cine = true
+	w.hud.set_controls_visible(false)
+	coach(w).objective("")
+	var stand := root.to_global(HearthEye.STAND)
+	if Vector2(w.player.global_position.x - stand.x, w.player.global_position.z - stand.z).length() > 0.1:
+		await Cine.path(w, "player", [stand], 1.0)
+	if not is_instance_valid(w) or not w.is_inside_tree() or not is_instance_valid(fire):
+		return
+	Cine.look(w, "player", fire.head())
+	await Cine.wait(w, 0.3)
+	# down in the coals with it, from the room's side
+	Cine.move(w, root.to_global(HearthEye.SHOT_FROM), fire.head(), 1.0, HearthEye.SHOT_FOV)
+	await Cine.wait(w, 1.7)
+	await fire.open(w.player.global_position + Vector3(0, 1.5, 0))
+	eyes_seen += 1
+	PlayRecord.note("seen", "", "He's gone to the fire and looked in. Close on the coals: something dark lying in them, and one gold eye opens, finds him, and shuts.")
+	await Cine.wait(w, 1.15)
+	await fire.shut()
+	await Cine.wait(w, 0.7)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	Game.set_flag("p1_fire_eye")
+	Cine.move(w, root.to_global(Vector3(1.3, 1.75, 2.3)), w.player.global_position + Vector3(0.4, 1.15, -0.1), 0.7, 44.0)
+	await Cine.wait(w, 0.55)
+	await w.run_steps(FIRE_THOUGHT, null)
+	w.hud.dialogue.close()
+	Cine.move(w, root.to_global(Vector3(0.2, 2.6, 2.6)), w.player.global_position + Vector3(0, 1.0, 0), 0.7, 50.0)
 
 
 ## The menu, taught by using it (29 December, Gary: "no mention about the
@@ -5956,6 +6176,15 @@ static func _street(w: World) -> void:
 			best = Vector2(w.player.global_position.x, w.player.global_position.z).length()
 			since = 0.0
 			continue
+		# (2 January 2027, Gary's "yes for 1-7": the children's game. As he comes
+		# on to the green one of them runs over with a question)
+		if d < GREEN_R + KIDS_ASK_OUT and not Game.flag("p1_kids_asked") and kids_ask:
+			await _kids_card(w)
+			if not is_instance_valid(w):
+				return
+			best = Vector2(w.player.global_position.x, w.player.global_position.z).length()
+			since = 0.0
+			continue
 		since += w.get_process_delta_time()
 		if d < best - 1.0:
 			best = d
@@ -5969,6 +6198,121 @@ static func _street(w: World) -> void:
 	w.busy = true
 	w._move_target = null
 	w.hud.set_controls_visible(false)
+
+
+## The children's game (2 January 2027, Gary's "yes for 1-7"; the critic's 9):
+## the only card anyone's asked to choose before the Lantern Duel, in a village
+## where everybody plays and the one boy with no deck is the one they ask. As he
+## crosses on to the green with the crate, one of the children round Corin runs
+## over: the other boy's Cinderpup is out, and she has two cards. He taps the one
+## she should play. Water, and it's what Corin grumbles at and Bram points out in
+## the duel ("Water puts fire out."); moss, and it's remembered in the afternoon
+## ("He told me to play the moss.", Ashford.OVERHEARD). Text only, as the
+## children are. How far out from the green's edge he's asked (m), who asks and
+## who's playing her, the two cards, and the words.
+const KIDS_ASK_OUT := 3.6
+const KIDS_ASKER := "p1_kid_b"
+const KIDS_OTHER := "p1_kid_a"
+const KIDS_CARDS := ["brookfin", "mossling"]
+const KIDS_ASK := "Sprout! His Cinderpup's out. Which one?"
+const KIDS_ASK_TITLE := "\"His Cinderpup's out. Which one?\""
+const KIDS_ASK_HOW := "(Tap the card she should play.)"
+const KIDS_RIGHT := [["Another child", "That's cheating. He's Bram's."], ["A child", "Water puts fire out. I knew that."]]
+const KIDS_WRONG := [["Another child", "Ha! Moss burns."], ["A child", "You're meant to be good at this."]]
+## false: nobody asks (the tests' before). And what's been asked and picked
+## this run (the tests').
+static var kids_ask := true
+static var kids_asked := 0
+static var kids_picked := ""
+
+
+static func _kids_card(w: World) -> void:
+	Game.set_flag("p1_kids_asked")   # (once, whatever comes of it)
+	var gb := Cine.body(w, KIDS_ASKER)
+	var ob := Cine.body(w, KIDS_OTHER)
+	if gb == null or ob == null or not gb.is_visible_in_tree():
+		return
+	var v := village(w)
+	w.busy = true
+	w._move_target = null
+	w.hud.set_controls_visible(false)
+	var homes := {KIDS_ASKER: gb.global_position, KIDS_OTHER: ob.global_position}
+	for b: Node3D in [gb, ob]:
+		b.set_meta("life_busy", true)
+	var p := w.player.global_position
+	var from := gb.global_position - p
+	from.y = 0.0
+	var dir := from.normalized() if from.length() > 0.5 else Vector3(-1, 0, 0)
+	var side := dir.cross(Vector3.UP).normalized()
+	# she pulls up a couple of strides short of him and his crate, the other
+	# one a stride behind her and to one side
+	var stop := Cine.off_blockers(w, p + dir * 1.9, 0.35)
+	stop.y = v.height(stop.x, stop.z)
+	var stop2 := Cine.off_blockers(w, p + dir * 2.9 + side * 1.0, 0.35)
+	stop2.y = v.height(stop2.x, stop2.z)
+	Cine.look(w, "player", gb.global_position)
+	# her question's called as she comes
+	var gf = Cine.fig(w, KIDS_ASKER)
+	if gf is Figure3D:
+		(gf as Figure3D).talk_mouth(true, clampf(KIDS_ASK.length() / 15.0, 0.7, 4.0))
+	w.hud.dialogue.bark("A child", null, KIDS_ASK)
+	kids_asked += 1
+	Cine.path(w, KIDS_OTHER, [stop2], 3.0, "run")
+	var run := [false]
+	var runs := func() -> void:
+		await Cine.path(w, KIDS_ASKER, [stop], 3.4, "run")
+		run[0] = true
+	runs.call()
+	var t := 0.0
+	while is_instance_valid(w) and w.is_inside_tree() and not run[0] and t < 6.0:
+		await w.get_tree().process_frame
+		t += w.get_process_delta_time()
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	Cine.look(w, KIDS_ASKER, w.player.global_position)
+	Cine.look(w, "player", gb.global_position)
+	Cine.look(w, KIDS_OTHER, gb.global_position)
+	# (the question's had time to be read, however short her run was)
+	await Cine.wait(w, maxf(0.3, 1.7 - t))
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	PlayRecord.note("choice", Game.player_name, "", {"options": KIDS_CARDS.map(func(c): return (String(DuelCards.CARDS[c].name) if DuelCards.CARDS.has(c) else String(c)) + " (its card, held up)"),
+		"asked": KIDS_ASK_TITLE + " " + KIDS_ASK_HOW})
+	var card: String = await Cine.pick_card(w, KIDS_CARDS, KIDS_ASK_TITLE, KIDS_ASK_HOW)
+	if not is_instance_valid(w) or not w.is_inside_tree():
+		return
+	kids_picked = card
+	var right := card == String(KIDS_CARDS[0])
+	if not right:
+		Game.set_flag("kids_moss")
+	PlayRecord.note("picked", "", String(DuelCards.CARDS[card].name) if DuelCards.CARDS.has(card) else card)
+	if right:
+		Cine.act(w, KIDS_ASKER, "cheer")
+	else:
+		Cine.hop(w, KIDS_ASKER, 0.2)
+	# it's his feet again at once: what they say to it is said as he walks on,
+	# and they're off back to their game
+	var said := func() -> void:
+		var lines: Array = KIDS_RIGHT if right else KIDS_WRONG
+		for k in lines.size():
+			if not is_instance_valid(w) or not w.is_inside_tree():
+				return
+			var who: String = KIDS_OTHER if k == 0 else KIDS_ASKER
+			var f = Cine.fig(w, who)
+			if f is Figure3D:
+				(f as Figure3D).talk_mouth(true, clampf(String(lines[k][1]).length() / 15.0, 0.7, 4.0))
+			await w.hud.dialogue.bark(String(lines[k][0]), null, String(lines[k][1]))
+			if k == 0 and is_instance_valid(w) and w.is_inside_tree():
+				for id: String in homes:
+					Cine.path(w, id, [homes[id]], 3.0, "run")
+		await w.get_tree().create_timer(2.5, false).timeout
+		for b: Node3D in [gb, ob]:
+			if is_instance_valid(b):
+				b.remove_meta("life_busy")
+	said.call()
+	Cine.look(w, "player", Vector3(0.0, w.player.global_position.y, 0.0))
+	controls_on(w)
+	w.busy = false
 
 
 ## Off the green's east side into the lane to Tam's mill (AshfordDay.LANE_MOUTH

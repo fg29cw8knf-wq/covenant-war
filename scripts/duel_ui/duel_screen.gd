@@ -3585,7 +3585,7 @@ func _ground_short(gg: String) -> String:
 ## Ellowen's, the Lantern Keeper's; elsewhere, the god's name.
 func _ground_whose(gg: String) -> String:
 	if _arena_name == "ashford":
-		return "Ashford's green is Ellowen's, the Lantern Keeper's: it's her festival the village keeps every year"
+		return "Ashford's green is Ellowen's, the Lantern Keeper's: it's her festival the village keeps every new year"
 	return "This one is %s's" % DuelSynergy.god_name(gg)
 
 

@@ -1143,6 +1143,22 @@ static func read(w: World, text: String) -> void:
 
 
 ## A gift of cards shown big over everything (DeckReveal); waits for the tap.
+## A card to pick out of a few held up (CardPick): the one picked.
+static func pick_card(w: World, cards: Array, title: String, subtitle := "") -> String:
+	var layer := CanvasLayer.new()
+	layer.layer = 16
+	w.add_child(layer)
+	var p := CardPick.new()
+	p.cards = cards
+	p.title = title
+	p.subtitle = subtitle
+	p.theme = UITheme.make()
+	layer.add_child(p)
+	var card: String = await p.picked
+	layer.queue_free()
+	return card
+
+
 static func reveal(w: World, cards: Array, title: String, subtitle := "") -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 16

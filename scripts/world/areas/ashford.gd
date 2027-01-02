@@ -113,10 +113,16 @@ const LESSON := {
 	# if nothing's pressed for six seconds the game says what wins it)
 	"idle_hint": {"turn": 4, "after": 6.0, "say": "(Tap Brookfin, choose a move, then tap Corin's Life.)"},
 	"events": {
+		# (2 January 2027, Gary's "yes for 1-7"; the critic's 4 of 1 January and
+		# 6 of that night: before the player's first tap on the duel screen there
+		# was a rule he couldn't read yet (LESSON_RULE), a box of lore, and the
+		# fourth telling in a row that Bram's teaching will come back. The die's
+		# on the second box now, not the fifth. "Your Totems do the fighting" is
+		# the first thing said once it's rolled, and the Sigils line is said as
+		# Brookfin lands: a fish made of water has just climbed out of a card,
+		# and that's when a player wonders what the cards are.)
 		"intro": [
 			{"say": "(Bram's voice comes back to you, from a hundred evenings at the taproom table.)", "who": "", "keep": false},
-			{"say": "Those cards are Sigils, Sprout: the gods' magic, leaking into the world a drop at a time and setting hard where it lands. Sparks are the smallest kind. That's the gods on a quiet day."},
-			{"say": "Your Totems do the fighting. Bring the other duellist's Life down to nothing and you've won.", "focus": "life"},
 			{"say": "First thing, always: roll for who goes first. Highest starts.\n(Tap your die.)", "do": "die"},
 		],
 		"rival_call": [
@@ -147,6 +153,7 @@ const LESSON := {
 	},
 	"turns": [
 		[
+			{"say": "Your Totems do the fighting. Bring the other duellist's Life down to nothing and you've won.", "focus": "life"},
 			{"say": "That's your hand. Five to start, and one more every turn after this.", "focus": "hand"},
 			{"say": "Start with your Totem, always. It's what does the fighting.\n(Tap Brookfin.)", "do": "card:brookfin"},
 			# (16 December, the critic's 9, Gary's "fix": it was one box, "That's
@@ -157,6 +164,7 @@ const LESSON := {
 			{"say": "The big number's its Health. When that's gone, so is the Totem.", "focus": "detail"},
 			{"say": "Two moves. The first is free; the second costs Essence and hits harder. Read any card like this before you play it.", "focus": "detail"},
 			{"say": "(Tap the glowing space to call Brookfin into the Circle.)", "who": "", "do": "slot:1"},
+			{"say": "Those cards are Sigils, Sprout: the gods' magic, leaking into the world a drop at a time and setting hard where it lands. Sparks are the smallest kind. That's the gods on a quiet day."},
 			# (9: "You get one more every turn" read as plus one or as one bigger)
 			{"say": "That cost one Essence. Each turn you start with one more than the turn before, up to ten. What you don't spend is gone when your turn ends, so spend it.", "focus": "essence"},
 			# (16 December, Gary: "Bram says no one attacks on first turn but it
@@ -165,7 +173,7 @@ const LESSON := {
 			# the first turn. A Totem that's just been called needs a moment to
 			# find its feet.", flat against the duel's own rule on the banner
 			# before it, "Corin's Cinderpup always attacks the moment it can"
-			# (SHOWBOAT, reworded too). The two rules apart now, and his
+			# (SHOWBOAT, reworded too; LESSON_RULE now). The two rules apart now, and his
 			# "unless": the words are the story critic's of the same day, 11,
 			# plainer than the first try, which named Swift hours before any
 			# Swift card is seen.)
@@ -256,7 +264,16 @@ const CORIN_BARK_ON := {
 ## short game, ten each, and no longer calls that Lantern rules.)
 ## (17 December, the afternoon review's 1: in the village's terms, and the
 ## rematch's heading not said twice)
-const SHOWBOAT := ["Showboat", "A short game, for the green: ten Life each. Corin plays to the crowd: whenever one of his Totems is able to attack, it must."]
+## (2 January 2027, Gary's "yes for 1-7", the critic's 6: in the lesson the
+## banner waited for a tap on "whenever one of his Totems is able to attack, it
+## must" before anybody had said what a Totem or Life is. It says the short game
+## and no more, under the duel's own name; Corin's rule is played as ever
+## (story_rules.showboat), Bram teaches it where it's seen, "A fire deck goes
+## straight for your Totem the moment it can", and the rematch's banner has it
+## in full, REMATCH_RULE. Until then: ["Showboat", "A short game, for the green:
+## ten Life each. Corin plays to the crowd: whenever one of his Totems is able
+## to attack, it must."])
+const LESSON_RULE := ["The Lantern Duel", "A short game, for the green: ten Life each."]
 const REMATCH_RULE := ["Lantern rules", "Forty Life each: the proper game. Corin plays to the crowd: whenever one of his Totems is able to attack, it must."]
 
 
@@ -540,7 +557,35 @@ static func _bram_hub(verse: bool) -> Dictionary:
 		branches.append(BRAM_VERSE)
 	qs.append("It's nearly midnight.")
 	branches.append(BRAM_MIDNIGHT)
-	return {"ask": qs, "ends": [qs.size() - 1], "leave": "I'll have a last look round.", "then": branches}
+	# (2 January 2027, Gary's "yes for 1-7"; the critic's 5 of 1 January and 10
+	# of that night: the bailiffs and Sterne were asked about at breakfast,
+	# before the player had met anybody who owed anything. By evening he's read
+	# Tam's letter and met Mr Hendry, and wants the answer. Bram's four lines
+	# are as recorded. The bailiffs come up once "Every roof but ours." has
+	# been asked (it names Aurex Sterne, "before the son took the desk"), and
+	# Sterne once they have: there are never more answers on the screen than
+	# there were. A follow-up's number is the list's length when it joins it.)
+	var follow := {2: [BRAM_BAILIFFS_ASK, BRAM_BAILIFFS], qs.size(): [BRAM_STERNE_ASK, BRAM_STERNE]}
+	return {"ask": qs, "ends": [qs.size() - 1], "leave": "I'll have a last look round.", "then": branches, "follow": follow}
+
+
+## The bailiffs and Sterne, asked at Bram's stool in the evening (_bram_hub).
+## In the taproom until 2 January 2027 the first was "Ironvault's bailiffs are
+## on the road early today.": it's the evening now, and it answers what Bram
+## called up the stairs that morning ("Ironvault's bailiffs don't wait for the
+## sun to clear the pass").
+const BRAM_BAILIFFS_ASK := "Ironvault's bailiffs were on the road early today."
+const BRAM_BAILIFFS := [
+	{"who": "bram", "say": "They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley.", "feel": "hard"},
+	{"who": "bram", "say": "They hold paper on every roof in Ashford but this one.", "feel": "hard"},
+]
+const BRAM_STERNE_ASK := "Is Sterne really as dangerous as people say?"
+const BRAM_STERNE := [
+	# (17 December, the critic's Prologue 15: in winters, as Tam's letter
+	# counts it)
+	{"who": "bram", "say": "Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair.", "feel": "hard"},
+	{"who": "bram", "say": "Three winters on, it's cost you the roof.", "feel": "hard"},
+]
 
 
 ## Bram's answers at his stool (_bram_hub), the first three questions'.
@@ -981,7 +1026,15 @@ static func _corin() -> Array:
 				# (1 January 2027, Gary's "1 lets have the duel first ... then after
 				# the duel we can have the normal talk about the letter etc": his
 				# news is told here, at the carts, the first time he's spoken to)
-				{"if": "corin_letter", "then": [], "else": _corin_carts()},
+				# (2 January 2027, Gary's "yes for 1-7", the critic's line (its 4 of the
+				# night before): "I'm not watching that from a village dying on credit."
+				# ran straight into "Signed cards, a copper each"; the move had lost
+				# "Last Lantern Night before I'm off to the city"; and the rematch had
+				# no reason. The first time only. The children say "With Bram's old
+				# Sparks." an hour later.)
+				{"if": "corin_letter", "then": [], "else": _corin_carts() + [
+					{"who": "corin", "say": "Last Lantern Night before I'm off to the city, and I'm not going out on a loss to Bram's old Sparks.", "feel": "cocky"},
+				]},
 				{"who": "corin", "say": "Signed cards, a copper each. For you, two. You know why. Or best of three, here and now.", "feel": "sly"},   # (9a: "for it" was a stake nobody paid)
 				{"choice": ["Lantern rules, then.", "I'll keep my coppers."], "then": [_corin_rematch(), []]},
 			], "else": [
@@ -1029,6 +1082,12 @@ static func _corin_morning() -> Array:
 		{"theme": ["bram_theme"]},
 		{"who": "bram", "say": "You do now.", "feel": "warm"},
 		{"scene": "box_out"},
+		# (2 January 2027, Gary's "yes for 1-7"; the critic's 7: the word he
+		# stopped the boy's hand with at breakfast, AshfordP1._box_hands. Same
+		# word; this time it means hold them out.)
+		{"if": "p1_box_hands", "then": [
+			{"who": "bram", "say": "Hands.", "feel": "warm"},
+		]},
 		{"who": "bram", "say": "I always said: when you're ready. I suppose the end of an Age is as good a time as any. Start with this lot.", "feel": "fond"},
 		# the player takes it: YOUR FIRST DECK
 		{"scene": "first_deck"},
@@ -1038,7 +1097,12 @@ static func _corin_morning() -> Array:
 		# itself as memories of him, DuelTutor)
 		{"who": "bram", "say": "You know how this goes, Sprout. You've sat at my elbow through more duels than Corin's had hot dinners.", "feel": "sly"},
 		{"who": "bram", "say": "Just remember what I taught you. It'll come back to you when you need it.", "feel": "warm"},
-		{"say": "[i](Whenever a duel shows you something new, what Bram taught you about it over the years comes back to you. Everything you remember is kept in the menu, under How to Duel.)[/i]"},
+		# (2 January 2027, Gary's "yes for 1-7", the critic's 6: the note that
+		# followed, "(Whenever a duel shows you something new, what Bram taught
+		# you about it over the years comes back to you. Everything you remember
+		# is kept in the menu, under How to Duel.)", said Bram's line again, and
+		# the duel's first box said it a third time. Its menu half is said after
+		# the duel: _after_the_duel.)
 	] + _the_duel()
 
 
@@ -1196,11 +1260,25 @@ static func _after_the_duel() -> Array:
 		# that follows a choice: Tilly's answer, or Nell's)
 		{"scene": "bram_pleased"},
 		{"who": "bram", "say": "Not bad, Sprout. You've remembered more of what I taught you than I expected.", "feel": "warm"},
+		# (2 January 2027: the menu half of the note that was on the green
+		# before the duel, as the master script always had it, "Afterwards")
+		{"if": "told_how_to_duel", "then": [], "else": [
+			{"set": "told_how_to_duel"},
+			{"say": "[i](Everything you remembered of Bram's teaching is kept in the menu, under How to Duel.)[/i]"},
+		]},
 		# (16 December, the critic's 1, Gary's yes and "hearth": a second
 		# Totem, out of the inn's own fire; and 31, which card it replaces is
 		# the first thing the player decides about a deck)
 		{"if": "has_salamander", "then": [], "else": [
 			{"who": "bram", "say": "One more for the box. The salamander out of the taproom hearth: twenty years asleep in my fire.", "feel": "fond"},
+			# (2 January 2027, Gary's "yes for 1-7"; the critic's 8: for a boy
+			# who looked in the fire this morning, AshfordP1._fire_eye. "Did
+			# it." is "Was it." again, on purpose: twice he reports something
+			# waking, twice he gets two words and a change of subject.)
+			{"if": "p1_fire_eye", "then": [
+				{"who": "player", "say": "It opened an eye at me this morning.", "feel": "thinks"},
+				{"who": "bram", "say": "Did it.", "feel": "hard"},
+			]},
 			{"who": "bram", "say": "One Totem's a lesson. Two's a duel.", "feel": "sly"},
 			{"scene": "salamander"},
 		]},
@@ -1622,7 +1700,7 @@ static func _duel_spec(spec: Dictionary) -> Dictionary:
 		"life": LANTERN_LIFE,
 		"lives": [LANTERN_LIFE, CORIN_LIFE],
 		"story": true,
-		"rule": SHOWBOAT,
+		"rule": LESSON_RULE,
 		"story_rules": {"showboat": 1},
 		"bark_on": CORIN_BARK_ON,
 		"rewards": {"opponent": "village"},
@@ -1714,9 +1792,16 @@ const BASKET := [
 ## mill). Each line: [who's figure, the name on it, the words]. Text only:
 ## not on the voice sheet until Gary wants them voiced.
 const OVERHEARD := [
-	{"id": "beat_corin", "when": ["afternoon", "corin_here"], "lines": [
+	{"id": "beat_corin", "when": ["afternoon", "corin_here", "!kids_moss"], "lines": [
 		["p1_kid_a", "A child", "Innkeeper's lad beat Corin. With Bram's old Sparks."],
 		["p1_kid_b", "Another child", "Never."],
+		["p1_kid_a", "A child", "Corin says it was the wind."]]},
+	# (2 January 2027, Gary's "yes for 1-7"; the critic's 9: to a player who
+	# told her the moss that morning, AshfordP1._kids_card. The same three
+	# lines, and hers gains a grievance.)
+	{"id": "beat_corin_moss", "when": ["afternoon", "corin_here", "kids_moss"], "lines": [
+		["p1_kid_a", "A child", "Innkeeper's lad beat Corin. With Bram's old Sparks."],
+		["p1_kid_b", "Another child", "Never. He told me to play the moss."],
 		["p1_kid_a", "A child", "Corin says it was the wind."]]},
 	{"id": "same_hand", "when": ["afternoon"], "lines": [
 		["p1_dance_a", "A villager", "Did yours come?"],
@@ -1735,6 +1820,16 @@ const OVERHEARD := [
 	{"id": "moth_flew", "when": ["!morning", "ash_tilly"], "lines": [
 		["p1_kid_c", "A child", "It flew for him. Tilly said."],
 		["p1_kid_b", "Another child", "Tilly says a lot."]]},
+	# (2 January 2027, Gary, asked what Lantern Night is for: "the lanterns are
+	# seeing in the new year but bigger because it's the changing of the age".
+	# Nobody in Ashford said so, all day: Ellowen's page in the menu had her
+	# lanterns lighting "roads home, and the dead who walk them", and the critic
+	# asked whether a lantern was hung for somebody. It isn't. The Great
+	# Lantern's own half is "two_thousand", below.)
+	{"id": "new_year", "when": ["!morning"], "lines": [
+		["p1_dance_b", "A villager", "Lanterns up to see the new year in, same as ever."],
+		["p1_dance_d", "Another villager", "Same lanterns. Bigger night."],
+		["p1_dance_b", "A villager", "It's not every new year an Age goes out with it."]]},
 	{"id": "two_thousand", "when": ["afternoon"], "lines": [
 		["p1_dance_c", "A villager", "Two thousand years since anyone lit that, they say."],
 		["p1_dance_a", "Another villager", "Who says?"],

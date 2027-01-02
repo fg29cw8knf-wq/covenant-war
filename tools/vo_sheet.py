@@ -59,7 +59,9 @@ NUMBERS = "docs/script/vo_numbers.csv"
 # On the screen and never spoken: the game talking to the player, not a person
 # (30 December). A thought in brackets is spoken, and isn't here.
 ON_SCREEN = {"edbb57a9", "b16e8a50", "3e67620e", "5dde6085", "136626e6", "57a90e28", "5689e34d", "aadf6bde",
-	"b1d9fccb", "c17523f0", "bac0f2d1", "97a2c82b"}
+	"b1d9fccb", "c17523f0", "bac0f2d1", "97a2c82b",
+	# (2 January 2027: where the duel's teaching is kept, said once after the Lantern Duel)
+	"e83bb17b"}
 
 # in the order the game plays them
 SOURCES = [

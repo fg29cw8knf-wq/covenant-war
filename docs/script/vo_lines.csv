@@ -28,14 +28,10 @@ no,area,speaker,id,words,file,scene,note
 0716,ashford,bram,c902e1ba,Was it.,assets/audio/vo/ashford/bram/c902e1ba.ogg,"Bram and the player, walking",recorded already
 0760,ashford,bram,9ca6ba2b,"Keep your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.",assets/audio/vo/ashford/bram/9ca6ba2b.ogg,"Bram and the player, walking",recorded already
 0717,ashford,bram,8af795cc,"Do your collar up. And when the lanterns are hung, there's a barrel in the cellar wants moving.",assets/audio/vo/ashford/bram/8af795cc.ogg,"Bram and the player, walking",recorded already
-0025,ashford,bram,56e857d3,They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley.,assets/audio/vo/ashford/bram/56e857d3.ogg,"Bram and the player, walking",recorded already
-0026,ashford,bram,2b6367fa,They hold paper on every roof in Ashford but this one.,assets/audio/vo/ashford/bram/2b6367fa.ogg,"Bram and the player, walking",recorded already
 0027,ashford,bram,168b75fa,Tam's down there right now counting flour sacks he hasn't even ground yet.,assets/audio/vo/ashford/bram/168b75fa.ogg,"Bram and the player, walking",recorded already
 0028,ashford,bram,78ec13b9,"Poor bastard can't read the letter in his own pocket, and he's too proud to ask Nell.",assets/audio/vo/ashford/bram/78ec13b9.ogg,"Bram and the player, walking",recorded already
 0718,ashford,bram,fedacf72,He'd not show it to me: I'm the one man here who owes them nothing.,assets/audio/vo/ashford/bram/fedacf72.ogg,"Bram and the player, walking",recorded already
 0029,ashford,bram,c970c105,"Look in on him once Corin's had his duel. He won't ask, so you'll have to.",assets/audio/vo/ashford/bram/c970c105.ogg,"Bram and the player, walking",recorded already
-0032,ashford,bram,1a6523e7,"Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair.",assets/audio/vo/ashford/bram/1a6523e7.ogg,"Bram and the player, walking",recorded already
-0033,ashford,bram,28d82deb,"Three winters on, it's cost you the roof.",assets/audio/vo/ashford/bram/28d82deb.ogg,"Bram and the player, walking",recorded already
 0034,ashford,bram,a05d43a2,"Finish your porridge. Then the lantern crate, from the corner: take it down to the green.",assets/audio/vo/ashford/bram/a05d43a2.ogg,"Bram and the player, walking",recorded already
 0035,ashford,narrator,edbb57a9,"[i](The menu stops the game and saves it, whenever you like. The gods are in there now; the people you meet, your cards and How to Duel fill up as you go.)[/i]",assets/audio/vo/ashford/narrator/edbb57a9.ogg,"Bram and the player, walking",on the screen only: don't record
 0036,ashford,bram,51aa516a,"Oi! Not that way, Sprout. Tam's mill can wait.",assets/audio/vo/ashford/bram/51aa516a.ogg,"Bram and the player, walking",
@@ -47,6 +43,9 @@ no,area,speaker,id,words,file,scene,note
 0041,ashford,bram,e08df0f2,"Nell's on the bench by the well, if you've time. Then Corin, and get the Lantern Duel over with.",assets/audio/vo/ashford/bram/e08df0f2.ogg,"Bram and the player, walking",
 0042,ashford,narrator,f613fec0,[center][i]He glances up at the stars the way he'd watch a stranger's hands.[/i][/center],assets/audio/vo/ashford/narrator/f613fec0.ogg,"Bram and the player, walking",
 0043,ashford,bram,c78e14b7,Go on.,assets/audio/vo/ashford/bram/c78e14b7.ogg,"Bram and the player, walking",
+0874,ashford,narrator,f262b9e3,"[i](Bram's card box, down off its shelf. It's never down off its shelf.)[/i]",assets/audio/vo/ashford/narrator/f262b9e3.ogg,The taproom,
+0875,ashford,bram,089fe371,Hands.,assets/audio/vo/ashford/bram/089fe371.ogg,The taproom,
+0876,ashford,narrator,69a0a751,"[i](Something in the coals opened one eye at me, and shut it. Bram would say it's the draught.)[/i]",assets/audio/vo/ashford/narrator/69a0a751.ogg,The taproom,
 0044,ashford,bram,5686e855,That's more like it. Now the crate.,assets/audio/vo/ashford/bram/5686e855.ogg,Eat,recorded already
 0749,ashford,narrator,83ac87dd,There are marks cut behind the barrel.,assets/audio/vo/ashford/narrator/83ac87dd.ogg,Talking to Bram,
 0750,ashford,bram,480c141c,Twenty-two. I know how many. Put the barrel back.,assets/audio/vo/ashford/bram/480c141c.ogg,Talking to Bram,
@@ -63,6 +62,10 @@ no,area,speaker,id,words,file,scene,note
 0762,ashford,bram,7c8c14c8,"Corin came by while you had the taper. Watched you light all three and went off without a word. He's down by the mill, sat on the race wall on his own.",assets/audio/vo/ashford/bram/7c8c14c8.ogg,Bram evening,
 0057,ashford,bram,0d5914ee,"Corin came looking for you while they were lighting the lanterns. Wouldn't say what for. He's gone off down by the mill, sat on the race wall on his own.",assets/audio/vo/ashford/bram/0d5914ee.ogg,Bram evening,
 0058,ashford,bram,7cce0f45,"Go and find him, Sprout. He's leaving soon enough, and he'll not come looking twice.",assets/audio/vo/ashford/bram/7cce0f45.ogg,Bram evening,
+0025,ashford,bram,56e857d3,They're always early when a note falls due. Caldus Sterne doesn't let his clerks sleep when there's interest compounding in the valley.,assets/audio/vo/ashford/bram/56e857d3.ogg,Bram hub,recorded already
+0026,ashford,bram,2b6367fa,They hold paper on every roof in Ashford but this one.,assets/audio/vo/ashford/bram/2b6367fa.ogg,Bram hub,recorded already
+0032,ashford,bram,1a6523e7,"Sterne doesn't raise a sword. He takes off his reading glasses, looks at your page, and names a price that sounds fair.",assets/audio/vo/ashford/bram/1a6523e7.ogg,Bram hub,recorded already
+0033,ashford,bram,28d82deb,"Three winters on, it's cost you the roof.",assets/audio/vo/ashford/bram/28d82deb.ogg,Bram hub,recorded already
 0052,ashford,bram,2a0c5621,"I'm old, Sprout. Old men go quiet at parties. It's not a mood. It's a hobby.",assets/audio/vo/ashford/bram/2a0c5621.ogg,Bram hub,
 0053,ashford,bram,553b5059,Habit.,assets/audio/vo/ashford/bram/553b5059.ogg,Bram hub,
 0054,ashford,bram,c2fbd7f6,The Shards had a bad night two weeks back. I like to know where the weather is.,assets/audio/vo/ashford/bram/c2fbd7f6.ogg,Bram hub,
@@ -145,6 +148,7 @@ no,area,speaker,id,words,file,scene,note
 0766,ashford,corin,4ccfd3d9,Stop counting. I have.,assets/audio/vo/ashford/corin/4ccfd3d9.ogg,Corin rematch,
 0725,ashford,corin,528222a5,Twice. In one day. That wind's following me about.,assets/audio/vo/ashford/corin/528222a5.ogg,Corin rematch,
 0726,ashford,corin,c425fd4a,"That's more like it. Tell Bram it was close. It wasn't, but tell him.",assets/audio/vo/ashford/corin/c425fd4a.ogg,Corin rematch,
+0877,ashford,corin,769822da,"Last Lantern Night before I'm off to the city, and I'm not going out on a loss to Bram's old Sparks.",assets/audio/vo/ashford/corin/769822da.ogg,Talking to Corin,
 0121,ashford,corin,0e808b66,"Signed cards, a copper each. For you, two. You know why. Or best of three, here and now.",assets/audio/vo/ashford/corin/0e808b66.ogg,Talking to Corin,
 0122,ashford,corin,8a6a5d9a,"Deck in hand and everything. Come on, before you think better of it.",assets/audio/vo/ashford/corin/8a6a5d9a.ogg,Talking to Corin,
 0123,ashford,corin,cd49f216,Look who's finally down! I'd started to think Bram had locked you in the attic to spare you the Lantern Duel.,assets/audio/vo/ashford/corin/cd49f216.ogg,Corin morning,
@@ -156,7 +160,6 @@ no,area,speaker,id,words,file,scene,note
 0132,ashford,bram,e4335481,I always said: when you're ready. I suppose the end of an Age is as good a time as any. Start with this lot.,assets/audio/vo/ashford/bram/e4335481.ogg,Corin morning,
 0133,ashford,bram,467be746,"You know how this goes, Sprout. You've sat at my elbow through more duels than Corin's had hot dinners.",assets/audio/vo/ashford/bram/467be746.ogg,Corin morning,
 0134,ashford,bram,d64a5368,Just remember what I taught you. It'll come back to you when you need it.,assets/audio/vo/ashford/bram/d64a5368.ogg,Corin morning,
-0135,ashford,narrator,136626e6,"[i](Whenever a duel shows you something new, what Bram taught you about it over the years comes back to you. Everything you remember is kept in the menu, under How to Duel.)[/i]",assets/audio/vo/ashford/narrator/136626e6.ogg,Corin morning,on the screen only: don't record
 0871,ashford,corin,16812690,Beaten by a deck you've owned an hour. Ask me why I'm still smiling.,assets/audio/vo/ashford/corin/16812690.ogg,Corin carts,
 0128,ashford,corin,585cefba,The Turning year starts at midnight. Every Seat in Veyl falls open. I'm not watching that from a village dying on credit.,assets/audio/vo/ashford/corin/585cefba.ogg,Corin carts,
 0835,ashford,corin,930fe0be,"Not yet, you don't. Ask me about the letter first, or I'll burst.",assets/audio/vo/ashford/corin/930fe0be.ogg,Corin carts,
@@ -199,7 +202,10 @@ no,area,speaker,id,words,file,scene,note
 0137,ashford,corin,63a8b3e3,"All right, all right! Your year, Sprout. Signed cards by the merchant carts, everyone, while I'm still cheap!",assets/audio/vo/ashford/corin/63a8b3e3.ogg,After the duel,
 0872,ashford,corin,d978ad5e,"And you. Carts, when Bram's done fussing. I've something to show you, and it won't keep.",assets/audio/vo/ashford/corin/d978ad5e.ogg,After the duel,
 0138,ashford,bram,9ee6ce66,"Not bad, Sprout. You've remembered more of what I taught you than I expected.",assets/audio/vo/ashford/bram/9ee6ce66.ogg,After the duel,
+0143,ashford,narrator,e83bb17b,"[i](Everything you remembered of Bram's teaching is kept in the menu, under How to Duel.)[/i]",assets/audio/vo/ashford/narrator/e83bb17b.ogg,After the duel,on the screen only: don't record
 0730,ashford,bram,3a3b7056,One more for the box. The salamander out of the taproom hearth: twenty years asleep in my fire.,assets/audio/vo/ashford/bram/3a3b7056.ogg,After the duel,
+0878,ashford,narrator,f0d27cc5,It opened an eye at me this morning.,assets/audio/vo/ashford/narrator/f0d27cc5.ogg,After the duel,
+0879,ashford,bram,a2fc873b,Did it.,assets/audio/vo/ashford/bram/a2fc873b.ogg,After the duel,
 0731,ashford,bram,419547f6,One Totem's a lesson. Two's a duel.,assets/audio/vo/ashford/bram/419547f6.ogg,After the duel,
 0860,ashford,narrator,57a90e28,"[i](Bram's starter box holds twelve cards. A full deck is sixty, and you'll have one before long.)[/i]",assets/audio/vo/ashford/narrator/57a90e28.ogg,After the duel,on the screen only: don't record
 0732,ashford,narrator,5689e34d,[i](The Hearth Salamander takes the place of one of these. Which?)[/i],assets/audio/vo/ashford/narrator/5689e34d.ogg,After the duel,on the screen only: don't record
